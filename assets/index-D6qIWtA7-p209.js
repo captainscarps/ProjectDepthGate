@@ -29009,7 +29009,9 @@ class __ValdrakAntiga extends j.Scene {
     for (const [k, x, y, f] of M.props) {
       if (!TEMPLE && (SKIP.has(k) || (/^fence(9|10|11)$/.test(k) && x > 2400 && y < 1580))) continue;
       const im = S.add.image(x, y, PT, k).setOrigin(.5, 1).setDepth(y); f && im.setFlipX(!0); S.props.push(im); if (k === "windmill") S.mill = im;
-      if (!TEMPLE && FP[k]) { const w = im.width * (k === "windmill" ? .6 : k === "well" ? .8 : .9), h = Math.max(18, im.height * FP[k]); S.block(x - w / 2, y - h, x + w / 2, y - 4) }
+      // p216.146: casas, taberna, celeiro e tendas bloqueiam também a faixa de trás (antes dava para andar "atrás" da casa e o
+      // personagem sumia ou aparecia em cima do telhado); moinho até o meio da torre
+      if (!TEMPLE && FP[k]) { const tall = /^(house|tavern|farmhouse|barn|hayshed|coop|tent)/.test(k), w = im.width * (k === "windmill" ? .6 : k === "well" ? .8 : tall ? .86 : .9), h = Math.max(18, im.height * (tall ? .84 : k === "windmill" ? .55 : FP[k])); S.block(x - w / 2, y - h, x + w / 2, y - 4) }
     }
     if (S.mill) { S.sails = S.add.image(S.mill.x + 2, S.mill.y - S.mill.height + 78, PT, "sails").setDepth(S.mill.y + 1); S.tweens.add({ targets: S.sails, angle: 360, duration: 9000, repeat: -1 }) }
     // pedras do riacho e tábuas quebradas
@@ -29031,6 +29033,7 @@ class __ValdrakAntiga extends j.Scene {
     npc("bram", "vkv-bram", "vkv-i-bram", sp.bram[0] + 60, sp.bram[1] + 40, .7, !0);
     }
     S.enemies = []; S.followers = [];
+    S.mode === "prince" && !(S.startAct >= 2) && S.festa();   // antes dos moradores: a fogueira já bloqueia o lugar dela
     S.mode === "prince" && S.spawnVillagers();
     // câmera e camadas de luz
     cam.setBounds(0, 0, S.W, S.H); cam.startFollow(S.hero, !0, .12, .12); cam.setZoom(Math.max(.8, cam.width / 1150)); cam.setBackgroundColor(0x1a2a14);
@@ -29055,7 +29058,6 @@ class __ValdrakAntiga extends j.Scene {
     S.setupInput(); S.setupTouch();
     S.dlgBox(); S.state = {}; S.busy = !1;
     S.game.audioEngine?.music?.("hub-theme"); S.game.audioEngine?.startAmbience?.(S.mode === "prince" && !(S.startAct >= 2) ? "festa" : "hub");
-    S.mode === "prince" && !(S.startAct >= 2) && S.festa();
     S.events.once("shutdown", () => { try { window.__dubStop?.() } catch (e) { } });
     S.cameras.main.fadeIn(900, 0, 0, 0);
     if (S.isKing) { S.startMemory(); return }
@@ -29186,6 +29188,9 @@ class __ValdrakAntiga extends j.Scene {
       o_rescue: L3("Vá até os moradores presos e guie todos até o poço", "Reach the trapped villagers and lead them to the well", "Llega a los aldeanos atrapados y guíalos al pozo"),
       o_chief: L3("Derrote o chefe dos Corvos antes que ele queime a vila", "Defeat the Crow chief before he burns the village", "Derrota al jefe de los Cuervos antes de que queme la aldea"),
       o_well: L3("Junte todos no poço da vila", "Gather everyone at the village well", "Reúne a todos en el pozo de la aldea"),
+      o_mirror: L3("Gire cada espelho até a luz seguir de um para o outro", "Turn each mirror until the light passes from one to the next", "Gira cada espejo hasta que la luz pase de uno al otro"),
+      o_pray: L3("A luz chegou — vá até o altar", "The light has arrived — go to the altar", "La luz llegó — ve al altar"),
+      o_defend: L3("Derrote as sombras; Elyndra luta ao seu lado", "Defeat the shades; Elyndra fights at your side", "Derrota a las sombras; Elyndra lucha a tu lado"),
       o_gate: L3("O portão fica ao norte, na muralha", "The gate is to the north, in the wall", "La puerta está al norte, en la muralla"), o_gates2: L3("O portão fica ao norte, na muralha", "The gate is to the north, in the wall", "La puerta está al norte, en la muralla") };
     k && DET[k] && !t.includes("\n") && (t += "\n" + DET[k]);
     S.objT.setText(t); S.objBg.clear();
@@ -29202,7 +29207,10 @@ class __ValdrakAntiga extends j.Scene {
       case "o_rescue": return near((S.rescueNpcs || []).filter(r => !r.go).map(r => [r.s.x, r.s.y]).concat((S.runners || []).length && !(S.rescueNpcs || []).some(r => !r.go) ? [sp.well] : []));
       case "o_chief": return S.chief && !S.chief.dead && [S.chief.s.x, S.chief.s.y];
       case "o_well": return sp.well;
-      case "o_gate": case "o_gates2": return sp.gate && [sp.gate[0], (S.M.wallH || 192) + 60];
+      case "o_gate": case "o_gates2": return sp.gate ? [sp.gate[0], (S.M.wallH || 192) + 60] : S.M.gateX && [S.M.gateX, (S.M.wallH || 192) + 120];
+      case "o_mirror": { const m = (S.mirrors || []).find(m => m.aim !== 0); return m && [m.x, m.y] }
+      case "o_pray": return sp.altar;
+      case "o_defend": return near(S.enemies.filter(e => !e.dead).map(e => [e.s.x, e.s.y]));
       default: return null;
     }
   }
@@ -29213,7 +29221,9 @@ class __ValdrakAntiga extends j.Scene {
     S.objMark.setVisible(inV && !S.prompt.text).setPosition(tg[0], tg[1] - 78 + Math.sin(S.time.now / 220) * 3);
     if (inV) { S.objArrow.setVisible(!1); return }
     const cx = v.centerX, cy = v.centerY, a = Math.atan2(tg[1] - cy, tg[0] - cx), mx = S.LW / 2 - 18, my = S.LH / 2 - 24, k = Math.min(mx / Math.max(.001, Math.abs(Math.cos(a))), my / Math.max(.001, Math.abs(Math.sin(a))));
-    S.objArrow.setVisible(!0).setPosition(S.LW / 2 + Math.cos(a) * k, S.LH / 2 + Math.sin(a) * k).setRotation(a);
+    // não deixa a seta subir para cima da placa do objetivo
+    const ax = S.LW / 2 + Math.cos(a) * k, ay = Math.max(S.objT.text ? S.objT.height + 30 : 20, S.LH / 2 + Math.sin(a) * k);
+    S.objArrow.setVisible(!0).setPosition(ax, ay).setRotation(a);
     const m = Math.round(Math.hypot(tg[0] - S.hero.x, tg[1] - S.hero.y) / 32);
     S.objD.setVisible(!0).setText(m + " m").setPosition(S.objArrow.x - Math.cos(a) * 18, S.objArrow.y - Math.sin(a) * 14);
   }
@@ -29456,7 +29466,7 @@ class __ValdrakAntiga extends j.Scene {
     S.near = null; if (S.busy) { S.prompt.setText(""); return }
     if (S.isKing) { S.memTriggers(); S.near || S.prompt.setText(""); return }
     // Ato I
-    if (st.a1 === 1 && S.near2(sp.millLever[0], sp.millLever[1], 70)) S.offer(sp.millLever[0], sp.millLever[1], __vT(ui.pull), () => { S.busy = !0; S.cameras.main.shake(200, .003); S.game.audioEngine?.sfx?.("sfx-door"); S.time.delayedCall(600, () => { S.busy = !1; S.say("a1_mill", () => { st.a1 = 2; st.tasks = st.tasks || {}; S.setObj("o_square"); S.walkTo(N.mira, sp.festival[0] - 60, sp.festival[1] + 40, 9000, "vk-mira-walk", "vk-mira-idle") }) }) });
+    if (st.a1 === 1 && S.near2(sp.millLever[0], sp.millLever[1], 70)) S.offer(sp.millLever[0], sp.millLever[1], __vT(ui.pull), () => { S.busy = !0; S.cameras.main.shake(200, .003); S.game.audioEngine?.sfx?.("sfx-door"); S.time.delayedCall(600, () => { S.busy = !1; S.say("a1_mill", () => { st.a1 = 2; st.tasks = st.tasks || {}; S.setObj("o_square"); S.walkTo(N.mira, sp.festival[0] - 85, sp.festival[1] + 60, 9000, "vk-mira-walk", "vk-mira-idle") }) }) });
     if (st.a1 === 2) {
       st.tasks = st.tasks || {};
       if (!st.tasks.baker && S.near2(N.baker.x, N.baker.y)) S.offer(N.baker.x, N.baker.y, __vT(ui.talk), () => S.say("a1_baker", () => { st.tasks.baker = 1 }));
@@ -29716,11 +29726,12 @@ class __ValdrakAntiga extends j.Scene {
       S.setNight(!0);
       for (const id in S.npcs) if (id !== "mira" && id !== "bram") S.npcs[id].setVisible(!1);
       S.hideVillagers();
-      S.npcs.mira.setPosition(sp.festival[0] - 40, sp.festival[1] + 30); S.npcs.bram.setPosition(sp.festival[0] + 50, sp.festival[1] + 30);
-      S.hero.setPosition(sp.festival[0], sp.festival[1] + 60);
+      // p216.146: na frente do poço (antes a Mira ficava escondida atrás dele e o herói nascia dentro)
+      S.npcs.mira.setPosition(sp.festival[0] - 50, sp.festival[1] + 92).setVisible(!0); S.npcs.bram.setPosition(sp.festival[0] + 55, sp.festival[1] + 92);
+      S.hero.setPosition(sp.festival[0], sp.festival[1] + 130);
       // fogo nas plantações e casas
       S.festaOff(); S.game.audioEngine?.startAmbience?.("invasao");
-      for (const [x, y] of [[300, 1900], [600, 1950], [900, 1870], [1100, 760], [2150, 760], [2400, 1500], [1850, 1500], [2100, 1700], [1460, 760], [1740, 780], [1500, 1060]]) S.fire(x, y);
+      for (const [x, y] of [[300, 1900], [600, 1950], [900, 1870], [1095, 585], [2105, 575], [2380, 1345], [1880, 1345], [2100, 1700], [1430, 680], [1790, 680], [1470, 1060]]) S.fire(x, y);   // p216.146: nas plantações e nos TELHADOS (antes ficavam na porta, em cima de quem estava preso)
       for (const [x, y] of []) { const f = S.add.image(x, y, "light").setTint(0xff7a20).setBlendMode(j.BlendModes.ADD).setScale(1.6).setAlpha(.7).setDepth(9002); S.tweens.add({ targets: f, alpha: { from: .45, to: .85 }, scale: { from: 1.4, to: 1.8 }, duration: 260 + Math.random() * 200, yoyo: !0, repeat: -1 }) }
       S.cameras.main.fadeIn(700); S.busy = !1;
       S.titleCard(__vT(__VL.ui.act2), "", () => S.say("a2_alarm", () => S.startRaid()));

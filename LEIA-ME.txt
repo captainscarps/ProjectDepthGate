@@ -1,4 +1,21 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.145 · cache ded-web-v6.22.6-valdrak-festa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.146 · cache ded-web-v6.22.7-valdrak-varredura)
+
+P216.146 — VALDRAK: VARREDURA DE SOBREPOSIÇÕES E ERROS
+Varredura automática do mapa (props × prédios, personagens × colisão, alcance a partir do início), fotos do mapa inteiro
+de dia e na invasão e todos os modos jogados do começo ao fim (príncipe atos 1–3, memórias 1–3, sonho, final): sem erros.
+Corrigido:
+- Casas encavaladas: a casa da rua de cima à direita foi afastada da vizinha (e a de trás subiu); as duas casas da parte
+  de baixo também foram separadas. Luzes de janela acompanharam.
+- 19 enfeites removidos: pinheiros e moitas nascendo de dentro de casas, plantação atravessando a casa da fazenda e a
+  base do moinho, árvores duplicadas no mesmo ponto.
+- Tico estava dentro da tenda (escondido e preso na colisão): agora fica ao lado dela.
+- Faixa de trás das casas, taberna, celeiro e tendas agora é bloqueada — ninguém some atrás da casa nem aparece "em cima
+  do telhado" (herói e moradores).
+- Fogueira da festa criada antes dos moradores (uma criança nascia dentro dela).
+- Invasão: chamas nos telhados (antes na porta, por cima dos moradores presos); Mira e Bram na frente do poço (a Mira
+  ficava escondida atrás dele) e o herói não nasce mais dentro do poço; Mira para ao lado do poço depois do moinho.
+- Seta do objetivo não sobe mais para cima da placa do objetivo.
+- Memórias do Rei ganharam marcador e detalhe de objetivo: espelhos, altar e defesa contra as sombras.
 
 P216.145 — VALDRAK: FESTA VIVA, ABERTURA NARRADA, LANTERNAS E INCÊNDIO
 - Abertura: o Rei velho narra (mesma voz dele, PT/EN — ElevenLabs) enquanto a câmera passa pela vila até o castelo,
