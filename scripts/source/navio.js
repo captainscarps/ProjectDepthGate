@@ -466,8 +466,8 @@ function __nvHoldTick(S) {
 }
 /* ── parte 8: o Kraken das Profundezas — três tentáculos rompem o convés; cada um tem a sua vida; a cabeça e a
    fenda ficam no mar ao lado da proa. A fenda só fecha quando os três caem. (arte procedural até o PixelLab) ── */
-const NV_KR_PX = 0;   // 1 quando scripts/gerar_kraken_pixellab.py instalar assets/pixel-art/navio/kraken-cabeca.png (arte do PixelLab no lugar do desenho por código)
-const NV_KR = { head: [124, 33.4], rift: [122, 27], tents: [[90, 0, "Esquerdo", "Left", "Izquierdo"], [101, 0, "Central", "Central", "Central"], [112, 0, "Direito", "Right", "Derecho"]] };
+const NV_KR_PX = 1;   // 1 quando scripts/gerar_kraken_pixellab.py instalar assets/pixel-art/navio/kraken-cabeca.png (arte do PixelLab no lugar do desenho por código)
+const NV_KR = { head: [125, 32.2], rift: [122, 27], tents: [[90, 0, "Esquerdo", "Left", "Izquierdo"], [101, 0, "Central", "Central", "Central"], [112, 0, "Direito", "Right", "Derecho"]] };
 function __nvKrakenTex(S) {
   if (S.textures.exists("nv-kraken")) return;
   const t = S.textures.createCanvas("nv-kraken", 340, 250), g = t.getContext(); g.imageSmoothingEnabled = !1;
@@ -506,13 +506,13 @@ function __nvKraken(S) {
   S.tweens.add({ targets: [K.rift, K.riftGl], alpha: { from: 0, to: .9 }, duration: 1600 });
   S.tweens.add({ targets: K.rift, angle: { from: -4, to: 4 }, duration: 1300, yoyo: !0, repeat: -1 });
   K.head = S.add.image(hc * T, hr * T + 260, "nv-kraken").setOrigin(.5, 1).setDepth(-5).setScale(.92);
-  if (NV_KR_PX) { const sw = () => S.textures.exists("nv-kraken-px") && K.head?.active && K.head.setTexture("nv-kraken-px").setScale(320 / S.textures.get("nv-kraken-px").getSourceImage().width);
+  if (NV_KR_PX) { const sw = () => S.textures.exists("nv-kraken-px") && K.head?.active && K.head.setTexture("nv-kraken-px").setScale(470 / S.textures.get("nv-kraken-px").getSourceImage().width);
     if (S.textures.exists("nv-kraken-px")) sw(); else { S.load.image("nv-kraken-px", "assets/pixel-art/navio/kraken-cabeca.png"); S.load.once("complete", sw); S.load.start() } }
   K.water = S.add.graphics().setDepth(-4);
   K.deco = [-1, 1].map(sx => { const hx = hc * T, hy = hr * T; return { ax: hx + sx * 110, ay: hy + 6, rx: hx + sx * 175, railY: hy - 30, dx: hx + sx * 235, dy: hy + 14, grow: 0, k: 0, lift: 0, sway: sx * 2, g: S.add.graphics().setDepth(-5) } });
   S.time.delayedCall(700, () => { __nvAmbC(S, "kraken-emerge.mp3", 1); cam.shake(1400, .008) });
   S.tweens.add({ targets: K.head, y: hr * T, duration: 2400, delay: 700, ease: "Quad.easeOut", onComplete: () => {
-    __nvAmbC(S, "kraken-roar.mp3", 1); S.tweens.add({ targets: K.head, y: K.head.y + 8, scaleX: 1.08, duration: 1500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } });
+    __nvAmbC(S, "kraken-roar.mp3", 1); S.tweens.add({ targets: K.head, y: K.head.y + 8, scaleX: K.head.scaleX * 1.04, duration: 1500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } });
   // os três tentáculos rompem o convés, um de cada vez
   const lv = Math.max(1, S.stats?.level || 1), HP = Math.round(38 + lv * 8);
   NV_KR.tents.forEach(([c, r, pt, en, es], i) => S.time.delayedCall(3400 + i * 650, () => {
@@ -547,7 +547,7 @@ function __nvTentPts(tn) {   // arco do mar, por cima da amurada, até a ponta n
 function __nvTentDraw(S, tn) {
   const g = tn.g; g.clear(); const pts = __nvTentPts(tn); if (pts.length < 3) return; const N = 22, hit = tn.hitT > 0;
   const R = s => 30 * Math.pow(1 - s, .6) + 9;
-  const C = hit ? [0xff9ab8, 0xffc0d8, 0xffe0ec] : [0x5c1646, 0x8a2a6a, 0xc04a92];
+  const C = hit ? [0xff9ab8, 0xffc0d8, 0xffe0ec] : [0x58205e, 0x93408c, 0xe0868a];
   for (let i = 0; i < pts.length; i++) g.fillStyle(0x1a0612, 1).fillCircle(pts[i][0], pts[i][1], R(i / N) + 3);
   for (let i = 0; i < pts.length; i++) g.fillStyle(C[0], 1).fillCircle(pts[i][0], pts[i][1] + R(i / N) * .12, R(i / N));
   for (let i = 0; i < pts.length; i++) { const r = R(i / N); g.fillStyle(C[1], 1).fillCircle(pts[i][0], pts[i][1] - r * .18, r * .8) }
@@ -565,7 +565,7 @@ function __nvKrakenTick(S, tm, dms) {
   const st = S.__nvSt, K = st.kr, P = S.player, T = 32; if (!K || K.done || !P) return; const dt = dms / 1000; K.t += dt;
   // água batendo na cabeça
   if (K.head) { const w = K.water; w.clear(); const hx = K.head.x, hy = NV_KR.head[1] * T + 6; for (let k = -9; k <= 9; k++) { const a = .35 + .35 * Math.sin(tm / 260 + k); w.fillStyle(0xd8eef8, a).fillRect(hx + k * 18 - 7, hy + Math.sin(tm / 300 + k * .8) * 4, 14, 3) } }
-  if (K.deco && !K.decoOff) for (const d of K.deco) { if (K.t > 3) d.grow = Math.min(1, d.grow + dt * .8); d.sway += dt * 1.3; d.lift = .25 + Math.sin(K.t * .9 + d.ax) * .2; __nvTentDraw(S, d) }
+  if (K.deco && !K.decoOff && !NV_KR_PX) for (const d of K.deco) { if (K.t > 3) d.grow = Math.min(1, d.grow + dt * .8); d.sway += dt * 1.3; d.lift = .25 + Math.sin(K.t * .9 + d.ax) * .2; __nvTentDraw(S, d) }
   if (S.uiOpen) { for (const tn of K.tents) __nvTentDraw(S, tn); return }
   let alive = 0, hp = 0, max = 0;
   for (const tn of K.tents) {
