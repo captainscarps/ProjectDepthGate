@@ -766,6 +766,46 @@
     "In Valdrak, a king became a prison to save his people.",
     "En Valdrak, un rey se convirtió en prisión para salvar a su pueblo."
    ]
+  ],
+  "a0_open": [
+   [
+    "narr",
+    "Valdrak. Antes da coroa, antes da névoa… eu era só um príncipe que fugia do castelo.",
+    "Valdrak. Before the crown, before the mist… I was just a prince who kept running away from the castle.",
+    "Valdrak. Antes de la corona, antes de la niebla… yo solo era un príncipe que huía del castillo."
+   ],
+   [
+    "narr",
+    "Lá embaixo havia um moinho, uma taberna, um riacho… e gente que sorria para mim sem saber quem eu era.",
+    "Down there was a windmill, a tavern, a stream… and people who smiled at me without knowing who I was.",
+    "Allí abajo había un molino, una taberna, un arroyo… y gente que me sonreía sin saber quién era yo."
+   ],
+   [
+    "narr",
+    "Naquele dia, a vila celebrava a colheita. Eu jurei que seria só por um dia.",
+    "That day, the village was celebrating the harvest. I swore it would only be for one day.",
+    "Aquel día, la aldea celebraba la cosecha. Juré que sería solo por un día."
+   ]
+  ],
+  "a1_lanterns": [
+   [
+    "mira",
+    "Olha, Aelric! As lanternas!",
+    "Look, Aelric! The lanterns!",
+    "¡Mira, Aelric! ¡Las linternas!"
+   ],
+   [
+    "narr",
+    "Por algumas horas, Valdrak brilhou. Eu queria que aquela noite nunca acabasse.",
+    "For a few hours, Valdrak shone. I wished that night would never end.",
+    "Durante unas horas, Valdrak brilló. Deseé que aquella noche nunca terminara."
+   ],
+   [
+    "narr",
+    "Então o sino tocou.",
+    "Then the bell rang.",
+    "Entonces sonó la campana."
+   ]
   ]
  },
  "ui": {

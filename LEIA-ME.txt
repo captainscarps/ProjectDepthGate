@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.144 · cache ded-web-v6.22.5-valdrak-legivel)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.145 · cache ded-web-v6.22.6-valdrak-festa)
+
+P216.145 — VALDRAK: FESTA VIVA, ABERTURA NARRADA, LANTERNAS E INCÊNDIO
+- Abertura: o Rei velho narra (mesma voz dele, PT/EN — ElevenLabs) enquanto a câmera passa pela vila até o castelo,
+  com faixas de cinema. Cena "a0_open" em scripts/valdrak_lines.json.
+- Festa da colheita: varais de bandeirinhas com lanternas de papel cruzando a praça, roda de dança de camponeses em
+  volta do poço, fogueira acesa; menos gente solta no centro.
+- Sons novos (ElevenLabs Sound Effects, scripts/gerar_valdrak_sons.py): ambiente "festa" (multidão, música folclórica,
+  crianças, brindes, galo, cachorro) no ato 1 e "invasao" (fogo, gritos, sino, corneta, vigas caindo) no ato 2.
+- Depois da taberna: entardecer, as lanternas acendem uma a uma, a fogueira cresce, o povo comemora, Mira e o Rei falam
+  ("a1_lanterns")… e o sino de alarme toca antes da invasão.
+- Invasão: fogo de verdade (chamas animadas em cachos, brasas subindo, fumaça escura) nas casas, plantações e na praça.
+- PixelLab sem créditos neste mês: arte nova (animações de festa, retratos dos moradores) fica para quando renovar.
 
 P216.144 — VALDRAK: TEXTOS LEGÍVEIS E MAIS INFORMAÇÃO NA TELA
 - Todos os textos da fase renderizados em alta resolução (antes ficavam borrados por causa da ampliação da interface).

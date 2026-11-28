@@ -131,11 +131,12 @@ class __ValdrakAntiga extends j.Scene {
     S.setupWeather(); S.isNight && S.setNight(!0);
     S.setupInput(); S.setupTouch();
     S.dlgBox(); S.state = {}; S.busy = !1;
-    S.game.audioEngine?.music?.("hub-theme"); S.game.audioEngine?.startAmbience?.("hub");
+    S.game.audioEngine?.music?.("hub-theme"); S.game.audioEngine?.startAmbience?.(S.mode === "prince" && !(S.startAct >= 2) ? "festa" : "hub");
+    S.mode === "prince" && !(S.startAct >= 2) && S.festa();
     S.events.once("shutdown", () => { try { window.__dubStop?.() } catch (e) { } });
     S.cameras.main.fadeIn(900, 0, 0, 0);
     if (S.isKing) { S.startMemory(); return }
-    if (S.startAct >= 2) S.toAct2(!0); else S.time.delayedCall(400, () => S.titleCard(__vT(__VL.ui.title), __vT(__VL.ui.subtitle), () => S.titleCard(__vT(__VL.ui.act1), "", () => S.say("a1_intro", () => { S.state.a1 = 1; S.setObj("o_mill"); S.hint.setText(S.keysHint()); S.time.delayedCall(9000, () => S.hint.setText("")) }))));
+    if (S.startAct >= 2) S.toAct2(!0); else S.time.delayedCall(400, () => S.opening(() => S.titleCard(__vT(__VL.ui.title), __vT(__VL.ui.subtitle), () => S.titleCard(__vT(__VL.ui.act1), "", () => S.say("a1_intro", () => { S.state.a1 = 1; S.setObj("o_mill"); S.hint.setText(S.keysHint()); S.time.delayedCall(9000, () => S.hint.setText("")) })))));
   }
   // sonho no Refúgio: tela escura, a voz do Rei, o fragmento da coroa
   dream() {
@@ -321,7 +322,7 @@ class __ValdrakAntiga extends j.Scene {
     const farmers = keys.filter(k => VM[k].farm), walkers = keys.filter(k => VM[k].walk && !VM[k].kid && !VM[k].farm), standers = (a => a.length ? a : keys.filter(k => !VM[k].kid && !VM[k].farm))(keys.filter(k => !VM[k].walk && !VM[k].kid)), kids = keys.filter(k => VM[k].kid);
     const pick = a => a[Math.floor(R() * a.length)];
     const GROUPS = [  // [x, y, raio, quantos, tipo]  tipo: w = anda · s = parado conversando · k = criança correndo
-      [1600, 930, 230, 9, "w"], [1500, 1000, 40, 2, "s"], [1720, 880, 40, 2, "s"], [1600, 960, 200, 3, "k"],
+      [1600, 930, 230, 5, "w"], [1500, 1000, 40, 2, "s"], [1720, 880, 40, 2, "s"], [1600, 960, 200, 3, "k"],
       [1430, 1185, 30, 1, "s"], [1785, 1180, 30, 1, "s"], [1410, 800, 30, 1, "s"], [1800, 800, 40, 2, "s"],
       [600, 1120, 90, 3, "s"], [700, 1090, 140, 2, "w"], [1100, 900, 220, 3, "w"], [2150, 920, 220, 3, "w"],
       [1600, 450, 160, 3, "w"], [1600, 330, 60, 2, "s"], [1580, 1400, 260, 3, "w"], [380, 1950, 160, 3, "f"],
@@ -419,6 +420,7 @@ class __ValdrakAntiga extends j.Scene {
     const S = this, hit = s => s && s.visible && s.active && s !== S.hero && Math.abs(s.x - x) < 13 && Math.abs(s.y - y) < 7;
     for (const id in S.npcs || {}) if (hit(S.npcs[id])) return !0;
     for (const v of S.vill || []) if (hit(v.s)) return !0;
+    for (const d of S.dancers || []) if (hit(d)) return !0;
     for (const r of S.rescueNpcs || []) if (!r.go && hit(r.s)) return !0;
     return !1;
   }
@@ -540,7 +542,7 @@ class __ValdrakAntiga extends j.Scene {
       if (!st.tasks.mom && S.near2(N.mom.x, N.mom.y)) S.offer(N.mom.x, N.mom.y, __vT(ui.talk), () => S.say("a1_mom", () => { st.tasks.mom = 1; S.setObj("o_tico") }));
       if (st.tasks.mom && !st.tasks.tico && S.near2(N.tico.x, N.tico.y)) S.offer(N.tico.x, N.tico.y, __vT(ui.talk), () => S.say("a1_tico", () => { st.tasks.tico = 1; S.walkTo(N.tico, N.mom.x + 30, N.mom.y + 6, 2600, "vk-tico-walk", "vk-tico-idle"); S.time.delayedCall(2700, () => S.say("a1_mom_done", () => { st.tasks.ticoDone = 1; S.nextTask() })) }));
     }
-    if (st.a1 === 3 && S.near2(sp.tavernDoor[0], sp.tavernDoor[1] + 40, 130)) S.offer(sp.tavernDoor[0], sp.tavernDoor[1], __vT(ui.talk), () => S.say("a1_tavern", () => S.toAct2()));
+    if (st.a1 === 3 && S.near2(sp.tavernDoor[0], sp.tavernDoor[1] + 40, 130)) S.offer(sp.tavernDoor[0], sp.tavernDoor[1], __vT(ui.talk), () => S.say("a1_tavern", () => S.lanterns(() => S.toAct2())));
     // Ato II
     if (st.a2 === 2 && S.near2(sp.well[0], sp.well[1], 90)) S.offer(sp.well[0], sp.well[1], __vT(ui.talk), () => S.say("a2_well", () => S.toAct3()));
     if (st.a2 === 1 && S.rescueNpcs) for (const r of S.rescueNpcs) if (!r.go && S.near2(r.s.x, r.s.y, 70)) S.offer(r.s.x, r.s.y, __vT(ui.help), () => { const first = !S.saidRescue && r.i === 0; first && (S.saidRescue = !0); const go = () => { r.go = !0; S.runners.push(r); S.anims.exists(r.walk) && r.s.play(r.walk, !0); r.s.anims.timeScale = 1.35 }; first ? S.say("a2_rescue", go) : go() });
@@ -591,6 +593,92 @@ class __ValdrakAntiga extends j.Scene {
     S.time.delayedCall(400, go);
   }
   queen(x, y) { const S = this; const q = S.add.sprite(x, y, "vk-elyndra-queen-idle", 0).setOrigin(.5, .99).setScale(__vScale(S, "vk-aelric-king-idle", "king") * .96); q.play("vk-q-idle"); q.setDepth(y); return q }
+  /* ══ p216.145: a festa da colheita (bandeirinhas, lanternas de papel, roda de dança no poço, fogueira) ══ */
+  festa() {
+    const S = this, VM = S.cache.json.get("vk-vill") || {}; try { typeof __FX !== "undefined" && __FX.tex(S) } catch (e) {}
+    if (!S.anims.exists("torch-flame-burn") && S.textures.exists("torch-flame")) S.anims.create({ key: "torch-flame-burn", frames: S.anims.generateFrameNumbers("torch-flame", { start: 0, end: S.textures.get("torch-flame").frameTotal > 10 ? 15 : 5 }), frameRate: 14, repeat: -1 });
+    // varais de bandeirinhas presos no alto dos quatro postes de luz da praça, cruzando sobre o poço
+    const P = [[1460, 816], [1740, 816], [1735, 996], [1470, 996]];
+    S.buntS = [[P[0], P[1], 24], [P[3], P[2], 24], [P[0], P[2], 34], [P[1], P[3], 34]];
+    S.buntG = S.add.graphics().setDepth(8990); S.lants = [];
+    S.buntS.forEach(([a, b], si) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 34; d < L - 20; d += 52) { const t = d / L, g = S.add.image(0, 0, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb050).setScale(.11).setAlpha(0).setDepth(9003); S.lants.push({ si, t, g, c: [0xff6040, 0xffd060, 0xff9a30][S.lants.length % 3] }) } });
+    S.drawBunt = tm => {
+      const G = S.buntG, COL = [0xc8323c, 0xf2c94c, 0x3c78c8, 0x4caf50, 0xf4ecda]; G.clear();
+      const pt = (si, t) => { const [[ax, ay], [bx, by], sag] = S.buntS[si], w = Math.sin(tm / 900 + si) * 2; return [ax + (bx - ax) * t, ay + (by - ay) * t + Math.sin(Math.PI * t) * (sag + w)] };
+      S.buntS.forEach((sd, si) => {
+        G.lineStyle(2, 0x3a2a1a, .9).beginPath(); for (let k = 0; k <= 24; k++) { const [x, y] = pt(si, k / 24); k ? G.lineTo(x, y) : G.moveTo(x, y) } G.strokePath();
+        const L = Math.hypot(sd[1][0] - sd[0][0], sd[1][1] - sd[0][1]);
+        for (let d = 10, n = 0; d < L - 8; d += 17, n++) { const [x, y] = pt(si, d / L), f = Math.sin(tm / 260 + n * 1.7) * 1.6; G.fillStyle(COL[(n + si) % 5], 1).fillTriangle(x - 6, y, x + 6, y, x + f, y + 13); G.lineStyle(1, 0x2a1a10, .5).strokeTriangle(x - 6, y, x + 6, y, x + f, y + 13) }
+      });
+      for (const l of S.lants) { const [x, y] = pt(l.si, l.t); G.fillStyle(0x3a2a1a, 1).fillRect(x - 1, y, 2, 4); G.fillStyle(S.__lit ? l.c : 0xd8c8a0, 1).fillRoundedRect(x - 6, y + 4, 12, 14, 4); G.lineStyle(1, 0x5a3a20, .8).strokeRoundedRect(x - 6, y + 4, 12, 14, 4); S.__lit && G.fillStyle(0xfff4c0, .95).fillRect(x - 2, y + 7, 4, 8); l.g.setPosition(x, y + 11) }
+    };
+    S.drawBunt(0);
+    // roda de dança em volta do poço: camponeses de mãos dadas, pulinho no passo
+    const keys = Object.keys(VM).filter(k => /^camp-/.test(k) && VM[k].walk && !VM[k].kid && !VM[k].farm && !/^camp-moca-[12]$/.test(k));
+    S.dancers = []; S.danceA = 0;
+    for (let i = 0; i < 6 && keys.length; i++) { const k = keys[i % keys.length], t = "vkv-" + k; if (!S.textures.exists(t)) continue;
+      const d = S.add.sprite(1600, 925, t, 0).setOrigin(.5, .99).setScale(__vScale(S, t, "adult")); S.anims.exists("vkv-m-" + k) && d.play({ key: "vkv-m-" + k, timeScale: 1.25 }); d.ph = i / 6 * Math.PI * 2; S.dancers.push(d) }
+    // fogueira da festa (acesa de dia, cresce quando as lanternas acendem)
+    const fx = 1790, fy = 950; S.block(fx - 18, fy - 12, fx + 18, fy + 2);
+    S.textures.exists("hub-campfire") && S.add.image(fx, fy, "hub-campfire").setOrigin(.5, 1).setDepth(fy - 2);
+    S.bonfire = S.textures.exists("torch-flame") ? S.add.sprite(fx, fy - 6, "torch-flame", 0).setOrigin(.5, 1).setScale(2.4).setDepth(fy).play("torch-flame-burn") : null;
+    S.bonGlow = S.add.image(fx, fy - 14, "light").setBlendMode(j.BlendModes.ADD).setTint(0xff9a40).setScale(.7).setAlpha(.35).setDepth(9002);
+    S.tweens.add({ targets: S.bonGlow, alpha: { from: .25, to: .45 }, duration: 380, yoyo: !0, repeat: -1 });
+    S.events.on("update", S.__festaUpd = (t, dt) => {
+      if (!S.dancers) return; S.danceA += dt / 1000 * .55; (S.__bf = (S.__bf || 0) + 1) % 3 || S.drawBunt(t);
+      for (const d of S.dancers) { const a = S.danceA + d.ph, x = 1600 + Math.cos(a) * 80, y = 922 + Math.sin(a) * 52; d.setFlipX(-Math.sin(a) < 0).setPosition(x, y - Math.abs(Math.sin(t / 150 + d.ph)) * 3).setDepth(y) }
+    });
+  }
+  festaOff() { const S = this; S.events.off("update", S.__festaUpd); for (const d of S.dancers || []) d.destroy(); S.dancers = null; S.buntG?.destroy(); for (const l of S.lants || []) l.g.destroy(); S.lants = []; }
+  /* som solto de um ambiente (ElevenLabs) tocado na hora certa, no canal de AMBIENTE */
+  amb1(file, vol = 1) {
+    const E = this.game.audioEngine; if (!E?.ctx || !E.ambientBus) return;
+    fetch("assets/audio/ambient/bioma/" + file).then(r => r.arrayBuffer()).then(a => new Promise((ok, ko) => E.ctx.decodeAudioData(a, ok, ko))).then(b => { const s = E.ctx.createBufferSource(), g = E.ctx.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(E.ambientBus); s.start() }).catch(() => {});
+  }
+  /* abertura: o Rei velho narra sobre a vila enquanto a câmera passa pelo moinho, pela praça em festa e pelo castelo */
+  opening(done) {
+    const S = this, cam = S.cameras.main, LW = S.LW, LH = S.LH, sp = S.M.spots;
+    const top = S.add.rectangle(LW / 2, 0, LW, 52, 0).setOrigin(.5, 0), bot = S.add.rectangle(LW / 2, LH, LW, 30, 0).setOrigin(.5, 1); S.ui.addAt([top, bot], 0);
+    S.objBg?.setVisible(!1); cam.stopFollow(); cam.centerOn(sp.millLever[0] + 120, sp.millLever[1] - 40);
+    S.time.delayedCall(300, () => cam.pan(sp.festival[0], sp.festival[1] + 40, 9000, "Sine.easeInOut", !0, (c, p) => { p >= 1 && cam.pan(sp.gate[0], (S.M.wallH || 192) + 120, 6000, "Sine.easeInOut") }));
+    S.time.delayedCall(2200, () => S.amb1("festa-e0.mp3", .8));
+    S.say("a0_open", () => {
+      cam.pan(S.hero.x, S.hero.y, 1100, "Sine.easeInOut", !0, (c, p) => { if (p < 1) return; cam.startFollow(S.hero, !0, .12, .12); S.objBg?.setVisible(!0);
+        S.tweens.add({ targets: [top, bot], alpha: 0, duration: 500, onComplete: () => { top.destroy(); bot.destroy() } }); done() });
+    });
+  }
+  /* entardecer: as lanternas da praça acendem uma a uma, a fogueira cresce, o povo comemora… e o sino toca */
+  lanterns(done) {
+    const S = this, cam = S.cameras.main, sp = S.M.spots; if (!S.lants?.length) { done(); return }
+    S.busy = !0; S.setObj(null); cam.fadeOut(700);
+    S.time.delayedCall(720, () => {
+      S.night.fillColor = 0x2a1840; S.night.fillAlpha = .42;
+      S.hero.setPosition(1600, 1060); S.npcs.mira?.setPosition(1560, 1066).setVisible(!0);
+      cam.fadeIn(700); cam.stopFollow(); cam.pan(1600, 920, 900, "Sine.easeInOut");
+      S.lants.forEach((l, i) => S.time.delayedCall(900 + i * 140, () => { S.__lit = 1; S.tweens.add({ targets: l.g, alpha: { from: 0, to: .7 }, duration: 260 }); S.tweens.add({ targets: l.g, alpha: .45, duration: 700 + Math.random() * 500, yoyo: !0, repeat: -1, delay: 300 }) }));
+      const tLit = 900 + S.lants.length * 140;
+      S.time.delayedCall(tLit, () => { S.bonfire && S.tweens.add({ targets: S.bonfire, scale: 3.6, duration: 700 }); S.tweens.add({ targets: S.bonGlow, scale: 1.4, duration: 700 }); S.amb1("festa-e0.mp3", 1); S.amb1("festa-e5.mp3", .8);
+        S.say("a1_lanterns", () => {
+          S.game.audioEngine?.startAmbience?.("invasao"); S.amb1("invasao-e1.mp3", 1.1); S.time.delayedCall(900, () => S.amb1("invasao-e3.mp3", 1));
+          cam.shake(700, .004); S.tweens.add({ targets: S.night, fillAlpha: .6, duration: 1200 });
+          S.time.delayedCall(1500, () => { cam.startFollow(S.hero, !0, .12, .12); S.busy = !1; done() });
+        });
+      });
+    });
+  }
+  /* incêndio: chamas animadas em cachos, brasas subindo e fumaça escura — por cima da noite, para brilhar */
+  fire(x, y) {
+    const S = this; try { typeof __FX !== "undefined" && __FX.tex(S) } catch (e) {}
+    if (!S.anims.exists("torch-flame-burn") && S.textures.exists("torch-flame")) S.anims.create({ key: "torch-flame-burn", frames: S.anims.generateFrameNumbers("torch-flame", { start: 0, end: S.textures.get("torch-flame").frameTotal > 10 ? 15 : 5 }), frameRate: 14, repeat: -1 });
+    const R = Math.random;
+    if (S.textures.exists("torch-flame")) for (let i = 0; i < 4; i++) { const f = S.add.sprite(x + (i - 1.5) * 16 + (R() - .5) * 8, y + (R() - .5) * 10, "torch-flame", 0).setOrigin(.5, 1).setScale(2.2 + R() * 1.4).setDepth(9001).setAlpha(.95); f.play({ key: "torch-flame-burn", randomFrame: !0, timeScale: .8 + R() * .5 }) }
+    const g = S.add.image(x, y - 20, "light").setTint(0xff7a20).setBlendMode(j.BlendModes.ADD).setScale(1.3).setAlpha(.5).setDepth(9002);
+    S.tweens.add({ targets: g, alpha: { from: .32, to: .55 }, scale: { from: 1.2, to: 1.4 }, duration: 260 + R() * 200, yoyo: !0, repeat: -1 });
+    try {
+      S.textures.exists("fx2-smoke") && S.add.particles(x, y - 50, "fx2-smoke", { frequency: 260, lifespan: { min: 2200, max: 3200 }, speedY: { min: -40, max: -24 }, speedX: { min: -8, max: 14 }, scale: { start: .9, end: 2.6 }, alpha: { start: .38, end: 0 }, tint: 0x1a1414, x: { min: -30, max: 30 } }).setDepth(9001);
+      S.textures.exists("fx2-dot") && S.add.particles(x, y - 30, "fx2-dot", { frequency: 120, lifespan: { min: 900, max: 1600 }, speedY: { min: -90, max: -40 }, speedX: { min: -25, max: 25 }, scale: { start: .5, end: 0 }, alpha: { start: 1, end: 0 }, tint: [0xffd060, 0xff8020], blendMode: "ADD", x: { min: -30, max: 30 } }).setDepth(9003);
+    } catch (e) {}
+  }
   walkTo(spr, x, y, ms, animW, animI, cb) { const S = this; spr.setFlipX(x < spr.x); animW && spr.play(animW, !0); S.tweens.add({ targets: spr, x, y, duration: ms, onUpdate: () => spr.setDepth(spr.y), onComplete: () => { animI && spr.play(animI, !0); cb?.() } }) }
   crowd(n, cx, cy, rx, ry, opt = {}) {
     const S = this, VM = S.cache.json.get("vk-vill") || {}, keys = Object.keys(VM).filter(k => /^(camp-|menino-)/.test(k)), R = Math.random, out = [];
@@ -708,7 +796,9 @@ class __ValdrakAntiga extends j.Scene {
       S.npcs.mira.setPosition(sp.festival[0] - 40, sp.festival[1] + 30); S.npcs.bram.setPosition(sp.festival[0] + 50, sp.festival[1] + 30);
       S.hero.setPosition(sp.festival[0], sp.festival[1] + 60);
       // fogo nas plantações e casas
-      for (const [x, y] of [[300, 1900], [600, 1950], [900, 1870], [1100, 760], [2150, 760], [2400, 1500], [1850, 1500], [2100, 1700]]) { const f = S.add.image(x, y, "light").setTint(0xff7a20).setBlendMode(j.BlendModes.ADD).setScale(1.6).setAlpha(.7).setDepth(9002); S.tweens.add({ targets: f, alpha: { from: .45, to: .85 }, scale: { from: 1.4, to: 1.8 }, duration: 260 + Math.random() * 200, yoyo: !0, repeat: -1 }) }
+      S.festaOff(); S.game.audioEngine?.startAmbience?.("invasao");
+      for (const [x, y] of [[300, 1900], [600, 1950], [900, 1870], [1100, 760], [2150, 760], [2400, 1500], [1850, 1500], [2100, 1700], [1460, 760], [1740, 780], [1500, 1060]]) S.fire(x, y);
+      for (const [x, y] of []) { const f = S.add.image(x, y, "light").setTint(0xff7a20).setBlendMode(j.BlendModes.ADD).setScale(1.6).setAlpha(.7).setDepth(9002); S.tweens.add({ targets: f, alpha: { from: .45, to: .85 }, scale: { from: 1.4, to: 1.8 }, duration: 260 + Math.random() * 200, yoyo: !0, repeat: -1 }) }
       S.cameras.main.fadeIn(700); S.busy = !1;
       S.titleCard(__vT(__VL.ui.act2), "", () => S.say("a2_alarm", () => S.startRaid()));
     });
