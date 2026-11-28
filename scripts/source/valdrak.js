@@ -38,7 +38,12 @@ class __ValdrakAntiga extends j.Scene {
     const sp = { "aelric-young": ["idle", "idle2", "walk", "run", "attack1", "attack2", "jump", "hurt", "dead"], "aelric-king": ["idle", "dialogue", "walk", "attack", "protection", "special"], "elyndra-queen": ["idle", "walk", "attack", "protection", "shield", "special", "dialogue"] };
     ex("vk-shade") || L.spritesheet("vk-shade", "assets/pixel-art/enemies/necro-shade.png", { frameWidth: 76, frameHeight: 89 });
     if (this.mode === "mem2") { ex("vk-tground") || L.image("vk-tground", P + "map/temple-ground.png"); ex("vk-tprops") || L.atlas("vk-tprops", P + "map/temple-props.png", P + "map/temple-props.json"); this.cache.json.exists("vk-temple") || L.json("vk-temple", P + "map/temple.json") }
-    for (const who in sp) for (const a of sp[who]) ex(`vk-${who}-${a}`) || L.spritesheet(`vk-${who}-${a}`, `${P}${who}-${a}.png`, { frameWidth: 128, frameHeight: 128 });
+    // p216.147: o Rei e a Guardiã usam SÓ as folhas redesenhadas (story/rei-sp-*, story/guardia-sp-*). As versões novas
+    // existem paradas e falando; andar/golpe/defesa usam essas mesmas poses até o PixelLab gerar as próprias (regra: nada
+    // da arte antiga). O escudo da Elyndra é só o efeito mágico e continua.
+    const NEW = { "aelric-king": { idle: "rei-sp-idle", dialogue: "rei-sp-talk", walk: "rei-sp-idle", attack: "rei-sp-talk", protection: "rei-sp-idle", special: "rei-sp-talk" },
+      "elyndra-queen": { idle: "guardia-sp-idle", dialogue: "guardia-sp-talk", walk: "guardia-sp-idle", attack: "guardia-sp-talk", protection: "guardia-sp-idle", special: "guardia-sp-talk" } };
+    for (const who in sp) for (const a of sp[who]) { const nf = NEW[who]?.[a]; ex(`vk-${who}-${a}`) || L.spritesheet(`vk-${who}-${a}`, nf ? `assets/pixel-art/story/${nf}.png` : `${P}${who}-${a}.png`, { frameWidth: 128, frameHeight: 128 }) }
     for (const t of ["e", "s", "n", "se", "ne"]) ex("vk-ay-w-" + t) || L.spritesheet("vk-ay-w-" + t, `${P}aelric-young-w-${t}.png`, { frameWidth: 128, frameHeight: 128 });   // p216.137: andar em todas as direções (PixelLab)
     for (const k of ["peasant-1", "peasant-2", "peasant-3", "peasant-4"]) ex(k) || L.spritesheet(k, `assets/pixel-art/npc/${k}.png`, { frameWidth: 128, frameHeight: 128 });
     ex("elf-1") || L.spritesheet("elf-1", "assets/pixel-art/npc/elf-1.png", { frameWidth: 128, frameHeight: 128 });
@@ -54,10 +59,10 @@ class __ValdrakAntiga extends j.Scene {
     for (const t of ["e", "s", "n", "se", "ne"]) { const T = "vk-ay-w-" + t; if (!this.textures.exists(T) || A.exists(T)) continue; const n = this.textures.get(T).frameTotal - 1; A.create({ key: T, frames: A.generateFrameNumbers(T, { start: 1, end: n - 1 }), frameRate: t === "e" ? 13 : 10, repeat: -1 }) }
     mk("vk-k-idle", "vk-aelric-king-idle", 7);
     // rei adulto (memórias): mesmas chaves do príncipe com o prefixo vk-ak-
-    mk("vk-ak-idle", "vk-aelric-king-idle", 7); mk("vk-ak-idle2", "vk-aelric-king-dialogue", 7); mk("vk-ak-walk", "vk-aelric-king-walk", 12); mk("vk-ak-run", "vk-aelric-king-walk", 17);
+    mk("vk-ak-idle", "vk-aelric-king-idle", 7); mk("vk-ak-idle2", "vk-aelric-king-dialogue", 7); mk("vk-ak-walk", "vk-aelric-king-walk", 8); mk("vk-ak-run", "vk-aelric-king-walk", 10);
     mk("vk-ak-attack1", "vk-aelric-king-attack", 14, 0); mk("vk-ak-attack2", "vk-aelric-king-attack", 16, 0); mk("vk-ak-jump", "vk-aelric-king-protection", 8, 0);
     mk("vk-ak-hurt", "vk-aelric-king-protection", 10, 0); mk("vk-ak-dead", "vk-aelric-king-protection", 6, 0); mk("vk-ak-special", "vk-aelric-king-special", 6, 0);
-    mk("vk-q-idle", "vk-elyndra-queen-idle", 7); mk("vk-q-walk", "vk-elyndra-queen-walk", 12); mk("vk-q-atk", "vk-elyndra-queen-attack", 12, 0); mk("vk-q-prot", "vk-elyndra-queen-protection", 8, 0);
+    mk("vk-q-idle", "vk-elyndra-queen-idle", 7); mk("vk-q-walk", "vk-elyndra-queen-walk", 8); mk("vk-q-atk", "vk-elyndra-queen-attack", 12, 0); mk("vk-q-prot", "vk-elyndra-queen-protection", 8, 0);
     mk("vk-q-shield", "vk-elyndra-queen-shield", 10, 0); mk("vk-q-talk", "vk-elyndra-queen-dialogue", 8);
     mk("vk-s-idle", "vk-shade", 6, -1, 0, 3); mk("vk-s-walk", "vk-shade", 12, -1, 4, 15); mk("vk-s-atk", "vk-shade", 14, 0, 16, 22); mk("vk-s-die", "vk-shade", 10, 0, 23, 27);
     mk("vk-mira-idle", "elf-1", 6, -1, 0, 5); mk("vk-mira-walk", "elf-1", 11, -1, 32, 43);
@@ -213,6 +218,7 @@ class __ValdrakAntiga extends j.Scene {
   speaker(who) {
     const sp = __VL.speakers[who] || {}, S = this;
     if (who === "hero") { const nm = (typeof __HN !== "undefined" && __HN[S.cls]) || S.cls; return { name: String(nm).toUpperCase(), por: "hero-" + S.cls.toLowerCase() + "-p-talk", tex: this.textures.exists("mk4b-" + S.cls.toLowerCase()) ? "mk4b-" + S.cls.toLowerCase() : "__DEFAULT", sc: .9, cls: S.cls } }
+    if (who === "narr") return { name: sp.name ? __vT(sp.name) : "AELRIC", por: "rei-p-talk", tex: "vk-aelric-king-idle", sc: .95 };
     if (who === "elyndra") return { name: sp.name ? __vT(sp.name) : "ELYNDRA", por: "guardia-p-talk", tex: "vk-elyndra-queen-idle", sc: .95 };
     const T = { aelric: ["vk-aelric-young-idle", .95], narr: ["vk-aelric-king-idle", .95], king: ["vk-aelric-king-idle", .95], mira: ["elf-1", .9], baker: ["vkv-camp-moca-1", .85], mom: ["vkv-camp-moca-2", .85], smith: ["peasant-1", .85], tico: ["menino", 1.1], bram: ["vkv-bram", .85], villager: ["vkv-camp-lavrador-1", .85], farmer: ["vkv-camp-lavrador-0", .85], council: ["vkv-camp-lavrador-2", .85], chief: ["vk-chief", 1.1], halvard: ["vk-aelric-king-idle", .95] }[who] || ["__DEFAULT", 1];
     return { name: sp.name ? __vT(sp.name) : who, tex: T[0], sc: T[1], dark: who === "halvard" || who === "king" };
@@ -303,6 +309,13 @@ class __ValdrakAntiga extends j.Scene {
     S.objArrow.setVisible(!0).setPosition(ax, ay).setRotation(a);
     const m = Math.round(Math.hypot(tg[0] - S.hero.x, tg[1] - S.hero.y) / 32);
     S.objD.setVisible(!0).setText(m + " m").setPosition(S.objArrow.x - Math.cos(a) * 18, S.objArrow.y - Math.sin(a) * 14);
+  }
+  /* p216.147: Rei e Guardiã ainda sem folha de caminhada própria — enquanto andam, balançam e sobem a cada passo */
+  stepFx(t) {
+    const L = [this.hero, this.qn].filter(Boolean);
+    for (const o of L) { const k = o.anims?.currentAnim?.key || "", w = /^(vk-ak-(walk|run)|vk-q-walk)$/.test(k) && o.anims.isPlaying;
+      if (w) { const ph = t / (k.endsWith("run") ? 95 : 130); o.setOrigin(.5, .99 + Math.abs(Math.sin(ph)) * .028); o.setAngle(Math.sin(ph) * 2.4); o.__st = 1 }
+      else if (o.__st) { o.__st = 0; o.setOrigin(.5, .99); o.setAngle(0) } }
   }
   /* nome em cima de quem está perto (os personagens com fala) e o nome do lugar quando se chega nele */
   updInfo() {
@@ -474,7 +487,7 @@ class __ValdrakAntiga extends j.Scene {
       (pad.a || pad.b || pad.x2 || pad.run || Math.abs(pad.x) > .3 || Math.abs(pad.y) > .3) && (S.__dev = "gamepad") }
     // p216.143: botões de toque só com toque; marcador do objetivo; destrava se ficar "ocupado" sem fala por muito tempo
     if (S.tBtns) { const on = S.dev() === "touch"; if (on !== S.__tOn) { S.__tOn = on; S.tBtns.forEach(o => o.setVisible(on)); S.joy.base.setVisible(on); S.joy.knob.setVisible(on) } }
-    S.updObj(); S.updInfo();
+    S.updObj(); S.updInfo(); S.stepFx(t);
     if (S.__devShown !== S.dev() && S.hint.text && S.hint.text === S.__hintTxt) S.hint.setText(S.keysHint()); S.__devShown = S.dev(); S.__hintTxt = S.hint.text;
     if (S.busy && !S.dlg.vis && !S.__cine) { S.__busyT = (S.__busyT || 0) + dtMs; if (S.__busyT > 30000) { S.__busyT = 0; S.busy = !1; console.warn("[valdrak] destravado: ocupado sem fala por 30 s") } } else S.__busyT = 0;
     if (Phaser_JD(k.use) || Phaser_JD(k.u3)) S.dlg.vis ? S.dlgNext() : S.use();

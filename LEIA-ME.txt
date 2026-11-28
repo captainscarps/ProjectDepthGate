@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.146 · cache ded-web-v6.22.7-valdrak-varredura)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.147 · cache ded-web-v6.22.8-rei-novo)
+
+P216.147 — VALDRAK USA O REI E A GUARDIÃ REDESENHADOS
+- As memórias do Rei, o final, o sonho e a narração usavam o Aelric antigo (manto branco) e a Elyndra antiga. Agora
+  usam só as folhas redesenhadas do p216.44: story/rei-sp-idle/-talk (coroa, ombreiras douradas, túnica verde, capa
+  branca e lilás) e story/guardia-sp-idle/-talk. Retrato da narração = rei-p-talk.
+- As versões novas só existem paradas e falando: andar, golpe e defesa usam essas poses, com passo (balanço e subidinha)
+  enquanto andam, até o PixelLab gerar as animações próprias.
+- Folhas antigas apagadas do projeto (assets/pixel-art/valdrak/aelric-king-*.png e elyndra-queen-*.png). Fica só
+  elyndra-queen-shield.png, que é o efeito mágico do escudo.
 
 P216.146 — VALDRAK: VARREDURA DE SOBREPOSIÇÕES E ERROS
 Varredura automática do mapa (props × prédios, personagens × colisão, alcance a partir do início), fotos do mapa inteiro
