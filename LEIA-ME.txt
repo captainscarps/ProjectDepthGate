@@ -1,4 +1,22 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.151 · cache ded-web-v6.23.2-navio-etapa1)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.152 · cache ded-web-v6.23.3-navio-kraken)
+
+P216.152 — NAVIO REFINADO + CHEFE KRAKEN DAS PROFUNDEZAS (MISSÃO DO NAVIO)
+- Navio redesenhado no estilo das referências (ainda por código até o PixelLab): tábuas alaranjadas com contorno, brilho,
+  veios e pregos; amurada grossa com balaústres e postes com ponta de ferro rebitada; cabine do capitão com mapa, estante,
+  porta e velas; leme de madeira e latão; escada do tombadilho com corrimão; grade e escotilha com cantoneiras de ferro;
+  casco com cintas de ferro, janelas quadradas acesas e âncora; peças com profundidade (barris com aros, caixotes, baús,
+  sacos, canhões com carreta, pirâmides de balas, rolos de corda, bandeira de caveira); enfrechates (rede de corda) e
+  lanternas penduradas nos mastros.
+- Parte 8, chefe final: ao cair Morvan a fenda não fecha (algo a segura do mar). O herói volta ao convés e o Kraken
+  surge ao lado da proa com a fenda no céu atrás dele; três tentáculos (Esquerdo, Central, Direito) rompem as tábuas,
+  cada um com a própria barra de vida, e a barra do chefe soma os três. Cada tentáculo mira o herói, marca a área e o
+  caminho do golpe em vermelho e bate no convés; caído no chão leva mais dano. Ao cortar um, os outros ficam mais
+  rápidos. Com os três cortados o Kraken afunda e a Guardiã fecha a fenda.
+- Rótulo do mini-chefe corrigido para "Morvan, o Afogado".
+- Sons novos do Kraken no ElevenLabs (rugido, emergir, romper tábuas, batida, dor, recolher, afundar):
+  scripts/gerar_kraken_sons.py → assets/audio/ambient/bioma/kraken-*.mp3.
+- 12 falas novas dubladas (PT/EN) com as mesmas vozes: Guardiã, Scarps e o vigia.
+- Teste: window.__navioNow("WARRIOR") e window.__nvDbg.kraken(cena).
 
 P216.151 — MISSÃO DO NAVIO DO CAPITÃO SCARPS: ETAPA 1 (EM CONSTRUÇÃO, AINDA SEM ENTRADA PARA O JOGADOR)
 Roteiro: documento "Missão: O Navio do Capitão Scarps" (Docs). Fase própria dentro da cena Game, com o herói da campanha

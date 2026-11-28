@@ -56,75 +56,112 @@ function __buildNavioLevel(cfg = {}) {
     palette: { floor: 0x6b4a2c, wall: 0x3a2616, accent: 0xffb050, light: 0xffc870 }, lightPreset: { color: 0xffc070, radius: 170, intensity: .95 } };
   try { if (typeof ud !== "undefined") ud.navio = "Corvo do Mar"; if (typeof Ns !== "undefined") Ns["biome.navio"] = "Corvo do Mar"; if (typeof _s !== "undefined") _s["biome.navio"] = "The Sea Raven" } catch (e) {}
 })();
-/* ── desenho do navio (provisório, procedural) ── */
+/* ── desenho do navio (provisório até o PixelLab, no estilo das referências do Rafael) ──
+   Paleta quente: tábuas alaranjadas com contorno escuro e brilho em cima, ferro cinza com rebites, cordas douradas,
+   janelas com luz âmbar. O convés e a amurada do fundo ficam num canvas no chão; a amurada da frente e o casco num
+   canvas à frente do herói; barris, caixotes, baú, sacos, canhões e balas são peças com profundidade pela base. */
+const NVP = { pl: [176, 106, 53], plL: [207, 138, 75], plD: [90, 46, 20], plS: [138, 79, 38], rl: [139, 74, 34], rlL: [192, 122, 62], ol: [58, 26, 10],
+  ir: [111, 116, 128], irL: [185, 190, 200], irD: [59, 63, 72], hu: [107, 58, 30], huL: [140, 80, 42], huD: [46, 23, 10], rp: [201, 154, 90], rpL: [232, 192, 124], rpD: [122, 83, 38],
+  win: [255, 194, 90], winD: [255, 150, 46], red: [176, 35, 42], redD: [122, 20, 24], bone: [240, 230, 208] };
+const __c = (a, k = 0) => `rgb(${Math.max(0, Math.min(255, a[0] + k)) | 0},${Math.max(0, Math.min(255, a[1] + k * .7)) | 0},${Math.max(0, Math.min(255, a[2] + k * .45)) | 0})`;
+function __nvProps(S) {   // texturas das peças (uma vez)
+  if (S.textures.exists("nv-barrel2")) return;
+  const mk = (k, w, h, f) => { const t = S.textures.createCanvas(k, w, h), g = t.getContext(); g.imageSmoothingEnabled = !1; f(g, w, h); t.refresh() };
+  const R = (g, col, x, y, w, h) => { g.fillStyle = typeof col === "string" ? col : __c(col); g.fillRect(x, y, w, h) };
+  mk("nv-barrel2", 34, 44, g => { R(g, NVP.ol, 3, 2, 28, 41); R(g, NVP.rl, 4, 3, 26, 39); R(g, NVP.rlL, 7, 3, 6, 39); R(g, [110, 58, 26], 22, 3, 6, 39); for (const y of [7, 20, 33]) { R(g, NVP.irD, 3, y, 28, 4); R(g, NVP.irL, 4, y, 26, 1) } R(g, [90, 48, 22], 6, 0, 22, 4); R(g, NVP.ol, 5, 0, 24, 1); R(g, [70, 36, 16], 8, 1, 18, 2) });
+  mk("nv-crate2", 44, 42, g => { R(g, NVP.ol, 0, 0, 44, 42); R(g, NVP.pl, 2, 2, 40, 38); R(g, NVP.plL, 2, 2, 40, 3); for (const x of [2, 38]) R(g, NVP.plD, x, 2, 4, 38); for (const y of [2, 36]) R(g, NVP.plD, 2, y, 40, 4); g.strokeStyle = __c(NVP.plD); g.lineWidth = 4; g.beginPath(); g.moveTo(6, 6); g.lineTo(38, 36); g.stroke(); R(g, NVP.irL, 4, 4, 3, 3); R(g, NVP.irL, 37, 4, 3, 3); R(g, NVP.irL, 4, 35, 3, 3); R(g, NVP.irL, 37, 35, 3, 3) });
+  mk("nv-chest2", 52, 40, g => { R(g, NVP.ol, 2, 8, 48, 31); R(g, NVP.rl, 3, 9, 46, 29); R(g, NVP.rlL, 3, 9, 46, 3); g.fillStyle = __c(NVP.ol); g.beginPath(); g.ellipse(26, 10, 24, 9, 0, Math.PI, 0); g.fill(); g.fillStyle = __c(NVP.rlL); g.beginPath(); g.ellipse(26, 10, 22, 7, 0, Math.PI, 0); g.fill();
+    for (const x of [8, 40]) { R(g, NVP.irD, x, 3, 5, 36); R(g, NVP.irL, x, 3, 1, 36) } R(g, NVP.irD, 3, 20, 46, 4); R(g, [214, 168, 60], 22, 18, 8, 10); R(g, NVP.ol, 25, 23, 2, 4) });
+  mk("nv-sacks", 44, 32, g => { const sack = (x, y, w, h) => { g.fillStyle = __c(NVP.ol); g.beginPath(); g.ellipse(x, y, w / 2 + 1, h / 2 + 1, 0, 0, 6.28); g.fill(); g.fillStyle = "rgb(196,160,112)"; g.beginPath(); g.ellipse(x, y, w / 2, h / 2, 0, 0, 6.28); g.fill(); g.fillStyle = "rgb(222,192,146)"; g.fillRect(x - w / 4, y - h / 3, w / 3, 3); g.fillStyle = "rgb(140,108,70)"; g.fillRect(x - 3, y - h / 2 - 3, 6, 5) }; sack(13, 19, 22, 24); sack(31, 21, 22, 20) });
+  mk("nv-balls", 34, 26, g => { const b = (x, y) => { g.fillStyle = "rgb(20,20,26)"; g.beginPath(); g.arc(x, y, 6.5, 0, 6.28); g.fill(); g.fillStyle = "rgb(44,44,54)"; g.beginPath(); g.arc(x, y, 5.5, 0, 6.28); g.fill(); g.fillStyle = "rgb(110,110,124)"; g.fillRect(x - 3, y - 4, 2, 2) }; for (const [x, y] of [[7, 19], [17, 19], [27, 19], [12, 11], [22, 11], [17, 4]]) b(x, y) });
+  mk("nv-cannon2", 76, 46, g => { R(g, NVP.ol, 8, 22, 46, 18); R(g, NVP.rl, 9, 23, 44, 16); R(g, NVP.rlL, 9, 23, 44, 3); for (const x of [14, 44]) { g.fillStyle = __c(NVP.ol); g.beginPath(); g.arc(x, 39, 7, 0, 6.28); g.fill(); g.fillStyle = __c(NVP.rlL); g.beginPath(); g.arc(x, 39, 5, 0, 6.28); g.fill(); R(g, NVP.irD, x - 1, 37, 3, 3) }
+    R(g, "rgb(24,24,30)", 14, 8, 58, 16); R(g, "rgb(58,60,70)", 16, 9, 54, 13); R(g, "rgb(118,122,134)", 18, 10, 50, 3); R(g, "rgb(24,24,30)", 66, 6, 10, 20); R(g, "rgb(70,72,82)", 67, 7, 8, 4); R(g, "rgb(10,10,12)", 72, 11, 4, 10); for (const x of [26, 44]) R(g, "rgb(34,34,40)", x, 8, 4, 16) });
+  mk("nv-coil", 34, 22, g => { for (let k = 0; k < 3; k++) { g.strokeStyle = __c(k % 2 ? NVP.rpL : NVP.rp); g.lineWidth = 4; g.beginPath(); g.ellipse(17, 11, 14 - k * 4, 8 - k * 2.4, 0, 0, 6.28); g.stroke() } g.strokeStyle = __c(NVP.rpD); g.lineWidth = 1; g.beginPath(); g.ellipse(17, 11, 16, 10, 0, 0, 6.28); g.stroke() });
+  mk("nv-banner", 46, 76, g => { R(g, NVP.ol, 0, 0, 46, 6); R(g, NVP.rl, 1, 1, 44, 4); g.fillStyle = __c(NVP.redD); g.beginPath(); g.moveTo(4, 6); g.lineTo(42, 6); g.lineTo(42, 66); g.lineTo(32, 58); g.lineTo(23, 68); g.lineTo(14, 58); g.lineTo(4, 66); g.closePath(); g.fill();
+    g.fillStyle = __c(NVP.red); g.beginPath(); g.moveTo(6, 6); g.lineTo(40, 6); g.lineTo(40, 62); g.lineTo(32, 55); g.lineTo(23, 64); g.lineTo(14, 55); g.lineTo(6, 62); g.closePath(); g.fill();
+    g.fillStyle = __c(NVP.bone); g.beginPath(); g.arc(23, 24, 8, 0, 6.28); g.fill(); g.fillRect(19, 29, 8, 6); g.fillStyle = __c(NVP.redD); g.fillRect(19, 22, 3, 4); g.fillRect(25, 22, 3, 4); g.fillRect(22, 28, 2, 2);
+    g.strokeStyle = __c(NVP.bone); g.lineWidth = 3; g.beginPath(); g.moveTo(12, 38); g.lineTo(34, 50); g.moveTo(34, 38); g.lineTo(12, 50); g.stroke() });
+}
 function __navioBake(B) {
   const S = B.scene; if (!B.level?.__organicGrid) return !1;
   for (let r = 0; r < B.rows; r++) for (let c = 0; c < B.cols; c++) B.grid[r][c] = B.level.__organicGrid[r]?.[c] ?? 1;
-  const T = typeof dt !== "undefined" ? dt : 32, ox = (NV_X0 - 4) * T, oy = (NV_Y0 - 6) * T, W = (NV_X1 - NV_X0 + 10) * T, H = (NV_Y1 - NV_Y0 + 16) * T;
+  const T = typeof dt !== "undefined" ? dt : 32, ox = (NV_X0 - 4) * T, oy = (NV_Y0 - 6) * T, W = (NV_X1 - NV_X0 + 10) * T, H = (NV_Y1 - NV_Y0 + 8) * T;
   const key = "nvb-" + Date.now(), tx = S.textures.createCanvas(key, W, H), g = tx.getContext(); g.imageSmoothingEnabled = !1;
   let sd = 1234567; const rnd = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
-  const X = c => c * T - ox, Y = r => r * T - oy, rgb = (r, g2, b) => `rgb(${r | 0},${g2 | 0},${b | 0})`;
+  const X = c => c * T - ox, Y = r => r * T - oy, R = (col, x, y, w, h) => { g.fillStyle = typeof col === "string" ? col : __c(col); g.fillRect(x, y, w, h) };
   const E = c => __nvEdge(Math.min(NV_X1, Math.max(NV_X0, c))), STEP = .25;
-  const deckPath = (off = 0) => { g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[0]) - off) } for (let c = NV_X1; c >= NV_X0; c -= STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[1]) + off) } g.closePath() };
-  // casco (lateral à vista, embaixo do convés) — tábuas escuras, faixa de vigias acesas, bordas de ferro
-  const hullH = 4 * T;
-  g.save(); g.beginPath();
-  for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[1])) }
-  for (let c = NV_X1; c >= NV_X0; c -= STEP) { const rr = E(c), k = Math.max(0, (c - 118) / 22); g.lineTo(X(c) - k * 30, Y(rr[1]) + hullH * (1 - k * .85)) }
-  g.closePath(); g.clip();
-  for (let y = Y(NV_Y0); y < Y(NV_Y1) + hullH + 40; y += 12) { const v = 52 + rnd() * 14; g.fillStyle = rgb(v + 18, v * .62, v * .38); g.fillRect(0, y, W, 11); g.fillStyle = rgb(28, 16, 10); g.fillRect(0, y + 11, W, 1) }
-  for (let x = X(NV_X0) + 40; x < X(NV_X1) - 60; x += 150) { g.fillStyle = rgb(120, 120, 128); g.fillRect(x, Y(NV_Y1), 8, hullH) }   // bordas de ferro
-  for (let x = X(NV_X0) + 100; x < X(NV_X1) - 120; x += 150) {   // vigias com luz
-    const y = Y(NV_Y1) + hullH * .42; g.fillStyle = rgb(70, 44, 24); g.fillRect(x - 16, y - 14, 32, 28); g.fillStyle = rgb(255, 196, 92); g.fillRect(x - 11, y - 9, 22, 18); g.fillStyle = rgb(120, 70, 30); g.fillRect(x - 1, y - 9, 2, 18); g.fillRect(x - 11, y - 1, 22, 2) }
-  g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, Y(NV_Y1) + hullH - 26, W, 40);
-  g.restore();
-  // convés: tábuas compridas em fileiras, emendas desencontradas e pregos
+  const deckPath = () => { g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[0])) } for (let c = NV_X1; c >= NV_X0; c -= STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[1]) + 6) } g.closePath() };
+  // ── convés: tábuas alaranjadas, contorno escuro, brilho em cima, veios e pregos claros
   g.save(); deckPath(); g.clip();
-  for (let y = Y(NV_Y0) - 4; y < Y(NV_Y1) + 4; y += 16) {
-    let x = X(NV_X0) - rnd() * 120;
-    while (x < X(NV_X1) + 20) { const L = 90 + rnd() * 140, v = 118 + rnd() * 22; g.fillStyle = rgb(v + 22, v * .66, v * .38); g.fillRect(x, y, L, 15);
-      g.fillStyle = rgb(v + 40, v * .8, v * .48); g.fillRect(x, y, L, 2); g.fillStyle = rgb(62, 36, 18); g.fillRect(x + L - 1, y, 1, 15); g.fillStyle = rgb(48, 30, 18); g.fillRect(x + 4, y + 7, 2, 2); g.fillRect(x + L - 7, y + 7, 2, 2); x += L }
-    g.fillStyle = rgb(58, 34, 18); g.fillRect(X(NV_X0), y + 15, W, 1);
+  R(NVP.plD, 0, 0, W, H);
+  for (let y = Y(NV_Y0) - 8; y < Y(NV_Y1) + 10; y += 18) {
+    let x = X(NV_X0) - rnd() * 140;
+    while (x < X(NV_X1) + 30) { const L = 70 + (rnd() * 4 | 0) * 32, k = (rnd() - .5) * 26;
+      R(__c(NVP.pl, k), x + 1, y + 1, L - 2, 15); R(__c(NVP.plL, k), x + 1, y + 1, L - 2, 2); R(__c(NVP.plS, k), x + 1, y + 13, L - 2, 3);
+      for (let v = 0; v < 2; v++) { const vx = x + 10 + rnd() * (L - 30); R(__c(NVP.plS, k), vx, y + 5 + (rnd() * 6 | 0), 8 + rnd() * 14, 1) }
+      R("rgb(232,184,112)", x + 4, y + 7, 2, 2); R("rgb(232,184,112)", x + L - 7, y + 7, 2, 2); R(NVP.ol, x + 4, y + 9, 2, 1); R(NVP.ol, x + L - 7, y + 9, 2, 1);
+      x += L }
   }
-  // tombadilho (popa): madeira mais escura, parapeito com balaústres, degraus na escada
-  g.fillStyle = "rgba(40,20,8,.28)"; g.fillRect(X(NV_X0), Y(NV_Y0), X(NV_QD) - X(NV_X0), Y(NV_Y1) - Y(NV_Y0));
-  for (let r = NV_Y0 + 1; r < NV_Y1; r++) { if (r >= 37 && r <= 40) continue; g.fillStyle = rgb(90, 52, 24); g.fillRect(X(NV_QD), Y(r), T, T); g.fillStyle = rgb(140, 88, 44); g.fillRect(X(NV_QD) + 4, Y(r), 6, T); g.fillRect(X(NV_QD) + 22, Y(r), 6, T); g.fillStyle = rgb(60, 32, 14); g.fillRect(X(NV_QD), Y(r) + T - 3, T, 3) }
-  for (let k = 0; k < 4; k++) { g.fillStyle = rgb(150 - k * 12, 96 - k * 8, 50 - k * 4); g.fillRect(X(NV_QD) - 8 + k * 10, Y(37), 10, 4 * T) }
+  // tombadilho (popa) mais escuro + escada com corrimão
+  g.fillStyle = "rgba(60,24,6,.22)"; g.fillRect(X(NV_X0), Y(NV_Y0), X(NV_QD) - X(NV_X0), Y(NV_Y1) - Y(NV_Y0) + 8);
+  for (let r = NV_Y0 + 1; r < NV_Y1; r++) { if (r >= 37 && r <= 40) continue; const x = X(NV_QD), y = Y(r); R(NVP.ol, x, y, T, T); R(NVP.rl, x + 2, y, T - 4, T); R(NVP.rlL, x + 2, y, 4, T); R(NVP.ol, x + 14, y, 3, T) }
+  for (let k = 0; k < 4; k++) { const x = X(NV_QD) - 30 + k * 12, y = Y(37); R(NVP.ol, x, y, 12, 4 * T); R(__c(NVP.pl, 18 - k * 8), x + 1, y, 10, 4 * T); R(__c(NVP.plL, 10 - k * 6), x + 1, y, 10, 2) }
+  for (const r of [36.6, 41]) { const x = X(NV_QD) - 34, y = Y(r); R(NVP.ol, x, y - 30, 8, 34); R(NVP.rlL, x + 2, y - 30, 4, 32); R(NVP.ir, x - 2, y - 34, 12, 6); R(NVP.irL, x - 1, y - 34, 10, 2) }
   g.restore();
-  // amurada (borda de cima com balaústres; borda de baixo grossa)
-  const line = (side, dy, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[side]) + dy) } g.stroke() };
-  for (let c = NV_X0; c <= NV_X1 - .5; c += 1.6) { const rr = E(c), y = Y(rr[0]); g.fillStyle = rgb(120, 74, 36); g.fillRect(X(c) + 6, y - 18, 9, 20); g.fillStyle = rgb(70, 40, 18); g.fillRect(X(c) + 13, y - 18, 2, 20) }   // balaústres
-  line(0, 2, 5, rgb(70, 40, 18)); line(0, -22, 11, rgb(96, 58, 28)); line(0, -26, 3, rgb(150, 96, 48));
-  line(1, 2, 16, rgb(110, 66, 30)); line(1, -5, 3, rgb(160, 104, 52)); line(1, 10, 3, rgb(60, 34, 16));
-  { const rr = E(NV_X1); g.fillStyle = rgb(90, 52, 24); g.beginPath(); g.moveTo(X(NV_X1) - 6, Y(rr[0]) - 24); g.lineTo(X(NV_X1) + 90, Y(rr[0]) - 40); g.lineTo(X(NV_X1) + 90, Y(rr[0]) - 32); g.lineTo(X(NV_X1) - 6, Y(rr[0]) - 12); g.fill() }   // gurupés
-  for (let r = NV_Y0; r <= NV_Y1; r++) { g.fillStyle = rgb(100, 60, 28); g.fillRect(X(NV_X0) - 12, Y(r), 14, T); g.fillStyle = rgb(150, 96, 48); g.fillRect(X(NV_X0) - 12, Y(r), 3, T) }
-  // cabine do capitão (parede do fundo da popa com porta e janelas)
-  { const x = X(NV_X0 + 1), y = Y(NV_Y0 + 1), w = 6 * T, h = 3 * T; g.fillStyle = rgb(78, 46, 22); g.fillRect(x, y, w, h); for (let yy = y; yy < y + h; yy += 12) { g.fillStyle = rgb(92, 56, 28); g.fillRect(x, yy, w, 10) }
-    g.fillStyle = rgb(40, 22, 10); g.fillRect(x + w / 2 - 18, y + h - 64, 36, 64); g.fillStyle = rgb(200, 150, 60); g.fillRect(x + w / 2 + 10, y + h - 34, 4, 4);
-    for (const wx of [x + 24, x + w - 52]) { g.fillStyle = rgb(255, 196, 96); g.fillRect(wx, y + 30, 28, 22); g.fillStyle = rgb(70, 40, 18); g.fillRect(wx + 13, y + 30, 2, 22); g.fillRect(wx, y + 40, 28, 2) } }
-  // leme
-  { const cx = X(30) + T / 2, cy = Y(38) + T; g.fillStyle = rgb(80, 46, 20); g.fillRect(cx - 6, cy - 4, 12, 30); g.strokeStyle = rgb(130, 82, 38); g.lineWidth = 6; g.beginPath(); g.arc(cx, cy - 20, 22, 0, 6.28); g.stroke();
-    g.lineWidth = 4; for (let a = 0; a < 8; a++) { g.beginPath(); g.moveTo(cx, cy - 20); g.lineTo(cx + Math.cos(a * .785) * 30, cy - 20 + Math.sin(a * .785) * 30); g.stroke() } g.fillStyle = rgb(180, 130, 60); g.beginPath(); g.arc(cx, cy - 20, 6, 0, 6.28); g.fill() }
-  // grade do porão
-  { const x = X(86), y = Y(41), w = 5 * T, h = 2 * T; g.fillStyle = rgb(60, 36, 18); g.fillRect(x - 6, y - 6, w + 12, h + 12); g.fillStyle = rgb(14, 10, 10); g.fillRect(x, y, w, h); g.fillStyle = rgb(110, 70, 34);
-    for (let xx = x; xx <= x + w; xx += 20) g.fillRect(xx - 3, y, 6, h); for (let yy = y; yy <= y + h; yy += 20) g.fillRect(x, yy - 3, w, 6); g.fillStyle = rgb(140, 140, 150); for (const [ax, ay] of [[x - 4, y - 4], [x + w - 4, y - 4], [x - 4, y + h - 4], [x + w - 4, y + h - 4]]) g.fillRect(ax, ay, 8, 8) }
-  // canhões (nas duas amuradas)
-  const cannon = (c, r, down) => { const x = X(c), y = Y(r) + (down ? 6 : 0); g.fillStyle = rgb(70, 44, 22); g.fillRect(x + 6, y + 8, 3 * T - 20, 18); g.fillStyle = rgb(40, 40, 46); g.fillRect(x + 10, y + (down ? 10 : 0), 3 * T - 28, 14); g.fillStyle = rgb(70, 70, 80); g.fillRect(x + 10, y + (down ? 10 : 0), 3 * T - 28, 4); g.fillStyle = rgb(24, 24, 28); g.fillRect(x + 3 * T - 22, y + (down ? 8 : -2), 10, 18);
-    g.fillStyle = rgb(30, 30, 34); g.beginPath(); g.arc(x + 14, y + 28, 6, 0, 6.28); g.arc(x + 3 * T - 26, y + 28, 6, 0, 6.28); g.fill() };
-  for (const c of [58, 70, 96, 106]) { cannon(c, NV_Y1 - 2, !0); cannon(c, NV_Y0 + 1, !1) }
-  // barris e caixotes
-  const barrel = (x, y) => { g.fillStyle = rgb(110, 62, 28); g.fillRect(x + 3, y, 26, 30); g.fillStyle = rgb(140, 84, 40); g.fillRect(x + 6, y, 6, 30); g.fillStyle = rgb(80, 80, 88); g.fillRect(x + 3, y + 6, 26, 3); g.fillRect(x + 3, y + 21, 26, 3); g.fillStyle = rgb(70, 40, 18); g.fillRect(x + 3, y + 28, 26, 2) };
-  const crate = (x, y, w, h) => { g.fillStyle = rgb(150, 100, 52); g.fillRect(x, y, w, h); g.strokeStyle = rgb(90, 56, 26); g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); g.beginPath(); g.moveTo(x + 3, y + 3); g.lineTo(x + w - 3, y + h - 3); g.stroke(); g.fillStyle = rgb(190, 136, 74); g.fillRect(x + 2, y + 2, w - 4, 3) };
-  for (const [c, r, w, h] of B.level.__nvCargo) { if (w >= 2) { crate(X(c), Y(r), w * T, h * T * .8); barrel(X(c) + w * T - 10, Y(r) + h * T * .5) } else barrel(X(c), Y(r)) }
-  // cordas enroladas e baldes espalhados no chão
-  for (const [c, r] of [[64, 37], [80, 41], [104, 38], [38, 36], [122, 39]]) { const x = X(c), y = Y(r); g.strokeStyle = rgb(176, 140, 84); g.lineWidth = 3; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x + 16, y + 16, 14 - k * 4, 9 - k * 2.5, 0, 0, 6.28); g.stroke() } }
-  // escotilha para o convés inferior
-  { const x = X(NV_HATCH[0]), y = Y(NV_HATCH[1]); g.fillStyle = rgb(60, 36, 18); g.fillRect(x - 4, y - 4, 2 * T + 8, T + 8); g.fillStyle = rgb(16, 10, 8); g.fillRect(x, y, 2 * T, T); g.fillStyle = rgb(130, 86, 40); for (let k = 0; k < 4; k++) g.fillRect(x + 6, y + 4 + k * 7, 2 * T - 12, 3) }
-  tx.refresh();
-  S.add.image(ox, oy, key).setOrigin(0).setDepth(-2);
-  __nvBakeInside(S, T);
+  // ── amurada do fundo: corrimão grosso, balaústres com o mar entre eles, postes grandes com ponta de ferro
+  const along = (side, dy, fn, stepPx) => { let acc = 0, px0 = null, py0 = null; for (let c = NV_X0; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[side]) + dy; if (px0 != null) acc += Math.hypot(px - px0, py - py0); if (px0 == null || acc >= stepPx) { fn(px, py, c); acc = 0 } px0 = px; py0 = py } };
+  const strip = (side, dy, w, col) => { g.strokeStyle = typeof col === "string" ? col : __c(col); g.lineWidth = w; g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[side]) + dy) } g.stroke() };
+  strip(0, 0, 10, NVP.ol); strip(0, -1, 7, NVP.rl);
+  along(0, 0, (x, y) => { R(NVP.ol, x - 6, y - 40, 12, 40); R(NVP.rl, x - 5, y - 40, 10, 40); R(NVP.rlL, x - 5, y - 40, 3, 40) }, 22);
+  strip(0, -42, 14, NVP.ol); strip(0, -43, 10, NVP.rl); strip(0, -46, 3, NVP.rlL);
+  along(0, 0, (x, y) => { R(NVP.ol, x - 10, y - 58, 20, 58); R(NVP.rl, x - 8, y - 56, 16, 56); R(NVP.rlL, x - 8, y - 56, 4, 56); R(NVP.irD, x - 12, y - 64, 24, 12); R(NVP.ir, x - 11, y - 63, 22, 9); R(NVP.irL, x - 11, y - 63, 22, 2); R(NVP.irD, x - 8, y - 58, 2, 2); R(NVP.irD, x + 6, y - 58, 2, 2) }, 112);
+  for (let r = NV_Y0; r <= NV_Y1; r++) { R(NVP.ol, X(NV_X0) - 14, Y(r) - 40, 16, T + 40); R(NVP.rl, X(NV_X0) - 12, Y(r) - 40, 12, T + 40); R(NVP.rlL, X(NV_X0) - 12, Y(r) - 40, 3, T + 40) }   // espelho da popa
+  // ── cabine do capitão (fachada no fundo da popa): mapa, estante, velas, porta, janelas acesas
+  { const x = X(NV_X0 + 1), y = Y(NV_Y0 + 1) - 60, w = 6 * T, h = 3 * T + 60; R(NVP.ol, x - 4, y - 8, w + 8, h + 8); for (let yy = y; yy < y + h; yy += 14) { R(__c(NVP.rl, (rnd() - .5) * 16), x, yy, w, 13); R(NVP.ol, x, yy + 13, w, 1) }
+    R(NVP.ol, x - 6, y - 14, w + 12, 10); R(NVP.rlL, x - 6, y - 14, w + 12, 3);
+    for (const px of [x, x + w - 10]) { R(NVP.ol, px, y - 6, 10, h + 6); R(NVP.rlL, px + 2, y - 6, 3, h + 6) }
+    const mx = x + 18, my = y + 14; R(NVP.ol, mx, my, 54, 38); R("rgb(222,196,140)", mx + 2, my + 2, 50, 34); R("rgb(150,186,140)", mx + 10, my + 10, 16, 12); R("rgb(170,140,90)", mx + 30, my + 8, 14, 18); R(NVP.red, mx + 36, my + 16, 3, 3);
+    const bx = x + w - 62, by = y + 10; R(NVP.ol, bx, by, 44, 52); for (let k = 0; k < 3; k++) { R(NVP.rl, bx + 2, by + 2 + k * 17, 40, 15); for (let b = 0; b < 6; b++) R(__c([[150, 40, 40], [60, 90, 140], [90, 120, 60], [170, 140, 70]][(b + k) % 4]), bx + 4 + b * 6, by + 5 + k * 17, 5, 11) }
+    R(NVP.ol, x + w / 2 - 20, y + h - 70, 40, 70); R([40, 20, 8], x + w / 2 - 17, y + h - 67, 34, 67); R(NVP.rl, x + w / 2 - 17, y + h - 67, 34, 4); R([214, 168, 60], x + w / 2 + 9, y + h - 36, 4, 5);
+    for (const cx of [x + 30, x + w - 40]) { R(NVP.ol, cx - 2, y + h - 34, 10, 16); R([255, 240, 200], cx, y + h - 32, 6, 12); R([255, 196, 90], cx + 1, y + h - 40, 4, 6) } }
+  // ── leme (madeira e latão)
+  { const cx = X(30) + T / 2, cy = Y(38) + T; R(NVP.ol, cx - 8, cy - 6, 16, 34); R(NVP.rl, cx - 6, cy - 6, 12, 32); g.strokeStyle = __c(NVP.ol); g.lineWidth = 9; g.beginPath(); g.arc(cx, cy - 22, 24, 0, 6.28); g.stroke(); g.strokeStyle = __c(NVP.rlL); g.lineWidth = 5; g.beginPath(); g.arc(cx, cy - 22, 24, 0, 6.28); g.stroke();
+    for (let a = 0; a < 8; a++) { g.strokeStyle = __c(NVP.ol); g.lineWidth = 6; g.beginPath(); g.moveTo(cx, cy - 22); g.lineTo(cx + Math.cos(a * .785) * 34, cy - 22 + Math.sin(a * .785) * 34); g.stroke(); g.strokeStyle = __c(NVP.rlL); g.lineWidth = 3; g.stroke() }
+    g.fillStyle = "rgb(214,168,60)"; g.beginPath(); g.arc(cx, cy - 22, 7, 0, 6.28); g.fill(); R("rgb(255,224,140)", cx - 2, cy - 26, 3, 3) }
+  // ── grade do porão: moldura grossa com cantoneiras de ferro
+  { const x = X(86), y = Y(41), w = 5 * T, h = 2 * T; R(NVP.ol, x - 10, y - 10, w + 20, h + 20); R(NVP.rl, x - 8, y - 8, w + 16, h + 16); R(NVP.rlL, x - 8, y - 8, w + 16, 3); R("rgb(16,10,8)", x, y, w, h);
+    for (let xx = x; xx <= x + w; xx += 18) { R(NVP.ol, xx - 4, y, 8, h); R(NVP.rl, xx - 3, y, 6, h); R(NVP.rlL, xx - 3, y, 2, h) } for (let yy = y; yy <= y + h; yy += 18) { R(NVP.ol, x, yy - 4, w, 8); R(NVP.rl, x, yy - 3, w, 6) }
+    for (const [ax, ay] of [[x - 10, y - 10], [x + w - 6, y - 10], [x - 10, y + h - 6], [x + w - 6, y + h - 6]]) { R(NVP.irD, ax, ay, 16, 16); R(NVP.ir, ax + 1, ay + 1, 14, 14); R(NVP.irL, ax + 1, ay + 1, 14, 2) } }
+  // ── escotilha para o convés inferior
+  { const x = X(NV_HATCH[0]), y = Y(NV_HATCH[1]); R(NVP.ol, x - 6, y - 6, 2 * T + 12, T + 12); R(NVP.rl, x - 4, y - 4, 2 * T + 8, T + 8); R("rgb(16,10,8)", x, y, 2 * T, T); for (let k = 0; k < 4; k++) { R(NVP.rlL, x + 8, y + 4 + k * 7, 2 * T - 16, 3) } R(NVP.ir, x - 6, y - 6, 8, 8); R(NVP.ir, x + 2 * T - 2, y - 6, 8, 8) }
+  tx.refresh(); S.add.image(ox, oy, key).setOrigin(0).setDepth(-2);
+  // ── amurada da frente + casco (na frente do herói): parede grossa de tábuas com cantoneiras, janelas acesas, âncora
+  let minB = 1e9; for (let c = NV_X0; c <= NV_X1; c += STEP) minB = Math.min(minB, E(c)[1]);
+  const hullH = 4 * T, fk = "nvf-" + Date.now(), fy0 = Y(minB) - 44, FH = Y(NV_Y1) - fy0 + hullH + 20, ft = S.textures.createCanvas(fk, W, FH), f = ft.getContext(); f.imageSmoothingEnabled = !1;
+  const FR = (col, x, y, w, h) => { f.fillStyle = typeof col === "string" ? col : __c(col); f.fillRect(x, y - fy0, w, h) };
+  f.save(); f.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); f.lineTo(X(c), Y(rr[1]) - 30 - fy0) } for (let c = NV_X1; c >= NV_X0; c -= STEP) { const rr = E(c), k = Math.max(0, (c - 118) / 22); f.lineTo(X(c) - k * 34, Y(rr[1]) + hullH * (1 - k * .85) - fy0) } f.closePath(); f.clip();
+  for (let y = fy0; y < fy0 + FH; y += 13) { const k = (rnd() - .5) * 14; FR(__c(NVP.hu, k), 0, y, W, 12); FR(__c(NVP.huL, k), 0, y, W, 2); FR(NVP.huD, 0, y + 12, W, 1) }
+  for (let x = X(NV_X0) + 60; x < X(NV_X1) - 80; x += 150) { FR(NVP.irD, x, fy0, 14, FH); FR(NVP.ir, x + 1, fy0, 12, FH); FR(NVP.irL, x + 1, fy0, 2, FH); for (let y = fy0 + 10; y < fy0 + FH; y += 22) FR(NVP.irL, x + 5, y, 3, 3) }
+  for (let x = X(NV_X0) + 130; x < X(NV_X1) - 140; x += 150) { const y = Y(NV_Y1) + 34; FR(NVP.ol, x - 22, y - 18, 44, 36); FR(NVP.rl, x - 20, y - 16, 40, 32); FR(NVP.win, x - 15, y - 11, 30, 22); FR(NVP.winD, x - 15, y + 1, 30, 10); FR(NVP.ol, x - 1, y - 11, 2, 22); FR(NVP.ol, x - 15, y - 1, 30, 2) }
+  f.fillStyle = "rgba(0,0,0,.35)"; f.fillRect(0, FH - 54, W, 60);
+  f.restore();
+  // âncora pendurada perto da proa
+  { const ax = X(112), ay = Y(NV_Y1) + 40; FR(NVP.ol, ax - 26, ay - 26, 52, 12); FR(NVP.rl, ax - 25, ay - 25, 50, 10); f.strokeStyle = __c(NVP.irD); f.lineWidth = 7; f.beginPath(); f.moveTo(ax, ay - 14 - fy0); f.lineTo(ax, ay + 34 - fy0); f.moveTo(ax - 14, ay - fy0); f.lineTo(ax + 14, ay - fy0); f.stroke(); f.beginPath(); f.arc(ax, ay + 18 - fy0, 18, .2, Math.PI - .2); f.stroke(); f.strokeStyle = __c(NVP.irL); f.lineWidth = 2; f.beginPath(); f.moveTo(ax - 2, ay - 12 - fy0); f.lineTo(ax - 2, ay + 30 - fy0); f.stroke() }
+  // corrimão grosso da frente
+  const fstrip = (dy, w, col) => { f.strokeStyle = typeof col === "string" ? col : __c(col); f.lineWidth = w; f.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); f.lineTo(X(c), Y(rr[1]) + dy - fy0) } f.stroke() };
+  fstrip(-16, 34, NVP.ol); fstrip(-17, 30, NVP.rl); fstrip(-30, 4, NVP.rlL); fstrip(-2, 3, [80, 40, 16]);
+  { let acc = 0, p0 = null; for (let c = NV_X0; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[1]); if (p0) acc += Math.hypot(px - p0[0], py - p0[1]); if (!p0 || acc > 150) { acc = 0; FR(NVP.irD, px - 11, py - 34, 22, 34); FR(NVP.ir, px - 10, py - 33, 20, 32); FR(NVP.irL, px - 10, py - 33, 20, 3); FR(NVP.irD, px - 6, py - 26, 3, 3); FR(NVP.irD, px + 3, py - 26, 3, 3); FR(NVP.irD, px - 6, py - 12, 3, 3); FR(NVP.irD, px + 3, py - 12, 3, 3) } p0 = [px, py] } }
+  ft.refresh(); S.add.image(ox, fy0 + oy, fk).setOrigin(0).setDepth((NV_Y1 + 3) * T);
+  // ── peças com profundidade: barris, caixotes, baú, sacos, canhões, balas, cordas, bandeira
+  __nvProps(S); const put = (k, x, y, fl) => S.add.image(x, y, k).setOrigin(.5, 1).setDepth(y).setFlipX(!!fl);
+  for (const [c, r, w, h] of B.level.__nvCargo) { const x = c * T, y = (r + h) * T; if (w >= 2) { put("nv-crate2", x + 22, y - 2); put("nv-barrel2", x + w * T - 8, y + 2); h >= 2 && put("nv-crate2", x + 22, y - 30) } else put("nv-barrel2", x + 16, y + 2) }
+  for (const c of [58, 70, 96, 106]) { put("nv-cannon2", c * T + 48, (NV_Y1 - 1) * T + 6); put("nv-cannon2", c * T + 48, (NV_Y0 + 2) * T + 2); put("nv-balls", c * T + 104, (NV_Y0 + 2) * T + 4) }
+  put("nv-chest2", 102 * T, 36 * T); put("nv-sacks", 99 * T, 36 * T); put("nv-sacks", 50 * T, 44 * T); put("nv-chest2", 38 * T, 35 * T + 6);
+  for (const [c, r] of [[64, 37], [80, 41], [104, 38], [38, 37], [122, 39]]) S.add.image(c * T + 16, r * T + 16, "nv-coil").setDepth(r * T - 10);
+  S.add.image(88 * T - 70, (NV_Y0 - .2) * T, "nv-banner").setOrigin(.5, 0).setDepth(NV_Y0 * T - 2);
   B.groundLayer?.setVisible(!1); B.wallLayer?.setVisible(!1);
   S.__nvShip = { ox, oy, W, H, T, hullH };
+  __nvBakeInside(S, T);
   return !0;
 }
 
@@ -172,6 +209,9 @@ function __nvSeaTex(S) {
   g.fillStyle = "#6a4020"; g.fillRect(cx - 34, 40, 68, 26); g.fillStyle = "#8a5a2c"; g.fillRect(cx - 34, 40, 68, 6); g.fillStyle = "#3a2210"; for (let x = cx - 30; x < cx + 34; x += 10) g.fillRect(x, 46, 3, 20);
   t.refresh();
 }
+function __nvLampTex(S) { if (S.textures.exists("nv-lamp")) return; const t = S.textures.createCanvas("nv-lamp", 20, 34), g = t.getContext();
+  g.fillStyle = "#2a1a0e"; g.fillRect(9, 0, 2, 6); g.fillStyle = "#1a1a20"; g.fillRect(3, 6, 14, 4); g.fillRect(2, 28, 16, 4); g.fillStyle = "#ffd070"; g.fillRect(4, 10, 12, 18); g.fillStyle = "#fff4c0"; g.fillRect(7, 14, 6, 10);
+  g.fillStyle = "#1a1a20"; g.fillRect(3, 10, 2, 18); g.fillRect(15, 10, 2, 18); g.fillRect(9, 10, 2, 18); t.refresh() }
 function __navioSetup(S) {
   const sh = S.__nvShip; if (!sh) return; const T = sh.T, Wd = NV_C * T, Hd = NV_R * T; __nvSeaTex(S);
   S.cameras.main.setBackgroundColor(0x0b2338);
@@ -184,9 +224,13 @@ function __navioSetup(S) {
   const masts = NV_MASTS.map(([c, r]) => S.add.image(c * T, (r + 1) * T, "nv-mast").setOrigin(.5, 1).setDepth((r + 1) * T + 4).setScale(1));
   const ropes = S.add.graphics().setDepth(NV_Y1 * T + 30);
   ropes.lineStyle(2, 0x2a1a0e, .75);
-  for (const [c, r] of NV_MASTS) { const mx = c * T, top = (r + 1) * T - 540; for (let k = -3; k <= 3; k++) { if (!k) continue; ropes.lineBetween(mx + k * 26, NV_Y0 * T - 20, mx + k * 4, top + 60); ropes.lineBetween(mx + k * 22, NV_Y1 * T - 4, mx + k * 3, top + 90) } }
+  for (const [c, r] of NV_MASTS) { const mx = c * T, top = (r + 1) * T - 540;
+    for (const [y0, y1, sp, sp2] of [[NV_Y0 * T - 20, top + 60, 26, 4], [NV_Y1 * T - 4, top + 90, 22, 3]]) for (const sd of [-1, 1]) {   // enfrechates: cabos + degraus de corda (rede)
+      const L = [1, 2, 3].map(k => [mx + sd * k * sp, y0, mx + sd * k * sp2, y1]);
+      ropes.lineStyle(2, 0x2a1a0e, .8); L.forEach(([a, b, c2, d]) => ropes.lineBetween(a, b, c2, d));
+      ropes.lineStyle(1, 0x6a4a26, .7); for (let q = .06; q < .9; q += .055) for (let k = 0; k < 2; k++) { const A = L[k], B = L[k + 1]; ropes.lineBetween(A[0] + (A[2] - A[0]) * q, A[1] + (A[3] - A[1]) * q, B[0] + (B[2] - B[0]) * q, B[1] + (B[3] - B[1]) * q) } } }
   // lanternas acesas nos mastros e na popa (luzes do jogo, se houver o sistema)
-  const lamps = [[60, 36], [88, 36], [114, 36], [24, 35], [44, 43]].map(([c, r]) => { const x = c * T, y = r * T; const gl = S.add.image(x, y, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb050).setScale(.55).setAlpha(.55).setDepth(9e3); S.tweens.add({ targets: gl, alpha: { from: .4, to: .65 }, duration: 600 + Math.random() * 400, yoyo: !0, repeat: -1 }); return gl });
+  const lamps = [[60, 36], [88, 36], [114, 36], [24, 35], [44, 43]].map(([c, r]) => { const x = c * T, y = r * T; __nvLampTex(S); S.add.image(x, y + 6, "nv-lamp").setOrigin(.5, 0).setDepth(r * T + 40); const gl = S.add.image(x, y + 20, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb050).setScale(.55).setAlpha(.55).setDepth(9e3); S.tweens.add({ targets: gl, alpha: { from: .4, to: .65 }, duration: 600 + Math.random() * 400, yoyo: !0, repeat: -1 }); return gl });
   // chuva (na tela) e relâmpagos
   const cam = S.cameras.main, rain = S.add.graphics().setScrollFactor(0).setDepth(9500), drops = Array.from({ length: 160 }, () => [Math.random() * cam.width, Math.random() * cam.height, 6 + Math.random() * 8]);
   const night = S.add.rectangle(0, 0, cam.width * 3, cam.height * 3, 0x061020, .28).setOrigin(0).setScrollFactor(0).setDepth(9400);
@@ -196,7 +240,7 @@ function __navioSetup(S) {
   S.events.on("update", S.__nvUpd = (t, dms) => {
     const dt2 = Math.min(dms, 50) / 1000;
     sea.tilePositionX += 18 * dt2; sea.tilePositionY = Math.sin(t / 2600) * 10; crest.tilePositionX += 34 * dt2; crest.tilePositionY = Math.sin(t / 1800) * 14; crest2.tilePositionX -= 12 * dt2; crest2.tilePositionY += 6 * dt2;
-    const zz = S.__nvInside ? 1.62 : NV_ZOOM; cam.zoom !== zz && cam.setZoom(zz);
+    const zz = S.__nvInside ? 1.62 : (S.__nvZoom || NV_ZOOM); cam.zoom !== zz && cam.setZoom(zz);
     // balanço: a câmera inclina devagar (o mar parece subir e descer em volta)
     const sw = S.__nvSway || 1; cam.setRotation((Math.sin(t / 2300) * .012 + Math.sin(t / 900) * .003) * sw);
     // espuma batendo no casco
@@ -415,11 +459,151 @@ function __nvHoldTick(S) {
   if (st.wv === 1 && __nvAlive(st.wh7) === 0) { st.wv = 2; st.wh7 = __nvWaveIn(S, 6, NV_HO, 90, 108) }
   if (st.wv === 2 && __nvAlive(st.wh7) === 0) { st.wv = 3;
     __nvSay(S, "n7_porao", () => { const [rc, rr] = NV_HO.rift; let e = null; try { e = S.spawnEnemy("SKELETON_LEGIONARY", rc - 3, rr, { elite: !0, eliteRoll: !1 }) } catch (er) {}
-      if (!e) return; st.boss = e; e.maxHp = e.hp = Math.max(40, (e.maxHp || 10) * 9); e.setScale((e.scaleX || 1) * 1.6); e.setTint(0xc090ff); e.aggro = !0; e.ai && (e.ai.aggro = !0); __nvObj(S, "o_morvan"); S.cameras.main.shake(500, .006) }, 2, 4) }
-  if (st.wv === 3 && st.boss && (!st.boss.active || st.boss.dead || st.boss.hp <= 0)) { st.wv = 4; st.p = 8;
-    __nvSay(S, "n7_fim", () => { S.cameras.main.flash(700, 220, 180, 255); S.tweens.add({ targets: [st.rift, st.riftGl], scale: 0, alpha: 0, duration: 1600, ease: "Quad.easeIn" });
-      S.game.events.emit("ui:banner", __L3("A FENDA SE FECHOU", "THE RIFT IS CLOSED", "LA GRIETA SE CERRÓ"), "#c9a0ff"); __nvObj(S, null);
-      S.time.delayedCall(3200, () => S.game.events.emit("ui:banner", __L3("O CORVO DO MAR ESTÁ SALVO", "THE SEA RAVEN IS SAVED", "EL CUERVO DEL MAR ESTÁ A SALVO"), "#ffd27a")) }) }
+      if (!e) return; st.boss = e; e.maxHp = e.hp = Math.max(40, (e.maxHp || 10) * 9); e.setScale((e.scaleX || 1) * 1.6); e.setTint(0xc090ff); e.aggro = !0; e.ai && (e.ai.aggro = !0); try { e.eliteLabel?.setText?.("Morvan, o Afogado") } catch (er) {} __nvObj(S, "o_morvan"); S.cameras.main.shake(500, .006) }, 2, 4) }
+  if (st.wv === 3 && st.boss && (!st.boss.active || st.boss.dead || st.boss.hp <= 0)) { st.wv = 4;
+    S.cameras.main.shake(1200, .01); S.tweens.add({ targets: st.rift, scale: 1.5, duration: 900, yoyo: !0, repeat: 2 });
+    S.time.delayedCall(900, () => __nvSay(S, "n7_kraken", () => __nvGoDeck(S, () => { st.scarps = null; S.time.delayedCall(600, () => __nvKraken(S)); S.time.delayedCall(5600, () => __nvSay(S, "n8_kraken")) }))) }
+}
+/* ── parte 8: o Kraken das Profundezas — três tentáculos rompem o convés; cada um tem a sua vida; a cabeça e a
+   fenda ficam no mar ao lado da proa. A fenda só fecha quando os três caem. (arte procedural até o PixelLab) ── */
+const NV_KR = { head: [106, 33.2], rift: [106, 26.5], tents: [[97, 37, "Esquerdo", "Left", "Izquierdo"], [106, 41, "Central", "Central", "Central"], [116, 37, "Direito", "Right", "Derecho"]] };
+function __nvKrakenTex(S) {
+  if (S.textures.exists("nv-kraken")) return;
+  const t = S.textures.createCanvas("nv-kraken", 340, 250), g = t.getContext(); g.imageSmoothingEnabled = !1;
+  const el = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.28); g.fill() };
+  el(170, 150, 150, 118, "#1c0712"); el(170, 146, 144, 112, "#5a1a3c"); el(150, 110, 96, 70, "#74264c"); el(130, 84, 46, 28, "#93406a");   // manto
+  for (let k = 0; k < 26; k++) { const a = k * .91, r = 40 + (k * 37 % 90); el(170 + Math.cos(a) * r, 120 + Math.sin(a) * r * .7, 7 + (k % 3) * 3, 5 + (k % 2) * 2, "rgba(30,6,20,.45)") }   // manchas
+  for (const sx of [-1, 1]) { const ex = 170 + sx * 64, ey = 182;
+    el(ex, ey, 40, 30, "#1c0712"); el(ex, ey, 34, 25, "#ffcf3a"); el(ex, ey, 26, 19, "#ffe98a"); g.fillStyle = "#120408"; g.fillRect(ex - 5, ey - 22, 10, 44);
+    el(ex - 12 * sx, ey - 10, 6, 5, "#fffbe0"); g.fillStyle = "#3a0c22"; g.beginPath(); g.moveTo(ex - 44, ey - 26 - sx * 0); g.lineTo(ex + 44, ey - 34 + sx * 10); g.lineTo(ex + 40, ey - 22); g.lineTo(ex - 40, ey - 16); g.closePath(); g.fill() }   // olhos + sobrancelha
+  g.fillStyle = "#2a0a1a"; g.fillRect(0, 226, 340, 24);
+  t.refresh();
+}
+function __nvAmbC(S, file, vol = 1) {   // como __nvAmb, mas guarda o áudio decodificado (golpes repetem muito)
+  const E = S.game.audioEngine; if (!E?.ctx || !E.ambientBus) return; const C = window.__nvBufs || (window.__nvBufs = {});
+  const go = b => { const s = E.ctx.createBufferSource(), g = E.ctx.createGain(); s.buffer = b; s.playbackRate.value = .93 + Math.random() * .14; g.gain.value = vol; s.connect(g); g.connect(E.ambientBus); s.start() };
+  if (C[file] instanceof AudioBuffer) return go(C[file]); if (C[file]) return;
+  C[file] = 1; fetch("assets/audio/ambient/bioma/" + file).then(r => r.arrayBuffer()).then(a => new Promise((ok, ko) => E.ctx.decodeAudioData(a, ok, ko))).then(b => { C[file] = b; go(b) }).catch(() => { C[file] = 0 });
+}
+function __nvGoDeck(S, cb) {
+  const cam = S.cameras.main, T = 32; S.uiOpen = !0; cam.fadeOut(450, 0, 0, 0);
+  S.time.delayedCall(470, () => {
+    S.player.setPosition(84 * T, 38 * T); S.player.setVelocity?.(0, 0);
+    cam.setBounds(0, 0, NV_C * T, (NV_Y1 + 12) * T); cam.centerOn(S.player.x, S.player.y);
+    S.__nv.rain.setVisible(!0); S.__nv.night.setAlpha(1); S.__nvInside = null; S.game.audioEngine?.startAmbience?.("navio");
+    S.__nvArea = null; cam.fadeIn(500); S.uiOpen = !1; cb?.();
+  });
+}
+function __nvKraken(S) {
+  const st = S.__nvSt, T = 32, cam = S.cameras.main; st.p = 8; __nvKrakenTex(S); __nvRiftTex(S);
+  const K = st.kr = { tents: [], t: 0, done: !1 };
+  S.__nvZoom = .9; cam.setFollowOffset(0, 120);
+  // fenda no céu, atrás da cabeça, e a cabeça subindo do mar
+  const [hc, hr] = NV_KR.head, [rc, rr] = NV_KR.rift;
+  K.rift = S.add.image(rc * T, rr * T, "nv-rift").setDepth(-6).setScale(2.4, 2).setBlendMode(j.BlendModes.ADD).setAlpha(0);
+  K.riftGl = S.add.image(rc * T, rr * T, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(4).setAlpha(0).setDepth(-6);
+  S.tweens.add({ targets: [K.rift, K.riftGl], alpha: { from: 0, to: .9 }, duration: 1600 });
+  S.tweens.add({ targets: K.rift, angle: { from: -4, to: 4 }, duration: 1300, yoyo: !0, repeat: -1 });
+  K.head = S.add.image(hc * T, hr * T + 260, "nv-kraken").setOrigin(.5, 1).setDepth(-5).setScale(.92);
+  K.water = S.add.graphics().setDepth(-4);
+  K.deco = [-1, 1].map(sx => ({ bx: (hc + sx * 7.5) * T, by: hr * T + 4, len: 0, ang: sx * .5, sway: sx * 2, k: 0, g: S.add.graphics().setDepth(-5) }));
+  S.time.delayedCall(700, () => { __nvAmbC(S, "kraken-emerge.mp3", 1); cam.shake(1400, .008) });
+  S.tweens.add({ targets: K.head, y: hr * T, duration: 2400, delay: 700, ease: "Quad.easeOut", onComplete: () => {
+    __nvAmbC(S, "kraken-roar.mp3", 1); S.tweens.add({ targets: K.head, y: K.head.y + 8, scaleX: 1.08, duration: 1500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } });
+  // os três tentáculos rompem o convés, um de cada vez
+  const lv = Math.max(1, S.stats?.level || 1), HP = Math.round(38 + lv * 8);
+  NV_KR.tents.forEach(([c, r, pt, en, es], i) => S.time.delayedCall(3400 + i * 650, () => {
+    const bx = c * T + 16, by = r * T + 16, tn = { i, bx, by, hpMax: HP, name: __L3("Tentáculo " + pt, en + " Tentacle", "Tentáculo " + es), st: "rise", k: 0, len: 0, cd: 2600 + i * 900, ang: 0, sway: Math.random() * 6 };
+    __nvAmbC(S, "kraken-burst.mp3", .9); cam.shake(380, .01);
+    tn.hole = S.add.graphics().setDepth(by - 30); tn.hole.fillStyle(0x0c0406, 1).fillEllipse(bx, by + 6, 96, 38).fillStyle(0x23100a, 1).fillEllipse(bx, by + 3, 78, 28).fillStyle(0x050203, 1).fillEllipse(bx, by + 4, 56, 18);
+    for (let s = 0; s < 9; s++) { const a = s / 9 * 6.28, x = bx + Math.cos(a) * 46, y = by + 5 + Math.sin(a) * 18; tn.hole.fillStyle(s % 2 ? 0xc78a4c : 0x8a5226, 1).fillTriangle(x, y, x + Math.cos(a) * 16 - 4, y + Math.sin(a) * 8 - 3, x + 6, y + 3) }
+    for (let s = 0; s < 14; s++) { const p = S.add.rectangle(bx, by, 6 + Math.random() * 8, 3, s % 2 ? 0xc78a4c : 0x7a4520).setDepth(9200); S.tweens.add({ targets: p, x: bx + (Math.random() - .5) * 180, y: by - 40 - Math.random() * 90, angle: Math.random() * 720, alpha: 0, duration: 700 + Math.random() * 400, ease: "Quad.easeOut", onComplete: () => p.destroy() }) }
+    tn.g = S.add.graphics().setDepth(by + 8); tn.tel = S.add.graphics().setDepth(by - 20);
+    tn.lab = S.add.text(bx, by - 250, tn.name, { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "13px", color: "#ffe6c0", stroke: "#100806", strokeThickness: 4 }).setOrigin(.5, 1).setDepth(9600);
+    tn.bar = S.add.graphics().setDepth(9600);
+    // corpo que recebe os golpes: um inimigo do jogo, parado e invisível, na base do tentáculo
+    let e = null; try { e = S.spawnEnemy("SKELETON_WARRIOR", c, r, { eliteRoll: !1 }) } catch (er) {}
+    if (e) { e.maxHp = e.hp = HP; e.setAlpha(.01); e.shadow?.setVisible(!1); e.hpBar?.setVisible?.(!1); e.setScale((e.scaleX || 1) * 1.7); e.body && (e.body.immovable = !0, e.body.pushable = !1);
+      const th = e.takeDamage.bind(e); e.takeDamage = (n, d, kb) => { const m = tn.st === "down" ? 1.6 : 1; th(Math.max(1, Math.round(n * m)), null, 0); tn.hitT = 1; if (Math.random() < .35) __nvAmbC(S, "kraken-hurt.mp3", .55) };
+      e.update = function () { if (this.dead) return; this.setPosition(bx, by); this.setVelocity?.(0, 0); this.setDepth(by) };
+      e.__nvTent = 1 }
+    tn.e = e; K.tents.push(tn);
+    if (i === 0) S.game.events.emit("boss:spawned", __L3("Kraken das Profundezas", "Kraken of the Deep", "Kraken de las Profundidades"), __L3("Guardião da Fenda", "Warden of the Rift", "Guardián de la Grieta"));
+    if (i === 2) { __nvObj(S, "o_kraken", " (0/3)"); __nvObj(S, "o_kraken") }
+  }));
+  K.U = (tm, dms) => __nvKrakenTick(S, tm, Math.min(dms, 50));
+  S.events.on("update", K.U); S.events.once("shutdown", () => { S.events.off("update", K.U); S.__nvZoom = null; cam.setFollowOffset(0, 0) });
+}
+function __nvTentPts(tn, P) {   // pontos da linha central do tentáculo: em pé (balançando) ↔ deitado em direção ao alvo
+  const N = 18, out = [], up = [], L = tn.len; let x = tn.bx, y = tn.by, a = 0;
+  for (let i = 0; i <= N; i++) { const s = i / N; up.push([x, y]); a = tn.ang * s + Math.sin(tn.sway + s * 4.2) * .55 * s; x += Math.sin(a) * L / N; y -= Math.cos(a) * L / N * .86 }
+  const tx = tn.tx ?? tn.bx, ty = tn.ty ?? tn.by, k = tn.k;
+  for (let i = 0; i <= N; i++) { const s = i / N, lx = tn.bx + (tx - tn.bx) * s * 1.15, ly = tn.by + (ty - tn.by) * s * 1.15 - Math.sin(Math.PI * s) * 26; out.push([up[i][0] + (lx - up[i][0]) * k, up[i][1] + (ly - up[i][1]) * k]) }
+  return out;
+}
+function __nvTentDraw(S, tn) {
+  const g = tn.g; g.clear(); if (tn.len < 4) return; const pts = __nvTentPts(tn), N = pts.length - 1, hit = tn.hitT > 0;
+  const R = s => 25 * (1 - s) + 5;
+  for (let i = 0; i <= N; i++) g.fillStyle(0x1c0712, 1).fillCircle(pts[i][0], pts[i][1], R(i / N) + 3);
+  for (let i = 0; i <= N; i++) { const s = i / N; g.fillStyle(hit ? 0xff9ab8 : 0x6e2248, 1).fillCircle(pts[i][0], pts[i][1], R(s)); g.fillStyle(hit ? 0xffd0e0 : 0x9a3c6a, 1).fillCircle(pts[i][0] - R(s) * .35, pts[i][1] - R(s) * .2, R(s) * .5) }
+  for (let i = 1; i < N; i += 2) { const s = i / N, [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, r = R(s);
+    g.fillStyle(0x3a0c22, 1).fillCircle(pts[i][0] + nx * r * .62, pts[i][1] + ny * r * .62, r * .32 + 1); g.fillStyle(0xf0c0d0, 1).fillCircle(pts[i][0] + nx * r * .62, pts[i][1] + ny * r * .62, r * .26) }
+  const top = pts[N]; tn.topY = Math.min(...pts.map(p => p[1]));
+}
+function __nvKrakenTick(S, tm, dms) {
+  const st = S.__nvSt, K = st.kr, P = S.player, T = 32; if (!K || K.done || !P) return; const dt = dms / 1000; K.t += dt;
+  // água batendo na cabeça
+  if (K.head) { const w = K.water; w.clear(); const hx = K.head.x, hy = NV_KR.head[1] * T + 6; for (let k = -9; k <= 9; k++) { const a = .35 + .35 * Math.sin(tm / 260 + k); w.fillStyle(0xd8eef8, a).fillRect(hx + k * 18 - 7, hy + Math.sin(tm / 300 + k * .8) * 4, 14, 3) } }
+  if (K.deco && !K.decoOff) for (const d of K.deco) { d.len = Math.min(170, d.len + 60 * dt * (K.t > 3 ? 1 : 0)); d.sway += dt * 1.3; d.ang = Math.sign(d.ang) * (.45 + Math.sin(K.t * .9 + d.bx) * .25); __nvTentDraw(S, d) }
+  if (S.uiOpen) { for (const tn of K.tents) __nvTentDraw(S, tn); return }
+  let alive = 0, hp = 0, max = 0;
+  for (const tn of K.tents) {
+    const e = tn.e, dead = !e || e.dead || e.hp <= 0; max += tn.hpMax; hp += dead ? 0 : Math.max(0, e.hp); tn.hitT = Math.max(0, (tn.hitT || 0) - dt * 6); tn.sway += dt * (1.6 + (tn.enr || 0) * .8);
+    if (dead && tn.st !== "gone" && tn.st !== "dying") { tn.st = "dying"; tn.tel.clear(); __nvAmbC(S, "kraken-retract.mp3", .9); S.cameras.main.shake(300, .006); tn.lab.setColor("#8a8a8a"); K.tents.forEach(o => o !== tn && (o.enr = (o.enr || 0) + 1)); S.game.events.emit("ui:banner", tn.name.toUpperCase() + " " + __L3("CORTADO!", "SEVERED!", "¡CORTADO!"), "#9cf29c") }
+    if (!dead) alive++;
+    if (tn.st === "rise") { tn.len = Math.min(200, tn.len + 520 * dt); tn.len >= 200 && (tn.st = "idle") }
+    else if (tn.st === "dying") { tn.k = Math.max(0, tn.k - dt * 3); tn.len = Math.max(0, tn.len - 260 * dt); tn.len <= 0 && (tn.st = "gone", tn.bar.clear(), tn.lab.setAlpha(.5)) }
+    else if (tn.st === "idle") { tn.ang += ((Math.sign(P.x - tn.bx) * .25) - tn.ang) * dt * 2; tn.cd -= dms * (1 + (tn.enr || 0) * .45);
+      if (tn.cd <= 0 && Math.hypot(P.x - tn.bx, P.y - tn.by) < 330) { tn.st = "tel"; tn.tt = 0; const d = Math.hypot(P.x - tn.bx, P.y - tn.by) || 1, rch = Math.min(d, 175); tn.tx = tn.bx + (P.x - tn.bx) / d * rch; tn.ty = tn.by + (P.y - tn.by) / d * rch } else if (tn.cd <= 0) tn.cd = 500 }
+    else if (tn.st === "tel") { tn.tt += dt; const D = 1.0 - (tn.enr || 0) * .15; tn.ang += ((-Math.sign(tn.tx - tn.bx) * .7) - tn.ang) * dt * 4; tn.len = Math.min(230, tn.len + 60 * dt);
+      const q = Math.min(1, tn.tt / D); tn.tel.clear().fillStyle(0xff2020, .14 + q * .26).fillEllipse(tn.tx, tn.ty, 70 + q * 26, 30 + q * 12).lineStyle(2, 0xff5040, .5 + q * .4).strokeEllipse(tn.tx, tn.ty, 96, 42);
+      // a "sombra" do golpe: o caminho do tentáculo
+      tn.tel.fillStyle(0xff2020, .08 + q * .1); for (let s = .2; s < 1; s += .12) tn.tel.fillEllipse(tn.bx + (tn.tx - tn.bx) * s, tn.by + (tn.ty - tn.by) * s, 40, 18);
+      if (tn.tt >= D) { tn.st = "slam"; tn.tt = 0 } }
+    else if (tn.st === "slam") { tn.tt += dt; tn.k = Math.min(1, tn.k + dt * 9); tn.ang *= .8;
+      if (tn.k >= 1 && !tn.hitDone) { tn.hitDone = 1; tn.tel.clear(); __nvAmbC(S, "kraken-slam.mp3", 1); S.cameras.main.shake(260, .012);
+        // acerta quem estiver na ponta ou no caminho do tentáculo
+        const vx = tn.tx - tn.bx, vy = tn.ty - tn.by, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1.1, ((P.x - tn.bx) * vx + (P.y - tn.by) * vy) / L2)), cx = tn.bx + vx * u, cy = tn.by + vy * u;
+        if (u > .15 && Math.hypot(P.x - cx, (P.y - cy) * 1.4) < 40) { try { P.takeDamage?.(2, { x: Math.sign(vx) || 1, y: Math.sign(vy) || 0 }) } catch (er) {} }
+        for (let s = 0; s < 10; s++) { const p = S.add.rectangle(tn.tx, tn.ty, 4 + Math.random() * 6, 3, s % 3 ? 0xb07a40 : 0xd8eef8).setDepth(9200); S.tweens.add({ targets: p, x: tn.tx + (Math.random() - .5) * 120, y: tn.ty - 20 - Math.random() * 50, alpha: 0, duration: 500 + Math.random() * 300, onComplete: () => p.destroy() }) } }
+      if (tn.k >= 1) { tn.st = "down"; tn.tt = 0; tn.hitDone = 0 } }
+    else if (tn.st === "down") { tn.tt += dt; if (tn.tt > 1.5 - (tn.enr || 0) * .25) { tn.st = "up" } }
+    else if (tn.st === "up") { tn.k = Math.max(0, tn.k - dt * 2.2); tn.len += (200 - tn.len) * dt * 3; if (tn.k <= 0) { tn.st = "idle"; tn.cd = 2200 + Math.random() * 1600; tn.tx = tn.ty = null } }
+    __nvTentDraw(S, tn);
+    // barra de vida sobre cada tentáculo
+    if (tn.st !== "gone") { const bw = 92, x = tn.bx - bw / 2, y = Math.min(tn.by - 236, (tn.topY ?? tn.by) - 26), f = dead ? 0 : Math.max(0, e.hp) / tn.hpMax; tn.lab.setPosition(tn.bx, y - 3);
+      tn.bar.clear().fillStyle(0x100806, .9).fillRect(x - 2, y - 2, bw + 4, 11).fillStyle(0x3a0a10, 1).fillRect(x, y, bw, 7).fillStyle(f > .35 ? 0xd8323a : 0xff7a2a, 1).fillRect(x, y, bw * f, 7).fillStyle(0xffffff, .25).fillRect(x, y, bw * f, 2) }
+  }
+  if (K.tents.length === 3) {
+    S.game.events.emit("boss:hp", hp, max, 1);
+    const cut = K.tents.filter(t => !t.e || t.e.dead || t.e.hp <= 0).length; if (cut !== K.cut) { K.cut = cut; __nvObj(S, "o_kraken", ` (${cut}/3)`) }
+    if (alive === 0 && K.tents.every(t => t.st === "gone")) __nvKrakenEnd(S);
+  }
+}
+function __nvKrakenEnd(S) {
+  const st = S.__nvSt, K = st.kr, cam = S.cameras.main; if (K.done) return; K.done = !0;
+  try { S.scene.get("UI")?.bossBar?.hide?.() } catch (e) {}
+  __nvAmbC(S, "kraken-sink.mp3", 1); cam.shake(1600, .006); S.tweens.killTweensOf(K.head);
+  S.tweens.add({ targets: K.head, y: K.head.y + 280, duration: 2600, ease: "Quad.easeIn", onComplete: () => { K.head.destroy(); K.water.destroy() } });
+  K.deco?.forEach(d => S.tweens.add({ targets: d, len: 0, duration: 1800, onUpdate: () => __nvTentDraw(S, d), onComplete: () => d.g.destroy() })); K.decoOff = 1;
+  S.game.events.emit("ui:banner", __L3("O KRAKEN AFUNDOU", "THE KRAKEN SANK", "EL KRAKEN SE HUNDIÓ"), "#ffd27a");
+  S.time.delayedCall(2800, () => __nvSay(S, "n8_kfim", () => __nvSay(S, "n7_fim", () => {
+    cam.flash(700, 220, 180, 255); S.tweens.add({ targets: [K.rift, K.riftGl], scale: 0, alpha: 0, duration: 1600, ease: "Quad.easeIn" });
+    S.game.events.emit("ui:banner", __L3("A FENDA SE FECHOU", "THE RIFT IS CLOSED", "LA GRIETA SE CERRÓ"), "#c9a0ff"); __nvObj(S, null); st.p = 9;
+    K.tents.forEach(t => { t.lab.destroy(); t.bar.destroy(); t.tel.destroy() });
+    S.__nvZoom = null; cam.setFollowOffset(0, 0);
+    S.time.delayedCall(3200, () => S.game.events.emit("ui:banner", __L3("O CORVO DO MAR ESTÁ SALVO", "THE SEA RAVEN IS SAVED", "EL CUERVO DEL MAR ESTÁ A SALVO"), "#ffd27a"));
+  })));
 }
 /* ── ganchos na cena Game ── */
 if (typeof Sd !== "undefined" && !Sd.prototype.__nvHook) {
@@ -433,4 +617,4 @@ window.__navioNow = function (cls) {
   g.scene.start("Game", { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: g.registry.get("save:slot") || 1, classId: String(cls || window.__heroCls || "WARRIOR").toUpperCase() });
 };
 window.__buildNavioLevel = __buildNavioLevel;
-window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S) };
+window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), kraken: S => { S.__nvSt.p = 8; __nvKraken(S); S.time.delayedCall(5000, () => __nvSay(S, "n8_kraken")) } };
