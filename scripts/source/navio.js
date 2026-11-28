@@ -7,8 +7,12 @@
    • Em volta: mar em camadas animadas (fundo escuro, ondas, cristas), espuma batendo no casco, esteira na popa,
      mastros com vergas, velas e cordame (altos, com profundidade), chuva, relâmpagos e balanço do navio.
    Entrada de teste: window.__navioNow("WARRIOR"). */
-const NV_C = 160, NV_R = 78, NV_X0 = 22, NV_X1 = 140, NV_Y0 = 33, NV_Y1 = 45, NV_QD = 46, NV_ZOOM = 1.15;   // limites do convés (tiles)
+const NV_C = 160, NV_R = 114, NV_X0 = 22, NV_X1 = 140, NV_Y0 = 33, NV_Y1 = 45, NV_QD = 46, NV_ZOOM = 1.15;   // limites do convés (tiles)
 const NV_MASTS = [[60, 39], [88, 39], [114, 39]];
+/* interiores (na mesma fase, fora da vista do convés; a câmera fica presa dentro deles) */
+const NV_IN = { c0: 30, c1: 118, r0: 84, r1: 95, gal: 104, cannons: [50, 62, 74, 86], ladder: [100, 93] };   // convés inferior
+const NV_HO = { c0: 40, c1: 120, r0: 99, r1: 110, rift: [112, 104], scarps: [105, 105] };                      // porão
+const NV_HATCH = [64, 42];
 function __nvEdge(c) {   // bordas do convés (linhas, com fração) em cada coluna — a proa afina em curva até a ponta
   if (c < NV_X0 || c > NV_X1) return null;
   const tip = 124; if (c <= tip) return [NV_Y0, NV_Y1];
@@ -29,6 +33,15 @@ function __buildNavioLevel(cfg = {}) {
   for (const c of [58, 70, 96, 106]) { block(c, NV_Y1 - 2, 3, 1); block(c, NV_Y0 + 1, 3, 1) }   // canhões
   const cargo = [[52, 34, 2, 2], [54, 36, 1, 1], [76, 42, 2, 2], [100, 34, 3, 2], [118, 42, 2, 2], [66, 34, 2, 1], [36, 42, 2, 2]];
   for (const q of cargo) block(...q);
+  // convés inferior: paredes em volta, canhões na parede de cima (de frente para as portinholas), cozinha à direita
+  for (let r = NV_IN.r0 + 1; r < NV_IN.r1; r++) for (let c = NV_IN.c0 + 1; c < NV_IN.c1; c++) grid[r][c] = 0;
+  for (const c of NV_IN.cannons) block(c, NV_IN.r0 + 1, 3, 1);
+  for (let r = NV_IN.r0 + 1; r < NV_IN.r1; r++) grid[r][NV_IN.gal] = 1;   // parede da cozinha (a porta abre quando o cozinheiro sai)
+  block(40, NV_IN.r1 - 2, 4, 1); block(78, NV_IN.r1 - 2, 4, 1);            // beliches
+  // porão
+  for (let r = NV_HO.r0 + 1; r < NV_HO.r1; r++) for (let c = NV_HO.c0 + 1; c < NV_HO.c1; c++) grid[r][c] = 0;
+  block(NV_HO.rift[0] - 1, NV_HO.rift[1] - 1, 3, 3);
+  for (const [c, r] of [[52, 101], [53, 101], [70, 108], [84, 101], [92, 107]]) block(c, r, 1, 1);
   return {
     id: "navio", biome: "navio", name: "Corvo do Mar", depth: 1, seed: "navio_" + (cfg.seed || Date.now()), endless: !1, next: null,
     theme: Ls.navio, world: { cols: C, rows: R }, playerSpawn: { col: 74, row: 39 },
@@ -105,11 +118,39 @@ function __navioBake(B) {
   for (const [c, r, w, h] of B.level.__nvCargo) { if (w >= 2) { crate(X(c), Y(r), w * T, h * T * .8); barrel(X(c) + w * T - 10, Y(r) + h * T * .5) } else barrel(X(c), Y(r)) }
   // cordas enroladas e baldes espalhados no chão
   for (const [c, r] of [[64, 37], [80, 41], [104, 38], [38, 36], [122, 39]]) { const x = X(c), y = Y(r); g.strokeStyle = rgb(176, 140, 84); g.lineWidth = 3; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x + 16, y + 16, 14 - k * 4, 9 - k * 2.5, 0, 0, 6.28); g.stroke() } }
+  // escotilha para o convés inferior
+  { const x = X(NV_HATCH[0]), y = Y(NV_HATCH[1]); g.fillStyle = rgb(60, 36, 18); g.fillRect(x - 4, y - 4, 2 * T + 8, T + 8); g.fillStyle = rgb(16, 10, 8); g.fillRect(x, y, 2 * T, T); g.fillStyle = rgb(130, 86, 40); for (let k = 0; k < 4; k++) g.fillRect(x + 6, y + 4 + k * 7, 2 * T - 12, 3) }
   tx.refresh();
   S.add.image(ox, oy, key).setOrigin(0).setDepth(-2);
+  __nvBakeInside(S, T);
   B.groundLayer?.setVisible(!1); B.wallLayer?.setVisible(!1);
   S.__nvShip = { ox, oy, W, H, T, hullH };
   return !0;
+}
+
+/* ── interiores desenhados (provisório): convés inferior com portinholas abertas para o mar e o porão escuro ── */
+function __nvBakeInside(S, T) {
+  const bx0 = (NV_IN.c0 - 2) * T, by0 = (NV_IN.r0 - 3) * T, W = (NV_HO.c1 - NV_IN.c0 + 6) * T, H = (NV_HO.r1 - NV_IN.r0 + 6) * T;
+  const key = "nvi-" + Date.now(), tx = S.textures.createCanvas(key, W, H), g = tx.getContext(); g.imageSmoothingEnabled = !1;
+  const X = c => c * T - bx0, Y = r => r * T - by0, rgb = (r, g2, b) => `rgb(${r | 0},${g2 | 0},${b | 0})`; let sd = 77; const rnd = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
+  g.fillStyle = "#07060a"; g.fillRect(0, 0, W, H);
+  const floor = (A, dark) => { for (let y = Y(A.r0 + 1); y < Y(A.r1); y += 14) { let x = X(A.c0 + 1) - rnd() * 80; while (x < X(A.c1)) { const L = 70 + rnd() * 110, v = (dark ? 70 : 96) + rnd() * 16; g.fillStyle = rgb(v + 14, v * .62, v * .36); g.fillRect(Math.max(x, X(A.c0 + 1)), y, L, 13); g.fillStyle = rgb(40, 24, 12); g.fillRect(x + L - 1, y, 1, 13); x += L } g.fillStyle = rgb(36, 20, 10); g.fillRect(X(A.c0 + 1), y + 13, X(A.c1) - X(A.c0 + 1), 1) } };
+  const wallTop = (A, h) => { for (let y = Y(A.r0 + 1) - h; y < Y(A.r0 + 1); y += 12) { const v = 58 + rnd() * 10; g.fillStyle = rgb(v + 10, v * .6, v * .34); g.fillRect(X(A.c0), y, X(A.c1 + 1) - X(A.c0), 11) } for (let c = A.c0; c <= A.c1; c += 6) { g.fillStyle = rgb(44, 26, 12); g.fillRect(X(c), Y(A.r0 + 1) - h, 12, h + 6) } };
+  const side = A => { g.fillStyle = rgb(48, 28, 14); g.fillRect(X(A.c0), Y(A.r0 + 1), T, Y(A.r1) - Y(A.r0 + 1)); g.fillRect(X(A.c1), Y(A.r0 + 1), T, Y(A.r1) - Y(A.r0 + 1)); g.fillRect(X(A.c0), Y(A.r1), X(A.c1 + 1) - X(A.c0), 14) };
+  // convés inferior
+  wallTop(NV_IN, 80); floor(NV_IN, !1); side(NV_IN);
+  for (const c of NV_IN.cannons) { const x = X(c) + T * 1.5, y = Y(NV_IN.r0 + 1) - 46;   // portinhola (buraco: o mar de verdade aparece por ela)
+    g.fillStyle = rgb(30, 18, 8); g.fillRect(x - 24, y - 20, 48, 40); g.clearRect(x - 18, y - 14, 36, 28); g.fillStyle = rgb(90, 90, 98); g.fillRect(x - 24, y - 20, 48, 4); g.fillRect(x - 24, y + 16, 48, 4);
+    g.fillStyle = rgb(70, 44, 22); g.fillRect(X(c) + 6, Y(NV_IN.r0 + 1) + 6, 3 * T - 20, 20); g.fillStyle = rgb(40, 40, 46); g.fillRect(X(c) + 12, Y(NV_IN.r0 + 1) - 6, 3 * T - 34, 18); g.fillStyle = rgb(70, 70, 80); g.fillRect(X(c) + 12, Y(NV_IN.r0 + 1) - 6, 3 * T - 34, 4) }
+  for (const c0 of [40, 78]) { const x = X(c0), y = Y(NV_IN.r1 - 2); g.fillStyle = rgb(80, 48, 22); g.fillRect(x, y - 6, 4 * T, T + 6); g.fillStyle = rgb(150, 136, 110); g.fillRect(x + 4, y - 2, 4 * T - 8, T - 6); g.fillStyle = rgb(120, 40, 34); g.fillRect(x + 4, y + 10, 4 * T - 8, 6) }
+  { const x = X(NV_IN.gal); g.fillStyle = rgb(60, 36, 16); g.fillRect(x, Y(NV_IN.r0 + 1) - 80, T, Y(NV_IN.r1) - Y(NV_IN.r0 + 1) + 80); g.fillStyle = rgb(90, 56, 26); g.fillRect(x + 4, Y(NV_IN.r0 + 1) - 80, 6, Y(NV_IN.r1) - Y(NV_IN.r0 + 1) + 80);
+    g.fillStyle = rgb(40, 40, 46); g.fillRect(X(110), Y(NV_IN.r0 + 1) + 4, 3 * T, 2 * T); g.fillStyle = rgb(255, 140, 40); g.fillRect(X(110) + 10, Y(NV_IN.r0 + 1) + 30, 3 * T - 20, 10) }   // parede e fogão da cozinha
+  { const [c, r] = NV_IN.ladder, x = X(c), y = Y(r); g.fillStyle = rgb(10, 8, 8); g.fillRect(x - 4, y - 4, 2 * T + 8, T + 8); g.fillStyle = rgb(120, 80, 38); g.fillRect(x + 6, y, 6, T); g.fillRect(x + 2 * T - 12, y, 6, T); for (let k = 0; k < 4; k++) g.fillRect(x + 6, y + 4 + k * 8, 2 * T - 12, 3) }
+  // porão
+  wallTop(NV_HO, 60); floor(NV_HO, !0); side(NV_HO);
+  for (let k = 0; k < 9; k++) { const x = X(NV_HO.c0 + 4 + rnd() * (NV_HO.c1 - NV_HO.c0 - 8)), y = Y(NV_HO.r0 + 3 + rnd() * 6); g.fillStyle = "rgba(40,80,110,.45)"; g.beginPath(); g.ellipse(x, y, 30 + rnd() * 40, 8 + rnd() * 8, 0, 0, 6.28); g.fill(); g.fillStyle = "rgba(120,170,200,.25)"; g.fillRect(x - 10, y - 2, 20, 2) }
+  for (const [c, r] of [[52, 101], [53, 101], [70, 108], [84, 101], [92, 107]]) { const x = X(c), y = Y(r); g.fillStyle = rgb(90, 50, 22); g.fillRect(x + 3, y - 4, 26, 32); g.fillStyle = rgb(120, 70, 32); g.fillRect(x + 6, y - 4, 6, 32); g.fillStyle = rgb(70, 70, 78); g.fillRect(x + 3, y + 3, 26, 3); g.fillRect(x + 3, y + 20, 26, 3) }
+  tx.refresh(); S.add.image(bx0, by0, key).setOrigin(0).setDepth(-1);
 }
 /* ── mar, mastros, chuva, relâmpagos e balanço ── */
 function __nvSeaTex(S) {
@@ -155,9 +196,9 @@ function __navioSetup(S) {
   S.events.on("update", S.__nvUpd = (t, dms) => {
     const dt2 = Math.min(dms, 50) / 1000;
     sea.tilePositionX += 18 * dt2; sea.tilePositionY = Math.sin(t / 2600) * 10; crest.tilePositionX += 34 * dt2; crest.tilePositionY = Math.sin(t / 1800) * 14; crest2.tilePositionX -= 12 * dt2; crest2.tilePositionY += 6 * dt2;
-    cam.zoom !== NV_ZOOM && cam.setZoom(NV_ZOOM);
+    const zz = S.__nvInside ? 1.62 : NV_ZOOM; cam.zoom !== zz && cam.setZoom(zz);
     // balanço: a câmera inclina devagar (o mar parece subir e descer em volta)
-    cam.setRotation(Math.sin(t / 2300) * .012 + Math.sin(t / 900) * .003);
+    const sw = S.__nvSway || 1; cam.setRotation((Math.sin(t / 2300) * .012 + Math.sin(t / 900) * .003) * sw);
     // espuma batendo no casco
     if ((S.__nvF = (S.__nvF || 0) + 1) % 3 === 0) {
       foam.clear(); const bY = NV_Y1 * T + sh.hullH;
@@ -180,8 +221,8 @@ function __navioSetup(S) {
 /* ── falas (embutidas pelo patch a partir de scripts/navio_lines.json) e diálogo do jogo ── */
 const NV_L = /*__NVLINES__*/null/*__NVLINES_END__*/;
 function __nvT(a) { try { return __L3(a[0], a[1], a[2]) } catch (e) { return a[0] } }
-function __nvSay(S, scene, done) {
-  const rows = NV_L?.scenes?.[scene] || []; if (!rows.length || typeof __dlg !== "function") { done?.(); return }
+function __nvSay(S, scene, done, a = 0, b = 99) {
+  const rows = (NV_L?.scenes?.[scene] || []).slice(a, b); if (!rows.length || typeof __dlg !== "function") { done?.(); return }
   __dlg(S, rows.map(([who, pt, en, es]) => who === "hero" ? { who: "hero", expr: "talk", text: __nvT([pt, en, es]) } : { who, expr: "talk", name: __nvT(NV_L.speakers[who]?.name || [who, who, who]), text: __nvT([pt, en, es]) }), done);
 }
 function __nvAmb(S, file, vol = 1) {
@@ -250,10 +291,135 @@ function __nvLanterns(S) {
   L.forEach((g, i) => { const z = __nvZone(S, g.x, g.y + 70, __L3("Acender a lanterna", "Light the lantern", "Encender el farol"), z => {
     __nvUnzone(S, z); g.setAlpha(.6); S.tweens.add({ targets: g, alpha: { from: .45, to: .7 }, duration: 600, yoyo: !0, repeat: -1 }); st.lit++;
     S.game.audioEngine?.sfx?.("sfx-mage-fireball"); __nvObj(S, "o_lanternas", ` (${st.lit}/3)`);
-    if (st.lit >= 3) { clearInterval(st.waveT); S.game.events.emit("ui:banner", __L3("CONVÉS SEGURO", "DECK SECURED", "CUBIERTA SEGURA"), "#9cf29c"); st.p = 4; S.time.delayedCall(2500, () => __nvObj(S, "o_gavea")) } }) });
+    if (st.lit >= 3) { clearInterval(st.waveT); S.game.events.emit("ui:banner", __L3("CONVÉS SEGURO", "DECK SECURED", "CUBIERTA SEGURA"), "#9cf29c"); st.p = 4; S.time.delayedCall(2500, () => __nvBow(S)) } }) });
   // enquanto as lanternas não acendem, os esqueletos continuam subindo
   st.waveT = setInterval(() => { if (!S.scene.isActive() || st.p !== 3) return clearInterval(st.waveT); __nvAlive(st.wx) < 3 && (st.wx = __nvWave(S, 3, 56, 118)) }, 11000);
   S.events.once("shutdown", () => clearInterval(st.waveT));
+}
+
+/* ── parte 4: proa e gávea — esqueletos subindo pela corrente da âncora; o grumete preso no cesto do mastro da proa ── */
+function __nvBow(S) {
+  const st = S.__nvSt, T = 32, [mc, mr] = NV_MASTS[2], topY = (mr + 1) * T - 506;
+  __nvObj(S, "o_gavea");
+  __nvLoadNpc(S, "camp-rapaz-3", () => {
+    st.grumete = __nvNpc(S, "camp-rapaz-3", mc, 0).setPosition(mc * T + 6, topY).setScale(.5).setDepth((mr + 1) * T + 6).setTint(0xd8c8a8);
+    S.tweens.add({ targets: st.grumete, y: topY - 3, duration: 500, yoyo: !0, repeat: -1 });
+    st.w4 = __nvWave(S, 6, 122, 136);
+    st.U4 = () => { if (st.p !== 4 || st.z4 || __nvAlive(st.w4) > 0) return;
+      __nvMark(S, mc * T, (mr + 2) * T - 20);
+      st.z4 = __nvZone(S, mc * T + 30, (mr + 2) * T, __L3("Subir pelo cordame até a gávea", "Climb the rigging to the crow's nest", "Subir por la jarcia hasta la cofa"), z => {
+        __nvUnzone(S, z); __nvMark(S); const cam = S.cameras.main; cam.stopFollow(); S.uiOpen = !0; S.player.setVelocity?.(0, 0);
+        cam.pan(mc * T, topY + 40, 1100, "Sine.easeInOut", !0, (c, k) => { if (k < 1) return;
+          __nvSay(S, "n4_grumete", () => { S.tweens.killTweensOf(st.grumete); S.tweens.add({ targets: st.grumete, y: (mr + 2) * T + 10, x: mc * T + 46, duration: 900, ease: "Quad.easeIn", onComplete: () => { st.grumete.setScale(.62).setDepth((mr + 2) * T + 10) } });
+            cam.pan(S.player.x, S.player.y, 900, "Sine.easeInOut", !0, (c2, k2) => { if (k2 < 1) return; cam.startFollow(S.player, !0, .1, .1); S.uiOpen = !1; st.p = 5; S.time.delayedCall(800, () => __nvHelm(S)) }) }) });
+      }) };
+    S.events.on("update", st.U4); S.events.once("shutdown", () => S.events.off("update", st.U4));
+  });
+}
+/* ── parte 5: popa — o leme travado deixa o navio jogando; girar 3 vezes, depois a cabine (diário do Scarps e a chave) ── */
+function __nvHelm(S) {
+  const st = S.__nvSt, T = 32; st.turns = 0; S.__nvSway = 3.2; __nvObj(S, "o_leme");
+  const wheel = [30 * T + 16, 38 * T], go = () => {
+    __nvMark(S, wheel[0], wheel[1] - 40);
+    st.zh = __nvZone(S, wheel[0] + 26, wheel[1] + 10, __L3("Girar o leme", "Turn the helm", "Girar el timón"), z => {
+      if (__nvAlive(st.wh) > 1) { S.game.events.emit("ui:banner", __L3("LIMPE A POPA ANTES", "CLEAR THE STERN FIRST", "LIMPIA LA POPA ANTES"), "#ff9a7a"); return }
+      st.turns++; S.cameras.main.shake(260, .004); S.game.audioEngine?.sfx?.("sfx-door-open"); S.__nvSway = Math.max(1, 3.2 - st.turns * .8);
+      __nvObj(S, "o_leme", ` (${st.turns}/3)`);
+      if (st.turns < 3) { st.wh = __nvWave(S, 3, NV_X0 + 2, NV_QD - 2); return }
+      __nvUnzone(S, z); __nvMark(S); S.__nvSway = 1; S.game.events.emit("ui:banner", __L3("O NAVIO ENDIREITOU", "THE SHIP STEADIED", "EL BARCO SE ENDEREZÓ"), "#9cf29c");
+      const door = [NV_X0 * T + 4 * T, (NV_Y0 + 4) * T]; __nvMark(S, door[0], door[1] - 50);
+      __nvZone(S, door[0], door[1] + 6, __L3("Entrar na cabine do capitão", "Enter the captain's cabin", "Entrar al camarote del capitán"), z2 => {
+        __nvUnzone(S, z2); __nvMark(S);
+        __nvSay(S, "n5_leme", () => { st.key = 1; S.game.events.emit("ui:banner", __L3("CHAVE DO PORÃO", "HOLD KEY", "LLAVE DE LA BODEGA"), "#ffd27a"); S.game.audioEngine?.sfx?.("sfx-item-pickup"); st.p = 6; S.time.delayedCall(2200, () => __nvLower(S)) });
+      });
+    });
+  };
+  st.wh = __nvWave(S, 5, NV_X0 + 2, NV_QD - 2); go();
+}
+
+/* ── descer: a câmera fica presa no interior, sem chuva; o porão tem o próprio som ── */
+function __nvGo(S, A, c, r, cb) {
+  const cam = S.cameras.main, T = 32; S.uiOpen = !0; cam.fadeOut(450, 0, 0, 0);
+  S.time.delayedCall(470, () => {
+    S.player.setPosition(c * T + 16, r * T + 16); S.player.setVelocity?.(0, 0);
+    cam.setBounds(A.c0 * T, (A.r0 - 3) * T, (A.c1 - A.c0 + 1) * T, (A.r1 - A.r0 + 4) * T); cam.centerOn(S.player.x, S.player.y);
+    S.__nv.rain.setVisible(!1); S.__nv.night.setAlpha(A === NV_HO ? 1.6 : 1.3); S.__nvInside = A === NV_HO ? "porao" : "inferior";
+    A === NV_HO && S.game.audioEngine?.startAmbience?.("porao");
+    S.__nvArea = null; cam.fadeIn(500); S.uiOpen = !1; cb?.();
+  });
+}
+function __nvBoatTex(S) { if (S.textures.exists("nv-boat")) return; const t = S.textures.createCanvas("nv-boat", 64, 30), g = t.getContext();
+  g.fillStyle = "#3a2414"; g.beginPath(); g.moveTo(2, 12); g.lineTo(62, 12); g.lineTo(54, 26); g.lineTo(10, 26); g.closePath(); g.fill(); g.fillStyle = "#5a3820"; g.fillRect(4, 12, 56, 3);
+  g.fillStyle = "#d8d0c0"; for (const x of [16, 30, 44]) { g.fillRect(x, 2, 6, 10); g.fillStyle = "#1a1210"; g.fillRect(x + 1, 4, 2, 2); g.fillRect(x + 3, 4, 2, 2); g.fillStyle = "#d8d0c0" } t.refresh() }
+/* ── parte 6: convés inferior — soltar o cozinheiro e afundar os botes de esqueletos pelas portinholas ── */
+function __nvLower(S) {
+  const st = S.__nvSt, T = 32; __nvObj(S, "o_inferior"); __nvMark(S, NV_HATCH[0] * T + T, NV_HATCH[1] * T - 10);
+  __nvZone(S, NV_HATCH[0] * T + T, NV_HATCH[1] * T + 20, __L3("Descer ao convés inferior", "Go down to the lower deck", "Bajar a la cubierta inferior"), z => {
+    __nvUnzone(S, z); __nvMark(S);
+    __nvGo(S, NV_IN, NV_IN.c0 + 4, 90, () => {
+      __nvObj(S, "o_inferior", ""); st.wi = __nvWaveIn(S, 4, NV_IN, 50, 96);
+      __nvBoatTex(S); st.boats = NV_IN.cannons.slice(0, 3).map(c => { const b = S.add.image(c * T + 1.5 * T, (NV_IN.r0 + 1) * T - 44, "nv-boat").setDepth(-15).setScale(.8); S.tweens.add({ targets: b, y: b.y - 3, duration: 700 + Math.random() * 300, yoyo: !0, repeat: -1 }); return b });
+      __nvLoadNpc(S, "camp-lavrador-2", () => { st.cook = __nvNpc(S, "camp-lavrador-2", 112, 91, !0).setTint(0xe0d0c0) });
+      st.U6 = () => { if (st.p !== 6 || st.zc || __nvAlive(st.wi) > 0) return;
+        const bx = NV_IN.gal * T - 6, by = 90 * T; __nvMark(S, bx, by - 40);
+        st.zc = __nvZone(S, bx - 20, by + 10, __L3("Tirar a barricada da cozinha", "Clear the galley barricade", "Quitar la barricada de la cocina"), z2 => {
+          __nvUnzone(S, z2); __nvMark(S); S.game.audioEngine?.sfx?.("sfx-wood-attack");
+          st.cook?.setPosition(bx - 50, by + 20).setFlipX(!0);
+          __nvSay(S, "n6_cozinheiro", () => __nvCannons(S));
+        }) };
+      S.events.on("update", st.U6); S.events.once("shutdown", () => S.events.off("update", st.U6));
+    });
+  });
+}
+function __nvWaveIn(S, n, A, c0, c1) {
+  const out = [], types = ["SKELETON", "SKELETON_WARRIOR", "SKELETON_SPEARMAN", "GHOST"];
+  for (let i = 0; i < n; i++) { const c = Math.round(c0 + Math.random() * (c1 - c0)), r = A.r0 + 2 + Math.floor(Math.random() * (A.r1 - A.r0 - 3)); if (S.level.__organicGrid[r]?.[c] !== 0) continue;
+    try { const e = S.spawnEnemy(types[i % types.length], c, r, { eliteRoll: !1 }); if (!e) continue; e.setAlpha(0); S.tweens.add({ targets: e, alpha: 1, duration: 500 }); e.aggro = !0; e.ai && (e.ai.aggro = !0); out.push(e) } catch (er) {} }
+  return out;
+}
+function __nvCannons(S) {
+  const st = S.__nvSt, T = 32; st.fired = 0; __nvObj(S, "o_inferior", " (0/3)");
+  NV_IN.cannons.slice(0, 3).forEach((c, i) => { const x = c * T + 1.5 * T, y = (NV_IN.r0 + 2) * T + 16;
+    __nvZone(S, x, y + 8, __L3("Disparar o canhão", "Fire the cannon", "Disparar el cañón"), z => {
+      __nvUnzone(S, z); st.fired++; S.cameras.main.shake(300, .008); S.game.audioEngine?.sfx?.("sfx-heavy-smash"); S.game.audioEngine?.sfx?.("sfx-archer-explosive-arrow");
+      const b = st.boats[i], fl = S.add.image(x, (NV_IN.r0 + 1) * T - 44, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.9).setDepth(-14);
+      S.tweens.add({ targets: fl, alpha: 0, scale: 1.6, duration: 500, onComplete: () => fl.destroy() });
+      S.time.delayedCall(250, () => { S.tweens.killTweensOf(b); S.tweens.add({ targets: b, y: b.y + 18, alpha: 0, angle: 18, duration: 1200, onComplete: () => b.destroy() }) });
+      __nvObj(S, "o_inferior", ` (${st.fired}/3)`);
+      if (st.fired >= 3) { S.game.events.emit("ui:banner", __L3("BOTES AFUNDADOS", "BOATS SUNK", "BOTES HUNDIDOS"), "#9cf29c"); st.p = 7; S.time.delayedCall(2000, () => __nvHold(S)) }
+    }) });
+}
+/* ── parte 7: o porão — o Scarps luta ao seu lado contra o que sai da fenda; depois Morvan ── */
+function __nvRiftTex(S) { if (S.textures.exists("nv-rift")) return; const t = S.textures.createCanvas("nv-rift", 128, 160), g = t.getContext();
+  for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(${150 + k * 15},${40 + k * 10},${220 + k * 5},${.18 + k * .1})`; g.beginPath(); g.ellipse(64, 80, 54 - k * 8, 74 - k * 11, 0, 0, 6.28); g.fill() }
+  g.fillStyle = "#12051e"; g.beginPath(); g.ellipse(64, 80, 14, 34, 0, 0, 6.28); g.fill(); t.refresh() }
+function __nvHold(S) {
+  const st = S.__nvSt, T = 32; __nvObj(S, "o_porao"); __nvMark(S, NV_IN.ladder[0] * T + T, NV_IN.ladder[1] * T - 10);
+  const goDown = () => __nvGo(S, NV_HO, NV_HO.c0 + 4, 104, () => {
+    __nvRiftTex(S); const [rc, rr] = NV_HO.rift;
+    st.rift = S.add.image(rc * T + 16, rr * T + 16, "nv-rift").setDepth(rr * T + 40).setBlendMode(j.BlendModes.ADD);
+    S.tweens.add({ targets: st.rift, scaleX: { from: .9, to: 1.08 }, scaleY: { from: 1, to: 1.12 }, angle: { from: -3, to: 3 }, duration: 900, yoyo: !0, repeat: -1 });
+    st.riftGl = S.add.image(rc * T + 16, rr * T + 16, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(1.6).setAlpha(.6).setDepth(9001);
+    const sc = () => { st.scarps = S.add.image(NV_HO.scarps[0] * T, NV_HO.scarps[1] * T + 30, "nv-scarps").setOrigin(.5, 1).setScale(.95).setFlipX(!0).setDepth(NV_HO.scarps[1] * T + 30);
+      S.tweens.add({ targets: st.scarps, y: st.scarps.y - 2, duration: 500, yoyo: !0, repeat: -1 }); st.U7 = () => __nvHoldTick(S); S.events.on("update", st.U7); S.events.once("shutdown", () => S.events.off("update", st.U7)) };
+    if (S.textures.exists("nv-scarps")) sc(); else { S.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); S.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); S.load.once("complete", sc); S.load.start() }
+  });
+  __nvZone(S, NV_IN.ladder[0] * T + T, NV_IN.ladder[1] * T + 10, __L3("Descer ao porão", "Go down to the hold", "Bajar a la bodega"), z => { __nvUnzone(S, z); __nvMark(S); goDown() });
+}
+function __nvHoldTick(S) {
+  const st = S.__nvSt, T = 32, P = S.player; if (!P || st.p !== 7) return;
+  // o Scarps ajuda: golpeia o inimigo mais perto dele
+  if (st.scarps && (st.scd = (st.scd || 0) - S.game.loop.delta) <= 0) { st.scd = 1400; const near = (S.enemies?.getChildren?.() || []).filter(e => e.active && !e.dead && e.hp > 0 && Math.hypot(e.x - st.scarps.x, e.y - st.scarps.y) < 150).sort((a, b) => Math.hypot(a.x - st.scarps.x, a.y - st.scarps.y) - Math.hypot(b.x - st.scarps.x, b.y - st.scarps.y))[0];
+    if (near) { try { near.takeDamage?.(st.boss === near ? 2 : 3, { x: Math.sign(near.x - st.scarps.x) || 1, y: 0 }) } catch (e) {} st.scarps.setFlipX(near.x < st.scarps.x); S.game.audioEngine?.sfx?.("sfx-sword-swing") } }
+  if (!st.met && Math.hypot(P.x - st.scarps.x, P.y - st.scarps.y) < 260) { st.met = 1; __nvObj(S, "o_porao", ""); __nvSay(S, "n7_porao", () => { st.wv = 1; st.wh7 = __nvWaveIn(S, 5, NV_HO, 92, 108) }, 0, 2) }
+  if (st.wv === 1 && __nvAlive(st.wh7) === 0) { st.wv = 2; st.wh7 = __nvWaveIn(S, 6, NV_HO, 90, 108) }
+  if (st.wv === 2 && __nvAlive(st.wh7) === 0) { st.wv = 3;
+    __nvSay(S, "n7_porao", () => { const [rc, rr] = NV_HO.rift; let e = null; try { e = S.spawnEnemy("SKELETON_LEGIONARY", rc - 3, rr, { elite: !0, eliteRoll: !1 }) } catch (er) {}
+      if (!e) return; st.boss = e; e.maxHp = e.hp = Math.max(40, (e.maxHp || 10) * 9); e.setScale((e.scaleX || 1) * 1.6); e.setTint(0xc090ff); e.aggro = !0; e.ai && (e.ai.aggro = !0); __nvObj(S, "o_morvan"); S.cameras.main.shake(500, .006) }, 2, 4) }
+  if (st.wv === 3 && st.boss && (!st.boss.active || st.boss.dead || st.boss.hp <= 0)) { st.wv = 4; st.p = 8;
+    __nvSay(S, "n7_fim", () => { S.cameras.main.flash(700, 220, 180, 255); S.tweens.add({ targets: [st.rift, st.riftGl], scale: 0, alpha: 0, duration: 1600, ease: "Quad.easeIn" });
+      S.game.events.emit("ui:banner", __L3("A FENDA SE FECHOU", "THE RIFT IS CLOSED", "LA GRIETA SE CERRÓ"), "#c9a0ff"); __nvObj(S, null);
+      S.time.delayedCall(3200, () => S.game.events.emit("ui:banner", __L3("O CORVO DO MAR ESTÁ SALVO", "THE SEA RAVEN IS SAVED", "EL CUERVO DEL MAR ESTÁ A SALVO"), "#ffd27a")) }) }
 }
 /* ── ganchos na cena Game ── */
 if (typeof Sd !== "undefined" && !Sd.prototype.__nvHook) {
@@ -267,3 +433,4 @@ window.__navioNow = function (cls) {
   g.scene.start("Game", { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: g.registry.get("save:slot") || 1, classId: String(cls || window.__heroCls || "WARRIOR").toUpperCase() });
 };
 window.__buildNavioLevel = __buildNavioLevel;
+window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S) };

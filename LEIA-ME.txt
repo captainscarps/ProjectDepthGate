@@ -10,6 +10,12 @@ e todas as habilidades (scripts/source/navio.js, patch: python3 scripts/patch_na
 - Sons (ElevenLabs): ambientes "navio" (tempestade no convés) e "porao" (casco rangendo, fenda pulsando).
 - Vozes (ElevenLabs, 64 gravações PT/EN): Scarps, Tobias, Bento, vigia, cozinheiro, grumete, Morvan, Guardiã (a voz dela)
   e a fala do herói nas 9 classes. Falas em scripts/navio_lines.json (gravar: gravar_valdrak.py --linhas …).
+- Partes 4 a 7 jogáveis (p216.151b): proa (esqueletos pela corrente da âncora) e gávea (câmera sobe até o grumete no
+  cesto do mastro); popa (leme travado faz o navio jogar forte, girar 3 vezes enquanto luta; cabine com o diário do
+  Scarps e a chave do porão); convés inferior pela escotilha (portinholas abertas para o mar, barricada da cozinha,
+  3 canhões que afundam os botes de esqueletos); porão (água, barris, fenda roxa pulsando, Scarps lutando junto,
+  duas ondas e o chefe Morvan; a Guardiã fecha a fenda). Scarps provisório recortado da arte enviada
+  (assets/pixel-art/navio/scarps-prov.png e scarps-p-talk.png).
 - Parte 3 jogável: ondas de esqueletos subindo pela amurada, vigia escondido atrás da carga (fala dublada), três lanternas
   para acender com novas ondas enquanto isso, "CONVÉS SEGURO". Próximas: proa/gávea, popa/leme, convés inferior, porão e
   chefe, doca do Refúgio (pescador e bote) e portal da Guardiã.
