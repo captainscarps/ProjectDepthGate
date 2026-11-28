@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.147 · cache ded-web-v6.22.8-rei-novo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.148 · cache ded-web-v6.22.9-valdrak-pausa)
+
+P216.148 — VALDRAK: PAUSA, SAÍDA SEGURA E A MISSÃO DO REI NÃO SOME MAIS
+Relato: saiu para o menu no meio da missão do Rei e, ao voltar, a missão tinha sumido.
+- Não havia como sair de Valdrak por dentro. Agora tem PAUSA (Esc / P / Start / botão II no toque): Continuar, Sair da
+  memória (volta ao Refúgio; o portal continua lá) e Menu principal. Dicas de controle mostram a tecla da pausa.
+- A etapa liberada fica marcada como "em andamento" ao entrar no portal: se o jogador sair no meio (pausa, menu, fechar
+  o app), o portal dourado volta no Refúgio mesmo que a contagem de portais pelo save falhe naquela volta.
+- Abrir o menu principal fecha uma memória que tenha ficado aberta por trás (antes ela continuava rodando escondida).
+- Corrigido travamento: começar o ato 2 sem ter passado pela festa (ex.: recomeçar a invasão) desligava o relógio da
+  cena e tudo parava. Ao morrer na invasão, o herói recomeça na frente do poço (antes nascia dentro dele).
 
 P216.147 — VALDRAK USA O REI E A GUARDIÃ REDESENHADOS
 - As memórias do Rei, o final, o sonho e a narração usavam o Aelric antigo (manto branco) e a Elyndra antiga. Agora

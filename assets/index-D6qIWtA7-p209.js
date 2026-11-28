@@ -28944,7 +28944,7 @@ window.__valdrakState = __vGet; window.__valdrakSet = __vSet;
 const __vDv = (S, id, cb) => S.cls === "WARRIOR" ? S.say(id, cb) : cb();
 class __ValdrakAntiga extends j.Scene {
   constructor() { super("ValdrakAntiga") }
-  init(d) { this.cls = String(d?.classId || window.__heroCls || "WARRIOR").toUpperCase(); this.onDone = d?.onDone || null; this.startAct = d?.act || 1; this.mode = d?.mode || "prince";
+  init(d) { this.__pause = 0; this.__stPrev = !0; this.cls = String(d?.classId || window.__heroCls || "WARRIOR").toUpperCase(); this.onDone = d?.onDone || null; this.startAct = d?.act || 1; this.mode = d?.mode || "prince";
     const r = Math.random(); this.weather = d?.weather || window.__vkWeather || (r < .5 ? "clear" : r < .75 ? "rain" : "snow");
     this.isNight = d?.night ?? window.__vkNight ?? (Math.random() < .3);
     if (this.mode === "mem1") { this.weather = "mist"; this.isNight = !1 }
@@ -29090,7 +29090,7 @@ class __ValdrakAntiga extends j.Scene {
   setupInput() {
     const K = this.input.keyboard, k = s => K.addKey(s);
     this.k = { up: k("W"), dn: k("S"), lf: k("A"), rt: k("D"), u2: k("UP"), d2: k("DOWN"), l2: k("LEFT"), r2: k("RIGHT"), run: k("SHIFT"), jump: k("SPACE"), j2: k("K"), atk: k("J"), a2: k("Z"), use: k("E"), u3: k("ENTER") };
-    this.input.keyboard?.on("keydown", () => { this.__dev = "keyboard" });
+    this.input.keyboard?.on("keydown", e => { this.__dev = "keyboard"; if ((e.code === "Escape" || e.code === "KeyP") && !this.__pause) this.pauseMenu() });
     this.input.on("pointerdown", p => { if (p.wasTouch) { this.__dev = "touch"; return } this.__dev = "keyboard"; if (this.dlg.vis) this.dlgNext(); else if (p.leftButtonDown() && !this.__tOn) this.attack() });
     this.input.gamepad && (this.input.gamepad.once("connected", () => { }));
     this.prevPad = {};
@@ -29100,6 +29100,7 @@ class __ValdrakAntiga extends j.Scene {
     if (!touch) return;
     const cam = S.cameras.main, mk = (x, y, r, label) => { const c = S.add.circle(x, y, r, 0x000000, .35).setStrokeStyle(2, 0xf2d9a0, .6), t = S.add.text(x, y, label, { fontFamily: "Georgia, serif", fontSize: Math.round(r * .9) + "px", color: "#f2d9a0" }).setOrigin(.5); S.ui.add([c, t]); S.tBtns && S.tBtns.push(c, t); return c };
     const LW = S.LW, LH = S.LH; S.tBtns = [];
+    S.tPause = mk(LW - 18, 50, 10, "II");
     S.tUse = mk(LW - 26, LH - 62, 13, "!"); S.tAtk = mk(LW - 26, LH - 28, 14, "⚔"); S.tJmp = mk(LW - 58, LH - 28, 13, "⤴");
     S.joy = { base: S.add.circle(48, LH - 48, 25, 0x000000, .25).setStrokeStyle(2, 0xf2d9a0, .4), knob: S.add.circle(48, LH - 48, 11, 0xf2d9a0, .45), id: null, dx: 0, dy: 0 };
     S.ui.add([S.joy.base, S.joy.knob]); S.touchOn = !0;
@@ -29107,6 +29108,8 @@ class __ValdrakAntiga extends j.Scene {
     S.input.addPointer(2);
     S.input.on("pointerdown", p => {
       const [x, y] = toUi(p); const hit = (b) => b && Math.hypot(x - b.x, y - b.y) < b.radius + 6;
+      if (S.__pause) return;
+      if (hit(S.tPause)) { S.pauseMenu(); return }
       if (S.dlg.vis) { S.dlgNext(); return }
       if (hit(S.tAtk)) S.attack(); else if (hit(S.tJmp)) S.jump(); else if (hit(S.tUse)) S.use();
       else if (x < S.LW / 2) { S.joy.id = p.id; S.joy.base.setPosition(x, y); S.joy.knob.setPosition(x, y) }
@@ -29118,7 +29121,7 @@ class __ValdrakAntiga extends j.Scene {
     // controle lido direto do navegador (o plugin de controle do Phaser não está ligado no jogo)
     let g = null; try { g = Array.from(navigator.getGamepads?.() || []).find(p => p && p.connected) } catch (e) {} if (!g) return null;
     const b = i => !!(g.buttons[i]?.pressed || (g.buttons[i]?.value ?? 0) > .5), ax = g.axes[0] ?? 0, ay = g.axes[1] ?? 0;
-    return { x: Math.abs(ax) > .25 ? ax : (b(14) ? -1 : b(15) ? 1 : 0), y: Math.abs(ay) > .25 ? ay : (b(12) ? -1 : b(13) ? 1 : 0), a: b(0), b: b(1), x2: b(2), run: b(5) || b(7) };
+    return { x: Math.abs(ax) > .25 ? ax : (b(14) ? -1 : b(15) ? 1 : 0), y: Math.abs(ay) > .25 ? ay : (b(12) ? -1 : b(13) ? 1 : 0), a: b(0), b: b(1), x2: b(2), run: b(5) || b(7), st: b(9) };
   }
   // ── diálogo ────────────────────────────────────────────────────────────────────────────────────
   dlgBox() {
@@ -29233,6 +29236,34 @@ class __ValdrakAntiga extends j.Scene {
     const m = Math.round(Math.hypot(tg[0] - S.hero.x, tg[1] - S.hero.y) / 32);
     S.objD.setVisible(!0).setText(m + " m").setPosition(S.objArrow.x - Math.cos(a) * 18, S.objArrow.y - Math.sin(a) * 14);
   }
+  /* p216.148: PAUSA (Esc / P / Start / botão II no toque) — continuar, sair da memória (volta ao Refúgio; o portal
+     continua lá para tentar de novo) ou ir ao menu principal. Antes não havia saída: quem saía pelo navegador/app
+     perdia a missão em andamento. */
+  pauseMenu() {
+    const S = this; if (S.__pause || !S.ui) return; S.__pause = 1;
+    try { S.tweens.pauseAll(); S.time.paused = !0; window.__dubPause?.() } catch (e) {}
+    const L3 = (a, b, c) => { try { return __L3(a, b, c) } catch (e) { return a } }, LW = S.LW || S.cameras.main.width, LH = S.LH || S.cameras.main.height, F = "Georgia, 'Times New Roman', serif";
+    const fromHub = !!S.onDone && !!S.game.scene.getScene("Hub")?.sys?.isSleeping?.();
+    const opts = [[L3("Continuar", "Resume", "Continuar"), "go"], fromHub && [L3("Sair da memória (voltar ao Refúgio)", "Leave the memory (back to the Refuge)", "Salir del recuerdo (volver al Refugio)"), "leave"], [L3("Menu principal", "Main menu", "Menú principal"), "menu"]].filter(Boolean);
+    const c = S.add.container(0, 0); S.ui.add(c); const dv = S.dlg?.c?.visible; S.dlg?.c?.setVisible(!1);
+    c.add(S.add.rectangle(LW / 2, LH / 2, LW * 1.4, LH * 1.4, 0, .6));
+    c.add(S.add.text(LW / 2, LH * .26, L3("PAUSA", "PAUSED", "PAUSA"), { fontFamily: F, fontStyle: "bold", fontSize: "22px", color: "#f2d9a0", stroke: "#100806", strokeThickness: 4 }).setOrigin(.5));
+    c.add(S.add.text(LW / 2, LH * .26 + 24, L3("O progresso desta memória só é guardado quando ela termina.", "Progress in this memory is only kept when it ends.", "El progreso de este recuerdo solo se guarda al terminarlo."), { fontFamily: F, fontStyle: "italic", fontSize: "10px", color: "#d8cdb4", stroke: "#100806", strokeThickness: 3 }).setOrigin(.5));
+    let sel = 0; const bs = opts.map(([t], i) => { const y = LH * .44 + i * 34, bg = S.add.rectangle(LW / 2, y, 240, 26, 0x241a10, .95).setStrokeStyle(1, 0xd8b060), tx = S.add.text(LW / 2, y, t, { fontFamily: F, fontStyle: "bold", fontSize: "12px", color: "#f6e6c0", stroke: "#100806", strokeThickness: 3 }).setOrigin(.5);
+      bg.setInteractive({ useHandCursor: !0 }).on("pointerover", () => { sel = i; paint() }).on("pointerdown", () => pick(i)); c.add([bg, tx]); return bg });
+    const paint = () => bs.forEach((b, i) => b.setFillStyle(i === sel ? 0x6a4a1c : 0x241a10, .95)); paint();
+    let pv = { y: 0, a: 1, st: 1, b: 1 }, done = !1;
+    const kd = e => { if (/Arrow(Up|Down)|KeyW|KeyS/.test(e.code)) { sel = (sel + (/Up|KeyW/.test(e.code) ? opts.length - 1 : 1)) % opts.length; paint() } else if (/Enter|Space|KeyE/.test(e.code)) pick(sel); else if (e.code === "Escape" || e.code === "KeyP") pick(0) };
+    const poll = setInterval(() => { if (done) return; const P = S.padState(); if (!P) return; const m = Math.abs(P.y) > .6 ? Math.sign(P.y) : 0; if (m && !pv.y) { sel = (sel + (m < 0 ? opts.length - 1 : 1)) % opts.length; paint() } if (P.a && !pv.a) pick(sel); if ((P.st && !pv.st) || (P.b && !pv.b)) pick(0); pv = { y: m, a: P.a, st: P.st, b: P.b } }, 50);
+    S.input.keyboard?.on("keydown", kd);
+    const pick = i => { if (done) return; done = !0; clearInterval(poll); S.input.keyboard?.off("keydown", kd); c.destroy(); dv && S.dlg?.c?.setVisible(!0); const what = opts[i][1];
+      try { S.tweens.resumeAll(); S.time.paused = !1; window.__dubResume?.() } catch (e) {}
+      if (what === "go") { S.time.delayedCall(120, () => { S.__pause = 0 }); return }
+      try { window.__dubStop?.() } catch (e) {}
+      if (what === "leave") { const cb = S.onDone; S.onDone = null; S.scene.stop(); cb?.(); return }
+      const g = S.game; S.onDone = null; try { g.scene.stop("HubUI"); g.scene.stop("Hub"); g.audioEngine?.stopAmbience?.() } catch (e) {} S.scene.start("MainMenu");
+    };
+  }
   /* p216.147: Rei e Guardiã ainda sem folha de caminhada própria — enquanto andam, balançam e sobem a cada passo */
   stepFx(t) {
     const L = [this.hero, this.qn].filter(Boolean);
@@ -29259,8 +29290,8 @@ class __ValdrakAntiga extends j.Scene {
   dev() { return this.__dev || (this.sys.game.device.input.touch && !this.game.device?.os?.desktop ? "touch" : "keyboard") }
   btn(kind) { const d = this.dev(); return d === "gamepad" ? { use: "(A)", atk: "(X)", jump: "(B)" }[kind] : d === "touch" ? { use: "!", atk: "⚔", jump: "⤴" }[kind] : { use: "[E]", atk: "[J]", jump: "[Espaço]" }[kind] }
   keysHint() { const d = this.dev(), L3 = (a, b, c) => { try { return __L3(a, b, c) } catch (e) { return a } }, K = this.isKing;
-    return d === "gamepad" ? L3(`Mover: analógico · ${K ? "Defender" : "Pular"}: B · Atacar: X · Falar: A · Correr: RB`, `Move: stick · ${K ? "Guard" : "Jump"}: B · Attack: X · Talk: A · Run: RB`, `Mover: stick · ${K ? "Defender" : "Saltar"}: B · Atacar: X · Hablar: A · Correr: RB`)
-      : d === "touch" ? L3("Mover: arraste à esquerda · botões à direita", "Move: drag on the left · buttons on the right", "Mover: arrastra a la izquierda · botones a la derecha") : __vT(__VL.ui[K ? "keysK" : "keys"]) }
+    return d === "gamepad" ? L3(`Mover: analógico · ${K ? "Defender" : "Pular"}: B · Atacar: X · Falar: A · Pausa: Start`, `Move: stick · ${K ? "Guard" : "Jump"}: B · Attack: X · Talk: A · Pause: Start`, `Mover: stick · ${K ? "Defender" : "Saltar"}: B · Atacar: X · Hablar: A · Pausa: Start`)
+      : d === "touch" ? L3("Mover: arraste à esquerda · botões à direita · II pausa", "Move: drag on the left · buttons on the right · II pause", "Mover: arrastra a la izquierda · botones a la derecha · II pausa") : __vT(__VL.ui[K ? "keysK" : "keys"]) + L3(" · Pausa: Esc", " · Pause: Esc", " · Pausa: Esc") }
   // ── moradores (variações dos NPCs do jogo): andam, conversam e comentam a festa ───────────────────
   spawnVillagers() {
     const S = this, VM = S.cache.json.get("vk-vill") || {}, keys = Object.keys(VM).filter(k => /^(camp-|menino-)/.test(k)), R = Math.random;  // p216.143: só os camponeses (e as crianças) andam pela vila — ninguém do pacote da taberna na rua
@@ -29403,6 +29434,8 @@ class __ValdrakAntiga extends j.Scene {
     if (S.free(nx, o.y, air) && S.free(nx, o.y - 8, air) && !(me && S.bodyHit(nx, o.y) && !S.bodyHit(o.x, o.y))) o.x = nx;
     if (S.free(o.x, ny, air) && S.free(o.x, ny - 8, air) && !(me && S.bodyHit(o.x, ny) && !S.bodyHit(o.x, o.y))) o.y = ny }
   update(t, dtMs) {
+    { const P = this.padState(); if (P?.st && !this.__stPrev && !this.__pause) this.pauseMenu(); this.__stPrev = !!P?.st }
+    if (this.__pause) return;
     if (this.mode === "dream" || this.mode === "final") { const D = this.dlg; if (!D) return; if (this.k && (Phaser_JD(this.k.use) || Phaser_JD(this.k.u3) || Phaser_JD(this.k.jump))) this.dlgNext(); const P = this.padState(); if (P && P.a && !this.prevPad.a) this.dlgNext(); this.prevPad = P || {}; if (D.vis && D.shown < D.full.length) { D.shown = window.__dubType ? window.__dubType(D.full, D.shown, 1) : D.shown + 1; D.tx.setText(D.full.slice(0, D.shown)) } return }
     const S = this, dt = Math.min(dtMs, 50) / 1000, H = S.hero, k = S.k, pad = S.padState();
     // botões do controle (borda de subida)
@@ -29575,7 +29608,8 @@ class __ValdrakAntiga extends j.Scene {
       for (const d of S.dancers) { const a = S.danceA + d.ph, x = 1600 + Math.cos(a) * 80, y = 922 + Math.sin(a) * 52; d.setFlipX(-Math.sin(a) < 0).setPosition(x, y - Math.abs(Math.sin(t / 150 + d.ph)) * 3).setDepth(y) }
     });
   }
-  festaOff() { const S = this; S.events.off("update", S.__festaUpd); for (const d of S.dancers || []) d.destroy(); S.dancers = null; S.buntG?.destroy(); for (const l of S.lants || []) l.g.destroy(); S.lants = []; }
+  festaOff() { const S = this; S.__festaUpd && S.events.off("update", S.__festaUpd); S.__festaUpd = null;   // sem a função, off() tiraria TODOS os "update" da cena (relógio e animações param)
+    for (const d of S.dancers || []) d.destroy(); S.dancers = null; S.buntG?.destroy(); for (const l of S.lants || []) l.g.destroy(); S.lants = []; }
   /* som solto de um ambiente (ElevenLabs) tocado na hora certa, no canal de AMBIENTE */
   amb1(file, vol = 1) {
     const E = this.game.audioEngine; if (!E?.ctx || !E.ambientBus) return;
@@ -29766,7 +29800,7 @@ class __ValdrakAntiga extends j.Scene {
   }
   restartAct2() {
     const S = this; for (const e of S.enemies) e.s?.destroy(); S.enemies = []; S.chief = null; S.chiefDown = !1; (S.rescueNpcs || []).forEach(r => r.s.destroy()); S.rescueNpcs = null; S.runners = [];
-    S.dead = !1; S.hero.setPosition(S.M.spots.festival[0], S.M.spots.festival[1] + 60); S.cameras.main.fadeIn(600); S.startRaid();
+    S.dead = !1; S.hero.setPosition(S.M.spots.festival[0], S.M.spots.festival[1] + 130); S.cameras.main.fadeIn(600); S.startRaid();
   }
   toAct3() {
     const S = this, sp = S.M.spots; S.state.a2 = 3; S.busy = !0;
@@ -29838,6 +29872,8 @@ function __vkProg(S) {
 }
 function __vkNext(S) {
   const st = __vGet(); let n = __vkProg(S);
+  // p216.148: etapa já liberada e não concluída (o jogador entrou e saiu no meio) volta sempre — não depende de recontar
+  { const done = { prince: "prince", mem1: "m1", mem2: "m2", mem3: "m3", final: "fin" }; if (st.pend && done[st.pend] && !st[done[st.pend]]) return st.pend }
   if (window.__vkForce) n = Math.max(n, window.__vkForce === !0 ? 9 : window.__vkForce);
   const half = Math.ceil(__HUBD.length / 2);
   if (n < half) return null;
@@ -29853,7 +29889,7 @@ function __vkHub(S) {
   if (st.crown && !st.crownGiven || window.__vkGiveCrown) S.time.delayedCall(800, () => __vkCrown(S));
   if (!mode) return;
   const cls = String(S.classDef?.id || window.__heroCls || "WARRIOR").toUpperCase();
-  const run = (m, after) => { S.__busy = !0; S.scene.sleep(); window.__valdrakNow(cls, () => { try { S.scene.wake(); S.__busy = !1 } catch (e) { } after?.() }, 1, m) };
+  const run = (m, after) => { m !== "dream" && __vSet({ pend: m }); S.__busy = !0; S.scene.sleep(); window.__valdrakNow(cls, () => { try { S.scene.wake(); S.__busy = !1 } catch (e) { } after?.() }, 1, m) };
   const portal = () => {
     if (S.__vkPortal) return; const sp = S.M?.spots?.campfire || [512, 458], x = sp[0] + 96, y = sp[1] - 6;
     const p = S.__vkPortal = S.add.sprite(x, y, "hub-portal", 0).setOrigin(.5, 1).setDepth(y).setTint(mode === "final" ? 0xfff0c0 : 0xffd27a).setScale(.9);
@@ -29875,6 +29911,7 @@ function __vkCrown(S) {
     if (!ok) return; __vSet({ crownGiven: 1 }); window.__vkGiveCrown = 0; S.game.audioEngine?.sfx?.("sfx-epic-drop");
     S.__say?.(S.playerX, S.playerY - 50, __L3("Coroa de Valdrak guardada na sua mochila.", "Crown of Valdrak stored in your pack.", "Corona de Valdrak guardada en tu mochila."), 3600, "#ffd27a") } catch (e) { console.warn("coroa", e) }
 }
+if (typeof $o !== "undefined") { const _m = $o.prototype.create; $o.prototype.create = function (...a) { try { const v = this.scene.get("ValdrakAntiga"); if (v && (v.sys.isActive() || v.sys.isPaused() || v.sys.isSleeping())) { v.onDone = null; this.scene.stop("ValdrakAntiga") } } catch (e) {} return _m.apply(this, a) } }
 { const _c = Fl.prototype.create; Fl.prototype.create = function (...a) { const r = _c.apply(this, a); try { __vkHub(this) } catch (e) { console.warn("valdrak hub", e) } return r } }
 
 /*__VALDRAK__*/
