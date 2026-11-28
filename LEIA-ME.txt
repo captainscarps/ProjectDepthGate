@@ -1,4 +1,23 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.148 · cache ded-web-v6.22.9-valdrak-pausa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.149 · cache ded-web-v6.23.0-sons-eleven)
+
+P216.149 — EFEITOS SONOROS REFEITOS NO ELEVENLABS
+249 gravações novas (102 sons, 2–4 variações cada) no lugar dos sons sintetizados: scripts/gerar_sfx_eleven.py
+(ElevenLabs Sound Effects) → scripts/build_sfx_eleven.py remonta assets/audio/sfx/sfx-bank.* (recorta silêncio, iguala
+volume, limita pico; o que não foi refeito continua com o som sintetizado de antes).
+- Armas e impactos: espada, machado, adaga, cajado, arco, erro, pancada, golpe pesado, flecha acertando, escudo, esquiva.
+- Magias e técnicas: bola de fogo, arcano, meteoro, gelo, flecha explosiva, tiro múltiplo, redemoinho, golpe pesado,
+  barreira, fumaça, passo sombrio, punhalada, leque de facas, cura.
+- Sons próprios por classe (antes usavam o de outra): Necromante (lança de osso, maldição, erguer esqueletos), Caçador
+  (lobo companheiro, alcateia, falcão), Xamã (raízes, dardos, gavião), Druida (javali, lobisomem com uivo, águia),
+  Bruxo (maldições), Paladino (consagração/nova sagrada = cura; égide = barreira).
+- Druida transformado: o golpe vira mordida (lobisomem/felinos) ou investida (javali).
+- Inimigos: grunhido ao avistar, dor e morte por FAMÍLIA, com uma classificação única (scripts/source/sons-eleven.js):
+  esqueleto, goblin, orc, troll, demônio, fantasma, lobo, fera grande (minotauro, mantícora, urso), dragão, mímico e as
+  novas feminina (bruxa, harpia, górgona, rainha), zumbi/múmia, golem/pedra, árvore e humano (cultistas, vampiro,
+  sacerdote, cavaleiro). Ataques de harpia, urso, yeti, troll, árvore, dragão com som próprio.
+- Chefes ao aparecer: risada feminina (Rainha Necromante, Górgonas, Elyndra, bruxas), masculina (Tengu, Anhangá e
+  humanoides) ou rugido (Minotauro, Observador, golens, titã, Ent). Dragões continuam com o rugido de entrada.
+- Heróis: dor e morte masculina/feminina regravadas.
 
 P216.148 — VALDRAK: PAUSA, SAÍDA SEGURA E A MISSÃO DO REI NÃO SOME MAIS
 Relato: saiu para o menu no meio da missão do Rei e, ao voltar, a missão tinha sumido.
