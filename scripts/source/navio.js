@@ -466,7 +466,8 @@ function __nvHoldTick(S) {
 }
 /* ── parte 8: o Kraken das Profundezas — três tentáculos rompem o convés; cada um tem a sua vida; a cabeça e a
    fenda ficam no mar ao lado da proa. A fenda só fecha quando os três caem. (arte procedural até o PixelLab) ── */
-const NV_KR = { head: [106, 33.2], rift: [106, 26.5], tents: [[97, 37, "Esquerdo", "Left", "Izquierdo"], [106, 41, "Central", "Central", "Central"], [116, 37, "Direito", "Right", "Derecho"]] };
+const NV_KR_PX = 0;   // 1 quando scripts/gerar_kraken_pixellab.py instalar assets/pixel-art/navio/kraken-cabeca.png (arte do PixelLab no lugar do desenho por código)
+const NV_KR = { head: [124, 33.4], rift: [122, 27], tents: [[90, 0, "Esquerdo", "Left", "Izquierdo"], [101, 0, "Central", "Central", "Central"], [112, 0, "Direito", "Right", "Derecho"]] };
 function __nvKrakenTex(S) {
   if (S.textures.exists("nv-kraken")) return;
   const t = S.textures.createCanvas("nv-kraken", 340, 250), g = t.getContext(); g.imageSmoothingEnabled = !1;
@@ -505,27 +506,28 @@ function __nvKraken(S) {
   S.tweens.add({ targets: [K.rift, K.riftGl], alpha: { from: 0, to: .9 }, duration: 1600 });
   S.tweens.add({ targets: K.rift, angle: { from: -4, to: 4 }, duration: 1300, yoyo: !0, repeat: -1 });
   K.head = S.add.image(hc * T, hr * T + 260, "nv-kraken").setOrigin(.5, 1).setDepth(-5).setScale(.92);
+  if (NV_KR_PX) { const sw = () => S.textures.exists("nv-kraken-px") && K.head?.active && K.head.setTexture("nv-kraken-px").setScale(320 / S.textures.get("nv-kraken-px").getSourceImage().width);
+    if (S.textures.exists("nv-kraken-px")) sw(); else { S.load.image("nv-kraken-px", "assets/pixel-art/navio/kraken-cabeca.png"); S.load.once("complete", sw); S.load.start() } }
   K.water = S.add.graphics().setDepth(-4);
-  K.deco = [-1, 1].map(sx => ({ bx: (hc + sx * 7.5) * T, by: hr * T + 4, len: 0, ang: sx * .5, sway: sx * 2, k: 0, g: S.add.graphics().setDepth(-5) }));
+  K.deco = [-1, 1].map(sx => { const hx = hc * T, hy = hr * T; return { ax: hx + sx * 110, ay: hy + 6, rx: hx + sx * 175, railY: hy - 30, dx: hx + sx * 235, dy: hy + 14, grow: 0, k: 0, lift: 0, sway: sx * 2, g: S.add.graphics().setDepth(-5) } });
   S.time.delayedCall(700, () => { __nvAmbC(S, "kraken-emerge.mp3", 1); cam.shake(1400, .008) });
   S.tweens.add({ targets: K.head, y: hr * T, duration: 2400, delay: 700, ease: "Quad.easeOut", onComplete: () => {
     __nvAmbC(S, "kraken-roar.mp3", 1); S.tweens.add({ targets: K.head, y: K.head.y + 8, scaleX: 1.08, duration: 1500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } });
   // os três tentáculos rompem o convés, um de cada vez
   const lv = Math.max(1, S.stats?.level || 1), HP = Math.round(38 + lv * 8);
   NV_KR.tents.forEach(([c, r, pt, en, es], i) => S.time.delayedCall(3400 + i * 650, () => {
-    const bx = c * T + 16, by = r * T + 16, tn = { i, bx, by, hpMax: HP, name: __L3("Tentáculo " + pt, en + " Tentacle", "Tentáculo " + es), st: "rise", k: 0, len: 0, cd: 2600 + i * 900, ang: 0, sway: Math.random() * 6 };
-    __nvAmbC(S, "kraken-burst.mp3", .9); cam.shake(380, .01);
-    tn.hole = S.add.graphics().setDepth(by - 30); tn.hole.fillStyle(0x0c0406, 1).fillEllipse(bx, by + 6, 96, 38).fillStyle(0x23100a, 1).fillEllipse(bx, by + 3, 78, 28).fillStyle(0x050203, 1).fillEllipse(bx, by + 4, 56, 18);
-    for (let s = 0; s < 9; s++) { const a = s / 9 * 6.28, x = bx + Math.cos(a) * 46, y = by + 5 + Math.sin(a) * 18; tn.hole.fillStyle(s % 2 ? 0xc78a4c : 0x8a5226, 1).fillTriangle(x, y, x + Math.cos(a) * 16 - 4, y + Math.sin(a) * 8 - 3, x + 6, y + 3) }
-    for (let s = 0; s < 14; s++) { const p = S.add.rectangle(bx, by, 6 + Math.random() * 8, 3, s % 2 ? 0xc78a4c : 0x7a4520).setDepth(9200); S.tweens.add({ targets: p, x: bx + (Math.random() - .5) * 180, y: by - 40 - Math.random() * 90, angle: Math.random() * 720, alpha: 0, duration: 700 + Math.random() * 400, ease: "Quad.easeOut", onComplete: () => p.destroy() }) }
-    tn.g = S.add.graphics().setDepth(by + 8); tn.tel = S.add.graphics().setDepth(by - 20);
-    tn.lab = S.add.text(bx, by - 250, tn.name, { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "13px", color: "#ffe6c0", stroke: "#100806", strokeThickness: 4 }).setOrigin(.5, 1).setDepth(9600);
+    const rr0 = __nvEdge(c)[0], railY = rr0 * T - 58, rx = c * T + 16, tn = { i, rx, railY, ax: rx - 54, ay: railY - 26, dx: rx + 40, dy: (rr0 + 2.8) * T, hpMax: HP, name: __L3("Tentáculo " + pt, en + " Tentacle", "Tentáculo " + es), st: "rise", k: 0, lift: 0, grow: 0, cd: 2600 + i * 900, sway: Math.random() * 6 };
+    tn.bx = tn.dx; tn.by = tn.dy;
+    __nvAmbC(S, "kraken-emerge.mp3", .7); S.time.delayedCall(350, () => { __nvAmbC(S, "kraken-slam.mp3", .9); cam.shake(380, .01) });
+    for (let s2 = 0; s2 < 16; s2++) { const p = S.add.rectangle(tn.ax, tn.ay, 3 + Math.random() * 4, 3, 0xd8eef8).setDepth(9200); S.tweens.add({ targets: p, x: tn.ax + (Math.random() - .5) * 120, y: tn.ay - 30 - Math.random() * 80, alpha: 0, duration: 600 + Math.random() * 400, ease: "Quad.easeOut", onComplete: () => p.destroy() }) }
+    tn.g = S.add.graphics().setDepth(tn.dy + 24); tn.tel = S.add.graphics().setDepth(tn.dy - 40); const bx = tn.dx, by = tn.dy;
+    tn.lab = S.add.text(tn.rx, tn.railY - 150, tn.name, { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "13px", color: "#ffe6c0", stroke: "#100806", strokeThickness: 4 }).setOrigin(.5, 1).setDepth(9600);
     tn.bar = S.add.graphics().setDepth(9600);
     // corpo que recebe os golpes: um inimigo do jogo, parado e invisível, na base do tentáculo
-    let e = null; try { e = S.spawnEnemy("SKELETON_WARRIOR", c, r, { eliteRoll: !1 }) } catch (er) {}
+    let e = null; try { e = S.spawnEnemy("SKELETON_WARRIOR", Math.floor(bx / T), Math.floor(by / T), { eliteRoll: !1 }) } catch (er) {}
     if (e) { e.maxHp = e.hp = HP; e.setAlpha(.01); e.shadow?.setVisible(!1); e.hpBar?.setVisible?.(!1); e.setScale((e.scaleX || 1) * 1.7); e.body && (e.body.immovable = !0, e.body.pushable = !1);
       const th = e.takeDamage.bind(e); e.takeDamage = (n, d, kb) => { const m = tn.st === "down" ? 1.6 : 1; th(Math.max(1, Math.round(n * m)), null, 0); tn.hitT = 1; if (Math.random() < .35) __nvAmbC(S, "kraken-hurt.mp3", .55) };
-      e.update = function () { if (this.dead) return; this.setPosition(bx, by); this.setVelocity?.(0, 0); this.setDepth(by) };
+      e.update = function () { if (this.dead) return; this.setPosition(tn.bx, tn.by); this.setVelocity?.(0, 0); this.setDepth(tn.by) };
       e.__nvTent = 1 }
     tn.e = e; K.tents.push(tn);
     if (i === 0) S.game.events.emit("boss:spawned", __L3("Kraken das Profundezas", "Kraken of the Deep", "Kraken de las Profundidades"), __L3("Guardião da Fenda", "Warden of the Rift", "Guardián de la Grieta"));
@@ -534,54 +536,61 @@ function __nvKraken(S) {
   K.U = (tm, dms) => __nvKrakenTick(S, tm, Math.min(dms, 50));
   S.events.on("update", K.U); S.events.once("shutdown", () => { S.events.off("update", K.U); S.__nvZoom = null; cam.setFollowOffset(0, 0) });
 }
-function __nvTentPts(tn, P) {   // pontos da linha central do tentáculo: em pé (balançando) ↔ deitado em direção ao alvo
-  const N = 18, out = [], up = [], L = tn.len; let x = tn.bx, y = tn.by, a = 0;
-  for (let i = 0; i <= N; i++) { const s = i / N; up.push([x, y]); a = tn.ang * s + Math.sin(tn.sway + s * 4.2) * .55 * s; x += Math.sin(a) * L / N; y -= Math.cos(a) * L / N * .86 }
-  const tx = tn.tx ?? tn.bx, ty = tn.ty ?? tn.by, k = tn.k;
-  for (let i = 0; i <= N; i++) { const s = i / N, lx = tn.bx + (tx - tn.bx) * s * 1.15, ly = tn.by + (ty - tn.by) * s * 1.15 - Math.sin(Math.PI * s) * 26; out.push([up[i][0] + (lx - up[i][0]) * k, up[i][1] + (ly - up[i][1]) * k]) }
+function __nvTentPts(tn) {   // arco do mar, por cima da amurada, até a ponta no convés (ou no alvo / no alto)
+  const N = 22, out = [], g = tn.grow ?? 1, tx = tn.tx ?? tn.dx, ty = tn.ty ?? tn.dy, k = tn.k, L = tn.lift;
+  const ex = tn.dx + (tx - tn.dx) * k, ey = tn.dy + (ty - tn.dy) * k - L * 190, P0 = [tn.ax, tn.ay + (1 - g) * 90], P1 = [tn.rx - 22, tn.railY - 70 - L * 130], P2 = [ex + (tn.rx - ex) * .45, Math.min(ey, tn.railY) - 50 - L * 90], P3 = [ex, ey];
+  const n = Math.max(2, Math.round(N * Math.min(1, g)));
+  for (let i = 0; i <= n; i++) { const s = i / N, u = 1 - s; let x = u * u * u * P0[0] + 3 * u * u * s * P1[0] + 3 * u * s * s * P2[0] + s * s * s * P3[0], y = u * u * u * P0[1] + 3 * u * u * s * P1[1] + 3 * u * s * s * P2[1] + s * s * s * P3[1];
+    x += Math.sin(tn.sway + s * 5) * 7 * s; y += Math.cos(tn.sway * .8 + s * 4) * 4 * s; out.push([x, y]) }
   return out;
 }
 function __nvTentDraw(S, tn) {
-  const g = tn.g; g.clear(); if (tn.len < 4) return; const pts = __nvTentPts(tn), N = pts.length - 1, hit = tn.hitT > 0;
-  const R = s => 25 * (1 - s) + 5;
-  for (let i = 0; i <= N; i++) g.fillStyle(0x1c0712, 1).fillCircle(pts[i][0], pts[i][1], R(i / N) + 3);
-  for (let i = 0; i <= N; i++) { const s = i / N; g.fillStyle(hit ? 0xff9ab8 : 0x6e2248, 1).fillCircle(pts[i][0], pts[i][1], R(s)); g.fillStyle(hit ? 0xffd0e0 : 0x9a3c6a, 1).fillCircle(pts[i][0] - R(s) * .35, pts[i][1] - R(s) * .2, R(s) * .5) }
-  for (let i = 1; i < N; i += 2) { const s = i / N, [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, r = R(s);
-    g.fillStyle(0x3a0c22, 1).fillCircle(pts[i][0] + nx * r * .62, pts[i][1] + ny * r * .62, r * .32 + 1); g.fillStyle(0xf0c0d0, 1).fillCircle(pts[i][0] + nx * r * .62, pts[i][1] + ny * r * .62, r * .26) }
-  const top = pts[N]; tn.topY = Math.min(...pts.map(p => p[1]));
+  const g = tn.g; g.clear(); const pts = __nvTentPts(tn); if (pts.length < 3) return; const N = 22, hit = tn.hitT > 0;
+  const R = s => 30 * Math.pow(1 - s, .6) + 9;
+  const C = hit ? [0xff9ab8, 0xffc0d8, 0xffe0ec] : [0x5c1646, 0x8a2a6a, 0xc04a92];
+  for (let i = 0; i < pts.length; i++) g.fillStyle(0x1a0612, 1).fillCircle(pts[i][0], pts[i][1], R(i / N) + 3);
+  for (let i = 0; i < pts.length; i++) g.fillStyle(C[0], 1).fillCircle(pts[i][0], pts[i][1] + R(i / N) * .12, R(i / N));
+  for (let i = 0; i < pts.length; i++) { const r = R(i / N); g.fillStyle(C[1], 1).fillCircle(pts[i][0], pts[i][1] - r * .18, r * .8) }
+  for (let i = 0; i < pts.length; i++) { const r = R(i / N); g.fillStyle(C[2], 1).fillCircle(pts[i][0] - r * .25, pts[i][1] - r * .45, r * .32) }
+  // ventosas grandes do lado de baixo do arco
+  for (let i = 1; i < pts.length - 1; i += 2) { const s = i / N, [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1; let nx = -dy / d, ny = dx / d; if (ny < 0) { nx = -nx; ny = -ny }
+    const r = R(s), sx = pts[i][0] + nx * r * .55, sy = pts[i][1] + ny * r * .55, rs = r * .42 + 1.5;
+    g.fillStyle(0x7a2a18, 1).fillCircle(sx, sy, rs + 1.5); g.fillStyle(0xf2a878, 1).fillCircle(sx, sy, rs); g.fillStyle(0xd06a44, 1).fillCircle(sx, sy, rs * .55); g.fillStyle(0x6a1e10, 1).fillCircle(sx, sy, rs * .22) }
+  // espuma onde sai do mar e gotas pingando
+  const t = S.time.now; g.fillStyle(0xd8eef8, .7); for (let q = -3; q <= 3; q++) g.fillRect(tn.ax + q * 12 - 5, tn.ay + 8 + Math.sin(t / 200 + q) * 3, 10, 3);
+  if (tn.grow >= 1) for (let q = 0; q < 3; q++) { const p = pts[Math.min(pts.length - 1, 8 + q * 4)], fy = ((t / 6 + q * 97) % 60); g.fillStyle(0xbfe4f4, .8 - fy / 80).fillRect(p[0] + 4 * q - 4, p[1] + R(.4) * .8 + fy, 2, 4) }
+  tn.topY = Math.min(...pts.map(p => p[1]));
 }
 function __nvKrakenTick(S, tm, dms) {
   const st = S.__nvSt, K = st.kr, P = S.player, T = 32; if (!K || K.done || !P) return; const dt = dms / 1000; K.t += dt;
   // água batendo na cabeça
   if (K.head) { const w = K.water; w.clear(); const hx = K.head.x, hy = NV_KR.head[1] * T + 6; for (let k = -9; k <= 9; k++) { const a = .35 + .35 * Math.sin(tm / 260 + k); w.fillStyle(0xd8eef8, a).fillRect(hx + k * 18 - 7, hy + Math.sin(tm / 300 + k * .8) * 4, 14, 3) } }
-  if (K.deco && !K.decoOff) for (const d of K.deco) { d.len = Math.min(170, d.len + 60 * dt * (K.t > 3 ? 1 : 0)); d.sway += dt * 1.3; d.ang = Math.sign(d.ang) * (.45 + Math.sin(K.t * .9 + d.bx) * .25); __nvTentDraw(S, d) }
+  if (K.deco && !K.decoOff) for (const d of K.deco) { if (K.t > 3) d.grow = Math.min(1, d.grow + dt * .8); d.sway += dt * 1.3; d.lift = .25 + Math.sin(K.t * .9 + d.ax) * .2; __nvTentDraw(S, d) }
   if (S.uiOpen) { for (const tn of K.tents) __nvTentDraw(S, tn); return }
   let alive = 0, hp = 0, max = 0;
   for (const tn of K.tents) {
     const e = tn.e, dead = !e || e.dead || e.hp <= 0; max += tn.hpMax; hp += dead ? 0 : Math.max(0, e.hp); tn.hitT = Math.max(0, (tn.hitT || 0) - dt * 6); tn.sway += dt * (1.6 + (tn.enr || 0) * .8);
     if (dead && tn.st !== "gone" && tn.st !== "dying") { tn.st = "dying"; tn.tel.clear(); __nvAmbC(S, "kraken-retract.mp3", .9); S.cameras.main.shake(300, .006); tn.lab.setColor("#8a8a8a"); K.tents.forEach(o => o !== tn && (o.enr = (o.enr || 0) + 1)); S.game.events.emit("ui:banner", tn.name.toUpperCase() + " " + __L3("CORTADO!", "SEVERED!", "¡CORTADO!"), "#9cf29c") }
     if (!dead) alive++;
-    if (tn.st === "rise") { tn.len = Math.min(200, tn.len + 520 * dt); tn.len >= 200 && (tn.st = "idle") }
-    else if (tn.st === "dying") { tn.k = Math.max(0, tn.k - dt * 3); tn.len = Math.max(0, tn.len - 260 * dt); tn.len <= 0 && (tn.st = "gone", tn.bar.clear(), tn.lab.setAlpha(.5)) }
-    else if (tn.st === "idle") { tn.ang += ((Math.sign(P.x - tn.bx) * .25) - tn.ang) * dt * 2; tn.cd -= dms * (1 + (tn.enr || 0) * .45);
-      if (tn.cd <= 0 && Math.hypot(P.x - tn.bx, P.y - tn.by) < 330) { tn.st = "tel"; tn.tt = 0; const d = Math.hypot(P.x - tn.bx, P.y - tn.by) || 1, rch = Math.min(d, 175); tn.tx = tn.bx + (P.x - tn.bx) / d * rch; tn.ty = tn.by + (P.y - tn.by) / d * rch } else if (tn.cd <= 0) tn.cd = 500 }
-    else if (tn.st === "tel") { tn.tt += dt; const D = 1.0 - (tn.enr || 0) * .15; tn.ang += ((-Math.sign(tn.tx - tn.bx) * .7) - tn.ang) * dt * 4; tn.len = Math.min(230, tn.len + 60 * dt);
-      const q = Math.min(1, tn.tt / D); tn.tel.clear().fillStyle(0xff2020, .14 + q * .26).fillEllipse(tn.tx, tn.ty, 70 + q * 26, 30 + q * 12).lineStyle(2, 0xff5040, .5 + q * .4).strokeEllipse(tn.tx, tn.ty, 96, 42);
-      // a "sombra" do golpe: o caminho do tentáculo
-      tn.tel.fillStyle(0xff2020, .08 + q * .1); for (let s = .2; s < 1; s += .12) tn.tel.fillEllipse(tn.bx + (tn.tx - tn.bx) * s, tn.by + (tn.ty - tn.by) * s, 40, 18);
+    if (tn.st === "rise") { tn.grow = Math.min(1, tn.grow + 1.6 * dt); tn.grow >= 1 && (tn.st = "idle") }
+    else if (tn.st === "dying") { tn.k = Math.max(0, tn.k - dt * 3); tn.lift = Math.max(0, tn.lift - dt * 3); tn.grow = Math.max(0, tn.grow - dt * 1.2); if (tn.grow <= 0) { tn.st = "gone"; tn.g.clear(); tn.bar.clear(); tn.lab.setAlpha(.5) } }
+    else if (tn.st === "idle") { tn.cd -= dms * (1 + (tn.enr || 0) * .45); tn.bx = tn.dx; tn.by = tn.dy;
+      if (tn.cd <= 0 && Math.hypot(P.x - tn.rx, P.y - tn.railY) < 420) { tn.st = "tel"; tn.tt = 0; const vx = P.x - tn.dx, vy = P.y - tn.dy, d = Math.hypot(vx, vy) || 1, rch = Math.min(d, 260); tn.tx = tn.dx + vx / d * rch; tn.ty = tn.dy + vy / d * rch; __nvAmbC(S, "kraken-hurt.mp3", .35) } else if (tn.cd <= 0) tn.cd = 500 }
+    else if (tn.st === "tel") { tn.tt += dt; const D = 1.05 - (tn.enr || 0) * .15, q = Math.min(1, tn.tt / D); tn.lift = Math.min(1, tn.lift + dt * 2.4); tn.k = q * .35;
+      tn.tel.clear().fillStyle(0xff2020, .14 + q * .26).fillEllipse(tn.tx, tn.ty, 80 + q * 26, 34 + q * 12).lineStyle(2, 0xff5040, .5 + q * .4).strokeEllipse(tn.tx, tn.ty, 108, 46);
+      tn.tel.fillStyle(0xff2020, .07 + q * .1); for (let s2 = .15; s2 < 1; s2 += .12) tn.tel.fillEllipse(tn.dx + (tn.tx - tn.dx) * s2, tn.dy + (tn.ty - tn.dy) * s2, 44, 20);
       if (tn.tt >= D) { tn.st = "slam"; tn.tt = 0 } }
-    else if (tn.st === "slam") { tn.tt += dt; tn.k = Math.min(1, tn.k + dt * 9); tn.ang *= .8;
-      if (tn.k >= 1 && !tn.hitDone) { tn.hitDone = 1; tn.tel.clear(); __nvAmbC(S, "kraken-slam.mp3", 1); S.cameras.main.shake(260, .012);
-        // acerta quem estiver na ponta ou no caminho do tentáculo
-        const vx = tn.tx - tn.bx, vy = tn.ty - tn.by, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1.1, ((P.x - tn.bx) * vx + (P.y - tn.by) * vy) / L2)), cx = tn.bx + vx * u, cy = tn.by + vy * u;
-        if (u > .15 && Math.hypot(P.x - cx, (P.y - cy) * 1.4) < 40) { try { P.takeDamage?.(2, { x: Math.sign(vx) || 1, y: Math.sign(vy) || 0 }) } catch (er) {} }
-        for (let s = 0; s < 10; s++) { const p = S.add.rectangle(tn.tx, tn.ty, 4 + Math.random() * 6, 3, s % 3 ? 0xb07a40 : 0xd8eef8).setDepth(9200); S.tweens.add({ targets: p, x: tn.tx + (Math.random() - .5) * 120, y: tn.ty - 20 - Math.random() * 50, alpha: 0, duration: 500 + Math.random() * 300, onComplete: () => p.destroy() }) } }
-      if (tn.k >= 1) { tn.st = "down"; tn.tt = 0; tn.hitDone = 0 } }
-    else if (tn.st === "down") { tn.tt += dt; if (tn.tt > 1.5 - (tn.enr || 0) * .25) { tn.st = "up" } }
-    else if (tn.st === "up") { tn.k = Math.max(0, tn.k - dt * 2.2); tn.len += (200 - tn.len) * dt * 3; if (tn.k <= 0) { tn.st = "idle"; tn.cd = 2200 + Math.random() * 1600; tn.tx = tn.ty = null } }
+    else if (tn.st === "slam") { tn.k = Math.min(1, tn.k + dt * 8); tn.lift = Math.max(0, tn.lift - dt * 9);
+      if (tn.k >= 1 && tn.lift <= 0 && !tn.hitDone) { tn.hitDone = 1; tn.tel.clear(); __nvAmbC(S, "kraken-slam.mp3", 1); S.cameras.main.shake(260, .012);
+        const vx = tn.tx - tn.dx, vy = tn.ty - tn.dy, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1.1, ((P.x - tn.dx) * vx + (P.y - tn.dy) * vy) / L2)), cx = tn.dx + vx * u, cy = tn.dy + vy * u;
+        if (Math.hypot(P.x - cx, (P.y - cy) * 1.4) < 44) { try { P.takeDamage?.(2, { x: Math.sign(vx) || 1, y: Math.sign(vy) || 0 }) } catch (er) {} }
+        for (let s2 = 0; s2 < 10; s2++) { const p = S.add.rectangle(tn.tx, tn.ty, 4 + Math.random() * 6, 3, s2 % 3 ? 0xb07a40 : 0xd8eef8).setDepth(9200); S.tweens.add({ targets: p, x: tn.tx + (Math.random() - .5) * 120, y: tn.ty - 20 - Math.random() * 50, alpha: 0, duration: 500 + Math.random() * 300, onComplete: () => p.destroy() }) }
+        tn.st = "down"; tn.tt = 0; tn.hitDone = 0; tn.bx = tn.tx; tn.by = tn.ty } }
+    else if (tn.st === "down") { tn.tt += dt; if (tn.tt > 1.6 - (tn.enr || 0) * .25) tn.st = "up" }
+    else if (tn.st === "up") { tn.k = Math.max(0, tn.k - dt * 2.2); tn.bx = tn.dx; tn.by = tn.dy; if (tn.k <= 0) { tn.st = "idle"; tn.cd = 2200 + Math.random() * 1600; tn.tx = tn.ty = null } }
     __nvTentDraw(S, tn);
     // barra de vida sobre cada tentáculo
-    if (tn.st !== "gone") { const bw = 92, x = tn.bx - bw / 2, y = Math.min(tn.by - 236, (tn.topY ?? tn.by) - 26), f = dead ? 0 : Math.max(0, e.hp) / tn.hpMax; tn.lab.setPosition(tn.bx, y - 3);
+    if (tn.st !== "gone") { const bw = 92, x = tn.rx - bw / 2, y = (tn.topY ?? tn.railY) - 30, f = dead ? 0 : Math.max(0, e.hp) / tn.hpMax; tn.lab.setPosition(tn.rx, y - 3);
       tn.bar.clear().fillStyle(0x100806, .9).fillRect(x - 2, y - 2, bw + 4, 11).fillStyle(0x3a0a10, 1).fillRect(x, y, bw, 7).fillStyle(f > .35 ? 0xd8323a : 0xff7a2a, 1).fillRect(x, y, bw * f, 7).fillStyle(0xffffff, .25).fillRect(x, y, bw * f, 2) }
   }
   if (K.tents.length === 3) {
@@ -595,7 +604,7 @@ function __nvKrakenEnd(S) {
   try { S.scene.get("UI")?.bossBar?.hide?.() } catch (e) {}
   __nvAmbC(S, "kraken-sink.mp3", 1); cam.shake(1600, .006); S.tweens.killTweensOf(K.head);
   S.tweens.add({ targets: K.head, y: K.head.y + 280, duration: 2600, ease: "Quad.easeIn", onComplete: () => { K.head.destroy(); K.water.destroy() } });
-  K.deco?.forEach(d => S.tweens.add({ targets: d, len: 0, duration: 1800, onUpdate: () => __nvTentDraw(S, d), onComplete: () => d.g.destroy() })); K.decoOff = 1;
+  K.deco?.forEach(d => S.tweens.add({ targets: d, grow: 0, duration: 1800, onUpdate: () => __nvTentDraw(S, d), onComplete: () => d.g.destroy() })); K.decoOff = 1;
   S.game.events.emit("ui:banner", __L3("O KRAKEN AFUNDOU", "THE KRAKEN SANK", "EL KRAKEN SE HUNDIÓ"), "#ffd27a");
   S.time.delayedCall(2800, () => __nvSay(S, "n8_kfim", () => __nvSay(S, "n7_fim", () => {
     cam.flash(700, 220, 180, 255); S.tweens.add({ targets: [K.rift, K.riftGl], scale: 0, alpha: 0, duration: 1600, ease: "Quad.easeIn" });

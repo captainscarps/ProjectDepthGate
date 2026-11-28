@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.152 · cache ded-web-v6.23.3-navio-kraken)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.153 · cache ded-web-v6.23.4-kraken-amurada)
+
+P216.153 — KRAKEN: TENTÁCULOS POR CIMA DA AMURADA (SEM BURACOS NO CONVÉS)
+- Os três tentáculos agora saem do mar e passam por cima da amurada do fundo em arco, como na referência, com a ponta
+  apoiada no convés; nada de buracos nas tábuas. Mais grossos, ventosas grandes cor de pêssego no lado de baixo, brilho
+  molhado, espuma onde saem da água e gotas pingando.
+- Golpe: o tentáculo se ergue alto, marca a área e o caminho em vermelho e desce em cima do alvo; caído no convés leva
+  mais dano e é ali que se acerta. A cabeça do Kraken foi para o lado da proa, com a fenda atrás.
+- Arte do PixelLab pronta para gerar: scripts/gerar_kraken_pixellab.py (cabeça, tentáculo em arco e erguido, com a
+  imagem do Rafael como referência de estilo). O PixelLab está sem gerações neste mês (0/8640); quando renovar, rodar
+  o script e mudar NV_KR_PX para 1 em scripts/source/navio.js.
 
 P216.152 — NAVIO REFINADO + CHEFE KRAKEN DAS PROFUNDEZAS (MISSÃO DO NAVIO)
 - Navio redesenhado no estilo das referências (ainda por código até o PixelLab): tábuas alaranjadas com contorno, brilho,
