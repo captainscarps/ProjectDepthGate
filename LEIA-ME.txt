@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.149 · cache ded-web-v6.23.0-sons-eleven)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.150 · cache ded-web-v6.23.1-cartas-animadas)
+
+P216.150 — CARTAS DE HABILIDADE COM A HABILIDADE INTEIRA ANIMADA
+A janela em arco da carta de escolha (nível novo) mostrava só o herói fazendo o golpe. Agora mostra a habilidade como
+ela é na luta, com as mesmas folhas e efeitos do jogo (scripts/source/habilidade-previa.js, bloco /*__HABPREVIA__*/):
+- herói um pouco menor e à esquerda, com a skin que está usando, fazendo a linha daquela habilidade;
+- projétil de verdade saindo da mão (textura e cor da habilidade; tiros múltiplos em leque);
+- efeito em pixel art no mesmo lugar e tempo do jogo (explosão, nova, raízes, maldição, assobio, etc.);
+- bicho invocado aparecendo (esqueleto, exército de esqueletos, cão do Caçador, águia/gavião);
+- formas do Druida: o herói vira javali/lobisomem e volta.
+Só a carta escolhida anima; as outras mostram o 1º quadro. Passivas (Pesadelo) continuam com o ícone.
 
 P216.149 — EFEITOS SONOROS REFEITOS NO ELEVENLABS
 249 gravações novas (102 sons, 2–4 variações cada) no lugar dos sons sintetizados: scripts/gerar_sfx_eleven.py
