@@ -12,6 +12,14 @@ B = {
             ["A small crowd cheering and clapping happily outdoors, no clear words", "Children laughing and running past on a dirt road",
              "Two wooden mugs clinking together in a toast with a hearty laugh", "A rooster crowing in a village", "A friendly dog barking twice in a village",
              "A quick festive hand drum roll ending with a cymbal tap"]),
+  "navio": ("On the open deck of a wooden sailing ship in a violent storm at night: heavy rain, howling wind, big waves crashing against the hull, "
+            "old timber creaking and groaning, sails and ropes flapping hard in the wind, distant rolling thunder.",
+            ["A huge ocean wave crashing over the side of a wooden ship", "A loud close thunderclap cracking over the sea", "A thick wooden mast creaking and groaning under strain",
+             "A ship's brass bell ringing a few times in the wind", "A heavy wet sail snapping and flapping violently", "Ropes and rigging straining and creaking in the wind"]),
+  "porao": ("Inside the dark hold of a wooden ship during a storm: deep creaking of the hull, water sloshing and dripping, muffled storm and waves outside, "
+            "an eerie low magical hum pulsing from a dimensional rift.",
+            ["Water dripping and splashing into a puddle in a dark ship hold", "A wooden ship hull groaning deeply as a wave hits", "An eerie magical rift pulsing with a deep warped whoosh",
+             "Bones rattling somewhere in the dark", "Barrels shifting and rolling on a wooden floor", "A distorted ghostly whisper echoing, no clear words"]),
   "invasao": ("Medieval village burning at night under attack: large fire roaring and crackling, wooden houses burning, distant panicked crowd screaming with no clear words, "
               "a church bell ringing in alarm far away, tense and chaotic.",
               ["A burning wooden roof beam cracking and collapsing with a crash", "A big bronze alarm bell ringing fast several times",

@@ -36,10 +36,17 @@ VOZES = {  # vozes brasileiras da biblioteca do ElevenLabs (o mesmo timbre lê o
     "farias": "Hsrdp9vv51A8JfLqfIH8",        # Jaan — senhor idoso, voz grossa e séria
     "maria": "OB6x7EbXYlhG4DDTB1XU",
     "bruxa": "HReOQZPV9tH5iTEnSbGo",          # Bianca — idosa, rouca e travessa: a Bruxa das Sepulturas
+    "scarps": "sNOgqySaECh2Vh5sDQNY",        # Dantas — grave, um pouco rouca: o Capitão Scarps (missão do navio)
+    "tobias": "362PVGN0qz9gh4Hb4qdA",        # Jairo Moraes — senhor de 60 anos: o pescador Tobias
+    "bento": "td1pAqucJKi0fIG1UBXD",         # Luiz — jovem: o marujo Bento
+    "vigia": "FCz3L3RfMxGO6lqZOqrl",         # Carlos Augusto — grave e enérgico: o vigia
+    "cozinheiro": "gQJqL7rj9lsYx2OWVsN9",    # Cícero — alegre: o cozinheiro de bordo
+    "grumete": "d0S17RELIjkqvUSKy7fr",       # Helton Lucas — jovem, afinado mais agudo: o grumete
+    "morvan": "bEYEuRWlSrSpweXZIhwF",        # Mauricio Nocce — grave, afinado mais grave: Morvan corrompido
     "menino_v": "4dlXQwYXFHlCAUmQAu9j",      # Zozo um pouco mais agudo: o menino da "Criança Perdida" no Refúgio
     "alline": "MPDBOuBk4rkLBByX9RF4",        # Keren — moça brasileira de voz doce e natural (a dona dos gatos)         # Michelle — jovem de uns 20 anos, doce e animada        # Graziella (voz brasileira infantil), afinada mais aguda: menina
 }
-PITCH = {"olivia": 1.16, "menino_v": 1.1, "tico": 1.14}   # sobe o tom sem mudar a duração (ffmpeg asetrate + atempo)
+PITCH = {"olivia": 1.16, "menino_v": 1.1, "tico": 1.14, "grumete": 1.12, "morvan": .86}   # sobe o tom sem mudar a duração (ffmpeg asetrate + atempo)
 CLASSES = ["WARRIOR", "BERSERKER", "ARCHER", "HUNTER", "DRUID", "NECROMANCER", "MAGE", "ROGUE", "SHAMAN"]
 
 def H(t):

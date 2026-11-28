@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.150 · cache ded-web-v6.23.1-cartas-animadas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.151 · cache ded-web-v6.23.2-navio-etapa1)
+
+P216.151 — MISSÃO DO NAVIO DO CAPITÃO SCARPS: ETAPA 1 (EM CONSTRUÇÃO, AINDA SEM ENTRADA PARA O JOGADOR)
+Roteiro: documento "Missão: O Navio do Capitão Scarps" (Docs). Fase própria dentro da cena Game, com o herói da campanha
+e todas as habilidades (scripts/source/navio.js, patch: python3 scripts/patch_navio.py; teste: window.__navioNow("ARCHER")).
+- Navio Corvo do Mar provisório (desenhado por código até a arte do PixelLab): ~5 telas da proa à popa, proa em curva com
+  gurupés, tombadilho com escada, cabine, leme, 3 mastros com velas e cordame, grade do porão, canhões, carga, casco com
+  vigias acesas; câmera mais afastada só aqui (zoom 1,15) para o mar aparecer acima da amurada e em volta.
+- Mar em camadas animadas, espuma no casco, esteira na popa, chuva, relâmpagos com trovão, balanço (câmera inclina).
+- Sons (ElevenLabs): ambientes "navio" (tempestade no convés) e "porao" (casco rangendo, fenda pulsando).
+- Vozes (ElevenLabs, 64 gravações PT/EN): Scarps, Tobias, Bento, vigia, cozinheiro, grumete, Morvan, Guardiã (a voz dela)
+  e a fala do herói nas 9 classes. Falas em scripts/navio_lines.json (gravar: gravar_valdrak.py --linhas …).
+- Parte 3 jogável: ondas de esqueletos subindo pela amurada, vigia escondido atrás da carga (fala dublada), três lanternas
+  para acender com novas ondas enquanto isso, "CONVÉS SEGURO". Próximas: proa/gávea, popa/leme, convés inferior, porão e
+  chefe, doca do Refúgio (pescador e bote) e portal da Guardiã.
 
 P216.150 — CARTAS DE HABILIDADE COM A HABILIDADE INTEIRA ANIMADA
 A janela em arco da carta de escolha (nível novo) mostrava só o herói fazendo o golpe. Agora mostra a habilidade como
