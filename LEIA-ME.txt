@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.158 · cache ded-web-v6.23.9-rainha-necromante)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.159 · cache ded-web-v6.24.0-valdrak-toque)
+
+P216.159 — VALDRAK (PRÍNCIPE E MEMÓRIAS DO REI) NO CELULAR: CONTROLES DO JOGO E MAIS LEVE
+- Controles de toque no mesmo padrão do resto do jogo: o joystick e os botões redondos com moldura dourada do jogo
+  (mesmas classes Ud/ne e skins ui2), Ataque (dourado), Pular, Usar (!) e o botão "▌▌ PAUSA" embaixo no centro;
+  respeitam tamanho, opacidade e modo canhoto das Configurações e a área segura do iPhone. Somem durante as falas
+  (como no jogo) e qualquer toque avança a fala. O toque é resolvido em coordenadas da interface (a câmera desta
+  cena tem zoom e o teste de clique do Phaser errava dentro do contêiner). A dica de controles subiu acima da pausa.
+- Desempenho: os textos nasciam com resolução até 4× (no iPhone, 4×) e a fala era redesenhada a cada quadro letra a
+  letra — cada letra reenviava para a placa de vídeo uma textura enorme. Agora a resolução acompanha a escala real da
+  tela (até 3×) e a fala escreve 2 letras a cada 2 quadros (mesma velocidade, metade das atualizações).
 
 P216.158 — A RAINHA NECROMANTE VOLTA A SER A CHEFE DA FLORESTA MORTA
 - Desfaz a troca do p216.80: a chefe da Floresta Morta volta a aparecer como Rainha Necromante ("Senhora da Floresta

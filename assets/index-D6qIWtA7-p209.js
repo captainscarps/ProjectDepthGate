@@ -29706,7 +29706,7 @@ class __ValdrakAntiga extends j.Scene {
   }
   create() {
     // p216.144: textos nítidos — a interface é ampliada (escala do jogo × zoom), então o texto nasce em alta resolução
-    if (!this.__txtHi) { this.__txtHi = 1; const fac = this.add, t0 = fac.text.bind(fac), R = Math.min(4, Math.ceil((window.devicePixelRatio || 1) * 2.5)); fac.text = (...a) => { const o = t0(...a); try { o.setResolution(R) } catch (e) {} return o } }
+    if (!this.__txtHi) { this.__txtHi = 1; const fac = this.add, t0 = fac.text.bind(fac), R = Math.max(1, Math.min(3, Math.ceil(typeof Pt !== "undefined" ? Pt : 2))); fac.text = (...a) => { const o = t0(...a); try { o.setResolution(R) } catch (e) {} return o } }
     if (this.mode === "dream") return this.dream();
     if (this.mode === "final") return this.finale();
     const S = this, TEMPLE = S.mode === "mem2", M = S.M = S.cache.json.get(TEMPLE ? "vk-temple" : "vk-map"), cam = S.cameras.main;
@@ -29804,27 +29804,44 @@ class __ValdrakAntiga extends j.Scene {
     this.input.gamepad && (this.input.gamepad.once("connected", () => { }));
     this.prevPad = {};
   }
+  /* p216.159: controles de toque no MESMO padrão do resto do jogo — o joystick e os botões redondos com a moldura
+     dourada (classes do jogo Ud/ne, skins ui2), tamanho/opacidade/canhoto das Configurações, mesmo lugar na tela. */
   setupTouch() {
     const S = this, touch = (S.sys.game.device.input.touch);
     if (!touch) return;
-    const cam = S.cameras.main, mk = (x, y, r, label) => { const c = S.add.circle(x, y, r, 0x000000, .35).setStrokeStyle(2, 0xf2d9a0, .6), t = S.add.text(x, y, label, { fontFamily: "Georgia, serif", fontSize: Math.round(r * .9) + "px", color: "#f2d9a0" }).setOrigin(.5); S.ui.add([c, t]); S.tBtns && S.tBtns.push(c, t); return c };
     const LW = S.LW, LH = S.LH; S.tBtns = [];
-    S.tPause = mk(LW - 18, 50, 10, "II");
-    S.tUse = mk(LW - 26, LH - 62, 13, "!"); S.tAtk = mk(LW - 26, LH - 28, 14, "⚔"); S.tJmp = mk(LW - 58, LH - 28, 13, "⤴");
-    S.joy = { base: S.add.circle(48, LH - 48, 25, 0x000000, .25).setStrokeStyle(2, 0xf2d9a0, .4), knob: S.add.circle(48, LH - 48, 11, 0xf2d9a0, .45), id: null, dx: 0, dy: 0 };
-    S.ui.add([S.joy.base, S.joy.knob]); S.touchOn = !0;
-    const toUi = p => [p.x / S.PTs, p.y / S.PTs];
-    S.input.addPointer(2);
+    let set = {}; try { set = Kt() || {} } catch (e) {}
+    const k = (typeof Gd !== "undefined" && Gd[set.touchSize || "medium"]) || 1, op = set.touchOpacity ?? .6, lefty = set.leftyMode === !0;
+    let ins = { top: 0, right: 0, bottom: 0, left: 0 }; try { ins = Pa(S) } catch (e) {}
+    const act = { ATTACK: () => S.attack(), JUMP: () => S.jump(), INTERACT: () => S.use(), PAUSE: () => S.pauseMenu() };
+    const mgr = { device: "touch", touch: { held: new Set(), axis: { x: 0, y: 0 } }, markTouchConsumed() { S.__tHit = S.time.now }, setDevice() {},
+      touchPress(a) { S.__tHit = S.time.now; if (S.__pause) return; if (S.dlg.vis && a !== "PAUSE") { S.dlgNext(); return } act[a]?.() } };
+    const adopt = o => { for (const q of o.parts) { if (!q) continue; S.ui.add(q); S.tBtns.push(q); q.setAlpha && q !== o.zone && q.setAlpha(op) } return o };
+    const sx = f => lefty ? LW - f - ins.right : f + ins.left, ex = f => lefty ? f + ins.left : LW - f - ins.right, pm = lefty ? -1 : 1;
+    // joystick (lado esquerdo inteiro, aparece onde o dedo toca)
+    S.joyO = adopt(new Ud(S, mgr, { x: sx(84 * k), y: LH - 84 * k - ins.bottom, radius: 42 * k, side: lefty ? "right" : "left", deadZone: set.touchDeadZone ?? .16,
+      onMove: v => { S.joy.dx = v.x; S.joy.dy = v.y }, onRelease: () => { S.joy.dx = S.joy.dy = 0 } }));
+    S.joyO.zone.setSize(LW / 2, LH); S.joyO.zone.setPosition(lefty ? LW / 2 : 0, 0); S.joyO.zone.input && S.joyO.zone.input.hitArea.setSize(LW / 2, LH);
+    S.joy = { base: S.joyO.base, knob: S.joyO.thumb, dx: 0, dy: 0 };
+    const h = ex(104 * k), u = LH - 85 * k - ins.bottom;
+    const B = (o, x, y, r) => { const b = adopt(new ne(S, mgr, o)); b.setRadius(r * k); b.setPosition(x, y); return b };
+    S.tAtk = B({ x: 0, y: 0, r: 24, icon: "icon-touch-attack", action: "ATTACK", color: 1123599, ring: 5221971, sublabel: __L3("ATAQUE", "ATTACK", "ATAQUE") }, h + pm * 20 * k, u + 8 * k, 28);
+    S.tJmp = B({ x: 0, y: 0, r: 22, icon: "icon-touch-dash", action: "JUMP", color: 2756365, ring: 14172224, sublabel: __L3("PULAR", "JUMP", "SALTAR") }, h - pm * 48 * k, u + 44 * k, 22);
+    S.tUse = B({ x: 0, y: 0, r: 20, label: "!", action: "INTERACT", color: 1985070, ring: 5221971, sublabel: __L3("USAR", "USE", "USAR") }, h - pm * 56 * k, u - 30 * k, 22);
+    S.tPauseO = adopt(new La(S, mgr, { x: LW / 2, y: LH - 16 - ins.bottom, label: "▌▌ " + __L3("PAUSA", "PAUSE", "PAUSA"), action: "PAUSE" }));
+    S.tPause = S.tPauseO.text; S.hint?.setY(LH - 32 - ins.bottom);   // a dica sobe para não ficar embaixo do botão de pausa
+    // o toque é resolvido aqui, em coordenadas da interface (a câmera desta cena tem zoom e o teste de clique do Phaser
+    // erra dentro do contêiner da interface): botão → ação; metade esquerda → joystick; durante a fala → avança
+    const btns = [S.tAtk, S.tJmp, S.tUse]; btns.forEach(b => b.circle.removeInteractive()); S.joyO.zone.removeInteractive(); S.tPause.removeInteractive();
     S.input.on("pointerdown", p => {
-      const [x, y] = toUi(p); const hit = (b) => b && Math.hypot(x - b.x, y - b.y) < b.radius + 6;
-      if (S.__pause) return;
-      if (hit(S.tPause)) { S.pauseMenu(); return }
-      if (S.dlg.vis) { S.dlgNext(); return }
-      if (hit(S.tAtk)) S.attack(); else if (hit(S.tJmp)) S.jump(); else if (hit(S.tUse)) S.use();
-      else if (x < S.LW / 2) { S.joy.id = p.id; S.joy.base.setPosition(x, y); S.joy.knob.setPosition(x, y) }
+      if (S.__pause) return; if (S.dlg.vis) { S.__tDlgHid === !0 && S.dlgNext(); return } if (!S.__tVis) return;
+      const x = p.x / S.PTs, y = p.y / S.PTs;
+      const T = S.tPause, hw = T.displayWidth / 2 + 8, hh = T.displayHeight / 2 + 8; if (Math.abs(x - T.x) < hw && Math.abs(y - T.y) < hh) { S.pauseMenu(); return }
+      for (const b of btns) if (Math.hypot(x - b.circle.x, y - b.circle.y) < b.r * 1.3) { b.pointerId = p.id; b.circle.setFillStyle(b.ringColor, .5); mgr.touchPress(b.action); return }
+      const J = S.joyO; if (J.pointerId == null && (lefty ? x > LW / 2 : x < LW / 2)) { J.pointerId = p.id; J.base.setPosition(x, y); J.thumb.setPosition(x, y) }
     });
-    S.input.on("pointermove", p => { if (p.id !== S.joy.id) return; const [x, y] = toUi(p), b = S.joy.base; let dx = x - b.x, dy = y - b.y; const d = Math.hypot(dx, dy) || 1, m = Math.min(d, 22); S.joy.knob.setPosition(b.x + dx / d * m, b.y + dy / d * m); S.joy.dx = dx / d * (m / 22); S.joy.dy = dy / d * (m / 22) });
-    S.input.on("pointerup", p => { if (p.id !== S.joy.id) return; S.joy.id = null; S.joy.dx = S.joy.dy = 0; S.joy.knob.setPosition(S.joy.base.x, S.joy.base.y) });
+    S.events.on("update", () => { try { __joySync(S.joyO) } catch (e) {} });
+    S.touchOn = !0;
   }
   padState() {
     // controle lido direto do navegador (o plugin de controle do Phaser não está ligado no jogo)
@@ -30151,7 +30168,7 @@ class __ValdrakAntiga extends j.Scene {
     if (pad) { const P = S.prevPad; if (pad.a && !P.a) S.dlg.vis ? S.dlgNext() : (S.near ? S.use() : 0); if (pad.x2 && !P.x2) S.attack(); if (pad.b && !P.b) S.jump(); S.prevPad = pad;
       (pad.a || pad.b || pad.x2 || pad.run || Math.abs(pad.x) > .3 || Math.abs(pad.y) > .3) && (S.__dev = "gamepad") }
     // p216.143: botões de toque só com toque; marcador do objetivo; destrava se ficar "ocupado" sem fala por muito tempo
-    if (S.tBtns) { const on = S.dev() === "touch"; if (on !== S.__tOn) { S.__tOn = on; S.tBtns.forEach(o => o.setVisible(on)); S.joy.base.setVisible(on); S.joy.knob.setVisible(on) } }
+    if (S.tBtns) { const on = S.dev() === "touch", vis = on && !S.dlg.vis && !S.__pause; if (on !== S.__tOn || vis !== S.__tVis) { S.__tOn = on; S.__tVis = vis; S.__tDlgHid = on && S.dlg.vis; S.tBtns.forEach(o => o.setVisible(vis)); if (!vis && S.joy) { S.joy.dx = S.joy.dy = 0; S.joyO && (S.joyO.pointerId = null, S.joyO.setHome(S.joyO.homeX, S.joyO.homeY)) } } }
     S.updObj(); S.updInfo(); S.stepFx(t);
     if (S.__devShown !== S.dev() && S.hint.text && S.hint.text === S.__hintTxt) S.hint.setText(S.keysHint()); S.__devShown = S.dev(); S.__hintTxt = S.hint.text;
     if (S.busy && !S.dlg.vis && !S.__cine) { S.__busyT = (S.__busyT || 0) + dtMs; if (S.__busyT > 30000) { S.__busyT = 0; S.busy = !1; console.warn("[valdrak] destravado: ocupado sem fala por 30 s") } } else S.__busyT = 0;
@@ -30159,7 +30176,7 @@ class __ValdrakAntiga extends j.Scene {
     if (Phaser_JD(k.atk) || Phaser_JD(k.a2)) S.attack();
     if (Phaser_JD(k.jump) || Phaser_JD(k.j2)) S.dlg.vis ? S.dlgNext() : S.jump();
     // texto do diálogo acompanhando a voz
-    const D = S.dlg; if (D.vis && D.shown < D.full.length) { D.shown = window.__dubType ? window.__dubType(D.full, D.shown, 1) : Math.min(D.full.length, D.shown + 1); D.tx.setText(D.full.slice(0, D.shown)) }
+    const D = S.dlg; if (D.vis && D.shown < D.full.length && !((S.__twF = (S.__twF || 0) + 1) & 1)) { D.shown = window.__dubType ? window.__dubType(D.full, D.shown, 2) : Math.min(D.full.length, D.shown + 2); D.tx.setText(D.full.slice(0, D.shown)) }
     S.inv = Math.max(0, S.inv - dtMs); S.atkT = Math.max(0, S.atkT - dtMs); S.guardT = Math.max(0, (S.guardT || 0) - dtMs);
     const air = S.jumpT > 0;
     if (air) { S.jumpT -= dtMs; const p = 1 - S.jumpT / 560; H.__jy = -Math.sin(Math.PI * Math.min(1, p)) * 34; if (S.jumpT <= 0) { S.jumpT = 0; H.__jy = 0; if (S.cell(H.x, H.y) === "2") { S.hint.setText(__vT(__VL.ui.fell)); S.time.delayedCall(1800, () => S.hint.text === __vT(__VL.ui.fell) && S.hint.setText("")); H.setPosition(S.lastSafe[0], S.lastSafe[1]); S.game.audioEngine?.sfx?.("sfx-splash") } } }
