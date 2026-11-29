@@ -240,7 +240,7 @@ function __navioSetup(S) {
   S.events.on("update", S.__nvUpd = (t, dms) => {
     const dt2 = Math.min(dms, 50) / 1000;
     sea.tilePositionX += 18 * dt2; sea.tilePositionY = Math.sin(t / 2600) * 10; crest.tilePositionX += 34 * dt2; crest.tilePositionY = Math.sin(t / 1800) * 14; crest2.tilePositionX -= 12 * dt2; crest2.tilePositionY += 6 * dt2;
-    const zz = S.__nvInside ? 1.62 : (S.__nvZoom || NV_ZOOM); cam.zoom !== zz && cam.setZoom(zz);
+    const zz = S.__nvInside ? 1.62 : NV_ZOOM; cam.zoom !== zz && cam.setZoom(zz);
     // balanço: a câmera inclina devagar (o mar parece subir e descer em volta)
     const sw = S.__nvSway || 1; cam.setRotation((Math.sin(t / 2300) * .012 + Math.sin(t / 900) * .003) * sw);
     // espuma batendo no casco
@@ -462,23 +462,7 @@ function __nvHoldTick(S) {
       if (!e) return; st.boss = e; e.maxHp = e.hp = Math.max(40, (e.maxHp || 10) * 9); e.setScale((e.scaleX || 1) * 1.6); e.setTint(0xc090ff); e.aggro = !0; e.ai && (e.ai.aggro = !0); try { e.eliteLabel?.setText?.("Morvan, o Afogado") } catch (er) {} __nvObj(S, "o_morvan"); S.cameras.main.shake(500, .006) }, 2, 4) }
   if (st.wv === 3 && st.boss && (!st.boss.active || st.boss.dead || st.boss.hp <= 0)) { st.wv = 4;
     S.cameras.main.shake(1200, .01); S.tweens.add({ targets: st.rift, scale: 1.5, duration: 900, yoyo: !0, repeat: 2 });
-    S.time.delayedCall(900, () => __nvSay(S, "n7_kraken", () => __nvGoDeck(S, () => { st.scarps = null; S.time.delayedCall(600, () => __nvKraken(S)); S.time.delayedCall(5600, () => __nvSay(S, "n8_kraken")) }))) }
-}
-/* ── parte 8: o Kraken das Profundezas — três tentáculos rompem o convés; cada um tem a sua vida; a cabeça e a
-   fenda ficam no mar ao lado da proa. A fenda só fecha quando os três caem. (arte procedural até o PixelLab) ── */
-const NV_KR_PX = 1;   // 1 quando scripts/gerar_kraken_pixellab.py instalar assets/pixel-art/navio/kraken-cabeca.png (arte do PixelLab no lugar do desenho por código)
-const NV_KR = { head: [125, 30.2], rift: [122, 27], tents: [[90, 0, "Esquerdo", "Left", "Izquierdo"], [101, 0, "Central", "Central", "Central"], [112, 0, "Direito", "Right", "Derecho"]] };
-function __nvKrakenTex(S) {
-  if (S.textures.exists("nv-kraken")) return;
-  const t = S.textures.createCanvas("nv-kraken", 340, 250), g = t.getContext(); g.imageSmoothingEnabled = !1;
-  const el = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.28); g.fill() };
-  el(170, 150, 150, 118, "#1c0712"); el(170, 146, 144, 112, "#5a1a3c"); el(150, 110, 96, 70, "#74264c"); el(130, 84, 46, 28, "#93406a");   // manto
-  for (let k = 0; k < 26; k++) { const a = k * .91, r = 40 + (k * 37 % 90); el(170 + Math.cos(a) * r, 120 + Math.sin(a) * r * .7, 7 + (k % 3) * 3, 5 + (k % 2) * 2, "rgba(30,6,20,.45)") }   // manchas
-  for (const sx of [-1, 1]) { const ex = 170 + sx * 64, ey = 182;
-    el(ex, ey, 40, 30, "#1c0712"); el(ex, ey, 34, 25, "#ffcf3a"); el(ex, ey, 26, 19, "#ffe98a"); g.fillStyle = "#120408"; g.fillRect(ex - 5, ey - 22, 10, 44);
-    el(ex - 12 * sx, ey - 10, 6, 5, "#fffbe0"); g.fillStyle = "#3a0c22"; g.beginPath(); g.moveTo(ex - 44, ey - 26 - sx * 0); g.lineTo(ex + 44, ey - 34 + sx * 10); g.lineTo(ex + 40, ey - 22); g.lineTo(ex - 40, ey - 16); g.closePath(); g.fill() }   // olhos + sobrancelha
-  g.fillStyle = "#2a0a1a"; g.fillRect(0, 226, 340, 24);
-  t.refresh();
+    S.time.delayedCall(900, () => __nvSay(S, "n7_fenda", () => __nvGoDeck(S, () => { st.scarps = null; S.time.delayedCall(600, () => __nvGorgons(S)); S.time.delayedCall(3600, () => __nvSay(S, "n8_gorgonas")) }))) }
 }
 function __nvAmbC(S, file, vol = 1) {   // como __nvAmb, mas guarda o áudio decodificado (golpes repetem muito)
   const E = S.game.audioEngine; if (!E?.ctx || !E.ambientBus) return; const C = window.__nvBufs || (window.__nvBufs = {});
@@ -495,134 +479,52 @@ function __nvGoDeck(S, cb) {
     S.__nvArea = null; cam.fadeIn(500); S.uiOpen = !1; cb?.();
   });
 }
-function __nvKraken(S) {
-  const st = S.__nvSt, T = 32, cam = S.cameras.main; st.p = 8; __nvKrakenTex(S); __nvRiftTex(S);
-  const K = st.kr = { tents: [], t: 0, done: !1 };
-  S.__nvZoom = .9; cam.setFollowOffset(0, 120);
-  // fenda no céu, atrás da cabeça, e a cabeça subindo do mar
-  const [hc, hr] = NV_KR.head, [rc, rr] = NV_KR.rift;
-  K.rift = S.add.image(rc * T, rr * T, "nv-rift").setDepth(-6).setScale(2.4, 2).setBlendMode(j.BlendModes.ADD).setAlpha(0);
-  K.riftGl = S.add.image(rc * T, rr * T, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(4).setAlpha(0).setDepth(-6);
-  S.tweens.add({ targets: [K.rift, K.riftGl], alpha: { from: 0, to: .9 }, duration: 1600 });
-  S.tweens.add({ targets: K.rift, angle: { from: -4, to: 4 }, duration: 1300, yoyo: !0, repeat: -1 });
-  K.head = S.add.image(hc * T, hr * T + 420, "nv-kraken").setOrigin(.5, 1).setDepth(-5).setScale(.92);
-  if (NV_KR_PX) { const sw = () => S.textures.exists("nv-kraken-px") && K.head?.active && K.head.setTexture("nv-kraken-px").setScale(470 / S.textures.get("nv-kraken-px").getSourceImage().width);
-    if (S.textures.exists("nv-kraken-px")) sw(); else { S.load.image("nv-kraken-px", "assets/pixel-art/navio/kraken-cabeca.png"); S.load.once("complete", sw); S.load.start() } }
-  // linha d'água: um pedaço do mar (mesma textura, alinhada) cobre a parte de baixo da cabeça, com espuma por cima
-  const WL = hr * T, SX0 = hc * T - 330, SW = 660; K.wl = WL;
-  K.seaSeg = S.add.tileSprite(SX0, WL, SW, 260, "nv-sea").setOrigin(0).setDepth(-4.6);
-  K.crSeg = S.add.tileSprite(SX0, WL, SW, 260, "nv-crest").setOrigin(0).setDepth(-4.55).setAlpha(.7);
-  K.water = S.add.graphics().setDepth(-4.5);
-  K.deco = [-1, 1].map(sx => { const hx = hc * T, hy = hr * T; return { ax: hx + sx * 110, ay: hy + 6, rx: hx + sx * 175, railY: hy - 30, dx: hx + sx * 235, dy: hy + 14, grow: 0, k: 0, lift: 0, sway: sx * 2, g: S.add.graphics().setDepth(-5) } });
-  S.time.delayedCall(700, () => { __nvAmbC(S, "kraken-emerge.mp3", 1); cam.shake(1400, .008);
-    for (let q = 0; q < 46; q++) { const sx = hc * T + (Math.random() - .5) * 360, p = S.add.rectangle(sx, hr * T, 3 + Math.random() * 5, 3 + Math.random() * 5, q % 4 ? 0xe6f4fb : 0x9cc8e0).setDepth(-4.4); S.tweens.add({ targets: p, x: sx + (Math.random() - .5) * 120, y: hr * T - 60 - Math.random() * 160, alpha: 0, duration: 900 + Math.random() * 700, delay: Math.random() * 1400, ease: "Quad.easeOut", onComplete: () => p.destroy() }) } });
-  S.tweens.add({ targets: K.head, y: hr * T + 95, duration: 2400, delay: 700, ease: "Quad.easeOut", onComplete: () => {
-    __nvAmbC(S, "kraken-roar.mp3", 1); S.tweens.add({ targets: K.head, y: K.head.y + 8, scaleX: K.head.scaleX * 1.04, duration: 1500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } });
-  // os três tentáculos rompem o convés, um de cada vez
-  const lv = Math.max(1, S.stats?.level || 1), HP = Math.round(38 + lv * 8);
-  NV_KR.tents.forEach(([c, r, pt, en, es], i) => S.time.delayedCall(3400 + i * 650, () => {
-    const rr0 = __nvEdge(c)[0], railY = rr0 * T - 58, rx = c * T + 16, tn = { i, rx, railY, ax: rx - 54, ay: railY - 26, dx: rx + 40, dy: (rr0 + 2.8) * T, hpMax: HP, name: __L3("Tentáculo " + pt, en + " Tentacle", "Tentáculo " + es), st: "rise", k: 0, lift: 0, grow: 0, cd: 2600 + i * 900, sway: Math.random() * 6 };
-    tn.bx = tn.dx; tn.by = tn.dy;
-    __nvAmbC(S, "kraken-emerge.mp3", .7); S.time.delayedCall(350, () => { __nvAmbC(S, "kraken-slam.mp3", .9); cam.shake(380, .01) });
-    for (let s2 = 0; s2 < 16; s2++) { const p = S.add.rectangle(tn.ax, tn.ay, 3 + Math.random() * 4, 3, 0xd8eef8).setDepth(9200); S.tweens.add({ targets: p, x: tn.ax + (Math.random() - .5) * 120, y: tn.ay - 30 - Math.random() * 80, alpha: 0, duration: 600 + Math.random() * 400, ease: "Quad.easeOut", onComplete: () => p.destroy() }) }
-    tn.g = S.add.graphics().setDepth(tn.dy + 24); tn.tel = S.add.graphics().setDepth(tn.dy - 40); const bx = tn.dx, by = tn.dy;
-    tn.lab = S.add.text(tn.rx, tn.railY - 150, tn.name, { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "13px", color: "#ffe6c0", stroke: "#100806", strokeThickness: 4 }).setOrigin(.5, 1).setDepth(9600);
-    tn.bar = S.add.graphics().setDepth(9600);
-    // corpo que recebe os golpes: um inimigo do jogo, parado e invisível, na base do tentáculo
-    let e = null; try { e = S.spawnEnemy("SKELETON_WARRIOR", Math.floor(bx / T), Math.floor(by / T), { eliteRoll: !1 }) } catch (er) {}
-    if (e) { e.maxHp = e.hp = HP; e.setAlpha(.01); e.shadow?.setVisible(!1); e.hpBar?.setVisible?.(!1); e.setScale((e.scaleX || 1) * 1.7); e.body && (e.body.immovable = !0, e.body.pushable = !1);
-      const th = e.takeDamage.bind(e); e.takeDamage = (n, d, kb) => { const m = tn.st === "down" ? 1.6 : 1; th(Math.max(1, Math.round(n * m)), null, 0); tn.hitT = 1; if (Math.random() < .35) __nvAmbC(S, "kraken-hurt.mp3", .55) };
-      e.update = function () { if (this.dead) return; this.setPosition(tn.bx, tn.by); this.setVelocity?.(0, 0); this.setDepth(tn.by) };
-      e.__nvTent = 1 }
-    tn.e = e; K.tents.push(tn);
-    if (i === 0) S.game.events.emit("boss:spawned", __L3("Kraken das Profundezas", "Kraken of the Deep", "Kraken de las Profundidades"), __L3("Guardião da Fenda", "Warden of the Rift", "Guardián de la Grieta"));
-    if (i === 2) { __nvObj(S, "o_kraken", " (0/3)"); __nvObj(S, "o_kraken") }
-  }));
-  K.U = (tm, dms) => __nvKrakenTick(S, tm, Math.min(dms, 50));
-  S.events.on("update", K.U); S.events.once("shutdown", () => { S.events.off("update", K.U); S.__nvZoom = null; cam.setFollowOffset(0, 0) });
+/* ── parte 8: as Irmãs Górgonas — ao cair Morvan a fenda não fecha; ela se abre no convés, na proa, e dela sobem
+   duas górgonas (as do jogo: a das Ruínas e a da Floresta). Quando uma cai, a outra entra em fúria. ── */
+const NV_GO = { rift: [106, 40], arena: { x1: 94, x2: 134, y1: 34.6, y2: 44.2 } };
+function __nvGorgons(S) {
+  const st = S.__nvSt, T = 32, cam = S.cameras.main; st.p = 8; __nvRiftTex(S);
+  const G = st.go = { done: !1, t: 0 }, [rc, rr] = NV_GO.rift, rx = rc * T, ry = rr * T;
+  G.rift = S.add.image(rx, ry, "nv-rift").setDepth(ry + 30).setBlendMode(j.BlendModes.ADD).setScale(0);
+  G.riftGl = S.add.image(rx, ry, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(0).setAlpha(.32).setDepth(9001);
+  S.tweens.add({ targets: G.rift, scaleX: 1.5, scaleY: 1.3, duration: 1200, ease: "Back.easeOut", onComplete: () => S.tweens.add({ targets: G.rift, angle: { from: -4, to: 4 }, scaleX: { from: 1.4, to: 1.6 }, duration: 900, yoyo: !0, repeat: -1 }) });
+  S.tweens.add({ targets: G.riftGl, scale: 2.4, duration: 1200 });
+  cam.shake(1200, .008); S.game.audioEngine?.sfx?.("sfx-boss-intro");
+  S.time.delayedCall(1500, () => {
+    const A = NV_GO.arena, ab = { x1: A.x1 * T, x2: A.x2 * T, y1: A.y1 * T, y2: A.y2 * T }, mk = (key, dx, nm, sub) => {
+      let b = null; try { b = S.spawnBoss(key, rx + dx, ry + 10, {}) } catch (e) { console.warn("[navio] górgona", e) }
+      if (!b) return null; b.arenaBounds = ab; b.maxHp = b.hp = Math.max(30, Math.round(b.maxHp * .7)); b.data_ = { ...b.data_, name: nm, subtitle: sub };
+      b.setAlpha(0); S.tweens.add({ targets: b, alpha: 1, duration: 700 }); const u0 = b.update; b.update = function (...q) { if (!this.__nvMine) return; return u0.apply(this, q) }; S.effects?.burstTinted?.(b.x, b.y, 0xa040ff, 24); S.effects?.shockwaveRing?.(b.x, b.y, 80); return b };
+    G.a = mk("ANCIENT_COLOSSUS", -70, __L3("Euríale", "Euryale", "Euríale"), __L3("Górgona do Mar", "Gorgon of the Sea", "Gorgona del Mar"));
+    G.b = mk("WILD_ENT", 70, __L3("Esteno", "Stheno", "Esteno"), __L3("Górgona da Fenda", "Gorgon of the Rift", "Gorgona de la Grieta"));
+    if (G.a && G.b) { S.boss2 = G.a; try { S.physics.add.collider(G.a, G.b) } catch (e) {} }   // as duas não se sobrepõem
+    G.max = (G.a?.maxHp || 0) + (G.b?.maxHp || 0);
+    S.game.audioEngine?.sfx?.("sfx-boss-roar"); cam.shake(500, .01);
+    S.game.events.emit("boss:spawned", __L3("Irmãs Górgonas", "Gorgon Sisters", "Hermanas Gorgonas"), __L3("Euríale e Esteno", "Euryale and Stheno", "Euríale y Esteno"));
+    __nvObj(S, "o_gorgonas", " (0/2)"); __nvObj(S, "o_gorgonas");
+    G.U = () => __nvGorgonTick(S); S.events.on("postupdate", G.U); S.events.once("shutdown", () => S.events.off("postupdate", G.U));
+  });
 }
-function __nvTentPts(tn) {   // arco do mar, por cima da amurada, até a ponta no convés (ou no alvo / no alto)
-  const N = 22, out = [], g = tn.grow ?? 1, tx = tn.tx ?? tn.dx, ty = tn.ty ?? tn.dy, k = tn.k, L = tn.lift;
-  const ex = tn.dx + (tx - tn.dx) * k, ey = tn.dy + (ty - tn.dy) * k - L * 190, P0 = [tn.ax, tn.ay + (1 - g) * 90], P1 = [tn.rx - 22, tn.railY - 70 - L * 130], P2 = [ex + (tn.rx - ex) * .45, Math.min(ey, tn.railY) - 50 - L * 90], P3 = [ex, ey];
-  const n = Math.max(2, Math.round(N * Math.min(1, g)));
-  for (let i = 0; i <= n; i++) { const s = i / N, u = 1 - s; let x = u * u * u * P0[0] + 3 * u * u * s * P1[0] + 3 * u * s * s * P2[0] + s * s * s * P3[0], y = u * u * u * P0[1] + 3 * u * u * s * P1[1] + 3 * u * s * s * P2[1] + s * s * s * P3[1];
-    x += Math.sin(tn.sway + s * 5) * 7 * s; y += Math.cos(tn.sway * .8 + s * 4) * 4 * s; out.push([x, y]) }
-  return out;
+function __nvGorgonTick(S) {
+  const st = S.__nvSt, G = st.go; if (!G || G.done || !G.a && !G.b) return;
+  const dead = b => !b || b.dead || b.hp <= 0, L = [G.a, G.b];
+  // fora de uma sala de chefe o jogo não move as duas direito: as duas são atualizadas só aqui, com o tempo real do quadro
+  if (!S.uiOpen && S.state === "playing") for (const b of L) if (b && b.active && !b.dead) { try { b.__nvMine = 1; b.update(Math.min(S.game.loop.delta, 50) / 1000, S.player) } catch (e) {} finally { b.__nvMine = 0 } }
+  const hp = L.reduce((n, b) => n + (dead(b) ? 0 : Math.max(0, b.hp)), 0), cut = L.filter(dead).length;
+  S.game.events.emit("boss:hp", hp, G.max || 1, cut ? 2 : 1);
+  if (cut !== G.cut) { G.cut = cut; __nvObj(S, "o_gorgonas", ` (${cut}/2)`);
+    for (const b of L) if (dead(b) && !b.__nvLoot) { b.__nvLoot = 1; try { S.stats?.addXp?.(b.xp || 0); S.effects?.floatText?.(b.x, b.y - 30, `+${b.xp || 0} XP`, "#c9a24a"); S.lootSystem?.dropFromBoss?.(b) } catch (e) {} }
+    if (cut === 1) { const o = L.find(b => !dead(b)); if (o) { S.boss = o; S.time.delayedCall(1800, () => !o.dead && S.game.events.emit("boss:spawned", o.data_.name, __L3("Em fúria", "Enraged", "Enfurecida"))); o.phase = 2; o.speed = Math.round((o.speed || 50) * 1.35); o.attackCooldown = .4; o.setTint(0xff6a6a); try { o.data_ = { ...o.data_, speed: (o.data_.speed || 50) * 1.35, attackCooldownMs: (o.data_.attackCooldownMs || 1500) * .7 } } catch (e) {}
+      S.effects?.floatText?.(o.x, o.y - 45, __L3("FÚRIA DA IRMÃ!", "SISTER'S FURY!", "¡FURIA DE LA HERMANA!"), "#ff3333"); S.game.events.emit("ui:banner", __L3("A OUTRA IRMÃ ENTRA EM FÚRIA!", "THE OTHER SISTER FLIES INTO A FURY!", "¡LA OTRA HERMANA ENTRA EN FURIA!"), "#ff4444"); S.game.audioEngine?.sfx?.("sfx-boss-phase2") } } }
+  if (cut === 2) __nvGorgonEnd(S);
 }
-function __nvTentDraw(S, tn) {
-  const g = tn.g; g.clear(); const pts = __nvTentPts(tn); if (pts.length < 3) return; const N = 22, hit = tn.hitT > 0;
-  const R = s => 30 * Math.pow(1 - s, .6) + 9;
-  const C = hit ? [0xff9ab8, 0xffc0d8, 0xffe0ec] : [0x58205e, 0x93408c, 0xe0868a];
-  for (let i = 0; i < pts.length; i++) g.fillStyle(0x1a0612, 1).fillCircle(pts[i][0], pts[i][1], R(i / N) + 3);
-  for (let i = 0; i < pts.length; i++) g.fillStyle(C[0], 1).fillCircle(pts[i][0], pts[i][1] + R(i / N) * .12, R(i / N));
-  for (let i = 0; i < pts.length; i++) { const r = R(i / N); g.fillStyle(C[1], 1).fillCircle(pts[i][0], pts[i][1] - r * .18, r * .8) }
-  for (let i = 0; i < pts.length; i++) { const r = R(i / N); g.fillStyle(C[2], 1).fillCircle(pts[i][0] - r * .25, pts[i][1] - r * .45, r * .32) }
-  // ventosas grandes do lado de baixo do arco
-  for (let i = 1; i < pts.length - 1; i += 2) { const s = i / N, [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1; let nx = -dy / d, ny = dx / d; if (ny < 0) { nx = -nx; ny = -ny }
-    const r = R(s), sx = pts[i][0] + nx * r * .55, sy = pts[i][1] + ny * r * .55, rs = r * .42 + 1.5;
-    g.fillStyle(0x7a2a18, 1).fillCircle(sx, sy, rs + 1.5); g.fillStyle(0xf2a878, 1).fillCircle(sx, sy, rs); g.fillStyle(0xd06a44, 1).fillCircle(sx, sy, rs * .55); g.fillStyle(0x6a1e10, 1).fillCircle(sx, sy, rs * .22) }
-  // espuma onde sai do mar e gotas pingando
-  const t = S.time.now; g.fillStyle(0xd8eef8, .7); for (let q = -3; q <= 3; q++) g.fillRect(tn.ax + q * 12 - 5, tn.ay + 8 + Math.sin(t / 200 + q) * 3, 10, 3);
-  if (tn.grow >= 1) for (let q = 0; q < 3; q++) { const p = pts[Math.min(pts.length - 1, 8 + q * 4)], fy = ((t / 6 + q * 97) % 60); g.fillStyle(0xbfe4f4, .8 - fy / 80).fillRect(p[0] + 4 * q - 4, p[1] + R(.4) * .8 + fy, 2, 4) }
-  tn.topY = Math.min(...pts.map(p => p[1]));
-}
-function __nvKrakenTick(S, tm, dms) {
-  const st = S.__nvSt, K = st.kr, P = S.player, T = 32; if (!K || K.done || !P) return; const dt = dms / 1000; K.t += dt;
-  // água batendo na cabeça
-  if (K.head) { const w = K.water, sea = S.__nv?.sea, cr = S.__nv?.crest; w.clear();
-    if (sea) { K.seaSeg.tilePositionX = sea.tilePositionX + K.seaSeg.x; K.seaSeg.tilePositionY = sea.tilePositionY + K.seaSeg.y; K.crSeg.tilePositionX = cr.tilePositionX + K.crSeg.x; K.crSeg.tilePositionY = cr.tilePositionY + K.crSeg.y }
-    const x0 = K.seaSeg.x, wl = K.wl, hx = K.head.x, hw = K.head.displayWidth * .5;
-    // borda ondulada do mar (cobre a reta do recorte) e espuma batendo no corpo
-    for (let x = x0; x < x0 + K.seaSeg.width; x += 6) { const yy = wl + Math.sin(tm / 380 + x * .045) * 4 + Math.sin(tm / 210 + x * .11) * 2; w.fillStyle(0x0d2a44, 1).fillRect(x, yy, 6, wl - yy + 8) }
-    for (let x = hx - hw; x < hx + hw; x += 10) { const near = 1 - Math.abs(x - hx) / hw, yy = wl - 2 + Math.sin(tm / 260 + x * .07) * 4; w.fillStyle(0xe6f4fb, .45 + .45 * near * Math.abs(Math.sin(tm / 300 + x))).fillRect(x, yy, 9, 3); near > .3 && w.fillStyle(0xbfe0f0, .5 * near).fillRect(x + 3, yy - 3 - near * 3 * Math.abs(Math.sin(tm / 170 + x * .3)), 3, 3) }
-    for (let x = x0 + 8; x < x0 + K.seaSeg.width; x += 26) { const yy = wl + 14 + Math.sin(tm / 500 + x) * 6; w.fillStyle(0xcfe6f2, .25 + .2 * Math.sin(tm / 330 + x)).fillRect(x, yy, 16, 2) }
-    if ((K.spl = (K.spl || 0) - dms) <= 0) { K.spl = 260 + Math.random() * 300; const sx = hx + (Math.random() - .5) * hw * 1.8; for (let q = 0; q < 5; q++) { const p = S.add.rectangle(sx, wl, 3, 3, 0xe6f4fb).setDepth(-4.4); S.tweens.add({ targets: p, x: sx + (Math.random() - .5) * 40, y: wl - 18 - Math.random() * 30, alpha: 0, duration: 520 + Math.random() * 300, ease: "Quad.easeOut", onComplete: () => p.destroy() }) } } }
-  if (K.deco && !K.decoOff && !NV_KR_PX) for (const d of K.deco) { if (K.t > 3) d.grow = Math.min(1, d.grow + dt * .8); d.sway += dt * 1.3; d.lift = .25 + Math.sin(K.t * .9 + d.ax) * .2; __nvTentDraw(S, d) }
-  if (S.uiOpen) { for (const tn of K.tents) __nvTentDraw(S, tn); return }
-  let alive = 0, hp = 0, max = 0;
-  for (const tn of K.tents) {
-    const e = tn.e, dead = !e || e.dead || e.hp <= 0; max += tn.hpMax; hp += dead ? 0 : Math.max(0, e.hp); tn.hitT = Math.max(0, (tn.hitT || 0) - dt * 6); tn.sway += dt * (1.6 + (tn.enr || 0) * .8);
-    if (dead && tn.st !== "gone" && tn.st !== "dying") { tn.st = "dying"; tn.tel.clear(); __nvAmbC(S, "kraken-retract.mp3", .9); S.cameras.main.shake(300, .006); tn.lab.setColor("#8a8a8a"); K.tents.forEach(o => o !== tn && (o.enr = (o.enr || 0) + 1)); S.game.events.emit("ui:banner", tn.name.toUpperCase() + " " + __L3("CORTADO!", "SEVERED!", "¡CORTADO!"), "#9cf29c") }
-    if (!dead) alive++;
-    if (tn.st === "rise") { tn.grow = Math.min(1, tn.grow + 1.6 * dt); tn.grow >= 1 && (tn.st = "idle") }
-    else if (tn.st === "dying") { tn.k = Math.max(0, tn.k - dt * 3); tn.lift = Math.max(0, tn.lift - dt * 3); tn.grow = Math.max(0, tn.grow - dt * 1.2); if (tn.grow <= 0) { tn.st = "gone"; tn.g.clear(); tn.bar.clear(); tn.lab.setAlpha(.5) } }
-    else if (tn.st === "idle") { tn.cd -= dms * (1 + (tn.enr || 0) * .45); tn.bx = tn.dx; tn.by = tn.dy;
-      if (tn.cd <= 0 && Math.hypot(P.x - tn.rx, P.y - tn.railY) < 420) { tn.st = "tel"; tn.tt = 0; const vx = P.x - tn.dx, vy = P.y - tn.dy, d = Math.hypot(vx, vy) || 1, rch = Math.min(d, 260); tn.tx = tn.dx + vx / d * rch; tn.ty = tn.dy + vy / d * rch; __nvAmbC(S, "kraken-hurt.mp3", .35) } else if (tn.cd <= 0) tn.cd = 500 }
-    else if (tn.st === "tel") { tn.tt += dt; const D = 1.05 - (tn.enr || 0) * .15, q = Math.min(1, tn.tt / D); tn.lift = Math.min(1, tn.lift + dt * 2.4); tn.k = q * .35;
-      tn.tel.clear().fillStyle(0xff2020, .14 + q * .26).fillEllipse(tn.tx, tn.ty, 80 + q * 26, 34 + q * 12).lineStyle(2, 0xff5040, .5 + q * .4).strokeEllipse(tn.tx, tn.ty, 108, 46);
-      tn.tel.fillStyle(0xff2020, .07 + q * .1); for (let s2 = .15; s2 < 1; s2 += .12) tn.tel.fillEllipse(tn.dx + (tn.tx - tn.dx) * s2, tn.dy + (tn.ty - tn.dy) * s2, 44, 20);
-      if (tn.tt >= D) { tn.st = "slam"; tn.tt = 0 } }
-    else if (tn.st === "slam") { tn.k = Math.min(1, tn.k + dt * 8); tn.lift = Math.max(0, tn.lift - dt * 9);
-      if (tn.k >= 1 && tn.lift <= 0 && !tn.hitDone) { tn.hitDone = 1; tn.tel.clear(); __nvAmbC(S, "kraken-slam.mp3", 1); S.cameras.main.shake(260, .012);
-        const vx = tn.tx - tn.dx, vy = tn.ty - tn.dy, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1.1, ((P.x - tn.dx) * vx + (P.y - tn.dy) * vy) / L2)), cx = tn.dx + vx * u, cy = tn.dy + vy * u;
-        if (Math.hypot(P.x - cx, (P.y - cy) * 1.4) < 44) { try { P.takeDamage?.(2, { x: Math.sign(vx) || 1, y: Math.sign(vy) || 0 }) } catch (er) {} }
-        for (let s2 = 0; s2 < 10; s2++) { const p = S.add.rectangle(tn.tx, tn.ty, 4 + Math.random() * 6, 3, s2 % 3 ? 0xb07a40 : 0xd8eef8).setDepth(9200); S.tweens.add({ targets: p, x: tn.tx + (Math.random() - .5) * 120, y: tn.ty - 20 - Math.random() * 50, alpha: 0, duration: 500 + Math.random() * 300, onComplete: () => p.destroy() }) }
-        tn.st = "down"; tn.tt = 0; tn.hitDone = 0; tn.bx = tn.tx; tn.by = tn.ty } }
-    else if (tn.st === "down") { tn.tt += dt; if (tn.tt > 1.6 - (tn.enr || 0) * .25) tn.st = "up" }
-    else if (tn.st === "up") { tn.k = Math.max(0, tn.k - dt * 2.2); tn.bx = tn.dx; tn.by = tn.dy; if (tn.k <= 0) { tn.st = "idle"; tn.cd = 2200 + Math.random() * 1600; tn.tx = tn.ty = null } }
-    __nvTentDraw(S, tn);
-    // barra de vida sobre cada tentáculo
-    if (tn.st !== "gone") { const bw = 92, x = tn.rx - bw / 2, y = (tn.topY ?? tn.railY) - 30, f = dead ? 0 : Math.max(0, e.hp) / tn.hpMax; tn.lab.setPosition(tn.rx, y - 3);
-      tn.bar.clear().fillStyle(0x100806, .9).fillRect(x - 2, y - 2, bw + 4, 11).fillStyle(0x3a0a10, 1).fillRect(x, y, bw, 7).fillStyle(f > .35 ? 0xd8323a : 0xff7a2a, 1).fillRect(x, y, bw * f, 7).fillStyle(0xffffff, .25).fillRect(x, y, bw * f, 2) }
-  }
-  if (K.tents.length === 3) {
-    S.game.events.emit("boss:hp", hp, max, 1);
-    const cut = K.tents.filter(t => !t.e || t.e.dead || t.e.hp <= 0).length; if (cut !== K.cut) { K.cut = cut; __nvObj(S, "o_kraken", ` (${cut}/3)`) }
-    if (alive === 0 && K.tents.every(t => t.st === "gone")) __nvKrakenEnd(S);
-  }
-}
-function __nvKrakenEnd(S) {
-  const st = S.__nvSt, K = st.kr, cam = S.cameras.main; if (K.done) return; K.done = !0;
-  try { S.scene.get("UI")?.bossBar?.hide?.() } catch (e) {}
-  __nvAmbC(S, "kraken-sink.mp3", 1); cam.shake(1600, .006); S.tweens.killTweensOf(K.head);
-  S.tweens.add({ targets: K.head, y: K.head.y + 280, duration: 2600, ease: "Quad.easeIn", onComplete: () => { K.head.destroy(); K.water.destroy(); K.seaSeg.destroy(); K.crSeg.destroy() } });
-  K.deco?.forEach(d => S.tweens.add({ targets: d, grow: 0, duration: 1800, onUpdate: () => __nvTentDraw(S, d), onComplete: () => d.g.destroy() })); K.decoOff = 1;
-  S.game.events.emit("ui:banner", __L3("O KRAKEN AFUNDOU", "THE KRAKEN SANK", "EL KRAKEN SE HUNDIÓ"), "#ffd27a");
-  S.time.delayedCall(2800, () => __nvSay(S, "n8_kfim", () => __nvSay(S, "n7_fim", () => {
-    cam.flash(700, 220, 180, 255); S.tweens.add({ targets: [K.rift, K.riftGl], scale: 0, alpha: 0, duration: 1600, ease: "Quad.easeIn" });
+function __nvGorgonEnd(S) {
+  const st = S.__nvSt, G = st.go, cam = S.cameras.main; if (G.done) return; G.done = !0;
+  try { S.scene.get("UI")?.bossBar?.hide?.() } catch (e) {} S.boss2 = null;
+  S.game.events.emit("ui:banner", __L3("AS GÓRGONAS CAÍRAM", "THE GORGONS HAVE FALLEN", "LAS GORGONAS CAYERON"), "#ffd27a");
+  S.time.delayedCall(2600, () => __nvSay(S, "n8_kfim", () => __nvSay(S, "n7_fim", () => {
+    cam.flash(700, 220, 180, 255); S.tweens.killTweensOf(G.rift); S.tweens.add({ targets: [G.rift, G.riftGl], scale: 0, alpha: 0, duration: 1600, ease: "Quad.easeIn" });
     S.game.events.emit("ui:banner", __L3("A FENDA SE FECHOU", "THE RIFT IS CLOSED", "LA GRIETA SE CERRÓ"), "#c9a0ff"); __nvObj(S, null); st.p = 9;
-    K.tents.forEach(t => { t.lab.destroy(); t.bar.destroy(); t.tel.destroy() });
-    S.__nvZoom = null; cam.setFollowOffset(0, 0);
     S.time.delayedCall(3200, () => S.game.events.emit("ui:banner", __L3("O CORVO DO MAR ESTÁ SALVO", "THE SEA RAVEN IS SAVED", "EL CUERVO DEL MAR ESTÁ A SALVO"), "#ffd27a"));
   })));
 }
@@ -638,4 +540,4 @@ window.__navioNow = function (cls) {
   g.scene.start("Game", { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: g.registry.get("save:slot") || 1, classId: String(cls || window.__heroCls || "WARRIOR").toUpperCase() });
 };
 window.__buildNavioLevel = __buildNavioLevel;
-window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), kraken: S => { S.__nvSt.p = 8; __nvKraken(S); S.time.delayedCall(5000, () => __nvSay(S, "n8_kraken")) } };
+window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), gorgonas: S => { S.__nvSt.p = 8; __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) } };

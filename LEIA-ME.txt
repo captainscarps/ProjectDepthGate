@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.155 · cache ded-web-v6.23.6-kraken-agua)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.156 · cache ded-web-v6.23.7-navio-gorgonas)
+
+P216.156 — NAVIO: O KRAKEN SAI, ENTRAM AS IRMÃS GÓRGONAS (CHEFE FINAL)
+- O Kraken foi retirado do jogo (código, cabeça recortada e sons). Fica guardado só o que serve para voltar no futuro
+  com arte do PixelLab: scripts/gerar_kraken_pixellab.py e scripts/gerar_kraken_sons.py.
+- Parte 8: ao cair Morvan a fenda não fecha; o herói volta ao convés e a fenda se abre na proa. Dela sobem duas
+  górgonas do jogo: Euríale, a Górgona do Mar (sprite da Górgona das Ruínas) e Esteno, a Górgona da Fenda (sprite da
+  Górgona da Floresta), com os ataques delas. Barra "Irmãs Górgonas" soma a vida das duas; quando uma cai a outra
+  entra em fúria (mais rápida, ataca mais) e a barra passa a mostrar só ela. Cada uma dá XP e o saque de chefe.
+  Com as duas derrotadas a Guardiã fecha a fenda.
+- As duas são atualizadas pelo próprio navio (fora de sala de chefe o jogo só movia uma) e não se sobrepõem.
+- 12 falas novas dubladas (PT/EN) com as mesmas vozes (Guardiã, Scarps, vigia).
 
 P216.155 — O KRAKEN SAI DA ÁGUA
 - Linha d'água na frente da cabeça: um pedaço do mar (mesma textura animada, alinhada ao mar do fundo) cobre a parte de

@@ -232,46 +232,46 @@
     "Y yo que pensaba que mi día sería solo de sardinas."
    ]
   ],
-  "n7_kraken": [
+  "n7_fenda": [
    [
     "guardia",
-    "Não consigo fechar! Tem algo enorme segurando a fenda… lá de cima, do mar!",
-    "I can't close it! Something huge is holding the rift open… from above, from the sea!",
-    "¡No puedo cerrarla! Algo enorme sostiene la grieta… desde arriba, desde el mar!"
+    "Não consigo fechar! Algo do outro lado está forçando a fenda… e está subindo para o convés!",
+    "I can't close it! Something on the other side is forcing the rift… and it's coming up to the deck!",
+    "¡No puedo cerrarla! Algo del otro lado está forzando la grieta… ¡y está subiendo a la cubierta!"
    ],
    [
     "scarps",
-    "O casco tá gemendo… isso não é onda. Pro convés, agora!",
-    "The hull is groaning… that's no wave. To the deck, now!",
-    "El casco está gimiendo… eso no es una ola. ¡A cubierta, ya!"
+    "O casco tá gemendo… Pro convés, agora!",
+    "The hull is groaning… To the deck, now!",
+    "El casco está gimiendo… ¡A cubierta, ya!"
    ]
   ],
-  "n8_kraken": [
+  "n8_gorgonas": [
    [
     "vigia",
-    "Pelas barbas do abismo… é o Kraken das Profundezas!",
-    "By the beard of the abyss… it's the Kraken of the Deep!",
-    "¡Por las barbas del abismo… es el Kraken de las Profundidades!"
+    "Pelas barbas do abismo… saíram duas mulheres-serpente da fenda na proa!",
+    "By the beard of the abyss… two serpent women came out of the rift at the bow!",
+    "¡Por las barbas del abismo… salieron dos mujeres serpiente de la grieta en la proa!"
    ],
    [
     "guardia",
-    "É ele que protege a fenda. Derrube os três tentáculos e ela perde a força!",
-    "It's guarding the rift. Bring down all three tentacles and it loses its hold!",
-    "Él protege la grieta. ¡Derriba los tres tentáculos y perderá su fuerza!"
+    "Górgonas! São elas que mantêm a fenda aberta. Derrube as duas e eu consigo fechar!",
+    "Gorgons! They're the ones holding the rift open. Bring both down and I can close it!",
+    "¡Gorgonas! Son ellas las que mantienen la grieta abierta. ¡Derríbalas a las dos y podré cerrarla!"
    ],
    [
     "scarps",
-    "Saia da sombra quando o tentáculo subir, e corte quando ele bater no convés!",
-    "Get out of the shadow when a tentacle rises, and cut it when it hits the deck!",
-    "¡Sal de la sombra cuando el tentáculo suba, y córtalo cuando golpee la cubierta!"
+    "Duas górgonas no meu convés? Não enquanto eu tiver fôlego!",
+    "Two gorgons on my deck? Not while I still have breath!",
+    "¿Dos gorgonas en mi cubierta? ¡No mientras me quede aliento!"
    ]
   ],
   "n8_kfim": [
    [
     "scarps",
-    "Isso! Volte pro fundo, monstro! O Corvo do Mar não é seu!",
-    "Yes! Back to the depths, monster! The Sea Raven isn't yours!",
-    "¡Eso! ¡Vuelve al fondo, monstruo! ¡El Cuervo del Mar no es tuyo!"
+    "Isso! Nenhuma criatura da fenda vai tomar o Corvo do Mar!",
+    "Yes! No creature from the rift will take the Sea Raven!",
+    "¡Eso! ¡Ninguna criatura de la grieta tomará el Cuervo del Mar!"
    ]
   ]
  },
@@ -316,10 +316,10 @@
    "Defeat Morvan",
    "Derrota a Morvan"
   ],
-  "o_kraken": [
-   "Derrube os 3 tentáculos do Kraken",
-   "Bring down the Kraken's 3 tentacles",
-   "Derriba los 3 tentáculos del Kraken"
+  "o_gorgonas": [
+   "Derrote as duas Górgonas",
+   "Defeat both Gorgons",
+   "Derrota a las dos Gorgonas"
   ]
  }
 }
