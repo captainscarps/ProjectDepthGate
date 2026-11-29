@@ -142,11 +142,10 @@
 
  const show = (S) => {
   try {
-   if (!MAN || !S.hero || typeof fe === "undefined") return;
+   if (!S.hero || typeof fe === "undefined") return; if (!MAN) { S.hero.setVisible(!1); return }
    const C = fe[S.selected], c = String(C).toLowerCase(), k = "sel-" + c, m = MAN[c], h = S.hero;
-   if (!m || !S.textures.exists(k)) return;
+   if (!m || !S.textures.exists(k)) { h.setVisible(!1); return }   /* p216.161: sem a arte nova ainda carregada, não mostra o sprite antigo */
    S.__heroT?.forEach((q) => q.remove()); S.__heroT = [];
-   S.__art?.setVisible(!1);                                        // ilustração antiga (hero-art.js) sai do palco
    const lk = S.__ok?.(C) === !1, changed = S.__selK !== k || S.__selL !== lk;
    if (!changed) {                                                  // mesmo herói (no toque o refresh roda 2×): o refresh original
     const z = S.__selSnap; S.__heroT?.forEach((q) => q.remove()); S.__heroT = [];   // trocou para o sprite pequeno do jogo — volta o nosso

@@ -1,4 +1,24 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.160 · cache ded-web-v6.24.1-valdrak-memoria)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.161 · cache ded-web-v6.24.2-memoria-leve)
+
+P216.161 — ARTE ANTIGA APAGADA, IMAGENS ANTIGAS NA ESCOLHA DE HERÓI E MEMÓRIA DO JOGO REDUZIDA (CELULAR)
+- Escolha de herói: a ilustração antiga (hero-art.js, assets/images/heroes) aparecia enquanto a arte nova carregava;
+  foi apagada, e o herói só aparece quando a arte nova está pronta (nunca a folha antiga).
+- 130 imagens sem uso apagadas (~10 MB): pastas-fonte antigas (amazonas, dragão pálido, cérbero, beholder), barco
+  antigo (todas as classes usam o barco de 16 direções), classes que não existem (shadow_assassin, warlock), Bruxa da
+  Raposa, folhas das cenas de teste (ABTest/VisualPrototype), pedaços de mapa e variantes nunca usados, neve antiga
+  de Valdrak. Critério: sem referência no código E nunca pedidas numa varredura de todo o jogo
+  (scripts/varrer_assets.py + scripts/qa/t_texuso.py). O carregador ignora as chaves antigas que ainda constam em
+  listas do jogo (scripts/source/limpeza-assets.js, patch: scripts/patch_limpeza.py).
+- Memória: o jogo carregava no início as folhas de TODOS os heróis e de TODOS os chefes. Agora:
+  · heróis: só a classe em uso (Refúgio, fases, prólogo, travessia, cinemática; 2º jogador no cooperativo; no menu,
+    as classes dos slots salvos); ao trocar de classe as folhas da anterior são soltas;
+  · chefes: cada fase carrega só o(s) seu(s); infinito, castelo, fenda e navio carregam todos; o bestiário carrega
+    antes de abrir; a cinemática carrega o dragão dela; ao trocar de fase os que não servem são soltos; as animações
+    vazias dos chefes são refeitas quando a folha chega.
+  Medido (texturas decodificadas): menu 932 → 567 MB, Refúgio ~1.000 → 621 MB, prólogo 720 MB.
+- Recorte pela câmera também nas fases e no Refúgio (o prólogo tem ~2.600 peças; ~2.000 ficam sem desenhar).
+- Testado: todas as fases + castelo + infinito, transições (portal, cavernas, castelo, memória do Rei), todas as
+  interações do Refúgio, chefes de cada fase aparecendo e animando, bestiário, sequência Refúgio → fases → Refúgio.
 
 P216.160 — VALDRAK: MENOS MEMÓRIA E MENOS PINTURA POR QUADRO (CELULAR)
 - Chão com neve: antes carregava o chão normal E a camada de neve por cima (duas imagens de 3200×2240, 55 MB de
