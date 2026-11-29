@@ -29647,6 +29647,16 @@ function __vCull(S) {
       const w = o.displayWidth, h = o.displayHeight, l = o.x - w * o.originX, tp = o.y - h * o.originY; o.__culled = l > x1 || l + w < x0 || tp > y1 || tp + h < y0 } };
   S.events.on("postupdate", S.__cullU = () => { (f++ & 3) || run() }); S.events.once("shutdown", () => { S.events.off("postupdate", S.__cullU); S.__cullOn = 0 }); S.events.once("sleep", () => {}); run();
 }
+/* p216.160: ao sair de Valdrak, devolve a memória das texturas dela (chão, peças, Rei, Guardiã e o príncipe: dezenas de MB
+   decodificados). Celular com o navegador perto do limite de memória fica lento em tudo. As animações que usam essas
+   texturas saem junto (na próxima visita tudo é carregado e criado de novo pelo preload/mkAnims). */
+function __vFree(S) {
+  try { const T = S.textures, A = S.anims, gone = new Set(T.getTextureKeys().filter(k => /^vk-/.test(k))   /* (os aldeões "vkv-" ficam: a taverna do Refúgio e o navio também usam) */);
+    if (!gone.size) return;
+    for (const a of [...(A.anims?.values?.() || [])]) if (a.frames?.some(f => gone.has(f.textureKey))) A.remove(a.key);
+    for (const k of gone) T.remove(k);
+  } catch (e) { console.warn("[valdrak] liberar texturas", e) }
+}
 window.__valdrakState = __vGet; window.__valdrakSet = __vSet;
 
 const __vDv = (S, id, cb) => S.cls === "WARRIOR" ? S.say(id, cb) : cb();
@@ -29661,9 +29671,11 @@ class __ValdrakAntiga extends j.Scene {
     this.isKing = /^mem/.test(this.mode) }
   preload() {
     const L = this.load, P = __VP, ex = k => this.textures.exists(k);
-    ex("vk-ground") || L.image("vk-ground", P + "map/ground.png");
-    ex("vk-props") || L.atlas("vk-props", P + "map/props.png", P + "map/props.json");
-    if (this.weather === "snow") { ex("vk-props-snow") || L.atlas("vk-props-snow", P + "map/props-snow.png", P + "map/props.json"); ex("vk-gsnow") || L.image("vk-gsnow", P + "map/ground-snow.png") }
+    // p216.160: só o chão/peças que esta visita usa (antes carregava o chão normal + a camada de neve por cima: 2 imagens
+    // de 3200×2240 = 55 MB de textura e o mapa inteiro pintado duas vezes). A neve agora é uma imagem só, já combinada.
+    const snowV = this.weather === "snow" && this.mode !== "mem2" && this.mode !== "dream" && this.mode !== "final", vil = this.mode !== "mem2";
+    if (vil && !snowV) { ex("vk-ground") || L.image("vk-ground", P + "map/ground.png"); ex("vk-props") || L.atlas("vk-props", P + "map/props.png", P + "map/props.json") }
+    if (snowV) { ex("vk-props-snow") || L.atlas("vk-props-snow", P + "map/props-snow.png", P + "map/props.json"); ex("vk-gsnowf") || L.image("vk-gsnowf", P + "map/ground-snow-full.png") }
     this.cache.json.exists("vk-lights") || L.json("vk-lights", P + "map/lights.json");
     this.cache.json.exists("vk-map") || L.json("vk-map", P + "map/map.json");
     const sp = { "aelric-young": ["idle", "idle2", "walk", "run", "attack1", "attack2", "jump", "hurt", "dead"], "aelric-king": ["idle", "dialogue", "walk", "attack", "protection", "special"], "elyndra-queen": ["idle", "walk", "attack", "protection", "shield", "special", "dialogue"] };
@@ -29705,15 +29717,15 @@ class __ValdrakAntiga extends j.Scene {
     mk("vk-c-idle", "vk-chief", 8, -1, 0, 7); mk("vk-c-walk", "vk-chief", 10, -1, 8, 23); mk("vk-c-atk", "vk-chief", 14, 0, 24, 38); mk("vk-c-die", "vk-chief", 10, 0, 39, 47);
   }
   create() {
+    this.events.once("shutdown", () => this.time.delayedCall ? setTimeout(() => __vFree(this), 0) : __vFree(this));
     // p216.144: textos nítidos — a interface é ampliada (escala do jogo × zoom), então o texto nasce em alta resolução
     if (!this.__txtHi) { this.__txtHi = 1; const fac = this.add, t0 = fac.text.bind(fac), R = Math.max(1, Math.min(3, Math.ceil(typeof Pt !== "undefined" ? Pt : 2))); fac.text = (...a) => { const o = t0(...a); try { o.setResolution(R) } catch (e) {} return o } }
     if (this.mode === "dream") return this.dream();
     if (this.mode === "final") return this.finale();
     const S = this, TEMPLE = S.mode === "mem2", M = S.M = S.cache.json.get(TEMPLE ? "vk-temple" : "vk-map"), cam = S.cameras.main;
     S.mkAnims(); S.W = M.w; S.H = M.h; S.G = M.g; S.coll = M.coll.map(r => r.split("")); S.lt = __vT; S.AP = S.isKing ? "vk-ak-" : "vk-ay-";
-    S.add.image(0, 0, TEMPLE ? "vk-tground" : "vk-ground").setOrigin(0).setDepth(-1e4);
-    const snow = S.weather === "snow" && S.textures.exists("vk-props-snow"), PT = TEMPLE ? "vk-tprops" : snow ? "vk-props-snow" : "vk-props";
-    snow && S.textures.exists("vk-gsnow") && S.add.image(0, 0, "vk-gsnow").setOrigin(0).setDepth(-9999);
+    const snow = !TEMPLE && S.weather === "snow" && S.textures.exists("vk-props-snow") && S.textures.exists("vk-gsnowf"), PT = TEMPLE ? "vk-tprops" : snow ? "vk-props-snow" : "vk-props";
+    S.add.image(0, 0, TEMPLE ? "vk-tground" : snow ? "vk-gsnowf" : "vk-ground").setOrigin(0).setDepth(-1e4);
     S.props = [];
     // p216.143: placas de loja soltas no meio da grama/caminho (sem parede onde pendurar) e a paliçada que subia colada
     // na casa à beira do rio não entram; prédios ganham colisão pela base inteira (antes era uma faixa fina: o herói e os
@@ -29728,7 +29740,7 @@ class __ValdrakAntiga extends j.Scene {
     }
     if (S.mill) { S.sails = S.add.image(S.mill.x + 2, S.mill.y - S.mill.height + 78, PT, "sails").setDepth(S.mill.y + 1); S.tweens.add({ targets: S.sails, angle: 360, duration: 9000, repeat: -1 }) }
     // pedras do riacho e tábuas quebradas
-    S.stones = TEMPLE ? [] : (M.stones || []).map(([x, y]) => S.add.image(x, y + 8, "vk-props", "stone").setDepth(y - 30).setScale(1.5));
+    S.stones = TEMPLE ? [] : (M.stones || []).map(([x, y]) => S.add.image(x, y + 8, PT, "stone").setDepth(y - 30).setScale(1.5));
     // personagens
     const sp = M.spots;
     const HT = S.isKing ? "vk-aelric-king-idle" : "vk-aelric-young-idle";
@@ -30169,6 +30181,7 @@ class __ValdrakAntiga extends j.Scene {
       (pad.a || pad.b || pad.x2 || pad.run || Math.abs(pad.x) > .3 || Math.abs(pad.y) > .3) && (S.__dev = "gamepad") }
     // p216.143: botões de toque só com toque; marcador do objetivo; destrava se ficar "ocupado" sem fala por muito tempo
     if (S.tBtns) { const on = S.dev() === "touch", vis = on && !S.dlg.vis && !S.__pause; if (on !== S.__tOn || vis !== S.__tVis) { S.__tOn = on; S.__tVis = vis; S.__tDlgHid = on && S.dlg.vis; S.tBtns.forEach(o => o.setVisible(vis)); if (!vis && S.joy) { S.joy.dx = S.joy.dy = 0; S.joyO && (S.joyO.pointerId = null, S.joyO.setHome(S.joyO.homeX, S.joyO.homeY)) } } }
+    S.night && S.night.setVisible(S.night.fillAlpha > .005);   // p216.160: com alfa 0 ele ainda pintava um retângulo do tamanho da tela
     S.updObj(); S.updInfo(); S.stepFx(t);
     if (S.__devShown !== S.dev() && S.hint.text && S.hint.text === S.__hintTxt) S.hint.setText(S.keysHint()); S.__devShown = S.dev(); S.__hintTxt = S.hint.text;
     if (S.busy && !S.dlg.vis && !S.__cine) { S.__busyT = (S.__busyT || 0) + dtMs; if (S.__busyT > 30000) { S.__busyT = 0; S.busy = !1; console.warn("[valdrak] destravado: ocupado sem fala por 30 s") } } else S.__busyT = 0;

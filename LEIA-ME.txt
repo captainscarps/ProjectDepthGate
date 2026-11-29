@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.159 · cache ded-web-v6.24.0-valdrak-toque)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.160 · cache ded-web-v6.24.1-valdrak-memoria)
+
+P216.160 — VALDRAK: MENOS MEMÓRIA E MENOS PINTURA POR QUADRO (CELULAR)
+- Chão com neve: antes carregava o chão normal E a camada de neve por cima (duas imagens de 3200×2240, 55 MB de
+  textura, e o mapa inteiro pintado duas vezes por quadro). Agora uma imagem só, já combinada
+  (map/ground-snow-full.png). Cada visita carrega só o chão e as peças que usa (no templo, nem o chão da vila).
+- O véu da noite (retângulo do tamanho do mapa) não é mais desenhado quando está transparente (de dia, sem chuva).
+- Ao sair de Valdrak, as texturas dela (vk-*, ~50 MB) são liberadas, com as animações que as usam; na próxima visita
+  tudo é carregado de novo (testado: entrar → sair → entrar com e sem neve). Os aldeões (vkv-*) ficam, porque a
+  taverna do Refúgio e o navio também usam.
+- Diagnóstico: o jogo inteiro mantém ~930 MB de texturas decodificadas desde o início (as folhas de TODOS os heróis
+  ~260 MB, cinemáticas, mapas do códice, chefes). Em navegador de celular isso é a causa principal da lentidão em
+  geral; próximo passo é carregar sob demanda (começando pelas folhas dos heróis que não estão em uso).
 
 P216.159 — VALDRAK (PRÍNCIPE E MEMÓRIAS DO REI) NO CELULAR: CONTROLES DO JOGO E MAIS LEVE
 - Controles de toque no mesmo padrão do resto do jogo: o joystick e os botões redondos com moldura dourada do jogo
