@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.156 · cache ded-web-v6.23.7-navio-gorgonas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.157 · cache ded-web-v6.23.8-memorias-leves)
+
+P216.157 — MEMÓRIAS DO REI MAIS LEVES
+- Névoa da 1ª memória: eram 46 bancos de neblina enormes sobrepostos no mapa todo (cada pixel da tela era pintado
+  ~5 vezes por quadro); agora 16 espalhados por igual, um pouco mais densos — mesma névoa. Medido no mesmo teste:
+  16,8 → ~24 quadros/s.
+- Recorte pela câmera na vila de Valdrak (todas as memórias e o arco do príncipe): das ~780 peças (casas, cercas,
+  árvores, luzes, aldeões) só o que está perto da tela é desenhado; fumaça e brasas dos incêndios longe da câmera
+  param de emitir. A cada 4 quadros; não mexe em "visible", então nada da história muda. (+~10%)
 
 P216.156 — NAVIO: O KRAKEN SAI, ENTRAM AS IRMÃS GÓRGONAS (CHEFE FINAL)
 - O Kraken foi retirado do jogo (código, cabeça recortada e sons). Fica guardado só o que serve para voltar no futuro

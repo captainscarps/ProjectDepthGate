@@ -16,6 +16,18 @@ function __vT(a) { try { return __L3(a[0], a[1], a[2]) } catch (e) { return a[0]
 function __vKey() { return "depthgate:valdrak:" + (window.__activeSlot || 1) }
 function __vGet() { try { return JSON.parse(localStorage.getItem(__vKey()) || "{}") } catch (e) { return {} } }
 function __vSet(o) { try { localStorage.setItem(__vKey(), JSON.stringify(Object.assign(__vGet(), o))) } catch (e) { } }
+/* p216.157: recorte pela câmera — a vila tem ~730 peças (casas, cercas, árvores, luzes) e o Phaser desenha TODAS a cada
+   quadro, mesmo fora da tela. A cada 4 quadros marca o que está longe da vista; o resto do jogo não muda (visible intacto). */
+function __vCull(S) {
+  if (S.__cullOn) return; S.__cullOn = 1; const cam = S.cameras.main, M = 220; let f = 0;
+  const wr = o => { if (o.__cw) return; o.__cw = 1; const w0 = o.willRender; o.willRender = function (c) { return !this.__culled && w0.call(this, c) } };
+  const run = () => { const v = cam.worldView, x0 = v.x - M, y0 = v.y - M, x1 = v.right + M, y1 = v.bottom + M;
+    for (const o of S.children.list) { const t = o.type;
+      if (t === "ParticleEmitter") { const far = o.x < x0 - 200 || o.x > x1 + 200 || o.y < y0 - 300 || o.y > y1 + 200; if (far !== !!o.__culled) { o.__culled = far; o.active = !far; o.setVisible(!far) } continue }   // fumaça/brasas longe: param de emitir e de desenhar
+      if ((t !== "Image" && t !== "Sprite") || o.scrollFactorX !== 1 || o.parentContainer) continue; wr(o);
+      const w = o.displayWidth, h = o.displayHeight, l = o.x - w * o.originX, tp = o.y - h * o.originY; o.__culled = l > x1 || l + w < x0 || tp > y1 || tp + h < y0 } };
+  S.events.on("postupdate", S.__cullU = () => { (f++ & 3) || run() }); S.events.once("shutdown", () => { S.events.off("postupdate", S.__cullU); S.__cullOn = 0 }); S.events.once("sleep", () => {}); run();
+}
 window.__valdrakState = __vGet; window.__valdrakSet = __vSet;
 
 const __vDv = (S, id, cb) => S.cls === "WARRIOR" ? S.say(id, cb) : cb();
@@ -119,6 +131,7 @@ class __ValdrakAntiga extends j.Scene {
     S.mode === "prince" && S.spawnVillagers();
     // câmera e camadas de luz
     cam.setBounds(0, 0, S.W, S.H); cam.startFollow(S.hero, !0, .12, .12); cam.setZoom(Math.max(.8, cam.width / 1150)); cam.setBackgroundColor(0x1a2a14);
+    __vCull(S);   // p216.157: só desenha o que está perto da câmera (eram ~800 peças desenhadas a cada quadro)
     S.night = S.add.rectangle(0, 0, S.W * 2, S.H * 2, 0x0a0a28, 0).setOrigin(0).setDepth(9e3);
     S.fireL = S.add.layer().setDepth(9001);
     // HUD (câmera fixa)
@@ -430,7 +443,7 @@ class __ValdrakAntiga extends j.Scene {
     const S = this, cam = S.cameras.main, w = cam.width, h = cam.height, R = Math.random;
     S.setNight(!1);
     if (S.weather === "mist") {   // névoa: bancos de neblina cinza arrastando pelo mapa
-      S.fog = []; for (let i = 0; i < 46; i++) { const f = S.add.image(Math.random() * S.W, Math.random() * S.H, "light").setTint(0xc8ccd4).setAlpha(.16 + Math.random() * .12).setScale(2.4 + Math.random() * 2.6).setDepth(8990); f.vx = 8 + Math.random() * 14; S.fog.push(f) }
+      S.fog = []; for (let i = 0; i < 16; i++) { const f = S.add.image((i % 4 + Math.random()) * S.W / 4, (Math.floor(i / 4) + Math.random()) * S.H / 4, "light").setTint(0xc8ccd4).setAlpha(.22 + Math.random() * .12).setScale(2.6 + Math.random() * 2) .setDepth(8990); /* p216.157: eram 46 bancos enormes sobrepostos (cada pixel da tela pintado ~5×); 16 espalhados dão a mesma névoa */ f.vx = 8 + Math.random() * 14; S.fog.push(f) }
       return;
     }
     if (S.weather === "clear") return;
