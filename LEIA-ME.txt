@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.154 · cache ded-web-v6.23.5-kraken-ref)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.155 · cache ded-web-v6.23.6-kraken-agua)
+
+P216.155 — O KRAKEN SAI DA ÁGUA
+- Linha d'água na frente da cabeça: um pedaço do mar (mesma textura animada, alinhada ao mar do fundo) cobre a parte de
+  baixo do corpo, com borda ondulada, espuma batendo no corpo e respingos constantes; ao surgir, a cabeça sobe de dentro
+  do mar com um grande respingo. Ao afundar, desce para baixo da linha d'água.
 
 P216.154 — CABEÇA DO KRAKEN NO VISUAL DA REFERÊNCIA DO RAFAEL
 - A cabeça do Kraken (manto enrugado, olhos laranja em brasa, tentáculos curtos e arcos na água) foi recortada da
