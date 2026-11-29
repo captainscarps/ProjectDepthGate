@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.157 · cache ded-web-v6.23.8-memorias-leves)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.158 · cache ded-web-v6.23.9-rainha-necromante)
+
+P216.158 — A RAINHA NECROMANTE VOLTA A SER A CHEFE DA FLORESTA MORTA
+- Desfaz a troca do p216.80: a chefe da Floresta Morta volta a aparecer como Rainha Necromante ("Senhora da Floresta
+  Sombria"), com o sprite e os golpes dela; a narração da fase (que sempre citou a Rainha) volta a bater.
+- Sala "Trono da Rainha Necromante", tela de confirmação do portal e bestiário (Sombra Invocada "Invocada pela Rainha
+  Necromante") atualizados. A Bruxa da Raposa fica guardada (boss-witch-v2.png e __bgFox desligado em chefes-golpes.js).
 
 P216.157 — MEMÓRIAS DO REI MAIS LEVES
 - Névoa da 1ª memória: eram 46 bancos de neblina enormes sobrepostos no mapa todo (cada pixel da tela era pintado

@@ -78,6 +78,7 @@ function __bgStrike(B) {
    da chefe da Floresta Morta (que antes aparecia como Rainha Necromante). scripts/build_bruxa_raposa.py */
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("boss-witch-v2") || L.spritesheet("boss-witch-v2", "assets/pixel-art/bosses/boss-witch-v2.png", { frameWidth: 128, frameHeight: 128 }); L.setPath(op) } catch (e) {} return r }}
 function __bgFox(sc) {
+  return;   /* p216.158: a Rainha Necromante voltou a ser a chefe da Floresta Morta (pedido do Rafael); a Bruxa da Raposa fica guardada */
   if (!Yt.FOX_WITCH || Yt.FOX_WITCH.texture === "boss-witch-v2" || !sc?.textures?.exists("boss-witch-v2")) return;
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   Object.assign(Yt.FOX_WITCH, { name: "Bruxa da Raposa", subtitle: "Senhora das Nove Caudas", texture: "boss-witch-v2", scale: 1.35,

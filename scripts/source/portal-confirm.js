@@ -89,7 +89,7 @@ function __calcPortalDifficulty(S, targetLevelId, extra = {}) {
     ruins:     { hp: 16, dmg: 3.0, bHp: 130, bDmg: 4.2, bNm: "Górgona das Ruínas" },
     rio:       { hp: 20, dmg: 3.4, bHp: 135, bDmg: 4.6, bNm: "Tengu do Rio" },
     glacial:   { hp: 24, dmg: 3.8, bHp: 165, bDmg: 5.0, bNm: "Guardião Glacial" },
-    morta:     { hp: 28, dmg: 4.2, bHp: 155, bDmg: 5.2, bNm: "Bruxa da Raposa" },
+    morta:     { hp: 28, dmg: 4.2, bHp: 155, bDmg: 5.2, bNm: "Rainha Necromante" },
     fortress:  { hp: 34, dmg: 4.8, bHp: 240, bDmg: 6.2, bNm: "Dragão Ancião" },
     castle:    { hp: 40, dmg: 5.4, bHp: 350, bDmg: 7.5, bNm: "Rei Valdrak" }
   };
