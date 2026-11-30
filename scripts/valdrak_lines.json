@@ -228,17 +228,17 @@
   "a1_smith": [
    [
     "smith",
-    "A ponte do riacho caiu de novo. Se alguém atravessar pelas pedras, eu mando as tábuas.",
-    "The creek bridge fell again. If someone crosses on the stones, I'll send the planks over.",
-    "El puente del arroyo se cayó otra vez. Si alguien cruza por las piedras, le paso las tablas."
+    "Alteza! A ponte do riacho caiu e eu fiquei deste lado com as tábuas para consertá-la. Venha pelas pedras — pulando, que elas escorregam!",
+    "Your Highness! The creek bridge fell and I'm stuck on this side with the planks to fix it. Come over on the stones — jump, they're slippery!",
+    "¡Alteza! El puente del arroyo se cayó y me quedé de este lado con las tablas para arreglarlo. ¡Venga por las piedras, saltando, que resbalan!"
    ]
   ],
   "a1_smith_done": [
    [
     "smith",
-    "Pulou feito um cabrito! Pegue as tábuas — amanhã a ponte está de pé.",
-    "Jumped like a goat! Take the planks — the bridge will be up by tomorrow.",
-    "¡Saltó como un cabrito! Llévese las tablas: mañana el puente estará en pie."
+    "Pulou feito um cabrito! Segure a ponta da tábua enquanto eu prego… pronto. Até a noite a ponte está de pé de novo.",
+    "Jumped like a goat! Hold the end of the plank while I nail it… there. By nightfall the bridge will be standing again.",
+    "¡Saltó como un cabrito! Sujete la punta de la tabla mientras la clavo… listo. Antes de la noche el puente estará en pie otra vez."
    ]
   ],
   "a1_mom": [
@@ -845,9 +845,9 @@
    "Ayuda a los aldeanos en la fiesta"
   ],
   "o_bridge": [
-   "Atravesse o riacho pelas pedras (pule)",
-   "Cross the creek on the stones (jump)",
-   "Cruza el arroyo por las piedras (salta)"
+   "Atravesse o riacho pelas pedras (pule) e ajude o ferreiro",
+   "Cross the creek on the stones (jump) and help the blacksmith",
+   "Cruza el arroyo por las piedras (salta) y ayuda al herrero"
   ],
   "o_tico": [
    "Encontre o Tico",

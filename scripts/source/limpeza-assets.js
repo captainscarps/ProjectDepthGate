@@ -35,15 +35,20 @@ function __heroNeed(S, cls) {
   return n;
 }
 window.__heroNeed = __heroNeed;
+/* folhas-base (sem traje) de todas as classes: os outros heróis passeiam pelo Refúgio com elas */
+function __heroBases(S) { const L = S.load; let n = 0; __hBypass++;
+  try { for (const c of __HCLS) { const k = "mk4b-" + c, d = __HDEF.get(k); if (!d || S.textures.exists(k)) continue; L.spritesheet(k, d.url, d.cfg); n++ } } finally { __hBypass-- }
+  n && L.once("complete", () => { try { __hAnims(S, __HCLS) } catch (e) {} }); return n }
 function __hClsOf(S) { const d = S.scene?.settings?.data || S.sys?.settings?.data || {}, out = [];
-  for (const v of [d.classId, d.restore?.classId, d.restore?.campaign?.classId, d.carry?.classId, d.p2Class, d.restoreEndless?.classId, S.registry?.get?.("endless:p2Class")]) v && out.push(v);
+  const hubC = S.sys?.settings?.key === "Hub" || S.scene?.key === "Hub" ? S.registry?.get?.("hub:classId") : null;
+  for (const v of [hubC, d.classId, d.restore?.classId, d.restore?.campaign?.classId, d.carry?.classId, d.p2Class, d.restoreEndless?.classId, S.registry?.get?.("endless:p2Class")]) v && out.push(v);
   if (!out.length) { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/depthgate|save|slot/i.test(k)) continue; for (const m of (localStorage.getItem(k) || "").matchAll(/"classId"\s*:\s*"([A-Z_]+)"/g)) out.push(m[1]) } } catch (e) {} }
   return out; }
 { const want = ["Hub", "Game", "Cutscene", "ArcticPrologue", "Traversal", "MainMenu", "ClassSelect"];
   const patch = () => { const g = window.__DED_GAME, sc = g?.scene?.scenes; if (!sc?.length) return !1;
     for (const s of sc) { const k = s.sys?.settings?.key; if (!want.includes(k) || s.__hPatched) continue; s.__hPatched = 1; const p0 = s.preload;
       s.preload = function () { const r = p0 ? p0.apply(this, arguments) : void 0;
-        try { if (k === "MainMenu") { const c = __hClsOf({ scene: {} }); c.length && __heroNeed(this, c) } else if (k !== "ClassSelect") __heroNeed(this, __hClsOf(this)) } catch (e) { console.warn("[heróis]", e) } return r } }
+        try { if (k === "MainMenu") { const c = __hClsOf({ scene: {} }); c.length && __heroNeed(this, c) } else if (k !== "ClassSelect") { __heroNeed(this, __hClsOf(this)); k === "Hub" && __heroBases(this) } } catch (e) { console.warn("[heróis]", e) } return r } }
     return !0 };
   const iv = setInterval(() => { patch() && clearInterval(iv) }, 50); }
 
@@ -98,7 +103,7 @@ function __texFree(S, test) { try { const T = S.textures, A = S.anims, gone = T.
     for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game"].includes(k) || s.__fPatched) continue; s.__fPatched = 1; const p0 = s.preload;
       s.preload = function () { try {
           const cls = __hClsOf(this).map(c => String(c).toLowerCase()).filter(c => __HCLS.includes(c));
-          cls.length && __texFree(this, t => { const m = __HRX.exec(t); return !!m && !cls.includes(m[1]) && __HDEF.has(t) });
+          cls.length && __texFree(this, t => { const m = __HRX.exec(t); return !!m && !cls.includes(m[1]) && __HDEF.has(t) && !(k === "Hub" && t === "mk4b-" + m[1]) });
           if (k === "Game") { const bt = __bossOfLevel(this.scene?.settings?.data || {}); bt && __texFree(this, t => /^boss-/.test(t) && __BDEF.has(t) && !bt.some(b => t === b || t.startsWith(b + "-"))) }
           else __texFree(this, t => /^boss-/.test(t) && __BDEF.has(t));
         } catch (e) { console.warn("[memória]", e) } return p0 ? p0.apply(this, arguments) : void 0 } }
@@ -148,3 +153,15 @@ function __lzFreeFor(S, keep) { return __texFree(S, t => __LZR.test(t) && !(keep
         } catch (e) { console.warn("[memória]", e) } return p0 ? p0.apply(this, arguments) : void 0 } }
     return !0 };
   const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
+
+/* ══ p216.164: no Refúgio o herói usa as habilidades que ESCOLHEU ═══════════════════════════════════════════════════
+   O treino do Refúgio pegava a lista padrão da classe (ex.: Druida com javali, lobisomem e águia mesmo sem ter
+   escolhido a águia). Agora usa as equipadas: as da partida em andamento (as mesmas que o inventário mostra) ou, sem
+   ela, as do save; só sem nenhum dos dois cai na lista padrão. */
+try { Fl.prototype.__abil = function () {
+  const cid = this.classDef?.id; let eq = null;
+  try { const G = this.scene.get("Game"); if (G?.skillState?.equipped && G.classDef?.id === cid) eq = G.skillState.equipped } catch (e) {}
+  if (!eq) try { const c = typeof __cData === "function" ? __cData(this) : null, p = c?.d?.player; if (p?.skills?.equipped && (!p.classId || p.classId === cid)) eq = p.skills.equipped } catch (e) {}
+  if (!eq) try { const sl = this.game.registry.get("save:slot") || 1, e = typeof Nn === "function" ? Nn(sl) : null, p = e?.ok && e.data?.player; if (p?.skills?.equipped && (!p.classId || p.classId === cid)) eq = p.skills.equipped } catch (e) {}
+  const ids = eq ? eq.filter(Boolean) : (this.classDef?.abilities || []);
+  return ids.slice(0, 4).map(id => Ye[id]).filter(Boolean) } } catch (e) {}

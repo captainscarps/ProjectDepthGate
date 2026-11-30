@@ -99,7 +99,11 @@ class __ValdrakAntiga extends j.Scene {
     mk("vk-c-idle", "vk-chief", 8, -1, 0, 7); mk("vk-c-walk", "vk-chief", 10, -1, 8, 23); mk("vk-c-atk", "vk-chief", 14, 0, 24, 38); mk("vk-c-die", "vk-chief", 10, 0, 39, 47);
   }
   create() {
-    this.events.once("shutdown", () => this.time.delayedCall ? setTimeout(() => __vFree(this), 0) : __vFree(this));
+    this.events.once("shutdown", () => { setTimeout(() => __vFree(this), 0);
+      /* p216.164: rede de segurança — se ao sair da memória nenhuma cena de jogo voltar (tela parada no último quadro),
+         acorda o Refúgio; sem Refúgio, vai ao menu */
+      const g = this.game; setTimeout(() => { try { const on = g.scene.getScenes(!0).map(s => s.sys.settings.key).filter(k => !["LazyMaps", "HubUI", "UI"].includes(k)); if (on.length) return;
+        const H = g.scene.getScene("Hub"); if (H && H.sys.isSleeping()) { H.scene.wake(); H.__busy = !1; H.cameras.main.resetFX?.(); H.cameras.main.fadeIn(400) } else if (H && H.sys.settings.status >= 1 && !H.sys.isActive()) g.scene.run("Hub"); else g.scene.start("MainMenu") } catch (e) { console.warn("[valdrak] volta", e) } }, 1500) });
     // p216.144: textos nítidos — a interface é ampliada (escala do jogo × zoom), então o texto nasce em alta resolução
     if (!this.__txtHi) { this.__txtHi = 1; const fac = this.add, t0 = fac.text.bind(fac), R = Math.max(1, Math.min(3, Math.ceil(typeof Pt !== "undefined" ? Pt : 2))); fac.text = (...a) => { const o = t0(...a); try { o.setResolution(R) } catch (e) {} return o } }
     if (this.mode === "dream") return this.dream();
@@ -120,6 +124,14 @@ class __ValdrakAntiga extends j.Scene {
       // personagem sumia ou aparecia em cima do telhado); moinho até o meio da torre
       if (!TEMPLE && FP[k]) { const tall = /^(house|tavern|farmhouse|barn|hayshed|coop|tent)/.test(k), w = im.width * (k === "windmill" ? .6 : k === "well" ? .8 : tall ? .86 : .9), h = Math.max(18, im.height * (tall ? .84 : k === "windmill" ? .55 : FP[k])); S.block(x - w / 2, y - h, x + w / 2, y - 4) }
     }
+    // p216.164: paredes invisíveis — a grade de colisão veio do mapa com TODAS as peças, mas algumas não são desenhadas
+    // (placas soltas, cercas e enfeites tirados): o chão ficava bloqueado sem nada ali. Cada célula bloqueada que não
+    // fica embaixo de nenhuma peça desenhada (nem muralha/bordas do mapa) volta a ser livre.
+    if (!TEMPLE) { const G = S.G, cov = S.coll.map(r => new Uint8Array(r.length)), wallR = Math.ceil((M.wallH || 192) / G);
+      for (const im of S.props) { const w = im.displayWidth, h = im.displayHeight, x0 = Math.floor((im.x - w / 2) / G), x1 = Math.floor((im.x + w / 2) / G), y0 = Math.floor((im.y - h) / G), y1 = Math.floor(im.y / G);
+        for (let r = Math.max(0, y0); r <= y1 && r < cov.length; r++) for (let c = Math.max(0, x0); c <= x1 && c < cov[r].length; c++) cov[r][c] = 1 }
+      let n = 0; for (let r = wallR; r < S.coll.length - 2; r++) { const R = S.coll[r]; for (let c = 3; c < R.length - 3; c++) if (R[c] === "1" && !cov[r][c]) { R[c] = "0"; n++ } }
+      S.__freed = n }
     if (S.mill) { S.sails = S.add.image(S.mill.x + 2, S.mill.y - S.mill.height + 78, PT, "sails").setDepth(S.mill.y + 1); S.tweens.add({ targets: S.sails, angle: 360, duration: 9000, repeat: -1 }) }
     // pedras do riacho e tábuas quebradas
     S.stones = TEMPLE ? [] : (M.stones || []).map(([x, y]) => S.add.image(x, y + 8, PT, "stone").setDepth(y - 30).setScale(1.5));
@@ -410,8 +422,8 @@ class __ValdrakAntiga extends j.Scene {
   dev() { return this.__dev || (this.sys.game.device.input.touch && !this.game.device?.os?.desktop ? "touch" : "keyboard") }
   btn(kind) { const d = this.dev(); return d === "gamepad" ? { use: "(A)", atk: "(X)", jump: "(B)" }[kind] : d === "touch" ? { use: "!", atk: "⚔", jump: "⤴" }[kind] : { use: "[E]", atk: "[J]", jump: "[Espaço]" }[kind] }
   keysHint() { const d = this.dev(), L3 = (a, b, c) => { try { return __L3(a, b, c) } catch (e) { return a } }, K = this.isKing;
-    return d === "gamepad" ? L3(`Mover: analógico · ${K ? "Defender" : "Pular"}: B · Atacar: X · Falar: A · Pausa: Start`, `Move: stick · ${K ? "Guard" : "Jump"}: B · Attack: X · Talk: A · Pause: Start`, `Mover: stick · ${K ? "Defender" : "Saltar"}: B · Atacar: X · Hablar: A · Pausa: Start`)
-      : d === "touch" ? L3("Mover: arraste à esquerda · botões à direita · II pausa", "Move: drag on the left · buttons on the right · II pause", "Mover: arrastra a la izquierda · botones a la derecha · II pausa") : __vT(__VL.ui[K ? "keysK" : "keys"]) + L3(" · Pausa: Esc", " · Pause: Esc", " · Pausa: Esc") }
+    return d === "gamepad" ? L3(`Mover: analógico · Correr: RB · ${K ? "Defender" : "Pular"}: B · Atacar: X · Falar: A · Pausa: Start`, `Move: stick · Run: RB · ${K ? "Guard" : "Jump"}: B · Attack: X · Talk: A · Pause: Start`, `Mover: stick · Correr: RB · ${K ? "Defender" : "Saltar"}: B · Atacar: X · Hablar: A · Pausa: Start`)
+      : d === "touch" ? L3("Mover: arraste à esquerda (até a borda corre) · botões à direita", "Move: drag on the left (to the edge to run) · buttons on the right", "Mover: arrastra a la izquierda (hasta el borde corre) · botones a la derecha") : __vT(__VL.ui[K ? "keysK" : "keys"]) + L3(" · Correr: Shift · Pausa: Esc", " · Run: Shift · Pause: Esc", " · Correr: Shift · Pausa: Esc") }
   // ── moradores (variações dos NPCs do jogo): andam, conversam e comentam a festa ───────────────────
   spawnVillagers() {
     const S = this, VM = S.cache.json.get("vk-vill") || {}, keys = Object.keys(VM).filter(k => /^(camp-|menino-)/.test(k)), R = Math.random;  // p216.143: só os camponeses (e as crianças) andam pela vila — ninguém do pacote da taberna na rua
@@ -582,7 +594,7 @@ class __ValdrakAntiga extends j.Scene {
       if (S.joy && (S.joy.dx || S.joy.dy)) { mx = S.joy.dx; my = S.joy.dy }
     }
     if (S.auto) { const [tx, ty] = S.auto, dx = tx - H.x, dy = ty - H.y, d = Math.hypot(dx, dy); if (d < 6) { const cb = S.autoCb; S.auto = null; S.autoCb = null; cb?.() } else { mx = dx / d; my = dy / d } }
-    const m = Math.hypot(mx, my); const run = (k.run.isDown || pad?.run || m > .95 && S.joy?.id != null) && !S.auto;
+    const m = Math.hypot(mx, my); const run = (k.run.isDown || pad?.run || m > .9 && (S.joy?.id != null || S.joyO?.pointerId != null)) && !S.auto;   // p216.164: no toque, empurrar o analógico até a borda corre (príncipe e Rei)
     if (m > .05) {
       const sp = (run ? 230 : 150) * Math.min(1, m) / Math.max(1, m) * (S.atkT > 0 ? .35 : 1);
       S.move(H, mx * sp * dt, my * sp * dt, air || S.auto);
@@ -624,7 +636,25 @@ class __ValdrakAntiga extends j.Scene {
   }
   updRunners(dt) {
     const S = this; if (!S.runners) return;
-    for (const r of S.runners) { if (r.safe) continue; const [tx, ty] = S.M.spots.well, dx = tx - r.s.x, dy = ty - r.s.y, d = Math.hypot(dx, dy); if (d < 30) { r.safe = !0; S.tweens.add({ targets: r.s, alpha: 0, scale: r.s.scale * .6, duration: 500 }); S.saved++; S.setObj("o_rescue", ` (${S.saved}/4)`); S.checkRescue(); continue } r.s.x += dx / d * 105 * dt; r.s.y += dy / d * 105 * dt; r.s.setFlipX(dx < 0); r.s.setDepth(r.s.y) }
+    for (const r of S.runners) { if (r.safe) continue; const [tx, ty] = S.M.spots.well; if (Math.hypot(tx - r.s.x, ty - r.s.y) < 30) { r.safe = !0; S.tweens.add({ targets: r.s, alpha: 0, scale: r.s.scale * .6, duration: 500 }); S.saved++; S.setObj("o_rescue", ` (${S.saved}/4)`); S.checkRescue(); continue }
+      if (!r.path) r.path = S.pathTo(r.s.x, r.s.y, tx, ty) || [[tx, ty]]; const wp = r.path[0], dx = wp[0] - r.s.x, dy = wp[1] - r.s.y, d = Math.hypot(dx, dy) || 1, st = 105 * dt;
+      if (d <= st) { r.s.x = wp[0]; r.s.y = wp[1]; r.path.length > 1 ? r.path.shift() : (r.path = [[tx, ty]]) } else { r.s.x += dx / d * st; r.s.y += dy / d * st } r.s.setFlipX(dx < 0); r.s.setDepth(r.s.y) }
+  }
+  /* p216.164: caminho na grade de colisão (BFS, 8 direções sem cortar quina), simplificado por linha de visão.
+     Moradores fugindo, gente indo ao portão e quem anda por roteiro deixam de atravessar casas. */
+  pathTo(x0, y0, x1, y1) {
+    const S = this, G = S.G, C = S.coll, H = C.length, W = C[0].length, ok = (c, r) => r >= 0 && r < H && c >= 0 && c < W && (C[r][c] === "0" || C[r][c] === "3") && (r === 0 || C[r - 1][c] === "0" || C[r - 1][c] === "3");
+    const nearOk = (c, r) => { if (ok(c, r)) return [c, r]; for (let d = 1; d < 8; d++) for (let a = -d; a <= d; a++) for (const [cc, rr] of [[c + a, r - d], [c + a, r + d], [c - d, r + a], [c + d, r + a]]) if (ok(cc, rr)) return [cc, rr]; return null };
+    const s0 = nearOk(Math.floor(x0 / G), Math.floor(y0 / G)), s1 = nearOk(Math.floor(x1 / G), Math.floor(y1 / G)); if (!s0 || !s1) return null;
+    const prev = new Int32Array(W * H).fill(-1), q = new Int32Array(W * H); let h = 0, t = 0; const st = s0[1] * W + s0[0], en = s1[1] * W + s1[0]; prev[st] = st; q[t++] = st;
+    const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    while (h < t) { const i = q[h++]; if (i === en) break; const c = i % W, r = (i / W) | 0;
+      for (const [dc, dr] of D) { const nc = c + dc, nr = r + dr, ni = nr * W + nc; if (!ok(nc, nr) || prev[ni] >= 0) continue; if (dc && dr && (!ok(c + dc, r) || !ok(c, r + dr))) continue; prev[ni] = i; q[t++] = ni } }
+    if (prev[en] < 0) return null;
+    const pts = []; for (let i = en; ; i = prev[i]) { pts.push([(i % W) * G + G / 2, ((i / W) | 0) * G + G / 2]); if (i === st) break } pts.reverse();
+    const los = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (G / 2)); for (let k = 1; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; if (!ok(Math.floor(x / G), Math.floor(y / G))) return !1 } return !0 };
+    const out = [pts[0]]; let a = 0; while (a < pts.length - 1) { let b = pts.length - 1; while (b > a + 1 && !los(pts[a], pts[b])) b--; out.push(pts[b]); a = b }
+    out.shift(); out.length && (out[out.length - 1] = [x1, y1]); return out.length ? out : [[x1, y1]];
   }
   near2(x, y, r = 60) { return Math.hypot(this.hero.x - x, this.hero.y - y) < r }
   offer(x, y, label, fn) { this.near = { fn }; this.prompt.setText(this.btn("use") + " " + label).setPosition(x, y - 90) }
@@ -787,7 +817,11 @@ class __ValdrakAntiga extends j.Scene {
       S.textures.exists("fx2-dot") && S.add.particles(x, y - 30, "fx2-dot", { frequency: 120, lifespan: { min: 900, max: 1600 }, speedY: { min: -90, max: -40 }, speedX: { min: -25, max: 25 }, scale: { start: .5, end: 0 }, alpha: { start: 1, end: 0 }, tint: [0xffd060, 0xff8020], blendMode: "ADD", x: { min: -30, max: 30 } }).setDepth(9003);
     } catch (e) {}
   }
-  walkTo(spr, x, y, ms, animW, animI, cb) { const S = this; spr.setFlipX(x < spr.x); animW && spr.play(animW, !0); S.tweens.add({ targets: spr, x, y, duration: ms, onUpdate: () => spr.setDepth(spr.y), onComplete: () => { animI && spr.play(animI, !0); cb?.() } }) }
+  walkTo(spr, x, y, ms, animW, animI, cb) { const S = this; animW && spr.play(animW, !0);
+    let P = null; try { P = S.coll && S.pathTo(spr.x, spr.y, x, y) } catch (e) {} if (!P || !P.length) P = [[x, y]];
+    let tot = 0, px = spr.x, py = spr.y; const L = P.map(([qx, qy]) => { const d = Math.hypot(qx - px, qy - py); px = qx; py = qy; tot += d; return d }); tot = tot || 1;
+    const step = i => { if (i >= P.length || !spr.active) { animI && spr.active && spr.play(animI, !0); cb?.(); return } const [qx, qy] = P[i]; spr.setFlipX(qx < spr.x);
+      S.tweens.add({ targets: spr, x: qx, y: qy, duration: Math.max(60, ms * L[i] / tot), onUpdate: () => spr.setDepth(spr.y), onComplete: () => step(i + 1) }) }; step(0) }
   crowd(n, cx, cy, rx, ry, opt = {}) {
     const S = this, VM = S.cache.json.get("vk-vill") || {}, keys = Object.keys(VM).filter(k => /^(camp-|menino-)/.test(k)), R = Math.random, out = [];
     for (let i = 0; i < n; i++) {

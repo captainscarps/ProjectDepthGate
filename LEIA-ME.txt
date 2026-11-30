@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.163 · cache ded-web-v6.24.4-valdrak-bandeirinhas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.164 · cache ded-web-v6.24.5-valdrak-ajustes)
+
+P216.164 — VALDRAK: PAREDES INVISÍVEIS, NPCs ATRAVESSANDO CASAS, CORRIDA, PONTE E VOLTA AO REFÚGIO
+- Paredes invisíveis: a grade de colisão vinha com TODAS as peças do mapa, mas placas, cercas e enfeites tirados não
+  são desenhados; agora toda célula bloqueada sem peça desenhada em cima (fora muralha e bordas) fica livre
+  (92 células liberadas na vila).
+- NPCs atravessando casas: moradores fugindo para o poço, a multidão indo ao portão e quem anda por roteiro (Tico,
+  Guardiã) andavam em linha reta; agora seguem um caminho pela grade de colisão (busca na grade, sem cortar quinas).
+- Correr: no toque, o analógico até a borda corre (príncipe e Rei; antes a corrida no toque tinha parado de
+  funcionar com o joystick novo); dicas de controle mostram Correr (Shift / RB / borda do analógico).
+- Ponte: falas do ferreiro reescritas (a ponte caiu, ele ficou do outro lado com as tábuas; o príncipe cruza pelas
+  pedras e ajuda a pregar) e regravadas com a mesma voz em PT/EN; objetivo atualizado.
+- Refúgio: o treino usava a lista padrão da classe (ex.: Druida com a águia sem tê-la escolhido); agora usa as
+  habilidades equipadas (as da partida, as mesmas do inventário, ou as do save).
+- Volta da memória: rede de segurança — se nenhuma cena voltar depois de sair da memória, o Refúgio é acordado
+  (ou vai ao menu). Os outros heróis do Refúgio voltam a ter suas folhas (só as básicas, sem trajes).
 
 P216.163 — VALDRAK: A CAUSA DOS QUADROS BAIXOS (BANDEIRINHAS DA FESTA)
 - Vídeo do Rafael (celular): floresta e Refúgio a ~30–45 quadros/s, Valdrak a ~7–9.
