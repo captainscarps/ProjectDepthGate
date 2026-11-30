@@ -1032,11 +1032,11 @@ function __vkProg(S) {
   } catch (e) { }
   return __HUBD.filter((id) => L.has(id)).length;
 }
-/* p216.166: missões do Rei (memórias 1–3 e o final) ocultas até o PixelLab gerar as animações do Rei redesenhado
-   (andar, correr, atacar, defender). O arco do príncipe e o sonho continuam. Para reabrir: __VK_KING_OFF = !1. */
+/* p216.166/167: toda a linha de Valdrak (sonho, arco do príncipe, memórias do Rei e final) oculta até o PixelLab
+   gerar as animações do Rei redesenhado (andar, correr, atacar, defender). Para reabrir: __VK_KING_OFF = !1. */
 const __VK_KING_OFF = !0;
 function __vkNext(S) {
-  const r = __vkNext0(S); return __VK_KING_OFF && r && r !== "prince" && !window.__vkKingTest ? null : r;
+  const r = __vkNext0(S); return __VK_KING_OFF && !window.__vkKingTest ? null : r;
 }
 function __vkNext0(S) {
   const st = __vGet(); let n = __vkProg(S);

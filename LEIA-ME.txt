@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.166 · cache ded-web-v6.24.7-rei-oculto)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.167 · cache ded-web-v6.24.8-valdrak-oculto)
+
+P216.167 — TODA A LINHA DE VALDRAK OCULTA (TEMPORÁRIO)
+- Sonho com o Rei, arco do príncipe, memórias do Rei e final: nada aparece no Refúgio (sem portal dourado) até o
+  PixelLab gerar as animações do Rei. Progresso salvo fica guardado. Reabrir: __VK_KING_OFF = !1 em
+  scripts/source/valdrak.js.
 
 P216.166 — MISSÕES DO REI OCULTAS (TEMPORÁRIO)
 - O Rei redesenhado só tem as poses parado e falando; andar, correr, atacar e defender precisam do PixelLab (sem
