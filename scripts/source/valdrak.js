@@ -1032,7 +1032,13 @@ function __vkProg(S) {
   } catch (e) { }
   return __HUBD.filter((id) => L.has(id)).length;
 }
+/* p216.166: missões do Rei (memórias 1–3 e o final) ocultas até o PixelLab gerar as animações do Rei redesenhado
+   (andar, correr, atacar, defender). O arco do príncipe e o sonho continuam. Para reabrir: __VK_KING_OFF = !1. */
+const __VK_KING_OFF = !0;
 function __vkNext(S) {
+  const r = __vkNext0(S); return __VK_KING_OFF && r && r !== "prince" && !window.__vkKingTest ? null : r;
+}
+function __vkNext0(S) {
   const st = __vGet(); let n = __vkProg(S);
   // p216.148: etapa já liberada e não concluída (o jogador entrou e saiu no meio) volta sempre — não depende de recontar
   { const done = { prince: "prince", mem1: "m1", mem2: "m2", mem3: "m3", final: "fin" }; if (st.pend && done[st.pend] && !st[done[st.pend]]) return st.pend }

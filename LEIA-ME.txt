@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.165 · cache ded-web-v6.24.6-botoes-tamanho)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.166 · cache ded-web-v6.24.7-rei-oculto)
+
+P216.166 — MISSÕES DO REI OCULTAS (TEMPORÁRIO)
+- O Rei redesenhado só tem as poses parado e falando; andar, correr, atacar e defender precisam do PixelLab (sem
+  gerações no momento). As memórias do Rei (1, 2 e 3) e o final ficam ocultas: o portal dourado do Refúgio só aparece
+  para o sonho e o arco do príncipe. O progresso já salvo fica guardado. Para reabrir: __VK_KING_OFF = !1 em
+  scripts/source/valdrak.js (teste sem mudar: window.__vkKingTest = true).
 
 P216.165 — BOTÕES DE TOQUE MUDANDO DE TAMANHO
 - O efeito de toque dos botões (encolhe e volta com um leve "pulo") lia a escala ATUAL do botão como tamanho-base.
