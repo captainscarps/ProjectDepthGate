@@ -29597,6 +29597,160 @@ window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => 
 /*__NAVIOSRC__*/
 
 
+
+/*__LIMPEZA__*/
+/* ══ p216.161: arte antiga fora do jogo ══════════════════════════════════════════════════════════════════════════
+   Arquivos que não são mais usados foram apagados (scripts/varrer_assets.py + varredura de uso scripts/qa/t_texuso.py).
+   Algumas listas antigas do jogo ainda pedem essas chaves; o carregador agora as ignora (nada de erro 404 nem de
+   textura carregada à toa): classes que não existem no jogo (shadow_assassin, warlock), o barco antigo (todas as
+   classes usam o barco de 16 direções), a Bruxa da Raposa (a chefe da Floresta Morta voltou a ser a Rainha
+   Necromante) e as folhas das cenas de teste de desenvolvimento. */
+const __DEAD_TEX = /^(boss-witch(-v2)?|mk4b-(shadow_assassin|warlock)(-.*)?|barco-(warrior|archer|mage|necromancer|druid|shaman|rogue|berserker|hunter)|np-(hero|warrior|archer|mage|ghoul|tiles)|ab-w|hero-art-.*)$/;
+{ const LP = j.Loader.LoaderPlugin.prototype, A0 = LP.addFile;
+  LP.addFile = function (f) { const L = (Array.isArray(f) ? f : [f]).filter(x => !(x && __DEAD_TEX.test(x.key))); return L.length ? A0.call(this, L) : void 0 } }
+
+/* ══ p216.161: folhas dos heróis só da classe em uso ═════════════════════════════════════════════════════════════
+   O jogo carregava no início as folhas de TODOS os heróis (base, 5 trajes, direções, golpes, pesca, armaduras únicas:
+   centenas de MB de textura) — no navegador do celular isso deixava prólogo, Refúgio e Valdrak lentos. Agora o
+   carregamento inicial só anota essas folhas; cada cena que tem herói (Refúgio, fases, prólogo, travessia, cinemática)
+   carrega as da classe em uso (e a do 2º jogador no cooperativo); o menu carrega as das classes salvas nos slots.
+   Se a cena não souber a classe, carrega todas (nunca fica sem o herói). */
+const __HCLS = ["warrior", "berserker", "archer", "hunter", "druid", "necromancer", "mage", "rogue", "shaman"];
+const __HRX = new RegExp("^(?:mk4b|hmod)-(" + __HCLS.join("|") + ")(-|$)")   /* hmod = cabeça/elmo do herói (troca de capacete) */, __HDEF = new Map(); let __hBypass = 0;
+{ const LP = j.Loader.LoaderPlugin.prototype, A1 = LP.addFile;
+  LP.addFile = function (f) { if (__hBypass) return A1.call(this, f);
+    const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__HRX.test(x.key)) return !0;
+      __HDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
+    return L.length ? A1.call(this, L) : void 0 } }
+function __hAnims(S, cls) { for (const t of cls) { const e = S.cache.json.get(`mk4b-${t}-layout`); if (!e?.map) continue;
+  const d = [`mk4b-${t}`]; for (let o = 0; o <= 4; o++) d.push(`mk4b-${t}-t${o}`); t === "druid" && d.push("mk4b-druid-javali", "mk4b-druid-lobisomem");
+  for (const o of d) if (S.textures.exists(o)) for (const [a, n, s, r] of [["idle", e.map.idle, 4, -1], ["idlevar", e.map.idlevar, 3, 0], ["walk", e.map.walk, 11, -1], ["run", e.map.run, 15, -1]])
+    !n || S.anims.exists(`${o}-${a}`) || S.anims.create({ key: `${o}-${a}`, frames: n.map(l => ({ key: o, frame: l })), frameRate: s, repeat: r }) } }
+function __heroNeed(S, cls) {
+  cls = [...new Set((cls && cls.length ? cls : __HCLS).map(c => String(c).toLowerCase()).filter(c => __HCLS.includes(c)))]; if (!cls.length) cls = __HCLS;
+  const L = S.load; let n = 0; __hBypass++;
+  try { for (const [k, d] of __HDEF) { const c = k.slice(5).split("-")[0]; if (!cls.includes(c) || S.textures.exists(k)) continue;
+    if (d.type === "spritesheet") L.spritesheet(k, d.url, d.cfg); else if (d.type === "image") L.image(k, d.url); else continue; n++ } } finally { __hBypass-- }
+  const done = () => { try { __hAnims(S, cls) } catch (e) {} };
+  if (n) L.once("complete", done); else done();
+  return n;
+}
+window.__heroNeed = __heroNeed;
+function __hClsOf(S) { const d = S.scene?.settings?.data || S.sys?.settings?.data || {}, out = [];
+  for (const v of [d.classId, d.restore?.classId, d.restore?.campaign?.classId, d.carry?.classId, d.p2Class, d.restoreEndless?.classId, S.registry?.get?.("endless:p2Class")]) v && out.push(v);
+  if (!out.length) { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/depthgate|save|slot/i.test(k)) continue; for (const m of (localStorage.getItem(k) || "").matchAll(/"classId"\s*:\s*"([A-Z_]+)"/g)) out.push(m[1]) } } catch (e) {} }
+  return out; }
+{ const want = ["Hub", "Game", "Cutscene", "ArcticPrologue", "Traversal", "MainMenu", "ClassSelect"];
+  const patch = () => { const g = window.__DED_GAME, sc = g?.scene?.scenes; if (!sc?.length) return !1;
+    for (const s of sc) { const k = s.sys?.settings?.key; if (!want.includes(k) || s.__hPatched) continue; s.__hPatched = 1; const p0 = s.preload;
+      s.preload = function () { const r = p0 ? p0.apply(this, arguments) : void 0;
+        try { if (k === "MainMenu") { const c = __hClsOf({ scene: {} }); c.length && __heroNeed(this, c) } else if (k !== "ClassSelect") __heroNeed(this, __hClsOf(this)) } catch (e) { console.warn("[heróis]", e) } return r } }
+    return !0 };
+  const iv = setInterval(() => { patch() && clearInterval(iv) }, 50); }
+
+/* ══ p216.161: chefes só na fase deles ═══════════════════════════════════════════════════════════════════════════
+   As folhas de todos os chefes (dragões, guardião, górgonas, golens…) também eram carregadas no início. Agora cada fase
+   da campanha carrega só o(s) chefe(s) das salas dela; infinito, castelo, fenda, abismo, navio e fases fora da tabela
+   carregam todos; o bestiário carrega todos antes de abrir; a cinemática de abertura carrega o dragão dela. */
+const __BRX = /^boss-/, __BDEF = new Map();
+{ const LP = j.Loader.LoaderPlugin.prototype, A2 = LP.addFile;
+  LP.addFile = function (f) { if (__hBypass) return A2.call(this, f);
+    const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__BRX.test(x.key)) return !0;
+      __BDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
+    return L.length ? A2.call(this, L) : void 0 } }
+function __bossNeed(S, texs) {   // texs: lista de texturas de chefe (null = todas)
+  const L = S.load; let n = 0; __hBypass++;
+  try { for (const [k, d] of __BDEF) { if (S.textures.exists(k)) continue; if (texs && !texs.some(t => k === t || k.startsWith(t + "-"))) continue;
+    if (d.type === "spritesheet") L.spritesheet(k, d.url, d.cfg); else if (d.type === "image") L.image(k, d.url); else continue; n++ } } finally { __hBypass-- }
+  n && L.once("complete", () => __bossAnimFix(S));
+  return n; }
+/* o jogo cria as animações dos chefes no início, mesmo sem a folha: elas nascem vazias. Com a folha carregada, refaz
+   só as vazias a partir da tabela do chefe (as que outros trechos já refizeram ficam como estão). */
+function __bossAnimFix(S) { try { const A = S.anims, T = S.textures;
+  for (const v of Object.values(Yt)) { const t = v?.texture; if (!t || !v.anims || !T.exists(t)) continue;
+    for (const [e, d] of Object.entries(v.anims)) { const k = `${t}-${e}`, a = A.get(k); if (a && a.frames.length) continue; a && A.remove(k);
+      d?.frames && A.create({ key: k, frames: d.frames.map(f => ({ key: t, frame: f })), frameRate: d.frameRate, repeat: d.repeat }) } } } catch (e) { console.warn("[chefes] animações", e) } }
+window.__bossNeed = __bossNeed;
+function __bossOfLevel(d) {
+  if (!d || d.endless || d.isRift || d.rift || d.castleFloor || d.isNavio || d.abyss || d.restoreEndless || !d.levelId) return null;
+  const lv = (typeof ki !== "undefined" && ki[d.levelId]) || null; if (!lv || d.levelId === "castle") return null;
+  const keys = new Set(); for (const r of lv.rooms || []) { r.boss && keys.add(r.boss); for (const b of r.bossRush || []) b?.key && keys.add(b.key) }
+  keys.has("SATYR_SISTERS") && keys.add("SATYR_SISTER_1").add("SATYR_SISTER_2");
+  const out = [...keys].map(k => Yt[k]?.texture).filter(Boolean); return out.length ? out : [];
+}
+{ const want = { Game: S => __bossOfLevel(S.scene?.settings?.data || {}), Cutscene: () => ["boss-dragon3"] };
+  const patch = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
+    for (const s of sc) { const k = s.sys?.settings?.key; if (!want[k] || s.__bPatched) continue; s.__bPatched = 1; const p0 = s.preload;
+      s.preload = function () { const r = p0 ? p0.apply(this, arguments) : void 0; try { __bossNeed(this, want[k](this)) } catch (e) { console.warn("[chefes]", e) } return r } }
+    return !0 };
+  const iv = setInterval(() => { patch() && clearInterval(iv) }, 50); }
+// bestiário: carrega os chefes que faltam e só então abre
+try { const BO = __bestiaryOpen; __bestiaryOpen = function (from) { const S = from?.load ? from : from?.scene?.load ? from.scene : null, args = arguments, self = this;
+  if (S && __bossNeed(S, null)) { S.load.once("complete", () => BO.apply(self, args)); S.load.start(); return } return BO.apply(this, args) } } catch (e) {}
+try { window.__dbgTab = { ki, Yt, bestiary: f => __bestiaryOpen(f) } } catch (e) {}   // usado pelos testes automáticos (scripts/qa)
+
+/* ══ p216.161: ao trocar de cena, solta as folhas de chefes e de heróis que não servem mais ══════════════════════════
+   Sem isso a memória só cresce fase após fase. Junto com cada folha saem as animações que a usam; se ela voltar a ser
+   necessária, é carregada de novo e as animações refeitas. */
+function __texFree(S, test) { try { const T = S.textures, A = S.anims, gone = T.getTextureKeys().filter(test); if (!gone.length) return 0; const G = new Set(gone);
+  for (const a of [...(A.anims?.values?.() || [])]) if (a.frames?.some(f => G.has(f.textureKey))) A.remove(a.key);
+  for (const k of gone) T.remove(k); return gone.length } catch (e) { console.warn("[memória]", e); return 0 } }
+{ const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
+    for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game"].includes(k) || s.__fPatched) continue; s.__fPatched = 1; const p0 = s.preload;
+      s.preload = function () { try {
+          const cls = __hClsOf(this).map(c => String(c).toLowerCase()).filter(c => __HCLS.includes(c));
+          cls.length && __texFree(this, t => { const m = __HRX.exec(t); return !!m && !cls.includes(m[1]) && __HDEF.has(t) });
+          if (k === "Game") { const bt = __bossOfLevel(this.scene?.settings?.data || {}); bt && __texFree(this, t => /^boss-/.test(t) && __BDEF.has(t) && !bt.some(b => t === b || t.startsWith(b + "-"))) }
+          else __texFree(this, t => /^boss-/.test(t) && __BDEF.has(t));
+        } catch (e) { console.warn("[memória]", e) } return p0 ? p0.apply(this, arguments) : void 0 } }
+    return !0 };
+  const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
+
+/* ══ p216.161: recorte pela câmera nas fases e no Refúgio ══════════════════════════════════════════════════════════
+   O Phaser desenha todas as peças da cena a cada quadro, mesmo fora da tela (a floresta do prólogo tem ~2.700). A cada
+   4 quadros, o que está longe da vista deixa de ser desenhado (não mexe em "visible": nada da lógica muda). Só peças
+   soltas na cena (imagens e sprites, sem paralaxe); interface, contêineres e camadas ficam como estão. */
+function __camCull(S) {
+  if (S.__ccOn) return; S.__ccOn = 1; const M = 260; let f = 0;
+  const wr = o => { if (o.__cw) return; o.__cw = 1; const w0 = o.willRender; o.willRender = function (c) { return !this.__culled && w0.call(this, c) } };
+  const run = () => { const cam = S.cameras?.main; if (!cam) return; const v = cam.worldView; if (!v.width) return; const x0 = v.x - M, y0 = v.y - M, x1 = v.right + M, y1 = v.bottom + M;
+    for (const o of S.children.list) { const t = o.type; if ((t !== "Image" && t !== "Sprite") || o.scrollFactorX !== 1 || o.scrollFactorY !== 1 || o.parentContainer) continue;
+      const w = o.displayWidth, h = o.displayHeight; if (w > 1600 || h > 1600) continue; wr(o);
+      const l = o.x - w * o.originX, tp = o.y - h * o.originY; o.__culled = l > x1 || l + w < x0 || tp > y1 || tp + h < y0 } };
+  const U = () => { (f++ & 3) || run() }; S.events.on("postupdate", U);
+  S.events.once("shutdown", () => { S.events.off("postupdate", U); S.__ccOn = 0; for (const o of S.children.list) o.__culled = !1 });
+}
+{ const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
+    for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game"].includes(k) || s.__cPatched) continue; s.__cPatched = 1; const c0 = s.create;
+      s.create = function () { const r = c0 ? c0.apply(this, arguments) : void 0; try { this.time.delayedCall(300, () => __camCull(this)) } catch (e) {} return r } }
+    return !0 };
+  const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
+
+/* ══ p216.162: mapas das fases e camadas da cinemática só quando usados ═══════════════════════════════════════════
+   O carregador de fundo (LazyMaps) baixava e mantinha na memória os mapas de TODAS as fases (~170 MB de textura) logo
+   depois do menu — inclusive no Refúgio e em Valdrak, onde nenhum é usado. A fase já carrega os mapas dela ao entrar
+   (com a barra "Carregando…"); agora o carregador de fundo fica parado e, ao entrar numa fase, no Refúgio ou em Valdrak,
+   os mapas que não servem ali são soltos. As camadas da floresta da cinemática (cin-forest, 34 MB) só carregam nela. */
+const __LZR = /^(vcb|dsb|bqb|rib|mtb|gsb|frb|frt|rfb|cab)-\d+-\d+$|^gsb-ext$/;
+try { __LazyMaps.prototype.create = function () { window.__lazyDone = !0 } } catch (e) {}
+const __GDEF = new Map(), __GRX = /^cin-forest-\d+$/;
+{ const LP = j.Loader.LoaderPlugin.prototype, A3 = LP.addFile;
+  LP.addFile = function (f) { if (__hBypass) return A3.call(this, f);
+    const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__GRX.test(x.key)) return !0; __GDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
+    return L.length ? A3.call(this, L) : void 0 } }
+function __lzFreeFor(S, keep) { return __texFree(S, t => __LZR.test(t) && !(keep && keep.includes(t.split("-")[0]))) }
+{ const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
+    for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game", "Cutscene"].includes(k) || s.__gPatched) continue; s.__gPatched = 1; const p0 = s.preload;
+      s.preload = function () { try {
+          const D = this.scene?.settings?.data || {};
+          if (k === "Hub") { __lzFreeFor(this, null); __texFree(this, t => __GRX.test(t)) }
+          if (k === "Game") { const lv = D.levelId ?? D.restore?.campaign?.levelId, need = !D.endless && !D.isDorfCave && typeof __LZ_LV !== "undefined" && __LZ_LV[lv]; need && __lzFreeFor(this, need); __texFree(this, t => __GRX.test(t)) }
+          if (k === "Cutscene") { __hBypass++; try { for (const [key, d] of __GDEF) this.textures.exists(key) || this.load.image(key, d.url) } finally { __hBypass-- } }
+        } catch (e) { console.warn("[memória]", e) } return p0 ? p0.apply(this, arguments) : void 0 } }
+    return !0 };
+  const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
+
+/*__LIMPEZA__*/
 /*__VALDRAK__*/
 /* ══ O Rei que Abriu as Portas — arco do príncipe (Valdrak, trezentos anos atrás) ══════════════════
    Cena própria ("ValdrakAntiga"): o jogador controla Aelric jovem pela vila antiga (onde hoje fica o
@@ -30302,15 +30456,22 @@ class __ValdrakAntiga extends j.Scene {
     S.buntS = [[P[0], P[1], 24], [P[3], P[2], 24], [P[0], P[2], 34], [P[1], P[3], 34]];
     S.buntG = S.add.graphics().setDepth(8990); S.lants = [];
     S.buntS.forEach(([a, b], si) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 34; d < L - 20; d += 52) { const t = d / L, g = S.add.image(0, 0, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb050).setScale(.11).setAlpha(0).setDepth(9003); S.lants.push({ si, t, g, c: [0xff6040, 0xffd060, 0xff9a30][S.lants.length % 3] }) } });
+    /* p216.163: as bandeirinhas eram um Graphics redesenhado: o Phaser emitia ~140 chamadas de desenho por quadro só
+       para elas (o resto da vila inteira usa ~7). Agora são pintadas num canvas (1 imagem), repintado ~10×/s. */
+    const BX = 1430, BY = 800, BW = 340, BH = 260, bk = "vk-bunt-" + Date.now(), bt = S.textures.createCanvas(bk, BW, BH), bc = bt.getContext();
+    S.buntG.destroy(); S.buntG = S.add.image(BX, BY, bk).setOrigin(0).setDepth(8990); S.__buntK = bk;
+    const hx = c => "#" + c.toString(16).padStart(6, "0");
     S.drawBunt = tm => {
-      const G = S.buntG, COL = [0xc8323c, 0xf2c94c, 0x3c78c8, 0x4caf50, 0xf4ecda]; G.clear();
-      const pt = (si, t) => { const [[ax, ay], [bx, by], sag] = S.buntS[si], w = Math.sin(tm / 900 + si) * 2; return [ax + (bx - ax) * t, ay + (by - ay) * t + Math.sin(Math.PI * t) * (sag + w)] };
+      const G = bc, COL = [0xc8323c, 0xf2c94c, 0x3c78c8, 0x4caf50, 0xf4ecda]; G.clearRect(0, 0, BW, BH);
+      const pt = (si, t) => { const [[ax, ay], [bx, by], sag] = S.buntS[si], w = Math.sin(tm / 900 + si) * 2; return [ax + (bx - ax) * t - BX, ay + (by - ay) * t + Math.sin(Math.PI * t) * (sag + w) - BY] };
       S.buntS.forEach((sd, si) => {
-        G.lineStyle(2, 0x3a2a1a, .9).beginPath(); for (let k = 0; k <= 24; k++) { const [x, y] = pt(si, k / 24); k ? G.lineTo(x, y) : G.moveTo(x, y) } G.strokePath();
+        G.strokeStyle = "rgba(58,42,26,.9)"; G.lineWidth = 2; G.beginPath(); for (let k = 0; k <= 24; k++) { const [x, y] = pt(si, k / 24); k ? G.lineTo(x, y) : G.moveTo(x, y) } G.stroke();
         const L = Math.hypot(sd[1][0] - sd[0][0], sd[1][1] - sd[0][1]);
-        for (let d = 10, n = 0; d < L - 8; d += 17, n++) { const [x, y] = pt(si, d / L), f = Math.sin(tm / 260 + n * 1.7) * 1.6; G.fillStyle(COL[(n + si) % 5], 1).fillTriangle(x - 6, y, x + 6, y, x + f, y + 13); G.lineStyle(1, 0x2a1a10, .5).strokeTriangle(x - 6, y, x + 6, y, x + f, y + 13) }
+        for (let d = 10, n = 0; d < L - 8; d += 17, n++) { const [x, y] = pt(si, d / L), f = Math.sin(tm / 260 + n * 1.7) * 1.6; G.fillStyle = hx(COL[(n + si) % 5]); G.beginPath(); G.moveTo(x - 6, y); G.lineTo(x + 6, y); G.lineTo(x + f, y + 13); G.closePath(); G.fill(); G.strokeStyle = "rgba(42,26,16,.5)"; G.lineWidth = 1; G.stroke() }
       });
-      for (const l of S.lants) { const [x, y] = pt(l.si, l.t); G.fillStyle(0x3a2a1a, 1).fillRect(x - 1, y, 2, 4); G.fillStyle(S.__lit ? l.c : 0xd8c8a0, 1).fillRoundedRect(x - 6, y + 4, 12, 14, 4); G.lineStyle(1, 0x5a3a20, .8).strokeRoundedRect(x - 6, y + 4, 12, 14, 4); S.__lit && G.fillStyle(0xfff4c0, .95).fillRect(x - 2, y + 7, 4, 8); l.g.setPosition(x, y + 11) }
+      for (const l of S.lants) { const [x, y] = pt(l.si, l.t); G.fillStyle = "#3a2a1a"; G.fillRect(x - 1, y, 2, 4); G.fillStyle = hx(S.__lit ? l.c : 0xd8c8a0); G.beginPath(); G.roundRect ? G.roundRect(x - 6, y + 4, 12, 14, 4) : G.rect(x - 6, y + 4, 12, 14); G.fill(); G.strokeStyle = "rgba(90,58,32,.8)"; G.lineWidth = 1; G.stroke();
+        if (S.__lit) { G.fillStyle = "rgba(255,244,192,.95)"; G.fillRect(x - 2, y + 7, 4, 8) } l.g.setPosition(x + BX, y + BY + 11) }
+      bt.refresh();
     };
     S.drawBunt(0);
     // roda de dança em volta do poço: camponeses de mãos dadas, pulinho no passo
@@ -30325,12 +30486,12 @@ class __ValdrakAntiga extends j.Scene {
     S.bonGlow = S.add.image(fx, fy - 14, "light").setBlendMode(j.BlendModes.ADD).setTint(0xff9a40).setScale(.7).setAlpha(.35).setDepth(9002);
     S.tweens.add({ targets: S.bonGlow, alpha: { from: .25, to: .45 }, duration: 380, yoyo: !0, repeat: -1 });
     S.events.on("update", S.__festaUpd = (t, dt) => {
-      if (!S.dancers) return; S.danceA += dt / 1000 * .55; (S.__bf = (S.__bf || 0) + 1) % 3 || S.drawBunt(t);
+      if (!S.dancers) return; S.danceA += dt / 1000 * .55; (S.__bf = (S.__bf || 0) + 1) % 6 || S.drawBunt(t);
       for (const d of S.dancers) { const a = S.danceA + d.ph, x = 1600 + Math.cos(a) * 80, y = 922 + Math.sin(a) * 52; d.setFlipX(-Math.sin(a) < 0).setPosition(x, y - Math.abs(Math.sin(t / 150 + d.ph)) * 3).setDepth(y) }
     });
   }
   festaOff() { const S = this; S.__festaUpd && S.events.off("update", S.__festaUpd); S.__festaUpd = null;   // sem a função, off() tiraria TODOS os "update" da cena (relógio e animações param)
-    for (const d of S.dancers || []) d.destroy(); S.dancers = null; S.buntG?.destroy(); for (const l of S.lants || []) l.g.destroy(); S.lants = []; }
+    for (const d of S.dancers || []) d.destroy(); S.dancers = null; S.buntG?.destroy(); S.__buntK && S.textures.exists(S.__buntK) && S.textures.remove(S.__buntK); for (const l of S.lants || []) l.g.destroy(); S.lants = []; }
   /* som solto de um ambiente (ElevenLabs) tocado na hora certa, no canal de AMBIENTE */
   amb1(file, vol = 1) {
     const E = this.game.audioEngine; if (!E?.ctx || !E.ambientBus) return;
@@ -30636,156 +30797,3 @@ if (typeof $o !== "undefined") { const _m = $o.prototype.create; $o.prototype.cr
 { const _c = Fl.prototype.create; Fl.prototype.create = function (...a) { const r = _c.apply(this, a); try { __vkHub(this) } catch (e) { console.warn("valdrak hub", e) } return r } }
 
 /*__VALDRAK__*/
-/*__LIMPEZA__*/
-/* ══ p216.161: arte antiga fora do jogo ══════════════════════════════════════════════════════════════════════════
-   Arquivos que não são mais usados foram apagados (scripts/varrer_assets.py + varredura de uso scripts/qa/t_texuso.py).
-   Algumas listas antigas do jogo ainda pedem essas chaves; o carregador agora as ignora (nada de erro 404 nem de
-   textura carregada à toa): classes que não existem no jogo (shadow_assassin, warlock), o barco antigo (todas as
-   classes usam o barco de 16 direções), a Bruxa da Raposa (a chefe da Floresta Morta voltou a ser a Rainha
-   Necromante) e as folhas das cenas de teste de desenvolvimento. */
-const __DEAD_TEX = /^(boss-witch(-v2)?|mk4b-(shadow_assassin|warlock)(-.*)?|barco-(warrior|archer|mage|necromancer|druid|shaman|rogue|berserker|hunter)|np-(hero|warrior|archer|mage|ghoul|tiles)|ab-w|hero-art-.*)$/;
-{ const LP = j.Loader.LoaderPlugin.prototype, A0 = LP.addFile;
-  LP.addFile = function (f) { const L = (Array.isArray(f) ? f : [f]).filter(x => !(x && __DEAD_TEX.test(x.key))); return L.length ? A0.call(this, L) : void 0 } }
-
-/* ══ p216.161: folhas dos heróis só da classe em uso ═════════════════════════════════════════════════════════════
-   O jogo carregava no início as folhas de TODOS os heróis (base, 5 trajes, direções, golpes, pesca, armaduras únicas:
-   centenas de MB de textura) — no navegador do celular isso deixava prólogo, Refúgio e Valdrak lentos. Agora o
-   carregamento inicial só anota essas folhas; cada cena que tem herói (Refúgio, fases, prólogo, travessia, cinemática)
-   carrega as da classe em uso (e a do 2º jogador no cooperativo); o menu carrega as das classes salvas nos slots.
-   Se a cena não souber a classe, carrega todas (nunca fica sem o herói). */
-const __HCLS = ["warrior", "berserker", "archer", "hunter", "druid", "necromancer", "mage", "rogue", "shaman"];
-const __HRX = new RegExp("^(?:mk4b|hmod)-(" + __HCLS.join("|") + ")(-|$)")   /* hmod = cabeça/elmo do herói (troca de capacete) */, __HDEF = new Map(); let __hBypass = 0;
-{ const LP = j.Loader.LoaderPlugin.prototype, A1 = LP.addFile;
-  LP.addFile = function (f) { if (__hBypass) return A1.call(this, f);
-    const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__HRX.test(x.key)) return !0;
-      __HDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
-    return L.length ? A1.call(this, L) : void 0 } }
-function __hAnims(S, cls) { for (const t of cls) { const e = S.cache.json.get(`mk4b-${t}-layout`); if (!e?.map) continue;
-  const d = [`mk4b-${t}`]; for (let o = 0; o <= 4; o++) d.push(`mk4b-${t}-t${o}`); t === "druid" && d.push("mk4b-druid-javali", "mk4b-druid-lobisomem");
-  for (const o of d) if (S.textures.exists(o)) for (const [a, n, s, r] of [["idle", e.map.idle, 4, -1], ["idlevar", e.map.idlevar, 3, 0], ["walk", e.map.walk, 11, -1], ["run", e.map.run, 15, -1]])
-    !n || S.anims.exists(`${o}-${a}`) || S.anims.create({ key: `${o}-${a}`, frames: n.map(l => ({ key: o, frame: l })), frameRate: s, repeat: r }) } }
-function __heroNeed(S, cls) {
-  cls = [...new Set((cls && cls.length ? cls : __HCLS).map(c => String(c).toLowerCase()).filter(c => __HCLS.includes(c)))]; if (!cls.length) cls = __HCLS;
-  const L = S.load; let n = 0; __hBypass++;
-  try { for (const [k, d] of __HDEF) { const c = k.slice(5).split("-")[0]; if (!cls.includes(c) || S.textures.exists(k)) continue;
-    if (d.type === "spritesheet") L.spritesheet(k, d.url, d.cfg); else if (d.type === "image") L.image(k, d.url); else continue; n++ } } finally { __hBypass-- }
-  const done = () => { try { __hAnims(S, cls) } catch (e) {} };
-  if (n) L.once("complete", done); else done();
-  return n;
-}
-window.__heroNeed = __heroNeed;
-function __hClsOf(S) { const d = S.scene?.settings?.data || S.sys?.settings?.data || {}, out = [];
-  for (const v of [d.classId, d.restore?.classId, d.restore?.campaign?.classId, d.carry?.classId, d.p2Class, d.restoreEndless?.classId, S.registry?.get?.("endless:p2Class")]) v && out.push(v);
-  if (!out.length) { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/depthgate|save|slot/i.test(k)) continue; for (const m of (localStorage.getItem(k) || "").matchAll(/"classId"\s*:\s*"([A-Z_]+)"/g)) out.push(m[1]) } } catch (e) {} }
-  return out; }
-{ const want = ["Hub", "Game", "Cutscene", "ArcticPrologue", "Traversal", "MainMenu", "ClassSelect"];
-  const patch = () => { const g = window.__DED_GAME, sc = g?.scene?.scenes; if (!sc?.length) return !1;
-    for (const s of sc) { const k = s.sys?.settings?.key; if (!want.includes(k) || s.__hPatched) continue; s.__hPatched = 1; const p0 = s.preload;
-      s.preload = function () { const r = p0 ? p0.apply(this, arguments) : void 0;
-        try { if (k === "MainMenu") { const c = __hClsOf({ scene: {} }); c.length && __heroNeed(this, c) } else if (k !== "ClassSelect") __heroNeed(this, __hClsOf(this)) } catch (e) { console.warn("[heróis]", e) } return r } }
-    return !0 };
-  const iv = setInterval(() => { patch() && clearInterval(iv) }, 50); }
-
-/* ══ p216.161: chefes só na fase deles ═══════════════════════════════════════════════════════════════════════════
-   As folhas de todos os chefes (dragões, guardião, górgonas, golens…) também eram carregadas no início. Agora cada fase
-   da campanha carrega só o(s) chefe(s) das salas dela; infinito, castelo, fenda, abismo, navio e fases fora da tabela
-   carregam todos; o bestiário carrega todos antes de abrir; a cinemática de abertura carrega o dragão dela. */
-const __BRX = /^boss-/, __BDEF = new Map();
-{ const LP = j.Loader.LoaderPlugin.prototype, A2 = LP.addFile;
-  LP.addFile = function (f) { if (__hBypass) return A2.call(this, f);
-    const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__BRX.test(x.key)) return !0;
-      __BDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
-    return L.length ? A2.call(this, L) : void 0 } }
-function __bossNeed(S, texs) {   // texs: lista de texturas de chefe (null = todas)
-  const L = S.load; let n = 0; __hBypass++;
-  try { for (const [k, d] of __BDEF) { if (S.textures.exists(k)) continue; if (texs && !texs.some(t => k === t || k.startsWith(t + "-"))) continue;
-    if (d.type === "spritesheet") L.spritesheet(k, d.url, d.cfg); else if (d.type === "image") L.image(k, d.url); else continue; n++ } } finally { __hBypass-- }
-  n && L.once("complete", () => __bossAnimFix(S));
-  return n; }
-/* o jogo cria as animações dos chefes no início, mesmo sem a folha: elas nascem vazias. Com a folha carregada, refaz
-   só as vazias a partir da tabela do chefe (as que outros trechos já refizeram ficam como estão). */
-function __bossAnimFix(S) { try { const A = S.anims, T = S.textures;
-  for (const v of Object.values(Yt)) { const t = v?.texture; if (!t || !v.anims || !T.exists(t)) continue;
-    for (const [e, d] of Object.entries(v.anims)) { const k = `${t}-${e}`, a = A.get(k); if (a && a.frames.length) continue; a && A.remove(k);
-      d?.frames && A.create({ key: k, frames: d.frames.map(f => ({ key: t, frame: f })), frameRate: d.frameRate, repeat: d.repeat }) } } } catch (e) { console.warn("[chefes] animações", e) } }
-window.__bossNeed = __bossNeed;
-function __bossOfLevel(d) {
-  if (!d || d.endless || d.isRift || d.rift || d.castleFloor || d.isNavio || d.abyss || d.restoreEndless || !d.levelId) return null;
-  const lv = (typeof ki !== "undefined" && ki[d.levelId]) || null; if (!lv || d.levelId === "castle") return null;
-  const keys = new Set(); for (const r of lv.rooms || []) { r.boss && keys.add(r.boss); for (const b of r.bossRush || []) b?.key && keys.add(b.key) }
-  keys.has("SATYR_SISTERS") && keys.add("SATYR_SISTER_1").add("SATYR_SISTER_2");
-  const out = [...keys].map(k => Yt[k]?.texture).filter(Boolean); return out.length ? out : [];
-}
-{ const want = { Game: S => __bossOfLevel(S.scene?.settings?.data || {}), Cutscene: () => ["boss-dragon3"] };
-  const patch = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
-    for (const s of sc) { const k = s.sys?.settings?.key; if (!want[k] || s.__bPatched) continue; s.__bPatched = 1; const p0 = s.preload;
-      s.preload = function () { const r = p0 ? p0.apply(this, arguments) : void 0; try { __bossNeed(this, want[k](this)) } catch (e) { console.warn("[chefes]", e) } return r } }
-    return !0 };
-  const iv = setInterval(() => { patch() && clearInterval(iv) }, 50); }
-// bestiário: carrega os chefes que faltam e só então abre
-try { const BO = __bestiaryOpen; __bestiaryOpen = function (from) { const S = from?.load ? from : from?.scene?.load ? from.scene : null, args = arguments, self = this;
-  if (S && __bossNeed(S, null)) { S.load.once("complete", () => BO.apply(self, args)); S.load.start(); return } return BO.apply(this, args) } } catch (e) {}
-try { window.__dbgTab = { ki, Yt, bestiary: f => __bestiaryOpen(f) } } catch (e) {}   // usado pelos testes automáticos (scripts/qa)
-
-/* ══ p216.161: ao trocar de cena, solta as folhas de chefes e de heróis que não servem mais ══════════════════════════
-   Sem isso a memória só cresce fase após fase. Junto com cada folha saem as animações que a usam; se ela voltar a ser
-   necessária, é carregada de novo e as animações refeitas. */
-function __texFree(S, test) { try { const T = S.textures, A = S.anims, gone = T.getTextureKeys().filter(test); if (!gone.length) return 0; const G = new Set(gone);
-  for (const a of [...(A.anims?.values?.() || [])]) if (a.frames?.some(f => G.has(f.textureKey))) A.remove(a.key);
-  for (const k of gone) T.remove(k); return gone.length } catch (e) { console.warn("[memória]", e); return 0 } }
-{ const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
-    for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game"].includes(k) || s.__fPatched) continue; s.__fPatched = 1; const p0 = s.preload;
-      s.preload = function () { try {
-          const cls = __hClsOf(this).map(c => String(c).toLowerCase()).filter(c => __HCLS.includes(c));
-          cls.length && __texFree(this, t => { const m = __HRX.exec(t); return !!m && !cls.includes(m[1]) && __HDEF.has(t) });
-          if (k === "Game") { const bt = __bossOfLevel(this.scene?.settings?.data || {}); bt && __texFree(this, t => /^boss-/.test(t) && __BDEF.has(t) && !bt.some(b => t === b || t.startsWith(b + "-"))) }
-          else __texFree(this, t => /^boss-/.test(t) && __BDEF.has(t));
-        } catch (e) { console.warn("[memória]", e) } return p0 ? p0.apply(this, arguments) : void 0 } }
-    return !0 };
-  const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
-
-/* ══ p216.161: recorte pela câmera nas fases e no Refúgio ══════════════════════════════════════════════════════════
-   O Phaser desenha todas as peças da cena a cada quadro, mesmo fora da tela (a floresta do prólogo tem ~2.700). A cada
-   4 quadros, o que está longe da vista deixa de ser desenhado (não mexe em "visible": nada da lógica muda). Só peças
-   soltas na cena (imagens e sprites, sem paralaxe); interface, contêineres e camadas ficam como estão. */
-function __camCull(S) {
-  if (S.__ccOn) return; S.__ccOn = 1; const M = 260; let f = 0;
-  const wr = o => { if (o.__cw) return; o.__cw = 1; const w0 = o.willRender; o.willRender = function (c) { return !this.__culled && w0.call(this, c) } };
-  const run = () => { const cam = S.cameras?.main; if (!cam) return; const v = cam.worldView; if (!v.width) return; const x0 = v.x - M, y0 = v.y - M, x1 = v.right + M, y1 = v.bottom + M;
-    for (const o of S.children.list) { const t = o.type; if ((t !== "Image" && t !== "Sprite") || o.scrollFactorX !== 1 || o.scrollFactorY !== 1 || o.parentContainer) continue;
-      const w = o.displayWidth, h = o.displayHeight; if (w > 1600 || h > 1600) continue; wr(o);
-      const l = o.x - w * o.originX, tp = o.y - h * o.originY; o.__culled = l > x1 || l + w < x0 || tp > y1 || tp + h < y0 } };
-  const U = () => { (f++ & 3) || run() }; S.events.on("postupdate", U);
-  S.events.once("shutdown", () => { S.events.off("postupdate", U); S.__ccOn = 0; for (const o of S.children.list) o.__culled = !1 });
-}
-{ const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
-    for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game"].includes(k) || s.__cPatched) continue; s.__cPatched = 1; const c0 = s.create;
-      s.create = function () { const r = c0 ? c0.apply(this, arguments) : void 0; try { this.time.delayedCall(300, () => __camCull(this)) } catch (e) {} return r } }
-    return !0 };
-  const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
-
-/* ══ p216.162: mapas das fases e camadas da cinemática só quando usados ═══════════════════════════════════════════
-   O carregador de fundo (LazyMaps) baixava e mantinha na memória os mapas de TODAS as fases (~170 MB de textura) logo
-   depois do menu — inclusive no Refúgio e em Valdrak, onde nenhum é usado. A fase já carrega os mapas dela ao entrar
-   (com a barra "Carregando…"); agora o carregador de fundo fica parado e, ao entrar numa fase, no Refúgio ou em Valdrak,
-   os mapas que não servem ali são soltos. As camadas da floresta da cinemática (cin-forest, 34 MB) só carregam nela. */
-const __LZR = /^(vcb|dsb|bqb|rib|mtb|gsb|frb|frt|rfb|cab)-\d+-\d+$|^gsb-ext$/;
-try { __LazyMaps.prototype.create = function () { window.__lazyDone = !0 } } catch (e) {}
-const __GDEF = new Map(), __GRX = /^cin-forest-\d+$/;
-{ const LP = j.Loader.LoaderPlugin.prototype, A3 = LP.addFile;
-  LP.addFile = function (f) { if (__hBypass) return A3.call(this, f);
-    const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__GRX.test(x.key)) return !0; __GDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
-    return L.length ? A3.call(this, L) : void 0 } }
-function __lzFreeFor(S, keep) { return __texFree(S, t => __LZR.test(t) && !(keep && keep.includes(t.split("-")[0]))) }
-{ const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
-    for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game", "Cutscene"].includes(k) || s.__gPatched) continue; s.__gPatched = 1; const p0 = s.preload;
-      s.preload = function () { try {
-          const D = this.scene?.settings?.data || {};
-          if (k === "Hub") { __lzFreeFor(this, null); __texFree(this, t => __GRX.test(t)) }
-          if (k === "Game") { const lv = D.levelId ?? D.restore?.campaign?.levelId, need = !D.endless && !D.isDorfCave && typeof __LZ_LV !== "undefined" && __LZ_LV[lv]; need && __lzFreeFor(this, need); __texFree(this, t => __GRX.test(t)) }
-          if (k === "Cutscene") { __hBypass++; try { for (const [key, d] of __GDEF) this.textures.exists(key) || this.load.image(key, d.url) } finally { __hBypass-- } }
-        } catch (e) { console.warn("[memória]", e) } return p0 ? p0.apply(this, arguments) : void 0 } }
-    return !0 };
-  const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
-
-/*__LIMPEZA__*/

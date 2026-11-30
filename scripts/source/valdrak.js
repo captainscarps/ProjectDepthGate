@@ -702,15 +702,22 @@ class __ValdrakAntiga extends j.Scene {
     S.buntS = [[P[0], P[1], 24], [P[3], P[2], 24], [P[0], P[2], 34], [P[1], P[3], 34]];
     S.buntG = S.add.graphics().setDepth(8990); S.lants = [];
     S.buntS.forEach(([a, b], si) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 34; d < L - 20; d += 52) { const t = d / L, g = S.add.image(0, 0, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb050).setScale(.11).setAlpha(0).setDepth(9003); S.lants.push({ si, t, g, c: [0xff6040, 0xffd060, 0xff9a30][S.lants.length % 3] }) } });
+    /* p216.163: as bandeirinhas eram um Graphics redesenhado: o Phaser emitia ~140 chamadas de desenho por quadro só
+       para elas (o resto da vila inteira usa ~7). Agora são pintadas num canvas (1 imagem), repintado ~10×/s. */
+    const BX = 1430, BY = 800, BW = 340, BH = 260, bk = "vk-bunt-" + Date.now(), bt = S.textures.createCanvas(bk, BW, BH), bc = bt.getContext();
+    S.buntG.destroy(); S.buntG = S.add.image(BX, BY, bk).setOrigin(0).setDepth(8990); S.__buntK = bk;
+    const hx = c => "#" + c.toString(16).padStart(6, "0");
     S.drawBunt = tm => {
-      const G = S.buntG, COL = [0xc8323c, 0xf2c94c, 0x3c78c8, 0x4caf50, 0xf4ecda]; G.clear();
-      const pt = (si, t) => { const [[ax, ay], [bx, by], sag] = S.buntS[si], w = Math.sin(tm / 900 + si) * 2; return [ax + (bx - ax) * t, ay + (by - ay) * t + Math.sin(Math.PI * t) * (sag + w)] };
+      const G = bc, COL = [0xc8323c, 0xf2c94c, 0x3c78c8, 0x4caf50, 0xf4ecda]; G.clearRect(0, 0, BW, BH);
+      const pt = (si, t) => { const [[ax, ay], [bx, by], sag] = S.buntS[si], w = Math.sin(tm / 900 + si) * 2; return [ax + (bx - ax) * t - BX, ay + (by - ay) * t + Math.sin(Math.PI * t) * (sag + w) - BY] };
       S.buntS.forEach((sd, si) => {
-        G.lineStyle(2, 0x3a2a1a, .9).beginPath(); for (let k = 0; k <= 24; k++) { const [x, y] = pt(si, k / 24); k ? G.lineTo(x, y) : G.moveTo(x, y) } G.strokePath();
+        G.strokeStyle = "rgba(58,42,26,.9)"; G.lineWidth = 2; G.beginPath(); for (let k = 0; k <= 24; k++) { const [x, y] = pt(si, k / 24); k ? G.lineTo(x, y) : G.moveTo(x, y) } G.stroke();
         const L = Math.hypot(sd[1][0] - sd[0][0], sd[1][1] - sd[0][1]);
-        for (let d = 10, n = 0; d < L - 8; d += 17, n++) { const [x, y] = pt(si, d / L), f = Math.sin(tm / 260 + n * 1.7) * 1.6; G.fillStyle(COL[(n + si) % 5], 1).fillTriangle(x - 6, y, x + 6, y, x + f, y + 13); G.lineStyle(1, 0x2a1a10, .5).strokeTriangle(x - 6, y, x + 6, y, x + f, y + 13) }
+        for (let d = 10, n = 0; d < L - 8; d += 17, n++) { const [x, y] = pt(si, d / L), f = Math.sin(tm / 260 + n * 1.7) * 1.6; G.fillStyle = hx(COL[(n + si) % 5]); G.beginPath(); G.moveTo(x - 6, y); G.lineTo(x + 6, y); G.lineTo(x + f, y + 13); G.closePath(); G.fill(); G.strokeStyle = "rgba(42,26,16,.5)"; G.lineWidth = 1; G.stroke() }
       });
-      for (const l of S.lants) { const [x, y] = pt(l.si, l.t); G.fillStyle(0x3a2a1a, 1).fillRect(x - 1, y, 2, 4); G.fillStyle(S.__lit ? l.c : 0xd8c8a0, 1).fillRoundedRect(x - 6, y + 4, 12, 14, 4); G.lineStyle(1, 0x5a3a20, .8).strokeRoundedRect(x - 6, y + 4, 12, 14, 4); S.__lit && G.fillStyle(0xfff4c0, .95).fillRect(x - 2, y + 7, 4, 8); l.g.setPosition(x, y + 11) }
+      for (const l of S.lants) { const [x, y] = pt(l.si, l.t); G.fillStyle = "#3a2a1a"; G.fillRect(x - 1, y, 2, 4); G.fillStyle = hx(S.__lit ? l.c : 0xd8c8a0); G.beginPath(); G.roundRect ? G.roundRect(x - 6, y + 4, 12, 14, 4) : G.rect(x - 6, y + 4, 12, 14); G.fill(); G.strokeStyle = "rgba(90,58,32,.8)"; G.lineWidth = 1; G.stroke();
+        if (S.__lit) { G.fillStyle = "rgba(255,244,192,.95)"; G.fillRect(x - 2, y + 7, 4, 8) } l.g.setPosition(x + BX, y + BY + 11) }
+      bt.refresh();
     };
     S.drawBunt(0);
     // roda de dança em volta do poço: camponeses de mãos dadas, pulinho no passo
@@ -725,12 +732,12 @@ class __ValdrakAntiga extends j.Scene {
     S.bonGlow = S.add.image(fx, fy - 14, "light").setBlendMode(j.BlendModes.ADD).setTint(0xff9a40).setScale(.7).setAlpha(.35).setDepth(9002);
     S.tweens.add({ targets: S.bonGlow, alpha: { from: .25, to: .45 }, duration: 380, yoyo: !0, repeat: -1 });
     S.events.on("update", S.__festaUpd = (t, dt) => {
-      if (!S.dancers) return; S.danceA += dt / 1000 * .55; (S.__bf = (S.__bf || 0) + 1) % 3 || S.drawBunt(t);
+      if (!S.dancers) return; S.danceA += dt / 1000 * .55; (S.__bf = (S.__bf || 0) + 1) % 6 || S.drawBunt(t);
       for (const d of S.dancers) { const a = S.danceA + d.ph, x = 1600 + Math.cos(a) * 80, y = 922 + Math.sin(a) * 52; d.setFlipX(-Math.sin(a) < 0).setPosition(x, y - Math.abs(Math.sin(t / 150 + d.ph)) * 3).setDepth(y) }
     });
   }
   festaOff() { const S = this; S.__festaUpd && S.events.off("update", S.__festaUpd); S.__festaUpd = null;   // sem a função, off() tiraria TODOS os "update" da cena (relógio e animações param)
-    for (const d of S.dancers || []) d.destroy(); S.dancers = null; S.buntG?.destroy(); for (const l of S.lants || []) l.g.destroy(); S.lants = []; }
+    for (const d of S.dancers || []) d.destroy(); S.dancers = null; S.buntG?.destroy(); S.__buntK && S.textures.exists(S.__buntK) && S.textures.remove(S.__buntK); for (const l of S.lants || []) l.g.destroy(); S.lants = []; }
   /* som solto de um ambiente (ElevenLabs) tocado na hora certa, no canal de AMBIENTE */
   amb1(file, vol = 1) {
     const E = this.game.audioEngine; if (!E?.ctx || !E.ambientBus) return;

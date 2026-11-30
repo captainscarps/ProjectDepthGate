@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.162 · cache ded-web-v6.24.3-mapas-sob-demanda)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.163 · cache ded-web-v6.24.4-valdrak-bandeirinhas)
+
+P216.163 — VALDRAK: A CAUSA DOS QUADROS BAIXOS (BANDEIRINHAS DA FESTA)
+- Vídeo do Rafael (celular): floresta e Refúgio a ~30–45 quadros/s, Valdrak a ~7–9.
+- Medindo as chamadas de desenho por quadro: menu 6, floresta 36, Refúgio 59, Valdrak 145. Escondendo cada grupo,
+  quase todas vinham de um único objeto: as bandeirinhas/lanternas da festa, desenhadas com Graphics e redesenhadas
+  a cada 3 quadros — o Phaser emitia ~140 chamadas por quadro só para elas (cada triângulo e contorno). No celular,
+  cada chamada custa caro; os NPCs não eram o problema (lógica ~0,6 ms por quadro com 64 aldeões).
+- Agora são pintadas num canvas (1 imagem, 1 chamada), repintado ~10×/s para o balanço continuar: Valdrak caiu de
+  145 para 9–17 chamadas por quadro (com chuva, neve, névoa, templo e noite).
 
 P216.162 — VALDRAK/REFÚGIO: MAPAS DAS FASES FORA DA MEMÓRIA (CELULAR REINICIANDO)
 - Testes: na memória do Rei a lógica custa ~0,6 ms por quadro mesmo com 64 aldeões e 80 sprites animados (os NPCs
