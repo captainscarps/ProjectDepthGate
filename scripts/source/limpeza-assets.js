@@ -15,7 +15,7 @@ const __DEAD_TEX = /^(boss-witch(-v2)?|mk4b-(shadow_assassin|warlock)(-.*)?|barc
    carrega as da classe em uso (e a do 2º jogador no cooperativo); o menu carrega as das classes salvas nos slots.
    Se a cena não souber a classe, carrega todas (nunca fica sem o herói). */
 const __HCLS = ["warrior", "berserker", "archer", "hunter", "druid", "necromancer", "mage", "rogue", "shaman"];
-const __HRX = new RegExp("^mk4b-(" + __HCLS.join("|") + ")(-|$)"), __HDEF = new Map(); let __hBypass = 0;
+const __HRX = new RegExp("^(?:mk4b|hmod)-(" + __HCLS.join("|") + ")(-|$)")   /* hmod = cabeça/elmo do herói (troca de capacete) */, __HDEF = new Map(); let __hBypass = 0;
 { const LP = j.Loader.LoaderPlugin.prototype, A1 = LP.addFile;
   LP.addFile = function (f) { if (__hBypass) return A1.call(this, f);
     const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__HRX.test(x.key)) return !0;
@@ -122,5 +122,29 @@ function __camCull(S) {
 { const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
     for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game"].includes(k) || s.__cPatched) continue; s.__cPatched = 1; const c0 = s.create;
       s.create = function () { const r = c0 ? c0.apply(this, arguments) : void 0; try { this.time.delayedCall(300, () => __camCull(this)) } catch (e) {} return r } }
+    return !0 };
+  const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
+
+/* ══ p216.162: mapas das fases e camadas da cinemática só quando usados ═══════════════════════════════════════════
+   O carregador de fundo (LazyMaps) baixava e mantinha na memória os mapas de TODAS as fases (~170 MB de textura) logo
+   depois do menu — inclusive no Refúgio e em Valdrak, onde nenhum é usado. A fase já carrega os mapas dela ao entrar
+   (com a barra "Carregando…"); agora o carregador de fundo fica parado e, ao entrar numa fase, no Refúgio ou em Valdrak,
+   os mapas que não servem ali são soltos. As camadas da floresta da cinemática (cin-forest, 34 MB) só carregam nela. */
+const __LZR = /^(vcb|dsb|bqb|rib|mtb|gsb|frb|frt|rfb|cab)-\d+-\d+$|^gsb-ext$/;
+try { __LazyMaps.prototype.create = function () { window.__lazyDone = !0 } } catch (e) {}
+const __GDEF = new Map(), __GRX = /^cin-forest-\d+$/;
+{ const LP = j.Loader.LoaderPlugin.prototype, A3 = LP.addFile;
+  LP.addFile = function (f) { if (__hBypass) return A3.call(this, f);
+    const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__GRX.test(x.key)) return !0; __GDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
+    return L.length ? A3.call(this, L) : void 0 } }
+function __lzFreeFor(S, keep) { return __texFree(S, t => __LZR.test(t) && !(keep && keep.includes(t.split("-")[0]))) }
+{ const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
+    for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game", "Cutscene"].includes(k) || s.__gPatched) continue; s.__gPatched = 1; const p0 = s.preload;
+      s.preload = function () { try {
+          const D = this.scene?.settings?.data || {};
+          if (k === "Hub") { __lzFreeFor(this, null); __texFree(this, t => __GRX.test(t)) }
+          if (k === "Game") { const lv = D.levelId ?? D.restore?.campaign?.levelId, need = !D.endless && !D.isDorfCave && typeof __LZ_LV !== "undefined" && __LZ_LV[lv]; need && __lzFreeFor(this, need); __texFree(this, t => __GRX.test(t)) }
+          if (k === "Cutscene") { __hBypass++; try { for (const [key, d] of __GDEF) this.textures.exists(key) || this.load.image(key, d.url) } finally { __hBypass-- } }
+        } catch (e) { console.warn("[memória]", e) } return p0 ? p0.apply(this, arguments) : void 0 } }
     return !0 };
   const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }

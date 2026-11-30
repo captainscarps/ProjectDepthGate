@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.161 · cache ded-web-v6.24.2-memoria-leve)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.162 · cache ded-web-v6.24.3-mapas-sob-demanda)
+
+P216.162 — VALDRAK/REFÚGIO: MAPAS DAS FASES FORA DA MEMÓRIA (CELULAR REINICIANDO)
+- Testes: na memória do Rei a lógica custa ~0,6 ms por quadro mesmo com 64 aldeões e 80 sprites animados (os NPCs
+  não são o problema) e a memória não cresce com o tempo (3 min andando: estável). O problema era a memória total:
+  o carregador de fundo (LazyMaps) baixava e mantinha os mapas de TODAS as fases (~170 MB de textura) logo após o
+  menu, e eles continuavam lá no Refúgio e em Valdrak.
+- Agora o carregador de fundo fica parado: cada fase carrega os seus mapas ao entrar (barra "Carregando…") e, ao
+  entrar numa fase, no Refúgio ou em Valdrak, os mapas que não servem ali são soltos.
+- Camadas da floresta da cinemática (34 MB) só carregam na cinemática; cabeça/elmo dos heróis (hmod) só da classe
+  em uso.
+- Medido (texturas decodificadas): menu 567 → 355 MB, Refúgio 621 → 412 MB, memória do Rei 714 → 504 MB
+  (antes de p216.161: ~1.050 MB). Todas as fases, castelo e infinito testados.
 
 P216.161 — ARTE ANTIGA APAGADA, IMAGENS ANTIGAS NA ESCOLHA DE HERÓI E MEMÓRIA DO JOGO REDUZIDA (CELULAR)
 - Escolha de herói: a ilustração antiga (hero-art.js, assets/images/heroes) aparecia enquanto a arte nova carregava;

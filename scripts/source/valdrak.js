@@ -52,6 +52,7 @@ class __ValdrakAntiga extends j.Scene {
     this.isKing = /^mem/.test(this.mode) }
   preload() {
     const L = this.load, P = __VP, ex = k => this.textures.exists(k);
+    try { typeof __lzFreeFor === "function" && __lzFreeFor(this, null) } catch (e) {}   // p216.162: mapas das fases não servem aqui
     // p216.160: só o chão/peças que esta visita usa (antes carregava o chão normal + a camada de neve por cima: 2 imagens
     // de 3200×2240 = 55 MB de textura e o mapa inteiro pintado duas vezes). A neve agora é uma imagem só, já combinada.
     const snowV = this.weather === "snow" && this.mode !== "mem2" && this.mode !== "dream" && this.mode !== "final", vil = this.mode !== "mem2";
