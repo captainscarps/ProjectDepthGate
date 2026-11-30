@@ -24,12 +24,12 @@ __btnSkin=function(B,S,x,y){__ucTex(S);const atk=B.action==="ATTACK";B.__uc=1;B.
  B.circle.setFillStyle(B.baseColor,0).setStrokeStyle(0,0,0);B.gloss.setFillStyle(16777215,0);B.parts.push(B.__bg,B.__bd);
  try{atk&&B.icon.setTint?.(0x1a140a);B.action==="DASH"&&B.icon.setTint?.(0xffffff);B.icon.setFontFamily?.(__UC_F);B.icon.setStroke?.("#000000",2);B.icon.setColor?.("#ffffff");
   B.keyHint.setFontFamily(__UC_F).setFontStyle("bold").setColor("#ffffff").setStroke("#000000",3);B.cdText.setFontFamily(__UC_F).setColor("#ffffff").setStroke("#000000",3)}catch(e){}
- B.circle.on("pointerdown",()=>{B.circle.setFillStyle(0xffffff,0);const sc=B.__bg.scaleX;S.tweens.killTweensOf([B.__bg,B.__bd]);B.__bg.setScale(sc*.88);S.tweens.add({targets:B.__bg,scale:sc,duration:180,ease:"Back.easeOut"});
+ B.circle.on("pointerdown",()=>{B.circle.setFillStyle(0xffffff,0);const sc=B.r*2.25/256;/* p216.165: tamanho-base fixo (antes lia a escala atual: tocar no meio da animação fazia o botão crescer a cada toque) */S.tweens.killTweensOf([B.__bg,B.__bd]);B.__bg.setScale(sc*.88);S.tweens.add({targets:B.__bg,scale:sc,duration:180,ease:"Back.easeOut"});
   B.__bd.setScale(sc).setAlpha(.7);S.tweens.add({targets:B.__bd,scale:sc*1.25,alpha:0,duration:320,ease:"Cubic.easeOut"})});
  __btnSkinSize(B)};
 __btnSkinSize=function(B){if(!B.__bg)return;const k=B.r*2.25/256;B.__bg.setScale(k);B.__bd.setScale(k)};
 {const C0=ne.prototype.setCooldown;ne.prototype.setCooldown=function(i,t,e){const r=C0.apply(this,arguments);if(this.__uc){this.circle.setStrokeStyle(0,0,0);this.__bg.setAlpha(e?.45:1);
- /* habilidade ficou pronta: anel rápido */const rd=!(i>0)&&!e;if(rd&&this.__wasCd&&this.__bd){const S=this.sceneRef,sc=this.__bg.scaleX;this.__bd.setScale(sc).setAlpha(.8);S.tweens.add({targets:this.__bd,scale:sc*1.3,alpha:0,duration:420})}this.__wasCd=i>0}return r}}
+ /* habilidade ficou pronta: anel rápido */const rd=!(i>0)&&!e;if(rd&&this.__wasCd&&this.__bd){const S=this.sceneRef,sc=this.r*2.25/256;this.__bd.setScale(sc).setAlpha(.8);S.tweens.add({targets:this.__bd,scale:sc*1.3,alpha:0,duration:420})}this.__wasCd=i>0}return r}}
 /* joystick */
 __joySkin=function(J,S){__ucTex(S);J.__jb=S.add.image(J.base.x,J.base.y,"uc-joy-bg").setDepth(399.7);J.__jh=S.add.image(J.thumb.x,J.thumb.y,"uc-joy-h").setDepth(401.7);J.base.setFillStyle(0,0).setStrokeStyle(0,0,0);J.thumb.setFillStyle(0,0).setStrokeStyle(0,0,0);J.parts.push(J.__jb,J.__jh)};
 __joySync=function(J){if(!J?.__jb)return;const r=J.base.radius??J.radius;J.__jb.setPosition(J.base.x,J.base.y).setScale(r*2.5/256);J.__jh.setPosition(J.thumb.x,J.thumb.y).setScale(r*1.05/128)};

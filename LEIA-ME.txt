@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.164 · cache ded-web-v6.24.5-valdrak-ajustes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.165 · cache ded-web-v6.24.6-botoes-tamanho)
+
+P216.165 — BOTÕES DE TOQUE MUDANDO DE TAMANHO
+- O efeito de toque dos botões (encolhe e volta com um leve "pulo") lia a escala ATUAL do botão como tamanho-base.
+  Tocando de novo no meio da animação, o novo tamanho-base ficava maior (ou menor) que o original — com toques
+  seguidos o botão de Ataque crescia até cobrir metade da tela. Agora o tamanho-base é fixo (calculado do raio do
+  botão). Testado: 40 toques no ritmo da animação, antes 0,246 → 0,088; agora 0,246 → 0,246.
 
 P216.164 — VALDRAK: PAREDES INVISÍVEIS, NPCs ATRAVESSANDO CASAS, CORRIDA, PONTE E VOLTA AO REFÚGIO
 - Paredes invisíveis: a grade de colisão vinha com TODAS as peças do mapa, mas placas, cercas e enfeites tirados não
