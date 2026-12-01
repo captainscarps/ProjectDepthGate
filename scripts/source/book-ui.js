@@ -282,7 +282,7 @@ function __bkOpenAnim(S, root, done) {
 }
 function __bkFlip(S, root, fwd) {
   const B = root.__bk;
-  if (!B || B.single) return;
+  if (!B || B.single || !root.scene || !root.visible) return;   // p216.175: livro já fechado/destruído não vira página
   __bkAnims(S);
   const d = fwd ? "f" : "b", BB = { ...B, x: B.x + root.x, y: B.y + root.y }, dep = (root.depth || 0) + 2;
   const sh = __bkFit(S, S.add.sprite(0, 0, `bk-flip-${d}-shadow`, 0), BB, dep), pg = __bkFit(S, S.add.sprite(0, 0, `bk-flip-${d}-page`, 0), BB, dep + .1);
@@ -366,7 +366,7 @@ function __bkFlip(S, root, fwd) {
   Cd.prototype.handleKey = function (k) {
     try {
       if (this.open && this.__bkDia && (k === "ArrowUp" || k === "ArrowDown" || k === "w" || k === "s")) {
-        this.__bkDia.pick((this.__bkDia.cur < 0 ? 0 : this.__bkDia.cur) + (k === "ArrowUp" || k === "w" ? -1 : 1), !0);
+        this.__bkDia.pick((this.__bkDia.cur < 0 ? 0 : this.__bkDia.cur) + (k === "ArrowUp" || k === "w" ? -1 : 1), !0, 1);
         return !0;
       }
       const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
@@ -509,7 +509,7 @@ function __bkDiaryTab(C, on) {
     const t = add(S.add.text(lx + 20, y, q.title, { fontFamily: PX, fontSize: "10px", color: done ? "#8a7356" : "#3b2416" }).setOrigin(0, .5));
     if (t.width > lw - 22) t.setFontSize("9px");
     const z = add(S.add.zone(lx - 4, y - 10, lw + 8, 20).setOrigin(0).setInteractive({ useHandCursor: !0 }));
-    z.on("pointerdown", () => pick(k, !0));
+    z.on("pointerdown", () => pick(k, !0, 1));
     return { y };
   });
   if (!rows.length) add(S.add.text(lx + lw / 2, ry0 + 20, __L3("Nenhuma missão ainda.\nExplore e converse com quem encontrar.", "No quests yet.\nExplore and talk to whoever you meet.", "Sin misiones aún."), { fontFamily: SER, fontSize: "10px", color: "#6b4a2e", align: "center" }).setOrigin(.5, 0));
@@ -520,18 +520,19 @@ function __bkDiaryTab(C, on) {
   const box = add(S.add.nineslice(rx, top + 50, "bk-panel_inset", undefined, rw, 120, 2, 2, 2, 2).setOrigin(0));
   const tD = add(S.add.text(rx + 10, top + 60, "", { fontFamily: SER, fontSize: "11px", color: "#3b2416", lineSpacing: 5, wordWrap: { width: rw - 20 } }));
   const seal = add(S.add.image(rx + rw - 16, top + 200, "bk-wax_seal").setScale(2).setVisible(!1));
-  const pick = (k, flip) => {
+  const pick = (k, flip, user) => {
     if (!items.length) return;
     k = (k + items.length) % items.length;
     if (k === C.__bkDia?.cur) return;
     flip && C.__bkDia.cur >= 0 && __bkFlip(S, C.root, k > C.__bkDia.cur);
     C.__bkDia.cur = k;
     const [q, [st, txt]] = rows[k], done = st === "done";
+    user && !done && window.__qFocusSet?.(G, q.id);
     sel.setVisible(!0).setPosition(lx - 4, items[k].y);
     gv?.forEach(o => { o.destroy(); objs.splice(objs.indexOf(o), 1); });
     gv = __qGiverDraw(S, add, rx, top - 4, q, G);
     tT.setText(q.title).setY(gv ? top + 62 : top);
-    tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO")).setColor(done ? "#3d6b2a" : "#a32418").setY(tT.y + tT.height + 4);
+    tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO") + (window.__qFocusId?.(G) === q.id ? __L3("  ·  NO PAINEL", "  ·  TRACKED", "  ·  EN EL PANEL") : "")).setColor(done ? "#3d6b2a" : "#a32418").setY(tT.y + tT.height + 4);
     dv.setY(tS.y + 18); box.setY(dv.y + 10);
     tD.setText(txt).setY(box.y + 10);
     const maxH = B.y + B.h - 24 - box.y;
@@ -652,6 +653,7 @@ function __bkClose(S, root, btn) {
   const D0 = __qDiary;
   __qDiary = function (S) {
     const ui = S.scene.get("UI");
+    if (ui?.__qDia && !ui.__qDia.scene) ui.__qDia = null;   // p216.175: referência de um diário destruído (troca de cena/morte)
     if (!ui || ui.__qDia) return;
     if (!__bkOk(ui)) return D0(S);
     const PX = "PixelifySans, Georgia, serif", SER = "Georgia, 'Times New Roman', serif";
@@ -683,7 +685,7 @@ function __bkClose(S, root, btn) {
       for (let x = lx; x < lx + lw; x += 4) line.fillRect(x, y + 10, 2, 1);
       R.add(line);
       const z = add(ui.add.zone(lx, y - 10, lw, 20).setOrigin(0).setInteractive({ useHandCursor: !0 }));
-      z.on("pointerdown", () => pick(k));
+      z.on("pointerdown", () => pick(k, 0, 1));
       return { y, t };
     });
     if (!rows.length)
@@ -701,17 +703,18 @@ function __bkClose(S, root, btn) {
     const seal = add(ui.add.image(rx + rw - 14, y0 + 212, "bk-wax_seal").setScale(2).setVisible(!1));
     add(ui.add.text(sp + W / 4, y0 + H - 22, __L3("↑↓ escolher  ·  [L] / B ou toque fora para fechar", "↑↓ choose  ·  [L] / B or tap outside to close", "↑↓ elegir  ·  [L] / B o toca fuera para cerrar"), { fontFamily: PX, fontSize: "8px", color: "#8a7356" }).setOrigin(.5));
     let cur = -1, gv = null;
-    const pick = (k, flip) => {
+    const pick = (k, flip, user) => {
       if (!items.length || k === cur) return;
       k = (k + items.length) % items.length;
       if (flip && cur >= 0) __bkFlip(ui, R, k > cur);
       cur = k;
       const [q, [state, txt]] = rows[k], done = state === "done";
+      user && !done && window.__qFocusSet?.(S, q.id);   // p216.175: a missão escolhida no diário vai para o painel do canto
       sel.setVisible(!0).setPosition(lx - 4, items[k].y);
       gv?.forEach(o => o.destroy());
       gv = __qGiverDraw(ui, add, rx, y0 + 14, q, S);
       tT.setText(q.title).setY(gv ? y0 + 80 : y0 + 20);
-      tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO")).setColor(done ? "#3d6b2a" : "#a32418");
+      tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO") + (window.__qFocusId?.(S) === q.id ? __L3("  ·  NO PAINEL", "  ·  TRACKED", "  ·  EN EL PANEL") : "")).setColor(done ? "#3d6b2a" : "#a32418");
       tS.setY(tT.y + tT.height + 4);
       dv.setY(tS.y + 18);
       box.setY(dv.y + 10);
@@ -725,7 +728,7 @@ function __bkClose(S, root, btn) {
     S.uiOpen = !0;
     try { S.physics?.pause?.(); } catch (e) {}
     const close = () => {
-      if (!ui.__qDia) return;
+      if (ui.__qDia !== R) { window.removeEventListener("keydown", kd); return; }
       R.destroy(); ui.__qDia = null;
       window.removeEventListener("keydown", kd);
       S.uiOpen = was;
@@ -733,12 +736,16 @@ function __bkClose(S, root, btn) {
       S.__uiClosedAt = performance.now();
     };
     const kd = e => {
+      // p216.175: se o diário sumiu sem fechar (morte, troca de cena), a escuta sai — antes ficava viva e, num diálogo,
+      // o analógico (que vira ↑/↓) folheava um livro que não estava mais na tela
+      if (ui.__qDia !== R || !R.scene) { window.removeEventListener("keydown", kd); return; }
       const k = e.key;
       if (k === "l" || k === "L" || k === "Escape") close();
-      else if (k === "ArrowDown" || k === "s" || k === "S") pick(cur + 1, 1);
-      else if (k === "ArrowUp" || k === "w" || k === "W") pick(cur - 1, 1);
+      else if (k === "ArrowDown" || k === "s" || k === "S") pick(cur + 1, 1, 1);
+      else if (k === "ArrowUp" || k === "w" || k === "W") pick(cur - 1, 1, 1);
     };
-    setTimeout(() => window.addEventListener("keydown", kd), 50);
+    R.once("destroy", () => { window.removeEventListener("keydown", kd); ui.__qDia === R && (ui.__qDia = null); });
+    setTimeout(() => R.scene && window.addEventListener("keydown", kd), 50);
     dim.on("pointerdown", close);
   };
 }

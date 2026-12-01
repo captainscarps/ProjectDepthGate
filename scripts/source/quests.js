@@ -59,11 +59,11 @@ const __QLIST = [
   { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado no Templo."] : __Q.get(S, "irm") === 1 ? ["on", "Encontre seu irmão no Templo dos Irmãos."] : null },
   { id: "paje", title: "O Último Pajé", st: (S) => { const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
   { id: "bispo", title: "O Bispo e a Freira", st: (S) => { const s = __Q.get(S, "bp"); return !s ? null : s === 9 ? ["done", "O bispo mostrou quem era. A freira está em paz."] : s === 8 ? ["done", "Você confiou no bispo… e pagou o preço."] : ["on", "Fale com o bispo e com a freira no Coração da Floresta."] } },
-  { id: "lamina", title: "A Lâmina Faminta", st: (S) => { const s = __Q.get(S, "mc"); if (!s) return null; const k = __Q.get(S, "mcK"); return s === 3 ? ["done", "A lâmina se curvou à sua vontade."] : s === 4 ? ["done", "A lâmina foi purificada."] : ["on", `Mortes alimentadas: ${k}. ${k >= 80 ? "Ela sussurra… fale com a Guardiã." : "A lâmina cresce a cada morte."}`] } },
+  { id: "lamina", quiet: 1, title: "A Lâmina Faminta", st: (S) => { const s = __Q.get(S, "mc"); if (!s) return null; const k = __Q.get(S, "mcK"); return s === 3 ? ["done", "A lâmina se curvou à sua vontade."] : s === 4 ? ["done", "A lâmina foi purificada."] : ["on", `Mortes alimentadas: ${k}. ${k >= 80 ? "Ela sussurra… fale com a Guardiã." : "A lâmina cresce a cada morte."}`] } },
   { id: "crianca", title: "A Criança Perdida", st: (S) => { const s = __Q.get(S, "ck"); return !s ? null : s === 3 ? ["done", "O menino voltou para casa."] : s === 2 ? ["on", "O menino caiu… o fantasma dele vaga pelo Coração da Floresta."] : s === 4 ? ["done", "O menino não sobreviveu… o fantasma dele encontrou paz."] : ["on", "Leve o menino em segurança até o fim da masmorra."] } },
 ];
 function __qDiary(S) {
-  const ui = S.scene.get("UI"); if (!ui || ui.__qDia) return;
+  const ui = S.scene.get("UI"); if (ui?.__qDia && !ui.__qDia.scene) ui.__qDia = null; if (!ui || ui.__qDia) return;
   const F = "Georgia, 'Times New Roman', serif", R = ui.add.container(0, 0).setDepth(9850); ui.__qDia = R;
   const W = Math.min(520, _ - 40), H = Math.min(330, st - 40), x0 = (_ - W) / 2, y0 = (st - H) / 2;
   R.add(ui.add.rectangle(_ / 2, st / 2, _ * 1.3, st * 1.3, 0, .6).setInteractive());
@@ -79,9 +79,10 @@ function __qDiary(S) {
   }
   R.add(ui.add.text(_ / 2, y0 + H - 18, __L3("[L] / B ou toque para fechar", "[L] / B or tap to close", "[L] / B o toca para cerrar"), { fontFamily: F, fontSize: "9px", color: "#8a7f66" }).setOrigin(.5));
   const was = !!S.uiOpen; S.uiOpen = !0; try { S.physics?.pause?.() } catch (e) {}
-  const close = () => { if (!ui.__qDia) return; R.destroy(); ui.__qDia = null; window.removeEventListener("keydown", kd); S.uiOpen = was; try { was || S.physics?.resume?.() } catch (e) {} S.__uiClosedAt = performance.now() };
-  const kd = (e) => { if (e.key === "l" || e.key === "L" || e.key === "Escape") close() };
-  setTimeout(() => window.addEventListener("keydown", kd), 50);
+  const close = () => { if (ui.__qDia !== R) { window.removeEventListener("keydown", kd); return } R.destroy(); ui.__qDia = null; window.removeEventListener("keydown", kd); S.uiOpen = was; try { was || S.physics?.resume?.() } catch (e) {} S.__uiClosedAt = performance.now() };
+  const kd = (e) => { if (ui.__qDia !== R || !R.scene) { window.removeEventListener("keydown", kd); return } if (e.key === "l" || e.key === "L" || e.key === "Escape") close() };
+  R.once("destroy", () => { window.removeEventListener("keydown", kd); ui.__qDia === R && (ui.__qDia = null) });
+  setTimeout(() => R.scene && window.addEventListener("keydown", kd), 50);
   R.list[0].on("pointerdown", close);
 }
 {

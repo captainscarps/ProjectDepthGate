@@ -324,7 +324,7 @@ function __navioSetup(S) {
   S.events.once("shutdown", () => { S.events.off("update", S.__nvUpd); cam.setRotation(0) }); cam.setZoom(__nvZoom(S, !1));
   // HUD: no lugar de "SALAS 0/0", onde o herói está no navio
   const hudFix = () => { try { const U = S.scene.get("UI"), h = U?.hud; if (h && !h.__nvPatched) { h.__nvPatched = 1; const r0 = h.redraw.bind(h);
-    h.redraw = function () { r0(); if (S.isNavio && this.statusText) this.statusText.setText(S.__nvArea || __L3("ALTO-MAR · TEMPESTADE", "HIGH SEAS · STORM", "ALTA MAR · TORMENTA")) }; h.redraw() } } catch (e) {} }; hudFix(); S.time.delayedCall(600, hudFix); S.time.delayedCall(2000, hudFix);
+    h.redraw = function () { r0(); if (S.isNavio && this.statusText) this.statusText.setText(__L3("ALTO-MAR · TEMPESTADE", "HIGH SEAS · STORM", "ALTA MAR · TORMENTA")) }; h.redraw() } } catch (e) {} }; hudFix(); S.time.delayedCall(600, hudFix); S.time.delayedCall(2000, hudFix);
 }
 
 /* ── falas (embutidas pelo patch a partir de scripts/navio_lines.json) e diálogo do jogo ── */
@@ -592,7 +592,10 @@ function __nvGorgons(S) {
   S.tweens.add({ targets: G.rift, scaleX: 1.5, scaleY: 1.3, duration: 1200, ease: "Back.easeOut", onComplete: () => S.tweens.add({ targets: G.rift, angle: { from: -4, to: 4 }, scaleX: { from: 1.4, to: 1.6 }, duration: 900, yoyo: !0, repeat: -1 }) });
   S.tweens.add({ targets: G.riftGl, scale: 2.4, duration: 1200 });
   cam.shake(1200, .008); S.game.audioEngine?.sfx?.("sfx-boss-intro");
-  S.time.delayedCall(1500, () => {
+  // p216.175: garante a arte das Górgonas antes de elas nascerem (se faltar, carrega e só então chama)
+  const need = () => { try { return window.__bossNeed ? window.__bossNeed(S, ["boss-gorgon", "boss-gorgon-forest"]) : 0 } catch (e) { return 0 } };
+  S.time.delayedCall(1500, () => need() ? (S.load.once("complete", go), S.load.start()) : go());
+  const go = () => {
     const A = NV_GO.arena, ab = { x1: A.x1 * T, x2: A.x2 * T, y1: A.y1 * T, y2: A.y2 * T }, mk = (key, dx, nm, sub) => {
       let b = null; try { b = S.spawnBoss(key, rx + dx, ry + 10, {}) } catch (e) { console.warn("[navio] górgona", e) }
       if (!b) return null; b.arenaBounds = ab; b.maxHp = b.hp = Math.max(30, Math.round(b.maxHp * .7)); b.data_ = { ...b.data_, name: nm, subtitle: sub };
@@ -605,7 +608,7 @@ function __nvGorgons(S) {
     S.game.events.emit("boss:spawned", __L3("Irmãs Górgonas", "Gorgon Sisters", "Hermanas Gorgonas"), __L3("Euríale e Esteno", "Euryale and Stheno", "Euríale y Esteno"));
     __nvObj(S, "o_gorgonas", " (0/2)"); __nvObj(S, "o_gorgonas");
     G.U = () => __nvGorgonTick(S); S.events.on("postupdate", G.U); S.events.once("shutdown", () => S.events.off("postupdate", G.U));
-  });
+  };
 }
 function __nvGorgonTick(S) {
   const st = S.__nvSt, G = st.go; if (!G || G.done || !G.a && !G.b) return;

@@ -16465,11 +16465,11 @@ const __QLIST = [
   { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado no Templo."] : __Q.get(S, "irm") === 1 ? ["on", "Encontre seu irmão no Templo dos Irmãos."] : null },
   { id: "paje", title: "O Último Pajé", st: (S) => { if (__Q.cls(S) !== "SHAMAN") return null; const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
   { id: "bispo", title: "O Bispo e a Freira", st: (S) => { const s = __Q.get(S, "bp"); return !s ? null : s === 9 ? ["done", "O bispo mostrou quem era. A freira está em paz."] : s === 8 ? ["done", "Você confiou no bispo… e pagou o preço."] : ["on", "Fale com o bispo e com a freira no Coração da Floresta."] } },
-  { id: "lamina", title: "A Lâmina Faminta", st: (S) => { const s = __Q.get(S, "mc"); if (!s) return null; const k = __Q.get(S, "mcK"); return s === 3 ? ["done", "A lâmina se curvou à sua vontade."] : s === 4 ? ["done", "A lâmina foi purificada."] : ["on", `Mortes alimentadas: ${k}. ${k >= 80 ? "Ela sussurra… fale com a Guardiã." : "A lâmina cresce a cada morte."}`] } },
+  { id: "lamina", quiet: 1, title: "A Lâmina Faminta", st: (S) => { const s = __Q.get(S, "mc"); if (!s) return null; const k = __Q.get(S, "mcK"); return s === 3 ? ["done", "A lâmina se curvou à sua vontade."] : s === 4 ? ["done", "A lâmina foi purificada."] : ["on", `Mortes alimentadas: ${k}. ${k >= 80 ? "Ela sussurra… fale com a Guardiã." : "A lâmina cresce a cada morte."}`] } },
   { id: "crianca", title: "A Criança Perdida", st: (S) => { const s = __Q.get(S, "ck"); return !s ? null : s === 3 ? ["done", "O menino voltou para casa."] : s === 2 ? ["on", "O menino caiu… o fantasma dele vaga pelo Coração da Floresta."] : s === 4 ? ["done", "O menino não sobreviveu… o fantasma dele encontrou paz."] : ["on", "Leve o menino em segurança até o fim da masmorra."] } },
 ];
 function __qDiary(S) {
-  const ui = S.scene.get("UI"); if (!ui || ui.__qDia) return;
+  const ui = S.scene.get("UI"); if (ui?.__qDia && !ui.__qDia.scene) ui.__qDia = null; if (!ui || ui.__qDia) return;
   const F = "Georgia, 'Times New Roman', serif", R = ui.add.container(0, 0).setDepth(9850); ui.__qDia = R;
   const W = Math.min(520, _ - 40), H = Math.min(330, st - 40), x0 = (_ - W) / 2, y0 = (st - H) / 2;
   R.add(ui.add.rectangle(_ / 2, st / 2, _ * 1.3, st * 1.3, 0, .6).setInteractive());
@@ -16485,9 +16485,10 @@ function __qDiary(S) {
   }
   R.add(ui.add.text(_ / 2, y0 + H - 18, __L3("[L] / B ou toque para fechar", "[L] / B or tap to close", "[L] / B o toca para cerrar"), { fontFamily: F, fontSize: "9px", color: "#8a7f66" }).setOrigin(.5));
   const was = !!S.uiOpen; S.uiOpen = !0; try { S.physics?.pause?.() } catch (e) {}
-  const close = () => { if (!ui.__qDia) return; R.destroy(); ui.__qDia = null; window.removeEventListener("keydown", kd); S.uiOpen = was; try { was || S.physics?.resume?.() } catch (e) {} S.__uiClosedAt = performance.now() };
-  const kd = (e) => { if (e.key === "l" || e.key === "L" || e.key === "Escape") close() };
-  setTimeout(() => window.addEventListener("keydown", kd), 50);
+  const close = () => { if (ui.__qDia !== R) { window.removeEventListener("keydown", kd); return } R.destroy(); ui.__qDia = null; window.removeEventListener("keydown", kd); S.uiOpen = was; try { was || S.physics?.resume?.() } catch (e) {} S.__uiClosedAt = performance.now() };
+  const kd = (e) => { if (ui.__qDia !== R || !R.scene) { window.removeEventListener("keydown", kd); return } if (e.key === "l" || e.key === "L" || e.key === "Escape") close() };
+  R.once("destroy", () => { window.removeEventListener("keydown", kd); ui.__qDia === R && (ui.__qDia = null) });
+  setTimeout(() => R.scene && window.addEventListener("keydown", kd), 50);
   R.list[0].on("pointerdown", close);
 }
 {
@@ -17738,7 +17739,7 @@ function __bkOpenAnim(S, root, done) {
 }
 function __bkFlip(S, root, fwd) {
   const B = root.__bk;
-  if (!B || B.single) return;
+  if (!B || B.single || !root.scene || !root.visible) return;   // p216.175: livro já fechado/destruído não vira página
   __bkAnims(S);
   const d = fwd ? "f" : "b", BB = { ...B, x: B.x + root.x, y: B.y + root.y }, dep = (root.depth || 0) + 2;
   const sh = __bkFit(S, S.add.sprite(0, 0, `bk-flip-${d}-shadow`, 0), BB, dep), pg = __bkFit(S, S.add.sprite(0, 0, `bk-flip-${d}-page`, 0), BB, dep + .1);
@@ -17822,7 +17823,7 @@ function __bkFlip(S, root, fwd) {
   Cd.prototype.handleKey = function (k) {
     try {
       if (this.open && this.__bkDia && (k === "ArrowUp" || k === "ArrowDown" || k === "w" || k === "s")) {
-        this.__bkDia.pick((this.__bkDia.cur < 0 ? 0 : this.__bkDia.cur) + (k === "ArrowUp" || k === "w" ? -1 : 1), !0);
+        this.__bkDia.pick((this.__bkDia.cur < 0 ? 0 : this.__bkDia.cur) + (k === "ArrowUp" || k === "w" ? -1 : 1), !0, 1);
         return !0;
       }
       const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
@@ -17965,7 +17966,7 @@ function __bkDiaryTab(C, on) {
     const t = add(S.add.text(lx + 20, y, q.title, { fontFamily: PX, fontSize: "10px", color: done ? "#8a7356" : "#3b2416" }).setOrigin(0, .5));
     if (t.width > lw - 22) t.setFontSize("9px");
     const z = add(S.add.zone(lx - 4, y - 10, lw + 8, 20).setOrigin(0).setInteractive({ useHandCursor: !0 }));
-    z.on("pointerdown", () => pick(k, !0));
+    z.on("pointerdown", () => pick(k, !0, 1));
     return { y };
   });
   if (!rows.length) add(S.add.text(lx + lw / 2, ry0 + 20, __L3("Nenhuma missão ainda.\nExplore e converse com quem encontrar.", "No quests yet.\nExplore and talk to whoever you meet.", "Sin misiones aún."), { fontFamily: SER, fontSize: "10px", color: "#6b4a2e", align: "center" }).setOrigin(.5, 0));
@@ -17976,18 +17977,19 @@ function __bkDiaryTab(C, on) {
   const box = add(S.add.nineslice(rx, top + 50, "bk-panel_inset", undefined, rw, 120, 2, 2, 2, 2).setOrigin(0));
   const tD = add(S.add.text(rx + 10, top + 60, "", { fontFamily: SER, fontSize: "11px", color: "#3b2416", lineSpacing: 5, wordWrap: { width: rw - 20 } }));
   const seal = add(S.add.image(rx + rw - 16, top + 200, "bk-wax_seal").setScale(2).setVisible(!1));
-  const pick = (k, flip) => {
+  const pick = (k, flip, user) => {
     if (!items.length) return;
     k = (k + items.length) % items.length;
     if (k === C.__bkDia?.cur) return;
     flip && C.__bkDia.cur >= 0 && __bkFlip(S, C.root, k > C.__bkDia.cur);
     C.__bkDia.cur = k;
     const [q, [st, txt]] = rows[k], done = st === "done";
+    user && !done && window.__qFocusSet?.(G, q.id);
     sel.setVisible(!0).setPosition(lx - 4, items[k].y);
     gv?.forEach(o => { o.destroy(); objs.splice(objs.indexOf(o), 1); });
     gv = __qGiverDraw(S, add, rx, top - 4, q, G);
     tT.setText(q.title).setY(gv ? top + 62 : top);
-    tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO")).setColor(done ? "#3d6b2a" : "#a32418").setY(tT.y + tT.height + 4);
+    tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO") + (window.__qFocusId?.(G) === q.id ? __L3("  ·  NO PAINEL", "  ·  TRACKED", "  ·  EN EL PANEL") : "")).setColor(done ? "#3d6b2a" : "#a32418").setY(tT.y + tT.height + 4);
     dv.setY(tS.y + 18); box.setY(dv.y + 10);
     tD.setText(txt).setY(box.y + 10);
     const maxH = B.y + B.h - 24 - box.y;
@@ -18108,6 +18110,7 @@ function __bkClose(S, root, btn) {
   const D0 = __qDiary;
   __qDiary = function (S) {
     const ui = S.scene.get("UI");
+    if (ui?.__qDia && !ui.__qDia.scene) ui.__qDia = null;   // p216.175: referência de um diário destruído (troca de cena/morte)
     if (!ui || ui.__qDia) return;
     if (!__bkOk(ui)) return D0(S);
     const PX = "PixelifySans, Georgia, serif", SER = "Georgia, 'Times New Roman', serif";
@@ -18139,7 +18142,7 @@ function __bkClose(S, root, btn) {
       for (let x = lx; x < lx + lw; x += 4) line.fillRect(x, y + 10, 2, 1);
       R.add(line);
       const z = add(ui.add.zone(lx, y - 10, lw, 20).setOrigin(0).setInteractive({ useHandCursor: !0 }));
-      z.on("pointerdown", () => pick(k));
+      z.on("pointerdown", () => pick(k, 0, 1));
       return { y, t };
     });
     if (!rows.length)
@@ -18157,17 +18160,18 @@ function __bkClose(S, root, btn) {
     const seal = add(ui.add.image(rx + rw - 14, y0 + 212, "bk-wax_seal").setScale(2).setVisible(!1));
     add(ui.add.text(sp + W / 4, y0 + H - 22, __L3("↑↓ escolher  ·  [L] / B ou toque fora para fechar", "↑↓ choose  ·  [L] / B or tap outside to close", "↑↓ elegir  ·  [L] / B o toca fuera para cerrar"), { fontFamily: PX, fontSize: "8px", color: "#8a7356" }).setOrigin(.5));
     let cur = -1, gv = null;
-    const pick = (k, flip) => {
+    const pick = (k, flip, user) => {
       if (!items.length || k === cur) return;
       k = (k + items.length) % items.length;
       if (flip && cur >= 0) __bkFlip(ui, R, k > cur);
       cur = k;
       const [q, [state, txt]] = rows[k], done = state === "done";
+      user && !done && window.__qFocusSet?.(S, q.id);   // p216.175: a missão escolhida no diário vai para o painel do canto
       sel.setVisible(!0).setPosition(lx - 4, items[k].y);
       gv?.forEach(o => o.destroy());
       gv = __qGiverDraw(ui, add, rx, y0 + 14, q, S);
       tT.setText(q.title).setY(gv ? y0 + 80 : y0 + 20);
-      tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO")).setColor(done ? "#3d6b2a" : "#a32418");
+      tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO") + (window.__qFocusId?.(S) === q.id ? __L3("  ·  NO PAINEL", "  ·  TRACKED", "  ·  EN EL PANEL") : "")).setColor(done ? "#3d6b2a" : "#a32418");
       tS.setY(tT.y + tT.height + 4);
       dv.setY(tS.y + 18);
       box.setY(dv.y + 10);
@@ -18181,7 +18185,7 @@ function __bkClose(S, root, btn) {
     S.uiOpen = !0;
     try { S.physics?.pause?.(); } catch (e) {}
     const close = () => {
-      if (!ui.__qDia) return;
+      if (ui.__qDia !== R) { window.removeEventListener("keydown", kd); return; }
       R.destroy(); ui.__qDia = null;
       window.removeEventListener("keydown", kd);
       S.uiOpen = was;
@@ -18189,12 +18193,16 @@ function __bkClose(S, root, btn) {
       S.__uiClosedAt = performance.now();
     };
     const kd = e => {
+      // p216.175: se o diário sumiu sem fechar (morte, troca de cena), a escuta sai — antes ficava viva e, num diálogo,
+      // o analógico (que vira ↑/↓) folheava um livro que não estava mais na tela
+      if (ui.__qDia !== R || !R.scene) { window.removeEventListener("keydown", kd); return; }
       const k = e.key;
       if (k === "l" || k === "L" || k === "Escape") close();
-      else if (k === "ArrowDown" || k === "s" || k === "S") pick(cur + 1, 1);
-      else if (k === "ArrowUp" || k === "w" || k === "W") pick(cur - 1, 1);
+      else if (k === "ArrowDown" || k === "s" || k === "S") pick(cur + 1, 1, 1);
+      else if (k === "ArrowUp" || k === "w" || k === "W") pick(cur - 1, 1, 1);
     };
-    setTimeout(() => window.addEventListener("keydown", kd), 50);
+    R.once("destroy", () => { window.removeEventListener("keydown", kd); ui.__qDia === R && (ui.__qDia = null); });
+    setTimeout(() => R.scene && window.addEventListener("keydown", kd), 50);
     dim.on("pointerdown", close);
   };
 }
@@ -27422,7 +27430,13 @@ function __hkToast(U, txt, col) {
   };
 }
 
-/* 7) missão em andamento (canto de cima à direita) */
+/* 7) missão em andamento (canto de cima à direita)
+   p216.175: era sempre a última ativa da lista (ex.: "Os Gatos da Alline" no meio do navio). Agora mostra, nesta ordem:
+   a missão do lugar onde o herói está (here), a que avançou por último ou acabou de começar, e a escolhida no diário
+   (escolher no diário também conta como "por último"). A escolha fica guardada por jogo salvo. */
+const __qFK = (g) => { try { return "hkq:" + __stKey(g) } catch (e) { return "hkq:x" } };
+window.__qFocusId = (g) => { try { return localStorage.getItem(__qFK(g)) || null } catch (e) { return null } };
+window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } catch (e) {} try { const H = g?.scene?.get?.("UI")?.hud2?.__hkQ; H && (H.at = 0) } catch (e) {} };
 {const U0 = __Hud2.prototype.update; __Hud2.prototype.update = function (g) {
   const r = U0.apply(this, arguments);
   try {
@@ -27438,9 +27452,15 @@ function __hkToast(U, txt, col) {
     if (!show) { K.C.setVisible(!1); return r }
     const now = performance.now();
     if (!K.at || now - K.at > 1000) {
-      K.at = now; let q = null;
-      for (const Q of __QLIST) { try { const s = Q.st(g); s && s[0] === "on" && (q = [Q.title, s[1]]) } catch (e) {} }
-      K.q = q;
+      K.at = now;
+      const on = []; for (const Q of __QLIST) { try { const s = Q.st(g); s && s[0] === "on" && on.push([Q, s]) } catch (e) {} }
+      const F = K.f || (K.f = { prev: null }), fk = __qFK(g);
+      if (F.k !== fk) { F.k = fk; F.prev = null }                         // outro jogo salvo: começa do zero
+      let foc = window.__qFocusId(g);
+      if (F.prev) for (const [Q, s] of on) { const p = F.prev[Q.id]; if (!Q.quiet && p !== s[1]) { foc = Q.id; window.__qFocusSet(g, foc) } }
+      F.prev = Object.fromEntries(on.map(([Q, s]) => [Q.id, s[1]]));
+      const pick = on.find(([Q]) => { try { return Q.here?.(g) } catch (e) { return !1 } }) || on.find(([Q]) => Q.id === foc) || on[on.length - 1];
+      K.q = pick ? [pick[0].title, pick[1][1]] : null;
     }
     if (!K.q) { K.C.setVisible(!1); return r }
     const [t1, t2] = K.q, key = t1 + "|" + t2;
@@ -27451,7 +27471,14 @@ function __hkToast(U, txt, col) {
       K.t1.setPosition(6, 3); K.t2.setPosition(6, 13); K.w = w;
     }
     const W = typeof _ !== "undefined" ? _ : 640;
-    K.C.setPosition(W - K.w - 8, this.mode === "mob" ? 52 : 56).setVisible(!0);
+    // p216.175: com a barra de chefe na tela, o painel desce abaixo do "FASE n" e o nome/local do canto cabem à direita dela
+    const bb = S.bossBar, pt = bb?.phaseText, bbOn = !!(pt && pt.visible && pt.alpha > .05 && bb.nameText?.visible);
+    for (const t of [S.hud?.roomText, S.hud?.statusText]) { if (!t) continue;
+      if (bbOn && t.visible && t.text) { t.__bbAdj || (t.__bx = t.x, t.__bbAdj = 1); t.setScale(1);
+        const L = pt.x + 14, R = W - 6, w = t.width, av = R - L;
+        if (w > av) { t.setScale(av / w); t.x = L + av * t.originX } else t.x = Math.min(Math.max(t.__bx, L + w * t.originX), R - w * (1 - t.originX)) }
+      else if (t.__bbAdj) { t.x = t.__bx; t.setScale(1); t.__bbAdj = 0 } }
+    K.C.setPosition(W - K.w - 8, Math.max(this.mode === "mob" ? 52 : 56, bbOn ? Math.ceil(pt.y + pt.height + 3) : 0)).setVisible(!0);
   } catch (e) {}
   return r }}
 
@@ -29238,7 +29265,7 @@ function __navioSetup(S) {
   S.events.once("shutdown", () => { S.events.off("update", S.__nvUpd); cam.setRotation(0) }); cam.setZoom(__nvZoom(S, !1));
   // HUD: no lugar de "SALAS 0/0", onde o herói está no navio
   const hudFix = () => { try { const U = S.scene.get("UI"), h = U?.hud; if (h && !h.__nvPatched) { h.__nvPatched = 1; const r0 = h.redraw.bind(h);
-    h.redraw = function () { r0(); if (S.isNavio && this.statusText) this.statusText.setText(S.__nvArea || __L3("ALTO-MAR · TEMPESTADE", "HIGH SEAS · STORM", "ALTA MAR · TORMENTA")) }; h.redraw() } } catch (e) {} }; hudFix(); S.time.delayedCall(600, hudFix); S.time.delayedCall(2000, hudFix);
+    h.redraw = function () { r0(); if (S.isNavio && this.statusText) this.statusText.setText(__L3("ALTO-MAR · TEMPESTADE", "HIGH SEAS · STORM", "ALTA MAR · TORMENTA")) }; h.redraw() } } catch (e) {} }; hudFix(); S.time.delayedCall(600, hudFix); S.time.delayedCall(2000, hudFix);
 }
 
 /* ── falas (embutidas pelo patch a partir de scripts/navio_lines.json) e diálogo do jogo ── */
@@ -29506,7 +29533,10 @@ function __nvGorgons(S) {
   S.tweens.add({ targets: G.rift, scaleX: 1.5, scaleY: 1.3, duration: 1200, ease: "Back.easeOut", onComplete: () => S.tweens.add({ targets: G.rift, angle: { from: -4, to: 4 }, scaleX: { from: 1.4, to: 1.6 }, duration: 900, yoyo: !0, repeat: -1 }) });
   S.tweens.add({ targets: G.riftGl, scale: 2.4, duration: 1200 });
   cam.shake(1200, .008); S.game.audioEngine?.sfx?.("sfx-boss-intro");
-  S.time.delayedCall(1500, () => {
+  // p216.175: garante a arte das Górgonas antes de elas nascerem (se faltar, carrega e só então chama)
+  const need = () => { try { return window.__bossNeed ? window.__bossNeed(S, ["boss-gorgon", "boss-gorgon-forest"]) : 0 } catch (e) { return 0 } };
+  S.time.delayedCall(1500, () => need() ? (S.load.once("complete", go), S.load.start()) : go());
+  const go = () => {
     const A = NV_GO.arena, ab = { x1: A.x1 * T, x2: A.x2 * T, y1: A.y1 * T, y2: A.y2 * T }, mk = (key, dx, nm, sub) => {
       let b = null; try { b = S.spawnBoss(key, rx + dx, ry + 10, {}) } catch (e) { console.warn("[navio] górgona", e) }
       if (!b) return null; b.arenaBounds = ab; b.maxHp = b.hp = Math.max(30, Math.round(b.maxHp * .7)); b.data_ = { ...b.data_, name: nm, subtitle: sub };
@@ -29519,7 +29549,7 @@ function __nvGorgons(S) {
     S.game.events.emit("boss:spawned", __L3("Irmãs Górgonas", "Gorgon Sisters", "Hermanas Gorgonas"), __L3("Euríale e Esteno", "Euryale and Stheno", "Euríale y Esteno"));
     __nvObj(S, "o_gorgonas", " (0/2)"); __nvObj(S, "o_gorgonas");
     G.U = () => __nvGorgonTick(S); S.events.on("postupdate", G.U); S.events.once("shutdown", () => S.events.off("postupdate", G.U));
-  });
+  };
 }
 function __nvGorgonTick(S) {
   const st = S.__nvSt, G = st.go; if (!G || G.done || !G.a && !G.b) return;
@@ -29665,6 +29695,9 @@ function __bossAnimFix(S) { try { const A = S.anims, T = S.textures;
       d?.frames && A.create({ key: k, frames: d.frames.map(f => ({ key: t, frame: f })), frameRate: d.frameRate, repeat: d.repeat }) } } } catch (e) { console.warn("[chefes] animações", e) } }
 window.__bossNeed = __bossNeed;
 function __bossOfLevel(d) {
+  // p216.175: "Continuar" no navio chega como campanha da floresta e só vira navio no create — sem isto a fase carregava
+  // só o chefe da floresta e soltava as Górgonas, que nasciam como quadrado verde (textura faltando)
+  if (d?.restore?.navioCp?.on && !d.endless && !d.isDorfCave) return null;
   if (!d || d.endless || d.isRift || d.rift || d.castleFloor || d.isNavio || d.abyss || d.restoreEndless || !d.levelId) return null;
   const lv = (typeof ki !== "undefined" && ki[d.levelId]) || null; if (!lv || d.levelId === "castle") return null;
   const keys = new Set(); for (const r of lv.rooms || []) { r.boss && keys.add(r.boss); for (const b of r.bossRush || []) b?.key && keys.add(b.key) }
@@ -31155,5 +31188,17 @@ window.__dbgNvSave = (S) => __nvSave(S);   // testes (scripts/qa)
     try { if (r0.length) this.time.delayedCall(600, () => { try { this.showModal?.(__L3("HERÓI RECUPERADO", "HERO RECOVERED", "HÉROE RECUPERADO"), r0.map(([c, n, l]) => __L3(`${__HN?.[c] || c} (nível ${l}) voltou para o espaço ${n} da campanha.`, `${__HN?.[c] || c} (level ${l}) is back in campaign slot ${n}.`, `${__HN?.[c] || c} (nivel ${l}) volvió al espacio ${n} de la campaña.`)).join("\n"), [{ label: "OK", action: () => {} }]) } catch (e) {} }) } catch (e) {}
     return r }
 }
+/* ══ p216.175: a missão do navio no diário e no painel do canto ═════════════════════════════════════════════════════
+   Dentro do navio ela é a missão "do lugar" (here): o painel mostra o objetivo da etapa, e não outra missão qualquer. */
+try { typeof __QLIST !== "undefined" && !__QLIST.some(q => q.id === "navio") && __QLIST.push({ id: "navio",
+  get title() { return __L3("O Corvo do Mar", "The Sea Raven", "El Cuervo del Mar") },
+  here: (S) => !!(S?.isNavio && S.__nvSt && (S.__nvSt.p | 0) < 9),
+  st: (S) => {
+    if (S?.isNavio && S.__nvSt && (S.__nvSt.p | 0) < 9) return ["on", S.__nvArea || __L3("Retome o Corvo do Mar das criaturas da fenda.", "Take the Sea Raven back from the rift creatures.", "Recupera el Cuervo del Mar de las criaturas de la grieta.")];
+    let v = 0; try { const k = S?.game?.registry?.get?.("nv:key"); v = k ? (JSON.parse(localStorage.getItem(k) || "{}").q_navio || 0) : __tbSt(S) } catch (e) {}
+    return !v ? null : v >= 3 ? ["done", __L3("O Corvo do Mar está livre e o Capitão Scarps voltou ao leme.", "The Sea Raven is free and Captain Scarps is back at the helm.", "El Cuervo del Mar está libre y el Capitán Scarps volvió al timón.")]
+      : v === 2 ? ["on", __L3("Volte à Doca do Refúgio e fale com o Capitão Scarps.", "Go back to the Refuge Dock and talk to Captain Scarps.", "Vuelve al Muelle del Refugio y habla con el Capitán Scarps.")]
+      : ["on", __L3("Fale com o Capitão Scarps na Doca do Refúgio para voltar ao Corvo do Mar.", "Talk to Captain Scarps at the Refuge Dock to return to the Sea Raven.", "Habla con el Capitán Scarps en el Muelle del Refugio para volver al Cuervo del Mar.")];
+  } }) } catch (e) { console.warn("[navio] missão", e) }
 
 /*__AJUSTES__*/

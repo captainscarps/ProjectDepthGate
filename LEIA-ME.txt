@@ -1,4 +1,22 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.174 · cache ded-web-v6.25.5-navio-checkpoint)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.175 · cache ded-web-v6.25.6-gorgonas-painel)
+
+P216.175 — GÓRGONAS AO CONTINUAR, PAINEL DA MISSÃO ATUAL E DIÁLOGO SEM FOLHEAR PELO ANALÓGICO
+- Górgonas sumidas (limpeza-assets.js __bossOfLevel + navio.js __nvGorgons): o "Continuar" do navio chega como
+  campanha da floresta e só vira navio no create; o preload carregava só o chefe da floresta e soltava as folhas
+  das Górgonas, que nasciam como quadrado verde (textura faltando). Agora save com navioCp.on carrega todos os
+  chefes, e __nvGorgons garante boss-gorgon/boss-gorgon-forest (__bossNeed) antes de criá-las.
+- Painel de missão do canto (hud-kit.js): mostra a missão do lugar (here), senão a que avançou por último ou acabou
+  de começar, senão a escolhida no diário (escolher no diário com toque ou ↑/↓ põe no painel, marcado "NO PAINEL").
+  A escolha fica por jogo salvo (localStorage hkq:<save>). "A Lâmina Faminta" (contador a cada morte) não toma o
+  painel sozinha (quiet).
+- Missão "O Corvo do Mar" no diário e no painel (ajustes.js): dentro do navio mostra o objetivo da etapa; fora, os
+  passos com o Capitão Scarps (q_navio). O canto do navio agora mostra só o lugar (ALTO-MAR · TEMPESTADE).
+- Barra de chefe: o painel desce abaixo do "FASE n" e o nome/local do canto se ajustam à direita da barra (antes
+  ficavam por baixo dela).
+- Diálogo + analógico folheando livro (book-ui.js, quests.js): o diário de missões deixava uma escuta de ↑/↓ viva
+  quando era destruído sem fechar (morte, troca de cena). Num diálogo o controle transforma o analógico em ↑/↓ e essa
+  escuta virava a página de um livro que não estava na tela. Agora a escuta sai junto com o diário, a referência
+  velha é limpa (o diário volta a abrir) e __bkFlip ignora livro destruído ou escondido.
 
 P216.174 — NAVIO: PONTO DE CONTROLE, CÂMERA MAIS PERTO E BOTES DE VERDADE
 - Ponto de controle (navio.js __nvCp/__nvResume + ajustes.js): cada etapa concluída grava no save da campanha

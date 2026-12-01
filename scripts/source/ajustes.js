@@ -164,3 +164,15 @@ window.__dbgNvSave = (S) => __nvSave(S);   // testes (scripts/qa)
     try { if (r0.length) this.time.delayedCall(600, () => { try { this.showModal?.(__L3("HERÓI RECUPERADO", "HERO RECOVERED", "HÉROE RECUPERADO"), r0.map(([c, n, l]) => __L3(`${__HN?.[c] || c} (nível ${l}) voltou para o espaço ${n} da campanha.`, `${__HN?.[c] || c} (level ${l}) is back in campaign slot ${n}.`, `${__HN?.[c] || c} (nivel ${l}) volvió al espacio ${n} de la campaña.`)).join("\n"), [{ label: "OK", action: () => {} }]) } catch (e) {} }) } catch (e) {}
     return r }
 }
+/* ══ p216.175: a missão do navio no diário e no painel do canto ═════════════════════════════════════════════════════
+   Dentro do navio ela é a missão "do lugar" (here): o painel mostra o objetivo da etapa, e não outra missão qualquer. */
+try { typeof __QLIST !== "undefined" && !__QLIST.some(q => q.id === "navio") && __QLIST.push({ id: "navio",
+  get title() { return __L3("O Corvo do Mar", "The Sea Raven", "El Cuervo del Mar") },
+  here: (S) => !!(S?.isNavio && S.__nvSt && (S.__nvSt.p | 0) < 9),
+  st: (S) => {
+    if (S?.isNavio && S.__nvSt && (S.__nvSt.p | 0) < 9) return ["on", S.__nvArea || __L3("Retome o Corvo do Mar das criaturas da fenda.", "Take the Sea Raven back from the rift creatures.", "Recupera el Cuervo del Mar de las criaturas de la grieta.")];
+    let v = 0; try { const k = S?.game?.registry?.get?.("nv:key"); v = k ? (JSON.parse(localStorage.getItem(k) || "{}").q_navio || 0) : __tbSt(S) } catch (e) {}
+    return !v ? null : v >= 3 ? ["done", __L3("O Corvo do Mar está livre e o Capitão Scarps voltou ao leme.", "The Sea Raven is free and Captain Scarps is back at the helm.", "El Cuervo del Mar está libre y el Capitán Scarps volvió al timón.")]
+      : v === 2 ? ["on", __L3("Volte à Doca do Refúgio e fale com o Capitão Scarps.", "Go back to the Refuge Dock and talk to Captain Scarps.", "Vuelve al Muelle del Refugio y habla con el Capitán Scarps.")]
+      : ["on", __L3("Fale com o Capitão Scarps na Doca do Refúgio para voltar ao Corvo do Mar.", "Talk to Captain Scarps at the Refuge Dock to return to the Sea Raven.", "Habla con el Capitán Scarps en el Muelle del Refugio para volver al Cuervo del Mar.")];
+  } }) } catch (e) { console.warn("[navio] missão", e) }

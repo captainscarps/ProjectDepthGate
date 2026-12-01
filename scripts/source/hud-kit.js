@@ -210,7 +210,13 @@ function __hkToast(U, txt, col) {
   };
 }
 
-/* 7) missão em andamento (canto de cima à direita) */
+/* 7) missão em andamento (canto de cima à direita)
+   p216.175: era sempre a última ativa da lista (ex.: "Os Gatos da Alline" no meio do navio). Agora mostra, nesta ordem:
+   a missão do lugar onde o herói está (here), a que avançou por último ou acabou de começar, e a escolhida no diário
+   (escolher no diário também conta como "por último"). A escolha fica guardada por jogo salvo. */
+const __qFK = (g) => { try { return "hkq:" + __stKey(g) } catch (e) { return "hkq:x" } };
+window.__qFocusId = (g) => { try { return localStorage.getItem(__qFK(g)) || null } catch (e) { return null } };
+window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } catch (e) {} try { const H = g?.scene?.get?.("UI")?.hud2?.__hkQ; H && (H.at = 0) } catch (e) {} };
 {const U0 = __Hud2.prototype.update; __Hud2.prototype.update = function (g) {
   const r = U0.apply(this, arguments);
   try {
@@ -226,9 +232,15 @@ function __hkToast(U, txt, col) {
     if (!show) { K.C.setVisible(!1); return r }
     const now = performance.now();
     if (!K.at || now - K.at > 1000) {
-      K.at = now; let q = null;
-      for (const Q of __QLIST) { try { const s = Q.st(g); s && s[0] === "on" && (q = [Q.title, s[1]]) } catch (e) {} }
-      K.q = q;
+      K.at = now;
+      const on = []; for (const Q of __QLIST) { try { const s = Q.st(g); s && s[0] === "on" && on.push([Q, s]) } catch (e) {} }
+      const F = K.f || (K.f = { prev: null }), fk = __qFK(g);
+      if (F.k !== fk) { F.k = fk; F.prev = null }                         // outro jogo salvo: começa do zero
+      let foc = window.__qFocusId(g);
+      if (F.prev) for (const [Q, s] of on) { const p = F.prev[Q.id]; if (!Q.quiet && p !== s[1]) { foc = Q.id; window.__qFocusSet(g, foc) } }
+      F.prev = Object.fromEntries(on.map(([Q, s]) => [Q.id, s[1]]));
+      const pick = on.find(([Q]) => { try { return Q.here?.(g) } catch (e) { return !1 } }) || on.find(([Q]) => Q.id === foc) || on[on.length - 1];
+      K.q = pick ? [pick[0].title, pick[1][1]] : null;
     }
     if (!K.q) { K.C.setVisible(!1); return r }
     const [t1, t2] = K.q, key = t1 + "|" + t2;
@@ -239,7 +251,14 @@ function __hkToast(U, txt, col) {
       K.t1.setPosition(6, 3); K.t2.setPosition(6, 13); K.w = w;
     }
     const W = typeof _ !== "undefined" ? _ : 640;
-    K.C.setPosition(W - K.w - 8, this.mode === "mob" ? 52 : 56).setVisible(!0);
+    // p216.175: com a barra de chefe na tela, o painel desce abaixo do "FASE n" e o nome/local do canto cabem à direita dela
+    const bb = S.bossBar, pt = bb?.phaseText, bbOn = !!(pt && pt.visible && pt.alpha > .05 && bb.nameText?.visible);
+    for (const t of [S.hud?.roomText, S.hud?.statusText]) { if (!t) continue;
+      if (bbOn && t.visible && t.text) { t.__bbAdj || (t.__bx = t.x, t.__bbAdj = 1); t.setScale(1);
+        const L = pt.x + 14, R = W - 6, w = t.width, av = R - L;
+        if (w > av) { t.setScale(av / w); t.x = L + av * t.originX } else t.x = Math.min(Math.max(t.__bx, L + w * t.originX), R - w * (1 - t.originX)) }
+      else if (t.__bbAdj) { t.x = t.__bx; t.setScale(1); t.__bbAdj = 0 } }
+    K.C.setPosition(W - K.w - 8, Math.max(this.mode === "mob" ? 52 : 56, bbOn ? Math.ceil(pt.y + pt.height + 3) : 0)).setVisible(!0);
   } catch (e) {}
   return r }}
 
