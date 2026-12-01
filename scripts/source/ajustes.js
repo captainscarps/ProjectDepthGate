@@ -23,7 +23,9 @@ window.__dbgRift = (S, b) => __onRiftBossKilled(S, b);   // testes (scripts/qa)
 
 /* ══ p216.168: o Curtidor sai do Refúgio (pacote de arte diferente dos outros moradores) ═════════════════════════ */
 try { Fl.prototype.__hunter = function () { this.hunter = null } } catch (e) {}
-{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { const r = C0.apply(this, arguments); try {
+/* p216.173: a cena do Refúgio é reaproveitada — marcas de "já montado" precisam zerar a cada entrada (sem isto o
+   Scarps sumia da Doca na segunda visita ao Refúgio na mesma sessão, ex.: voltar do navio pelo menu) */
+{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { this.__tb = 0; this.__tbSpr = null; const r = C0.apply(this, arguments); try {
     this.inters = (this.inters || []).filter(o => o.id !== "hunter");
     const tx = __L3("CURTIDOR", "TANNER", "CURTIDOR"); for (const o of this.children.list) if (o.type === "Text" && o.text === tx) o.destroy();
     for (const o of [...(this.labels || [])]) if (o?.text === tx) { o.destroy?.(); this.labels.splice(this.labels.indexOf(o), 1) }
@@ -91,7 +93,7 @@ function __scarpsDock(H) {
     return r } }
 window.__dbgNvEnd = (S) => __nvGorgonEnd(S);   // testes (scripts/qa)
 /* a cena Game é reaproveitada: sem isto, depois do navio qualquer fase seguinte ainda se achava "navio" */
-{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; const r = C0.apply(this, arguments);
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; this.__riftExit = 0; const r = C0.apply(this, arguments);
     /* sai do Refúgio descansado: o navio começa com a vida cheia */
     if (this.isNavio) { const full = () => { try { const P = this.player; if (P?.maxHp && !P.dead) { P.hp = P.maxHp; this.game.events.emit("hud:hp", P.hp, P.maxHp) } } catch (e) {} };
       full(); this.time.delayedCall(60, full); this.time.delayedCall(600, full) }
@@ -121,3 +123,36 @@ function __nvToDock(S, ms) {
     this.game.events.emit("ui:banner", __L3("VOCÊ CAIU! O SCARPS TE ARRASTA DE VOLTA AO BOTE...", "YOU FELL! SCARPS DRAGS YOU BACK TO THE BOAT...", "¡CAÍSTE! SCARPS TE ARRASTRA DE VUELTA AL BOTE..."), "#e05a4a");
     __nvToDock(this, 1800) } }
 window.__dbgNvSave = (S) => __nvSave(S);   // testes (scripts/qa)
+
+/* ══ p216.173: cópia de segurança dos heróis da campanha (só neste aparelho, chave "dg-bak:camp", fora da nuvem) ══
+   Cada save "dungeon-crawler:save:cN" atualiza a cópia do herói daquela classe (a de maior nível). Se um herói some
+   dos espaços sem ter sido apagado pela lixeira nem trocado por "Novo jogo" — como aconteceu quando o navio antigo
+   gravou um herói de nível 1 por cima do save —, ao abrir o menu principal ele volta para um espaço vazio. */
+{
+  const SP = Storage.prototype, S0 = SP.setItem, RX = /^dungeon-crawler:save:c(\d)$/, BK = "dg-bak:camp";
+  const getB = () => { try { return JSON.parse(localStorage.getItem(BK) || "{}") || {} } catch (e) { return {} } };
+  const putB = b => { try { S0.call(localStorage, BK, JSON.stringify(b)) } catch (e) {} };
+  SP.setItem = function (k, v) {
+    const r = S0.apply(this, arguments);
+    try { const m = this === window.localStorage && typeof k === "string" && k.match(RX); if (m) { const d = JSON.parse(v), c = d?.player?.classId, lv = +d?.player?.level || 1;
+      if (c) { const b = getB(), e = b[c]; if (!e || lv >= e.lvl) { b[c] = { slot: +m[1], lvl: lv, t: Date.now(), v }; putB(b) } } } } catch (e) {}
+    return r;
+  };
+  const forget = sl => { try { const d = JSON.parse(localStorage.getItem(Wt("campaign", sl)) || "null"), c = d?.player?.classId; if (c) { const b = getB(); delete b[c]; putB(b) } } catch (e) {} };
+  { const K0 = Kr; Kr = function (c = 1, i = "campaign") { i === "campaign" && forget(c); return K0.apply(this, arguments) } }
+  { const N0 = $o.prototype.__startNewGame; if (N0) $o.prototype.__startNewGame = function () { try { forget(this.game.registry.get("save:slot") ?? 1) } catch (e) {} return N0.apply(this, arguments) } }
+  window.__campBakRestore = function () {
+    const out = []; try { const b = getB(), have = new Set(), empty = [];
+      for (let n = 1; n <= 3; n++) { const raw = localStorage.getItem(Wt("campaign", n)); if (!raw) { empty.push(n); continue }
+        try { const d = JSON.parse(raw), c = d?.player?.classId, e = c && b[c];
+          /* mesmo herói, mas com 2+ níveis a menos sem "Novo jogo": foi gravado por cima — volta a cópia */
+          if (e?.v && e.slot === n && (+d.player.level || 1) + 2 <= e.lvl) { S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]) }
+          c && have.add(c) } catch (e) {} }
+      for (const [c, e] of Object.entries(b)) { if (have.has(c) || !e?.v) continue; const n = empty.shift(); if (!n) break;
+        S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]); console.warn(`[DEPTHGATE] herói ${c} (nível ${e.lvl}) tinha sumido dos saves da campanha — recuperado no espaço ${n}`) }
+    } catch (e) {} return out };
+  const C0 = $o.prototype.create;
+  $o.prototype.create = function () { let r0 = []; try { r0 = window.__campBakRestore() } catch (e) {} const r = C0.apply(this, arguments);
+    try { if (r0.length) this.time.delayedCall(600, () => { try { this.showModal?.(__L3("HERÓI RECUPERADO", "HERO RECOVERED", "HÉROE RECUPERADO"), r0.map(([c, n, l]) => __L3(`${__HN?.[c] || c} (nível ${l}) voltou para o espaço ${n} da campanha.`, `${__HN?.[c] || c} (level ${l}) is back in campaign slot ${n}.`, `${__HN?.[c] || c} (nivel ${l}) volvió al espacio ${n} de la campaña.`)).join("\n"), [{ label: "OK", action: () => {} }]) } catch (e) {} }) } catch (e) {}
+    return r }
+}

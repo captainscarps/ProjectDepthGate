@@ -28927,6 +28927,10 @@ const NV_MASTS = [[60, 39], [88, 39], [114, 39]];
 const NV_IN = { c0: 30, c1: 118, r0: 84, r1: 95, gal: 104, cannons: [50, 62, 74, 86], ladder: [100, 93] };   // convés inferior
 const NV_HO = { c0: 40, c1: 120, r0: 99, r1: 110, rift: [112, 104], scarps: [105, 105] };                      // porão
 const NV_HATCH = [64, 42];
+/* p216.173: peças soltas do pacote espalhadas pelo convés (com colisão, menos a boia e a âncora presas na amurada) */
+const NV_DECO = [["ring", 44, 35], ["bucket", 72, 43], ["ring", 110, 35], ["anchor", 126, 37], ["stool", 33, 43], ["bucket", 34, 43], ["barrelopen", 92, 36], ["coil2", 93, 36.4], ["fishbarrel", 120, 36], ["stool", 84, 43], ["bucket", 108, 43], ["crate", 128, 41], ["barrel", 129, 42], ["table", 40, 41]];
+/* lanternas da missão: em postes no convés, longe das velas (antes ficavam no alto dos mastros, escondidas atrás delas) */
+const NV_LAMPS = [[66, 41], [80, 38], [102, 41]];
 function __nvEdge(c) {   // bordas do convés (linhas, com fração) em cada coluna — a proa afina em curva até a ponta
   if (c < NV_X0 || c > NV_X1) return null;
   const tip = 124; if (c <= tip) return [NV_Y0, NV_Y1];
@@ -28941,12 +28945,14 @@ function __buildNavioLevel(cfg = {}) {
   // tombadilho (popa elevada): parapeito na borda, escada no meio
   for (let r = NV_Y0 + 1; r < NV_Y1; r++) if (r < 37 || r > 40) grid[r][NV_QD] = 1;
   block(30, 38, 1, 2);                                     // leme
-  block(NV_X0 + 1, NV_Y0 + 1, 6, 3);                       // porta da cabine (parede do fundo)
+  block(NV_X0 + 1, NV_Y0 + 1, 7, 3);                       // cabine do capitão (parede do fundo)
   for (const [c, r] of NV_MASTS) block(c - 1, r - 1, 2, 2); // pés dos mastros
   block(86, 41, 4, 2);                                     // grade do porão (fechada)
   for (const c of [58, 70, 96, 106]) { block(c, NV_Y1 - 2, 3, 1); block(c, NV_Y0 + 1, 3, 1) }   // canhões
   const cargo = [[52, 34, 2, 2], [54, 36, 1, 1], [76, 42, 2, 2], [100, 34, 3, 2], [118, 42, 2, 2], [66, 34, 2, 1], [36, 42, 2, 2]];
   for (const q of cargo) block(...q);
+  for (const [k, c, r] of NV_DECO) if (k !== "ring" && k !== "anchor") block(Math.floor(c), Math.round(r) - 1, 1, 1);
+  for (const [c, r] of NV_LAMPS) block(c, r, 1, 1);
   // convés inferior: paredes em volta, canhões na parede de cima (de frente para as portinholas), cozinha à direita
   for (let r = NV_IN.r0 + 1; r < NV_IN.r1; r++) for (let c = NV_IN.c0 + 1; c < NV_IN.c1; c++) grid[r][c] = 0;
   for (const c of NV_IN.cannons) block(c, NV_IN.r0 + 1, 3, 1);
@@ -28979,7 +28985,7 @@ const NVP = { pl: [184, 126, 80], plL: [199, 153, 92], plD: [108, 60, 74], plS: 
   ir: [111, 116, 128], irL: [185, 190, 200], irD: [59, 63, 72], hu: [125, 86, 67], huL: [157, 95, 62], huD: [108, 60, 74], rp: [201, 154, 90], rpL: [232, 192, 124], rpD: [122, 83, 38],
   win: [255, 194, 90], winD: [255, 150, 46], red: [176, 35, 42], redD: [122, 20, 24], bone: [240, 230, 208] };
 const __c = (a, k = 0) => `rgb(${Math.max(0, Math.min(255, a[0] + k)) | 0},${Math.max(0, Math.min(255, a[1] + k * .7)) | 0},${Math.max(0, Math.min(255, a[2] + k * .45)) | 0})`;
-const NV_TF = ["deck", "deck2", "hull", "wall", "wallport", "port", "portglass", "mast", "flag", "wheel", "cannon", "cannonv", "ball", "balls", "anchor", "coil", "coil2", "bucket",
+const NV_TF = ["cabinfront", "bowsprit", "figure", "stool", "table", "deck", "deck2", "hull", "wall", "wallport", "port", "portglass", "mast", "flag", "wheel", "cannon", "cannonv", "ball", "balls", "anchor", "coil", "coil2", "bucket",
   "grate", "hatchopen", "crate", "crates", "barrel", "barrelopen", "barrels", "fishbarrel", "ring", "lantern", "sea0", "sea1", "sea2", "sea3"];
 function __nvTF(S, k) { const t = S.textures.exists("nvt-" + k) && S.textures.get("nvt-" + k); return t ? t.getSourceImage() : null }
 if (typeof Sd !== "undefined" && !Sd.prototype.__nvTfHook) { Sd.prototype.__nvTfHook = 1;
@@ -29024,6 +29030,20 @@ function __navioBake(B) {
   for (let r = NV_Y0 + 1; r < NV_Y1; r++) { if (r >= 37 && r <= 40) continue; const x = X(NV_QD), y = Y(r); R(NVP.ol, x, y, T, T); R(NVP.rl, x + 2, y, T - 4, T); R(NVP.rlL, x + 2, y, 4, T); R(NVP.ol, x + 14, y, 3, T) }
   for (let k = 0; k < 4; k++) { const x = X(NV_QD) - 30 + k * 12, y = Y(37); R(NVP.ol, x, y, 12, 4 * T); R(__c(NVP.pl, 18 - k * 8), x + 1, y, 10, 4 * T); R(__c(NVP.plL, 10 - k * 6), x + 1, y, 10, 2) }
   for (const r of [36.6, 41]) { const x = X(NV_QD) - 34, y = Y(r); R(NVP.ol, x, y - 30, 8, 34); R(NVP.rlL, x + 2, y - 30, 4, 32); R(NVP.ir, x - 2, y - 34, 12, 6); R(NVP.irL, x - 1, y - 34, 10, 2) }
+  /* p216.173: detalhes — tábuas com tons diferentes, manchas de sal e de piche, poças da chuva com reflexo, sarjeta
+     escura junto às amuradas e a sombra da amurada do fundo sobre o convés */
+  if (dk) {
+    for (let y = Y(NV_Y0) - 8; y < Y(NV_Y1) + 8; y += 8) { let x = X(NV_X0) - rnd() * 200;
+      while (x < X(NV_X1) + 40) { const L = 48 + (rnd() * 6 | 0) * 32, k = rnd(); if (k < .3) { g.fillStyle = "rgba(40,16,24,.13)"; g.fillRect(x, y, L, 8) } else if (k > .78) { g.fillStyle = "rgba(255,226,170,.08)"; g.fillRect(x, y, L, 8) } x += L } }
+    for (let k = 0; k < 70; k++) { const x = X(NV_X0 + 2 + rnd() * (NV_X1 - NV_X0 - 6)), y = Y(NV_Y0 + 1.3 + rnd() * (NV_Y1 - NV_Y0 - 2.3)), w = 14 + rnd() * 40;
+      g.fillStyle = rnd() < .5 ? "rgba(30,14,22,.09)" : "rgba(220,230,220,.06)"; g.beginPath(); g.ellipse(x, y, w, w * .35, 0, 0, 6.28); g.fill() }
+    for (let k = 0; k < 26; k++) { const x = X(NV_X0 + 3 + rnd() * (NV_X1 - NV_X0 - 8)), y = Y(NV_Y0 + 2 + rnd() * (NV_Y1 - NV_Y0 - 3)), w = 18 + rnd() * 34;
+      g.fillStyle = "rgba(60,90,130,.16)"; g.beginPath(); g.ellipse(x, y, w, w * .28, 0, 0, 6.28); g.fill();
+      g.fillStyle = "rgba(190,215,240,.28)"; g.fillRect(x - w * .4, y - 2, w * .5, 2); g.fillRect(x + w * .1, y + 2, w * .25, 1) }
+    const gr = g.createLinearGradient(0, Y(NV_Y0), 0, Y(NV_Y0) + 70); gr.addColorStop(0, "rgba(20,10,20,.55)"); gr.addColorStop(1, "rgba(20,10,20,0)"); g.fillStyle = gr; g.fillRect(0, Y(NV_Y0) - 4, W, 74);
+    for (const sd of [0, 1]) { g.strokeStyle = "rgba(40,18,28,.55)"; g.lineWidth = 6; g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[sd]) + (sd ? -4 : 8)) } g.stroke();
+      g.strokeStyle = "rgba(255,220,160,.12)"; g.lineWidth = 1; g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[sd]) + (sd ? -8 : 12)) } g.stroke() }
+  }
   g.restore();
   // ── amurada do fundo: corrimão grosso, balaústres com o mar entre eles, postes grandes com ponta de ferro
   const along = (side, dy, fn, stepPx) => { let acc = 0, px0 = null, py0 = null; for (let c = NV_X0; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[side]) + dy; if (px0 != null) acc += Math.hypot(px - px0, py - py0); if (px0 == null || acc >= stepPx) { fn(px, py, c); acc = 0 } px0 = px; py0 = py } };
@@ -29033,14 +29053,28 @@ function __navioBake(B) {
   strip(0, -42, 14, NVP.ol); strip(0, -43, 10, NVP.rl); strip(0, -46, 3, NVP.rlL);
   along(0, 0, (x, y) => { R(NVP.ol, x - 10, y - 58, 20, 58); R(NVP.rl, x - 8, y - 56, 16, 56); R(NVP.rlL, x - 8, y - 56, 4, 56); R(NVP.irD, x - 12, y - 64, 24, 12); R(NVP.ir, x - 11, y - 63, 22, 9); R(NVP.irL, x - 11, y - 63, 22, 2); R(NVP.irD, x - 8, y - 58, 2, 2); R(NVP.irD, x + 6, y - 58, 2, 2) }, 112);
   for (let r = NV_Y0; r <= NV_Y1; r++) { R(NVP.ol, X(NV_X0) - 14, Y(r) - 40, 16, T + 40); R(NVP.rl, X(NV_X0) - 12, Y(r) - 40, 12, T + 40); R(NVP.rlL, X(NV_X0) - 12, Y(r) - 40, 3, T + 40) }   // espelho da popa
-  // ── cabine do capitão (fachada no fundo da popa): mapa, estante, velas, porta, janelas acesas
-  { const x = X(NV_X0 + 1), y = Y(NV_Y0 + 1) - 60, w = 6 * T, h = 3 * T + 60; R(NVP.ol, x - 4, y - 8, w + 8, h + 8); { const wl = __nvTF(S, "wall"); if (wl) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let yy = y + h - wl.height; yy > y - wl.height; yy -= wl.height) for (let xx = x; xx < x + w; xx += wl.width) g.drawImage(wl, xx, yy); g.restore() } else for (let yy = y; yy < y + h; yy += 14) { R(__c(NVP.rl, (rnd() - .5) * 16), x, yy, w, 13); R(NVP.ol, x, yy + 13, w, 1) } }
-    R(NVP.ol, x - 6, y - 14, w + 12, 10); R(NVP.rlL, x - 6, y - 14, w + 12, 3);
-    for (const px of [x, x + w - 10]) { R(NVP.ol, px, y - 6, 10, h + 6); R(NVP.rlL, px + 2, y - 6, 3, h + 6) }
-    const mx = x + 18, my = y + 14; R(NVP.ol, mx, my, 54, 38); R("rgb(222,196,140)", mx + 2, my + 2, 50, 34); R("rgb(150,186,140)", mx + 10, my + 10, 16, 12); R("rgb(170,140,90)", mx + 30, my + 8, 14, 18); R(NVP.red, mx + 36, my + 16, 3, 3);
-    const bx = x + w - 62, by = y + 10; R(NVP.ol, bx, by, 44, 52); for (let k = 0; k < 3; k++) { R(NVP.rl, bx + 2, by + 2 + k * 17, 40, 15); for (let b = 0; b < 6; b++) R(__c([[150, 40, 40], [60, 90, 140], [90, 120, 60], [170, 140, 70]][(b + k) % 4]), bx + 4 + b * 6, by + 5 + k * 17, 5, 11) }
-    R(NVP.ol, x + w / 2 - 20, y + h - 70, 40, 70); R([40, 20, 8], x + w / 2 - 17, y + h - 67, 34, 67); R(NVP.rl, x + w / 2 - 17, y + h - 67, 34, 4); R([214, 168, 60], x + w / 2 + 9, y + h - 36, 4, 5);
-    for (const cx of [x + 30, x + w - 40]) { R(NVP.ol, cx - 2, y + h - 34, 10, 16); R([255, 240, 200], cx, y + h - 32, 6, 12); R([255, 196, 90], cx + 1, y + h - 40, 4, 6) } }
+  // ── cabine do capitão (p216.173): telhado de telhas com cumeeira e beiral, parede de tábuas com postes (pacote),
+  //    porta funda, duas janelas de vidro acesas, placa e degrau; sombra no convés. As lanternas acesas vêm em __navioSetup.
+  { const cf = __nvTF(S, "cabinfront"), wl = __nvTF(S, "wall"), pg = __nvTF(S, "portglass");
+    const x = X(NV_X0 + 1), w = 7 * T, yb = Y(NV_Y0 + 4), hw = 132, yw = yb - hw, rh = 76, yr = yw - rh + 10;
+    // sombra no convés
+    const sg = g.createLinearGradient(0, yb, 0, yb + 26); sg.addColorStop(0, "rgba(15,8,16,.55)"); sg.addColorStop(1, "rgba(15,8,16,0)"); g.fillStyle = sg; g.fillRect(x - 10, yb, w + 20, 26);
+    // parede: faixa de cima com tábuas e janelas, embaixo a frente do pacote (postes + porta)
+    R(NVP.ol, x - 3, yw - 3, w + 6, hw + 6);
+    if (wl) { g.save(); g.beginPath(); g.rect(x, yw, w, hw); g.clip(); for (let xx = x; xx < x + w; xx += wl.width) g.drawImage(wl, xx, yw - 30); g.restore() } else R(NVP.rl, x, yw, w, hw);
+    if (cf) { R(NVP.ol, x, yb - cf.height - 2, w, 2); g.drawImage(cf, x + 3 * T - 80, yb - cf.height) }   // a porta do desenho fica alinhada com a porta da cabine (coluna 26)
+    g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, yw, w, 10);
+    for (const wx of [x + 22, x + w - 54]) { if (pg) { R(NVP.ol, wx - 3, yw + 14, 38, 38); g.drawImage(pg, wx, yw + 17); g.fillStyle = "rgba(255,196,96,.45)"; g.fillRect(wx + 7, yw + 24, 18, 18) } R(NVP.rlL, wx - 5, yw + 52, 42, 4); R(NVP.ol, wx - 5, yw + 56, 42, 2) }
+    // placa com a âncora entre as janelas
+    { const px = x + w / 2 - 22, py = yw + 16; R(NVP.ol, px, py, 44, 26); R(NVP.plL, px + 2, py + 2, 40, 22); R(NVP.rl, px + 2, py + 18, 40, 6); g.strokeStyle = __c(NVP.ol); g.lineWidth = 3; g.beginPath(); g.moveTo(px + 22, py + 6); g.lineTo(px + 22, py + 20); g.moveTo(px + 15, py + 10); g.lineTo(px + 29, py + 10); g.stroke(); g.beginPath(); g.arc(px + 22, py + 15, 7, .3, Math.PI - .3); g.stroke() }
+    // telhado: telhas em fileiras, cumeeira e beiral que sobra dos lados
+    for (let k = 0; k < 8; k++) { const yy = yr + k * 9, ex = 18 - k * 1.5; R(NVP.ol, x - ex - 2, yy, w + 2 * ex + 4, 11); for (let xx = x - ex; xx < x + w + ex; xx += 14) { R(k % 2 ? NVP.hu : [140, 82, 70], xx + (k % 2 ? 7 : 0), yy + 1, 13, 8); R(NVP.huL, xx + (k % 2 ? 7 : 0), yy + 1, 13, 2) } }
+    R(NVP.ol, x - 18, yr - 6, w + 36, 9); R(NVP.rl, x - 16, yr - 5, w + 32, 6); R(NVP.rlL, x - 16, yr - 5, w + 32, 2);
+    R(NVP.ol, x - 16, yw - 6, w + 32, 7); R(NVP.rlL, x - 14, yw - 5, w + 28, 2);
+    // degrau na porta
+    { const dx = x + 3 * T - 34; R(NVP.ol, dx, yb - 2, 68, 10); R(NVP.plL, dx + 2, yb - 1, 64, 4); R(NVP.rl, dx + 2, yb + 3, 64, 4) }
+    S.__nvCabin = { x, w, yb, yw };
+  }
   // ── leme (pacote)
   { const wh = __nvTF(S, "wheel"), cx = X(30) + T / 2, cy = Y(38) + T; if (wh) g.drawImage(wh, cx - wh.width / 2, cy + 26 - wh.height) }
   // ── grade do porão (duas grades do pacote) e a escotilha aberta para o convés inferior
@@ -29065,13 +29099,17 @@ function __navioBake(B) {
   { let acc = 0, p0 = null; for (let c = NV_X0; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[1]); if (p0) acc += Math.hypot(px - p0[0], py - p0[1]); if (!p0 || acc > 150) { acc = 0; FR(NVP.irD, px - 11, py - 34, 22, 34); FR(NVP.ir, px - 10, py - 33, 20, 32); FR(NVP.irL, px - 10, py - 33, 20, 3); FR(NVP.irD, px - 6, py - 26, 3, 3); FR(NVP.irD, px + 3, py - 26, 3, 3); FR(NVP.irD, px - 6, py - 12, 3, 3); FR(NVP.irD, px + 3, py - 12, 3, 3) } p0 = [px, py] } }
   ft.refresh(); S.add.image(ox, fy0 + oy, fk).setOrigin(0).setDepth((NV_Y1 + 3) * T);
   // ── peças com profundidade: barris, caixotes, baú, sacos, canhões, balas, cordas, bandeira
-  __nvProps(S); const put = (k, x, y, fl, fy) => S.add.image(x, y, S.textures.exists("nvt-" + k) ? "nvt-" + k : "nv-" + k).setOrigin(.5, 1).setDepth(y).setFlipX(!!fl).setFlipY(!!fy);
+  __nvProps(S); const put = (k, x, y, fl, fy) => { const im = S.add.image(x, y, S.textures.exists("nvt-" + k) ? "nvt-" + k : "nv-" + k).setOrigin(.5, 1).setDepth(y).setFlipX(!!fl).setFlipY(!!fy);
+    S.add.ellipse(x, y - 2, im.width * .9, Math.max(6, im.width * .28), 0x140a10, .35).setDepth(-1.5); return im };
   const pick = a => a[(rnd() * a.length) | 0];
   for (const [c, r, w, h] of B.level.__nvCargo) { const x = c * T, y = (r + h) * T; if (w >= 2) { put(pick(["crates", "crate"]), x + 16, y); put(pick(["barrels", "barrel", "fishbarrel"]), x + w * T - 10, y + 2); h >= 2 && put("barrel", x + 20, y - 34) } else put(pick(["barrel", "barrelopen"]), x + 16, y + 2) }
   for (const c of [58, 70, 96, 106]) { put("cannonv", c * T + 48, (NV_Y1 - 1) * T + 14); put("cannonv", c * T + 48, (NV_Y0 + 2) * T + 10, !1, !0); put("balls", c * T + 100, (NV_Y0 + 2) * T + 4) }
   put("chest2", 102 * T, 36 * T); put("barrels", 99 * T, 36 * T); put("fishbarrel", 50 * T, 44 * T); put("chest2", 38 * T, 35 * T + 6);
   for (const [c, r] of [[64, 37], [80, 41], [104, 38], [38, 37], [122, 39]]) S.add.image(c * T + 16, r * T + 16, S.textures.exists("nvt-coil") ? "nvt-coil" : "nv-coil").setDepth(r * T - 10);
-  for (const [k, c, r] of [["ring", 44, 35], ["bucket", 72, 43], ["ring", 110, 35], ["anchor", 126, 37]]) S.textures.exists("nvt-" + k) && put(k, c * T, r * T);
+  for (const [k, c, r] of NV_DECO) S.textures.exists("nvt-" + k) && put(k, c * T, r * T);
+  // gurupés e carranca na ponta da proa
+  S.textures.exists("nvt-bowsprit") && S.add.image(NV_X1 * T - 18, ((NV_Y0 + NV_Y1) / 2) * T - 8, "nvt-bowsprit").setOrigin(0, .5).setScale(1.5).setDepth((NV_Y1 + 3) * T + 2);
+  S.textures.exists("nvt-figure") && S.add.image(NV_X1 * T - 34, ((NV_Y0 + NV_Y1) / 2) * T + 70, "nvt-figure").setOrigin(.5, 1).setDepth((NV_Y1 + 3) * T + 3);
   S.textures.exists("nvt-flag") ? S.add.image(88 * T, (NV_Y0 - .4) * T - 300, "nvt-flag").setOrigin(.5, 1).setDepth((NV_MASTS[1][1] + 1) * T + 6) : S.add.image(88 * T - 70, (NV_Y0 - .2) * T, "nv-banner").setOrigin(.5, 0).setDepth(NV_Y0 * T - 2);
   B.groundLayer?.setVisible(!1); B.wallLayer?.setVisible(!1);
   S.__nvShip = { ox, oy, W, H, T, hullH };
@@ -29152,7 +29190,18 @@ function __navioSetup(S) {
       ropes.lineStyle(2, 0x2a1a0e, .8); L.forEach(([a, b, c2, d]) => ropes.lineBetween(a, b, c2, d));
       ropes.lineStyle(1, 0x6a4a26, .7); for (let q = .06; q < .9; q += .055) for (let k = 0; k < 2; k++) { const A = L[k], B = L[k + 1]; ropes.lineBetween(A[0] + (A[2] - A[0]) * q, A[1] + (A[3] - A[1]) * q, B[0] + (B[2] - B[0]) * q, B[1] + (B[3] - B[1]) * q) } } }
   // lanternas acesas nos mastros e na popa (luzes do jogo, se houver o sistema)
-  const lamps = [[60, 36], [88, 36], [114, 36], [24, 35], [44, 43]].map(([c, r]) => { const x = c * T, y = r * T; __nvLampTex(S); S.add.image(x, y + 6, "nv-lamp").setOrigin(.5, 0).setDepth(r * T + 40); const gl = S.add.image(x, y + 20, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb050).setScale(.55).setAlpha(.55).setDepth(9e3); S.tweens.add({ targets: gl, alpha: { from: .4, to: .65 }, duration: 600 + Math.random() * 400, yoyo: !0, repeat: -1 }); return gl });
+  // lanternas: as três da missão em postes no convés (visíveis, longe das velas) e as de enfeite na popa
+  if (!S.textures.exists("nv-post")) { const t = S.textures.createCanvas("nv-post", 14, 84), q = t.getContext(); q.fillStyle = __c(NVP.ol); q.fillRect(4, 0, 6, 80); q.fillRect(0, 76, 14, 8); q.fillStyle = __c(NVP.rl); q.fillRect(5, 0, 4, 78); q.fillStyle = __c(NVP.rlL); q.fillRect(5, 0, 1, 78); q.fillStyle = __c(NVP.rl); q.fillRect(1, 77, 12, 6); q.fillRect(5, 2, 10, 3); t.refresh() }
+  const lampAt = (x, base, post) => { __nvLampTex(S); let lt = null;
+    if (post) { S.add.image(x, base, "nv-post").setOrigin(.5, 1).setDepth(base); S.add.ellipse(x, base - 2, 22, 7, 0x140a10, .35).setDepth(-1.5) }
+    lt = S.add.image(x + (post ? 6 : 0), base - (post ? 84 : 0), S.textures.exists("nvt-lantern") ? "nvt-lantern" : "nv-lamp").setOrigin(.5, 0).setDepth(base + 1);
+    const gl = S.add.image(lt.x, lt.y + 12, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb050).setScale(.55).setAlpha(.55).setDepth(9e3); gl.__lamp = lt; gl.__base = base;
+    S.tweens.add({ targets: gl, alpha: { from: .4, to: .65 }, duration: 600 + Math.random() * 400, yoyo: !0, repeat: -1 }); return gl };
+  const lamps = [...NV_LAMPS.map(([c, r]) => { const gl = lampAt(c * T + 16, (r + 1) * T - 2, !0); gl.y = gl.__base - 70; return gl }),
+    lampAt(44 * T, 43 * T + 6, !1)];
+  const CB = S.__nvCabin; if (CB) for (const lx of [CB.x + 3 * T - 42, CB.x + 3 * T + 26]) lampAt(sh.ox + lx, sh.oy + CB.yb - 64, !1)
+  // bandeira pirata no alto do mastro grande
+  S.textures.exists("nvt-flag") && S.add.image(NV_MASTS[1][0] * T, (NV_MASTS[1][1] + 1) * T - 440, "nvt-flag").setOrigin(.5, 1).setDepth((NV_MASTS[1][1] + 1) * T + 5);
   // chuva (na tela) e relâmpagos
   const cam = S.cameras.main, rain = S.add.graphics().setScrollFactor(0).setDepth(9500), drops = Array.from({ length: 160 }, () => [Math.random() * cam.width, Math.random() * cam.height, 6 + Math.random() * 8]);
   const night = S.add.rectangle(0, 0, cam.width * 3, cam.height * 3, 0x061020, .28).setOrigin(0).setScrollFactor(0).setDepth(9400);
@@ -29160,6 +29209,8 @@ function __navioSetup(S) {
   let nextBolt = 4000;
   S.__nv = { sea, crest, crest2, foam, wake, masts, ropes, lamps, rain, drops, night, flash };
   S.events.on("update", S.__nvUpd = (t, dms) => {
+    try { const P = S.player; if (P) for (const m of masts) { const inS = Math.abs(P.x - m.x) < 112 && P.y < m.y - 10 && P.y > m.y - 445; m.setAlpha(m.alpha + ((inS ? .35 : 1) - m.alpha) * .15) }
+      for (const g of lamps) g.__lamp && g.__lamp.setTint(g.alpha < .2 ? 0x55505a : 0xffffff) } catch (e) {}
     const dt2 = Math.min(dms, 50) / 1000;
     sea.tilePositionX += 18 * dt2; sea.tilePositionY = Math.sin(t / 2600) * 10; crest.tilePositionX += 34 * dt2; crest.tilePositionY = Math.sin(t / 1800) * 14; crest2.tilePositionX -= 12 * dt2; crest2.tilePositionY += 6 * dt2;
     const zz = S.__nvInside ? 1.62 : NV_ZOOM; cam.zoom !== zz && cam.setZoom(zz);
@@ -30896,7 +30947,9 @@ window.__dbgRift = (S, b) => __onRiftBossKilled(S, b);   // testes (scripts/qa)
 
 /* ══ p216.168: o Curtidor sai do Refúgio (pacote de arte diferente dos outros moradores) ═════════════════════════ */
 try { Fl.prototype.__hunter = function () { this.hunter = null } } catch (e) {}
-{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { const r = C0.apply(this, arguments); try {
+/* p216.173: a cena do Refúgio é reaproveitada — marcas de "já montado" precisam zerar a cada entrada (sem isto o
+   Scarps sumia da Doca na segunda visita ao Refúgio na mesma sessão, ex.: voltar do navio pelo menu) */
+{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { this.__tb = 0; this.__tbSpr = null; const r = C0.apply(this, arguments); try {
     this.inters = (this.inters || []).filter(o => o.id !== "hunter");
     const tx = __L3("CURTIDOR", "TANNER", "CURTIDOR"); for (const o of this.children.list) if (o.type === "Text" && o.text === tx) o.destroy();
     for (const o of [...(this.labels || [])]) if (o?.text === tx) { o.destroy?.(); this.labels.splice(this.labels.indexOf(o), 1) }
@@ -30964,7 +31017,7 @@ function __scarpsDock(H) {
     return r } }
 window.__dbgNvEnd = (S) => __nvGorgonEnd(S);   // testes (scripts/qa)
 /* a cena Game é reaproveitada: sem isto, depois do navio qualquer fase seguinte ainda se achava "navio" */
-{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; const r = C0.apply(this, arguments);
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; this.__riftExit = 0; const r = C0.apply(this, arguments);
     /* sai do Refúgio descansado: o navio começa com a vida cheia */
     if (this.isNavio) { const full = () => { try { const P = this.player; if (P?.maxHp && !P.dead) { P.hp = P.maxHp; this.game.events.emit("hud:hp", P.hp, P.maxHp) } } catch (e) {} };
       full(); this.time.delayedCall(60, full); this.time.delayedCall(600, full) }
@@ -30994,5 +31047,38 @@ function __nvToDock(S, ms) {
     this.game.events.emit("ui:banner", __L3("VOCÊ CAIU! O SCARPS TE ARRASTA DE VOLTA AO BOTE...", "YOU FELL! SCARPS DRAGS YOU BACK TO THE BOAT...", "¡CAÍSTE! SCARPS TE ARRASTRA DE VUELTA AL BOTE..."), "#e05a4a");
     __nvToDock(this, 1800) } }
 window.__dbgNvSave = (S) => __nvSave(S);   // testes (scripts/qa)
+
+/* ══ p216.173: cópia de segurança dos heróis da campanha (só neste aparelho, chave "dg-bak:camp", fora da nuvem) ══
+   Cada save "dungeon-crawler:save:cN" atualiza a cópia do herói daquela classe (a de maior nível). Se um herói some
+   dos espaços sem ter sido apagado pela lixeira nem trocado por "Novo jogo" — como aconteceu quando o navio antigo
+   gravou um herói de nível 1 por cima do save —, ao abrir o menu principal ele volta para um espaço vazio. */
+{
+  const SP = Storage.prototype, S0 = SP.setItem, RX = /^dungeon-crawler:save:c(\d)$/, BK = "dg-bak:camp";
+  const getB = () => { try { return JSON.parse(localStorage.getItem(BK) || "{}") || {} } catch (e) { return {} } };
+  const putB = b => { try { S0.call(localStorage, BK, JSON.stringify(b)) } catch (e) {} };
+  SP.setItem = function (k, v) {
+    const r = S0.apply(this, arguments);
+    try { const m = this === window.localStorage && typeof k === "string" && k.match(RX); if (m) { const d = JSON.parse(v), c = d?.player?.classId, lv = +d?.player?.level || 1;
+      if (c) { const b = getB(), e = b[c]; if (!e || lv >= e.lvl) { b[c] = { slot: +m[1], lvl: lv, t: Date.now(), v }; putB(b) } } } } catch (e) {}
+    return r;
+  };
+  const forget = sl => { try { const d = JSON.parse(localStorage.getItem(Wt("campaign", sl)) || "null"), c = d?.player?.classId; if (c) { const b = getB(); delete b[c]; putB(b) } } catch (e) {} };
+  { const K0 = Kr; Kr = function (c = 1, i = "campaign") { i === "campaign" && forget(c); return K0.apply(this, arguments) } }
+  { const N0 = $o.prototype.__startNewGame; if (N0) $o.prototype.__startNewGame = function () { try { forget(this.game.registry.get("save:slot") ?? 1) } catch (e) {} return N0.apply(this, arguments) } }
+  window.__campBakRestore = function () {
+    const out = []; try { const b = getB(), have = new Set(), empty = [];
+      for (let n = 1; n <= 3; n++) { const raw = localStorage.getItem(Wt("campaign", n)); if (!raw) { empty.push(n); continue }
+        try { const d = JSON.parse(raw), c = d?.player?.classId, e = c && b[c];
+          /* mesmo herói, mas com 2+ níveis a menos sem "Novo jogo": foi gravado por cima — volta a cópia */
+          if (e?.v && e.slot === n && (+d.player.level || 1) + 2 <= e.lvl) { S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]) }
+          c && have.add(c) } catch (e) {} }
+      for (const [c, e] of Object.entries(b)) { if (have.has(c) || !e?.v) continue; const n = empty.shift(); if (!n) break;
+        S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]); console.warn(`[DEPTHGATE] herói ${c} (nível ${e.lvl}) tinha sumido dos saves da campanha — recuperado no espaço ${n}`) }
+    } catch (e) {} return out };
+  const C0 = $o.prototype.create;
+  $o.prototype.create = function () { let r0 = []; try { r0 = window.__campBakRestore() } catch (e) {} const r = C0.apply(this, arguments);
+    try { if (r0.length) this.time.delayedCall(600, () => { try { this.showModal?.(__L3("HERÓI RECUPERADO", "HERO RECOVERED", "HÉROE RECUPERADO"), r0.map(([c, n, l]) => __L3(`${__HN?.[c] || c} (nível ${l}) voltou para o espaço ${n} da campanha.`, `${__HN?.[c] || c} (level ${l}) is back in campaign slot ${n}.`, `${__HN?.[c] || c} (nivel ${l}) volvió al espacio ${n} de la campaña.`)).join("\n"), [{ label: "OK", action: () => {} }]) } catch (e) {} }) } catch (e) {}
+    return r }
+}
 
 /*__AJUSTES__*/

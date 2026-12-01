@@ -22,9 +22,10 @@ P = {
   "grate": (B, (128, 112, 160, 144)), "hatch": (B, (160, 112, 192, 144)), "hatchopen": (B, (192, 112, 224, 144)),
   "crate": (B, (128, 144, 144, 176)), "crates": (B, (144, 144, 160, 176)), "barrel": (B, (160, 144, 176, 176)), "barrelopen": (B, (176, 144, 192, 176)),
   "barrels": (B, (208, 144, 240, 176)), "fishbarrel": (B, (240, 144, 256, 176)), "ring": (B, (208, 176, 224, 192)), "lantern": (B, (224, 176, 240, 192)),
-  "table": (B, (208, 192, 240, 224)), "ladder": (B, (0, 208, 16, 256)),
+  "table": (B, (208, 192, 240, 224)), "ladder": (B, (0, 208, 16, 256)), "stool": (B, (48, 16, 64, 32)),
+  "cabinfront": (E, (0, 224, 96, 256)), "bowsprit": (E, (32, 48, 80, 64)), "figure": (E, (112, 16, 128, 48)),
 }
-TWO = {"deck", "deck2", "hull", "wall", "wallport", "stairs", "port", "portglass", "mast", "nest", "flag", "grate", "hatch", "hatchopen", "ladder", "wheel"}
+TWO = {"deck", "deck2", "hull", "wall", "wallport", "stairs", "port", "portglass", "mast", "nest", "flag", "grate", "hatch", "hatchopen", "ladder", "wheel", "cabinfront", "bowsprit", "figure"}
 for k, (im, box) in P.items():
     t = im.crop(box); bb = t.getbbox()
     if k not in ("deck", "deck2", "hull", "wall", "wallport", "port", "portglass") and bb: t = t.crop(bb)

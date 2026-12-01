@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.172 · cache ded-web-v6.25.3-heroi-folhas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.173 · cache ded-web-v6.25.4-navio-detalhes)
+
+P216.173 — NAVIO MAIS DETALHADO, SCARPS NÃO SOME MAIS, CÓPIA DOS HERÓIS DA CAMPANHA
+- Scarps sumia da Doca na segunda visita ao Refúgio na mesma sessão (ex.: sair do navio pelo menu e voltar): a marca
+  de "já colocado" ficava na cena reaproveitada. Zera a cada entrada. O mesmo para o portal de volta da Fenda.
+- Cópia de segurança dos heróis da campanha neste aparelho ("dg-bak:camp", fora da nuvem): guarda o save de maior
+  nível de cada classe. Ao abrir o menu, um herói que sumiu dos espaços (sem lixeira/Novo jogo) volta para um espaço
+  vazio, e um save gravado por cima com 2+ níveis a menos volta para a cópia, com aviso na tela. Não recupera o que
+  foi perdido antes desta versão (o navio antigo, até a p216.169, gravava um herói de nível 1 por cima do save).
+- Navio: tábuas com tons variados, manchas, poças da chuva com reflexo, sarjeta e sombra da amurada; peças com sombra;
+  mais peças do pacote espalhadas (balde, banquinho, mesa, barris, caixotes, cordas); gurupés e carranca na proa;
+  bandeira pirata no mastro grande; velas ficam transparentes quando o herói passa atrás delas.
+- Cabine do capitão refeita: telhado de telhas com cumeeira e beiral, parede de tábuas com postes e porta (pacote),
+  janelas acesas, placa com âncora, degrau, lanternas acesas na porta e sombra no convés.
+- As três lanternas da missão ficam em postes no convés (antes ficavam no alto dos mastros, atrás das velas): apagadas
+  aparecem escuras, acesas brilham.
 
 P216.172 — HERÓI COM TODAS AS FOLHAS JÁ NA PRIMEIRA FASE
 - Na primeira fase depois de abrir o jogo (a Floresta inicial) o herói ficava só com o desenho de perfil: sem andar e
