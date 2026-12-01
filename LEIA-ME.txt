@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.170 · cache ded-web-v6.25.1-navio-save)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.171 · cache ded-web-v6.25.2-navio-tf)
+
+P216.171 — NAVIO COM A ARTE DO PACOTE "TIME FANTASY — SHIPS"
+- scripts/build_navio_tf.py recorta as peças do pacote (versão de 16 px) e grava em assets/pixel-art/navio/tf/: chão,
+  casco e paredes em 2x (grade de 32 px), mastros com velas, leme e grades em 2x, e as peças soltas em 3x (no tamanho
+  dos heróis): barris, caixotes, canhões, balas, cordas, âncora, boia, balde, bandeira, mar animado (4 quadros).
+- O convés, o casco com vigias, a cabine do capitão, o leme, as grades do porão, a escotilha, os mastros, o mar e o
+  piso/paredes do convés inferior e do porão agora usam essas peças. O que ainda é desenhado à mão (amuradas, escada do
+  tombadilho) passou para a paleta do pacote. Peças que o pacote não tem (baú, sacos) continuam as antigas.
 
 P216.170 — SCARPS FERIDO NO CONVÉS; NAVIO COM O HERÓI DA CAMPANHA E SEM SAVE QUEBRADO
 - Sem poses de andar/atacar, o Scarps não segue mais o herói: fica parado no convés (perto da escada da popa), ferido,
