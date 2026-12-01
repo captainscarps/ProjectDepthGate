@@ -36,7 +36,7 @@ VOZES = {  # vozes brasileiras da biblioteca do ElevenLabs (o mesmo timbre lê o
     "farias": "Hsrdp9vv51A8JfLqfIH8",        # Jaan — senhor idoso, voz grossa e séria
     "maria": "OB6x7EbXYlhG4DDTB1XU",
     "bruxa": "HReOQZPV9tH5iTEnSbGo",          # Bianca — idosa, rouca e travessa: a Bruxa das Sepulturas
-    "scarps": "sNOgqySaECh2Vh5sDQNY",        # Dantas — grave, um pouco rouca: o Capitão Scarps (missão do navio)
+    "scarps": "rnJZLKxtlBZt77uIED10",        # Sergio — rouco, de comando: o Capitão Scarps (missão do navio; antes Dantas)
     "tobias": "362PVGN0qz9gh4Hb4qdA",        # Jairo Moraes — senhor de 60 anos: o pescador Tobias
     "bento": "td1pAqucJKi0fIG1UBXD",         # Luiz — jovem: o marujo Bento
     "vigia": "FCz3L3RfMxGO6lqZOqrl",         # Carlos Augusto — grave e enérgico: o vigia
@@ -46,6 +46,7 @@ VOZES = {  # vozes brasileiras da biblioteca do ElevenLabs (o mesmo timbre lê o
     "menino_v": "4dlXQwYXFHlCAUmQAu9j",      # Zozo um pouco mais agudo: o menino da "Criança Perdida" no Refúgio
     "alline": "MPDBOuBk4rkLBByX9RF4",        # Keren — moça brasileira de voz doce e natural (a dona dos gatos)         # Michelle — jovem de uns 20 anos, doce e animada        # Graziella (voz brasileira infantil), afinada mais aguda: menina
 }
+VSET = {"scarps": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True}}   # interpretação mais forte (amostra escolhida)
 PITCH = {"olivia": 1.16, "menino_v": 1.1, "tico": 1.14, "grumete": 1.12, "morvan": .86}   # sobe o tom sem mudar a duração (ffmpeg asetrate + atempo)
 CLASSES = ["WARRIOR", "BERSERKER", "ARCHER", "HUNTER", "DRUID", "NECROMANCER", "MAGE", "ROGUE", "SHAMAN"]
 
@@ -63,7 +64,7 @@ def jobs():
             for lang, text in (("pt", pt), ("en", en)):
                 if v == "hero":
                     for c in (["WARRIOR"] if scene.startswith("dv_") else CLASSES): out.append(dict(id=lid, lang=lang, text=text, voice=CAST[c], cls=c, keys=(pt, en, es)))
-                else: out.append(dict(id=lid, lang=lang, text=text, voice=(CAST[v[4:]] if v.startswith("cls:") else VOZES[v]), cls=None, keys=(pt, en, es), pitch=PITCH.get(v)))
+                else: out.append(dict(id=lid, lang=lang, text=text, voice=(CAST[v[4:]] if v.startswith("cls:") else VOZES[v]), cls=None, keys=(pt, en, es), pitch=PITCH.get(v), who=v))
     return out
 
 def main():
@@ -71,7 +72,8 @@ def main():
     def done(j):
         d = man["d"].get(j["id"], {})
         return (d.get("byClass", {}).get(j["lang"], {}).get(j["cls"]) if j["cls"] else d.get(j["lang"])) and not redo and d.get("vk")
-    todo = [j for j in J if not done(j)]
+    so = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--so=")), None)   # --so=scarps: só esse personagem
+    todo = [j for j in J if not done(j) and (not so or j.get("who") == so)]
     print(len(todo), "gravações ·", sum(len(R.clean(j["text"])) for j in todo), "caracteres")
     if "--executar" not in sys.argv: return
     key = R.api_key(); ok = fail = 0
@@ -80,7 +82,7 @@ def main():
         out = os.path.join(VOICE, j["lang"], f"{j['id']}-{j['cls']}.mp3" if j["cls"] else f"{j['id']}.mp3")
         try:
             mp3 = R.req(key, "POST", f"/v1/text-to-speech/{j['voice']}?output_format=mp3_44100_128",
-                        {"text": text, "model_id": "eleven_v4", "language_code": "pt" if j["lang"] == "pt" else "en", "voice_settings": R.SETTINGS}, raw=True)
+                        {"text": text, "model_id": "eleven_v4", "language_code": "pt" if j["lang"] == "pt" else "en", "voice_settings": VSET.get(j.get("who"), R.SETTINGS)}, raw=True)
         except Exception as e:
             fail += 1; print(f"[{n}/{len(todo)}] ERRO {out}: {e}")
             if "HTTP 401" in str(e) or "quota" in str(e): break

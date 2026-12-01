@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.175 · cache ded-web-v6.25.6-gorgonas-painel)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.176 · cache ded-web-v6.25.7-scarps-sergio)
+
+P216.176 — CAPITÃO SCARPS COM VOZ NOVA (SÉRGIO) E FALAS DA DOCA DUBLADAS
+- Voz do Scarps trocada de Dantas para Sergio (rnJZLKxtlBZt77uIED10), escolhida entre 3 amostras; interpretação
+  mais forte (VSET em gravar_valdrak.py: stability .45, style .3). As 24 falas dele (pt e en, 48 arquivos) foram
+  regravadas, incluindo as 2 da Doca que estavam sem voz (n1_espera e n8_depois).
+- gravar_valdrak.py: opção --so=<personagem> regrava só aquele personagem (ex.: --so=scarps --refazer).
 
 P216.175 — GÓRGONAS AO CONTINUAR, PAINEL DA MISSÃO ATUAL E DIÁLOGO SEM FOLHEAR PELO ANALÓGICO
 - Górgonas sumidas (limpeza-assets.js __bossOfLevel + navio.js __nvGorgons): o "Continuar" do navio chega como
