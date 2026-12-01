@@ -1,4 +1,20 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.177 · cache ded-web-v6.25.8-navio-casco)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.178 · cache ded-web-v6.25.9-navio-colisao)
+
+P216.178 — NAVIO SEM BARREIRAS INVISÍVEIS E MAIS LEVE
+- Colisão pelo desenho (navio.js): o chão andável segue a linha das amuradas (de baixo da parede do fundo — a fileira
+  junto a ela era barreira invisível — até antes da capa da amurada da frente, por baixo da qual dava para andar; na
+  proa dava até para pisar no casco). Peças (carga, canhões, balas, baús, barris, mesa, banquinho, balde) bloqueiam a
+  base do que está desenhado, calculada em __navioBake; as que apareciam sem bloquear (baús, barris extras, metade da
+  mesa) passaram a bloquear, e as que bloqueavam a mais (canhões com 3 casas, mastros 2×2) ficaram do tamanho certo.
+  Mastro no meio da casa (1 casa no pé). Parapeito do tombadilho e cabine fecham a fileira nova de cima. Ondas de
+  esqueletos nascem na primeira/última fileira andável. Conferido: convés numa área só (1056 casas) e todos os pontos
+  da missão alcançáveis.
+- Texturas em pedaços de 1024 px (__nvChunks): o convés tinha 4288 px de largura, acima do limite de 4096 de muitos
+  celulares; pedaços fora da tela não são desenhados. Interiores também. Chaves fixas (ao voltar ao navio, as antigas
+  saem — antes cada visita deixava texturas novas na memória).
+- Por quadro: cordame virou imagem (antes ~7.800 comandos de linha redesenhados a cada quadro → ~2.300 no total),
+  sombras das peças pintadas no chão (−37 objetos), espuma só perto da câmera e nenhuma dentro do navio.
+  Objetos desenhados por quadro: 130 → 85.
 
 P216.177 — CORVO DO MAR COM FORMA DE NAVIO (PACOTE TIME FANTASY — SHIPS)
 - Forma (navio.js __nvEdge/__nvHullB): popa arredondada atrás da cabine (o convés começa em NV_XS = 16) e proa longa que

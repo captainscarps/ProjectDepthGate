@@ -35,21 +35,28 @@ function __nvHullB(c) {   // fundo do casco (linhas) em cada coluna
   let p = 1; if (c < NV_X0 + 8) p = .5 + .5 * sm((c - NV_XS) / (NV_X0 + 8 - NV_XS)); if (c > 96) p = Math.min(p, 1 - .88 * Math.pow((c - 96) / (NV_X1 - 96), 1.35));
   return e[1] + 4.6 * p;
 }
+/* p216.178: canvas grande vira pedaços de 1024 px — muitos celulares não aceitam textura com mais de 4096 px, e
+   pedaços fora da tela não são desenhados (corte da câmera). Chaves fixas: ao voltar ao navio, os antigos saem. */
+function __nvChunks(S, cv, x, y, depth, tag) { const out = [], CW = 1024;
+  for (let sx = 0, i = 0; sx < cv.width; sx += CW, i++) { const w = Math.min(CW, cv.width - sx), k = tag + "-" + i;
+    S.textures.exists(k) && S.textures.remove(k); const t = S.textures.createCanvas(k, w, cv.height), g = t.getContext(); g.imageSmoothingEnabled = !1;
+    g.drawImage(cv, sx, 0, w, cv.height, 0, 0, w, cv.height); t.refresh(); out.push(S.add.image(x + sx, y, k).setOrigin(0).setDepth(depth)) }
+  cv.width = cv.height = 0; return out }
+const __nvCv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = !1; return [c, g] };
 function __nvDeckRow(c) { const e = __nvEdge(c); return e && [Math.round(e[0]), Math.round(e[1])] }
 function __buildNavioLevel(cfg = {}) {
   const C = NV_C, R = NV_R, grid = Array.from({ length: R }, () => new Array(C).fill(1));
-  for (let c = 0; c < C; c++) { const rr = __nvDeckRow(c); if (!rr) continue; for (let r = rr[0] + 1; r < rr[1]; r++) grid[r][c] = 0 }
+  // p216.178: andável onde se vê chão — de baixo da parede do fundo (a fileira junto a ela era barreira invisível) até
+  // antes da capa da amurada da frente (antes dava para andar por baixo dela e, na proa, sobre o casco)
+  for (let c = 0; c < C; c++) { const e = __nvEdge(c); if (!e) continue; for (let r = Math.ceil(e[0] - .75); r <= Math.floor(e[1] - 1.5); r++) grid[r][c] = 0 }
   const block = (c0, r0, w, h) => { for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) if (grid[r]?.[c] !== undefined) grid[r][c] = 1 };
   // tombadilho (popa elevada): parapeito na borda, escada no meio
-  for (let r = NV_Y0 + 1; r < NV_Y1; r++) if (r < 37 || r > 40) grid[r][NV_QD] = 1;
+  for (let r = NV_Y0; r < NV_Y1; r++) if (r < 37 || r > 40) grid[r][NV_QD] = 1;
   block(30, 38, 1, 2);                                     // leme
-  block(NV_X0 + 1, NV_Y0 + 1, 7, 3);                       // cabine do capitão (parede do fundo)
-  for (const [c, r] of NV_MASTS) block(c - 1, r - 1, 2, 2); // pés dos mastros
+  block(NV_X0 + 1, NV_Y0, 7, 4);                           // cabine do capitão (parede do fundo)
+  for (const [c, r] of NV_MASTS) block(c, r, 1, 1);         // pé do mastro (o poste fica no meio da casa)
   block(86, 41, 4, 2);                                     // grade do porão (fechada)
-  for (const c of [58, 70, 96, 106]) { block(c, NV_Y1 - 2, 3, 1); block(c, NV_Y0 + 1, 3, 1) }   // canhões
-  const cargo = [[52, 34, 2, 2], [54, 36, 1, 1], [76, 42, 2, 2], [100, 34, 3, 2], [118, 42, 2, 2], [66, 34, 2, 1], [36, 42, 2, 2]];
-  for (const q of cargo) block(...q);
-  for (const [k, c, r] of NV_DECO) if (k !== "ring" && k !== "anchor") block(Math.floor(c), Math.round(r) - 1, 1, 1);
+  const cargo = [[52, 34, 2, 2], [54, 36, 1, 1], [76, 42, 2, 2], [100, 34, 3, 2], [118, 41, 2, 2], [66, 34, 2, 1], [36, 42, 2, 2]];   // canhões, carga e peças: bloqueio pelo desenho
   for (const [c, r] of NV_LAMPS) block(c, r, 1, 1);
   // convés inferior: paredes em volta, canhões na parede de cima (de frente para as portinholas), cozinha à direita
   for (let r = NV_IN.r0 + 1; r < NV_IN.r1; r++) for (let c = NV_IN.c0 + 1; c < NV_IN.c1; c++) grid[r][c] = 0;
@@ -112,7 +119,7 @@ function __navioBake(B) {
   const S = B.scene; if (!B.level?.__organicGrid) return !1;
   for (let r = 0; r < B.rows; r++) for (let c = 0; c < B.cols; c++) B.grid[r][c] = B.level.__organicGrid[r]?.[c] ?? 1;
   const T = typeof dt !== "undefined" ? dt : 32, ox = (NV_XS - 4) * T, oy = (NV_Y0 - 6) * T, W = (NV_X1 - NV_XS + 10) * T, H = (NV_Y1 - NV_Y0 + 8) * T;
-  const key = "nvb-" + Date.now(), tx = S.textures.createCanvas(key, W, H), g = tx.getContext(); g.imageSmoothingEnabled = !1;
+  const [gcv, g] = __nvCv(W, H);
   let sd = 1234567; const rnd = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
   const X = c => c * T - ox, Y = r => r * T - oy, R = (col, x, y, w, h) => { g.fillStyle = typeof col === "string" ? col : __c(col); g.fillRect(x, y, w, h) };
   const E = c => __nvEdge(Math.min(NV_X1, Math.max(NV_XS, c))), STEP = .25;
@@ -125,7 +132,7 @@ function __navioBake(B) {
   else { R(NVP.plD, 0, 0, W, H) }
   // tombadilho (popa) mais escuro + escada com corrimão
   g.fillStyle = "rgba(60,24,6,.22)"; g.fillRect(X(NV_XS), Y(NV_Y0), X(NV_QD) - X(NV_XS), Y(NV_Y1) - Y(NV_Y0) + 8);
-  for (let r = NV_Y0 + 1; r < NV_Y1; r++) { if (r >= 37 && r <= 40) continue; const x = X(NV_QD), y = Y(r); R(NVP.ol, x, y, T, T); R(NVP.rl, x + 2, y, T - 4, T); R(NVP.rlL, x + 2, y, 4, T); R(NVP.ol, x + 14, y, 3, T) }
+  for (let r = NV_Y0; r < NV_Y1; r++) { if (r >= 37 && r <= 40) continue; const x = X(NV_QD), y = Y(r); R(NVP.ol, x, y, T, T); R(NVP.rl, x + 2, y, T - 4, T); R(NVP.rlL, x + 2, y, 4, T); R(NVP.ol, x + 14, y, 3, T) }
   for (let k = 0; k < 4; k++) { const x = X(NV_QD) - 30 + k * 12, y = Y(37); R(NVP.ol, x, y, 12, 4 * T); R(__c(NVP.pl, 18 - k * 8), x + 1, y, 10, 4 * T); R(__c(NVP.plL, 10 - k * 6), x + 1, y, 10, 2) }
   for (const r of [36.6, 41]) { const x = X(NV_QD) - 34, y = Y(r); R(NVP.ol, x, y - 30, 8, 34); R(NVP.rlL, x + 2, y - 30, 4, 32); R(NVP.ir, x - 2, y - 34, 12, 6); R(NVP.irL, x - 1, y - 34, 10, 2) }
   /* p216.173: detalhes — tábuas com tons diferentes, manchas de sal e de piche, poças da chuva com reflexo, sarjeta
@@ -180,12 +187,11 @@ function __navioBake(B) {
   // ── grade do porão (duas grades do pacote) e a escotilha aberta para o convés inferior
   { const gr = __nvTF(S, "grate"); if (gr) for (const k of [0, 1]) g.drawImage(gr, X(86) + k * 2 * T, Y(41)) }
   { const ht = __nvTF(S, "hatchopen"); if (ht) g.drawImage(ht, X(NV_HATCH[0]), Y(NV_HATCH[1]) - T / 2) }
-  tx.refresh(); S.add.image(ox, oy, key).setOrigin(0).setDepth(-2);
   // ── amurada da frente + casco (na frente do herói) — p216.177: casco do pacote, de tábuas que acompanham a curva do
   //    navio (afinam e sobem na proa, contornam a popa redonda), com duas cintas (verdugos), vigias e sombra na água.
   //    As tábuas são pintadas na metade da resolução e ampliadas 2x, no mesmo pixel da arte do pacote.
   let minB = 1e9, maxH = 0; for (let c = NV_XS; c <= NV_X1; c += STEP) { minB = Math.min(minB, E(c)[1]); maxH = Math.max(maxH, __nvHullB(c)) }
-  const hullH = 4.6 * T, fk = "nvf-" + Date.now(), fy0 = Y(minB) - 44, FH = Math.ceil(Y(maxH) - fy0 + 24), ft = S.textures.createCanvas(fk, W, FH), f = ft.getContext(); f.imageSmoothingEnabled = !1;
+  const hullH = 4.6 * T, fk = "nvf-" + Date.now(), fy0 = Y(minB) - 44, FH = Math.ceil(Y(maxH) - fy0 + 24), [fcv, f] = __nvCv(W, FH);
   const FR = (col, x, y, w, h) => { f.fillStyle = typeof col === "string" ? col : __c(col); f.fillRect(x, y - fy0, w, h) };
   const topY = c => Y(E(c)[1]) - 30 - fy0, botY = c => Y(__nvHullB(c)) - fy0, colC = x => (x + ox) / T;
   { const hw = Math.ceil(W / 2), hh = Math.ceil(FH / 2), hc = document.createElement("canvas"); hc.width = hw; hc.height = hh; const h = hc.getContext("2d");
@@ -214,20 +220,26 @@ function __navioBake(B) {
   const fstrip = (dy, w, col) => { f.strokeStyle = typeof col === "string" ? col : __c(col); f.lineWidth = w; f.beginPath(); for (let c = NV_XS; c <= NV_X1; c += STEP) { const rr = E(c); f.lineTo(X(c), Y(rr[1]) + dy - fy0) } f.stroke() };
   fstrip(-16, 34, NVP.ol); fstrip(-17, 30, NVP.plS); fstrip(-26, 12, NVP.pl); fstrip(-31, 4, NVP.plL); fstrip(-20, 2, NVP.plD); fstrip(-2, 3, NVP.plD);
   { let acc = 0, p0 = null; for (let c = NV_XS; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[1]); if (p0) acc += Math.hypot(px - p0[0], py - p0[1]); if (!p0 || acc > 96) { acc = 0; FR(NVP.ol, px - 5, py - 18, 10, 16); FR(NVP.rl, px - 4, py - 18, 8, 15); FR(NVP.rlL, px - 4, py - 18, 2, 15) } p0 = [px, py] } }
-  ft.refresh(); S.add.image(ox, fy0 + oy, fk).setOrigin(0).setDepth((NV_Y1 + 3) * T);
+  __nvChunks(S, fcv, ox, fy0 + oy, (NV_Y1 + 3) * T, "nvf");
   // ── peças com profundidade: barris, caixotes, baú, sacos, canhões, balas, cordas, bandeira
-  __nvProps(S); const put = (k, x, y, fl, fy) => { const im = S.add.image(x, y, S.textures.exists("nvt-" + k) ? "nvt-" + k : "nv-" + k).setOrigin(.5, 1).setDepth(y).setFlipX(!!fl).setFlipY(!!fy);
-    S.add.ellipse(x, y - 2, im.width * .9, Math.max(6, im.width * .28), 0x140a10, .35).setDepth(-1.5); return im };
+  const blk = (c, r) => { if (B.grid[r]?.[c] !== undefined) { B.grid[r][c] = 1; B.level.__organicGrid[r] && (B.level.__organicGrid[r][c] = 1) } };
+  __nvProps(S); const put = (k, x, y, fl, fy, solid = !0) => { const im = S.add.image(x, y, S.textures.exists("nvt-" + k) ? "nvt-" + k : "nv-" + k).setOrigin(.5, 1).setDepth(y).setFlipX(!!fl).setFlipY(!!fy);
+    g.fillStyle = "rgba(20,10,16,.35)"; g.beginPath(); g.ellipse(x - ox, y - 2 - oy, im.width * .45, Math.max(3, im.width * .14), 0, 0, 6.28); g.fill();
+    if (solid) { const w = im.displayWidth, h = im.displayHeight, x0 = x - w * .36, x1 = x + w * .36, yb = y - 4, yt = y - Math.min(h * .45, 40);   // p216.178: bloqueia a base do que está desenhado
+      let c0 = Math.floor((x0 + 6) / T), c1 = Math.floor((x1 - 6) / T); if (c1 < c0) c0 = c1 = Math.floor(x / T);
+      for (let r = Math.floor((yt + 4) / T); r <= Math.floor(yb / T); r++) for (let c = c0; c <= c1; c++) blk(c, r) }
+    return im };
   const pick = a => a[(rnd() * a.length) | 0];
   for (const [c, r, w, h] of B.level.__nvCargo) { const x = c * T, y = (r + h) * T; if (w >= 2) { put(pick(["crates", "crate"]), x + 16, y); put(pick(["barrels", "barrel", "fishbarrel"]), x + w * T - 10, y + 2); h >= 2 && put("barrel", x + 20, y - 34) } else put(pick(["barrel", "barrelopen"]), x + 16, y + 2) }
-  for (const c of [58, 70, 96, 106]) { put("cannonv", c * T + 48, (NV_Y1 - 1) * T + 14); put("cannonv", c * T + 48, (NV_Y0 + 2) * T + 10, !1, !0); put("balls", c * T + 100, (NV_Y0 + 2) * T + 4) }
+  for (const c of [58, 70, 96, 106]) { put("cannonv", c * T + 48, (NV_Y1 - 1) * T - 12); put("cannonv", c * T + 48, (NV_Y0 + 2) * T + 10, !1, !0); put("balls", c * T + 100, (NV_Y0 + 2) * T + 4) }
   put("chest2", 102 * T, 36 * T); put("barrels", 99 * T, 36 * T); put("fishbarrel", 50 * T, 44 * T); put("chest2", 38 * T, 35 * T + 6);
   for (const [c, r] of [[64, 37], [80, 41], [104, 38], [38, 37], [122, 39]]) S.add.image(c * T + 16, r * T + 16, S.textures.exists("nvt-coil") ? "nvt-coil" : "nv-coil").setDepth(r * T - 10);
-  for (const [k, c, r] of NV_DECO) S.textures.exists("nvt-" + k) && put(k, c * T, r * T);
+  for (const [k, c, r] of NV_DECO) S.textures.exists("nvt-" + k) && put(k, c * T, r * T, !1, !1, k !== "ring" && k !== "anchor" && k !== "coil2");
   // gurupés e carranca na ponta da proa
   S.textures.exists("nvt-bowsprit") && S.add.image(NV_X1 * T - 18, ((NV_Y0 + NV_Y1) / 2) * T - 8, "nvt-bowsprit").setOrigin(0, .5).setScale(2.2).setDepth((NV_Y1 + 3) * T + 2);
   S.textures.exists("nvt-figure") && S.add.image(NV_X1 * T - 34, ((NV_Y0 + NV_Y1) / 2) * T + 70, "nvt-figure").setOrigin(.5, 1).setDepth((NV_Y1 + 3) * T + 3);
   S.textures.exists("nvt-flag") || S.add.image(88 * T - 70, (NV_Y0 - .2) * T, "nv-banner").setOrigin(.5, 0).setDepth(NV_Y0 * T - 2);
+  __nvChunks(S, gcv, ox, oy, -2, "nvb");
   B.groundLayer?.setVisible(!1); B.wallLayer?.setVisible(!1);
   S.__nvShip = { ox, oy, W, H, T, hullH };
   __nvBakeInside(S, T);
@@ -237,7 +249,7 @@ function __navioBake(B) {
 /* ── interiores desenhados (provisório): convés inferior com portinholas abertas para o mar e o porão escuro ── */
 function __nvBakeInside(S, T) {
   const bx0 = (NV_IN.c0 - 2) * T, by0 = (NV_IN.r0 - 3) * T, W = (NV_HO.c1 - NV_IN.c0 + 6) * T, H = (NV_HO.r1 - NV_IN.r0 + 6) * T;
-  const key = "nvi-" + Date.now(), tx = S.textures.createCanvas(key, W, H), g = tx.getContext(); g.imageSmoothingEnabled = !1;
+  const [icv, g] = __nvCv(W, H);
   const X = c => c * T - bx0, Y = r => r * T - by0, rgb = (r, g2, b) => `rgb(${r | 0},${g2 | 0},${b | 0})`; let sd = 77; const rnd = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
   g.fillStyle = "#07060a"; g.fillRect(0, 0, W, H);
   const dk = __nvTF(S, "deck"), wl = __nvTF(S, "wall");
@@ -262,7 +274,7 @@ function __nvBakeInside(S, T) {
   wallTop(NV_HO, 60); floor(NV_HO, !0); side(NV_HO);
   for (let k = 0; k < 9; k++) { const x = X(NV_HO.c0 + 4 + rnd() * (NV_HO.c1 - NV_HO.c0 - 8)), y = Y(NV_HO.r0 + 3 + rnd() * 6); g.fillStyle = "rgba(40,80,110,.45)"; g.beginPath(); g.ellipse(x, y, 30 + rnd() * 40, 8 + rnd() * 8, 0, 0, 6.28); g.fill(); g.fillStyle = "rgba(120,170,200,.25)"; g.fillRect(x - 10, y - 2, 20, 2) }
   for (const [c, r] of [[52, 101], [53, 101], [70, 108], [84, 101], [92, 107]]) { const x = X(c), y = Y(r); g.fillStyle = rgb(90, 50, 22); g.fillRect(x + 3, y - 4, 26, 32); g.fillStyle = rgb(120, 70, 32); g.fillRect(x + 6, y - 4, 6, 32); g.fillStyle = rgb(70, 70, 78); g.fillRect(x + 3, y + 3, 26, 3); g.fillRect(x + 3, y + 20, 26, 3) }
-  tx.refresh(); S.add.image(bx0, by0, key).setOrigin(0).setDepth(-1);
+  __nvChunks(S, icv, bx0, by0, -1, "nvi");
 }
 /* ── mar, mastros, chuva, relâmpagos e balanço ── */
 function __nvSeaTex(S) {
@@ -304,14 +316,15 @@ function __navioSetup(S) {
   // espuma no casco e esteira atrás da popa
   const foam = S.add.graphics().setDepth(-3), wake = S.add.graphics().setDepth(-18);
   // mastros e cordame (altos: profundidade pelo pé)
-  const masts = NV_MASTS.map(([c, r]) => S.add.image(c * T, (r + 1) * T, "nv-mast").setOrigin(.5, 1).setDepth((r + 1) * T + 4).setScale(1));
-  const ropes = S.add.graphics().setDepth(NV_Y1 * T + 30);
-  ropes.lineStyle(2, 0x2a1a0e, .75);
-  for (const [c, r] of NV_MASTS) { const mx = c * T, top = (r + 1) * T - 460;
+  const masts = NV_MASTS.map(([c, r]) => S.add.image((c + .5) * T, (r + 1) * T, "nv-mast").setOrigin(.5, 1).setDepth((r + 1) * T + 4).setScale(1));
+  const ropes = [];
+  for (const [c, r] of NV_MASTS) { const mx = (c + .5) * T, top = (r + 1) * T - 460, gx = mx - 84, gy = top + 54, gw = 168, gh = NV_Y1 * T + 4 - gy, rg = S.add.graphics();
     for (const [y0, y1, sp, sp2] of [[NV_Y0 * T - 20, top + 60, 26, 4], [NV_Y1 * T - 4, top + 90, 22, 3]]) for (const sd of [-1, 1]) {   // enfrechates: cabos + degraus de corda (rede)
-      const L = [1, 2, 3].map(k => [mx + sd * k * sp, y0, mx + sd * k * sp2, y1]);
-      ropes.lineStyle(2, 0x2a1a0e, .8); L.forEach(([a, b, c2, d]) => ropes.lineBetween(a, b, c2, d));
-      ropes.lineStyle(1, 0x6a4a26, .7); for (let q = .06; q < .9; q += .055) for (let k = 0; k < 2; k++) { const A = L[k], B = L[k + 1]; ropes.lineBetween(A[0] + (A[2] - A[0]) * q, A[1] + (A[3] - A[1]) * q, B[0] + (B[2] - B[0]) * q, B[1] + (B[3] - B[1]) * q) } } }
+      const L = [1, 2, 3].map(k => [mx + sd * k * sp - gx, y0 - gy, mx + sd * k * sp2 - gx, y1 - gy]);
+      rg.lineStyle(2, 0x2a1a0e, .8); L.forEach(([a, b, c2, d]) => rg.lineBetween(a, b, c2, d));
+      rg.lineStyle(1, 0x6a4a26, .7); for (let q = .06; q < .9; q += .055) for (let k = 0; k < 2; k++) { const A = L[k], B = L[k + 1]; rg.lineBetween(A[0] + (A[2] - A[0]) * q, A[1] + (A[3] - A[1]) * q, B[0] + (B[2] - B[0]) * q, B[1] + (B[3] - B[1]) * q) } }
+    const k = "nv-ropes-" + c; S.textures.exists(k) && S.textures.remove(k); rg.generateTexture(k, gw, gh); rg.destroy();
+    ropes.push(S.add.image(gx, gy, k).setOrigin(0).setDepth(NV_Y1 * T + 30)) }
   // lanternas acesas nos mastros e na popa (luzes do jogo, se houver o sistema)
   // lanternas: as três da missão em postes no convés (visíveis, longe das velas) e as de enfeite na popa
   if (!S.textures.exists("nv-post")) { const t = S.textures.createCanvas("nv-post", 14, 84), q = t.getContext(); q.fillStyle = __c(NVP.ol); q.fillRect(4, 0, 6, 80); q.fillRect(0, 76, 14, 8); q.fillStyle = __c(NVP.rl); q.fillRect(5, 0, 4, 78); q.fillStyle = __c(NVP.rlL); q.fillRect(5, 0, 1, 78); q.fillStyle = __c(NVP.rl); q.fillRect(1, 77, 12, 6); q.fillRect(5, 2, 10, 3); t.refresh() }
@@ -324,7 +337,7 @@ function __navioSetup(S) {
     lampAt(44 * T, 43 * T + 6, !1)];
   const CB = S.__nvCabin; if (CB) for (const lx of [CB.x + 3 * T - 42, CB.x + 3 * T + 26]) lampAt(sh.ox + lx, sh.oy + CB.yb - 64, !1)
   // bandeira pirata no alto do mastro grande
-  S.textures.exists("nvt-flag") && S.add.image(NV_MASTS[1][0] * T, (NV_MASTS[1][1] + 1) * T - 592, "nvt-flag").setOrigin(.5, 1).setDepth((NV_MASTS[1][1] + 1) * T + 5);
+  S.textures.exists("nvt-flag") && S.add.image((NV_MASTS[1][0] + .5) * T, (NV_MASTS[1][1] + 1) * T - 592, "nvt-flag").setOrigin(.5, 1).setDepth((NV_MASTS[1][1] + 1) * T + 5);
   // chuva (na tela) e relâmpagos
   const cam = S.cameras.main, rain = S.add.graphics().setScrollFactor(0).setDepth(9500), drops = Array.from({ length: 160 }, () => [Math.random() * cam.width, Math.random() * cam.height, 6 + Math.random() * 8]);
   const night = S.add.rectangle(0, 0, cam.width * 3, cam.height * 3, 0x061020, .28).setOrigin(0).setScrollFactor(0).setDepth(9400);
@@ -340,10 +353,10 @@ function __navioSetup(S) {
     // balanço: a câmera inclina devagar (o mar parece subir e descer em volta)
     const sw = S.__nvSway || 1; cam.setRotation((Math.sin(t / 2300) * .012 + Math.sin(t / 900) * .003) * sw);
     // espuma batendo no casco
-    if ((S.__nvF = (S.__nvF || 0) + 1) % 3 === 0) {
-      foam.clear();
-      for (let x = NV_XS * T; x < NV_X1 * T; x += 18) { const a = .35 + .3 * Math.sin(t / 300 + x * .05); foam.fillStyle(0xd8eef8, a).fillRect(x, __nvHullB(x / T) * T - 6 + Math.sin(t / 420 + x * .03) * 4, 14, 4) }
-      for (let c = NV_XS; c <= NV_X1; c += 1) { const rr = __nvEdge(c); foam.fillStyle(0xc8e4f2, .3 + .2 * Math.sin(t / 350 + c)).fillRect(c * T, rr[0] * T - 34 + Math.sin(t / 500 + c) * 3, T, 3) }
+    if ((S.__nvF = (S.__nvF || 0) + 1) % 3 === 0 && !S.__nvInside) {
+      foam.clear(); const vw = cam.worldView, xa = Math.max(NV_XS * T, vw.x - 60), xb = Math.min(NV_X1 * T, vw.right + 60);
+      for (let x = xa - xa % 18; x < xb; x += 18) { const a = .35 + .3 * Math.sin(t / 300 + x * .05); foam.fillStyle(0xd8eef8, a).fillRect(x, __nvHullB(x / T) * T - 6 + Math.sin(t / 420 + x * .03) * 4, 14, 4) }
+      for (let c = Math.max(NV_XS, Math.floor(xa / T)); c <= Math.min(NV_X1, Math.ceil(xb / T)); c += 1) { const rr = __nvEdge(c); foam.fillStyle(0xc8e4f2, .3 + .2 * Math.sin(t / 350 + c)).fillRect(c * T, rr[0] * T - 34 + Math.sin(t / 500 + c) * 3, T, 3) }
       wake.clear(); for (let k = 0; k < 26; k++) { const x = NV_XS * T - 30 - k * 46, sp = 30 + k * 9, a = Math.max(0, .5 - k * .018); wake.fillStyle(0xcfe6f2, a).fillRect(x, (NV_Y0 + NV_Y1) / 2 * T - sp + Math.sin(t / 400 + k) * 6, 30, 3).fillRect(x, (NV_Y0 + NV_Y1) / 2 * T + sp + Math.sin(t / 380 + k) * 6, 30, 3) }
     }
     // chuva inclinada
@@ -397,8 +410,8 @@ function __nvUnzone(S, z) { const i = S.dungeon?.objects?.indexOf(z) ?? -1; i >=
 function __nvWave(S, n, c0, c1) {
   const out = [], types = ["SKELETON", "SKELETON_WARRIOR", "SKELETON_ARCHER", "SKELETON_SPEARMAN"];
   for (let i = 0; i < n; i++) {
-    const top = Math.random() < .55, c = Math.round(c0 + Math.random() * (c1 - c0)), rr = __nvDeckRow(c); if (!rr) continue;
-    const r = top ? rr[0] + 1 : rr[1] - 1; if (S.level.__organicGrid[r]?.[c] !== 0) continue;
+    const top = Math.random() < .55, c = Math.round(c0 + Math.random() * (c1 - c0)), Gd = S.level.__organicGrid, rows = []; for (let r = NV_Y0 - 1; r <= NV_Y1; r++) Gd[r]?.[c] === 0 && rows.push(r);
+    if (!rows.length) continue; const r = top ? rows[0] : rows[rows.length - 1];
     try { const e = S.spawnEnemy(types[i % types.length], c, r, { eliteRoll: !1 }); if (!e) continue; e.setAlpha(0); S.tweens.add({ targets: e, alpha: 1, duration: 400 });
       e.y += top ? -24 : 24; S.tweens.add({ targets: e, y: e.y + (top ? 24 : -24), duration: 450, ease: "Quad.easeOut" }); e.aggro = !0; e.ai && (e.ai.aggro = !0); out.push(e) } catch (er) {}
   }
@@ -699,4 +712,5 @@ window.__navioNow = function (cls) {
   g.scene.start("Game", { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: sl, classId: String(rData?.player?.classId || cls || window.__heroCls || "WARRIOR").toUpperCase(), restore: rData });
 };
 window.__buildNavioLevel = __buildNavioLevel;
+window.__nvDbgEdge = c => __nvEdge(c)?.[1];   // testes (scripts/qa)
 window.__nvDbg = { cp: (S, p) => { S.__nvSt.p = p; __nvCp(S, p) }, bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), gorgonas: S => { S.__nvSt.p = 8; __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) } };
