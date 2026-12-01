@@ -7,7 +7,10 @@
    • Em volta: mar em camadas animadas (fundo escuro, ondas, cristas), espuma batendo no casco, esteira na popa,
      mastros com vergas, velas e cordame (altos, com profundidade), chuva, relâmpagos e balanço do navio.
    Entrada de teste: window.__navioNow("WARRIOR"). */
-const NV_C = 160, NV_R = 114, NV_X0 = 22, NV_X1 = 140, NV_Y0 = 33, NV_Y1 = 45, NV_QD = 46, NV_ZOOM = 1.15;   // limites do convés (tiles)
+const NV_C = 160, NV_R = 114, NV_X0 = 22, NV_X1 = 140, NV_Y0 = 33, NV_Y1 = 45, NV_QD = 46, NV_ZOOM = 1.15;
+/* p216.174: câmera mais perto do herói (no celular mais ainda); dentro do navio, mais perto que no convés */
+const __nvMob = S => { if (S.__nvMobV) return !0; try { return S.__nvMobV = S.game.device.os.desktop === !1 || S.game.inputManager?.device === "touch" } catch (e) { return !1 } };   // uma vez no toque, fica (a câmera não pula)
+const __nvZoom = (S, inside) => inside ? (__nvMob(S) ? 2 : 1.85) : (__nvMob(S) ? 1.8 : 1.6);   // limites do convés (tiles)
 const NV_MASTS = [[60, 39], [88, 39], [114, 39]];
 /* interiores (na mesma fase, fora da vista do convés; a câmera fica presa dentro deles) */
 const NV_IN = { c0: 30, c1: 118, r0: 84, r1: 95, gal: 104, cannons: [50, 62, 74, 86], ladder: [100, 93] };   // convés inferior
@@ -218,7 +221,10 @@ function __nvBakeInside(S, T) {
   // convés inferior
   wallTop(NV_IN, 80); floor(NV_IN, !1); side(NV_IN);
   for (const c of NV_IN.cannons) { const x = X(c) + T * 1.5, y = Y(NV_IN.r0 + 1) - 46;   // portinhola (buraco: o mar de verdade aparece por ela)
-    g.fillStyle = rgb(30, 18, 8); g.fillRect(x - 24, y - 20, 48, 40); g.clearRect(x - 18, y - 14, 36, 28); g.fillStyle = rgb(90, 90, 98); g.fillRect(x - 24, y - 20, 48, 4); g.fillRect(x - 24, y + 16, 48, 4);
+    /* p216.174: portinhola maior (o bote aparece inteiro por ela), moldura de madeira com cantoneiras de ferro */
+    g.fillStyle = rgb(30, 18, 8); g.fillRect(x - 43, y - 24, 86, 48); g.fillStyle = rgb(92, 58, 30); g.fillRect(x - 41, y - 22, 82, 44); g.clearRect(x - 36, y - 18, 72, 36);
+    g.fillStyle = rgb(124, 82, 44); g.fillRect(x - 41, y - 22, 82, 2); g.fillStyle = rgb(60, 36, 18); g.fillRect(x - 41, y + 18, 82, 4);
+    g.fillStyle = rgb(70, 72, 80); for (const [cx, cy] of [[x - 43, y - 24], [x + 35, y - 24], [x - 43, y + 16], [x + 35, y + 16]]) { g.fillRect(cx, cy, 8, 8); g.fillStyle = rgb(150, 150, 160); g.fillRect(cx + 3, cy + 3, 2, 2); g.fillStyle = rgb(70, 72, 80) }
     g.fillStyle = rgb(70, 44, 22); g.fillRect(X(c) + 6, Y(NV_IN.r0 + 1) + 6, 3 * T - 20, 20); g.fillStyle = rgb(40, 40, 46); g.fillRect(X(c) + 12, Y(NV_IN.r0 + 1) - 6, 3 * T - 34, 18); g.fillStyle = rgb(70, 70, 80); g.fillRect(X(c) + 12, Y(NV_IN.r0 + 1) - 6, 3 * T - 34, 4) }
   for (const c0 of [40, 78]) { const x = X(c0), y = Y(NV_IN.r1 - 2); g.fillStyle = rgb(80, 48, 22); g.fillRect(x, y - 6, 4 * T, T + 6); g.fillStyle = rgb(150, 136, 110); g.fillRect(x + 4, y - 2, 4 * T - 8, T - 6); g.fillStyle = rgb(120, 40, 34); g.fillRect(x + 4, y + 10, 4 * T - 8, 6) }
   { const x = X(NV_IN.gal); g.fillStyle = rgb(60, 36, 16); g.fillRect(x, Y(NV_IN.r0 + 1) - 80, T, Y(NV_IN.r1) - Y(NV_IN.r0 + 1) + 80); g.fillStyle = rgb(90, 56, 26); g.fillRect(x + 4, Y(NV_IN.r0 + 1) - 80, 6, Y(NV_IN.r1) - Y(NV_IN.r0 + 1) + 80);
@@ -299,7 +305,7 @@ function __navioSetup(S) {
       for (const g of lamps) g.__lamp && g.__lamp.setTint(g.alpha < .2 ? 0x55505a : 0xffffff) } catch (e) {}
     const dt2 = Math.min(dms, 50) / 1000;
     sea.tilePositionX += 18 * dt2; sea.tilePositionY = Math.sin(t / 2600) * 10; crest.tilePositionX += 34 * dt2; crest.tilePositionY = Math.sin(t / 1800) * 14; crest2.tilePositionX -= 12 * dt2; crest2.tilePositionY += 6 * dt2;
-    const zz = S.__nvInside ? 1.62 : NV_ZOOM; cam.zoom !== zz && cam.setZoom(zz);
+    const zz = __nvZoom(S, !!S.__nvInside); cam.zoom !== zz && cam.setZoom(zz);
     // balanço: a câmera inclina devagar (o mar parece subir e descer em volta)
     const sw = S.__nvSway || 1; cam.setRotation((Math.sin(t / 2300) * .012 + Math.sin(t / 900) * .003) * sw);
     // espuma batendo no casco
@@ -315,7 +321,7 @@ function __navioSetup(S) {
     // relâmpago de vez em quando
     nextBolt -= dms; if (nextBolt <= 0) { nextBolt = 5000 + Math.random() * 9000; flash.setAlpha(.55); S.tweens.add({ targets: flash, alpha: 0, duration: 380, ease: "Quad.easeOut" }); S.time.delayedCall(140, () => { flash.setAlpha(.3); S.tweens.add({ targets: flash, alpha: 0, duration: 260 }) }); __nvAmb(S, "navio-e1.mp3", .9) }
   });
-  S.events.once("shutdown", () => { S.events.off("update", S.__nvUpd); cam.setRotation(0) }); cam.setZoom(NV_ZOOM);
+  S.events.once("shutdown", () => { S.events.off("update", S.__nvUpd); cam.setRotation(0) }); cam.setZoom(__nvZoom(S, !1));
   // HUD: no lugar de "SALAS 0/0", onde o herói está no navio
   const hudFix = () => { try { const U = S.scene.get("UI"), h = U?.hud; if (h && !h.__nvPatched) { h.__nvPatched = 1; const r0 = h.redraw.bind(h);
     h.redraw = function () { r0(); if (S.isNavio && this.statusText) this.statusText.setText(S.__nvArea || __L3("ALTO-MAR · TEMPESTADE", "HIGH SEAS · STORM", "ALTA MAR · TORMENTA")) }; h.redraw() } } catch (e) {} }; hudFix(); S.time.delayedCall(600, hudFix); S.time.delayedCall(2000, hudFix);
@@ -370,9 +376,25 @@ function __nvWave(S, n, c0, c1) {
 }
 const __nvAlive = a => (a || []).filter(e => e?.active && !e.dead && e.hp > 0).length;
 /* ── a história: parte 3, o convés principal ── */
+/* p216.174: ponto de controle — cada etapa concluída grava no save da campanha (navioCp); "Continuar" no menu e o
+   Scarps na Doca voltam o herói para a última etapa alcançada (ver __nvSave e o gancho de create em ajustes.js) */
+function __nvCp(S, p) { const st = S.__nvSt; if (!st) return; st.cp = p; try { typeof __nvSave === "function" && __nvSave(S) } catch (e) {} }
+function __nvResume(S, cp) {
+  const st = S.__nvSt, T = 32;
+  S.game.events.emit("ui:banner", __L3("CONTINUANDO DO ÚLTIMO PONTO", "RESUMING FROM THE LAST CHECKPOINT", "CONTINUANDO DESDE EL ÚLTIMO PUNTO"), "#ffd27a");
+  S.time.delayedCall(1600, () => {
+    if (cp === 4) __nvBow(S);
+    else if (cp === 5) __nvHelm(S);
+    else if (cp === 6) { st.key = 1; __nvLower(S) }
+    else if (cp === 7) __nvGo(S, NV_IN, NV_IN.ladder[0] - 6, NV_IN.ladder[1] - 3, () => __nvHold(S));
+    else if (cp === 8) { __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) }
+  });
+}
 function __navioStory(S) {
-  const st = S.__nvSt = { p: 3 }, T = 32;
-  __nvMate(S);
+  const cp = Math.max(3, Math.min(8, Math.round(+(S.restoreData?.navioCp?.p) || 3)));
+  const st = S.__nvSt = { p: cp }, T = 32;
+  __nvMate(S); __nvCp(S, cp);
+  if (cp > 3) { S.time.delayedCall(1400, () => { S.game.events.emit("ui:banner", __nvT(NV_L.ui.title), "#ffd27a"); S.time.delayedCall(2000, () => __nvResume(S, cp)) }); return }
   S.time.delayedCall(1400, () => {
     S.game.events.emit("ui:banner", __nvT(NV_L.ui.title), "#ffd27a");
     S.time.delayedCall(2200, () => { __nvObj(S, "o_conves"); st.w1 = __nvWave(S, 6, 62, 92) });
@@ -391,7 +413,7 @@ function __nvLanterns(S) {
   L.forEach((g, i) => { const z = __nvZone(S, g.x, g.y + 70, __L3("Acender a lanterna", "Light the lantern", "Encender el farol"), z => {
     __nvUnzone(S, z); g.setAlpha(.6); S.tweens.add({ targets: g, alpha: { from: .45, to: .7 }, duration: 600, yoyo: !0, repeat: -1 }); st.lit++;
     S.game.audioEngine?.sfx?.("sfx-mage-fireball"); __nvObj(S, "o_lanternas", ` (${st.lit}/3)`);
-    if (st.lit >= 3) { clearInterval(st.waveT); S.game.events.emit("ui:banner", __L3("CONVÉS SEGURO", "DECK SECURED", "CUBIERTA SEGURA"), "#9cf29c"); st.p = 4; S.time.delayedCall(2500, () => __nvBow(S)) } }) });
+    if (st.lit >= 3) { clearInterval(st.waveT); S.game.events.emit("ui:banner", __L3("CONVÉS SEGURO", "DECK SECURED", "CUBIERTA SEGURA"), "#9cf29c"); st.p = 4; __nvCp(S, 4); S.time.delayedCall(2500, () => __nvBow(S)) } }) });
   // enquanto as lanternas não acendem, os esqueletos continuam subindo
   st.waveT = setInterval(() => { if (!S.scene.isActive() || st.p !== 3) return clearInterval(st.waveT); __nvAlive(st.wx) < 3 && (st.wx = __nvWave(S, 3, 56, 118)) }, 11000);
   S.events.once("shutdown", () => clearInterval(st.waveT));
@@ -403,7 +425,7 @@ function __nvBow(S) {
   __nvObj(S, "o_gavea"); __nvSay(S, "n4_proa", () => { st.w4 = __nvWave(S, 7, 120, 136) }, 0, 1);
   st.U4 = () => { if (st.p !== 4 || !st.w4 || st.b4 || __nvAlive(st.w4) > 0) return; st.b4 = 1;
     S.game.events.emit("ui:banner", __L3("PROA SEGURA", "BOW SECURED", "PROA SEGURA"), "#9cf29c");
-    S.time.delayedCall(900, () => __nvSay(S, "n4_proa", () => { st.p = 5; S.time.delayedCall(600, () => __nvHelm(S)) }, 1, 2)) };
+    S.time.delayedCall(900, () => __nvSay(S, "n4_proa", () => { st.p = 5; __nvCp(S, 5); S.time.delayedCall(600, () => __nvHelm(S)) }, 1, 2)) };
   S.events.on("update", st.U4); S.events.once("shutdown", () => S.events.off("update", st.U4));
 }
 /* ── parte 5: popa — o leme travado deixa o navio jogando; girar 3 vezes, depois a cabine (diário do Scarps e a chave) ── */
@@ -420,7 +442,7 @@ function __nvHelm(S) {
       const door = [NV_X0 * T + 4 * T, (NV_Y0 + 4) * T]; __nvMark(S, door[0], door[1] - 50);
       __nvZone(S, door[0], door[1] + 6, __L3("Entrar na cabine do capitão", "Enter the captain's cabin", "Entrar al camarote del capitán"), z2 => {
         __nvUnzone(S, z2); __nvMark(S);
-        __nvSay(S, "n5_leme", () => { st.key = 1; S.game.events.emit("ui:banner", __L3("CHAVE DO PORÃO", "HOLD KEY", "LLAVE DE LA BODEGA"), "#ffd27a"); S.game.audioEngine?.sfx?.("sfx-item-pickup"); st.p = 6; S.time.delayedCall(2200, () => __nvLower(S)) });
+        __nvSay(S, "n5_leme", () => { st.key = 1; S.game.events.emit("ui:banner", __L3("CHAVE DO PORÃO", "HOLD KEY", "LLAVE DE LA BODEGA"), "#ffd27a"); S.game.audioEngine?.sfx?.("sfx-item-pickup"); st.p = 6; __nvCp(S, 6); S.time.delayedCall(2200, () => __nvLower(S)) });
       });
     });
   };
@@ -438,17 +460,60 @@ function __nvGo(S, A, c, r, cb) {
     S.__nvArea = null; cam.fadeIn(500); S.uiOpen = !1; cb?.();
   });
 }
+/* p216.174: botes de verdade — o bote a remo do jogo com esqueletos a bordo, bandeira pirata e lanterna
+   (assets/pixel-art/navio/botes.png, montado por scripts/build_navio_botes.py); o desenho antigo fica de reserva */
+function __nvBotesLoad(S, cb) { if (S.textures.exists("nv-botes")) return cb?.(); S.load.spritesheet("nv-botes", "assets/pixel-art/navio/botes.png", { frameWidth: 192, frameHeight: 104 }); S.load.once("complete", () => cb?.()); S.load.start() }
+function __nvBoats(S) {
+  const st = S.__nvSt, T = 32, has = S.textures.exists("nv-botes"); has || __nvBoatTex(S);
+  st.boats = NV_IN.cannons.slice(0, 3).map((c, i) => {
+    const wx = c * T + 1.5 * T, wy = (NV_IN.r0 + 1) * T - 46, sd = i % 2 ? 1 : -1;
+    const b = has ? S.add.sprite(wx + sd * 70, wy + 15, "nv-botes", i).setOrigin(.5, .82).setScale(.44).setFlipX(i === 1) : S.add.image(wx, wy, "nv-boat").setScale(.8);
+    b.setDepth(-15); b.__wx = wx; b.__wy = wy;
+    if (has) {
+      S.tweens.add({ targets: b, x: wx + sd * 3, duration: 7000 + i * 1800, ease: "Sine.easeOut" });   // remando para perto do navio
+      S.tweens.add({ targets: b, angle: { from: -2.5, to: 2.5 }, duration: 1100 + i * 140, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+      b.__gl = S.add.image(b.x, b.y, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.16).setAlpha(.7).setDepth(-14.4);
+      S.tweens.add({ targets: b.__gl, alpha: { from: .45, to: .8 }, duration: 500 + i * 90, yoyo: !0, repeat: -1 });
+    } else S.tweens.add({ targets: b, y: b.y - 3, duration: 700 + Math.random() * 300, yoyo: !0, repeat: -1 });
+    return b;
+  });
+  if (!has) return;
+  const fo = st.boatFoam = S.add.graphics().setDepth(-14.6);
+  const U = (t) => { fo.clear();
+    for (const b of st.boats) { if (!b?.active) continue; const fl = b.flipX ? -1 : 1, bob = Math.sin(t / 380 + b.__wx) * 1.5;
+      b.y = b.__sink ? b.y : b.__wy + 15 + bob;
+      b.__gl?.active && b.__gl.setPosition(b.x - fl * 37, b.y - 19);
+      if (!b.__sink) { fo.fillStyle(0xd8eef8, .55); for (let k = -3; k <= 3; k++) fo.fillRect(b.x + k * 12 - 4 + Math.sin(t / 200 + k) * 2, b.__wy + 18 + Math.sin(t / 260 + k * 1.7) * 1.2, 7, 1.5) } } };
+  S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U)); st.boatU = U;
+}
+/* tiro de canhão: clarão na portinhola, bala, explosão no bote, lascas, água espirrando e o bote afundando */
+function __nvBoatHit(S, b, x, y) {
+  const fl = S.add.image(x, y, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.9).setDepth(-13.9);
+  S.tweens.add({ targets: fl, alpha: 0, scale: 1.6, duration: 500, onComplete: () => fl.destroy() });
+  const smk = S.add.ellipse(x, y + 2, 26, 16, 0xbfb8b0, .7).setDepth(-13.8); S.tweens.add({ targets: smk, scale: 2.4, alpha: 0, y: y - 10, duration: 1100, onComplete: () => smk.destroy() });
+  if (!b?.active) return; const bx = b.x, by = b.y - 14;
+  const ball = S.add.circle(x, y, 3, 0x1a1a1e).setDepth(-14.2); S.tweens.add({ targets: ball, x: bx, y: by, scale: .6, duration: 220, onComplete: () => ball.destroy() });
+  S.time.delayedCall(230, () => {
+    if (!b.active) return; b.__sink = 1; S.cameras.main.shake(220, .006); S.game.audioEngine?.sfx?.("sfx-heavy-smash");
+    const ex = S.add.image(bx, by, "light").setBlendMode(j.BlendModes.ADD).setTint(0xff7a20).setScale(.2).setDepth(-14.1);
+    S.tweens.add({ targets: ex, scale: 1.1, alpha: 0, duration: 600, onComplete: () => ex.destroy() });
+    for (let k = 0; k < 14; k++) { const w = k < 8, p = S.add.rectangle(bx + (Math.random() - .5) * 30, by, w ? 4 : 2, w ? 2 : 4, w ? 0x7a4a22 : 0xd8eef8).setDepth(-14.05).setAngle(Math.random() * 90);
+      S.tweens.add({ targets: p, x: p.x + (Math.random() - .5) * 70, y: p.y - 18 - Math.random() * 26, angle: p.angle + 200, duration: 360, ease: "Quad.easeOut", onComplete: () => S.tweens.add({ targets: p, y: b.__wy + 22, alpha: 0, duration: 420, ease: "Quad.easeIn", onComplete: () => p.destroy() }) }) }
+    b.setTint(0x6a5040); b.__gl && (S.tweens.killTweensOf(b.__gl), S.tweens.add({ targets: b.__gl, alpha: 0, duration: 300, onComplete: () => b.__gl?.destroy() }));
+    S.tweens.killTweensOf(b); S.tweens.add({ targets: b, y: b.y + 34, angle: (b.flipX ? -1 : 1) * 24, alpha: 0, duration: 1700, ease: "Quad.easeIn", onComplete: () => b.destroy() });
+  });
+}
 function __nvBoatTex(S) { if (S.textures.exists("nv-boat")) return; const t = S.textures.createCanvas("nv-boat", 64, 30), g = t.getContext();
   g.fillStyle = "#3a2414"; g.beginPath(); g.moveTo(2, 12); g.lineTo(62, 12); g.lineTo(54, 26); g.lineTo(10, 26); g.closePath(); g.fill(); g.fillStyle = "#5a3820"; g.fillRect(4, 12, 56, 3);
   g.fillStyle = "#d8d0c0"; for (const x of [16, 30, 44]) { g.fillRect(x, 2, 6, 10); g.fillStyle = "#1a1210"; g.fillRect(x + 1, 4, 2, 2); g.fillRect(x + 3, 4, 2, 2); g.fillStyle = "#d8d0c0" } t.refresh() }
 /* ── parte 6: convés inferior — soltar o cozinheiro e afundar os botes de esqueletos pelas portinholas ── */
 function __nvLower(S) {
-  const st = S.__nvSt, T = 32; __nvObj(S, "o_inferior"); __nvMark(S, NV_HATCH[0] * T + T, NV_HATCH[1] * T - 10);
+  const st = S.__nvSt, T = 32; __nvBotesLoad(S); __nvObj(S, "o_inferior"); __nvMark(S, NV_HATCH[0] * T + T, NV_HATCH[1] * T - 10);
   __nvZone(S, NV_HATCH[0] * T + T, NV_HATCH[1] * T + 20, __L3("Descer ao convés inferior", "Go down to the lower deck", "Bajar a la cubierta inferior"), z => {
     __nvUnzone(S, z); __nvMark(S);
     __nvGo(S, NV_IN, NV_IN.c0 + 4, 90, () => {
       __nvObj(S, "o_inferior", ""); st.wi = __nvWaveIn(S, 4, NV_IN, 50, 96);
-      __nvBoatTex(S); st.boats = NV_IN.cannons.slice(0, 3).map(c => { const b = S.add.image(c * T + 1.5 * T, (NV_IN.r0 + 1) * T - 44, "nv-boat").setDepth(-15).setScale(.8); S.tweens.add({ targets: b, y: b.y - 3, duration: 700 + Math.random() * 300, yoyo: !0, repeat: -1 }); return b });
+      __nvBoats(S);
       st.U6 = () => { if (st.p !== 6 || st.zc || __nvAlive(st.wi) > 0) return; st.zc = 1;
         S.time.delayedCall(600, () => __nvSay(S, "n6_canhoes", () => __nvCannons(S))) };
       S.events.on("update", st.U6); S.events.once("shutdown", () => S.events.off("update", st.U6));
@@ -466,11 +531,13 @@ function __nvCannons(S) {
   NV_IN.cannons.slice(0, 3).forEach((c, i) => { const x = c * T + 1.5 * T, y = (NV_IN.r0 + 2) * T + 16;
     __nvZone(S, x, y + 8, __L3("Disparar o canhão", "Fire the cannon", "Disparar el cañón"), z => {
       __nvUnzone(S, z); st.fired++; S.cameras.main.shake(300, .008); S.game.audioEngine?.sfx?.("sfx-heavy-smash"); S.game.audioEngine?.sfx?.("sfx-archer-explosive-arrow");
-      const b = st.boats[i], fl = S.add.image(x, (NV_IN.r0 + 1) * T - 44, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.9).setDepth(-14);
-      S.tweens.add({ targets: fl, alpha: 0, scale: 1.6, duration: 500, onComplete: () => fl.destroy() });
-      S.time.delayedCall(250, () => { S.tweens.killTweensOf(b); S.tweens.add({ targets: b, y: b.y + 18, alpha: 0, angle: 18, duration: 1200, onComplete: () => b.destroy() }) });
+      const b = st.boats[i];
+      if (b?.__wx != null && S.textures.exists("nv-botes")) __nvBoatHit(S, b, x, (NV_IN.r0 + 1) * T - 46);
+      else { const fl = S.add.image(x, (NV_IN.r0 + 1) * T - 44, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.9).setDepth(-14);
+        S.tweens.add({ targets: fl, alpha: 0, scale: 1.6, duration: 500, onComplete: () => fl.destroy() });
+        S.time.delayedCall(250, () => { S.tweens.killTweensOf(b); S.tweens.add({ targets: b, y: b.y + 18, alpha: 0, angle: 18, duration: 1200, onComplete: () => b.destroy() }) }) }
       __nvObj(S, "o_inferior", ` (${st.fired}/3)`);
-      if (st.fired >= 3) { S.game.events.emit("ui:banner", __L3("BOTES AFUNDADOS", "BOATS SUNK", "BOTES HUNDIDOS"), "#9cf29c"); st.p = 7; S.time.delayedCall(2000, () => __nvHold(S)) }
+      if (st.fired >= 3) { S.game.events.emit("ui:banner", __L3("BOTES AFUNDADOS", "BOATS SUNK", "BOTES HUNDIDOS"), "#9cf29c"); st.p = 7; __nvCp(S, 7); S.time.delayedCall(2000, () => __nvHold(S)) }
     }) });
 }
 /* ── parte 7: o porão — o Scarps luta ao seu lado contra o que sai da fenda; depois Morvan ── */
@@ -518,7 +585,7 @@ function __nvGoDeck(S, cb) {
    duas górgonas (as do jogo: a das Ruínas e a da Floresta). Quando uma cai, a outra entra em fúria. ── */
 const NV_GO = { rift: [106, 40], arena: { x1: 94, x2: 134, y1: 34.6, y2: 44.2 } };
 function __nvGorgons(S) {
-  const st = S.__nvSt, T = 32, cam = S.cameras.main; st.p = 8; __nvRiftTex(S);
+  const st = S.__nvSt, T = 32, cam = S.cameras.main; st.p = 8; __nvCp(S, 8); __nvRiftTex(S);
   const G = st.go = { done: !1, t: 0 }, [rc, rr] = NV_GO.rift, rx = rc * T, ry = rr * T;
   G.rift = S.add.image(rx, ry, "nv-rift").setDepth(ry + 30).setBlendMode(j.BlendModes.ADD).setScale(0);
   G.riftGl = S.add.image(rx, ry, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(0).setAlpha(.32).setDepth(9001);
@@ -598,4 +665,4 @@ window.__navioNow = function (cls) {
   g.scene.start("Game", { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: sl, classId: String(rData?.player?.classId || cls || window.__heroCls || "WARRIOR").toUpperCase(), restore: rData });
 };
 window.__buildNavioLevel = __buildNavioLevel;
-window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), gorgonas: S => { S.__nvSt.p = 8; __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) } };
+window.__nvDbg = { cp: (S, p) => { S.__nvSt.p = p; __nvCp(S, p) }, bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), gorgonas: S => { S.__nvSt.p = 8; __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) } };

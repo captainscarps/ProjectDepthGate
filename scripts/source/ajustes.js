@@ -93,7 +93,11 @@ function __scarpsDock(H) {
     return r } }
 window.__dbgNvEnd = (S) => __nvGorgonEnd(S);   // testes (scripts/qa)
 /* a cena Game é reaproveitada: sem isto, depois do navio qualquer fase seguinte ainda se achava "navio" */
-{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; this.__riftExit = 0; const r = C0.apply(this, arguments);
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; this.__riftExit = 0;
+    /* p216.174: "Continuar" com o herói no meio do navio volta para o navio, no último ponto de controle */
+    try { const d = this.scene.settings.data; if (d && !d.isNavio && !d.isDorfCave && !d.isRift && !d.endless && d.restore?.navioCp?.on && d.restore.navioCp.p < 9) {
+      Object.assign(d, { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: d.slot || this.game.registry.get("save:slot") || 1 }); this.game.registry.set("mode", "campaign") } } catch (e) {}
+    const r = C0.apply(this, arguments);
     /* sai do Refúgio descansado: o navio começa com a vida cheia */
     if (this.isNavio) { const full = () => { try { const P = this.player; if (P?.maxHp && !P.dead) { P.hp = P.maxHp; this.game.events.emit("hud:hp", P.hp, P.maxHp) } } catch (e) {} };
       full(); this.time.delayedCall(60, full); this.time.delayedCall(600, full) }
@@ -107,6 +111,8 @@ function __nvSave(S) {
   try { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (!r.ok || !r.data) return !1;
     let pl = null; try { pl = Wr(S).player } catch (e) {}
     if (pl) r.data.player = { ...r.data.player, ...pl };
+    /* p216.174: ponto de controle do navio (some quando a missão termina) */
+    const nst = S.__nvSt; if (nst) { if (nst.p >= 9) delete r.data.navioCp; else if (nst.cp) r.data.navioCp = { p: nst.cp, on: !S.__nvBack, t: Date.now() } }
     else { const st = S.stats || {}; for (const k of ["level", "xp", "gold"]) if (st[k] != null) r.data.player[k] = st[k]; if (S.inventory?.serialize) r.data.player.inventory = S.inventory.serialize() }
     localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)); return !0 } catch (e) { return !1 }
 }
@@ -114,6 +120,8 @@ function __nvSave(S) {
 { const N0 = Dn; Dn = function () { const r = N0.apply(this, arguments); try { const c = r?.data?.campaign; if (c && (c.levelId === "navio" || c.levelId === "rift")) { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
 function __nvToDock(S, ms) {
   if (S.__nvBack) return; S.__nvBack = 1;
+  /* caiu no navio: o ponto de controle fica, mas "Continuar" volta para a Doca (o Scarps leva de volta ao ponto) */
+  try { if ((S.__nvSt?.p ?? 9) < 9) { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (r?.ok && r.data?.navioCp) { r.data.navioCp.on = !1; localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)) } } } catch (e) {}
   S.time.delayedCall(ms, () => { try { S.transitioning = !0; const sl = S.game.registry.get("save:slot") || 1; S.game.registry.set("hub:classId", S.classDef?.id || "WARRIOR"); S.game.registry.set("hub:fromForest", { slot: sl });
     S.cameras.main.fadeOut(650, 0, 0, 0); S.cameras.main.once("camerafadeoutcomplete", () => { S.scene.stop("UI"); S.scene.start("Hub", { fromForest: !0, slot: sl }) }) } catch (e) { console.warn("[navio] doca", e) } });
 }

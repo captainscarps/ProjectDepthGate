@@ -28921,7 +28921,10 @@ window.__hpvBuild = __hpvBuild;
    • Em volta: mar em camadas animadas (fundo escuro, ondas, cristas), espuma batendo no casco, esteira na popa,
      mastros com vergas, velas e cordame (altos, com profundidade), chuva, relâmpagos e balanço do navio.
    Entrada de teste: window.__navioNow("WARRIOR"). */
-const NV_C = 160, NV_R = 114, NV_X0 = 22, NV_X1 = 140, NV_Y0 = 33, NV_Y1 = 45, NV_QD = 46, NV_ZOOM = 1.15;   // limites do convés (tiles)
+const NV_C = 160, NV_R = 114, NV_X0 = 22, NV_X1 = 140, NV_Y0 = 33, NV_Y1 = 45, NV_QD = 46, NV_ZOOM = 1.15;
+/* p216.174: câmera mais perto do herói (no celular mais ainda); dentro do navio, mais perto que no convés */
+const __nvMob = S => { if (S.__nvMobV) return !0; try { return S.__nvMobV = S.game.device.os.desktop === !1 || S.game.inputManager?.device === "touch" } catch (e) { return !1 } };   // uma vez no toque, fica (a câmera não pula)
+const __nvZoom = (S, inside) => inside ? (__nvMob(S) ? 2 : 1.85) : (__nvMob(S) ? 1.8 : 1.6);   // limites do convés (tiles)
 const NV_MASTS = [[60, 39], [88, 39], [114, 39]];
 /* interiores (na mesma fase, fora da vista do convés; a câmera fica presa dentro deles) */
 const NV_IN = { c0: 30, c1: 118, r0: 84, r1: 95, gal: 104, cannons: [50, 62, 74, 86], ladder: [100, 93] };   // convés inferior
@@ -29132,7 +29135,10 @@ function __nvBakeInside(S, T) {
   // convés inferior
   wallTop(NV_IN, 80); floor(NV_IN, !1); side(NV_IN);
   for (const c of NV_IN.cannons) { const x = X(c) + T * 1.5, y = Y(NV_IN.r0 + 1) - 46;   // portinhola (buraco: o mar de verdade aparece por ela)
-    g.fillStyle = rgb(30, 18, 8); g.fillRect(x - 24, y - 20, 48, 40); g.clearRect(x - 18, y - 14, 36, 28); g.fillStyle = rgb(90, 90, 98); g.fillRect(x - 24, y - 20, 48, 4); g.fillRect(x - 24, y + 16, 48, 4);
+    /* p216.174: portinhola maior (o bote aparece inteiro por ela), moldura de madeira com cantoneiras de ferro */
+    g.fillStyle = rgb(30, 18, 8); g.fillRect(x - 43, y - 24, 86, 48); g.fillStyle = rgb(92, 58, 30); g.fillRect(x - 41, y - 22, 82, 44); g.clearRect(x - 36, y - 18, 72, 36);
+    g.fillStyle = rgb(124, 82, 44); g.fillRect(x - 41, y - 22, 82, 2); g.fillStyle = rgb(60, 36, 18); g.fillRect(x - 41, y + 18, 82, 4);
+    g.fillStyle = rgb(70, 72, 80); for (const [cx, cy] of [[x - 43, y - 24], [x + 35, y - 24], [x - 43, y + 16], [x + 35, y + 16]]) { g.fillRect(cx, cy, 8, 8); g.fillStyle = rgb(150, 150, 160); g.fillRect(cx + 3, cy + 3, 2, 2); g.fillStyle = rgb(70, 72, 80) }
     g.fillStyle = rgb(70, 44, 22); g.fillRect(X(c) + 6, Y(NV_IN.r0 + 1) + 6, 3 * T - 20, 20); g.fillStyle = rgb(40, 40, 46); g.fillRect(X(c) + 12, Y(NV_IN.r0 + 1) - 6, 3 * T - 34, 18); g.fillStyle = rgb(70, 70, 80); g.fillRect(X(c) + 12, Y(NV_IN.r0 + 1) - 6, 3 * T - 34, 4) }
   for (const c0 of [40, 78]) { const x = X(c0), y = Y(NV_IN.r1 - 2); g.fillStyle = rgb(80, 48, 22); g.fillRect(x, y - 6, 4 * T, T + 6); g.fillStyle = rgb(150, 136, 110); g.fillRect(x + 4, y - 2, 4 * T - 8, T - 6); g.fillStyle = rgb(120, 40, 34); g.fillRect(x + 4, y + 10, 4 * T - 8, 6) }
   { const x = X(NV_IN.gal); g.fillStyle = rgb(60, 36, 16); g.fillRect(x, Y(NV_IN.r0 + 1) - 80, T, Y(NV_IN.r1) - Y(NV_IN.r0 + 1) + 80); g.fillStyle = rgb(90, 56, 26); g.fillRect(x + 4, Y(NV_IN.r0 + 1) - 80, 6, Y(NV_IN.r1) - Y(NV_IN.r0 + 1) + 80);
@@ -29213,7 +29219,7 @@ function __navioSetup(S) {
       for (const g of lamps) g.__lamp && g.__lamp.setTint(g.alpha < .2 ? 0x55505a : 0xffffff) } catch (e) {}
     const dt2 = Math.min(dms, 50) / 1000;
     sea.tilePositionX += 18 * dt2; sea.tilePositionY = Math.sin(t / 2600) * 10; crest.tilePositionX += 34 * dt2; crest.tilePositionY = Math.sin(t / 1800) * 14; crest2.tilePositionX -= 12 * dt2; crest2.tilePositionY += 6 * dt2;
-    const zz = S.__nvInside ? 1.62 : NV_ZOOM; cam.zoom !== zz && cam.setZoom(zz);
+    const zz = __nvZoom(S, !!S.__nvInside); cam.zoom !== zz && cam.setZoom(zz);
     // balanço: a câmera inclina devagar (o mar parece subir e descer em volta)
     const sw = S.__nvSway || 1; cam.setRotation((Math.sin(t / 2300) * .012 + Math.sin(t / 900) * .003) * sw);
     // espuma batendo no casco
@@ -29229,14 +29235,14 @@ function __navioSetup(S) {
     // relâmpago de vez em quando
     nextBolt -= dms; if (nextBolt <= 0) { nextBolt = 5000 + Math.random() * 9000; flash.setAlpha(.55); S.tweens.add({ targets: flash, alpha: 0, duration: 380, ease: "Quad.easeOut" }); S.time.delayedCall(140, () => { flash.setAlpha(.3); S.tweens.add({ targets: flash, alpha: 0, duration: 260 }) }); __nvAmb(S, "navio-e1.mp3", .9) }
   });
-  S.events.once("shutdown", () => { S.events.off("update", S.__nvUpd); cam.setRotation(0) }); cam.setZoom(NV_ZOOM);
+  S.events.once("shutdown", () => { S.events.off("update", S.__nvUpd); cam.setRotation(0) }); cam.setZoom(__nvZoom(S, !1));
   // HUD: no lugar de "SALAS 0/0", onde o herói está no navio
   const hudFix = () => { try { const U = S.scene.get("UI"), h = U?.hud; if (h && !h.__nvPatched) { h.__nvPatched = 1; const r0 = h.redraw.bind(h);
     h.redraw = function () { r0(); if (S.isNavio && this.statusText) this.statusText.setText(S.__nvArea || __L3("ALTO-MAR · TEMPESTADE", "HIGH SEAS · STORM", "ALTA MAR · TORMENTA")) }; h.redraw() } } catch (e) {} }; hudFix(); S.time.delayedCall(600, hudFix); S.time.delayedCall(2000, hudFix);
 }
 
 /* ── falas (embutidas pelo patch a partir de scripts/navio_lines.json) e diálogo do jogo ── */
-const NV_L = {"_about":"Falas da missão do navio do Capitão Scarps. who = speakers; pt/en/es; a dublagem usa pt e en (scripts/gravar_valdrak.py --linhas scripts/navio_lines.json).","speakers":{"scarps":{"name":["CAPITÃO SCARPS","CAPTAIN SCARPS","CAPITÁN SCARPS"],"voice":"scarps"},"guardia":{"name":["GUARDIÃ","GUARDIAN","GUARDIANA"],"voice":"guardia"},"morvan":{"name":["MORVAN","MORVAN","MORVAN"],"voice":"morvan"},"hero":{"voice":"hero"}},"scenes":{"n1_doca":[["scarps","Você aí! É o herói que a Guardiã trouxe pro Refúgio? Preciso de você.","You there! Are you the hero the Guardian brought to the Refuge? I need you.","¡Tú! ¿Eres el héroe que la Guardiana trajo al Refugio? Te necesito."],["scarps","Sou Scarps, capitão do Corvo do Mar. Três noites atrás uma rachadura roxa se abriu no meu porão, e de dentro saíram coisas.","I'm Scarps, captain of the Sea Raven. Three nights ago a purple crack opened in my hold, and things came out of it.","Soy Scarps, capitán del Cuervo del Mar. Hace tres noches se abrió una grieta morada en mi bodega, y de ella salieron cosas."],["scarps","Esqueletos, monstros… pegaram o Morvan, meu imediato. Mandei a tripulação pros botes e fui o último a pular.","Skeletons, monsters… they took Morvan, my first mate. I sent the crew to the boats and was the last to jump.","Esqueletos, monstruos… se llevaron a Morvan, mi primer oficial. Mandé a la tripulación a los botes y fui el último en saltar."],["scarps","Agora só sobraram aquelas criaturas no meu navio. Não vou deixar o Corvo afundar nas mãos delas.","Now only those creatures are left on my ship. I won't let the Raven sink in their hands.","Ahora solo quedan esas criaturas en mi barco. No dejaré que el Cuervo se hunda en sus manos."],["scarps","Me ajuda a retomar o navio? Levei um corte feio e não aguento lutar, mas vou junto e te guio pelo convés.","Will you help me take her back? I took a nasty cut and can't fight, but I'll come along and guide you across the deck.","¿Me ayudas a recuperar el barco? Me llevé un corte feo y no puedo pelear, pero voy contigo y te guío por la cubierta."],["hero","Vamos retomar o seu navio.","Let's take your ship back.","Vamos a recuperar tu barco."]],"n2_portal":[["guardia","Eu senti. O véu entre os mundos se rasgou em alto-mar, como uma ferida aberta.","I felt it. The veil between worlds was torn on the high seas, like an open wound.","Lo sentí. El velo entre los mundos se rasgó en alta mar, como una herida abierta."],["guardia","Essa mesma ferida é a nossa porta. Por ela eu consigo te levar até o navio.","That same wound is our door. Through it I can take you to the ship.","Esa misma herida es nuestra puerta. A través de ella puedo llevarte al barco."],["guardia","Mas escute: a fenda vai tentar crescer. Encontre a origem no porão e eu a fecho daqui.","But listen: the rift will try to grow. Find its source in the hold and I'll close it from here.","Pero escucha: la grieta intentará crecer. Encuentra su origen en la bodega y yo la cerraré desde aquí."],["scarps","Pela fenda, então. Eu fico no convés dando as ordens; você vai na frente.","Through the rift, then. I'll stay on deck giving orders; you lead the way.","Por la grieta, entonces. Yo me quedo en cubierta dando órdenes; tú vas al frente."]],"n5_leme":[["scarps","Minha cabine. A chave do porão fica na gaveta da mesa. Pega e volta logo.","My cabin. The hold key is in the desk drawer. Grab it and hurry back.","Mi camarote. La llave de la bodega está en el cajón del escritorio. Tómala y vuelve rápido."]],"n7_porao":[["scarps","Desci mancando, mas desci. É aqui: foi desse buraco que tudo saiu.","I limped down, but I made it. This is it: everything came out of that hole.","Bajé cojeando, pero bajé. Es aquí: todo salió de ese agujero."],["scarps","Essa rachadura engoliu meu imediato e cuspiu de volta outra coisa. Fique perto e mire nos ossos.","That crack swallowed my first mate and spat back something else. Stay close and aim for the bones.","Esa grieta se tragó a mi segundo y escupió otra cosa. Quédate cerca y apunta a los huesos."],["morvan","Capitão… o mar lá do outro lado é infinito. Venha comigo.","Captain… the sea on the other side is endless. Come with me.","Capitán… el mar del otro lado es infinito. Ven conmigo."],["scarps","Você era um bom marinheiro, Morvan. É por isso que eu vou te dar descanso.","You were a good sailor, Morvan. That's why I'll give you rest.","Eras un buen marinero, Morvan. Por eso te daré descanso."]],"n7_fim":[["guardia","Agora! Segure firme, vou fechar a fenda!","Now! Hold on, I'm closing the rift!","¡Ahora! ¡Aguanta, voy a cerrar la grieta!"]],"n8_volta":[["scarps","Eu devo meu navio a você. A tripulação já está voltando dos botes.","I owe you my ship. The crew is already coming back from the boats.","Te debo mi barco. La tripulación ya está volviendo de los botes."],["scarps","Isso aqui é o mínimo: ouro de corsário, guardado pra um dia como hoje.","This is the least I can do: corsair gold, saved for a day like today.","Esto es lo mínimo: oro de corsario, guardado para un día como hoy."],["scarps","O Corvo do Mar vai ficar atracado aqui uns tempos. Se precisar de mim, sabe onde me achar.","The Sea Raven will stay docked here for a while. If you need me, you know where to find me.","El Cuervo del Mar se quedará atracado aquí un tiempo. Si me necesitas, sabes dónde encontrarme."]],"n7_fenda":[["guardia","Não consigo fechar! Algo do outro lado está forçando a fenda… e está subindo para o convés!","I can't close it! Something on the other side is forcing the rift… and it's coming up to the deck!","¡No puedo cerrarla! Algo del otro lado está forzando la grieta… ¡y está subiendo a la cubierta!"],["scarps","O casco tá gemendo… Pro convés, agora!","The hull is groaning… To the deck, now!","El casco está gimiendo… ¡A cubierta, ya!"]],"n8_gorgonas":[["scarps","Pelas barbas do abismo… duas mulheres-serpente saindo da fenda na proa!","By the abyss's beard… two serpent women coming out of the rift at the bow!","Por las barbas del abismo… ¡dos mujeres serpiente saliendo de la grieta en la proa!"],["guardia","Górgonas! São elas que mantêm a fenda aberta. Derrube as duas e eu consigo fechar!","Gorgons! They're the ones holding the rift open. Bring both down and I can close it!","¡Gorgonas! Son ellas las que mantienen la grieta abierta. ¡Derríbalas a las dos y podré cerrarla!"],["scarps","Duas górgonas no meu convés? Acaba com elas, herói, que eu seguro o leme!","Two gorgons on my deck? Finish them, hero, I'll hold the helm!","¿Dos gorgonas en mi cubierta? ¡Acaba con ellas, héroe, que yo sostengo el timón!"]],"n8_kfim":[["scarps","Isso! Nenhuma criatura da fenda vai tomar o Corvo do Mar!","Yes! No creature from the rift will take the Sea Raven!","¡Eso! ¡Ninguna criatura de la grieta tomará el Cuervo del Mar!"]],"n3_conves":[["scarps","Convés limpo! Mas eles sobem pelo costado sempre que o raio cai.","Deck's clear! But they climb the hull every time lightning strikes.","¡Cubierta despejada! Pero trepan por el casco cada vez que cae un rayo."],["scarps","As lanternas! Com o convés claro, essas coisas recuam. Acenda as três.","The lanterns! With the deck lit, those things back off. Light all three.","¡Los faroles! Con la cubierta iluminada, esas cosas retroceden. Enciende los tres."]],"n4_proa":[["scarps","Estão subindo pela corrente da âncora! Segura a proa, herói!","They're climbing the anchor chain! Hold the bow, hero!","¡Suben por la cadena del ancla! ¡Defiende la proa, héroe!"],["scarps","A proa é nossa. Agora o leme, antes que o mar vire a gente.","The bow is ours. Now the helm, before the sea flips us over.","La proa es nuestra. Ahora el timón, antes de que el mar nos voltee."]],"n6_canhoes":[["scarps","Botes de esqueletos encostando no casco! Os canhões, rápido, afunda eles!","Skeleton boats pulling up to the hull! The cannons, quick, sink them!","¡Botes de esqueletos pegándose al casco! ¡Los cañones, rápido, húndelos!"]]},"ui":{"title":["O NAVIO DO CAPITÃO SCARPS","CAPTAIN SCARPS' SHIP","EL BARCO DEL CAPITÁN SCARPS"],"o_conves":["Limpe o convés","Clear the deck","Limpia la cubierta"],"o_lanternas":["Acenda as lanternas do convés","Light the deck lanterns","Enciende los faroles de cubierta"],"o_gavea":["Defenda a proa","Defend the bow","Defiende la proa"],"o_leme":["Destrave o leme e pegue a chave na cabine","Free the helm and take the key from the cabin","Destraba el timón y toma la llave del camarote"],"o_inferior":["Afunde os botes de esqueletos","Sink the skeleton boats","Hunde los botes de esqueletos"],"o_porao":["Desça ao porão e encontre a fenda","Go down to the hold and find the rift","Baja a la bodega y encuentra la grieta"],"o_morvan":["Derrote Morvan","Defeat Morvan","Derrota a Morvan"],"o_gorgonas":["Derrote as duas Górgonas","Defeat both Gorgons","Derrota a las dos Gorgonas"]}};
+const NV_L = {"_about":"Falas da missão do navio do Capitão Scarps. who = speakers; pt/en/es; a dublagem usa pt e en (scripts/gravar_valdrak.py --linhas scripts/navio_lines.json).","speakers":{"scarps":{"name":["CAPITÃO SCARPS","CAPTAIN SCARPS","CAPITÁN SCARPS"],"voice":"scarps"},"guardia":{"name":["GUARDIÃ","GUARDIAN","GUARDIANA"],"voice":"guardia"},"morvan":{"name":["MORVAN","MORVAN","MORVAN"],"voice":"morvan"},"hero":{"voice":"hero"}},"scenes":{"n1_doca":[["scarps","Você aí! É o herói que a Guardiã trouxe pro Refúgio? Preciso de você.","You there! Are you the hero the Guardian brought to the Refuge? I need you.","¡Tú! ¿Eres el héroe que la Guardiana trajo al Refugio? Te necesito."],["scarps","Sou Scarps, capitão do Corvo do Mar. Três noites atrás uma rachadura roxa se abriu no meu porão, e de dentro saíram coisas.","I'm Scarps, captain of the Sea Raven. Three nights ago a purple crack opened in my hold, and things came out of it.","Soy Scarps, capitán del Cuervo del Mar. Hace tres noches se abrió una grieta morada en mi bodega, y de ella salieron cosas."],["scarps","Esqueletos, monstros… pegaram o Morvan, meu imediato. Mandei a tripulação pros botes e fui o último a pular.","Skeletons, monsters… they took Morvan, my first mate. I sent the crew to the boats and was the last to jump.","Esqueletos, monstruos… se llevaron a Morvan, mi primer oficial. Mandé a la tripulación a los botes y fui el último en saltar."],["scarps","Agora só sobraram aquelas criaturas no meu navio. Não vou deixar o Corvo afundar nas mãos delas.","Now only those creatures are left on my ship. I won't let the Raven sink in their hands.","Ahora solo quedan esas criaturas en mi barco. No dejaré que el Cuervo se hunda en sus manos."],["scarps","Me ajuda a retomar o navio? Levei um corte feio e não aguento lutar, mas vou junto e te guio pelo convés.","Will you help me take her back? I took a nasty cut and can't fight, but I'll come along and guide you across the deck.","¿Me ayudas a recuperar el barco? Me llevé un corte feo y no puedo pelear, pero voy contigo y te guío por la cubierta."],["hero","Vamos retomar o seu navio.","Let's take your ship back.","Vamos a recuperar tu barco."]],"n2_portal":[["guardia","Eu senti. O véu entre os mundos se rasgou em alto-mar, como uma ferida aberta.","I felt it. The veil between worlds was torn on the high seas, like an open wound.","Lo sentí. El velo entre los mundos se rasgó en alta mar, como una herida abierta."],["guardia","Essa mesma ferida é a nossa porta. Por ela eu consigo te levar até o navio.","That same wound is our door. Through it I can take you to the ship.","Esa misma herida es nuestra puerta. A través de ella puedo llevarte al barco."],["guardia","Mas escute: a fenda vai tentar crescer. Encontre a origem no porão e eu a fecho daqui.","But listen: the rift will try to grow. Find its source in the hold and I'll close it from here.","Pero escucha: la grieta intentará crecer. Encuentra su origen en la bodega y yo la cerraré desde aquí."],["scarps","Pela fenda, então. Eu fico no convés dando as ordens; você vai na frente.","Through the rift, then. I'll stay on deck giving orders; you lead the way.","Por la grieta, entonces. Yo me quedo en cubierta dando órdenes; tú vas al frente."]],"n5_leme":[["scarps","Minha cabine. A chave do porão fica na gaveta da mesa. Pega e volta logo.","My cabin. The hold key is in the desk drawer. Grab it and hurry back.","Mi camarote. La llave de la bodega está en el cajón del escritorio. Tómala y vuelve rápido."]],"n7_porao":[["scarps","Desci mancando, mas desci. É aqui: foi desse buraco que tudo saiu.","I limped down, but I made it. This is it: everything came out of that hole.","Bajé cojeando, pero bajé. Es aquí: todo salió de ese agujero."],["scarps","Essa rachadura engoliu meu imediato e cuspiu de volta outra coisa. Fique perto e mire nos ossos.","That crack swallowed my first mate and spat back something else. Stay close and aim for the bones.","Esa grieta se tragó a mi segundo y escupió otra cosa. Quédate cerca y apunta a los huesos."],["morvan","Capitão… o mar lá do outro lado é infinito. Venha comigo.","Captain… the sea on the other side is endless. Come with me.","Capitán… el mar del otro lado es infinito. Ven conmigo."],["scarps","Você era um bom marinheiro, Morvan. É por isso que eu vou te dar descanso.","You were a good sailor, Morvan. That's why I'll give you rest.","Eras un buen marinero, Morvan. Por eso te daré descanso."]],"n7_fim":[["guardia","Agora! Segure firme, vou fechar a fenda!","Now! Hold on, I'm closing the rift!","¡Ahora! ¡Aguanta, voy a cerrar la grieta!"]],"n8_volta":[["scarps","Eu devo meu navio a você. A tripulação já está voltando dos botes.","I owe you my ship. The crew is already coming back from the boats.","Te debo mi barco. La tripulación ya está volviendo de los botes."],["scarps","Isso aqui é o mínimo: ouro de corsário, guardado pra um dia como hoje.","This is the least I can do: corsair gold, saved for a day like today.","Esto es lo mínimo: oro de corsario, guardado para un día como hoy."],["scarps","O Corvo do Mar vai ficar atracado aqui uns tempos. Se precisar de mim, sabe onde me achar.","The Sea Raven will stay docked here for a while. If you need me, you know where to find me.","El Cuervo del Mar se quedará atracado aquí un tiempo. Si me necesitas, sabes dónde encontrarme."]],"n7_fenda":[["guardia","Não consigo fechar! Algo do outro lado está forçando a fenda… e está subindo para o convés!","I can't close it! Something on the other side is forcing the rift… and it's coming up to the deck!","¡No puedo cerrarla! Algo del otro lado está forzando la grieta… ¡y está subiendo a la cubierta!"],["scarps","O casco tá gemendo… Pro convés, agora!","The hull is groaning… To the deck, now!","El casco está gimiendo… ¡A cubierta, ya!"]],"n8_gorgonas":[["scarps","Pelas barbas do abismo… duas mulheres-serpente saindo da fenda na proa!","By the abyss's beard… two serpent women coming out of the rift at the bow!","Por las barbas del abismo… ¡dos mujeres serpiente saliendo de la grieta en la proa!"],["guardia","Górgonas! São elas que mantêm a fenda aberta. Derrube as duas e eu consigo fechar!","Gorgons! They're the ones holding the rift open. Bring both down and I can close it!","¡Gorgonas! Son ellas las que mantienen la grieta abierta. ¡Derríbalas a las dos y podré cerrarla!"],["scarps","Duas górgonas no meu convés? Acaba com elas, herói, que eu seguro o leme!","Two gorgons on my deck? Finish them, hero, I'll hold the helm!","¿Dos gorgonas en mi cubierta? ¡Acaba con ellas, héroe, que yo sostengo el timón!"]],"n8_kfim":[["scarps","Isso! Nenhuma criatura da fenda vai tomar o Corvo do Mar!","Yes! No creature from the rift will take the Sea Raven!","¡Eso! ¡Ninguna criatura de la grieta tomará el Cuervo del Mar!"]],"n3_conves":[["scarps","Convés limpo! Mas eles sobem pelo costado sempre que o raio cai.","Deck's clear! But they climb the hull every time lightning strikes.","¡Cubierta despejada! Pero trepan por el casco cada vez que cae un rayo."],["scarps","As lanternas! Com o convés claro, essas coisas recuam. Acenda as três.","The lanterns! With the deck lit, those things back off. Light all three.","¡Los faroles! Con la cubierta iluminada, esas cosas retroceden. Enciende los tres."]],"n4_proa":[["scarps","Estão subindo pela corrente da âncora! Segura a proa, herói!","They're climbing the anchor chain! Hold the bow, hero!","¡Suben por la cadena del ancla! ¡Defiende la proa, héroe!"],["scarps","A proa é nossa. Agora o leme, antes que o mar vire a gente.","The bow is ours. Now the helm, before the sea flips us over.","La proa es nuestra. Ahora el timón, antes de que el mar nos voltee."]],"n6_canhoes":[["scarps","Botes de esqueletos encostando no casco! Os canhões, rápido, afunda eles!","Skeleton boats pulling up to the hull! The cannons, quick, sink them!","¡Botes de esqueletos pegándose al casco! ¡Los cañones, rápido, húndelos!"]],"n1_espera":[["scarps","O Corvo ainda está lá fora, cheio daquelas coisas. Quando estiver pronto, a Guardiã abre a passagem.","The Raven is still out there, full of those things. When you're ready, the Guardian opens the way.","El Cuervo sigue allá afuera, lleno de esas cosas. Cuando estés listo, la Guardiana abre el paso."]],"n8_depois":[["scarps","O Corvo está inteiro e a tripulação de volta a bordo. Se o mar te chamar, é só dizer.","The Raven is whole and the crew is back aboard. If the sea ever calls you, just say the word.","El Cuervo está entero y la tripulación de vuelta a bordo. Si el mar te llama, solo dilo."]]},"ui":{"title":["O NAVIO DO CAPITÃO SCARPS","CAPTAIN SCARPS' SHIP","EL BARCO DEL CAPITÁN SCARPS"],"o_conves":["Limpe o convés","Clear the deck","Limpia la cubierta"],"o_lanternas":["Acenda as lanternas do convés","Light the deck lanterns","Enciende los faroles de cubierta"],"o_gavea":["Defenda a proa","Defend the bow","Defiende la proa"],"o_leme":["Destrave o leme e pegue a chave na cabine","Free the helm and take the key from the cabin","Destraba el timón y toma la llave del camarote"],"o_inferior":["Afunde os botes de esqueletos","Sink the skeleton boats","Hunde los botes de esqueletos"],"o_porao":["Desça ao porão e encontre a fenda","Go down to the hold and find the rift","Baja a la bodega y encuentra la grieta"],"o_morvan":["Derrote Morvan","Defeat Morvan","Derrota a Morvan"],"o_gorgonas":["Derrote as duas Górgonas","Defeat both Gorgons","Derrota a las dos Gorgonas"]}};
 function __nvT(a) { try { return __L3(a[0], a[1], a[2]) } catch (e) { return a[0] } }
 function __nvSay(S, scene, done, a = 0, b = 99) {
   const rows = (NV_L?.scenes?.[scene] || []).slice(a, b); if (!rows.length || typeof __dlg !== "function") { done?.(); return }
@@ -29284,9 +29290,25 @@ function __nvWave(S, n, c0, c1) {
 }
 const __nvAlive = a => (a || []).filter(e => e?.active && !e.dead && e.hp > 0).length;
 /* ── a história: parte 3, o convés principal ── */
+/* p216.174: ponto de controle — cada etapa concluída grava no save da campanha (navioCp); "Continuar" no menu e o
+   Scarps na Doca voltam o herói para a última etapa alcançada (ver __nvSave e o gancho de create em ajustes.js) */
+function __nvCp(S, p) { const st = S.__nvSt; if (!st) return; st.cp = p; try { typeof __nvSave === "function" && __nvSave(S) } catch (e) {} }
+function __nvResume(S, cp) {
+  const st = S.__nvSt, T = 32;
+  S.game.events.emit("ui:banner", __L3("CONTINUANDO DO ÚLTIMO PONTO", "RESUMING FROM THE LAST CHECKPOINT", "CONTINUANDO DESDE EL ÚLTIMO PUNTO"), "#ffd27a");
+  S.time.delayedCall(1600, () => {
+    if (cp === 4) __nvBow(S);
+    else if (cp === 5) __nvHelm(S);
+    else if (cp === 6) { st.key = 1; __nvLower(S) }
+    else if (cp === 7) __nvGo(S, NV_IN, NV_IN.ladder[0] - 6, NV_IN.ladder[1] - 3, () => __nvHold(S));
+    else if (cp === 8) { __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) }
+  });
+}
 function __navioStory(S) {
-  const st = S.__nvSt = { p: 3 }, T = 32;
-  __nvMate(S);
+  const cp = Math.max(3, Math.min(8, Math.round(+(S.restoreData?.navioCp?.p) || 3)));
+  const st = S.__nvSt = { p: cp }, T = 32;
+  __nvMate(S); __nvCp(S, cp);
+  if (cp > 3) { S.time.delayedCall(1400, () => { S.game.events.emit("ui:banner", __nvT(NV_L.ui.title), "#ffd27a"); S.time.delayedCall(2000, () => __nvResume(S, cp)) }); return }
   S.time.delayedCall(1400, () => {
     S.game.events.emit("ui:banner", __nvT(NV_L.ui.title), "#ffd27a");
     S.time.delayedCall(2200, () => { __nvObj(S, "o_conves"); st.w1 = __nvWave(S, 6, 62, 92) });
@@ -29305,7 +29327,7 @@ function __nvLanterns(S) {
   L.forEach((g, i) => { const z = __nvZone(S, g.x, g.y + 70, __L3("Acender a lanterna", "Light the lantern", "Encender el farol"), z => {
     __nvUnzone(S, z); g.setAlpha(.6); S.tweens.add({ targets: g, alpha: { from: .45, to: .7 }, duration: 600, yoyo: !0, repeat: -1 }); st.lit++;
     S.game.audioEngine?.sfx?.("sfx-mage-fireball"); __nvObj(S, "o_lanternas", ` (${st.lit}/3)`);
-    if (st.lit >= 3) { clearInterval(st.waveT); S.game.events.emit("ui:banner", __L3("CONVÉS SEGURO", "DECK SECURED", "CUBIERTA SEGURA"), "#9cf29c"); st.p = 4; S.time.delayedCall(2500, () => __nvBow(S)) } }) });
+    if (st.lit >= 3) { clearInterval(st.waveT); S.game.events.emit("ui:banner", __L3("CONVÉS SEGURO", "DECK SECURED", "CUBIERTA SEGURA"), "#9cf29c"); st.p = 4; __nvCp(S, 4); S.time.delayedCall(2500, () => __nvBow(S)) } }) });
   // enquanto as lanternas não acendem, os esqueletos continuam subindo
   st.waveT = setInterval(() => { if (!S.scene.isActive() || st.p !== 3) return clearInterval(st.waveT); __nvAlive(st.wx) < 3 && (st.wx = __nvWave(S, 3, 56, 118)) }, 11000);
   S.events.once("shutdown", () => clearInterval(st.waveT));
@@ -29317,7 +29339,7 @@ function __nvBow(S) {
   __nvObj(S, "o_gavea"); __nvSay(S, "n4_proa", () => { st.w4 = __nvWave(S, 7, 120, 136) }, 0, 1);
   st.U4 = () => { if (st.p !== 4 || !st.w4 || st.b4 || __nvAlive(st.w4) > 0) return; st.b4 = 1;
     S.game.events.emit("ui:banner", __L3("PROA SEGURA", "BOW SECURED", "PROA SEGURA"), "#9cf29c");
-    S.time.delayedCall(900, () => __nvSay(S, "n4_proa", () => { st.p = 5; S.time.delayedCall(600, () => __nvHelm(S)) }, 1, 2)) };
+    S.time.delayedCall(900, () => __nvSay(S, "n4_proa", () => { st.p = 5; __nvCp(S, 5); S.time.delayedCall(600, () => __nvHelm(S)) }, 1, 2)) };
   S.events.on("update", st.U4); S.events.once("shutdown", () => S.events.off("update", st.U4));
 }
 /* ── parte 5: popa — o leme travado deixa o navio jogando; girar 3 vezes, depois a cabine (diário do Scarps e a chave) ── */
@@ -29334,7 +29356,7 @@ function __nvHelm(S) {
       const door = [NV_X0 * T + 4 * T, (NV_Y0 + 4) * T]; __nvMark(S, door[0], door[1] - 50);
       __nvZone(S, door[0], door[1] + 6, __L3("Entrar na cabine do capitão", "Enter the captain's cabin", "Entrar al camarote del capitán"), z2 => {
         __nvUnzone(S, z2); __nvMark(S);
-        __nvSay(S, "n5_leme", () => { st.key = 1; S.game.events.emit("ui:banner", __L3("CHAVE DO PORÃO", "HOLD KEY", "LLAVE DE LA BODEGA"), "#ffd27a"); S.game.audioEngine?.sfx?.("sfx-item-pickup"); st.p = 6; S.time.delayedCall(2200, () => __nvLower(S)) });
+        __nvSay(S, "n5_leme", () => { st.key = 1; S.game.events.emit("ui:banner", __L3("CHAVE DO PORÃO", "HOLD KEY", "LLAVE DE LA BODEGA"), "#ffd27a"); S.game.audioEngine?.sfx?.("sfx-item-pickup"); st.p = 6; __nvCp(S, 6); S.time.delayedCall(2200, () => __nvLower(S)) });
       });
     });
   };
@@ -29352,17 +29374,60 @@ function __nvGo(S, A, c, r, cb) {
     S.__nvArea = null; cam.fadeIn(500); S.uiOpen = !1; cb?.();
   });
 }
+/* p216.174: botes de verdade — o bote a remo do jogo com esqueletos a bordo, bandeira pirata e lanterna
+   (assets/pixel-art/navio/botes.png, montado por scripts/build_navio_botes.py); o desenho antigo fica de reserva */
+function __nvBotesLoad(S, cb) { if (S.textures.exists("nv-botes")) return cb?.(); S.load.spritesheet("nv-botes", "assets/pixel-art/navio/botes.png", { frameWidth: 192, frameHeight: 104 }); S.load.once("complete", () => cb?.()); S.load.start() }
+function __nvBoats(S) {
+  const st = S.__nvSt, T = 32, has = S.textures.exists("nv-botes"); has || __nvBoatTex(S);
+  st.boats = NV_IN.cannons.slice(0, 3).map((c, i) => {
+    const wx = c * T + 1.5 * T, wy = (NV_IN.r0 + 1) * T - 46, sd = i % 2 ? 1 : -1;
+    const b = has ? S.add.sprite(wx + sd * 70, wy + 15, "nv-botes", i).setOrigin(.5, .82).setScale(.44).setFlipX(i === 1) : S.add.image(wx, wy, "nv-boat").setScale(.8);
+    b.setDepth(-15); b.__wx = wx; b.__wy = wy;
+    if (has) {
+      S.tweens.add({ targets: b, x: wx + sd * 3, duration: 7000 + i * 1800, ease: "Sine.easeOut" });   // remando para perto do navio
+      S.tweens.add({ targets: b, angle: { from: -2.5, to: 2.5 }, duration: 1100 + i * 140, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+      b.__gl = S.add.image(b.x, b.y, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.16).setAlpha(.7).setDepth(-14.4);
+      S.tweens.add({ targets: b.__gl, alpha: { from: .45, to: .8 }, duration: 500 + i * 90, yoyo: !0, repeat: -1 });
+    } else S.tweens.add({ targets: b, y: b.y - 3, duration: 700 + Math.random() * 300, yoyo: !0, repeat: -1 });
+    return b;
+  });
+  if (!has) return;
+  const fo = st.boatFoam = S.add.graphics().setDepth(-14.6);
+  const U = (t) => { fo.clear();
+    for (const b of st.boats) { if (!b?.active) continue; const fl = b.flipX ? -1 : 1, bob = Math.sin(t / 380 + b.__wx) * 1.5;
+      b.y = b.__sink ? b.y : b.__wy + 15 + bob;
+      b.__gl?.active && b.__gl.setPosition(b.x - fl * 37, b.y - 19);
+      if (!b.__sink) { fo.fillStyle(0xd8eef8, .55); for (let k = -3; k <= 3; k++) fo.fillRect(b.x + k * 12 - 4 + Math.sin(t / 200 + k) * 2, b.__wy + 18 + Math.sin(t / 260 + k * 1.7) * 1.2, 7, 1.5) } } };
+  S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U)); st.boatU = U;
+}
+/* tiro de canhão: clarão na portinhola, bala, explosão no bote, lascas, água espirrando e o bote afundando */
+function __nvBoatHit(S, b, x, y) {
+  const fl = S.add.image(x, y, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.9).setDepth(-13.9);
+  S.tweens.add({ targets: fl, alpha: 0, scale: 1.6, duration: 500, onComplete: () => fl.destroy() });
+  const smk = S.add.ellipse(x, y + 2, 26, 16, 0xbfb8b0, .7).setDepth(-13.8); S.tweens.add({ targets: smk, scale: 2.4, alpha: 0, y: y - 10, duration: 1100, onComplete: () => smk.destroy() });
+  if (!b?.active) return; const bx = b.x, by = b.y - 14;
+  const ball = S.add.circle(x, y, 3, 0x1a1a1e).setDepth(-14.2); S.tweens.add({ targets: ball, x: bx, y: by, scale: .6, duration: 220, onComplete: () => ball.destroy() });
+  S.time.delayedCall(230, () => {
+    if (!b.active) return; b.__sink = 1; S.cameras.main.shake(220, .006); S.game.audioEngine?.sfx?.("sfx-heavy-smash");
+    const ex = S.add.image(bx, by, "light").setBlendMode(j.BlendModes.ADD).setTint(0xff7a20).setScale(.2).setDepth(-14.1);
+    S.tweens.add({ targets: ex, scale: 1.1, alpha: 0, duration: 600, onComplete: () => ex.destroy() });
+    for (let k = 0; k < 14; k++) { const w = k < 8, p = S.add.rectangle(bx + (Math.random() - .5) * 30, by, w ? 4 : 2, w ? 2 : 4, w ? 0x7a4a22 : 0xd8eef8).setDepth(-14.05).setAngle(Math.random() * 90);
+      S.tweens.add({ targets: p, x: p.x + (Math.random() - .5) * 70, y: p.y - 18 - Math.random() * 26, angle: p.angle + 200, duration: 360, ease: "Quad.easeOut", onComplete: () => S.tweens.add({ targets: p, y: b.__wy + 22, alpha: 0, duration: 420, ease: "Quad.easeIn", onComplete: () => p.destroy() }) }) }
+    b.setTint(0x6a5040); b.__gl && (S.tweens.killTweensOf(b.__gl), S.tweens.add({ targets: b.__gl, alpha: 0, duration: 300, onComplete: () => b.__gl?.destroy() }));
+    S.tweens.killTweensOf(b); S.tweens.add({ targets: b, y: b.y + 34, angle: (b.flipX ? -1 : 1) * 24, alpha: 0, duration: 1700, ease: "Quad.easeIn", onComplete: () => b.destroy() });
+  });
+}
 function __nvBoatTex(S) { if (S.textures.exists("nv-boat")) return; const t = S.textures.createCanvas("nv-boat", 64, 30), g = t.getContext();
   g.fillStyle = "#3a2414"; g.beginPath(); g.moveTo(2, 12); g.lineTo(62, 12); g.lineTo(54, 26); g.lineTo(10, 26); g.closePath(); g.fill(); g.fillStyle = "#5a3820"; g.fillRect(4, 12, 56, 3);
   g.fillStyle = "#d8d0c0"; for (const x of [16, 30, 44]) { g.fillRect(x, 2, 6, 10); g.fillStyle = "#1a1210"; g.fillRect(x + 1, 4, 2, 2); g.fillRect(x + 3, 4, 2, 2); g.fillStyle = "#d8d0c0" } t.refresh() }
 /* ── parte 6: convés inferior — soltar o cozinheiro e afundar os botes de esqueletos pelas portinholas ── */
 function __nvLower(S) {
-  const st = S.__nvSt, T = 32; __nvObj(S, "o_inferior"); __nvMark(S, NV_HATCH[0] * T + T, NV_HATCH[1] * T - 10);
+  const st = S.__nvSt, T = 32; __nvBotesLoad(S); __nvObj(S, "o_inferior"); __nvMark(S, NV_HATCH[0] * T + T, NV_HATCH[1] * T - 10);
   __nvZone(S, NV_HATCH[0] * T + T, NV_HATCH[1] * T + 20, __L3("Descer ao convés inferior", "Go down to the lower deck", "Bajar a la cubierta inferior"), z => {
     __nvUnzone(S, z); __nvMark(S);
     __nvGo(S, NV_IN, NV_IN.c0 + 4, 90, () => {
       __nvObj(S, "o_inferior", ""); st.wi = __nvWaveIn(S, 4, NV_IN, 50, 96);
-      __nvBoatTex(S); st.boats = NV_IN.cannons.slice(0, 3).map(c => { const b = S.add.image(c * T + 1.5 * T, (NV_IN.r0 + 1) * T - 44, "nv-boat").setDepth(-15).setScale(.8); S.tweens.add({ targets: b, y: b.y - 3, duration: 700 + Math.random() * 300, yoyo: !0, repeat: -1 }); return b });
+      __nvBoats(S);
       st.U6 = () => { if (st.p !== 6 || st.zc || __nvAlive(st.wi) > 0) return; st.zc = 1;
         S.time.delayedCall(600, () => __nvSay(S, "n6_canhoes", () => __nvCannons(S))) };
       S.events.on("update", st.U6); S.events.once("shutdown", () => S.events.off("update", st.U6));
@@ -29380,11 +29445,13 @@ function __nvCannons(S) {
   NV_IN.cannons.slice(0, 3).forEach((c, i) => { const x = c * T + 1.5 * T, y = (NV_IN.r0 + 2) * T + 16;
     __nvZone(S, x, y + 8, __L3("Disparar o canhão", "Fire the cannon", "Disparar el cañón"), z => {
       __nvUnzone(S, z); st.fired++; S.cameras.main.shake(300, .008); S.game.audioEngine?.sfx?.("sfx-heavy-smash"); S.game.audioEngine?.sfx?.("sfx-archer-explosive-arrow");
-      const b = st.boats[i], fl = S.add.image(x, (NV_IN.r0 + 1) * T - 44, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.9).setDepth(-14);
-      S.tweens.add({ targets: fl, alpha: 0, scale: 1.6, duration: 500, onComplete: () => fl.destroy() });
-      S.time.delayedCall(250, () => { S.tweens.killTweensOf(b); S.tweens.add({ targets: b, y: b.y + 18, alpha: 0, angle: 18, duration: 1200, onComplete: () => b.destroy() }) });
+      const b = st.boats[i];
+      if (b?.__wx != null && S.textures.exists("nv-botes")) __nvBoatHit(S, b, x, (NV_IN.r0 + 1) * T - 46);
+      else { const fl = S.add.image(x, (NV_IN.r0 + 1) * T - 44, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa040).setScale(.9).setDepth(-14);
+        S.tweens.add({ targets: fl, alpha: 0, scale: 1.6, duration: 500, onComplete: () => fl.destroy() });
+        S.time.delayedCall(250, () => { S.tweens.killTweensOf(b); S.tweens.add({ targets: b, y: b.y + 18, alpha: 0, angle: 18, duration: 1200, onComplete: () => b.destroy() }) }) }
       __nvObj(S, "o_inferior", ` (${st.fired}/3)`);
-      if (st.fired >= 3) { S.game.events.emit("ui:banner", __L3("BOTES AFUNDADOS", "BOATS SUNK", "BOTES HUNDIDOS"), "#9cf29c"); st.p = 7; S.time.delayedCall(2000, () => __nvHold(S)) }
+      if (st.fired >= 3) { S.game.events.emit("ui:banner", __L3("BOTES AFUNDADOS", "BOATS SUNK", "BOTES HUNDIDOS"), "#9cf29c"); st.p = 7; __nvCp(S, 7); S.time.delayedCall(2000, () => __nvHold(S)) }
     }) });
 }
 /* ── parte 7: o porão — o Scarps luta ao seu lado contra o que sai da fenda; depois Morvan ── */
@@ -29432,7 +29499,7 @@ function __nvGoDeck(S, cb) {
    duas górgonas (as do jogo: a das Ruínas e a da Floresta). Quando uma cai, a outra entra em fúria. ── */
 const NV_GO = { rift: [106, 40], arena: { x1: 94, x2: 134, y1: 34.6, y2: 44.2 } };
 function __nvGorgons(S) {
-  const st = S.__nvSt, T = 32, cam = S.cameras.main; st.p = 8; __nvRiftTex(S);
+  const st = S.__nvSt, T = 32, cam = S.cameras.main; st.p = 8; __nvCp(S, 8); __nvRiftTex(S);
   const G = st.go = { done: !1, t: 0 }, [rc, rr] = NV_GO.rift, rx = rc * T, ry = rr * T;
   G.rift = S.add.image(rx, ry, "nv-rift").setDepth(ry + 30).setBlendMode(j.BlendModes.ADD).setScale(0);
   G.riftGl = S.add.image(rx, ry, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(0).setAlpha(.32).setDepth(9001);
@@ -29512,7 +29579,7 @@ window.__navioNow = function (cls) {
   g.scene.start("Game", { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: sl, classId: String(rData?.player?.classId || cls || window.__heroCls || "WARRIOR").toUpperCase(), restore: rData });
 };
 window.__buildNavioLevel = __buildNavioLevel;
-window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), gorgonas: S => { S.__nvSt.p = 8; __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) } };
+window.__nvDbg = { cp: (S, p) => { S.__nvSt.p = p; __nvCp(S, p) }, bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), gorgonas: S => { S.__nvSt.p = 8; __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) } };
 /*__NAVIOSRC__*/
 
 
@@ -31017,7 +31084,11 @@ function __scarpsDock(H) {
     return r } }
 window.__dbgNvEnd = (S) => __nvGorgonEnd(S);   // testes (scripts/qa)
 /* a cena Game é reaproveitada: sem isto, depois do navio qualquer fase seguinte ainda se achava "navio" */
-{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; this.__riftExit = 0; const r = C0.apply(this, arguments);
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; this.__riftExit = 0;
+    /* p216.174: "Continuar" com o herói no meio do navio volta para o navio, no último ponto de controle */
+    try { const d = this.scene.settings.data; if (d && !d.isNavio && !d.isDorfCave && !d.isRift && !d.endless && d.restore?.navioCp?.on && d.restore.navioCp.p < 9) {
+      Object.assign(d, { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: d.slot || this.game.registry.get("save:slot") || 1 }); this.game.registry.set("mode", "campaign") } } catch (e) {}
+    const r = C0.apply(this, arguments);
     /* sai do Refúgio descansado: o navio começa com a vida cheia */
     if (this.isNavio) { const full = () => { try { const P = this.player; if (P?.maxHp && !P.dead) { P.hp = P.maxHp; this.game.events.emit("hud:hp", P.hp, P.maxHp) } } catch (e) {} };
       full(); this.time.delayedCall(60, full); this.time.delayedCall(600, full) }
@@ -31031,6 +31102,8 @@ function __nvSave(S) {
   try { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (!r.ok || !r.data) return !1;
     let pl = null; try { pl = Wr(S).player } catch (e) {}
     if (pl) r.data.player = { ...r.data.player, ...pl };
+    /* p216.174: ponto de controle do navio (some quando a missão termina) */
+    const nst = S.__nvSt; if (nst) { if (nst.p >= 9) delete r.data.navioCp; else if (nst.cp) r.data.navioCp = { p: nst.cp, on: !S.__nvBack, t: Date.now() } }
     else { const st = S.stats || {}; for (const k of ["level", "xp", "gold"]) if (st[k] != null) r.data.player[k] = st[k]; if (S.inventory?.serialize) r.data.player.inventory = S.inventory.serialize() }
     localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)); return !0 } catch (e) { return !1 }
 }
@@ -31038,6 +31111,8 @@ function __nvSave(S) {
 { const N0 = Dn; Dn = function () { const r = N0.apply(this, arguments); try { const c = r?.data?.campaign; if (c && (c.levelId === "navio" || c.levelId === "rift")) { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
 function __nvToDock(S, ms) {
   if (S.__nvBack) return; S.__nvBack = 1;
+  /* caiu no navio: o ponto de controle fica, mas "Continuar" volta para a Doca (o Scarps leva de volta ao ponto) */
+  try { if ((S.__nvSt?.p ?? 9) < 9) { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (r?.ok && r.data?.navioCp) { r.data.navioCp.on = !1; localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)) } } } catch (e) {}
   S.time.delayedCall(ms, () => { try { S.transitioning = !0; const sl = S.game.registry.get("save:slot") || 1; S.game.registry.set("hub:classId", S.classDef?.id || "WARRIOR"); S.game.registry.set("hub:fromForest", { slot: sl });
     S.cameras.main.fadeOut(650, 0, 0, 0); S.cameras.main.once("camerafadeoutcomplete", () => { S.scene.stop("UI"); S.scene.start("Hub", { fromForest: !0, slot: sl }) }) } catch (e) { console.warn("[navio] doca", e) } });
 }

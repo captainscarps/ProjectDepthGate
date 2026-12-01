@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.173 · cache ded-web-v6.25.4-navio-detalhes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.174 · cache ded-web-v6.25.5-navio-checkpoint)
+
+P216.174 — NAVIO: PONTO DE CONTROLE, CÂMERA MAIS PERTO E BOTES DE VERDADE
+- Ponto de controle (navio.js __nvCp/__nvResume + ajustes.js): cada etapa concluída grava no save da campanha
+  (navioCp {p, on}): 3 convés · 4 proa · 5 leme/cabine · 6 convés inferior · 7 porão · 8 Górgonas. Sair pelo menu e
+  "Continuar" volta ao navio na última etapa alcançada (antes caía no Coração da Floresta). Caiu no navio: volta à
+  Doca como antes ("Continuar" segue a campanha normal) e o Scarps leva de volta ao mesmo ponto. Ao salvar o navio, some.
+- Câmera mais perto do herói: convés 1,6 (celular 1,8, era 1,15); dentro do navio 1,85 (celular 2,0, era 1,62).
+  No celular o zoom fica fixo depois do primeiro toque (não pula ao trocar de entrada).
+- Botes dos canhões: o bote a remo do jogo (barco/barco-vazio.png) com esqueletos a bordo, bandeira pirata e lanterna
+  (assets/pixel-art/navio/botes.png, 3 variações, scripts/build_navio_botes.py). Remam até a portinhola, balançam,
+  espuma na linha d'água; o tiro tem clarão, fumaça, bala, explosão, lascas, água espirrando e o bote afunda
+  escurecido. Portinholas maiores (moldura de madeira com cantoneiras de ferro).
+- navio_lines.json: as 2 falas do Scarps na Doca que estavam no código sem voz (n1_espera, n8_depois) entram na lista
+  de gravação (falta gravar: precisa da chave do ElevenLabs).
+- Testado no navio: teclado, gamepad, toque e tocar/clicar para mover (andar, pausa, inventário, zoom).
 
 P216.173 — NAVIO MAIS DETALHADO, SCARPS NÃO SOME MAIS, CÓPIA DOS HERÓIS DA CAMPANHA
 - Scarps sumia da Doca na segunda visita ao Refúgio na mesma sessão (ex.: sair do navio pelo menu e voltar): a marca
