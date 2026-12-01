@@ -26089,8 +26089,11 @@ function __mmNeed(S, c) {
   const L = S.load, todo = Object.entries(__MM.def).filter(([k, d]) => d && d.c === c && !T.exists(k) && !__MM.busy.has(k));
   if (!todo.length) return;
   const op = L.path; L.setPath("");
-  for (const [k, d] of todo) { __MM.busy.add(k); L.spritesheet(k, d.url, d.cfg);
-    L.once("filecomplete-spritesheet-" + k, () => { __MM.busy.delete(k); try { for (const a of __MM.dq.values()) __haDerive(S, ...a) } catch (e) {} }) }
+  /* p216.172: o filtro de heróis sob demanda (limpeza-assets.js) segurava estes pedidos de novo e eles nunca chegavam:
+     na primeira fase depois de abrir o jogo o herói ficava só com o desenho de perfil (sem andar para cima/baixo nem golpes) */
+  let byp = 0; try { __hBypass++; byp = 1 } catch (e) {}
+  try { for (const [k, d] of todo) { __MM.busy.add(k); L.spritesheet(k, d.url, d.cfg);
+    L.once("filecomplete-spritesheet-" + k, () => { __MM.busy.delete(k); try { for (const a of __MM.dq.values()) __haDerive(S, ...a) } catch (e) {} }) } } finally { if (byp) try { __hBypass-- } catch (e) {} }
   L.setPath(op); L.on("loaderror", f => __MM.busy.delete(f?.key));
   L.isLoading() || L.start();
 }

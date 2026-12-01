@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.171 · cache ded-web-v6.25.2-navio-tf)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.172 · cache ded-web-v6.25.3-heroi-folhas)
+
+P216.172 — HERÓI COM TODAS AS FOLHAS JÁ NA PRIMEIRA FASE
+- Na primeira fase depois de abrir o jogo (a Floresta inicial) o herói ficava só com o desenho de perfil: sem andar e
+  correr para cima/baixo/diagonais (folhas -dirs), sem os golpes desenhados (-sk) e sem a pesca (-fish). Dois filtros
+  de carregamento sob demanda se atrapalhavam: o pedido dessas folhas (memoria-herois.js) era segurado de novo pelo
+  filtro de heróis (limpeza-assets.js) e nunca chegava; só aparecia a partir da segunda fase. Agora o pedido passa
+  direto (testado com Guerreiro, Arqueira e Maga: 28 a 33 folhas carregadas, cima/baixo/lado e golpe usando as folhas).
 
 P216.171 — NAVIO COM A ARTE DO PACOTE "TIME FANTASY — SHIPS"
 - scripts/build_navio_tf.py recorta as peças do pacote (versão de 16 px) e grava em assets/pixel-art/navio/tf/: chão,
