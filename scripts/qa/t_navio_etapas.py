@@ -8,6 +8,7 @@ def run(q,n=10):
 with sync_playwright() as p:
     q=QA(p); q.boot(); q.ev("()=>{window.__gtDone=()=>true;const g=window.__DED_GAME;g.registry.set('save:slot',1);window.__navioNow('WARRIOR')}")
     time.sleep(9)
+    q.ev(f"()=>{{const S={G};S.player.setPosition(80*32,39*32)}}"); time.sleep(1.5); q.shot('et_conves')
     print('conves', run(q,14))
     q.ev(f"()=>{{const S={G};S.__nvSt.p=4;clearInterval(S.__nvSt.waveT);window.__nvDbg.bow(S)}}"); time.sleep(2); q.shot('et_proa')
     print('proa', run(q,16))

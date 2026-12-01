@@ -74,7 +74,7 @@ function __scarpsDock(H) {
       if (st === 2) { H.__hubDlg(__tbRows(H, "n8_volta"), () => { __tbSet(key, 3); let n = 500; try { n = __pqReward(H, 500) } catch (e) {} H.__say?.(X, Y - 60, __L3(`O CAPITÃO SCARPS TE DEU +${n} DE OURO`, `CAPTAIN SCARPS GAVE YOU +${n} GOLD`, `EL CAPITÁN SCARPS TE DIO +${n} DE ORO`), 3200, "#ffd27a") }); return }
       if (st >= 3) { H.__hubDlg([SC(__L3("O Corvo está inteiro e a tripulação de volta a bordo. Se o mar te chamar, é só dizer.", "The Raven is whole and the crew is back aboard. If the sea ever calls you, just say the word.", "El Cuervo está entero y la tripulación de vuelta a bordo. Si el mar te llama, solo dilo."), "smile")]); return }
       const go = () => { __tbSet(key, 1); H.game.registry.set("nv:key", key);
-        const cam = H.cameras.main; cam.fadeOut(500, 0, 0, 0); cam.once("camerafadeoutcomplete", () => window.__navioNow?.(cls)) };
+        const cam = H.cameras.main; cam.fadeOut(500, 0, 0, 0); cam.once("camerafadeoutcomplete", () => { const sl = H.retSlot || H.game.registry.get("save:slot") || 1; H.game.registry.set("save:slot", sl); H.scene.stop("HubUI"); window.__navioNow?.(cls) }) };
       if (st === 1) { H.__hubDlg([SC(__L3("O Corvo ainda está lá fora, cheio daquelas coisas. Quando estiver pronto, a Guardiã abre a passagem.", "The Raven is still out there, full of those things. When you're ready, the Guardian opens the way.", "El Cuervo sigue allá afuera, lleno de esas cosas. Cuando estés listo, la Guardiana abre el paso."))], go); return }
       H.__hubDlg([...__tbRows(H, "n1_doca"), ...__tbRows(H, "n2_portal")], go);
     } });
@@ -86,11 +86,38 @@ function __scarpsDock(H) {
 /* fim do navio: a fenda fechada, o herói volta ao Refúgio e o Scarps fecha a história na Doca */
 { const G0 = __nvGorgonEnd; __nvGorgonEnd = function (S) { const done = S.__nvSt?.go?.done; const r = G0.apply(this, arguments);
     if (!done) { const t0 = { v: 0 }; const u = (tm, dms) => { if (S.__nvSt?.p !== 9 || S.__nvBack) return; t0.v += dms; if (t0.v < 6500) return;
-        S.__nvBack = 1; S.events.off("update", u); const key = S.game.registry.get("nv:key"); key && __tbSet(key, 2);
-        try { S.transitioning = !0; const sl = S.game.registry.get("save:slot") || 1; S.game.registry.set("hub:classId", S.classDef?.id || "WARRIOR"); S.game.registry.set("hub:fromForest", { slot: sl });
-          S.cameras.main.fadeOut(650, 0, 0, 0); S.cameras.main.once("camerafadeoutcomplete", () => { S.scene.stop("UI"); S.scene.start("Hub", { fromForest: !0, slot: sl }) }) } catch (e) { console.warn("[navio] volta", e) } };
+        S.events.off("update", u); const key = S.game.registry.get("nv:key"); key && __tbSet(key, 2); __nvSave(S); __nvToDock(S, 0) };
       S.events.on("update", u); S.events.once("shutdown", () => S.events.off("update", u)) }
     return r } }
 window.__dbgNvEnd = (S) => __nvGorgonEnd(S);   // testes (scripts/qa)
 /* a cena Game é reaproveitada: sem isto, depois do navio qualquer fase seguinte ainda se achava "navio" */
-{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; return C0.apply(this, arguments) } }
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; const r = C0.apply(this, arguments);
+    /* sai do Refúgio descansado: o navio começa com a vida cheia */
+    if (this.isNavio) { const full = () => { try { const P = this.player; if (P?.maxHp && !P.dead) { P.hp = P.maxHp; this.game.events.emit("hud:hp", P.hp, P.maxHp) } } catch (e) {} };
+      full(); this.time.delayedCall(60, full); this.time.delayedCall(600, full) }
+    return r } }
+
+/* ══ p216.170: navio — o herói entra com o nível e o equipamento da campanha (__navioNow passa o save); o salvamento
+   automático dentro do navio só atualiza ouro, inventário e experiência no save da campanha (como nas Cavernas Dorf),
+   sem gravar a fase "navio" como lugar de volta; morrer no navio leva de volta à Doca (o Scarps oferece de novo).
+   Saves já gravados com a fase "navio" voltam para o Coração da Floresta. */
+function __nvSave(S) {
+  try { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (!r.ok || !r.data) return !1;
+    let pl = null; try { pl = Wr(S).player } catch (e) {}
+    if (pl) r.data.player = { ...r.data.player, ...pl };
+    else { const st = S.stats || {}; for (const k of ["level", "xp", "gold"]) if (st[k] != null) r.data.player[k] = st[k]; if (S.inventory?.serialize) r.data.player.inventory = S.inventory.serialize() }
+    localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)); return !0 } catch (e) { return !1 }
+}
+{ const D0 = di; di = function (c) { if (c?.isNavio) return __nvSave(c); return D0.apply(this, arguments) } }
+{ const N0 = Dn; Dn = function () { const r = N0.apply(this, arguments); try { const c = r?.data?.campaign; if (c && (c.levelId === "navio" || c.levelId === "rift")) { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
+function __nvToDock(S, ms) {
+  if (S.__nvBack) return; S.__nvBack = 1;
+  S.time.delayedCall(ms, () => { try { S.transitioning = !0; const sl = S.game.registry.get("save:slot") || 1; S.game.registry.set("hub:classId", S.classDef?.id || "WARRIOR"); S.game.registry.set("hub:fromForest", { slot: sl });
+    S.cameras.main.fadeOut(650, 0, 0, 0); S.cameras.main.once("camerafadeoutcomplete", () => { S.scene.stop("UI"); S.scene.start("Hub", { fromForest: !0, slot: sl }) }) } catch (e) { console.warn("[navio] doca", e) } });
+}
+{ const G0 = Sd.prototype.onGameOver; Sd.prototype.onGameOver = function () {
+    if (!this.isNavio) return G0.apply(this, arguments);
+    this.state = "navio_defeat";
+    this.game.events.emit("ui:banner", __L3("VOCÊ CAIU! O SCARPS TE ARRASTA DE VOLTA AO BOTE...", "YOU FELL! SCARPS DRAGS YOU BACK TO THE BOAT...", "¡CAÍSTE! SCARPS TE ARRASTRA DE VUELTA AL BOTE..."), "#e05a4a");
+    __nvToDock(this, 1800) } }
+window.__dbgNvSave = (S) => __nvSave(S);   // testes (scripts/qa)

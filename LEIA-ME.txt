@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.169 · cache ded-web-v6.25.0-scarps-aliado)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.170 · cache ded-web-v6.25.1-navio-save)
+
+P216.170 — SCARPS FERIDO NO CONVÉS; NAVIO COM O HERÓI DA CAMPANHA E SEM SAVE QUEBRADO
+- Sem poses de andar/atacar, o Scarps não segue mais o herói: fica parado no convés (perto da escada da popa), ferido,
+  dando as ordens; desce mancando ao porão só para o confronto com o Morvan. Falas ajustadas e regravadas (corte no
+  braço, "eu fico no convés dando as ordens", sem "eu cubro a porta"/"segura a proa comigo").
+- O herói entrava no navio sem o save (nível 1, sem equipamento). Agora entra com nível, habilidades, ouro e
+  equipamento da campanha, e de vida cheia.
+- O salvamento automático no navio gravava a fase "navio" como lugar de volta; ao morrer e "voltar ao último save" o
+  jogo abria uma área escura quebrada. Agora o navio só atualiza ouro, inventário e experiência no save; morrer no navio
+  leva de volta à Doca (o Scarps oferece a missão de novo). Saves que já tinham ficado com a fase "navio" (ou "fenda")
+  voltam para o Coração da Floresta.
 
 P216.169 — O CAPITÃO SCARPS NO LUGAR DO PESCADOR, E ELE LUTA JUNTO
 - O Tobias saiu. Quem está na Doca é o próprio Capitão Scarps: escapou do navio, que ficou só com as criaturas da

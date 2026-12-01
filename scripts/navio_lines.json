@@ -57,9 +57,9 @@
    ],
    [
     "scarps",
-    "Me ajuda a retomar o navio? Eu vou junto. Ainda sei usar uma espada.",
-    "Will you help me take her back? I'm coming with you. I still know how to swing a sword.",
-    "¿Me ayudas a recuperar el barco? Voy contigo. Todavía sé usar una espada."
+    "Me ajuda a retomar o navio? Levei um corte feio e não aguento lutar, mas vou junto e te guio pelo convés.",
+    "Will you help me take her back? I took a nasty cut and can't fight, but I'll come along and guide you across the deck.",
+    "¿Me ayudas a recuperar el barco? Me llevé un corte feo y no puedo pelear, pero voy contigo y te guío por la cubierta."
    ],
    [
     "hero",
@@ -89,25 +89,25 @@
    ],
    [
     "scarps",
-    "Pela fenda, então. Fique perto de mim lá em cima, o convés é traiçoeiro com chuva.",
-    "Through the rift, then. Stay close up there, the deck is treacherous in the rain.",
-    "Por la grieta, entonces. Quédate cerca allá arriba, la cubierta es traicionera con lluvia."
+    "Pela fenda, então. Eu fico no convés dando as ordens; você vai na frente.",
+    "Through the rift, then. I'll stay on deck giving orders; you lead the way.",
+    "Por la grieta, entonces. Yo me quedo en cubierta dando órdenes; tú vas al frente."
    ]
   ],
   "n5_leme": [
    [
     "scarps",
-    "Minha cabine. A chave do porão fica na gaveta da mesa. Pega, que eu cubro a porta.",
-    "My cabin. The hold key is in the desk drawer. Grab it, I'll cover the door.",
-    "Mi camarote. La llave de la bodega está en el cajón del escritorio. Tómala, yo cubro la puerta."
+    "Minha cabine. A chave do porão fica na gaveta da mesa. Pega e volta logo.",
+    "My cabin. The hold key is in the desk drawer. Grab it and hurry back.",
+    "Mi camarote. La llave de la bodega está en el cajón del escritorio. Tómala y vuelve rápido."
    ]
   ],
   "n7_porao": [
    [
     "scarps",
-    "É aqui. Foi desse buraco que tudo saiu.",
-    "This is it. Everything came out of that hole.",
-    "Es aquí. Todo salió de ese agujero."
+    "Desci mancando, mas desci. É aqui: foi desse buraco que tudo saiu.",
+    "I limped down, but I made it. This is it: everything came out of that hole.",
+    "Bajé cojeando, pero bajé. Es aquí: todo salió de ese agujero."
    ],
    [
     "scarps",
@@ -185,9 +185,9 @@
    ],
    [
     "scarps",
-    "Duas górgonas no meu convés? Não enquanto eu tiver fôlego!",
-    "Two gorgons on my deck? Not while I still have breath!",
-    "¿Dos gorgonas en mi cubierta? ¡No mientras me quede aliento!"
+    "Duas górgonas no meu convés? Acaba com elas, herói, que eu seguro o leme!",
+    "Two gorgons on my deck? Finish them, hero, I'll hold the helm!",
+    "¿Dos gorgonas en mi cubierta? ¡Acaba con ellas, héroe, que yo sostengo el timón!"
    ]
   ],
   "n8_kfim": [
@@ -215,9 +215,9 @@
   "n4_proa": [
    [
     "scarps",
-    "Estão subindo pela corrente da âncora! Segura a proa comigo!",
-    "They're climbing the anchor chain! Hold the bow with me!",
-    "¡Suben por la cadena del ancla! ¡Defiende la proa conmigo!"
+    "Estão subindo pela corrente da âncora! Segura a proa, herói!",
+    "They're climbing the anchor chain! Hold the bow, hero!",
+    "¡Suben por la cadena del ancla! ¡Defiende la proa, héroe!"
    ],
    [
     "scarps",
@@ -242,9 +242,9 @@
    "EL BARCO DEL CAPITÁN SCARPS"
   ],
   "o_conves": [
-   "Limpe o convés com o Capitão Scarps",
-   "Clear the deck with Captain Scarps",
-   "Limpia la cubierta con el Capitán Scarps"
+   "Limpe o convés",
+   "Clear the deck",
+   "Limpia la cubierta"
   ],
   "o_lanternas": [
    "Acenda as lanternas do convés",

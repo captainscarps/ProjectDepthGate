@@ -425,7 +425,7 @@ function __nvHold(S) {
     st.rift = S.add.image(rc * T + 16, rr * T + 16, "nv-rift").setDepth(rr * T + 40).setBlendMode(j.BlendModes.ADD);
     S.tweens.add({ targets: st.rift, scaleX: { from: .9, to: 1.08 }, scaleY: { from: 1, to: 1.12 }, angle: { from: -3, to: 3 }, duration: 900, yoyo: !0, repeat: -1 });
     st.riftGl = S.add.image(rc * T + 16, rr * T + 16, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(1.6).setAlpha(.6).setDepth(9001);
-    st.U7 = () => __nvHoldTick(S); S.events.on("update", st.U7); S.events.once("shutdown", () => S.events.off("update", st.U7));
+    st.mateHoldOn?.(); st.U7 = () => __nvHoldTick(S); S.events.on("update", st.U7); S.events.once("shutdown", () => S.events.off("update", st.U7));
   });
   __nvZone(S, NV_IN.ladder[0] * T + T, NV_IN.ladder[1] * T + 10, __L3("Descer ao porão", "Go down to the hold", "Bajar a la bodega"), z => { __nvUnzone(S, z); __nvMark(S); goDown() });
 }
@@ -504,33 +504,23 @@ function __nvGorgonEnd(S) {
     S.time.delayedCall(3200, () => S.game.events.emit("ui:banner", __L3("O CORVO DO MAR ESTÁ SALVO", "THE SEA RAVEN IS SAVED", "EL CUERVO DEL MAR ESTÁ A SALVO"), "#ffd27a"));
   })));
 }
-/* ── o Capitão Scarps acompanha o herói o navio inteiro e luta junto (arte provisória até o PixelLab) ──
-   Segue atrás do herói pelas casas livres do convés; com inimigo perto ele avança e golpeia (também as Górgonas).
-   Se fica longe demais (troca de andar, porão) reaparece ao lado do herói. Não morre. */
+/* ── o Capitão Scarps, ferido, fica no convés dando as ordens (arte provisória: sem poses de andar/atacar) ──
+   Parado ao pé do mastro grande, encostado, respirando pesado e virado para o herói. Quando o herói chega ao porão
+   ele aparece lá também (desceu mancando) para o confronto com o Morvan, e volta ao convés para as Górgonas. Não luta. */
 function __nvMate(S) {
-  const st = S.__nvSt, T = 32, P = S.player; if (st.mate || !P) return;
+  const st = S.__nvSt, T = 32; if (st.mate) return;
   const make = () => {
     if (st.mate || !S.sys.displayList) return;
-    const m = st.mate = st.scarps = S.add.image(P.x - 40, P.y, "nv-scarps").setOrigin(.5, .95).setScale(.56).setDepth(P.y);
-    const sh = S.add.ellipse(m.x, m.y, 24, 7, 0, .32).setDepth(P.y - 1); m.__cd = 800; m.__ph = 0;
-    const free = (x, y) => S.level?.__organicGrid?.[Math.floor(y / T)]?.[Math.floor(x / T)] === 0;
-    const foes = () => { const L = (S.enemies?.getChildren?.() || []).slice(); for (const b of [S.boss, S.boss2]) b && !L.includes(b) && L.push(b); return L.filter(e => e?.active && !e.dead && e.hp > 0) };
-    const U = () => {
-      if (!m.active || !P.active) return; const d = Math.min(50, S.game.loop.delta) / 1000;
-      if (Math.hypot(P.x - m.x, P.y - m.y) > 420) { m.setPosition(P.x - 34, P.y + 4); m.__ph = 0 }
-      let tg = null, best = 170; for (const e of foes()) { const k = Math.hypot(e.x - m.x, e.y - m.y); if (k < best && Math.hypot(e.x - P.x, e.y - P.y) < 300) { best = k; tg = e } }
-      const fx = (P.flipX || P.facing?.x < 0 || P.lastDir?.x < 0) ? 48 : -48, gx = tg ? tg.x - Math.sign(tg.x - m.x || 1) * 26 : P.x + fx, gy = tg ? tg.y : P.y - 10;
-      const dx = gx - m.x, dy = gy - m.y, k = Math.hypot(dx, dy), sp = (tg ? 175 : 150) * (k > 140 ? 1.5 : 1);
-      if (k > (tg ? 6 : 12)) { const nx = m.x + dx / k * Math.min(k, sp * d), ny = m.y + dy / k * Math.min(k, sp * d);
-        if (free(nx, ny)) m.setPosition(nx, ny); else if (free(nx, m.y)) m.x = nx; else if (free(m.x, ny)) m.y = ny;
-        m.__ph += d * 12; m.setAngle(Math.sin(m.__ph) * 3); Math.abs(dx) > 2 && m.setFlipX(dx < 0) } else m.setAngle(0);
-      m.setDepth(m.y); sh.setPosition(m.x, m.y).setDepth(m.y - 1);
-      if ((m.__cd -= d * 1000) <= 0 && tg && best < 48) { m.__cd = 1100; m.setFlipX(tg.x < m.x);
-        S.tweens.add({ targets: m, x: m.x + (tg.x < m.x ? -8 : 8), duration: 90, yoyo: !0 });
-        try { tg.takeDamage?.(tg === S.boss || tg === S.boss2 || tg.isBoss ? 2 : 3, { x: Math.sign(tg.x - m.x) || 1, y: 0 }) } catch (e) {}
-        S.game.audioEngine?.sfx?.("sfx-sword-swing") }
+    const put = (x, y) => {
+      const m = S.add.image(x, y, "nv-scarps").setOrigin(.5, .95).setScale(.56).setDepth(y).setTint(0xeadcd2).setAngle(-3);
+      const sh = S.add.ellipse(x, y, 26, 7, 0, .32).setDepth(y - 1);
+      S.tweens.add({ targets: m, scaleY: m.scaleY * 1.025, duration: 1100, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+      return { m, sh };
     };
+    st.mate = put(50 * T, 37 * T + 8);
+    const U = () => { const P = S.player; if (!P) return; for (const o of [st.mate, st.mateHold]) o && o.m.setFlipX(P.x < o.m.x) };
     S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
+    st.mateHoldOn = () => { if (!st.mateHold) st.mateHold = put(NV_HO.scarps[0] * T, NV_HO.scarps[1] * T + 30) };
   };
   if (S.textures.exists("nv-scarps") && S.textures.exists("scarps-p-talk")) make();
   else { S.textures.exists("nv-scarps") || S.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); S.textures.exists("scarps-p-talk") || S.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); S.load.once("complete", make); S.load.start() }
@@ -544,7 +534,9 @@ if (typeof Sd !== "undefined" && !Sd.prototype.__nvHook) {
 window.__navioNow = function (cls) {
   const g = window.__DED_GAME; if (!g) return;
   g.scene.getScenes(!0).forEach(s => { const k = s.sys.settings.key; k !== "LazyMaps" && g.scene.stop(k) });
-  g.scene.start("Game", { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: g.registry.get("save:slot") || 1, classId: String(cls || window.__heroCls || "WARRIOR").toUpperCase() });
+  const sl = g.registry.get("save:slot") || 1; let rData = null; try { const cr = Dn(sl); if (cr?.ok) rData = cr.data } catch (e) {}
+  g.registry.set("mode", "campaign"); g.registry.set("save:slot", sl);
+  g.scene.start("Game", { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: sl, classId: String(rData?.player?.classId || cls || window.__heroCls || "WARRIOR").toUpperCase(), restore: rData });
 };
 window.__buildNavioLevel = __buildNavioLevel;
 window.__nvDbg = { bow: S => __nvBow(S), helm: S => __nvHelm(S), lanterns: S => __nvLanterns(S), lower: S => __nvLower(S), hold: S => __nvHold(S), gorgonas: S => { S.__nvSt.p = 8; __nvGorgons(S); S.time.delayedCall(3000, () => __nvSay(S, "n8_gorgonas")) } };
