@@ -17,14 +17,23 @@ const NV_IN = { c0: 30, c1: 118, r0: 84, r1: 95, gal: 104, cannons: [50, 62, 74,
 const NV_HO = { c0: 40, c1: 120, r0: 99, r1: 110, rift: [112, 104], scarps: [105, 105] };                      // porão
 const NV_HATCH = [64, 42];
 /* p216.173: peças soltas do pacote espalhadas pelo convés (com colisão, menos a boia e a âncora presas na amurada) */
-const NV_DECO = [["ring", 44, 35], ["bucket", 72, 43], ["ring", 110, 35], ["anchor", 126, 37], ["stool", 33, 43], ["bucket", 34, 43], ["barrelopen", 92, 36], ["coil2", 93, 36.4], ["fishbarrel", 120, 36], ["stool", 84, 43], ["bucket", 108, 43], ["crate", 128, 41], ["barrel", 129, 42], ["table", 40, 41]];
+const NV_DECO = [["ring", 44, 35], ["bucket", 72, 43], ["ring", 110, 35], ["anchor", 126, 37], ["stool", 33, 43], ["bucket", 34, 43], ["barrelopen", 92, 36], ["coil2", 93, 36.4], ["fishbarrel", 117, 37], ["stool", 84, 43], ["bucket", 108, 43], ["crate", 128, 41], ["barrel", 129, 42], ["table", 40, 41]];
 /* lanternas da missão: em postes no convés, longe das velas (antes ficavam no alto dos mastros, escondidas atrás delas) */
 const NV_LAMPS = [[66, 41], [80, 38], [102, 41]];
-function __nvEdge(c) {   // bordas do convés (linhas, com fração) em cada coluna — a proa afina em curva até a ponta
-  if (c < NV_X0 || c > NV_X1) return null;
-  const tip = 124; if (c <= tip) return [NV_Y0, NV_Y1];
-  const k = (c - tip) / (NV_X1 - tip), mid = (NV_Y0 + NV_Y1) / 2, h = (NV_Y1 - NV_Y0) / 2 * (1 - k * k * .92);
-  return [mid - h, mid + h];
+/* p216.177: forma de navio do pacote — popa arredondada (o convés começa em NV_XS, atrás da cabine) e proa longa que
+   afina até a ponta do gurupés; o casco desce mais no meio e sobe na popa e na proa (__nvHullB) */
+const NV_XS = 16;
+function __nvEdge(c) {   // bordas do convés (linhas, com fração) em cada coluna
+  if (c < NV_XS || c > NV_X1) return null;
+  const mid = (NV_Y0 + NV_Y1) / 2, H0 = (NV_Y1 - NV_Y0) / 2, s0 = NV_X0 + 3, tip = 104;
+  if (c < s0) { const k = (s0 - c) / (s0 - NV_XS), h = H0 * Math.sqrt(Math.max(0, 1 - Math.pow(k, 2.4))); return [mid - h, mid + h] }
+  if (c <= tip) return [NV_Y0, NV_Y1];
+  const k = (c - tip) / (NV_X1 - tip), h = H0 * (1 - Math.pow(k, 1.7)); return [mid - h, mid + h];
+}
+function __nvHullB(c) {   // fundo do casco (linhas) em cada coluna
+  const e = __nvEdge(Math.min(NV_X1, Math.max(NV_XS, c))), sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t) };
+  let p = 1; if (c < NV_X0 + 8) p = .5 + .5 * sm((c - NV_XS) / (NV_X0 + 8 - NV_XS)); if (c > 96) p = Math.min(p, 1 - .88 * Math.pow((c - 96) / (NV_X1 - 96), 1.35));
+  return e[1] + 4.6 * p;
 }
 function __nvDeckRow(c) { const e = __nvEdge(c); return e && [Math.round(e[0]), Math.round(e[1])] }
 function __buildNavioLevel(cfg = {}) {
@@ -74,7 +83,7 @@ const NVP = { pl: [184, 126, 80], plL: [199, 153, 92], plD: [108, 60, 74], plS: 
   ir: [111, 116, 128], irL: [185, 190, 200], irD: [59, 63, 72], hu: [125, 86, 67], huL: [157, 95, 62], huD: [108, 60, 74], rp: [201, 154, 90], rpL: [232, 192, 124], rpD: [122, 83, 38],
   win: [255, 194, 90], winD: [255, 150, 46], red: [176, 35, 42], redD: [122, 20, 24], bone: [240, 230, 208] };
 const __c = (a, k = 0) => `rgb(${Math.max(0, Math.min(255, a[0] + k)) | 0},${Math.max(0, Math.min(255, a[1] + k * .7)) | 0},${Math.max(0, Math.min(255, a[2] + k * .45)) | 0})`;
-const NV_TF = ["cabinfront", "bowsprit", "figure", "stool", "table", "deck", "deck2", "hull", "wall", "wallport", "port", "portglass", "mast", "flag", "wheel", "cannon", "cannonv", "ball", "balls", "anchor", "coil", "coil2", "bucket",
+const NV_TF = ["cabinfront", "bowsprit", "figure", "stool", "table", "deck", "deck2", "hull", "wall", "wallport", "port", "portglass", "mast", "mastside", "flag", "wheel", "cannon", "cannonv", "ball", "balls", "anchor", "coil", "coil2", "bucket",
   "grate", "hatchopen", "crate", "crates", "barrel", "barrelopen", "barrels", "fishbarrel", "ring", "lantern", "sea0", "sea1", "sea2", "sea3"];
 function __nvTF(S, k) { const t = S.textures.exists("nvt-" + k) && S.textures.get("nvt-" + k); return t ? t.getSourceImage() : null }
 if (typeof Sd !== "undefined" && !Sd.prototype.__nvTfHook) { Sd.prototype.__nvTfHook = 1;
@@ -102,12 +111,12 @@ function __nvProps(S) {   // texturas das peças (uma vez)
 function __navioBake(B) {
   const S = B.scene; if (!B.level?.__organicGrid) return !1;
   for (let r = 0; r < B.rows; r++) for (let c = 0; c < B.cols; c++) B.grid[r][c] = B.level.__organicGrid[r]?.[c] ?? 1;
-  const T = typeof dt !== "undefined" ? dt : 32, ox = (NV_X0 - 4) * T, oy = (NV_Y0 - 6) * T, W = (NV_X1 - NV_X0 + 10) * T, H = (NV_Y1 - NV_Y0 + 8) * T;
+  const T = typeof dt !== "undefined" ? dt : 32, ox = (NV_XS - 4) * T, oy = (NV_Y0 - 6) * T, W = (NV_X1 - NV_XS + 10) * T, H = (NV_Y1 - NV_Y0 + 8) * T;
   const key = "nvb-" + Date.now(), tx = S.textures.createCanvas(key, W, H), g = tx.getContext(); g.imageSmoothingEnabled = !1;
   let sd = 1234567; const rnd = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
   const X = c => c * T - ox, Y = r => r * T - oy, R = (col, x, y, w, h) => { g.fillStyle = typeof col === "string" ? col : __c(col); g.fillRect(x, y, w, h) };
-  const E = c => __nvEdge(Math.min(NV_X1, Math.max(NV_X0, c))), STEP = .25;
-  const deckPath = () => { g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[0])) } for (let c = NV_X1; c >= NV_X0; c -= STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[1]) + 6) } g.closePath() };
+  const E = c => __nvEdge(Math.min(NV_X1, Math.max(NV_XS, c))), STEP = .25;
+  const deckPath = () => { g.beginPath(); for (let c = NV_XS; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[0])) } for (let c = NV_X1; c >= NV_XS; c -= STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[1]) + 6) } g.closePath() };
   // ── convés: tábuas alaranjadas, contorno escuro, brilho em cima, veios e pregos claros
   g.save(); deckPath(); g.clip();
   const dk = __nvTF(S, "deck"), dk2 = __nvTF(S, "deck2");
@@ -115,7 +124,7 @@ function __navioBake(B) {
     if (dk2) for (let k = 0; k < 60; k++) { const c = NV_X0 + 2 + (rnd() * (NV_X1 - NV_X0 - 4) | 0), r = NV_Y0 + 1 + (rnd() * (NV_Y1 - NV_Y0 - 1) | 0); g.drawImage(dk2, X(c), Y(r)) } }
   else { R(NVP.plD, 0, 0, W, H) }
   // tombadilho (popa) mais escuro + escada com corrimão
-  g.fillStyle = "rgba(60,24,6,.22)"; g.fillRect(X(NV_X0), Y(NV_Y0), X(NV_QD) - X(NV_X0), Y(NV_Y1) - Y(NV_Y0) + 8);
+  g.fillStyle = "rgba(60,24,6,.22)"; g.fillRect(X(NV_XS), Y(NV_Y0), X(NV_QD) - X(NV_XS), Y(NV_Y1) - Y(NV_Y0) + 8);
   for (let r = NV_Y0 + 1; r < NV_Y1; r++) { if (r >= 37 && r <= 40) continue; const x = X(NV_QD), y = Y(r); R(NVP.ol, x, y, T, T); R(NVP.rl, x + 2, y, T - 4, T); R(NVP.rlL, x + 2, y, 4, T); R(NVP.ol, x + 14, y, 3, T) }
   for (let k = 0; k < 4; k++) { const x = X(NV_QD) - 30 + k * 12, y = Y(37); R(NVP.ol, x, y, 12, 4 * T); R(__c(NVP.pl, 18 - k * 8), x + 1, y, 10, 4 * T); R(__c(NVP.plL, 10 - k * 6), x + 1, y, 10, 2) }
   for (const r of [36.6, 41]) { const x = X(NV_QD) - 34, y = Y(r); R(NVP.ol, x, y - 30, 8, 34); R(NVP.rlL, x + 2, y - 30, 4, 32); R(NVP.ir, x - 2, y - 34, 12, 6); R(NVP.irL, x - 1, y - 34, 10, 2) }
@@ -130,18 +139,20 @@ function __navioBake(B) {
       g.fillStyle = "rgba(60,90,130,.16)"; g.beginPath(); g.ellipse(x, y, w, w * .28, 0, 0, 6.28); g.fill();
       g.fillStyle = "rgba(190,215,240,.28)"; g.fillRect(x - w * .4, y - 2, w * .5, 2); g.fillRect(x + w * .1, y + 2, w * .25, 1) }
     const gr = g.createLinearGradient(0, Y(NV_Y0), 0, Y(NV_Y0) + 70); gr.addColorStop(0, "rgba(20,10,20,.55)"); gr.addColorStop(1, "rgba(20,10,20,0)"); g.fillStyle = gr; g.fillRect(0, Y(NV_Y0) - 4, W, 74);
-    for (const sd of [0, 1]) { g.strokeStyle = "rgba(40,18,28,.55)"; g.lineWidth = 6; g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[sd]) + (sd ? -4 : 8)) } g.stroke();
-      g.strokeStyle = "rgba(255,220,160,.12)"; g.lineWidth = 1; g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[sd]) + (sd ? -8 : 12)) } g.stroke() }
+    for (const sd of [0, 1]) { g.strokeStyle = "rgba(40,18,28,.55)"; g.lineWidth = 6; g.beginPath(); for (let c = NV_XS; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[sd]) + (sd ? -4 : 8)) } g.stroke();
+      g.strokeStyle = "rgba(255,220,160,.12)"; g.lineWidth = 1; g.beginPath(); for (let c = NV_XS; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[sd]) + (sd ? -8 : 12)) } g.stroke() }
   }
   g.restore();
-  // ── amurada do fundo: corrimão grosso, balaústres com o mar entre eles, postes grandes com ponta de ferro
-  const along = (side, dy, fn, stepPx) => { let acc = 0, px0 = null, py0 = null; for (let c = NV_X0; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[side]) + dy; if (px0 != null) acc += Math.hypot(px - px0, py - py0); if (px0 == null || acc >= stepPx) { fn(px, py, c); acc = 0 } px0 = px; py0 = py } };
-  const strip = (side, dy, w, col) => { g.strokeStyle = typeof col === "string" ? col : __c(col); g.lineWidth = w; g.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[side]) + dy) } g.stroke() };
-  strip(0, 0, 10, NVP.ol); strip(0, -1, 7, NVP.rl);
-  along(0, 0, (x, y) => { R(NVP.ol, x - 6, y - 40, 12, 40); R(NVP.rl, x - 5, y - 40, 10, 40); R(NVP.rlL, x - 5, y - 40, 3, 40) }, 22);
-  strip(0, -42, 14, NVP.ol); strip(0, -43, 10, NVP.rl); strip(0, -46, 3, NVP.rlL);
-  along(0, 0, (x, y) => { R(NVP.ol, x - 10, y - 58, 20, 58); R(NVP.rl, x - 8, y - 56, 16, 56); R(NVP.rlL, x - 8, y - 56, 4, 56); R(NVP.irD, x - 12, y - 64, 24, 12); R(NVP.ir, x - 11, y - 63, 22, 9); R(NVP.irL, x - 11, y - 63, 22, 2); R(NVP.irD, x - 8, y - 58, 2, 2); R(NVP.irD, x + 6, y - 58, 2, 2) }, 112);
-  for (let r = NV_Y0; r <= NV_Y1; r++) { R(NVP.ol, X(NV_X0) - 14, Y(r) - 40, 16, T + 40); R(NVP.rl, X(NV_X0) - 12, Y(r) - 40, 12, T + 40); R(NVP.rlL, X(NV_X0) - 12, Y(r) - 40, 3, T + 40) }   // espelho da popa
+  // ── amurada do fundo (p216.177, como no pacote): parede interna de tábuas, cavernas de madeira e capa larga por cima
+  const along = (side, dy, fn, stepPx) => { let acc = 0, px0 = null, py0 = null; for (let c = NV_XS; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[side]) + dy; if (px0 != null) acc += Math.hypot(px - px0, py - py0); if (px0 == null || acc >= stepPx) { fn(px, py, c); acc = 0 } px0 = px; py0 = py } };
+  const strip = (side, dy, w, col) => { g.strokeStyle = typeof col === "string" ? col : __c(col); g.lineWidth = w; g.beginPath(); for (let c = NV_XS; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[side]) + dy) } g.stroke() };
+  // faixas entre duas linhas paralelas (deslocadas na vertical): na curva da popa a parede não engorda para o mar
+  const band = (side, d0, d1, col) => { g.fillStyle = typeof col === "string" ? col : __c(col); g.beginPath(); for (let c = NV_XS; c <= NV_X1; c += STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[side]) + d0) } for (let c = NV_X1; c >= NV_XS; c -= STEP) { const rr = E(c); g.lineTo(X(c), Y(rr[side]) + d1) } g.closePath(); g.fill() };
+  band(0, -44, 2, NVP.ol);
+  for (let k = 0; k < 5; k++) { band(0, -40 + k * 8, -33 + k * 8, k % 2 ? NVP.hu : NVP.plS); band(0, -40 + k * 8, -39 + k * 8, NVP.plD) }
+  strip(0, 1, 3, NVP.plD);
+  along(0, 0, (x, y) => { R(NVP.ol, x - 6, y - 42, 12, 42); R(NVP.rl, x - 5, y - 42, 10, 41); R(NVP.rlL, x - 5, y - 42, 2, 41); R(NVP.plD, x + 3, y - 42, 2, 41) }, 96);
+  strip(0, -44, 14, NVP.ol); strip(0, -45, 10, NVP.pl); strip(0, -48, 3, NVP.rlL); strip(0, -40, 2, NVP.plD);
   // ── cabine do capitão (p216.173): telhado de telhas com cumeeira e beiral, parede de tábuas com postes (pacote),
   //    porta funda, duas janelas de vidro acesas, placa e degrau; sombra no convés. As lanternas acesas vêm em __navioSetup.
   { const cf = __nvTF(S, "cabinfront"), wl = __nvTF(S, "wall"), pg = __nvTF(S, "portglass");
@@ -170,22 +181,39 @@ function __navioBake(B) {
   { const gr = __nvTF(S, "grate"); if (gr) for (const k of [0, 1]) g.drawImage(gr, X(86) + k * 2 * T, Y(41)) }
   { const ht = __nvTF(S, "hatchopen"); if (ht) g.drawImage(ht, X(NV_HATCH[0]), Y(NV_HATCH[1]) - T / 2) }
   tx.refresh(); S.add.image(ox, oy, key).setOrigin(0).setDepth(-2);
-  // ── amurada da frente + casco (na frente do herói): parede grossa de tábuas com cantoneiras, janelas acesas, âncora
-  let minB = 1e9; for (let c = NV_X0; c <= NV_X1; c += STEP) minB = Math.min(minB, E(c)[1]);
-  const hullH = 4 * T, fk = "nvf-" + Date.now(), fy0 = Y(minB) - 44, FH = Y(NV_Y1) - fy0 + hullH + 20, ft = S.textures.createCanvas(fk, W, FH), f = ft.getContext(); f.imageSmoothingEnabled = !1;
+  // ── amurada da frente + casco (na frente do herói) — p216.177: casco do pacote, de tábuas que acompanham a curva do
+  //    navio (afinam e sobem na proa, contornam a popa redonda), com duas cintas (verdugos), vigias e sombra na água.
+  //    As tábuas são pintadas na metade da resolução e ampliadas 2x, no mesmo pixel da arte do pacote.
+  let minB = 1e9, maxH = 0; for (let c = NV_XS; c <= NV_X1; c += STEP) { minB = Math.min(minB, E(c)[1]); maxH = Math.max(maxH, __nvHullB(c)) }
+  const hullH = 4.6 * T, fk = "nvf-" + Date.now(), fy0 = Y(minB) - 44, FH = Math.ceil(Y(maxH) - fy0 + 24), ft = S.textures.createCanvas(fk, W, FH), f = ft.getContext(); f.imageSmoothingEnabled = !1;
   const FR = (col, x, y, w, h) => { f.fillStyle = typeof col === "string" ? col : __c(col); f.fillRect(x, y - fy0, w, h) };
-  f.save(); f.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); f.lineTo(X(c), Y(rr[1]) - 30 - fy0) } for (let c = NV_X1; c >= NV_X0; c -= STEP) { const rr = E(c), k = Math.max(0, (c - 118) / 22); f.lineTo(X(c) - k * 34, Y(rr[1]) + hullH * (1 - k * .85) - fy0) } f.closePath(); f.clip();
-  { const hl = __nvTF(S, "hull"); if (hl) { f.fillStyle = f.createPattern(hl, "repeat"); f.fillRect(0, 0, W, FH) } else for (let y = fy0; y < fy0 + FH; y += 13) { const k = (rnd() - .5) * 14; FR(__c(NVP.hu, k), 0, y, W, 12); FR(__c(NVP.huL, k), 0, y, W, 2); FR(NVP.huD, 0, y + 12, W, 1) } }
-  for (let x = X(NV_X0) + 60; x < X(NV_X1) - 80; x += 150) { FR(NVP.irD, x, fy0, 14, FH); FR(NVP.ir, x + 1, fy0, 12, FH); FR(NVP.irL, x + 1, fy0, 2, FH); for (let y = fy0 + 10; y < fy0 + FH; y += 22) FR(NVP.irL, x + 5, y, 3, 3) }
-  for (let x = X(NV_X0) + 130; x < X(NV_X1) - 140; x += 150) { const y = Y(NV_Y1) + 34, pg = __nvTF(S, "portglass"); if (pg) { f.drawImage(pg, x - 16, y - 16 - fy0); f.fillStyle = "rgba(255,190,90,.35)"; f.fillRect(x - 9, y - 9 - fy0, 18, 18) } else { FR(NVP.ol, x - 22, y - 18, 44, 36); FR(NVP.win, x - 15, y - 11, 30, 22) } }
-  f.fillStyle = "rgba(0,0,0,.35)"; f.fillRect(0, FH - 54, W, 60);
-  f.restore();
+  const topY = c => Y(E(c)[1]) - 30 - fy0, botY = c => Y(__nvHullB(c)) - fy0, colC = x => (x + ox) / T;
+  { const hw = Math.ceil(W / 2), hh = Math.ceil(FH / 2), hc = document.createElement("canvas"); hc.width = hw; hc.height = hh; const h = hc.getContext("2d");
+    const P = (col, x, y, w, ht) => { h.fillStyle = typeof col === "string" ? col : __c(col); h.fillRect(x, y, w, ht) };
+    const N = 13, x0 = Math.floor(X(NV_XS) / 2), x1 = Math.ceil(X(NV_X1) / 2), hs = (a, b) => { let v = (a * 73856093 ^ b * 19349663) >>> 0; v = (v ^ v >>> 13) * 1274126177 >>> 0; return (v & 1023) / 1023 };
+    for (let u = x0; u <= x1; u++) { const c = colC(u * 2); if (c < NV_XS || c > NV_X1) continue; const t0 = topY(c) / 2, b0 = botY(c) / 2, ht = b0 - t0; if (ht <= 1) continue;
+      for (let i = 0; i < N; i++) { const ya = Math.round(t0 + ht * i / N), yb = Math.round(t0 + ht * (i + 1) / N); if (yb <= ya) continue;
+        const L = 34 + (i * 7) % 23, seg = Math.floor((u + i * 29) / L), r = hs(i, seg), base = r < .33 ? NVP.hu : r < .8 ? NVP.plS : NVP.pl;
+        P(base, u, ya, 1, yb - ya); P(NVP.plD, u, ya, 1, 1); if (r > .55 && yb - ya > 2) P(NVP.plS, u, ya + 1, 1, 1);
+        if ((u + i * 29) % L === 0) P(NVP.plD, u, ya, 1, yb - ya) }
+      // verdugos: cintas grossas e claras ao longo do casco
+      for (const [ta, tb] of [[.1, .19], [.56, .63]]) { const ya = Math.round(t0 + ht * ta), yb = Math.max(ya + 2, Math.round(t0 + ht * tb)); P(NVP.ol, u, ya - 1, 1, yb - ya + 2); P(NVP.pl, u, ya, 1, yb - ya); P(NVP.plL, u, ya, 1, 1); P(NVP.plD, u, yb - 1, 1, 1) }
+      // água: o fundo escurece e o contorno fecha o casco
+      const gy = Math.round(t0 + ht * .72); for (let y = gy; y < b0; y++) { h.fillStyle = `rgba(16,10,24,${(.42 * (y - gy) / Math.max(1, b0 - gy)).toFixed(3)})`; h.fillRect(u, y, 1, 1) }
+      P(NVP.ol, u, Math.round(b0) - 1, 1, 2) }
+    // contorno da popa e da ponta da proa
+    for (const cc of [NV_XS, NV_X1]) { const u = Math.round(X(cc) / 2), t0 = topY(cc) / 2, b0 = botY(cc) / 2; P(NVP.ol, u - (cc === NV_XS ? 1 : 0), Math.round(t0), 1, Math.round(b0 - t0) + 1) }
+    f.drawImage(hc, 0, 0, hw * 2, hh * 2) }
+  // vigias do pacote numa fileira entre os verdugos (acesas e apagadas), longe da popa e da proa
+  { const po = __nvTF(S, "port"), pg = __nvTF(S, "portglass"); let k = 0;
+    for (let c = NV_X0 + 7; c < 98; c += 4.5) { const t0 = topY(c), b0 = botY(c), y = t0 + (b0 - t0) * .38, x = X(c), lit = (k++ % 3) !== 1, im = lit ? pg : po; if (!im) continue;
+      f.drawImage(im, x - im.width / 2, y - im.height / 2); if (lit) { f.fillStyle = "rgba(255,190,90,.38)"; f.fillRect(x - 8, y - 8, 16, 16) } } }
   // âncora pendurada perto da proa
-  { const ax = X(112), ay = Y(NV_Y1) + 40; FR(NVP.ol, ax - 26, ay - 26, 52, 12); FR(NVP.rl, ax - 25, ay - 25, 50, 10); f.strokeStyle = __c(NVP.irD); f.lineWidth = 7; f.beginPath(); f.moveTo(ax, ay - 14 - fy0); f.lineTo(ax, ay + 34 - fy0); f.moveTo(ax - 14, ay - fy0); f.lineTo(ax + 14, ay - fy0); f.stroke(); f.beginPath(); f.arc(ax, ay + 18 - fy0, 18, .2, Math.PI - .2); f.stroke(); f.strokeStyle = __c(NVP.irL); f.lineWidth = 2; f.beginPath(); f.moveTo(ax - 2, ay - 12 - fy0); f.lineTo(ax - 2, ay + 30 - fy0); f.stroke() }
-  // corrimão grosso da frente
-  const fstrip = (dy, w, col) => { f.strokeStyle = typeof col === "string" ? col : __c(col); f.lineWidth = w; f.beginPath(); for (let c = NV_X0; c <= NV_X1; c += STEP) { const rr = E(c); f.lineTo(X(c), Y(rr[1]) + dy - fy0) } f.stroke() };
-  fstrip(-16, 34, NVP.ol); fstrip(-17, 30, NVP.rl); fstrip(-30, 4, NVP.rlL); fstrip(-2, 3, [80, 40, 16]);
-  { let acc = 0, p0 = null; for (let c = NV_X0; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[1]); if (p0) acc += Math.hypot(px - p0[0], py - p0[1]); if (!p0 || acc > 150) { acc = 0; FR(NVP.irD, px - 11, py - 34, 22, 34); FR(NVP.ir, px - 10, py - 33, 20, 32); FR(NVP.irL, px - 10, py - 33, 20, 3); FR(NVP.irD, px - 6, py - 26, 3, 3); FR(NVP.irD, px + 3, py - 26, 3, 3); FR(NVP.irD, px - 6, py - 12, 3, 3); FR(NVP.irD, px + 3, py - 12, 3, 3) } p0 = [px, py] } }
+  { const ax = X(110), ay = Y(E(110)[1]) + 40; FR(NVP.ol, ax - 26, ay - 26, 52, 12); FR(NVP.rl, ax - 25, ay - 25, 50, 10); f.strokeStyle = __c(NVP.irD); f.lineWidth = 7; f.beginPath(); f.moveTo(ax, ay - 14 - fy0); f.lineTo(ax, ay + 34 - fy0); f.moveTo(ax - 14, ay - fy0); f.lineTo(ax + 14, ay - fy0); f.stroke(); f.beginPath(); f.arc(ax, ay + 18 - fy0, 18, .2, Math.PI - .2); f.stroke(); f.strokeStyle = __c(NVP.irL); f.lineWidth = 2; f.beginPath(); f.moveTo(ax - 2, ay - 12 - fy0); f.lineTo(ax - 2, ay + 30 - fy0); f.stroke() }
+  // capa da amurada da frente: larga e clara como no pacote, com cavernas de madeira por baixo
+  const fstrip = (dy, w, col) => { f.strokeStyle = typeof col === "string" ? col : __c(col); f.lineWidth = w; f.beginPath(); for (let c = NV_XS; c <= NV_X1; c += STEP) { const rr = E(c); f.lineTo(X(c), Y(rr[1]) + dy - fy0) } f.stroke() };
+  fstrip(-16, 34, NVP.ol); fstrip(-17, 30, NVP.plS); fstrip(-26, 12, NVP.pl); fstrip(-31, 4, NVP.plL); fstrip(-20, 2, NVP.plD); fstrip(-2, 3, NVP.plD);
+  { let acc = 0, p0 = null; for (let c = NV_XS; c <= NV_X1; c += .05) { const rr = E(c), px = X(c), py = Y(rr[1]); if (p0) acc += Math.hypot(px - p0[0], py - p0[1]); if (!p0 || acc > 96) { acc = 0; FR(NVP.ol, px - 5, py - 18, 10, 16); FR(NVP.rl, px - 4, py - 18, 8, 15); FR(NVP.rlL, px - 4, py - 18, 2, 15) } p0 = [px, py] } }
   ft.refresh(); S.add.image(ox, fy0 + oy, fk).setOrigin(0).setDepth((NV_Y1 + 3) * T);
   // ── peças com profundidade: barris, caixotes, baú, sacos, canhões, balas, cordas, bandeira
   __nvProps(S); const put = (k, x, y, fl, fy) => { const im = S.add.image(x, y, S.textures.exists("nvt-" + k) ? "nvt-" + k : "nv-" + k).setOrigin(.5, 1).setDepth(y).setFlipX(!!fl).setFlipY(!!fy);
@@ -197,9 +225,9 @@ function __navioBake(B) {
   for (const [c, r] of [[64, 37], [80, 41], [104, 38], [38, 37], [122, 39]]) S.add.image(c * T + 16, r * T + 16, S.textures.exists("nvt-coil") ? "nvt-coil" : "nv-coil").setDepth(r * T - 10);
   for (const [k, c, r] of NV_DECO) S.textures.exists("nvt-" + k) && put(k, c * T, r * T);
   // gurupés e carranca na ponta da proa
-  S.textures.exists("nvt-bowsprit") && S.add.image(NV_X1 * T - 18, ((NV_Y0 + NV_Y1) / 2) * T - 8, "nvt-bowsprit").setOrigin(0, .5).setScale(1.5).setDepth((NV_Y1 + 3) * T + 2);
+  S.textures.exists("nvt-bowsprit") && S.add.image(NV_X1 * T - 18, ((NV_Y0 + NV_Y1) / 2) * T - 8, "nvt-bowsprit").setOrigin(0, .5).setScale(2.2).setDepth((NV_Y1 + 3) * T + 2);
   S.textures.exists("nvt-figure") && S.add.image(NV_X1 * T - 34, ((NV_Y0 + NV_Y1) / 2) * T + 70, "nvt-figure").setOrigin(.5, 1).setDepth((NV_Y1 + 3) * T + 3);
-  S.textures.exists("nvt-flag") ? S.add.image(88 * T, (NV_Y0 - .4) * T - 300, "nvt-flag").setOrigin(.5, 1).setDepth((NV_MASTS[1][1] + 1) * T + 6) : S.add.image(88 * T - 70, (NV_Y0 - .2) * T, "nv-banner").setOrigin(.5, 0).setDepth(NV_Y0 * T - 2);
+  S.textures.exists("nvt-flag") || S.add.image(88 * T - 70, (NV_Y0 - .2) * T, "nv-banner").setOrigin(.5, 0).setDepth(NV_Y0 * T - 2);
   B.groundLayer?.setVisible(!1); B.wallLayer?.setVisible(!1);
   S.__nvShip = { ox, oy, W, H, T, hullH };
   __nvBakeInside(S, T);
@@ -241,7 +269,7 @@ function __nvSeaTex(S) {
   if (S.textures.exists("nv-sea")) return;
   const fr = [0, 1, 2, 3].map(i => __nvTF(S, "sea" + i));
   if (fr.every(Boolean)) fr.forEach((im, i) => { const t = S.textures.createCanvas(i ? "nv-sea" + i : "nv-sea", 256, 256), g = t.getContext(); g.imageSmoothingEnabled = !1; g.fillStyle = g.createPattern(im, "repeat"); g.fillRect(0, 0, 256, 256); g.fillStyle = "rgba(6,16,40,.55)"; g.fillRect(0, 0, 256, 256); t.refresh() });
-  const tfMast = __nvTF(S, "mast");
+  const tfMast = __nvTF(S, "mast"), tfSide = __nvTF(S, "mastside");
   const mk = (k, f) => { if (S.textures.exists(k)) return; const t = S.textures.createCanvas(k, 256, 256), g = t.getContext(); f(g); t.refresh() };
   mk("nv-sea", g => { g.fillStyle = "#0d2a44"; g.fillRect(0, 0, 256, 256); let sd = 99; const r = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
     for (let i = 0; i < 220; i++) { const x = r() * 256, y = r() * 256, w = 10 + r() * 34; g.fillStyle = r() < .5 ? "#123653" : "#0a2238"; g.fillRect(x, y, w, 2); x + w > 256 && g.fillRect(x - 256, y, w, 2) }
@@ -249,6 +277,9 @@ function __nvSeaTex(S) {
   mk("nv-crest", g => { let sd = 7; const r = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
     for (let i = 0; i < 46; i++) { const x = r() * 256, y = r() * 256, w = 8 + r() * 22; g.fillStyle = "rgba(170,210,235,.55)"; g.fillRect(x, y, w, 2); g.fillStyle = "rgba(230,245,255,.75)"; g.fillRect(x + w * .3, y - 1, w * .4, 1); x + w > 256 && g.fillRect(x - 256, y, w, 2) } });
   // mastro (poste com cintas de ferro, verga, vela rasgada e cesto da gávea)
+  if (tfSide) {   // p216.177: mastro de lado do pacote (poste, cesto da gávea, velas bojudas para a proa)
+    const t = S.textures.createCanvas("nv-mast", 120, 620), g = t.getContext(); g.imageSmoothingEnabled = !1;
+    g.save(); g.translate(30 + tfSide.width, 620 - tfSide.height); g.scale(-1, 1); g.drawImage(tfSide, 0, 0); g.restore(); t.refresh(); return }
   const t = S.textures.createCanvas("nv-mast", 300, 560), g = t.getContext(); g.imageSmoothingEnabled = !1;
   if (tfMast) { g.drawImage(tfMast, 150 - tfMast.width / 2, 560 - tfMast.height - 2); g.fillStyle = "#4a2e1c"; g.fillRect(150 - 10, 556, 20, 4); t.refresh(); return }
   const cx = 150; g.fillStyle = "#5a361a"; g.fillRect(cx - 14, 40, 28, 520); g.fillStyle = "#7c4e26"; g.fillRect(cx - 14, 40, 8, 520); g.fillStyle = "#3a2210"; g.fillRect(cx + 10, 40, 4, 520);
@@ -276,7 +307,7 @@ function __navioSetup(S) {
   const masts = NV_MASTS.map(([c, r]) => S.add.image(c * T, (r + 1) * T, "nv-mast").setOrigin(.5, 1).setDepth((r + 1) * T + 4).setScale(1));
   const ropes = S.add.graphics().setDepth(NV_Y1 * T + 30);
   ropes.lineStyle(2, 0x2a1a0e, .75);
-  for (const [c, r] of NV_MASTS) { const mx = c * T, top = (r + 1) * T - 540;
+  for (const [c, r] of NV_MASTS) { const mx = c * T, top = (r + 1) * T - 460;
     for (const [y0, y1, sp, sp2] of [[NV_Y0 * T - 20, top + 60, 26, 4], [NV_Y1 * T - 4, top + 90, 22, 3]]) for (const sd of [-1, 1]) {   // enfrechates: cabos + degraus de corda (rede)
       const L = [1, 2, 3].map(k => [mx + sd * k * sp, y0, mx + sd * k * sp2, y1]);
       ropes.lineStyle(2, 0x2a1a0e, .8); L.forEach(([a, b, c2, d]) => ropes.lineBetween(a, b, c2, d));
@@ -293,7 +324,7 @@ function __navioSetup(S) {
     lampAt(44 * T, 43 * T + 6, !1)];
   const CB = S.__nvCabin; if (CB) for (const lx of [CB.x + 3 * T - 42, CB.x + 3 * T + 26]) lampAt(sh.ox + lx, sh.oy + CB.yb - 64, !1)
   // bandeira pirata no alto do mastro grande
-  S.textures.exists("nvt-flag") && S.add.image(NV_MASTS[1][0] * T, (NV_MASTS[1][1] + 1) * T - 440, "nvt-flag").setOrigin(.5, 1).setDepth((NV_MASTS[1][1] + 1) * T + 5);
+  S.textures.exists("nvt-flag") && S.add.image(NV_MASTS[1][0] * T, (NV_MASTS[1][1] + 1) * T - 592, "nvt-flag").setOrigin(.5, 1).setDepth((NV_MASTS[1][1] + 1) * T + 5);
   // chuva (na tela) e relâmpagos
   const cam = S.cameras.main, rain = S.add.graphics().setScrollFactor(0).setDepth(9500), drops = Array.from({ length: 160 }, () => [Math.random() * cam.width, Math.random() * cam.height, 6 + Math.random() * 8]);
   const night = S.add.rectangle(0, 0, cam.width * 3, cam.height * 3, 0x061020, .28).setOrigin(0).setScrollFactor(0).setDepth(9400);
@@ -301,7 +332,7 @@ function __navioSetup(S) {
   let nextBolt = 4000;
   S.__nv = { sea, crest, crest2, foam, wake, masts, ropes, lamps, rain, drops, night, flash };
   S.events.on("update", S.__nvUpd = (t, dms) => {
-    try { const P = S.player; if (P) for (const m of masts) { const inS = Math.abs(P.x - m.x) < 112 && P.y < m.y - 10 && P.y > m.y - 445; m.setAlpha(m.alpha + ((inS ? .35 : 1) - m.alpha) * .15) }
+    try { const P = S.player; if (P) for (const m of masts) { const inS = Math.abs(P.x - m.x) < 70 && P.y < m.y - 10 && P.y > m.y - 600; m.setAlpha(m.alpha + ((inS ? .35 : 1) - m.alpha) * .15) }
       for (const g of lamps) g.__lamp && g.__lamp.setTint(g.alpha < .2 ? 0x55505a : 0xffffff) } catch (e) {}
     const dt2 = Math.min(dms, 50) / 1000;
     sea.tilePositionX += 18 * dt2; sea.tilePositionY = Math.sin(t / 2600) * 10; crest.tilePositionX += 34 * dt2; crest.tilePositionY = Math.sin(t / 1800) * 14; crest2.tilePositionX -= 12 * dt2; crest2.tilePositionY += 6 * dt2;
@@ -310,10 +341,10 @@ function __navioSetup(S) {
     const sw = S.__nvSway || 1; cam.setRotation((Math.sin(t / 2300) * .012 + Math.sin(t / 900) * .003) * sw);
     // espuma batendo no casco
     if ((S.__nvF = (S.__nvF || 0) + 1) % 3 === 0) {
-      foam.clear(); const bY = NV_Y1 * T + sh.hullH;
-      for (let x = NV_X0 * T; x < NV_X1 * T; x += 18) { const a = .35 + .3 * Math.sin(t / 300 + x * .05); foam.fillStyle(0xd8eef8, a).fillRect(x, bY - 6 + Math.sin(t / 420 + x * .03) * 4, 14, 4) }
-      for (let c = NV_X0; c <= NV_X1; c += 1) { const rr = __nvEdge(c); foam.fillStyle(0xc8e4f2, .3 + .2 * Math.sin(t / 350 + c)).fillRect(c * T, rr[0] * T - 34 + Math.sin(t / 500 + c) * 3, T, 3) }
-      wake.clear(); for (let k = 0; k < 26; k++) { const x = NV_X0 * T - 40 - k * 46, sp = 30 + k * 9, a = Math.max(0, .5 - k * .018); wake.fillStyle(0xcfe6f2, a).fillRect(x, (NV_Y0 + NV_Y1) / 2 * T - sp + Math.sin(t / 400 + k) * 6, 30, 3).fillRect(x, (NV_Y0 + NV_Y1) / 2 * T + sp + Math.sin(t / 380 + k) * 6, 30, 3) }
+      foam.clear();
+      for (let x = NV_XS * T; x < NV_X1 * T; x += 18) { const a = .35 + .3 * Math.sin(t / 300 + x * .05); foam.fillStyle(0xd8eef8, a).fillRect(x, __nvHullB(x / T) * T - 6 + Math.sin(t / 420 + x * .03) * 4, 14, 4) }
+      for (let c = NV_XS; c <= NV_X1; c += 1) { const rr = __nvEdge(c); foam.fillStyle(0xc8e4f2, .3 + .2 * Math.sin(t / 350 + c)).fillRect(c * T, rr[0] * T - 34 + Math.sin(t / 500 + c) * 3, T, 3) }
+      wake.clear(); for (let k = 0; k < 26; k++) { const x = NV_XS * T - 30 - k * 46, sp = 30 + k * 9, a = Math.max(0, .5 - k * .018); wake.fillStyle(0xcfe6f2, a).fillRect(x, (NV_Y0 + NV_Y1) / 2 * T - sp + Math.sin(t / 400 + k) * 6, 30, 3).fillRect(x, (NV_Y0 + NV_Y1) / 2 * T + sp + Math.sin(t / 380 + k) * 6, 30, 3) }
     }
     // chuva inclinada
     rain.clear(); rain.lineStyle(1, 0xaecbe6, .5);

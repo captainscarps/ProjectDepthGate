@@ -31,6 +31,16 @@ for k, (im, box) in P.items():
     if k not in ("deck", "deck2", "hull", "wall", "wallport", "port", "portglass") and bb: t = t.crop(bb)
     k2 = 2 if k in TWO else 3   # chão, paredes, mastro e bandeira na grade de 32 px; as peças soltas em 3x (no tamanho dos heróis)
     t.resize((t.width * k2, t.height * k2), Image.NEAREST).save(os.path.join(OUT, k + ".png"), optimize=True)
+# p216.177: mastro de navio de lado (como o pacote monta os navios na horizontal): poste inteiro, mastaréu com o cesto
+# da gávea no alto e as velas de lado (bojudas) presas ao poste — no lugar da vela quadrada de frente
+def mastside():
+    sail, top, sail2, seg = B.crop((102, 149, 114, 256)), B.crop((50, 82, 86, 205)), B.crop((87, 37, 96, 95)), B.crop((114, 200, 127, 232))
+    H, o = 300, Image.new("RGBA", (64, 300)); tx = 14; px = tx + 15          # poste grosso alinhado com o do mastaréu
+    y = H
+    while y > 60: o.alpha_composite(seg, (px, y - seg.height)); y -= seg.height
+    o.alpha_composite(top, (tx, 0)); o.alpha_composite(sail, (px - 11, H - sail.height - 6)); o.alpha_composite(sail2, (px - 9, top.height + 2))
+    return o.crop(o.getbbox())
+m = mastside(); m.resize((m.width * 2, m.height * 2), Image.NEAREST).save(os.path.join(OUT, "mastside.png"), optimize=True)
 for i, s in enumerate("abcd"):
     t = L(f"parallax/parallax_water_{s}.png"); t.resize((32, 32), Image.NEAREST).save(os.path.join(OUT, f"sea{i}.png"), optimize=True)
-print(len(P) + 4, "peças em", OUT)
+print(len(P) + 5, "peças em", OUT)

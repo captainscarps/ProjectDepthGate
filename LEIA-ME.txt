@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.176 · cache ded-web-v6.25.7-scarps-sergio)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.177 · cache ded-web-v6.25.8-navio-casco)
+
+P216.177 — CORVO DO MAR COM FORMA DE NAVIO (PACOTE TIME FANTASY — SHIPS)
+- Forma (navio.js __nvEdge/__nvHullB): popa arredondada atrás da cabine (o convés começa em NV_XS = 16) e proa longa que
+  afina até o gurupés (desde a coluna 104). O casco desce mais no meio e sobe na popa e na proa. Pontos da missão,
+  colisões e etapas continuam nos mesmos lugares (barril de peixe da proa passou para 117,37).
+- Casco no estilo do pacote: tábuas que acompanham a curva (afinam na proa, contornam a popa), emendas, dois verdugos
+  claros, vigias do pacote acesas/apagadas, sombra na linha d'água; pintado na metade da resolução e ampliado 2x (mesmo
+  pixel da arte). Saíram as cintas de ferro e o espelho reto da popa.
+- Amuradas: a de trás virou parede interna de tábuas com cavernas e capa larga (antes era cerca de balaústres com o mar
+  entre eles); faixas desenhadas entre linhas paralelas, sem engordar na curva da popa. A da frente tem capa clara do
+  pacote e cavernas de madeira (sem os postes de ferro).
+- Mastros de lado como o pacote monta navios na horizontal (build_navio_tf.py → tf/mastside.png): poste inteiro,
+  mastaréu com cesto da gávea e velas bojudas para a proa; enxárcias até o cesto; bandeira pirata no topo do mastro
+  grande (a bandeira repetida do meio do mastro saiu). Gurupés maior. Espuma acompanha o fundo novo do casco.
 
 P216.176 — CAPITÃO SCARPS COM VOZ NOVA (SÉRGIO) E FALAS DA DOCA DUBLADAS
 - Voz do Scarps trocada de Dantas para Sergio (rnJZLKxtlBZt77uIED10), escolhida entre 3 amostras; interpretação
