@@ -29174,7 +29174,7 @@ function __navioSetup(S) {
 }
 
 /* ── falas (embutidas pelo patch a partir de scripts/navio_lines.json) e diálogo do jogo ── */
-const NV_L = {"_about":"Falas da missão do navio do Capitão Scarps. who = speakers; pt/en/es; a dublagem usa pt e en (scripts/gravar_valdrak.py --linhas scripts/navio_lines.json).","speakers":{"scarps":{"name":["CAPITÃO SCARPS","CAPTAIN SCARPS","CAPITÁN SCARPS"],"voice":"scarps"},"tobias":{"name":["TOBIAS","TOBIAS","TOBIAS"],"voice":"tobias"},"bento":{"name":["BENTO","BENTO","BENTO"],"voice":"bento"},"guardia":{"name":["GUARDIÃ","GUARDIAN","GUARDIANA"],"voice":"guardia"},"vigia":{"name":["VIGIA","LOOKOUT","VIGÍA"],"voice":"vigia"},"cozinheiro":{"name":["COZINHEIRO","COOK","COCINERO"],"voice":"cozinheiro"},"grumete":{"name":["GRUMETE","CABIN BOY","GRUMETE"],"voice":"grumete"},"morvan":{"name":["MORVAN","MORVAN","MORVAN"],"voice":"morvan"},"hero":{"voice":"hero"}},"scenes":{"n1_doca":[["tobias","Ei! Você aí! Ajuda aqui, tem um bote encalhado no raso, com um rapaz dentro!","Hey! You there! Help me, there's a boat stranded in the shallows, with a lad inside!","¡Eh! ¡Tú! ¡Ayuda, hay un bote varado en la orilla, con un muchacho dentro!"],["bento","O navio… o capitão… ele ainda está lá…","The ship… the captain… he's still out there…","El barco… el capitán… sigue allí…"],["tobias","Calma, rapaz. Respira. Conta do começo.","Easy, lad. Breathe. Start from the beginning.","Calma, muchacho. Respira. Cuéntalo desde el principio."],["bento","A gente navegava de noite quando o porão começou a brilhar. Uma rachadura no ar, roxa, pulsando. E de dentro… saíram coisas.","We were sailing at night when the hold began to glow. A crack in the air, purple, pulsing. And out of it… things came.","Navegábamos de noche cuando la bodega empezó a brillar. Una grieta en el aire, morada, latiendo. Y de dentro… salieron cosas."],["bento","Esqueletos. Monstros. Pegaram o Morvan primeiro, o imediato. O capitão mandou a gente para os botes e ficou para segurar o porão.","Skeletons. Monsters. They took Morvan first, the first mate. The captain sent us to the boats and stayed to hold the hold.","Esqueletos. Monstruos. Se llevaron primero a Morvan, el segundo. El capitán nos mandó a los botes y se quedó a defender la bodega."],["tobias","O Scarps? Teimoso como uma âncora. Se alguém consegue chegar lá, é com a ajuda da Guardiã.","Scarps? Stubborn as an anchor. If anyone can reach him, it's with the Guardian's help.","¿Scarps? Terco como un ancla. Si alguien puede llegar hasta él, es con la ayuda de la Guardiana."],["hero","Eu vou até ele.","I'll go to him.","Iré hasta él."]],"n2_portal":[["guardia","Eu senti. O véu entre os mundos se rasgou em alto-mar, como uma ferida aberta.","I felt it. The veil between worlds was torn on the high seas, like an open wound.","Lo sentí. El velo entre los mundos se rasgó en alta mar, como una herida abierta."],["guardia","Essa mesma ferida é a nossa porta. Por ela eu consigo te levar até o navio.","That same wound is our door. Through it I can take you to the ship.","Esa misma herida es nuestra puerta. A través de ella puedo llevarte al barco."],["guardia","Mas escute: a fenda vai tentar crescer. Encontre a origem no porão e eu a fecho daqui.","But listen: the rift will try to grow. Find its source in the hold and I'll close it from here.","Pero escucha: la grieta intentará crecer. Encuentra su origen en la bodega y yo la cerraré desde aquí."]],"n3_vigia":[["vigia","Por aqui! Eles sobem pelo costado quando o raio cai!","Over here! They climb the hull whenever lightning strikes!","¡Por aquí! ¡Trepan por el costado cuando cae el rayo!"],["vigia","As lanternas! Quando o convés está claro, eles ficam com medo.","The lanterns! When the deck is lit, they're afraid.","¡Los faroles! Cuando la cubierta está iluminada, tienen miedo."]],"n4_grumete":[["grumete","O capitão desceu pela grade do porão. A chave fica na cabine dele!","The captain went down through the hold grate. The key is in his cabin!","¡El capitán bajó por la reja de la bodega! ¡La llave está en su camarote!"]],"n5_leme":[["scarps","(diário) Dia sete. A rachadura cresce. Se alguém ler isto, a chave do porão está na gaveta. Não deixe o Corvo afundar.","(log) Day seven. The crack is growing. If anyone reads this, the hold key is in the drawer. Don't let the Raven sink.","(diario) Día siete. La grieta crece. Si alguien lee esto, la llave de la bodega está en el cajón. No dejes que el Cuervo se hunda."]],"n6_cozinheiro":[["cozinheiro","Tranquei a cozinha com a panela, mas não vai segurar muito.","I barred the galley with a pot, but it won't hold for long.","Atranqué la cocina con la olla, pero no aguantará mucho."]],"n7_porao":[["scarps","Já era hora! Pensei que ia ter que afundar sozinho com essa banheira.","About time! I thought I'd have to sink alone with this old tub.","¡Ya era hora! Pensé que tendría que hundirme solo con esta bañera."],["scarps","Essa rachadura engoliu meu imediato e cuspiu de volta outra coisa. Fique perto e mire nos ossos.","That crack swallowed my first mate and spat back something else. Stay close and aim for the bones.","Esa grieta se tragó a mi segundo y escupió otra cosa. Quédate cerca y apunta a los huesos."],["morvan","Capitão… o mar lá do outro lado é infinito. Venha comigo.","Captain… the sea on the other side is endless. Come with me.","Capitán… el mar del otro lado es infinito. Ven conmigo."],["scarps","Você era um bom marinheiro, Morvan. É por isso que eu vou te dar descanso.","You were a good sailor, Morvan. That's why I'll give you rest.","Eras un buen marinero, Morvan. Por eso te daré descanso."]],"n7_fim":[["guardia","Agora! Segure firme, vou fechar a fenda!","Now! Hold on, I'm closing the rift!","¡Ahora! ¡Aguanta, voy a cerrar la grieta!"]],"n8_volta":[["scarps","Eu devo meu navio e minha tripulação a você. Isso aqui é o mínimo.","I owe you my ship and my crew. This is the least I can do.","Te debo mi barco y mi tripulación. Esto es lo mínimo."],["scarps","Um traje de corsário, cortado do seu jeito. Quem vestir isso nunca mais se perde no mar.","A corsair's outfit, cut to fit you. Whoever wears it is never lost at sea again.","Un traje de corsario, a tu medida. Quien lo vista nunca más se pierde en el mar."],["scarps","O Corvo do Mar vai ficar atracado aqui uns tempos. Se precisar de mim, sabe onde me achar.","The Sea Raven will stay docked here for a while. If you need me, you know where to find me.","El Cuervo del Mar se quedará atracado aquí un tiempo. Si me necesitas, sabes dónde encontrarme."],["tobias","E eu que achava que meu dia ia ser só de sardinha.","And here I thought my day would be nothing but sardines.","Y yo que pensaba que mi día sería solo de sardinas."]],"n7_fenda":[["guardia","Não consigo fechar! Algo do outro lado está forçando a fenda… e está subindo para o convés!","I can't close it! Something on the other side is forcing the rift… and it's coming up to the deck!","¡No puedo cerrarla! Algo del otro lado está forzando la grieta… ¡y está subiendo a la cubierta!"],["scarps","O casco tá gemendo… Pro convés, agora!","The hull is groaning… To the deck, now!","El casco está gimiendo… ¡A cubierta, ya!"]],"n8_gorgonas":[["vigia","Pelas barbas do abismo… saíram duas mulheres-serpente da fenda na proa!","By the beard of the abyss… two serpent women came out of the rift at the bow!","¡Por las barbas del abismo… salieron dos mujeres serpiente de la grieta en la proa!"],["guardia","Górgonas! São elas que mantêm a fenda aberta. Derrube as duas e eu consigo fechar!","Gorgons! They're the ones holding the rift open. Bring both down and I can close it!","¡Gorgonas! Son ellas las que mantienen la grieta abierta. ¡Derríbalas a las dos y podré cerrarla!"],["scarps","Duas górgonas no meu convés? Não enquanto eu tiver fôlego!","Two gorgons on my deck? Not while I still have breath!","¿Dos gorgonas en mi cubierta? ¡No mientras me quede aliento!"]],"n8_kfim":[["scarps","Isso! Nenhuma criatura da fenda vai tomar o Corvo do Mar!","Yes! No creature from the rift will take the Sea Raven!","¡Eso! ¡Ninguna criatura de la grieta tomará el Cuervo del Mar!"]]},"ui":{"title":["O NAVIO DO CAPITÃO SCARPS","CAPTAIN SCARPS' SHIP","EL BARCO DEL CAPITÁN SCARPS"],"o_conves":["Limpe o convés e salve o vigia","Clear the deck and save the lookout","Limpia la cubierta y salva al vigía"],"o_lanternas":["Acenda as lanternas do convés","Light the deck lanterns","Enciende los faroles de cubierta"],"o_gavea":["Suba à gávea e resgate o grumete","Climb to the crow's nest and rescue the cabin boy","Sube a la cofa y rescata al grumete"],"o_leme":["Destrave o leme e pegue a chave na cabine","Free the helm and take the key from the cabin","Destraba el timón y toma la llave del camarote"],"o_inferior":["Solte o cozinheiro e afunde os botes","Free the cook and sink the boats","Libera al cocinero y hunde los botes"],"o_porao":["Desça ao porão e encontre o capitão","Go down to the hold and find the captain","Baja a la bodega y encuentra al capitán"],"o_morvan":["Derrote Morvan","Defeat Morvan","Derrota a Morvan"],"o_gorgonas":["Derrote as duas Górgonas","Defeat both Gorgons","Derrota a las dos Gorgonas"]}};
+const NV_L = {"_about":"Falas da missão do navio do Capitão Scarps. who = speakers; pt/en/es; a dublagem usa pt e en (scripts/gravar_valdrak.py --linhas scripts/navio_lines.json).","speakers":{"scarps":{"name":["CAPITÃO SCARPS","CAPTAIN SCARPS","CAPITÁN SCARPS"],"voice":"scarps"},"guardia":{"name":["GUARDIÃ","GUARDIAN","GUARDIANA"],"voice":"guardia"},"morvan":{"name":["MORVAN","MORVAN","MORVAN"],"voice":"morvan"},"hero":{"voice":"hero"}},"scenes":{"n1_doca":[["scarps","Você aí! É o herói que a Guardiã trouxe pro Refúgio? Preciso de você.","You there! Are you the hero the Guardian brought to the Refuge? I need you.","¡Tú! ¿Eres el héroe que la Guardiana trajo al Refugio? Te necesito."],["scarps","Sou Scarps, capitão do Corvo do Mar. Três noites atrás uma rachadura roxa se abriu no meu porão, e de dentro saíram coisas.","I'm Scarps, captain of the Sea Raven. Three nights ago a purple crack opened in my hold, and things came out of it.","Soy Scarps, capitán del Cuervo del Mar. Hace tres noches se abrió una grieta morada en mi bodega, y de ella salieron cosas."],["scarps","Esqueletos, monstros… pegaram o Morvan, meu imediato. Mandei a tripulação pros botes e fui o último a pular.","Skeletons, monsters… they took Morvan, my first mate. I sent the crew to the boats and was the last to jump.","Esqueletos, monstruos… se llevaron a Morvan, mi primer oficial. Mandé a la tripulación a los botes y fui el último en saltar."],["scarps","Agora só sobraram aquelas criaturas no meu navio. Não vou deixar o Corvo afundar nas mãos delas.","Now only those creatures are left on my ship. I won't let the Raven sink in their hands.","Ahora solo quedan esas criaturas en mi barco. No dejaré que el Cuervo se hunda en sus manos."],["scarps","Me ajuda a retomar o navio? Eu vou junto. Ainda sei usar uma espada.","Will you help me take her back? I'm coming with you. I still know how to swing a sword.","¿Me ayudas a recuperar el barco? Voy contigo. Todavía sé usar una espada."],["hero","Vamos retomar o seu navio.","Let's take your ship back.","Vamos a recuperar tu barco."]],"n2_portal":[["guardia","Eu senti. O véu entre os mundos se rasgou em alto-mar, como uma ferida aberta.","I felt it. The veil between worlds was torn on the high seas, like an open wound.","Lo sentí. El velo entre los mundos se rasgó en alta mar, como una herida abierta."],["guardia","Essa mesma ferida é a nossa porta. Por ela eu consigo te levar até o navio.","That same wound is our door. Through it I can take you to the ship.","Esa misma herida es nuestra puerta. A través de ella puedo llevarte al barco."],["guardia","Mas escute: a fenda vai tentar crescer. Encontre a origem no porão e eu a fecho daqui.","But listen: the rift will try to grow. Find its source in the hold and I'll close it from here.","Pero escucha: la grieta intentará crecer. Encuentra su origen en la bodega y yo la cerraré desde aquí."],["scarps","Pela fenda, então. Fique perto de mim lá em cima, o convés é traiçoeiro com chuva.","Through the rift, then. Stay close up there, the deck is treacherous in the rain.","Por la grieta, entonces. Quédate cerca allá arriba, la cubierta es traicionera con lluvia."]],"n5_leme":[["scarps","Minha cabine. A chave do porão fica na gaveta da mesa. Pega, que eu cubro a porta.","My cabin. The hold key is in the desk drawer. Grab it, I'll cover the door.","Mi camarote. La llave de la bodega está en el cajón del escritorio. Tómala, yo cubro la puerta."]],"n7_porao":[["scarps","É aqui. Foi desse buraco que tudo saiu.","This is it. Everything came out of that hole.","Es aquí. Todo salió de ese agujero."],["scarps","Essa rachadura engoliu meu imediato e cuspiu de volta outra coisa. Fique perto e mire nos ossos.","That crack swallowed my first mate and spat back something else. Stay close and aim for the bones.","Esa grieta se tragó a mi segundo y escupió otra cosa. Quédate cerca y apunta a los huesos."],["morvan","Capitão… o mar lá do outro lado é infinito. Venha comigo.","Captain… the sea on the other side is endless. Come with me.","Capitán… el mar del otro lado es infinito. Ven conmigo."],["scarps","Você era um bom marinheiro, Morvan. É por isso que eu vou te dar descanso.","You were a good sailor, Morvan. That's why I'll give you rest.","Eras un buen marinero, Morvan. Por eso te daré descanso."]],"n7_fim":[["guardia","Agora! Segure firme, vou fechar a fenda!","Now! Hold on, I'm closing the rift!","¡Ahora! ¡Aguanta, voy a cerrar la grieta!"]],"n8_volta":[["scarps","Eu devo meu navio a você. A tripulação já está voltando dos botes.","I owe you my ship. The crew is already coming back from the boats.","Te debo mi barco. La tripulación ya está volviendo de los botes."],["scarps","Isso aqui é o mínimo: ouro de corsário, guardado pra um dia como hoje.","This is the least I can do: corsair gold, saved for a day like today.","Esto es lo mínimo: oro de corsario, guardado para un día como hoy."],["scarps","O Corvo do Mar vai ficar atracado aqui uns tempos. Se precisar de mim, sabe onde me achar.","The Sea Raven will stay docked here for a while. If you need me, you know where to find me.","El Cuervo del Mar se quedará atracado aquí un tiempo. Si me necesitas, sabes dónde encontrarme."]],"n7_fenda":[["guardia","Não consigo fechar! Algo do outro lado está forçando a fenda… e está subindo para o convés!","I can't close it! Something on the other side is forcing the rift… and it's coming up to the deck!","¡No puedo cerrarla! Algo del otro lado está forzando la grieta… ¡y está subiendo a la cubierta!"],["scarps","O casco tá gemendo… Pro convés, agora!","The hull is groaning… To the deck, now!","El casco está gimiendo… ¡A cubierta, ya!"]],"n8_gorgonas":[["scarps","Pelas barbas do abismo… duas mulheres-serpente saindo da fenda na proa!","By the abyss's beard… two serpent women coming out of the rift at the bow!","Por las barbas del abismo… ¡dos mujeres serpiente saliendo de la grieta en la proa!"],["guardia","Górgonas! São elas que mantêm a fenda aberta. Derrube as duas e eu consigo fechar!","Gorgons! They're the ones holding the rift open. Bring both down and I can close it!","¡Gorgonas! Son ellas las que mantienen la grieta abierta. ¡Derríbalas a las dos y podré cerrarla!"],["scarps","Duas górgonas no meu convés? Não enquanto eu tiver fôlego!","Two gorgons on my deck? Not while I still have breath!","¿Dos gorgonas en mi cubierta? ¡No mientras me quede aliento!"]],"n8_kfim":[["scarps","Isso! Nenhuma criatura da fenda vai tomar o Corvo do Mar!","Yes! No creature from the rift will take the Sea Raven!","¡Eso! ¡Ninguna criatura de la grieta tomará el Cuervo del Mar!"]],"n3_conves":[["scarps","Convés limpo! Mas eles sobem pelo costado sempre que o raio cai.","Deck's clear! But they climb the hull every time lightning strikes.","¡Cubierta despejada! Pero trepan por el casco cada vez que cae un rayo."],["scarps","As lanternas! Com o convés claro, essas coisas recuam. Acenda as três.","The lanterns! With the deck lit, those things back off. Light all three.","¡Los faroles! Con la cubierta iluminada, esas cosas retroceden. Enciende los tres."]],"n4_proa":[["scarps","Estão subindo pela corrente da âncora! Segura a proa comigo!","They're climbing the anchor chain! Hold the bow with me!","¡Suben por la cadena del ancla! ¡Defiende la proa conmigo!"],["scarps","A proa é nossa. Agora o leme, antes que o mar vire a gente.","The bow is ours. Now the helm, before the sea flips us over.","La proa es nuestra. Ahora el timón, antes de que el mar nos voltee."]],"n6_canhoes":[["scarps","Botes de esqueletos encostando no casco! Os canhões, rápido, afunda eles!","Skeleton boats pulling up to the hull! The cannons, quick, sink them!","¡Botes de esqueletos pegándose al casco! ¡Los cañones, rápido, húndelos!"]]},"ui":{"title":["O NAVIO DO CAPITÃO SCARPS","CAPTAIN SCARPS' SHIP","EL BARCO DEL CAPITÁN SCARPS"],"o_conves":["Limpe o convés com o Capitão Scarps","Clear the deck with Captain Scarps","Limpia la cubierta con el Capitán Scarps"],"o_lanternas":["Acenda as lanternas do convés","Light the deck lanterns","Enciende los faroles de cubierta"],"o_gavea":["Defenda a proa","Defend the bow","Defiende la proa"],"o_leme":["Destrave o leme e pegue a chave na cabine","Free the helm and take the key from the cabin","Destraba el timón y toma la llave del camarote"],"o_inferior":["Afunde os botes de esqueletos","Sink the skeleton boats","Hunde los botes de esqueletos"],"o_porao":["Desça ao porão e encontre a fenda","Go down to the hold and find the rift","Baja a la bodega y encuentra la grieta"],"o_morvan":["Derrote Morvan","Defeat Morvan","Derrota a Morvan"],"o_gorgonas":["Derrote as duas Górgonas","Defeat both Gorgons","Derrota a las dos Gorgonas"]}};
 function __nvT(a) { try { return __L3(a[0], a[1], a[2]) } catch (e) { return a[0] } }
 function __nvSay(S, scene, done, a = 0, b = 99) {
   const rows = (NV_L?.scenes?.[scene] || []).slice(a, b); if (!rows.length || typeof __dlg !== "function") { done?.(); return }
@@ -29224,18 +29224,15 @@ const __nvAlive = a => (a || []).filter(e => e?.active && !e.dead && e.hp > 0).l
 /* ── a história: parte 3, o convés principal ── */
 function __navioStory(S) {
   const st = S.__nvSt = { p: 3 }, T = 32;
-  __nvLoadNpc(S, "camp-rapaz-1", () => {
-    st.vigia = __nvNpc(S, "camp-rapaz-1", 68, 36, !0); st.vigia.setTint(0xb8c8d8);
-    S.time.delayedCall(1400, () => {
-      S.game.events.emit("ui:banner", __nvT(NV_L.ui.title), "#ffd27a");
-      S.time.delayedCall(2200, () => { __nvObj(S, "o_conves"); st.w1 = __nvWave(S, 6, 62, 92) });
-    });
+  __nvMate(S);
+  S.time.delayedCall(1400, () => {
+    S.game.events.emit("ui:banner", __nvT(NV_L.ui.title), "#ffd27a");
+    S.time.delayedCall(2200, () => { __nvObj(S, "o_conves"); st.w1 = __nvWave(S, 6, 62, 92) });
   });
   S.events.on("update", st.U = () => {
     if (!S.scene.isActive() || S.player?.dead) return;
-    if (st.p === 3 && st.w1 && !st.v1 && __nvAlive(st.w1) === 0) {          // convés limpo: falar com o vigia
-      st.v1 = 1; __nvMark(S, st.vigia.x, st.vigia.y - 52);
-      st.zv = __nvZone(S, st.vigia.x, st.vigia.y - 6, __L3("Falar com o vigia", "Talk to the lookout", "Hablar con el vigía"), z => { __nvUnzone(S, z); __nvMark(S); __nvSay(S, "n3_vigia", () => __nvLanterns(S)) });
+    if (st.p === 3 && st.w1 && !st.v1 && __nvAlive(st.w1) === 0) {          // convés limpo: o Scarps manda acender as lanternas
+      st.v1 = 1; S.time.delayedCall(700, () => __nvSay(S, "n3_conves", () => __nvLanterns(S)));
     }
   });
   S.events.once("shutdown", () => S.events.off("update", st.U));
@@ -29252,24 +29249,14 @@ function __nvLanterns(S) {
   S.events.once("shutdown", () => clearInterval(st.waveT));
 }
 
-/* ── parte 4: proa e gávea — esqueletos subindo pela corrente da âncora; o grumete preso no cesto do mastro da proa ── */
+/* ── parte 4: proa — esqueletos subindo pela corrente da âncora; o Scarps segura a proa com o herói ── */
 function __nvBow(S) {
-  const st = S.__nvSt, T = 32, [mc, mr] = NV_MASTS[2], topY = (mr + 1) * T - 506;
-  __nvObj(S, "o_gavea");
-  __nvLoadNpc(S, "camp-rapaz-3", () => {
-    st.grumete = __nvNpc(S, "camp-rapaz-3", mc, 0).setPosition(mc * T + 6, topY).setScale(.5).setDepth((mr + 1) * T + 6).setTint(0xd8c8a8);
-    S.tweens.add({ targets: st.grumete, y: topY - 3, duration: 500, yoyo: !0, repeat: -1 });
-    st.w4 = __nvWave(S, 6, 122, 136);
-    st.U4 = () => { if (st.p !== 4 || st.z4 || __nvAlive(st.w4) > 0) return;
-      __nvMark(S, mc * T, (mr + 2) * T - 20);
-      st.z4 = __nvZone(S, mc * T + 30, (mr + 2) * T, __L3("Subir pelo cordame até a gávea", "Climb the rigging to the crow's nest", "Subir por la jarcia hasta la cofa"), z => {
-        __nvUnzone(S, z); __nvMark(S); const cam = S.cameras.main; cam.stopFollow(); S.uiOpen = !0; S.player.setVelocity?.(0, 0);
-        cam.pan(mc * T, topY + 40, 1100, "Sine.easeInOut", !0, (c, k) => { if (k < 1) return;
-          __nvSay(S, "n4_grumete", () => { S.tweens.killTweensOf(st.grumete); S.tweens.add({ targets: st.grumete, y: (mr + 2) * T + 10, x: mc * T + 46, duration: 900, ease: "Quad.easeIn", onComplete: () => { st.grumete.setScale(.62).setDepth((mr + 2) * T + 10) } });
-            cam.pan(S.player.x, S.player.y, 900, "Sine.easeInOut", !0, (c2, k2) => { if (k2 < 1) return; cam.startFollow(S.player, !0, .1, .1); S.uiOpen = !1; st.p = 5; S.time.delayedCall(800, () => __nvHelm(S)) }) }) });
-      }) };
-    S.events.on("update", st.U4); S.events.once("shutdown", () => S.events.off("update", st.U4));
-  });
+  const st = S.__nvSt;
+  __nvObj(S, "o_gavea"); __nvSay(S, "n4_proa", () => { st.w4 = __nvWave(S, 7, 120, 136) }, 0, 1);
+  st.U4 = () => { if (st.p !== 4 || !st.w4 || st.b4 || __nvAlive(st.w4) > 0) return; st.b4 = 1;
+    S.game.events.emit("ui:banner", __L3("PROA SEGURA", "BOW SECURED", "PROA SEGURA"), "#9cf29c");
+    S.time.delayedCall(900, () => __nvSay(S, "n4_proa", () => { st.p = 5; S.time.delayedCall(600, () => __nvHelm(S)) }, 1, 2)) };
+  S.events.on("update", st.U4); S.events.once("shutdown", () => S.events.off("update", st.U4));
 }
 /* ── parte 5: popa — o leme travado deixa o navio jogando; girar 3 vezes, depois a cabine (diário do Scarps e a chave) ── */
 function __nvHelm(S) {
@@ -29314,14 +29301,8 @@ function __nvLower(S) {
     __nvGo(S, NV_IN, NV_IN.c0 + 4, 90, () => {
       __nvObj(S, "o_inferior", ""); st.wi = __nvWaveIn(S, 4, NV_IN, 50, 96);
       __nvBoatTex(S); st.boats = NV_IN.cannons.slice(0, 3).map(c => { const b = S.add.image(c * T + 1.5 * T, (NV_IN.r0 + 1) * T - 44, "nv-boat").setDepth(-15).setScale(.8); S.tweens.add({ targets: b, y: b.y - 3, duration: 700 + Math.random() * 300, yoyo: !0, repeat: -1 }); return b });
-      __nvLoadNpc(S, "camp-lavrador-2", () => { st.cook = __nvNpc(S, "camp-lavrador-2", 112, 91, !0).setTint(0xe0d0c0) });
-      st.U6 = () => { if (st.p !== 6 || st.zc || __nvAlive(st.wi) > 0) return;
-        const bx = NV_IN.gal * T - 6, by = 90 * T; __nvMark(S, bx, by - 40);
-        st.zc = __nvZone(S, bx - 20, by + 10, __L3("Tirar a barricada da cozinha", "Clear the galley barricade", "Quitar la barricada de la cocina"), z2 => {
-          __nvUnzone(S, z2); __nvMark(S); S.game.audioEngine?.sfx?.("sfx-wood-attack");
-          st.cook?.setPosition(bx - 50, by + 20).setFlipX(!0);
-          __nvSay(S, "n6_cozinheiro", () => __nvCannons(S));
-        }) };
+      st.U6 = () => { if (st.p !== 6 || st.zc || __nvAlive(st.wi) > 0) return; st.zc = 1;
+        S.time.delayedCall(600, () => __nvSay(S, "n6_canhoes", () => __nvCannons(S))) };
       S.events.on("update", st.U6); S.events.once("shutdown", () => S.events.off("update", st.U6));
     });
   });
@@ -29355,25 +29336,20 @@ function __nvHold(S) {
     st.rift = S.add.image(rc * T + 16, rr * T + 16, "nv-rift").setDepth(rr * T + 40).setBlendMode(j.BlendModes.ADD);
     S.tweens.add({ targets: st.rift, scaleX: { from: .9, to: 1.08 }, scaleY: { from: 1, to: 1.12 }, angle: { from: -3, to: 3 }, duration: 900, yoyo: !0, repeat: -1 });
     st.riftGl = S.add.image(rc * T + 16, rr * T + 16, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(1.6).setAlpha(.6).setDepth(9001);
-    const sc = () => { st.scarps = S.add.image(NV_HO.scarps[0] * T, NV_HO.scarps[1] * T + 30, "nv-scarps").setOrigin(.5, 1).setScale(.95).setFlipX(!0).setDepth(NV_HO.scarps[1] * T + 30);
-      S.tweens.add({ targets: st.scarps, y: st.scarps.y - 2, duration: 500, yoyo: !0, repeat: -1 }); st.U7 = () => __nvHoldTick(S); S.events.on("update", st.U7); S.events.once("shutdown", () => S.events.off("update", st.U7)) };
-    if (S.textures.exists("nv-scarps")) sc(); else { S.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); S.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); S.load.once("complete", sc); S.load.start() }
+    st.U7 = () => __nvHoldTick(S); S.events.on("update", st.U7); S.events.once("shutdown", () => S.events.off("update", st.U7));
   });
   __nvZone(S, NV_IN.ladder[0] * T + T, NV_IN.ladder[1] * T + 10, __L3("Descer ao porão", "Go down to the hold", "Bajar a la bodega"), z => { __nvUnzone(S, z); __nvMark(S); goDown() });
 }
 function __nvHoldTick(S) {
   const st = S.__nvSt, T = 32, P = S.player; if (!P || st.p !== 7) return;
-  // o Scarps ajuda: golpeia o inimigo mais perto dele
-  if (st.scarps && (st.scd = (st.scd || 0) - S.game.loop.delta) <= 0) { st.scd = 1400; const near = (S.enemies?.getChildren?.() || []).filter(e => e.active && !e.dead && e.hp > 0 && Math.hypot(e.x - st.scarps.x, e.y - st.scarps.y) < 150).sort((a, b) => Math.hypot(a.x - st.scarps.x, a.y - st.scarps.y) - Math.hypot(b.x - st.scarps.x, b.y - st.scarps.y))[0];
-    if (near) { try { near.takeDamage?.(st.boss === near ? 2 : 3, { x: Math.sign(near.x - st.scarps.x) || 1, y: 0 }) } catch (e) {} st.scarps.setFlipX(near.x < st.scarps.x); S.game.audioEngine?.sfx?.("sfx-sword-swing") } }
-  if (!st.met && Math.hypot(P.x - st.scarps.x, P.y - st.scarps.y) < 260) { st.met = 1; __nvObj(S, "o_porao", ""); __nvSay(S, "n7_porao", () => { st.wv = 1; st.wh7 = __nvWaveIn(S, 5, NV_HO, 92, 108) }, 0, 2) }
+  const [rc0, rr0] = NV_HO.scarps; if (!st.met && Math.hypot(P.x - rc0 * T, P.y - rr0 * T) < 300) { st.met = 1; __nvObj(S, "o_porao", ""); __nvSay(S, "n7_porao", () => { st.wv = 1; st.wh7 = __nvWaveIn(S, 5, NV_HO, 92, 108) }, 0, 2) }
   if (st.wv === 1 && __nvAlive(st.wh7) === 0) { st.wv = 2; st.wh7 = __nvWaveIn(S, 6, NV_HO, 90, 108) }
   if (st.wv === 2 && __nvAlive(st.wh7) === 0) { st.wv = 3;
     __nvSay(S, "n7_porao", () => { const [rc, rr] = NV_HO.rift; let e = null; try { e = S.spawnEnemy("SKELETON_LEGIONARY", rc - 3, rr, { elite: !0, eliteRoll: !1 }) } catch (er) {}
       if (!e) return; st.boss = e; e.maxHp = e.hp = Math.max(40, (e.maxHp || 10) * 9); e.setScale((e.scaleX || 1) * 1.6); e.setTint(0xc090ff); e.aggro = !0; e.ai && (e.ai.aggro = !0); try { e.eliteLabel?.setText?.("Morvan, o Afogado") } catch (er) {} __nvObj(S, "o_morvan"); S.cameras.main.shake(500, .006) }, 2, 4) }
   if (st.wv === 3 && st.boss && (!st.boss.active || st.boss.dead || st.boss.hp <= 0)) { st.wv = 4;
     S.cameras.main.shake(1200, .01); S.tweens.add({ targets: st.rift, scale: 1.5, duration: 900, yoyo: !0, repeat: 2 });
-    S.time.delayedCall(900, () => __nvSay(S, "n7_fenda", () => __nvGoDeck(S, () => { st.scarps = null; S.time.delayedCall(600, () => __nvGorgons(S)); S.time.delayedCall(3600, () => __nvSay(S, "n8_gorgonas")) }))) }
+    S.time.delayedCall(900, () => __nvSay(S, "n7_fenda", () => __nvGoDeck(S, () => { S.time.delayedCall(600, () => __nvGorgons(S)); S.time.delayedCall(3600, () => __nvSay(S, "n8_gorgonas")) }))) }
 }
 function __nvAmbC(S, file, vol = 1) {   // como __nvAmb, mas guarda o áudio decodificado (golpes repetem muito)
   const E = S.game.audioEngine; if (!E?.ctx || !E.ambientBus) return; const C = window.__nvBufs || (window.__nvBufs = {});
@@ -29438,6 +29414,37 @@ function __nvGorgonEnd(S) {
     S.game.events.emit("ui:banner", __L3("A FENDA SE FECHOU", "THE RIFT IS CLOSED", "LA GRIETA SE CERRÓ"), "#c9a0ff"); __nvObj(S, null); st.p = 9;
     S.time.delayedCall(3200, () => S.game.events.emit("ui:banner", __L3("O CORVO DO MAR ESTÁ SALVO", "THE SEA RAVEN IS SAVED", "EL CUERVO DEL MAR ESTÁ A SALVO"), "#ffd27a"));
   })));
+}
+/* ── o Capitão Scarps acompanha o herói o navio inteiro e luta junto (arte provisória até o PixelLab) ──
+   Segue atrás do herói pelas casas livres do convés; com inimigo perto ele avança e golpeia (também as Górgonas).
+   Se fica longe demais (troca de andar, porão) reaparece ao lado do herói. Não morre. */
+function __nvMate(S) {
+  const st = S.__nvSt, T = 32, P = S.player; if (st.mate || !P) return;
+  const make = () => {
+    if (st.mate || !S.sys.displayList) return;
+    const m = st.mate = st.scarps = S.add.image(P.x - 40, P.y, "nv-scarps").setOrigin(.5, .95).setScale(.56).setDepth(P.y);
+    const sh = S.add.ellipse(m.x, m.y, 24, 7, 0, .32).setDepth(P.y - 1); m.__cd = 800; m.__ph = 0;
+    const free = (x, y) => S.level?.__organicGrid?.[Math.floor(y / T)]?.[Math.floor(x / T)] === 0;
+    const foes = () => { const L = (S.enemies?.getChildren?.() || []).slice(); for (const b of [S.boss, S.boss2]) b && !L.includes(b) && L.push(b); return L.filter(e => e?.active && !e.dead && e.hp > 0) };
+    const U = () => {
+      if (!m.active || !P.active) return; const d = Math.min(50, S.game.loop.delta) / 1000;
+      if (Math.hypot(P.x - m.x, P.y - m.y) > 420) { m.setPosition(P.x - 34, P.y + 4); m.__ph = 0 }
+      let tg = null, best = 170; for (const e of foes()) { const k = Math.hypot(e.x - m.x, e.y - m.y); if (k < best && Math.hypot(e.x - P.x, e.y - P.y) < 300) { best = k; tg = e } }
+      const fx = (P.flipX || P.facing?.x < 0 || P.lastDir?.x < 0) ? 48 : -48, gx = tg ? tg.x - Math.sign(tg.x - m.x || 1) * 26 : P.x + fx, gy = tg ? tg.y : P.y - 10;
+      const dx = gx - m.x, dy = gy - m.y, k = Math.hypot(dx, dy), sp = (tg ? 175 : 150) * (k > 140 ? 1.5 : 1);
+      if (k > (tg ? 6 : 12)) { const nx = m.x + dx / k * Math.min(k, sp * d), ny = m.y + dy / k * Math.min(k, sp * d);
+        if (free(nx, ny)) m.setPosition(nx, ny); else if (free(nx, m.y)) m.x = nx; else if (free(m.x, ny)) m.y = ny;
+        m.__ph += d * 12; m.setAngle(Math.sin(m.__ph) * 3); Math.abs(dx) > 2 && m.setFlipX(dx < 0) } else m.setAngle(0);
+      m.setDepth(m.y); sh.setPosition(m.x, m.y).setDepth(m.y - 1);
+      if ((m.__cd -= d * 1000) <= 0 && tg && best < 48) { m.__cd = 1100; m.setFlipX(tg.x < m.x);
+        S.tweens.add({ targets: m, x: m.x + (tg.x < m.x ? -8 : 8), duration: 90, yoyo: !0 });
+        try { tg.takeDamage?.(tg === S.boss || tg === S.boss2 || tg.isBoss ? 2 : 3, { x: Math.sign(tg.x - m.x) || 1, y: 0 }) } catch (e) {}
+        S.game.audioEngine?.sfx?.("sfx-sword-swing") }
+    };
+    S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
+  };
+  if (S.textures.exists("nv-scarps") && S.textures.exists("scarps-p-talk")) make();
+  else { S.textures.exists("nv-scarps") || S.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); S.textures.exists("scarps-p-talk") || S.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); S.load.once("complete", make); S.load.start() }
 }
 /* ── ganchos na cena Game ── */
 if (typeof Sd !== "undefined" && !Sd.prototype.__nvHook) {
@@ -30900,11 +30907,11 @@ function __stWipe(mode, sl) { try { localStorage.removeItem("depthgate:story:" +
 { const K0 = Kr; Kr = function (c = 1, i = "campaign") { __stWipe(i, c); return K0.apply(this, arguments) } }
 { const E0 = $o.prototype.startEndlessRun; $o.prototype.startEndlessRun = function () { try { __stWipe("endless", this.game.registry.get("save:slot") ?? 1) } catch (e) {} return E0.apply(this, arguments) } }
 
-/* ══ p216.168: Tobias, o pescador da Doca — começa a missão do navio do Capitão Scarps ══════════════════════════
-   Arte provisória (um senhor de barba dos aldeões já usados no jogo) até o PixelLab. Fala n1_doca + n2_portal
-   (vozes já gravadas) e leva o herói ao navio. Ao fechar a fenda o herói volta ao Refúgio e o Tobias fecha a
-   história (n8_volta, sem a linha do traje de corsário, que ainda não existe). Só na campanha: o navio usa o
-   herói e o espaço da campanha. Estado: q_navio (1 = a caminho, 2 = navio salvo, 3 = conversa final feita). */
+/* ══ p216.169: o Capitão Scarps na Doca — escapou do navio, que ficou só com as criaturas da fenda ══════════════
+   Ele pede ajuda para retomar o Corvo do Mar (n1_doca + n2_portal, dublados) e vai junto na missão, lutando ao lado do
+   herói (__nvMate em navio.js). Ao fechar a fenda o herói volta ao Refúgio e o Scarps fecha a história na Doca
+   (n8_volta, +500 de ouro). Arte provisória até o PixelLab. Só na campanha: o navio usa o herói e o espaço da
+   campanha. Estado: q_navio (1 = a caminho, 2 = navio salvo, 3 = conversa final feita). */
 function __tbRows(H, scene, skip) {
   const L = (typeof NV_L !== "undefined" && NV_L?.scenes?.[scene]) || [], cls = String(H.game.registry.get("hub:classId") || H.classDef?.id || "WARRIOR");
   const nm = (w) => { try { return __L3(...(NV_L.speakers[w]?.name || [w.toUpperCase(), w.toUpperCase(), w.toUpperCase()])) } catch (e) { return w.toUpperCase() } };
@@ -30912,41 +30919,41 @@ function __tbRows(H, scene, skip) {
     const t = __L3(pt, en, es);
     if (w === "hero") return { name: String((typeof __HN !== "undefined" && __HN[cls]) || cls).toUpperCase(), por: "hero-" + cls.toLowerCase(), t };
     if (w === "guardia") return { name: typeof __GN !== "undefined" ? __GN : "GUARDIÃ", por: "guardia", t };
-    return { name: nm(w), por: "__none", t };
+    return { name: nm(w), por: w === "scarps" ? "scarps" : "__none", t };
   });
 }
 function __tbKey(H) { try { return __stKey(H) } catch (e) { return null } }
 function __tbSt(H) { try { const o = JSON.parse(localStorage.getItem(__tbKey(H)) || "{}"); return o.q_navio || 0 } catch (e) { return 0 } }
 function __tbSet(key, v) { try { const o = JSON.parse(localStorage.getItem(key) || "{}"); o.q_navio = v; localStorage.setItem(key, JSON.stringify(o)) } catch (e) {} }
-function __tobias(H) {
+function __scarpsDock(H) {
   const M = H.M, R = M?.dockRect; if (!R || H.__tb || !H.fromForest) return; H.__tb = 1;
   const FO = M.feetOff || 0, X = R[0] + 215, Y = R[1] + 128 - FO - 10;
+  const SC = (t, e = "talk") => ({ name: __L3("CAPITÃO SCARPS", "CAPTAIN SCARPS", "CAPITÁN SCARPS"), por: "scarps", e, t });
   const put = () => {
-    if (!H.scene.isActive() || !H.textures.exists("vkv-bram")) return;
-    const A = H.anims; A.exists("tb-idle") || A.create({ key: "tb-idle", frames: A.generateFrameNumbers("vkv-bram", { start: 0, end: 6 }), frameRate: 6, repeat: -1 });
-    const s = H.add.sprite(X, Y, "vkv-bram", 0).setOrigin(.5, .95).setScale(H.__tbScale || .45).setDepth(Y - FO).setTint(0xe6dccb); s.play("tb-idle");
-    const sh = H.add.ellipse(X, Y - 2, 18, 5, 0, .3).setDepth(Y - FO - 1);
-    const lb = H.add.text(X, Y - 40, "TOBIAS", { ...Le, fontSize: "8px", color: "#f2d9a0", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5, 1).setScale(.7).setVisible(!1).setDepth(9100); (H.labels ||= []).push(lb);
+    if (!H.sys.displayList || !H.textures.exists("nv-scarps")) return;
+    const s = H.add.image(X, Y, "nv-scarps").setOrigin(.5, .95).setScale(.35).setDepth(Y - FO);
+    H.tweens.add({ targets: s, scaleY: s.scaleY * 1.015, duration: 900, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+    H.add.ellipse(X, Y - 2, 20, 5, 0, .3).setDepth(Y - FO - 1);
     const mk = H.add.text(X, Y - 46, "!", { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "16px", color: "#ffd24a", stroke: "#1a120c", strokeThickness: 4 }).setOrigin(.5).setDepth(9101);
     H.tweens.add({ targets: mk, y: mk.y - 4, duration: 500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
-    const upd = () => { const st = __tbSt(H); mk.setVisible(H.area === "out" && (st === 0 || st === 1 || st === 2)); s.setFlipX(H.playerX < s.x) };
+    const upd = () => { const st = __tbSt(H); mk.setVisible(H.area === "out" && st <= 2); s.setFlipX(H.playerX < s.x) };
     H.events.on("update", upd); H.events.once("shutdown", () => H.events.off("update", upd));
     H.__tbSpr = s;
-    H.inters.push({ area: "out", id: "tobias", x: X, y: Y - 4, r: 28, label: "TOBIAS", desc: __L3("Conversar", "Talk", "Hablar"), act: () => {
+    H.inters.push({ area: "out", id: "scarps", x: X, y: Y - 4, r: 28, label: __L3("CAPITÃO SCARPS", "CAPTAIN SCARPS", "CAPITÁN SCARPS"), desc: __L3("Conversar", "Talk", "Hablar"), act: () => {
       if (H.__hubDlgO) return; const st = __tbSt(H), key = __tbKey(H), cls = String(H.game.registry.get("hub:classId") || "WARRIOR");
-      if (st === 2) { H.__hubDlg(__tbRows(H, "n8_volta", [1]), () => { __tbSet(key, 3); let n = 500; try { n = __pqReward(H, 500) } catch (e) {} H.__say?.(X, Y - 60, __L3(`O CAPITÃO SCARPS TE DEU +${n} DE OURO`, `CAPTAIN SCARPS GAVE YOU +${n} GOLD`, `EL CAPITÁN SCARPS TE DIO +${n} DE ORO`), 3200, "#ffd27a") }); return }
-      if (st >= 3) { H.__hubDlg([{ name: "TOBIAS", por: "__none", t: __L3("O Scarps passa o dia contando a história do porão pra quem quiser ouvir. Já virou lenda na doca.", "Scarps spends all day telling the hold story to anyone who'll listen. It's a dock legend now.", "Scarps se pasa el día contando la historia de la bodega. Ya es leyenda en el muelle.") }]); return }
+      if (st === 2) { H.__hubDlg(__tbRows(H, "n8_volta"), () => { __tbSet(key, 3); let n = 500; try { n = __pqReward(H, 500) } catch (e) {} H.__say?.(X, Y - 60, __L3(`O CAPITÃO SCARPS TE DEU +${n} DE OURO`, `CAPTAIN SCARPS GAVE YOU +${n} GOLD`, `EL CAPITÁN SCARPS TE DIO +${n} DE ORO`), 3200, "#ffd27a") }); return }
+      if (st >= 3) { H.__hubDlg([SC(__L3("O Corvo está inteiro e a tripulação de volta a bordo. Se o mar te chamar, é só dizer.", "The Raven is whole and the crew is back aboard. If the sea ever calls you, just say the word.", "El Cuervo está entero y la tripulación de vuelta a bordo. Si el mar te llama, solo dilo."), "smile")]); return }
       const go = () => { __tbSet(key, 1); H.game.registry.set("nv:key", key);
         const cam = H.cameras.main; cam.fadeOut(500, 0, 0, 0); cam.once("camerafadeoutcomplete", () => window.__navioNow?.(cls)) };
-      if (st === 1) { H.__hubDlg([{ name: "TOBIAS", por: "__none", t: __L3("O bote ainda está aí, e o rapaz não para de tremer. A Guardiã disse que te leva quando você estiver pronto.", "The boat's still here, and the lad won't stop shaking. The Guardian says she'll take you when you're ready.", "El bote sigue aquí y el muchacho no deja de temblar. La Guardiana dice que te lleva cuando estés listo.") }, ...__tbRows(H, "n2_portal", [0, 2])], go); return }
+      if (st === 1) { H.__hubDlg([SC(__L3("O Corvo ainda está lá fora, cheio daquelas coisas. Quando estiver pronto, a Guardiã abre a passagem.", "The Raven is still out there, full of those things. When you're ready, the Guardian opens the way.", "El Cuervo sigue allá afuera, lleno de esas cosas. Cuando estés listo, la Guardiana abre el paso."))], go); return }
       H.__hubDlg([...__tbRows(H, "n1_doca"), ...__tbRows(H, "n2_portal")], go);
     } });
   };
-  if (H.textures.exists("vkv-bram")) put();
-  else { H.load.spritesheet("vkv-bram", "assets/pixel-art/valdrak/npc/bram.png", { frameWidth: 128, frameHeight: 128 }); H.load.once("complete", put); H.load.start() }
+  if (H.textures.exists("nv-scarps") && H.textures.exists("scarps-p-talk")) put();
+  else { H.textures.exists("nv-scarps") || H.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); H.textures.exists("scarps-p-talk") || H.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); H.load.once("complete", put); H.load.start() }
 }
-{ const I0 = Fl.prototype.__inters; Fl.prototype.__inters = function () { const r = I0.apply(this, arguments); try { __tobias(this) } catch (e) { console.warn("[tobias]", e) } return r } }
-/* fim do navio: a fenda fechada, o herói volta ao Refúgio e o Tobias fecha a história */
+{ const I0 = Fl.prototype.__inters; Fl.prototype.__inters = function () { const r = I0.apply(this, arguments); try { __scarpsDock(this) } catch (e) { console.warn("[scarps-doca]", e) } return r } }
+/* fim do navio: a fenda fechada, o herói volta ao Refúgio e o Scarps fecha a história na Doca */
 { const G0 = __nvGorgonEnd; __nvGorgonEnd = function (S) { const done = S.__nvSt?.go?.done; const r = G0.apply(this, arguments);
     if (!done) { const t0 = { v: 0 }; const u = (tm, dms) => { if (S.__nvSt?.p !== 9 || S.__nvBack) return; t0.v += dms; if (t0.v < 6500) return;
         S.__nvBack = 1; S.events.off("update", u); const key = S.game.registry.get("nv:key"); key && __tbSet(key, 2);

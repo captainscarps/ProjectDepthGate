@@ -313,18 +313,15 @@ const __nvAlive = a => (a || []).filter(e => e?.active && !e.dead && e.hp > 0).l
 /* ── a história: parte 3, o convés principal ── */
 function __navioStory(S) {
   const st = S.__nvSt = { p: 3 }, T = 32;
-  __nvLoadNpc(S, "camp-rapaz-1", () => {
-    st.vigia = __nvNpc(S, "camp-rapaz-1", 68, 36, !0); st.vigia.setTint(0xb8c8d8);
-    S.time.delayedCall(1400, () => {
-      S.game.events.emit("ui:banner", __nvT(NV_L.ui.title), "#ffd27a");
-      S.time.delayedCall(2200, () => { __nvObj(S, "o_conves"); st.w1 = __nvWave(S, 6, 62, 92) });
-    });
+  __nvMate(S);
+  S.time.delayedCall(1400, () => {
+    S.game.events.emit("ui:banner", __nvT(NV_L.ui.title), "#ffd27a");
+    S.time.delayedCall(2200, () => { __nvObj(S, "o_conves"); st.w1 = __nvWave(S, 6, 62, 92) });
   });
   S.events.on("update", st.U = () => {
     if (!S.scene.isActive() || S.player?.dead) return;
-    if (st.p === 3 && st.w1 && !st.v1 && __nvAlive(st.w1) === 0) {          // convés limpo: falar com o vigia
-      st.v1 = 1; __nvMark(S, st.vigia.x, st.vigia.y - 52);
-      st.zv = __nvZone(S, st.vigia.x, st.vigia.y - 6, __L3("Falar com o vigia", "Talk to the lookout", "Hablar con el vigía"), z => { __nvUnzone(S, z); __nvMark(S); __nvSay(S, "n3_vigia", () => __nvLanterns(S)) });
+    if (st.p === 3 && st.w1 && !st.v1 && __nvAlive(st.w1) === 0) {          // convés limpo: o Scarps manda acender as lanternas
+      st.v1 = 1; S.time.delayedCall(700, () => __nvSay(S, "n3_conves", () => __nvLanterns(S)));
     }
   });
   S.events.once("shutdown", () => S.events.off("update", st.U));
@@ -341,24 +338,14 @@ function __nvLanterns(S) {
   S.events.once("shutdown", () => clearInterval(st.waveT));
 }
 
-/* ── parte 4: proa e gávea — esqueletos subindo pela corrente da âncora; o grumete preso no cesto do mastro da proa ── */
+/* ── parte 4: proa — esqueletos subindo pela corrente da âncora; o Scarps segura a proa com o herói ── */
 function __nvBow(S) {
-  const st = S.__nvSt, T = 32, [mc, mr] = NV_MASTS[2], topY = (mr + 1) * T - 506;
-  __nvObj(S, "o_gavea");
-  __nvLoadNpc(S, "camp-rapaz-3", () => {
-    st.grumete = __nvNpc(S, "camp-rapaz-3", mc, 0).setPosition(mc * T + 6, topY).setScale(.5).setDepth((mr + 1) * T + 6).setTint(0xd8c8a8);
-    S.tweens.add({ targets: st.grumete, y: topY - 3, duration: 500, yoyo: !0, repeat: -1 });
-    st.w4 = __nvWave(S, 6, 122, 136);
-    st.U4 = () => { if (st.p !== 4 || st.z4 || __nvAlive(st.w4) > 0) return;
-      __nvMark(S, mc * T, (mr + 2) * T - 20);
-      st.z4 = __nvZone(S, mc * T + 30, (mr + 2) * T, __L3("Subir pelo cordame até a gávea", "Climb the rigging to the crow's nest", "Subir por la jarcia hasta la cofa"), z => {
-        __nvUnzone(S, z); __nvMark(S); const cam = S.cameras.main; cam.stopFollow(); S.uiOpen = !0; S.player.setVelocity?.(0, 0);
-        cam.pan(mc * T, topY + 40, 1100, "Sine.easeInOut", !0, (c, k) => { if (k < 1) return;
-          __nvSay(S, "n4_grumete", () => { S.tweens.killTweensOf(st.grumete); S.tweens.add({ targets: st.grumete, y: (mr + 2) * T + 10, x: mc * T + 46, duration: 900, ease: "Quad.easeIn", onComplete: () => { st.grumete.setScale(.62).setDepth((mr + 2) * T + 10) } });
-            cam.pan(S.player.x, S.player.y, 900, "Sine.easeInOut", !0, (c2, k2) => { if (k2 < 1) return; cam.startFollow(S.player, !0, .1, .1); S.uiOpen = !1; st.p = 5; S.time.delayedCall(800, () => __nvHelm(S)) }) }) });
-      }) };
-    S.events.on("update", st.U4); S.events.once("shutdown", () => S.events.off("update", st.U4));
-  });
+  const st = S.__nvSt;
+  __nvObj(S, "o_gavea"); __nvSay(S, "n4_proa", () => { st.w4 = __nvWave(S, 7, 120, 136) }, 0, 1);
+  st.U4 = () => { if (st.p !== 4 || !st.w4 || st.b4 || __nvAlive(st.w4) > 0) return; st.b4 = 1;
+    S.game.events.emit("ui:banner", __L3("PROA SEGURA", "BOW SECURED", "PROA SEGURA"), "#9cf29c");
+    S.time.delayedCall(900, () => __nvSay(S, "n4_proa", () => { st.p = 5; S.time.delayedCall(600, () => __nvHelm(S)) }, 1, 2)) };
+  S.events.on("update", st.U4); S.events.once("shutdown", () => S.events.off("update", st.U4));
 }
 /* ── parte 5: popa — o leme travado deixa o navio jogando; girar 3 vezes, depois a cabine (diário do Scarps e a chave) ── */
 function __nvHelm(S) {
@@ -403,14 +390,8 @@ function __nvLower(S) {
     __nvGo(S, NV_IN, NV_IN.c0 + 4, 90, () => {
       __nvObj(S, "o_inferior", ""); st.wi = __nvWaveIn(S, 4, NV_IN, 50, 96);
       __nvBoatTex(S); st.boats = NV_IN.cannons.slice(0, 3).map(c => { const b = S.add.image(c * T + 1.5 * T, (NV_IN.r0 + 1) * T - 44, "nv-boat").setDepth(-15).setScale(.8); S.tweens.add({ targets: b, y: b.y - 3, duration: 700 + Math.random() * 300, yoyo: !0, repeat: -1 }); return b });
-      __nvLoadNpc(S, "camp-lavrador-2", () => { st.cook = __nvNpc(S, "camp-lavrador-2", 112, 91, !0).setTint(0xe0d0c0) });
-      st.U6 = () => { if (st.p !== 6 || st.zc || __nvAlive(st.wi) > 0) return;
-        const bx = NV_IN.gal * T - 6, by = 90 * T; __nvMark(S, bx, by - 40);
-        st.zc = __nvZone(S, bx - 20, by + 10, __L3("Tirar a barricada da cozinha", "Clear the galley barricade", "Quitar la barricada de la cocina"), z2 => {
-          __nvUnzone(S, z2); __nvMark(S); S.game.audioEngine?.sfx?.("sfx-wood-attack");
-          st.cook?.setPosition(bx - 50, by + 20).setFlipX(!0);
-          __nvSay(S, "n6_cozinheiro", () => __nvCannons(S));
-        }) };
+      st.U6 = () => { if (st.p !== 6 || st.zc || __nvAlive(st.wi) > 0) return; st.zc = 1;
+        S.time.delayedCall(600, () => __nvSay(S, "n6_canhoes", () => __nvCannons(S))) };
       S.events.on("update", st.U6); S.events.once("shutdown", () => S.events.off("update", st.U6));
     });
   });
@@ -444,25 +425,20 @@ function __nvHold(S) {
     st.rift = S.add.image(rc * T + 16, rr * T + 16, "nv-rift").setDepth(rr * T + 40).setBlendMode(j.BlendModes.ADD);
     S.tweens.add({ targets: st.rift, scaleX: { from: .9, to: 1.08 }, scaleY: { from: 1, to: 1.12 }, angle: { from: -3, to: 3 }, duration: 900, yoyo: !0, repeat: -1 });
     st.riftGl = S.add.image(rc * T + 16, rr * T + 16, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa040ff).setScale(1.6).setAlpha(.6).setDepth(9001);
-    const sc = () => { st.scarps = S.add.image(NV_HO.scarps[0] * T, NV_HO.scarps[1] * T + 30, "nv-scarps").setOrigin(.5, 1).setScale(.95).setFlipX(!0).setDepth(NV_HO.scarps[1] * T + 30);
-      S.tweens.add({ targets: st.scarps, y: st.scarps.y - 2, duration: 500, yoyo: !0, repeat: -1 }); st.U7 = () => __nvHoldTick(S); S.events.on("update", st.U7); S.events.once("shutdown", () => S.events.off("update", st.U7)) };
-    if (S.textures.exists("nv-scarps")) sc(); else { S.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); S.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); S.load.once("complete", sc); S.load.start() }
+    st.U7 = () => __nvHoldTick(S); S.events.on("update", st.U7); S.events.once("shutdown", () => S.events.off("update", st.U7));
   });
   __nvZone(S, NV_IN.ladder[0] * T + T, NV_IN.ladder[1] * T + 10, __L3("Descer ao porão", "Go down to the hold", "Bajar a la bodega"), z => { __nvUnzone(S, z); __nvMark(S); goDown() });
 }
 function __nvHoldTick(S) {
   const st = S.__nvSt, T = 32, P = S.player; if (!P || st.p !== 7) return;
-  // o Scarps ajuda: golpeia o inimigo mais perto dele
-  if (st.scarps && (st.scd = (st.scd || 0) - S.game.loop.delta) <= 0) { st.scd = 1400; const near = (S.enemies?.getChildren?.() || []).filter(e => e.active && !e.dead && e.hp > 0 && Math.hypot(e.x - st.scarps.x, e.y - st.scarps.y) < 150).sort((a, b) => Math.hypot(a.x - st.scarps.x, a.y - st.scarps.y) - Math.hypot(b.x - st.scarps.x, b.y - st.scarps.y))[0];
-    if (near) { try { near.takeDamage?.(st.boss === near ? 2 : 3, { x: Math.sign(near.x - st.scarps.x) || 1, y: 0 }) } catch (e) {} st.scarps.setFlipX(near.x < st.scarps.x); S.game.audioEngine?.sfx?.("sfx-sword-swing") } }
-  if (!st.met && Math.hypot(P.x - st.scarps.x, P.y - st.scarps.y) < 260) { st.met = 1; __nvObj(S, "o_porao", ""); __nvSay(S, "n7_porao", () => { st.wv = 1; st.wh7 = __nvWaveIn(S, 5, NV_HO, 92, 108) }, 0, 2) }
+  const [rc0, rr0] = NV_HO.scarps; if (!st.met && Math.hypot(P.x - rc0 * T, P.y - rr0 * T) < 300) { st.met = 1; __nvObj(S, "o_porao", ""); __nvSay(S, "n7_porao", () => { st.wv = 1; st.wh7 = __nvWaveIn(S, 5, NV_HO, 92, 108) }, 0, 2) }
   if (st.wv === 1 && __nvAlive(st.wh7) === 0) { st.wv = 2; st.wh7 = __nvWaveIn(S, 6, NV_HO, 90, 108) }
   if (st.wv === 2 && __nvAlive(st.wh7) === 0) { st.wv = 3;
     __nvSay(S, "n7_porao", () => { const [rc, rr] = NV_HO.rift; let e = null; try { e = S.spawnEnemy("SKELETON_LEGIONARY", rc - 3, rr, { elite: !0, eliteRoll: !1 }) } catch (er) {}
       if (!e) return; st.boss = e; e.maxHp = e.hp = Math.max(40, (e.maxHp || 10) * 9); e.setScale((e.scaleX || 1) * 1.6); e.setTint(0xc090ff); e.aggro = !0; e.ai && (e.ai.aggro = !0); try { e.eliteLabel?.setText?.("Morvan, o Afogado") } catch (er) {} __nvObj(S, "o_morvan"); S.cameras.main.shake(500, .006) }, 2, 4) }
   if (st.wv === 3 && st.boss && (!st.boss.active || st.boss.dead || st.boss.hp <= 0)) { st.wv = 4;
     S.cameras.main.shake(1200, .01); S.tweens.add({ targets: st.rift, scale: 1.5, duration: 900, yoyo: !0, repeat: 2 });
-    S.time.delayedCall(900, () => __nvSay(S, "n7_fenda", () => __nvGoDeck(S, () => { st.scarps = null; S.time.delayedCall(600, () => __nvGorgons(S)); S.time.delayedCall(3600, () => __nvSay(S, "n8_gorgonas")) }))) }
+    S.time.delayedCall(900, () => __nvSay(S, "n7_fenda", () => __nvGoDeck(S, () => { S.time.delayedCall(600, () => __nvGorgons(S)); S.time.delayedCall(3600, () => __nvSay(S, "n8_gorgonas")) }))) }
 }
 function __nvAmbC(S, file, vol = 1) {   // como __nvAmb, mas guarda o áudio decodificado (golpes repetem muito)
   const E = S.game.audioEngine; if (!E?.ctx || !E.ambientBus) return; const C = window.__nvBufs || (window.__nvBufs = {});
@@ -527,6 +503,37 @@ function __nvGorgonEnd(S) {
     S.game.events.emit("ui:banner", __L3("A FENDA SE FECHOU", "THE RIFT IS CLOSED", "LA GRIETA SE CERRÓ"), "#c9a0ff"); __nvObj(S, null); st.p = 9;
     S.time.delayedCall(3200, () => S.game.events.emit("ui:banner", __L3("O CORVO DO MAR ESTÁ SALVO", "THE SEA RAVEN IS SAVED", "EL CUERVO DEL MAR ESTÁ A SALVO"), "#ffd27a"));
   })));
+}
+/* ── o Capitão Scarps acompanha o herói o navio inteiro e luta junto (arte provisória até o PixelLab) ──
+   Segue atrás do herói pelas casas livres do convés; com inimigo perto ele avança e golpeia (também as Górgonas).
+   Se fica longe demais (troca de andar, porão) reaparece ao lado do herói. Não morre. */
+function __nvMate(S) {
+  const st = S.__nvSt, T = 32, P = S.player; if (st.mate || !P) return;
+  const make = () => {
+    if (st.mate || !S.sys.displayList) return;
+    const m = st.mate = st.scarps = S.add.image(P.x - 40, P.y, "nv-scarps").setOrigin(.5, .95).setScale(.56).setDepth(P.y);
+    const sh = S.add.ellipse(m.x, m.y, 24, 7, 0, .32).setDepth(P.y - 1); m.__cd = 800; m.__ph = 0;
+    const free = (x, y) => S.level?.__organicGrid?.[Math.floor(y / T)]?.[Math.floor(x / T)] === 0;
+    const foes = () => { const L = (S.enemies?.getChildren?.() || []).slice(); for (const b of [S.boss, S.boss2]) b && !L.includes(b) && L.push(b); return L.filter(e => e?.active && !e.dead && e.hp > 0) };
+    const U = () => {
+      if (!m.active || !P.active) return; const d = Math.min(50, S.game.loop.delta) / 1000;
+      if (Math.hypot(P.x - m.x, P.y - m.y) > 420) { m.setPosition(P.x - 34, P.y + 4); m.__ph = 0 }
+      let tg = null, best = 170; for (const e of foes()) { const k = Math.hypot(e.x - m.x, e.y - m.y); if (k < best && Math.hypot(e.x - P.x, e.y - P.y) < 300) { best = k; tg = e } }
+      const fx = (P.flipX || P.facing?.x < 0 || P.lastDir?.x < 0) ? 48 : -48, gx = tg ? tg.x - Math.sign(tg.x - m.x || 1) * 26 : P.x + fx, gy = tg ? tg.y : P.y - 10;
+      const dx = gx - m.x, dy = gy - m.y, k = Math.hypot(dx, dy), sp = (tg ? 175 : 150) * (k > 140 ? 1.5 : 1);
+      if (k > (tg ? 6 : 12)) { const nx = m.x + dx / k * Math.min(k, sp * d), ny = m.y + dy / k * Math.min(k, sp * d);
+        if (free(nx, ny)) m.setPosition(nx, ny); else if (free(nx, m.y)) m.x = nx; else if (free(m.x, ny)) m.y = ny;
+        m.__ph += d * 12; m.setAngle(Math.sin(m.__ph) * 3); Math.abs(dx) > 2 && m.setFlipX(dx < 0) } else m.setAngle(0);
+      m.setDepth(m.y); sh.setPosition(m.x, m.y).setDepth(m.y - 1);
+      if ((m.__cd -= d * 1000) <= 0 && tg && best < 48) { m.__cd = 1100; m.setFlipX(tg.x < m.x);
+        S.tweens.add({ targets: m, x: m.x + (tg.x < m.x ? -8 : 8), duration: 90, yoyo: !0 });
+        try { tg.takeDamage?.(tg === S.boss || tg === S.boss2 || tg.isBoss ? 2 : 3, { x: Math.sign(tg.x - m.x) || 1, y: 0 }) } catch (e) {}
+        S.game.audioEngine?.sfx?.("sfx-sword-swing") }
+    };
+    S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
+  };
+  if (S.textures.exists("nv-scarps") && S.textures.exists("scarps-p-talk")) make();
+  else { S.textures.exists("nv-scarps") || S.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); S.textures.exists("scarps-p-talk") || S.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); S.load.once("complete", make); S.load.start() }
 }
 /* ── ganchos na cena Game ── */
 if (typeof Sd !== "undefined" && !Sd.prototype.__nvHook) {

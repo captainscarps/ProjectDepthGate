@@ -9,22 +9,6 @@
    ],
    "voice": "scarps"
   },
-  "tobias": {
-   "name": [
-    "TOBIAS",
-    "TOBIAS",
-    "TOBIAS"
-   ],
-   "voice": "tobias"
-  },
-  "bento": {
-   "name": [
-    "BENTO",
-    "BENTO",
-    "BENTO"
-   ],
-   "voice": "bento"
-  },
   "guardia": {
    "name": [
     "GUARDIÃ",
@@ -32,30 +16,6 @@
     "GUARDIANA"
    ],
    "voice": "guardia"
-  },
-  "vigia": {
-   "name": [
-    "VIGIA",
-    "LOOKOUT",
-    "VIGÍA"
-   ],
-   "voice": "vigia"
-  },
-  "cozinheiro": {
-   "name": [
-    "COZINHEIRO",
-    "COOK",
-    "COCINERO"
-   ],
-   "voice": "cozinheiro"
-  },
-  "grumete": {
-   "name": [
-    "GRUMETE",
-    "CABIN BOY",
-    "GRUMETE"
-   ],
-   "voice": "grumete"
   },
   "morvan": {
    "name": [
@@ -72,46 +32,40 @@
  "scenes": {
   "n1_doca": [
    [
-    "tobias",
-    "Ei! Você aí! Ajuda aqui, tem um bote encalhado no raso, com um rapaz dentro!",
-    "Hey! You there! Help me, there's a boat stranded in the shallows, with a lad inside!",
-    "¡Eh! ¡Tú! ¡Ayuda, hay un bote varado en la orilla, con un muchacho dentro!"
+    "scarps",
+    "Você aí! É o herói que a Guardiã trouxe pro Refúgio? Preciso de você.",
+    "You there! Are you the hero the Guardian brought to the Refuge? I need you.",
+    "¡Tú! ¿Eres el héroe que la Guardiana trajo al Refugio? Te necesito."
    ],
    [
-    "bento",
-    "O navio… o capitão… ele ainda está lá…",
-    "The ship… the captain… he's still out there…",
-    "El barco… el capitán… sigue allí…"
+    "scarps",
+    "Sou Scarps, capitão do Corvo do Mar. Três noites atrás uma rachadura roxa se abriu no meu porão, e de dentro saíram coisas.",
+    "I'm Scarps, captain of the Sea Raven. Three nights ago a purple crack opened in my hold, and things came out of it.",
+    "Soy Scarps, capitán del Cuervo del Mar. Hace tres noches se abrió una grieta morada en mi bodega, y de ella salieron cosas."
    ],
    [
-    "tobias",
-    "Calma, rapaz. Respira. Conta do começo.",
-    "Easy, lad. Breathe. Start from the beginning.",
-    "Calma, muchacho. Respira. Cuéntalo desde el principio."
+    "scarps",
+    "Esqueletos, monstros… pegaram o Morvan, meu imediato. Mandei a tripulação pros botes e fui o último a pular.",
+    "Skeletons, monsters… they took Morvan, my first mate. I sent the crew to the boats and was the last to jump.",
+    "Esqueletos, monstruos… se llevaron a Morvan, mi primer oficial. Mandé a la tripulación a los botes y fui el último en saltar."
    ],
    [
-    "bento",
-    "A gente navegava de noite quando o porão começou a brilhar. Uma rachadura no ar, roxa, pulsando. E de dentro… saíram coisas.",
-    "We were sailing at night when the hold began to glow. A crack in the air, purple, pulsing. And out of it… things came.",
-    "Navegábamos de noche cuando la bodega empezó a brillar. Una grieta en el aire, morada, latiendo. Y de dentro… salieron cosas."
+    "scarps",
+    "Agora só sobraram aquelas criaturas no meu navio. Não vou deixar o Corvo afundar nas mãos delas.",
+    "Now only those creatures are left on my ship. I won't let the Raven sink in their hands.",
+    "Ahora solo quedan esas criaturas en mi barco. No dejaré que el Cuervo se hunda en sus manos."
    ],
    [
-    "bento",
-    "Esqueletos. Monstros. Pegaram o Morvan primeiro, o imediato. O capitão mandou a gente para os botes e ficou para segurar o porão.",
-    "Skeletons. Monsters. They took Morvan first, the first mate. The captain sent us to the boats and stayed to hold the hold.",
-    "Esqueletos. Monstruos. Se llevaron primero a Morvan, el segundo. El capitán nos mandó a los botes y se quedó a defender la bodega."
-   ],
-   [
-    "tobias",
-    "O Scarps? Teimoso como uma âncora. Se alguém consegue chegar lá, é com a ajuda da Guardiã.",
-    "Scarps? Stubborn as an anchor. If anyone can reach him, it's with the Guardian's help.",
-    "¿Scarps? Terco como un ancla. Si alguien puede llegar hasta él, es con la ayuda de la Guardiana."
+    "scarps",
+    "Me ajuda a retomar o navio? Eu vou junto. Ainda sei usar uma espada.",
+    "Will you help me take her back? I'm coming with you. I still know how to swing a sword.",
+    "¿Me ayudas a recuperar el barco? Voy contigo. Todavía sé usar una espada."
    ],
    [
     "hero",
-    "Eu vou até ele.",
-    "I'll go to him.",
-    "Iré hasta él."
+    "Vamos retomar o seu navio.",
+    "Let's take your ship back.",
+    "Vamos a recuperar tu barco."
    ]
   ],
   "n2_portal": [
@@ -132,52 +86,28 @@
     "Mas escute: a fenda vai tentar crescer. Encontre a origem no porão e eu a fecho daqui.",
     "But listen: the rift will try to grow. Find its source in the hold and I'll close it from here.",
     "Pero escucha: la grieta intentará crecer. Encuentra su origen en la bodega y yo la cerraré desde aquí."
-   ]
-  ],
-  "n3_vigia": [
-   [
-    "vigia",
-    "Por aqui! Eles sobem pelo costado quando o raio cai!",
-    "Over here! They climb the hull whenever lightning strikes!",
-    "¡Por aquí! ¡Trepan por el costado cuando cae el rayo!"
    ],
    [
-    "vigia",
-    "As lanternas! Quando o convés está claro, eles ficam com medo.",
-    "The lanterns! When the deck is lit, they're afraid.",
-    "¡Los faroles! Cuando la cubierta está iluminada, tienen miedo."
-   ]
-  ],
-  "n4_grumete": [
-   [
-    "grumete",
-    "O capitão desceu pela grade do porão. A chave fica na cabine dele!",
-    "The captain went down through the hold grate. The key is in his cabin!",
-    "¡El capitán bajó por la reja de la bodega! ¡La llave está en su camarote!"
+    "scarps",
+    "Pela fenda, então. Fique perto de mim lá em cima, o convés é traiçoeiro com chuva.",
+    "Through the rift, then. Stay close up there, the deck is treacherous in the rain.",
+    "Por la grieta, entonces. Quédate cerca allá arriba, la cubierta es traicionera con lluvia."
    ]
   ],
   "n5_leme": [
    [
     "scarps",
-    "(diário) Dia sete. A rachadura cresce. Se alguém ler isto, a chave do porão está na gaveta. Não deixe o Corvo afundar.",
-    "(log) Day seven. The crack is growing. If anyone reads this, the hold key is in the drawer. Don't let the Raven sink.",
-    "(diario) Día siete. La grieta crece. Si alguien lee esto, la llave de la bodega está en el cajón. No dejes que el Cuervo se hunda."
-   ]
-  ],
-  "n6_cozinheiro": [
-   [
-    "cozinheiro",
-    "Tranquei a cozinha com a panela, mas não vai segurar muito.",
-    "I barred the galley with a pot, but it won't hold for long.",
-    "Atranqué la cocina con la olla, pero no aguantará mucho."
+    "Minha cabine. A chave do porão fica na gaveta da mesa. Pega, que eu cubro a porta.",
+    "My cabin. The hold key is in the desk drawer. Grab it, I'll cover the door.",
+    "Mi camarote. La llave de la bodega está en el cajón del escritorio. Tómala, yo cubro la puerta."
    ]
   ],
   "n7_porao": [
    [
     "scarps",
-    "Já era hora! Pensei que ia ter que afundar sozinho com essa banheira.",
-    "About time! I thought I'd have to sink alone with this old tub.",
-    "¡Ya era hora! Pensé que tendría que hundirme solo con esta bañera."
+    "É aqui. Foi desse buraco que tudo saiu.",
+    "This is it. Everything came out of that hole.",
+    "Es aquí. Todo salió de ese agujero."
    ],
    [
     "scarps",
@@ -209,27 +139,21 @@
   "n8_volta": [
    [
     "scarps",
-    "Eu devo meu navio e minha tripulação a você. Isso aqui é o mínimo.",
-    "I owe you my ship and my crew. This is the least I can do.",
-    "Te debo mi barco y mi tripulación. Esto es lo mínimo."
+    "Eu devo meu navio a você. A tripulação já está voltando dos botes.",
+    "I owe you my ship. The crew is already coming back from the boats.",
+    "Te debo mi barco. La tripulación ya está volviendo de los botes."
    ],
    [
     "scarps",
-    "Um traje de corsário, cortado do seu jeito. Quem vestir isso nunca mais se perde no mar.",
-    "A corsair's outfit, cut to fit you. Whoever wears it is never lost at sea again.",
-    "Un traje de corsario, a tu medida. Quien lo vista nunca más se pierde en el mar."
+    "Isso aqui é o mínimo: ouro de corsário, guardado pra um dia como hoje.",
+    "This is the least I can do: corsair gold, saved for a day like today.",
+    "Esto es lo mínimo: oro de corsario, guardado para un día como hoy."
    ],
    [
     "scarps",
     "O Corvo do Mar vai ficar atracado aqui uns tempos. Se precisar de mim, sabe onde me achar.",
     "The Sea Raven will stay docked here for a while. If you need me, you know where to find me.",
     "El Cuervo del Mar se quedará atracado aquí un tiempo. Si me necesitas, sabes dónde encontrarme."
-   ],
-   [
-    "tobias",
-    "E eu que achava que meu dia ia ser só de sardinha.",
-    "And here I thought my day would be nothing but sardines.",
-    "Y yo que pensaba que mi día sería solo de sardinas."
    ]
   ],
   "n7_fenda": [
@@ -248,10 +172,10 @@
   ],
   "n8_gorgonas": [
    [
-    "vigia",
-    "Pelas barbas do abismo… saíram duas mulheres-serpente da fenda na proa!",
-    "By the beard of the abyss… two serpent women came out of the rift at the bow!",
-    "¡Por las barbas del abismo… salieron dos mujeres serpiente de la grieta en la proa!"
+    "scarps",
+    "Pelas barbas do abismo… duas mulheres-serpente saindo da fenda na proa!",
+    "By the abyss's beard… two serpent women coming out of the rift at the bow!",
+    "Por las barbas del abismo… ¡dos mujeres serpiente saliendo de la grieta en la proa!"
    ],
    [
     "guardia",
@@ -273,6 +197,42 @@
     "Yes! No creature from the rift will take the Sea Raven!",
     "¡Eso! ¡Ninguna criatura de la grieta tomará el Cuervo del Mar!"
    ]
+  ],
+  "n3_conves": [
+   [
+    "scarps",
+    "Convés limpo! Mas eles sobem pelo costado sempre que o raio cai.",
+    "Deck's clear! But they climb the hull every time lightning strikes.",
+    "¡Cubierta despejada! Pero trepan por el casco cada vez que cae un rayo."
+   ],
+   [
+    "scarps",
+    "As lanternas! Com o convés claro, essas coisas recuam. Acenda as três.",
+    "The lanterns! With the deck lit, those things back off. Light all three.",
+    "¡Los faroles! Con la cubierta iluminada, esas cosas retroceden. Enciende los tres."
+   ]
+  ],
+  "n4_proa": [
+   [
+    "scarps",
+    "Estão subindo pela corrente da âncora! Segura a proa comigo!",
+    "They're climbing the anchor chain! Hold the bow with me!",
+    "¡Suben por la cadena del ancla! ¡Defiende la proa conmigo!"
+   ],
+   [
+    "scarps",
+    "A proa é nossa. Agora o leme, antes que o mar vire a gente.",
+    "The bow is ours. Now the helm, before the sea flips us over.",
+    "La proa es nuestra. Ahora el timón, antes de que el mar nos voltee."
+   ]
+  ],
+  "n6_canhoes": [
+   [
+    "scarps",
+    "Botes de esqueletos encostando no casco! Os canhões, rápido, afunda eles!",
+    "Skeleton boats pulling up to the hull! The cannons, quick, sink them!",
+    "¡Botes de esqueletos pegándose al casco! ¡Los cañones, rápido, húndelos!"
+   ]
   ]
  },
  "ui": {
@@ -282,9 +242,9 @@
    "EL BARCO DEL CAPITÁN SCARPS"
   ],
   "o_conves": [
-   "Limpe o convés e salve o vigia",
-   "Clear the deck and save the lookout",
-   "Limpia la cubierta y salva al vigía"
+   "Limpe o convés com o Capitão Scarps",
+   "Clear the deck with Captain Scarps",
+   "Limpia la cubierta con el Capitán Scarps"
   ],
   "o_lanternas": [
    "Acenda as lanternas do convés",
@@ -292,9 +252,9 @@
    "Enciende los faroles de cubierta"
   ],
   "o_gavea": [
-   "Suba à gávea e resgate o grumete",
-   "Climb to the crow's nest and rescue the cabin boy",
-   "Sube a la cofa y rescata al grumete"
+   "Defenda a proa",
+   "Defend the bow",
+   "Defiende la proa"
   ],
   "o_leme": [
    "Destrave o leme e pegue a chave na cabine",
@@ -302,14 +262,14 @@
    "Destraba el timón y toma la llave del camarote"
   ],
   "o_inferior": [
-   "Solte o cozinheiro e afunde os botes",
-   "Free the cook and sink the boats",
-   "Libera al cocinero y hunde los botes"
+   "Afunde os botes de esqueletos",
+   "Sink the skeleton boats",
+   "Hunde los botes de esqueletos"
   ],
   "o_porao": [
-   "Desça ao porão e encontre o capitão",
-   "Go down to the hold and find the captain",
-   "Baja a la bodega y encuentra al capitán"
+   "Desça ao porão e encontre a fenda",
+   "Go down to the hold and find the rift",
+   "Baja a la bodega y encuentra la grieta"
   ],
   "o_morvan": [
    "Derrote Morvan",

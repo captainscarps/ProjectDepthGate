@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.168 · cache ded-web-v6.24.9-fenda-tobias)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.169 · cache ded-web-v6.25.0-scarps-aliado)
+
+P216.169 — O CAPITÃO SCARPS NO LUGAR DO PESCADOR, E ELE LUTA JUNTO
+- O Tobias saiu. Quem está na Doca é o próprio Capitão Scarps: escapou do navio, que ficou só com as criaturas da
+  fenda, e pede ajuda para retomar o Corvo do Mar (falas novas n1_doca/n2_portal, dubladas em PT e EN com a voz dele).
+- No navio ele acompanha o herói do começo ao fim (__nvMate em scripts/source/navio.js): segue atrás pelo convés,
+  avança e golpeia os inimigos perto (inclusive as Górgonas) e reaparece ao lado do herói ao trocar de andar.
+- Sem tripulação a bordo: saíram o vigia, o grumete da gávea e o cozinheiro. As etapas ficaram: limpar o convés,
+  acender as lanternas, defender a proa, destravar o leme e pegar a chave na cabine, afundar os botes com os canhões,
+  porão (Morvan) e Górgonas — com o Scarps dando as ordens. Falas e áudios antigos dos tripulantes removidos.
+- Volta: o Scarps fecha a história na Doca (+500 de ouro). Arte do Scarps provisória até o PixelLab.
 
 P216.168 — FENDA DESAFIO, TOBIAS NA DOCA E AJUSTES
 - Fenda Desafio: sem os portais de "descer mais fundo" e de volta no meio da fenda. O portal de volta só aparece

@@ -8,7 +8,7 @@ with sync_playwright() as p:
     print(q.ev("()=>({sc:window.__DED_GAME.scene.getScenes(true).map(s=>s.sys.settings.key),st:JSON.parse(localStorage.getItem('depthgate:story:1')||'{}').q_navio})"))
     q.shot('nv_volta')
     time.sleep(6); H="window.__DED_GAME.scene.getScene('Hub')"
-    q.ev(f"()=>{{const h={H};const t=h.inters.find(o=>o.id==='tobias');h.playerX=t.x-24;h.playerY=t.y+6;h.rig.container.setPosition(h.playerX,h.playerY)}}"); time.sleep(1)
-    q.key('KeyE'); time.sleep(1.5); q.shot('nv_tobias_fim')
+    q.ev(f"()=>{{const h={H};const t=h.inters.find(o=>o.id==='scarps');h.playerX=t.x-24;h.playerY=t.y+6;h.rig.container.setPosition(h.playerX,h.playerY)}}"); time.sleep(1)
+    q.key('KeyE'); time.sleep(1.5); q.shot('nv_scarps_fim')
     for i in range(8): q.key('Enter'); time.sleep(.4); q.key('Enter'); time.sleep(.5)
     time.sleep(2); print(q.ev("()=>JSON.parse(localStorage.getItem('depthgate:story:1')||'{}').q_navio"))
