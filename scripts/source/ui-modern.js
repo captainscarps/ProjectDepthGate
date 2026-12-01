@@ -100,7 +100,7 @@ try{for(const o of[ye,ge,ts,Le,ti,la])o.fontFamily=__UC_F;ye.color="#e8ebf0";ti.
 /* painel simples (quando não há textura) */
 Dt=function(c,i,t,e,d){c.fillStyle(0x12151c,.97).fillRoundedRect(i,t,e,d,12);c.fillStyle(0xffffff,.05).fillRoundedRect(i+1,t+1,e-2,Math.min(26,d*.3),{tl:11,tr:11,bl:0,br:0});c.lineStyle(1.5,0xffffff,.13).strokeRoundedRect(i+.5,t+.5,e-1,d-1,12);return c};
 /* abas do inventário */
-{const T0=__invTab;__invTab=function(C,k){const r=T0.apply(this,arguments);try{const g=C.__tabG,t=C.__tabT?.[C.__tab];C.__tabT.forEach((o,n)=>{o.setFontFamily(__UC_F).setFontStyle("bold").setColor(n===C.__tab?"#16130c":"#c4cad4")});
+{const T0=__invTab;__invTab=function(C,k){const r=T0.apply(this,arguments);try{if(C.root?.__bk)return r;/* p216.168: no inventário em livro a aba ativa já tem a fita (antes ganhava também uma pílula dourada por cima, com texto escuro) */const g=C.__tabG,t=C.__tabT?.[C.__tab];C.__tabT.forEach((o,n)=>{o.setFontFamily(__UC_F).setFontStyle("bold").setColor(n===C.__tab?"#16130c":"#c4cad4")});
  g.clear();t&&g.fillStyle(0xffc14d,1).fillRoundedRect(t.x-10,t.y-10,t.width+20,20,10)}catch(e){}return r}}
 /* botões de texto em pílula (inventário e loja) */
 function __ucPill(t,prim0){if(!t||t.__pill)return t;const primary=prim0;const S=t.scene;t.__pill=1;t.setBackgroundColor("rgba(0,0,0,0)").setFontFamily(__UC_F).setFontStyle("bold").setColor(primary?"#16130c":"#ffffff").setPadding(14,8,14,8);

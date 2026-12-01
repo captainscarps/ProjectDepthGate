@@ -444,16 +444,18 @@ function __bkTabs(C) {
   C.__bkRib ||= (() => { const r = S.add.nineslice(0, 0, "bk-banner_title", undefined, 80, 17, 11, 11, 4, 6).setOrigin(.5); r.__noPaper = 1; C.root.add(r); return r; })();
   T.forEach((o, n) => {
     o.__bkBtn = n === C.__tab ? 1 : 0;
-    o.setColor(n === C.__tab ? "#fbe9c6" : "#5a3a22");
+    o.setColor(n === C.__tab ? "#ffffff" : "#5a3a22");   // p216.168: ativa em branco, com contorno escuro (contraste na fita vermelha)
     o.setFontFamily?.("PixelifySans, Georgia, serif");
+    n === C.__tab ? o.setStroke?.("#3a0c08", 3) : o.setStroke?.("#000000", 0);
   });
   __bkClose(S, C.root, C.closeBtn);
   __bkTabLayout(C);
   const t = T[C.__tab];
   if (t) {
     /* a fita não pode passar do meio do espaço até a aba vizinha (senão cobre o nome dela) */
-    const pad = Math.max(6, Math.min(17, Math.floor((C.__bkGap ?? 34) / 2) - 3));
-    C.__bkRib.setVisible(!0).setSize(t.width + pad * 2, 17).setPosition(t.x + t.width / 2, t.y + 1);
+    /* p216.168: a fita tem pontas inclinadas de 11 px de cada lado: o nome precisa caber entre elas */
+    const pad = Math.max(13, Math.min(17, Math.floor((C.__bkGap ?? 34) / 2) - 1));
+    C.__bkRib.setVisible(!0).setSize(t.width + pad * 2, 20).setPosition(t.x + t.width / 2, t.y + 1);
     C.root.bringToTop(C.__bkRib);
     C.root.bringToTop(t);
   }
@@ -468,7 +470,7 @@ function __bkTabLayout(C) {
   const mid = B.x + B.w / 2, nL = Math.ceil(T.length / 2);
   /* entre duas abas precisa sobrar espaço para a fita da aba ativa; se os nomes (inglês/espanhol) não couberem,
      a fonte das abas diminui um ponto por vez — a mesma nas duas páginas, para não ficarem desiguais */
-  const MIN_GAP = 22, L = T.slice(0, nL), R = T.slice(nL), xL = [B.x + 16, mid - 20], xR = [mid + 20, B.x + B.w - 46];
+  const MIN_GAP = 30, L = T.slice(0, nL), R = T.slice(nL), xL = [B.x + 16, mid - 20], xR = [mid + 20, B.x + B.w - 46];
   const wid = arr => arr.reduce((a, o) => a + o.width, 0);
   const fits = (arr, [x0, x1]) => wid(arr) + MIN_GAP * Math.max(0, arr.length - 1) <= x1 - x0;
   for (const o of T) { o.__bkFs ??= parseFloat(o.style?.fontSize) || 10; o.setFontSize(o.__bkFs); }

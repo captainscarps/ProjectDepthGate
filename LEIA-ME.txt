@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.167 · cache ded-web-v6.24.8-valdrak-oculto)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.168 · cache ded-web-v6.24.9-fenda-tobias)
+
+P216.168 — FENDA DESAFIO, TOBIAS NA DOCA E AJUSTES
+- Fenda Desafio: sem os portais de "descer mais fundo" e de volta no meio da fenda. O portal de volta só aparece
+  depois dos 3 chefes, sem teleporte automático (dá tempo de pegar o saque). Dificuldade pelo herói: além do nível,
+  a raridade média do equipamento soma +22% de vida e +15% de dano por ponto acima de comum (scripts/source/ajustes.js).
+- Refúgio: o Curtidor saiu (arte de outro pacote, destoava dos moradores).
+- Cidadela Glacial: luz ambiente mais baixa dentro da cidadela e no portal do Golem de Gelo; o herói não desenha mais a
+  sombra de silhueta (deformava no chão). Inimigos mantêm a sombra.
+- Inventário (livro): aba selecionada com texto branco com contorno, encaixado dentro da fita.
+- Missões: a história fica em depthgate:story:<espaço>; no Infinito um herói novo herdava as missões do herói apagado
+  (A Primeira Espada aparecia ativa sem falar com o Farias). Apagar o herói ou criar um novo agora limpa.
+- Doca: Tobias, o pescador, começa a missão do navio (falas n1_doca + n2_portal, já dubladas). Ao fechar a fenda do
+  navio o herói volta ao Refúgio; o Tobias e o Capitão Scarps fecham a história (+500 de ouro). Só na campanha. Arte
+  provisória até o PixelLab. A cena Game não fica mais "presa" em modo navio depois dele.
 
 P216.167 — TODA A LINHA DE VALDRAK OCULTA (TEMPORÁRIO)
 - Sonho com o Rei, arco do príncipe, memórias do Rei e final: nada aparece no Refúgio (sem portal dourado) até o
