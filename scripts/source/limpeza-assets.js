@@ -62,9 +62,16 @@ const __BRX = /^boss-/, __BDEF = new Map();
     const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__BRX.test(x.key)) return !0;
       __BDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
     return L.length ? A2.call(this, L) : void 0 } }
-function __bossNeed(S, texs) {   // texs: lista de texturas de chefe (null = todas)
+/* p216.186: os dois dragões são atlas em alta (512 px, quadros recortados, ~47 MB cada na placa de vídeo). O bestiário
+   não carrega o atlas: usa só o retrato <textura>-ret (1 quadro). */
+const __BHD = new Set(["boss-dragon3", "boss-pale-dragon"]);
+function __bossNeed(S, texs, ret) {   // texs: lista de texturas de chefe (null = todas) · ret: bestiário (retratos)
   const L = S.load; let n = 0; __hBypass++;
-  try { for (const [k, d] of __BDEF) { if (S.textures.exists(k)) continue; if (texs && !texs.some(t => k === t || k.startsWith(t + "-"))) continue;
+  try { for (const [k, d] of __BDEF) { if (texs && !texs.some(t => k === t || k.startsWith(t + "-"))) continue;
+    if (__BHD.has(k)) { const base = String(d.url).replace(/[?#].*$/, "").replace(/\.png$/, "");
+      if (ret) { S.textures.exists(k + "-ret") || (L.image(k + "-ret", base + "-ret.png"), n++); continue }
+      if (S.textures.exists(k)) continue; L.multiatlas(k, base + ".json", base.replace(/[^/]*$/, "")); n++; continue }
+    if (S.textures.exists(k)) continue;
     if (d.type === "spritesheet") L.spritesheet(k, d.url, d.cfg); else if (d.type === "image") L.image(k, d.url); else continue; n++ } } finally { __hBypass-- }
   n && L.once("complete", () => __bossAnimFix(S));
   return n; }
@@ -93,7 +100,7 @@ function __bossOfLevel(d) {
   const iv = setInterval(() => { patch() && clearInterval(iv) }, 50); }
 // bestiário: carrega os chefes que faltam e só então abre
 try { const BO = __bestiaryOpen; __bestiaryOpen = function (from) { const S = from?.load ? from : from?.scene?.load ? from.scene : null, args = arguments, self = this;
-  if (S && __bossNeed(S, null)) { S.load.once("complete", () => BO.apply(self, args)); S.load.start(); return } return BO.apply(this, args) } } catch (e) {}
+  if (S && __bossNeed(S, null, 1)) { S.load.once("complete", () => BO.apply(self, args)); S.load.start(); return } return BO.apply(this, args) } } catch (e) {}
 try { window.__dbgTab = { ki, Yt, bestiary: f => __bestiaryOpen(f) } } catch (e) {}   // usado pelos testes automáticos (scripts/qa)
 
 /* ══ p216.161: ao trocar de cena, solta as folhas de chefes e de heróis que não servem mais ══════════════════════════

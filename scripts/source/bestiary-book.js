@@ -309,6 +309,7 @@ class __BookScene extends j.Scene {
       y += 12 + b.height + 3;
     }
   }
+  __ret(t) { return t && this.textures.exists(t + "-ret") ? t + "-ret" : t }
   bbox(tex) {
     const c = this.__bb || (this.__bb = {}); if (c[tex] !== void 0) return c[tex];
     try {
@@ -339,7 +340,7 @@ class __BookScene extends j.Scene {
     for (const [x, yy] of [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]]) g.fillStyle(7999252, 1).fillCircle(x, yy, 2.5);
     g.fillStyle(5913114, .22).fillEllipse(bx + bw / 2, by + bh - 16, 92, 12);
     L.add(g);
-    const tex = d.texture;
+    const tex = this.__ret(d.texture);   // p216.186: dragões em alta usam o retrato leve
     if (tex && this.textures.exists(tex)) {
       const bb = this.bbox(tex) || { x: 0, y: 0, w: 64, h: 64 };
       // escala proporcional ao tamanho real no jogo: o maior do grupo preenche a moldura
@@ -348,8 +349,8 @@ class __BookScene extends j.Scene {
         this.__pk = {};
         for (const grp of [!1, !0]) {
           let k = 1e9;
-          for (const o of this.E) if (!!o.boss === grp && o.d.texture && this.textures.exists(o.d.texture)) {
-            const q = this.bbox(o.d.texture); q && (k = Math.min(k, fit(q, this.gameScale(o))));
+          for (const o of this.E) if (!!o.boss === grp && o.d.texture && this.textures.exists(this.__ret(o.d.texture))) {
+            const q = this.bbox(this.__ret(o.d.texture)); q && (k = Math.min(k, fit(q, this.gameScale(o))));
           }
           this.__pk[grp ? "b" : "c"] = k < 1e9 ? k : 1;
         }

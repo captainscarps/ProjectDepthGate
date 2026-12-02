@@ -1,6 +1,6 @@
 /* ══ p216.181: Dragões novos — Dragão Ancião (Fortaleza, vermelho) e Dragão Pálido (Vulcão, cinza) ══════════════════
    Arte: PixelLab a partir da referência do usuário (scripts/gerar_dragao.py → scripts/build_dragoes.py). As duas folhas
-   têm a mesma ordem de quadros (256×256, 8 colunas): 0–7 parado · 8–15 andando · 16–23 mordida/garra · 24–35 sopro de
+   têm a mesma ordem de quadros (p216.186: atlas HD 512×512 recortado, quadros "0".."67"; antes 256×256, 8 colunas): 0–7 parado · 8–15 andando · 16–23 mordida/garra · 24–35 sopro de
    fogo · 36–39 cuspe · 40–47 voando · 48–55 rugido · 56–59 dano · 60–67 morte.
    Ataques novos dos dois:
    · FIREBALL_VOLLEY — cospe bolas de fogo em arco; cada uma cai onde o herói estava (aviso no chão) e explode.
@@ -33,7 +33,7 @@ function __dgDefs() {   // na hora do chefe nascer (a definição do Pálido é 
   if (typeof Yt === "undefined") return;
   for (const k of __DG_KEYS) {
     const d = Yt[k]; if (!d || __DG_DONE.has(d)) continue; __DG_DONE.add(d);   // (uma marca no objeto seria copiada pelo Pálido, que nasce de {...DRAGON_ANCIENT})
-    Object.assign(d, { scale: 1, bodySize: 60, bodyCenterY: 200, shadowOffY: 50, anims: __DG_ANIMS });   // p216.182: 1 = cada pixel da arte vira 2 na tela (zoom 2): nítido e um pouco menor
+    Object.assign(d, { scale: .5, bodySize: 120, bodyCenterY: 400, shadowOffY: 50, anims: __DG_ANIMS });   // p216.186: arte em 512 (atlas HD) mostrada a 0,5 = mesmo tamanho de antes, o dobro de detalhe
     d.attacks = { ...d.attacks, ...__DG_ATK };
     d.attacks.FLYOVER || (d.attacks.FLYOVER = { damage: 4, landRadius: 115, flyMs: 1700, telegraphMs: 850, recoverMs: 850, minDist: 0, sound: "sfx-ancient-dragon-fly" });
     d.attacks.FLYOVER = { ...d.attacks.FLYOVER, fireballs: 1 };
@@ -51,7 +51,7 @@ function __dgDefs() {   // na hora do chefe nascer (a definição do Pálido é 
 __dgDefs();
 /* animações dos dois dragões com os quadros novos (as do início do jogo foram feitas com a tabela antiga) */
 function __dgAnimsFix(S) {
-  for (const t of ["boss-dragon3", "boss-pale-dragon"]) { if (!S.textures.exists(t) || S.textures.get(t).frameTotal < 69) continue;
+  for (const t of ["boss-dragon3", "boss-pale-dragon"]) { if (!S.textures.exists(t) || !S.textures.get(t).has("67")) continue;
     for (const [e, d] of Object.entries(__DG_ANIMS)) { const k = `${t}-${e}`, a = S.anims.get(k); if (a?.__dg) continue; a && S.anims.remove(k);
       const n = S.anims.create({ key: k, frames: d.frames.map(f => ({ key: t, frame: f })), frameRate: d.frameRate, repeat: d.repeat }); n && (n.__dg = 1) } }
 }
@@ -66,8 +66,8 @@ function __dgArena(b) {
   if (!b || b.__dgAr) return; b.__dgAr = 1;
   Object.defineProperty(b, "arenaBounds", { configurable: !0, set(v) { this.__dgRaw = v }, get() {
     const r = this.__dgRaw; if (!r) return r;
-    const sy = Math.abs(this.scaleY || 1), top = r.y1 - 46 + 4, left = r.x1 - 46 + 6, right = r.x2 + 46 - 6, bot = Math.min(r.y2, r.y2 + 46 - 6 - (254 - this.displayOriginY) * sy);   // pés e cauda também
-    const hw = 128 * Math.abs(this.scaleX || 1), up = (this.displayOriginY - 12) * Math.abs(this.scaleY || 1);
+    const F = (this.frame?.realHeight || 512) / 256, sy = Math.abs(this.scaleY || 1), top = r.y1 - 46 + 4, left = r.x1 - 46 + 6, right = r.x2 + 46 - 6, bot = Math.min(r.y2, r.y2 + 46 - 6 - (254 * F - this.displayOriginY) * sy);   // pés e cauda também
+    const hw = 128 * F * Math.abs(this.scaleX || 1), up = (this.displayOriginY - 12 * F) * Math.abs(this.scaleY || 1);
     let x1 = left + hw, x2 = right - hw, y1 = top + up, y2 = bot;
     if (x1 > x2) x1 = x2 = (left + right) / 2; if (y1 > y2) y1 = y2 = Math.max(top + up, (top + bot) / 2);
     return { x1, x2, y1, y2 } } });
@@ -135,7 +135,7 @@ if (typeof hh !== "undefined" && !hh.prototype.__dgHook) {
     }
     if (i === "SKY_STRAFE") {   // levanta voo → aviso da faixa → atravessa a arena soltando fogo → pousa
       const a = this.arenaBounds || { x1: this.x - 320, x2: this.x + 320, y1: this.y - 200, y2: this.y + 200 }, P = S.player;
-      const fromL = Math.abs(this.x - a.x1) < Math.abs(this.x - a.x2), x0 = fromL ? a.x1 + 30 : a.x2 - 30, x1 = fromL ? a.x2 - 30 : a.x1 + 30, y = j.Math.Clamp(P.y, Math.min(a.y2, a.y1 + 58 * Math.abs(this.scaleY || 1)), a.y2);   // conta a subida do voo
+      const fromL = Math.abs(this.x - a.x1) < Math.abs(this.x - a.x2), x0 = fromL ? a.x1 + 30 : a.x2 - 30, x1 = fromL ? a.x2 - 30 : a.x1 + 30, y = j.Math.Clamp(P.y, Math.min(a.y2, a.y1 + 58 * this.displayHeight / 256), a.y2);   // conta a subida do voo
       this.flying = !0; this.body.checkCollision.none = !0; __dgLiftOn(this); this.state_ = "attack";
       S.effects?.burstTinted?.(this.x, this.y + this.displayHeight * .2, 9076582, 16);
       S.tweens.add({ targets: this.shadow, alpha: .25, scaleX: this.shadow.scaleX * .6, scaleY: this.shadow.scaleY * .6, duration: 450 });

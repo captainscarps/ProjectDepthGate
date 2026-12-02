@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.185 · cache ded-web-v6.26.6-bestiario-cemiterio)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.186 · cache ded-web-v6.26.7-dragoes-hd)
+
+P216.186 — DRAGÕES EM ALTA RESOLUÇÃO
+- Arte (scripts/build_dragoes.py): cada quadro do PixelLab passa por limpeza do ruído (pontos soltos de cor), ampliação
+  2× com xBR (arredonda diagonais e contornos sem borrar) e recorte. Sai como atlas HD: boss-dragon3.json/-0.png e
+  boss-pale-dragon.json/-0.png (quadros "0".."67", 512×512 lógicos), mais um retrato leve <textura>-ret.png.
+- Jogo (dragoes.js): escala 0,5 (mesmo tamanho na tela, o dobro de detalhe), corpo 120/400 em pixels da arte nova; limites
+  da arena calculados pelo tamanho do quadro (0 px fora da sala na Fortaleza e na Caldeira, PC e celular).
+- Carregamento (limpeza-assets.js): os dois dragões carregam como multiatlas só nas fases deles; o bestiário usa só o
+  retrato (não carrega o atlas). Cinemática de abertura com escala ajustada (0,675).
 
 P216.185 — BESTIÁRIO COM AS SEREIAS E OS DRAGÕES NOVOS; CEMITÉRIO SEM INIMIGOS DE COSTAS
 - Bestiário (bestiary-fix.js): Ligeia e Partênope como chefes (retrato, subtítulo, história, golpes com nome de sereia,
