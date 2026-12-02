@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.181 · cache ded-web-v6.26.2-dragoes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.182 · cache ded-web-v6.26.3-dragoes-arena)
+
+P216.182 — DRAGÕES DENTRO DA ARENA, MAIS NÍTIDOS E COM MOVIMENTOS REFINADOS
+- Tamanho 1,0 (era 1,15): no zoom normal cada pixel da arte vira exatamente 2 na tela — nítido e um pouco menor.
+- Limites pelo desenho (dragoes.js __dgArena): arenaBounds do dragão devolve a área onde a arte inteira cabe na sala
+  (largura, asas/cabeça para cima, pés/cauda para baixo e a subida do voo); clamp a cada quadro também andando. As
+  bolas de fogo continuam mirando a sala inteira. Medido quadro a quadro na Fortaleza e na Caldeira, no computador e
+  no celular: 0 px fora da sala (antes asas e cabeça passavam da parede para o escuro).
+- Voo: o aumento de 18% do voo original saiu; a decolagem/pouso sobe e desce o desenho suave (antes era um salto).
+- Folhas (build_dragoes.py): contorno seco (o PixelLab deixava ~5 mil pixels de borda semitransparente que borravam),
+  paleta por mediana com transparência (erro de cor 0,7/255, era 3,5), caminhada travada no lugar (escorregava ~7 px
+  e quicava ~6 px) e laço do sopro sem a troca brusca de asas no fim.
+- Tons de fase do Ancião viraram só um brilho quente (antes pintavam o dragão inteiro de laranja).
 
 P216.181 — DRAGÕES REFEITOS: ANCIÃO (FORTALEZA, VERMELHO) E PÁLIDO (VULCÃO, CINZA), COM ATAQUES VOADORES E DE FOGO
 - Arte nova a partir da referência do usuário (scripts/art-src/dragao/dragao-ref.png → 256 px) com animações do

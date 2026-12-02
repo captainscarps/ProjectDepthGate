@@ -33,7 +33,7 @@ function __dgDefs() {   // na hora do chefe nascer (a definição do Pálido é 
   if (typeof Yt === "undefined") return;
   for (const k of __DG_KEYS) {
     const d = Yt[k]; if (!d || __DG_DONE.has(d)) continue; __DG_DONE.add(d);   // (uma marca no objeto seria copiada pelo Pálido, que nasce de {...DRAGON_ANCIENT})
-    Object.assign(d, { scale: 1.15, bodySize: 64, bodyCenterY: 200, shadowOffY: 57, anims: __DG_ANIMS });
+    Object.assign(d, { scale: 1, bodySize: 60, bodyCenterY: 200, shadowOffY: 50, anims: __DG_ANIMS });   // p216.182: 1 = cada pixel da arte vira 2 na tela (zoom 2): nítido e um pouco menor
     d.attacks = { ...d.attacks, ...__DG_ATK };
     d.attacks.FLYOVER || (d.attacks.FLYOVER = { damage: 4, landRadius: 115, flyMs: 1700, telegraphMs: 850, recoverMs: 850, minDist: 0, sound: "sfx-ancient-dragon-fly" });
     d.attacks.FLYOVER = { ...d.attacks.FLYOVER, fireballs: 1 };
@@ -43,6 +43,10 @@ function __dgDefs() {   // na hora do chefe nascer (a definição do Pálido é 
   A?.firstEncounter && (A.firstEncounter.attackPools = { 1: ["BITE", "CLAW", "FIRE_BREATH"], 2: ["BITE", "CLAW", "FIRE_BREATH", "FIREBALL_VOLLEY", "TAIL_SWEEP"], 3: ["FIRE_BREATH", "FIREBALL_VOLLEY", "SKY_STRAFE", "FIRE_METEOR", "TAIL_SWEEP"] });
   P && (P.attackPools = { 1: ["BITE", "CLAW", "FIRE_BREATH", "FIREBALL_VOLLEY"], 2: ["BITE", "CLAW", "FIRE_BREATH", "FIREBALL_VOLLEY", "TAIL_SWEEP", "ROAR", "SKY_STRAFE", "FLYOVER"], 3: ["FIRE_BREATH", "FIREBALL_VOLLEY", "SKY_STRAFE", "FLYOVER", "FIRE_METEOR", "GROUND_SHATTER", "TAIL_SWEEP"] });
   P && (P.subtitle = "O Pesadelo das Cinzas");
+  // p216.182: o tom de cada fase pintava o dragão vermelho inteiro de laranja (0xff9a5a / 0xff5a2a) e apagava os detalhes da
+  // arte; agora é só um brilho quente
+  const soft = L => (L || []).forEach((f, i) => { f.tint = i ? 0xffc8a8 : 0xffe2cc });
+  A && (soft(A.phases), soft(A.firstEncounter?.phases));
 }
 __dgDefs();
 /* animações dos dois dragões com os quadros novos (as do início do jogo foram feitas com a tabela antiga) */
@@ -53,7 +57,22 @@ function __dgAnimsFix(S) {
 }
 if (typeof Sd !== "undefined" && !Sd.prototype.__dgSpawn) {
   Sd.prototype.__dgSpawn = 1; const SB = Sd.prototype.spawnBoss;
-  Sd.prototype.spawnBoss = function (k) { if (__DG_KEYS.includes(k)) { try { __dgDefs(); __dgAnimsFix(this) } catch (e) {} } return SB.apply(this, arguments) };
+  Sd.prototype.spawnBoss = function (k) { if (__DG_KEYS.includes(k)) { try { __dgDefs(); __dgAnimsFix(this) } catch (e) {} } const b = SB.apply(this, arguments); __DG_KEYS.includes(k) && __dgArena(b); return b };
+}
+/* p216.182: limites da arena pelo DESENHO, não pelos pés. O jogo dá ao chefe a sala menos 46 px; o dragão é largo e
+   alto (asas), então asas e cabeça passavam das paredes para o escuro fora da sala. O dragão guarda os limites da sala
+   (__dgRaw) e quem pergunta arenaBounds recebe a área onde o desenho inteiro cabe — com a altura extra quando voa. */
+function __dgArena(b) {
+  if (!b || b.__dgAr) return; b.__dgAr = 1;
+  Object.defineProperty(b, "arenaBounds", { configurable: !0, set(v) { this.__dgRaw = v }, get() {
+    const r = this.__dgRaw; if (!r) return r;
+    const sy = Math.abs(this.scaleY || 1), top = r.y1 - 46 + 4, left = r.x1 - 46 + 6, right = r.x2 + 46 - 6, bot = Math.min(r.y2, r.y2 + 46 - 6 - (254 - this.displayOriginY) * sy);   // pés e cauda também
+    const hw = 128 * Math.abs(this.scaleX || 1), up = (this.displayOriginY - 12) * Math.abs(this.scaleY || 1);
+    let x1 = left + hw, x2 = right - hw, y1 = top + up, y2 = bot;
+    if (x1 > x2) x1 = x2 = (left + right) / 2; if (y1 > y2) y1 = y2 = Math.max(top + up, (top + bot) / 2);
+    return { x1, x2, y1, y2 } } });
+  const C = b.clampToArena; b.clampToArena = function () { const a = this.arenaBounds; if (!a) return; this.x = j.Math.Clamp(this.x, a.x1, a.x2); this.y = j.Math.Clamp(this.y, a.y1, a.y2) };
+
 }
 const __dgIs = b => !!b && __DG_KEYS.includes(b.typeKey);
 function __dgTex(S) {   // bola de fogo (desenhada uma vez)
@@ -62,12 +81,17 @@ function __dgTex(S) {   // bola de fogo (desenhada uma vez)
   g.fillStyle = r; g.fillRect(0, 0, 32, 32); t.refresh();
 }
 function __dgMouth(b) { const dir = b.flipX ? -1 : 1; return { x: b.x + dir * b.displayWidth * .36, y: b.y - b.displayHeight * (b.__dgLift ? .52 : .28) } }
-function __dgLiftOn(b) { if (b.__dgLift) return; b.__dgLift = 1; b.__dgOy = b.originY; b.setOrigin(.5, Math.min(.98, b.originY + .24)) }
-function __dgLiftOff(b) { if (!b.__dgLift) return; b.__dgLift = 0; b.setOrigin(.5, b.__dgOy ?? b.originY) }
+/* voo: o desenho sobe na tela (a sombra e o corpo físico ficam no chão), subindo e descendo suave */
+function __dgLiftTo(b, to, ms) {
+  b.__dgOy ??= b.originY; const S = b.scene, o = { v: b.originY }; b.__dgLt?.stop?.();
+  b.__dgLt = S.tweens.add({ targets: o, v: b.__dgOy + to, duration: ms, ease: "Sine.easeInOut", onUpdate: () => b.active && b.setOrigin(.5, o.v), onComplete: () => b.active && b.clampToArena?.() });
+}
+function __dgLiftOn(b) { if (b.__dgLift) return; b.__dgLift = 1; __dgLiftTo(b, .22, 380) }
+function __dgLiftOff(b) { if (!b.__dgLift) return; b.__dgLift = 0; __dgLiftTo(b, 0, 260) }
 /* bola de fogo da boca até (x, y): aviso no chão, voo em arco, explosão com dano */
 function __dgFireball(b, x, y, atk, done) {
   const S = b.scene; __dgTex(S); const m = __dgMouth(b), r = atk.radius;
-  const a = b.arenaBounds; a && (x = j.Math.Clamp(x, a.x1, a.x2), y = j.Math.Clamp(y, a.y1, a.y2));
+  const a = b.__dgRaw || b.arenaBounds; a && (x = j.Math.Clamp(x, a.x1, a.x2), y = j.Math.Clamp(y, a.y1, a.y2));   // bolas de fogo: a sala inteira
   S.telegraphs.circle(x, y, r, atk.flightMs, 16738846, () => {});
   const fb = S.add.image(m.x, m.y, "dg-fireball").setBlendMode(j.BlendModes.ADD).setScale(1.3).setDepth(y + 400);
   const peak = Math.min(m.y, y) - 90, t0 = S.time.now;
@@ -111,7 +135,7 @@ if (typeof hh !== "undefined" && !hh.prototype.__dgHook) {
     }
     if (i === "SKY_STRAFE") {   // levanta voo → aviso da faixa → atravessa a arena soltando fogo → pousa
       const a = this.arenaBounds || { x1: this.x - 320, x2: this.x + 320, y1: this.y - 200, y2: this.y + 200 }, P = S.player;
-      const fromL = Math.abs(this.x - a.x1) < Math.abs(this.x - a.x2), x0 = fromL ? a.x1 + 30 : a.x2 - 30, x1 = fromL ? a.x2 - 30 : a.x1 + 30, y = j.Math.Clamp(P.y, a.y1, a.y2);
+      const fromL = Math.abs(this.x - a.x1) < Math.abs(this.x - a.x2), x0 = fromL ? a.x1 + 30 : a.x2 - 30, x1 = fromL ? a.x2 - 30 : a.x1 + 30, y = j.Math.Clamp(P.y, Math.min(a.y2, a.y1 + 58 * Math.abs(this.scaleY || 1)), a.y2);   // conta a subida do voo
       this.flying = !0; this.body.checkCollision.none = !0; __dgLiftOn(this); this.state_ = "attack";
       S.effects?.burstTinted?.(this.x, this.y + this.displayHeight * .2, 9076582, 16);
       S.tweens.add({ targets: this.shadow, alpha: .25, scaleX: this.shadow.scaleX * .6, scaleY: this.shadow.scaleY * .6, duration: 450 });
@@ -144,12 +168,18 @@ if (typeof hh !== "undefined" && !hh.prototype.__dgHook) {
   const SF = hh.prototype.startFlyover;
   hh.prototype.startFlyover = function (i) {
     const r = __dgIs(this) ? asAncient(this, SF, arguments) : SF.apply(this, arguments); if (!__dgIs(this) || !i?.fireballs) return r;
+    // sem o aumento de 18% do voo original (fazia o dragão passar das paredes): o voo agora é o desenho subindo
+    for (const tw of this.scene.tweens.getTweensOf(this)) tw.data?.some?.(d => d.key === "scaleX" || d.key === "scaleY") && tw.stop();
+    this.setScale(this.data_.scale);
     __dgLiftOn(this); const S = this.scene, tok = this.__dgTok = (this.__dgTok || 0) + 1, atk = { damage: Math.max(2, (i.damage || 4) - 1), radius: 40, flightMs: 560 };
     for (let k = 1; k * 430 < i.flyMs - 200; k++) S.time.delayedCall(k * 430, () => { if (this.dead || this.__dgTok !== tok || !this.flying) return; const P = S.player; __dgFireball(this, P.x, P.y, atk) });
     return r;
   };
   const EL = hh.prototype.executeLanding;
   hh.prototype.executeLanding = function () { if (!__dgIs(this)) return EL.apply(this, arguments); __dgLiftOff(this); return asAncient(this, EL, arguments) };
+  // o desenho inteiro fica dentro da sala também andando (o jogo só segura os pés nas paredes)
+  const UP = hh.prototype.update;
+  hh.prototype.update = function () { const r = UP.apply(this, arguments); if (__dgIs(this) && !this.dead && this.__dgRaw && this.active) this.clampToArena(); return r };
   // troca de fase e morte cancelam o ataque novo em andamento (e trazem o dragão de volta ao chão)
   const cancel = b => { if (!__dgIs(b)) return; b.__dgTok = (b.__dgTok || 0) + 1; b.__dgAnim = null; b.scene?.tweens?.killTweensOf?.(b); if (b.flying || b.__dgLift) { b.flying = !1; b.body && (b.body.checkCollision.none = !1); __dgLiftOff(b) } };
   for (const m of ["enterPhaseN", "enterPhase2", "die"]) { const f = hh.prototype[m]; if (typeof f !== "function") continue; hh.prototype[m] = function () { cancel(this); return f.apply(this, arguments) } }
