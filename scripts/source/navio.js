@@ -99,7 +99,10 @@ const NV_TF = ["cabinfront", "bowsprit", "figure", "stool", "table", "deck", "de
 function __nvTF(S, k) { const t = S.textures.exists("nvt-" + k) && S.textures.get("nvt-" + k); return t ? t.getSourceImage() : null }
 if (typeof Sd !== "undefined" && !Sd.prototype.__nvTfHook) { Sd.prototype.__nvTfHook = 1;
   const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const r = P0 ? P0.apply(this, arguments) : void 0;
-    try { if ((this.scene.settings.data || {}).isNavio) for (const k of NV_TF) this.textures.exists("nvt-" + k) || this.load.image("nvt-" + k, "assets/pixel-art/navio/tf/" + k + ".png") } catch (e) {}
+    // p216.183: o "Continuar" chega como fase da floresta e só vira navio no create (ajustes.js) — sem contar esse caso as
+    // peças do pacote não carregavam e o navio aparecia com quadrados verdes e o convés liso
+    const d = this.scene.settings.data || {}, cont = !d.isDorfCave && !d.isRift && !d.endless && d.restore?.navioCp?.on && d.restore.navioCp.p < 9;
+    try { if (d.isNavio || cont) for (const k of NV_TF) this.textures.exists("nvt-" + k) || this.load.image("nvt-" + k, "assets/pixel-art/navio/tf/" + k + ".png") } catch (e) {}
     return r } }
 function __nvProps(S) {   // texturas das peças (uma vez)
   if (S.textures.exists("nv-barrel2")) return;

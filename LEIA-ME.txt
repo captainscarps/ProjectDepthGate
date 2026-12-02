@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.182 · cache ded-web-v6.26.3-dragoes-arena)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.183 · cache ded-web-v6.26.4-navio-continuar)
+
+P216.183 — NAVIO PELO "CONTINUAR" SEM QUADRADOS VERDES
+- navio.js (preload): as peças do pacote do navio (tf/*.png) só carregavam com isNavio nos dados da cena, mas o
+  "Continuar" chega como fase da floresta e só vira navio no create (ajustes.js). Com o jogo recém-aberto, o navio
+  aparecia com 28 texturas faltando (quadrados verdes) e o convés liso. Agora o preload também reconhece o save com
+  ponto de controle do navio. Testado no celular: recarregar a página → Continuar nas etapas 4 e 7: 0 faltando.
 
 P216.182 — DRAGÕES DENTRO DA ARENA, MAIS NÍTIDOS E COM MOVIMENTOS REFINADOS
 - Tamanho 1,0 (era 1,15): no zoom normal cada pixel da arte vira exatamente 2 na tela — nítido e um pouco menor.
