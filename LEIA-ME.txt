@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.178 · cache ded-web-v6.25.9-navio-colisao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.179 · cache ded-web-v6.26.0-scarps-aliado)
+
+P216.179 — CAPITÃO SCARPS LUTA AO LADO DO HERÓI NO NAVIO
+- Animações novas no PixelLab (scripts/gerar_scarps_aliado.py, a partir da arte dele): parado (9 quadros), correndo
+  com o sabre (ciclo de 6) e golpe de sabre com rastro (8). Folha assets/pixel-art/navio/scarps-ally.png (128×128,
+  pés alinhados) montada por scripts/build_scarps_aliado.py. Fontes em scripts/art-src/scarps/.
+- Aliado (navio.js __nvScTick): no convés (e o segundo Scarps no porão) acompanha o herói; com inimigos a até 330 px
+  do herói corre até o mais próximo e golpeia (dano 70% do herói; metade nos chefes, como as Górgonas). Não toma dano,
+  respeita a grade do navio, reaparece perto do herói se ficar preso ou muito para trás, e para durante as falas.
+- Convés/interiores: os pedaços de textura de cada camada ficam num atlas só (2 por linha, até 2048 px) — menos trocas
+  de textura por quadro; com pedaços separados, às vezes um pedaço do casco não era desenhado.
 
 P216.178 — NAVIO SEM BARREIRAS INVISÍVEIS E MAIS LEVE
 - Colisão pelo desenho (navio.js): o chão andável segue a linha das amuradas (de baixo da parede do fundo — a fileira

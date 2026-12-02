@@ -28978,10 +28978,14 @@ function __nvHullB(c) {   // fundo do casco (linhas) em cada coluna
 }
 /* p216.178: canvas grande vira pedaços de 1024 px — muitos celulares não aceitam textura com mais de 4096 px, e
    pedaços fora da tela não são desenhados (corte da câmera). Chaves fixas: ao voltar ao navio, os antigos saem. */
-function __nvChunks(S, cv, x, y, depth, tag) { const out = [], CW = 1024;
-  for (let sx = 0, i = 0; sx < cv.width; sx += CW, i++) { const w = Math.min(CW, cv.width - sx), k = tag + "-" + i;
-    S.textures.exists(k) && S.textures.remove(k); const t = S.textures.createCanvas(k, w, cv.height), g = t.getContext(); g.imageSmoothingEnabled = !1;
-    g.drawImage(cv, sx, 0, w, cv.height, 0, 0, w, cv.height); t.refresh(); out.push(S.add.image(x + sx, y, k).setOrigin(0).setDepth(depth)) }
+function __nvChunks(S, cv, x, y, depth, tag) {   // p216.179: os pedaços ficam num atlas só (2 por linha) — menos trocas de textura
+  const out = [], CW = 1024, n = Math.ceil(cv.width / CW), cols = Math.min(2, n), rows = Math.ceil(n / cols), H = cv.height;
+  S.textures.exists(tag) && S.textures.remove(tag);
+  const t = S.textures.createCanvas(tag, CW * cols, H * rows), g = t.getContext(); g.imageSmoothingEnabled = !1;
+  for (let i = 0; i < n; i++) { const sx = i * CW, w = Math.min(CW, cv.width - sx), ax = (i % cols) * CW, ay = Math.floor(i / cols) * H;
+    g.drawImage(cv, sx, 0, w, H, ax, ay, w, H); t.add("p" + i, 0, ax, ay, w, H) }
+  t.refresh();
+  for (let i = 0; i < n; i++) out.push(S.add.image(x + i * CW, y, tag, "p" + i).setOrigin(0).setDepth(depth));
   cv.width = cv.height = 0; return out }
 const __nvCv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = !1; return [c, g] };
 function __nvDeckRow(c) { const e = __nvEdge(c); return e && [Math.round(e[0]), Math.round(e[1])] }
@@ -29621,23 +29625,84 @@ function __nvGorgonEnd(S) {
 /* ── o Capitão Scarps, ferido, fica no convés dando as ordens (arte provisória: sem poses de andar/atacar) ──
    Parado ao pé do mastro grande, encostado, respirando pesado e virado para o herói. Quando o herói chega ao porão
    ele aparece lá também (desceu mancando) para o confronto com o Morvan, e volta ao convés para as Górgonas. Não luta. */
+/* p216.179: Capitão Scarps luta ao lado do herói (PixelLab: scripts/gerar_scarps_aliado.py → build_scarps_aliado.py).
+   Folha nv-scarps-ally (128×128, 9 colunas): 0–8 parado, 9–14 correndo, 18–25 golpe de sabre. No convés (e no porão,
+   o segundo Scarps) ele acompanha o herói; com inimigos perto do herói corre até o mais próximo e golpeia. Não toma
+   dano, não anda por paredes (grade do navio) e, se ficar preso longe, reaparece atrás do herói. Durante falas para. */
+const NV_SC = { spd: 168, reach: 46, cd: 950, leash: 330, follow: 120 };
+function __nvScAnims(S) {
+  const A = S.anims; if (A.exists("nvsc-idle")) return;
+  A.create({ key: "nvsc-idle", frames: A.generateFrameNumbers("nv-scarps-ally", { start: 0, end: 8 }), frameRate: 7, repeat: -1 });
+  A.create({ key: "nvsc-run", frames: A.generateFrameNumbers("nv-scarps-ally", { start: 9, end: 14 }), frameRate: 12, repeat: -1 });
+  A.create({ key: "nvsc-atk", frames: A.generateFrameNumbers("nv-scarps-ally", { start: 18, end: 25 }), frameRate: 18, repeat: 0 });
+}
+function __nvScTick(S, o, dt) {
+  const P = S.player, m = o.m; if (!P || !m.active) return;
+  const T = 32, G = S.level.__organicGrid, free = (x, y) => G[Math.floor(y / T)]?.[Math.floor(x / T)] === 0;
+  if ((P.y > 60 * T) !== (m.y > 60 * T)) return;                                          // o outro Scarps (convés × interior)
+  let dH = Math.hypot(P.x - m.x, P.y - m.y);
+  if (dH > 520 && !o.busy && !S.uiOpen) {                                                      // ficou muito para trás: reaparece perto do herói
+    const side = P.flipX ? 1 : -1;
+    for (const k of [2, 3, 1, -2, -3]) { const x = P.x + side * 36 * k, y = P.y; if (free(x, y)) { o.busy = 1; S.tweens.add({ targets: m, alpha: 0, duration: 160, onComplete: () => { m.setPosition(x, y); S.tweens.add({ targets: m, alpha: 1, duration: 220, onComplete: () => { o.busy = 0 } }) } }); break } }
+    return;
+  }
+  o.sh.setPosition(m.x, m.y); m.setDepth(m.y);
+  if (S.uiOpen || P.dead) { o.busy || m.anims.currentAnim?.key === "nvsc-idle" || m.play("nvsc-idle"); return }
+  if (o.busy) return;
+  const st = S.__nvSt, alive = e => e && e.active && !e.dead && (e.hp ?? 1) > 0;
+  const L = (S.enemies?.getChildren?.() || []).concat([S.boss, st?.go?.a, st?.go?.b].filter(Boolean));
+  let tg = null, bd = 1e9;
+  for (const e of L) { if (!alive(e) || Math.hypot(e.x - P.x, e.y - P.y) > NV_SC.leash) continue; const d = Math.hypot(e.x - m.x, e.y - m.y); if (d < bd) { bd = d; tg = e } }
+  let gx, gy, stop;
+  if (tg) { const side = m.x < tg.x ? -1 : 1; gx = tg.x + side * (NV_SC.reach - 8); gy = tg.y; stop = 6 }
+  else { const side = P.flipX ? 1 : -1; gx = P.x + side * 54; gy = P.y - 10; stop = NV_SC.follow * .5; if (dH < NV_SC.follow) { m.anims.currentAnim?.key !== "nvsc-idle" && m.play("nvsc-idle"); m.setFlipX(P.x < m.x); return } }
+  const dx = gx - m.x, dy = gy - m.y, d = Math.hypot(dx, dy);
+  if (tg && Math.abs(tg.x - m.x) < NV_SC.reach + 6 && Math.abs(tg.y - m.y) < 22) {          // golpe
+    if (S.time.now < (o.cdU || 0)) { m.anims.currentAnim?.key !== "nvsc-idle" && m.play("nvsc-idle"); m.setFlipX(tg.x < m.x); return }
+    o.busy = 1; o.cdU = S.time.now + NV_SC.cd; m.setFlipX(tg.x < m.x); m.play("nvsc-atk");
+    S.time.delayedCall(230, () => {
+      if (!m.active || !alive(tg) || Math.abs(tg.x - m.x) > NV_SC.reach + 20 || Math.abs(tg.y - m.y) > 34) return;
+      const boss = tg === S.boss || tg === st?.go?.a || tg === st?.go?.b, base = Math.max(2, (S.stats?.total?.damage || 3) * .7), dmg = Math.max(1, Math.round(base * (boss ? .5 : 1)));
+      try { tg.takeDamage(dmg, null, 0); o.hits = (o.hits || 0) + 1 } catch (e) {}
+      try { S.effects?.burstTinted?.(tg.x, tg.y - 8, 0xe8d0a0, 8); S.effects?.floatText?.(tg.x, tg.y - 30, `${dmg}`, "#f0c070", 11) } catch (e) {}
+      S.game.audioEngine?.sfx?.("sfx-hit");
+    });
+    m.once("animationcomplete", () => { o.busy = 0; m.active && m.play("nvsc-idle") });
+    return;
+  }
+  if (d <= stop) { m.anims.currentAnim?.key !== "nvsc-idle" && m.play("nvsc-idle"); tg && m.setFlipX(tg.x < m.x); return }
+  const v = NV_SC.spd * dt / 1e3, sx = dx / d * Math.min(v, d), sy = dy / d * Math.min(v, d);
+  let mv = !1;
+  if (free(m.x + sx, m.y + sy)) { m.x += sx; m.y += sy; mv = !0 } else if (free(m.x + sx, m.y)) { m.x += sx; mv = Math.abs(sx) > .05 } else if (free(m.x, m.y + sy)) { m.y += sy; mv = Math.abs(sy) > .05 }
+  m.setFlipX(dx < 0); m.anims.currentAnim?.key !== "nvsc-run" && m.play("nvsc-run");
+  o.stuck = mv ? 0 : (o.stuck || 0) + dt;
+  if (o.stuck > 1200 && dH > 200) {                                                             // preso: reaparece atrás do herói
+    o.stuck = 0; const side = P.flipX ? 1 : -1;
+    for (const k of [1, 2, 3, -1, -2]) { const x = P.x + side * 40 * k, y = P.y; if (free(x, y)) { o.busy = 1; S.tweens.add({ targets: m, alpha: 0, duration: 160, onComplete: () => { m.setPosition(x, y); S.tweens.add({ targets: m, alpha: 1, duration: 200, onComplete: () => { o.busy = 0 } }) } }); break } }
+  }
+}
 function __nvMate(S) {
   const st = S.__nvSt, T = 32; if (st.mate) return;
   const make = () => {
     if (st.mate || !S.sys.displayList) return;
+    const ally = S.textures.exists("nv-scarps-ally"); ally && __nvScAnims(S);
     const put = (x, y) => {
-      const m = S.add.image(x, y, "nv-scarps").setOrigin(.5, .95).setScale(.56).setDepth(y).setTint(0xeadcd2).setAngle(-3);
       const sh = S.add.ellipse(x, y, 26, 7, 0, .32).setDepth(y - 1);
+      if (ally) { const m = S.add.sprite(x, y, "nv-scarps-ally", 0).setOrigin(.5, .97).setScale(.56).setDepth(y).play("nvsc-idle"); return { m, sh } }
+      const m = S.add.image(x, y, "nv-scarps").setOrigin(.5, .95).setScale(.56).setDepth(y).setTint(0xeadcd2).setAngle(-3);
       S.tweens.add({ targets: m, scaleY: m.scaleY * 1.025, duration: 1100, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
       return { m, sh };
     };
     st.mate = put(50 * T, 37 * T + 8);
-    const U = () => { const P = S.player; if (!P) return; for (const o of [st.mate, st.mateHold]) o && o.m.setFlipX(P.x < o.m.x) };
+    const U = (t, dt) => { const P = S.player; if (!P) return;
+      for (const o of [st.mate, st.mateHold]) { if (!o) continue; if (ally) { try { __nvScTick(S, o, Math.min(dt || 16, 50)) } catch (e) {} } else o.m.setFlipX(P.x < o.m.x) } };
     S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
     st.mateHoldOn = () => { if (!st.mateHold) st.mateHold = put(NV_HO.scarps[0] * T, NV_HO.scarps[1] * T + 30) };
   };
-  if (S.textures.exists("nv-scarps") && S.textures.exists("scarps-p-talk")) make();
-  else { S.textures.exists("nv-scarps") || S.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); S.textures.exists("scarps-p-talk") || S.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); S.load.once("complete", make); S.load.start() }
+  const need = [["nv-scarps", "image", "assets/pixel-art/navio/scarps-prov.png"], ["scarps-p-talk", "image", "assets/pixel-art/navio/scarps-p-talk.png"], ["nv-scarps-ally", "sheet", "assets/pixel-art/navio/scarps-ally.png"]].filter(([k]) => !S.textures.exists(k));
+  if (!need.length) return make();
+  for (const [k, t, u] of need) t === "sheet" ? S.load.spritesheet(k, u, { frameWidth: 128, frameHeight: 128 }) : S.load.image(k, u);
+  S.load.once("complete", make); S.load.start();
 }
 /* ── ganchos na cena Game ── */
 if (typeof Sd !== "undefined" && !Sd.prototype.__nvHook) {
