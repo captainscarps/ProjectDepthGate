@@ -76,9 +76,9 @@ function __bossAnimFix(S) { try { const A = S.anims, T = S.textures;
       d?.frames && A.create({ key: k, frames: d.frames.map(f => ({ key: t, frame: f })), frameRate: d.frameRate, repeat: d.repeat }) } } } catch (e) { console.warn("[chefes] animações", e) } }
 window.__bossNeed = __bossNeed;
 function __bossOfLevel(d) {
-  // p216.175: "Continuar" no navio chega como campanha da floresta e só vira navio no create — sem isto a fase carregava
-  // só o chefe da floresta e soltava as Górgonas, que nasciam como quadrado verde (textura faltando)
-  if (d?.restore?.navioCp?.on && !d.endless && !d.isDorfCave) return null;
+  // p216.180: o navio não usa folhas de outros chefes (as Sereias das Profundezas têm folha própria, carregada pelo
+  // navio.js na hora). "Continuar" no navio chega como campanha da floresta e só vira navio no create.
+  if ((d?.isNavio || d?.restore?.navioCp?.on) && !d.endless && !d.isDorfCave) return [];
   if (!d || d.endless || d.isRift || d.rift || d.castleFloor || d.isNavio || d.abyss || d.restoreEndless || !d.levelId) return null;
   const lv = (typeof ki !== "undefined" && ki[d.levelId]) || null; if (!lv || d.levelId === "castle") return null;
   const keys = new Set(); for (const r of lv.rooms || []) { r.boss && keys.add(r.boss); for (const b of r.bossRush || []) b?.key && keys.add(b.key) }

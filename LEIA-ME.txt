@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.179 · cache ded-web-v6.26.0-scarps-aliado)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.180 · cache ded-web-v6.26.1-sereias)
+
+P216.180 — SEREIAS DAS PROFUNDEZAS NO LUGAR DAS GÓRGONAS (NAVIO, PARTE 8)
+- Arte nova a partir da referência do usuário (scripts/art-src/sereias/sereia-ref.png, fundo recortado e reduzida a
+  128 px) com animações do PixelLab (scripts/gerar_sereias.py): flutuando, avançando, golpe de garras com rastro,
+  grito (preparo/fase/especial), dano e morte. Folhas assets/pixel-art/bosses/boss-sereia-a.png (cores originais,
+  verde-água e roxo) e boss-sereia-b.png (carmesim: cabelo e escamas vermelho-sangue, barbatanas azul-escuras),
+  montadas por scripts/build_sereias.py.
+- Chefes SEREIA_A "Ligeia" (golpes da Górgona das Ruínas) e SEREIA_B "Partênope" (golpes da Górgona da Floresta),
+  registrados na hora da luta e fora de sorteios (implemented: false). A arte carrega só no navio, passando pelo
+  filtro de memória; o navio não carrega mais folhas de outros chefes (__bossOfLevel → []).
+- Textos: "Sereias das Profundezas · Ligeia e Partênope", objetivo "Derrote as duas Sereias", "AS SEREIAS CAÍRAM".
+  Falas da cena n8 reescritas e regravadas (Scarps/Sergio e Guardiã, pt e en). Família de som feminina p/ "sereia".
+- Barra de chefe: nome comprido reduz até caber antes dos números de vida (hud-kit.js).
 
 P216.179 — CAPITÃO SCARPS LUTA AO LADO DO HERÓI NO NAVIO
 - Animações novas no PixelLab (scripts/gerar_scarps_aliado.py, a partir da arte dele): parado (9 quadros), correndo

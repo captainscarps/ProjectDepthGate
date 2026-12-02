@@ -629,8 +629,30 @@ function __nvGoDeck(S, cb) {
     S.__nvArea = null; cam.fadeIn(500); S.uiOpen = !1; cb?.();
   });
 }
-/* ── parte 8: as Irmãs Górgonas — ao cair Morvan a fenda não fecha; ela se abre no convés, na proa, e dela sobem
-   duas górgonas (as do jogo: a das Ruínas e a da Floresta). Quando uma cai, a outra entra em fúria. ── */
+/* ── parte 8: as Sereias das Profundezas — ao cair Morvan a fenda não fecha; ela se abre no convés, na proa, e dela
+   sobem duas sereias irmãs, Ligeia (verde-água) e Partênope (carmesim). Quando uma cai, a outra entra em fúria.
+   p216.180: eram as Górgonas (chefes das Ruínas e da Floresta). Arte própria do PixelLab (scripts/gerar_sereias.py →
+   build_sereias.py): folhas boss-sereia-a/-b 128×128, 9 colunas — idle 0–8, nado 9–17, garras 18–26, grito 27–35,
+   dano 36–40, morte 45–53. Ligeia usa os golpes da Górgona das Ruínas e Partênope os da Górgona da Floresta. ── */
+const NV_SER_ANIMS = { idle: { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8], frameRate: 8, repeat: -1 }, walk: { frames: [14, 15, 16, 17, 16, 15], frameRate: 9, repeat: -1 },
+  attack: { frames: [19, 20, 21, 22, 23, 24, 25, 26], frameRate: 14, repeat: 0 }, hurt: { frames: [37, 38, 39, 40], frameRate: 12, repeat: 0 },
+  death: { frames: [46, 47, 48, 49, 50, 51, 52, 53], frameRate: 7, repeat: 0 }, windup: { frames: [28, 29, 30, 31], frameRate: 10, repeat: 0 },
+  strike: { frames: [21, 22, 23, 24, 25, 26], frameRate: 15, repeat: 0 }, phase: { frames: [31, 32, 33, 34, 35], frameRate: 8, repeat: 0 },
+  special: { frames: [32, 33, 34, 35], frameRate: 8, repeat: -1 } };
+function __nvSerDefs() {   // na hora da luta (a tabela de chefes fica pronta depois deste trecho); fora dos sorteios (implemented: false)
+  Yt.SEREIA_A || (Yt.SEREIA_A = { ...Yt.ANCIENT_COLOSSUS, name: "Ligeia", texture: "boss-sereia-a", scale: 1.15, implemented: !1, anims: NV_SER_ANIMS });
+  Yt.SEREIA_B || (Yt.SEREIA_B = { ...Yt.WILD_ENT, name: "Partênope", texture: "boss-sereia-b", scale: 1.15, implemented: !1, anims: NV_SER_ANIMS });
+}
+function __nvSerLoad(S, cb) {
+  __nvSerDefs();
+  const mkA = () => { for (const t of ["boss-sereia-a", "boss-sereia-b"]) for (const [e, d] of Object.entries(NV_SER_ANIMS)) { const k = `${t}-${e}`; S.anims.exists(k) && S.anims.get(k).frames.length || (S.anims.remove(k), S.anims.create({ key: k, frames: d.frames.map(f => ({ key: t, frame: f })), frameRate: d.frameRate, repeat: d.repeat })) } };
+  const need = ["boss-sereia-a", "boss-sereia-b"].filter(k => !S.textures.exists(k));
+  if (!need.length) { mkA(); return cb() }
+  // o filtro de memória (limpeza-assets.js) barra folhas "boss-" carregadas fora da hora: estas passam por ele
+  const byp = d => { try { __hBypass += d } catch (e) {} }; byp(1);
+  try { for (const k of need) S.load.spritesheet(k, `assets/pixel-art/bosses/${k}.png`, { frameWidth: 128, frameHeight: 128 }) } finally { byp(-1) }
+  S.load.once("complete", () => { mkA(); cb() }); S.load.start();
+}
 const NV_GO = { rift: [106, 40], arena: { x1: 94, x2: 134, y1: 34.6, y2: 44.2 } };
 function __nvGorgons(S) {
   const st = S.__nvSt, T = 32, cam = S.cameras.main; st.p = 8; __nvCp(S, 8); __nvRiftTex(S);
@@ -640,20 +662,18 @@ function __nvGorgons(S) {
   S.tweens.add({ targets: G.rift, scaleX: 1.5, scaleY: 1.3, duration: 1200, ease: "Back.easeOut", onComplete: () => S.tweens.add({ targets: G.rift, angle: { from: -4, to: 4 }, scaleX: { from: 1.4, to: 1.6 }, duration: 900, yoyo: !0, repeat: -1 }) });
   S.tweens.add({ targets: G.riftGl, scale: 2.4, duration: 1200 });
   cam.shake(1200, .008); S.game.audioEngine?.sfx?.("sfx-boss-intro");
-  // p216.175: garante a arte das Górgonas antes de elas nascerem (se faltar, carrega e só então chama)
-  const need = () => { try { return window.__bossNeed ? window.__bossNeed(S, ["boss-gorgon", "boss-gorgon-forest"]) : 0 } catch (e) { return 0 } };
-  S.time.delayedCall(1500, () => need() ? (S.load.once("complete", go), S.load.start()) : go());
+  S.time.delayedCall(1500, () => __nvSerLoad(S, go));   // a arte das sereias carrega antes de elas nascerem
   const go = () => {
     const A = NV_GO.arena, ab = { x1: A.x1 * T, x2: A.x2 * T, y1: A.y1 * T, y2: A.y2 * T }, mk = (key, dx, nm, sub) => {
-      let b = null; try { b = S.spawnBoss(key, rx + dx, ry + 10, {}) } catch (e) { console.warn("[navio] górgona", e) }
+      let b = null; try { b = S.spawnBoss(key, rx + dx, ry + 10, {}) } catch (e) { console.warn("[navio] sereia", e) }
       if (!b) return null; b.arenaBounds = ab; b.maxHp = b.hp = Math.max(30, Math.round(b.maxHp * .7)); b.data_ = { ...b.data_, name: nm, subtitle: sub };
       b.setAlpha(0); S.tweens.add({ targets: b, alpha: 1, duration: 700 }); const u0 = b.update; b.update = function (...q) { if (!this.__nvMine) return; return u0.apply(this, q) }; S.effects?.burstTinted?.(b.x, b.y, 0xa040ff, 24); S.effects?.shockwaveRing?.(b.x, b.y, 80); return b };
-    G.a = mk("ANCIENT_COLOSSUS", -70, __L3("Euríale", "Euryale", "Euríale"), __L3("Górgona do Mar", "Gorgon of the Sea", "Gorgona del Mar"));
-    G.b = mk("WILD_ENT", 70, __L3("Esteno", "Stheno", "Esteno"), __L3("Górgona da Fenda", "Gorgon of the Rift", "Gorgona de la Grieta"));
+    G.a = mk("SEREIA_A", -70, "Ligeia", __L3("Sereia do Abismo", "Siren of the Abyss", "Sirena del Abismo"));
+    G.b = mk("SEREIA_B", 70, __L3("Partênope", "Parthenope", "Parténope"), __L3("Sereia Carmesim", "Crimson Siren", "Sirena Carmesí"));
     if (G.a && G.b) { S.boss2 = G.a; try { S.physics.add.collider(G.a, G.b) } catch (e) {} }   // as duas não se sobrepõem
     G.max = (G.a?.maxHp || 0) + (G.b?.maxHp || 0);
     S.game.audioEngine?.sfx?.("sfx-boss-roar"); cam.shake(500, .01);
-    S.game.events.emit("boss:spawned", __L3("Irmãs Górgonas", "Gorgon Sisters", "Hermanas Gorgonas"), __L3("Euríale e Esteno", "Euryale and Stheno", "Euríale y Esteno"));
+    S.game.events.emit("boss:spawned", __L3("Sereias das Profundezas", "Sirens of the Deep", "Sirenas de las Profundidades"), __L3("Ligeia e Partênope", "Ligeia and Parthenope", "Ligeia y Parténope"));
     __nvObj(S, "o_gorgonas", " (0/2)"); __nvObj(S, "o_gorgonas");
     G.U = () => __nvGorgonTick(S); S.events.on("postupdate", G.U); S.events.once("shutdown", () => S.events.off("postupdate", G.U));
   };
@@ -674,7 +694,7 @@ function __nvGorgonTick(S) {
 function __nvGorgonEnd(S) {
   const st = S.__nvSt, G = st.go, cam = S.cameras.main; if (G.done) return; G.done = !0;
   try { S.scene.get("UI")?.bossBar?.hide?.() } catch (e) {} S.boss2 = null;
-  S.game.events.emit("ui:banner", __L3("AS GÓRGONAS CAÍRAM", "THE GORGONS HAVE FALLEN", "LAS GORGONAS CAYERON"), "#ffd27a");
+  S.game.events.emit("ui:banner", __L3("AS SEREIAS CAÍRAM", "THE SIRENS HAVE FALLEN", "LAS SIRENAS CAYERON"), "#ffd27a");
   S.time.delayedCall(2600, () => __nvSay(S, "n8_kfim", () => __nvSay(S, "n7_fim", () => {
     cam.flash(700, 220, 180, 255); S.tweens.killTweensOf(G.rift); S.tweens.add({ targets: [G.rift, G.riftGl], scale: 0, alpha: 0, duration: 1600, ease: "Quad.easeIn" });
     S.game.events.emit("ui:banner", __L3("A FENDA SE FECHOU", "THE RIFT IS CLOSED", "LA GRIETA SE CERRÓ"), "#c9a0ff"); __nvObj(S, null); st.p = 9;
@@ -683,7 +703,7 @@ function __nvGorgonEnd(S) {
 }
 /* ── o Capitão Scarps, ferido, fica no convés dando as ordens (arte provisória: sem poses de andar/atacar) ──
    Parado ao pé do mastro grande, encostado, respirando pesado e virado para o herói. Quando o herói chega ao porão
-   ele aparece lá também (desceu mancando) para o confronto com o Morvan, e volta ao convés para as Górgonas. Não luta. */
+   ele aparece lá também (desceu mancando) para o confronto com o Morvan, e volta ao convés para as Sereias. */
 /* p216.179: Capitão Scarps luta ao lado do herói (PixelLab: scripts/gerar_scarps_aliado.py → build_scarps_aliado.py).
    Folha nv-scarps-ally (128×128, 9 colunas): 0–8 parado, 9–14 correndo, 18–25 golpe de sabre. No convés (e no porão,
    o segundo Scarps) ele acompanha o herói; com inimigos perto do herói corre até o mais próximo e golpeia. Não toma

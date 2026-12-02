@@ -253,6 +253,8 @@ window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } cat
     const W = typeof _ !== "undefined" ? _ : 640;
     // p216.175: com a barra de chefe na tela, o painel desce abaixo do "FASE n" e o nome/local do canto cabem à direita dela
     const bb = S.bossBar, pt = bb?.phaseText, bbOn = !!(pt && pt.visible && pt.alpha > .05 && bb.nameText?.visible);
+    // p216.180: nome comprido do chefe ("SEREIAS DAS PROFUNDEZAS") encostava nos números de vida — reduz até caber
+    if (bbOn && bb.numTxt?.visible) { const nt = bb.nameText; nt.setScale(1); const room = 2 * Math.min(bb.numTxt.getBounds().x - 6 - nt.x, nt.x - (bb.subText?.x ?? nt.x) + 120); nt.width > room && room > 20 && nt.setScale(room / nt.width) }
     for (const t of [S.hud?.roomText, S.hud?.statusText]) { if (!t) continue;
       if (bbOn && t.visible && t.text) { t.__bbAdj || (t.__bx = t.x, t.__bbAdj = 1); t.setScale(1);
         const L = pt.x + 14, R = W - 6, w = t.width, av = R - L;

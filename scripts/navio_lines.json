@@ -173,21 +173,21 @@
   "n8_gorgonas": [
    [
     "scarps",
-    "Pelas barbas do abismo… duas mulheres-serpente saindo da fenda na proa!",
-    "By the abyss's beard… two serpent women coming out of the rift at the bow!",
-    "Por las barbas del abismo… ¡dos mujeres serpiente saliendo de la grieta en la proa!"
+    "Pelas barbas do abismo… duas sereias subindo da fenda na proa!",
+    "By the abyss's beard… two sirens rising out of the rift at the bow!",
+    "Por las barbas del abismo… ¡dos sirenas saliendo de la grieta en la proa!"
    ],
    [
     "guardia",
-    "Górgonas! São elas que mantêm a fenda aberta. Derrube as duas e eu consigo fechar!",
-    "Gorgons! They're the ones holding the rift open. Bring both down and I can close it!",
-    "¡Gorgonas! Son ellas las que mantienen la grieta abierta. ¡Derríbalas a las dos y podré cerrarla!"
+    "Sereias das Profundezas! São elas que mantêm a fenda aberta. Não dê ouvidos ao canto delas: derrube as duas e eu consigo fechar!",
+    "Sirens of the Deep! They're the ones holding the rift open. Don't heed their song: bring both down and I can close it!",
+    "¡Sirenas de las Profundidades! Son ellas las que mantienen la grieta abierta. No escuches su canto: ¡derríbalas a las dos y podré cerrarla!"
    ],
    [
     "scarps",
-    "Duas górgonas no meu convés? Acaba com elas, herói, que eu seguro o leme!",
-    "Two gorgons on my deck? Finish them, hero, I'll hold the helm!",
-    "¿Dos gorgonas en mi cubierta? ¡Acaba con ellas, héroe, que yo sostengo el timón!"
+    "Duas sereias no meu convés? Tapa os ouvidos, herói, e vamos acabar com elas juntos!",
+    "Two sirens on my deck? Cover your ears, hero, and let's finish them together!",
+    "¿Dos sirenas en mi cubierta? ¡Tápate los oídos, héroe, y acabemos con ellas juntos!"
    ]
   ],
   "n8_kfim": [
@@ -293,9 +293,9 @@
    "Derrota a Morvan"
   ],
   "o_gorgonas": [
-   "Derrote as duas Górgonas",
-   "Defeat both Gorgons",
-   "Derrota a las dos Gorgonas"
+   "Derrote as duas Sereias",
+   "Defeat both Sirens",
+   "Derrota a las dos Sirenas"
   ]
  }
 }

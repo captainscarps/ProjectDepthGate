@@ -12,7 +12,7 @@ function __sfxFam(e, kind) {
     const k = String(e?.data_?.key || e?.typeKey || e?.def?.key || "").toUpperCase(), t = String(e?.data_?.texture || e?.def?.texture || e?.texture?.key || "").toLowerCase(),
       n = String(e?.data_?.name || "").toLowerCase(), all = k + " " + t + " " + n;
     const T = re => re.test(all);
-    if (T(/WITCH|HARPY|HARPIA|GORGON|GÓRGONA|NECRO.?QUEEN|RAINHA|BANSHEE|MEDUSA|SIREN|GUARDIAN-FALLEN|ELYNDRA|BRUXA|CRONE|VELHA/i)) f = "female";
+    if (T(/WITCH|HARPY|HARPIA|GORGON|GÓRGONA|NECRO.?QUEEN|RAINHA|BANSHEE|MEDUSA|SIREN|SEREIA|GUARDIAN-FALLEN|ELYNDRA|BRUXA|CRONE|VELHA/i)) f = "female";
     else if (T(/MIMIC/i)) f = "mimic";
     else if (T(/DRAGON_PRIEST|DRAGON_KNIGHT|dragon-priest|dragon-knight|CULTIST|ZEALOT|ASHBLADE|VAMPIRE|ANUBIS|SAGE|TENGU|ANHANG|SACERDOTE|CAVALEIRO/i)) f = "human";
     else if (T(/DRAGON|WYRM|DRAKE|DRAG[ÃA]O/i)) f = "dragon";
@@ -35,7 +35,7 @@ function __sfxFam(e, kind) {
 function __bossVoice(e) {
   const t = String(e?.data_?.texture || e?.texture?.key || "").toLowerCase(), n = String(e?.data_?.name || "").toLowerCase(), a = t + " " + n;
   if (/drag|wyrm/.test(a)) return null;
-  if (/necro-queen|gorgon|górgona|guardian-fallen|elyndra|witch|bruxa|crone|velha|harp|rainha|queen|medusa/.test(a)) return "sfx-boss-laugh-female";
+  if (/necro-queen|gorgon|górgona|guardian-fallen|elyndra|witch|bruxa|crone|velha|harp|rainha|queen|medusa|sereia/.test(a)) return "sfx-boss-laugh-female";
   if (/tengu|anhang|priest|sacerdote|cultist|knight|cavaleiro|vampir|reaper|ceifador|lich|king|rei |warlock|bruxo/.test(a)) return "sfx-boss-laugh-male";
   return "sfx-boss-roar";
 }
