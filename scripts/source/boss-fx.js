@@ -4,7 +4,7 @@
    - sopro de fogo em jato, garras com cortes, pisões com poeira, rachaduras e destroços
    - segunda fase com clarão, onda e aura do elemento do chefe; morte com explosão do elemento
    Usa a biblioteca __FX (fx-lib.js). */
-const __BEL = { DRAGON_ANCIENT: "fire", MAGMA_TITAN: "fire", LAVA_GOLEM: "fire", FROST_WARDEN: "ice", PALE_DRAGON: "ice", REAPER: "shadow",
+const __BEL = { DRAGON_ANCIENT: "fire", MAGMA_TITAN: "fire", LAVA_GOLEM: "fire", FROST_WARDEN: "ice", PALE_DRAGON: "fire", REAPER: "shadow",
   ABYSS_GUARDIAN: "shadow", ANHANGA: "shadow", FOX_WITCH: "arcane", CASTLE_LORD: "shadow", BEHOLDER: "arcane", CERBERUS: "fire",
   SATYR_SISTERS: "poison", ANCIENT_COLOSSUS: "holy", FOREST_ENT: "poison", WILD_ENT: "poison", RIVER_TENGU: "lightning" };
 function __bossEl(b) { return __BEL[b?.typeKey] ?? __fxElOf({ id: b?.typeKey, name: b?.data_?.name, texture: b?.data_?.texture }) ?? "shadow" }

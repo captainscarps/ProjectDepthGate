@@ -1,4 +1,21 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.180 · cache ded-web-v6.26.1-sereias)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.181 · cache ded-web-v6.26.2-dragoes)
+
+P216.181 — DRAGÕES REFEITOS: ANCIÃO (FORTALEZA, VERMELHO) E PÁLIDO (VULCÃO, CINZA), COM ATAQUES VOADORES E DE FOGO
+- Arte nova a partir da referência do usuário (scripts/art-src/dragao/dragao-ref.png → 256 px) com animações do
+  PixelLab (scripts/gerar_dragao.py): parado, andando, mordida/garra, sopro de fogo, cuspe de bola de fogo, voo,
+  rugido, dano e morte. Folhas boss-dragon3.png (vermelho) e boss-pale-dragon.png (cinza com brasas nas pontas dos
+  espinhos), 8 colunas × 9 linhas (2048 × 2304 — a antiga tinha 8192 de largura, acima do limite dos celulares),
+  paleta de 256 cores (~750 KB). scripts/build_dragoes.py.
+- dragoes.js (novo bloco): escala 1,15, animações novas e ataques novos nos dois — FIREBALL_VOLLEY (cospe 3 bolas de
+  fogo em arco, cada uma com aviso no chão), SKY_STRAFE (levanta voo, marca a faixa na altura do herói, atravessa a
+  arena deixando rastro de explosões e pousa) e FLYOVER cuspindo bolas de fogo do alto. Rugido em pé de asas abertas e
+  sopro começando com a inspiração. Em voo o dragão sobe na tela e a sombra fica no chão. Troca de fase ou morte
+  cancelam o ataque em andamento. Definições aplicadas também na hora do chefe nascer (o Pálido é criado depois, a
+  partir do Ancião) com animações refeitas.
+- O Pálido agora voa (o desvio antigo trocava o voo por um impacto no chão e chamava damageSystem.circle, que não
+  existe); elemento/efeitos de fogo (era gelo); descrição do bestiário nova; subtítulo "O Pesadelo das Cinzas".
+- chefes-golpes.js: os dois dragões saíram da lista de preparo/golpe antigos (tocavam a arte velha por cima); folhas
+  bosses/anim/boss-dragon3-* e boss-pale-dragon-* removidas. Cena de história usa o quadro de voo novo (40).
 
 P216.180 — SEREIAS DAS PROFUNDEZAS NO LUGAR DAS GÓRGONAS (NAVIO, PARTE 8)
 - Arte nova a partir da referência do usuário (scripts/art-src/sereias/sereia-ref.png, fundo recortado e reduzida a

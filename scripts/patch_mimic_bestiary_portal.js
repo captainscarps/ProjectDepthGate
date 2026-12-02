@@ -148,7 +148,7 @@ const LORE_OLD = 'const __BK_LORE = {';
 const LORE_NEW = `const __BK_LORE = {
   MIMIC: "Monstro disfarçado de baú de tesouro ancestral. Espera pacientemente que aventureiros gananciosos toquem sua fechadura antes de revelar suas presas e devorá-los.",
   BEHOLDER: "Uma aberração cósmica flutuante dotada de um olho central descomunal capaz de disparar feixes desintegradores de energia escura.",
-  PALE_DRAGON: "O dragão das cinzas pálidas. Uma aparição colossal que vaga pelas profundezas exalando tempestades de chamas frias e meteoros espectrais.",
+  PALE_DRAGON: "O dragão cor de cinza da caldeira do vulcão. Sobrevoa a lava, cospe bolas de fogo e rasga o chão com rasantes em chamas; quando enfurecido, faz chover meteoros.",
   CERBERUS: "A besta tricéfala do submundo. Extremamente rápida e feroz, avança em investidas implacáveis rasgando o chão com suas garras ardentes.",`;
 
 if (!s.includes('MIMIC: "Monstro disfarçado')) {

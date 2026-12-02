@@ -5,11 +5,12 @@
    • Efeitos em pixel art no lugar dos círculos/flashes: impacto no chão (pancada), onda de choque, garra/corte,
      rocha caindo, explosão de fogo, estilhaços de gelo, magia sombria, poeira da investida e a runa de aviso por baixo
      dos avisos circulares. Folhas assets/pixel-art/fx/boss/<efeito>.png.                                              */
-const __BG_BOSS = { "boss-minotaur": 128, "boss-gorgon": 128, "boss-lava-golem": 128, "boss-magma-titan": 128, "boss-icegolem": 128, "boss-dragon3": 256,
-  "boss-anhanga": 72, "boss-gorgon-forest": 128, "boss-necro-queen": 128, "boss-cerberus": 128, "boss-pale-dragon": 256, "boss-ent": 128,
+/* p216.181: os dois dragões saíram daqui — têm preparo, golpe, sopro, cuspe, voo e rugido próprios (dragoes.js) */
+const __BG_BOSS = { "boss-minotaur": 128, "boss-gorgon": 128, "boss-lava-golem": 128, "boss-magma-titan": 128, "boss-icegolem": 128,
+  "boss-anhanga": 72, "boss-gorgon-forest": 128, "boss-necro-queen": 128, "boss-cerberus": 128, "boss-ent": 128,
   "boss-observer": 128, "boss-guardian-fallen": 256, "boss-tengu": 128 };
 /* sabor do efeito de área de cada chefe */
-const __BG_FLAV = { "boss-lava-golem": "fire", "boss-magma-titan": "fire", "boss-dragon3": "fire", "boss-pale-dragon": "ice", "boss-icegolem": "ice",
+const __BG_FLAV = { "boss-lava-golem": "fire", "boss-magma-titan": "fire", "boss-dragon3": "fire", "boss-pale-dragon": "fire", "boss-icegolem": "ice",
   "boss-necro-queen": "dark", "boss-observer": "dark", "boss-guardian-fallen": "dark", "boss-tengu": "dark", "boss-anhanga": "dark" };
 const __BG_FX = { impact: 128, shock: 128, slash: 128, rock: 128, fire: 128, ice: 128, dark: 128, warn: 128, dust: 64 };
 /* quadros usados de cada efeito (a IA às vezes deixa um quadro parado no começo ou um borrão no fim) */
