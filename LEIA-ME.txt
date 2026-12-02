@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.183 · cache ded-web-v6.26.4-navio-continuar)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.184 · cache ded-web-v6.26.5-sereias-dano)
+
+P216.184 — AS DUAS SEREIAS LEVAM DANO ATÉ O FIM
+- A lista de alvos do herói (combat.getTargets: golpes, flechas, magias, explosões) só tinha o chefe principal da cena;
+  a segunda sereia (S.boss2) nunca levava dano. E quando uma morria, onBossDefeated zerava S.boss depois de a missão
+  ter apontado para a sobrevivente — a última sereia ficava fora dos alvos.
+- navio.js: no navio a lista inclui S.boss2; __nvGorgonTick mantém a cada quadro as sereias vivas em S.boss/S.boss2.
+  Testado com Arqueiro e Guerreiro, nas duas ordens de morte: a última leva dano, morre e a missão termina.
 
 P216.183 — NAVIO PELO "CONTINUAR" SEM QUADRADOS VERDES
 - navio.js (preload): as peças do pacote do navio (tf/*.png) só carregavam com isNavio nos dados da cena, mas o

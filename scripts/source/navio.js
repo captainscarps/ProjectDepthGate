@@ -681,9 +681,17 @@ function __nvGorgons(S) {
     G.U = () => __nvGorgonTick(S); S.events.on("postupdate", G.U); S.events.once("shutdown", () => S.events.off("postupdate", G.U));
   };
 }
+/* p216.184: no navio as duas sereias são alvo (a lista de alvos do herói — golpes, flechas, magias, explosões — só tinha
+   o chefe principal; a segunda sereia nunca levava dano) */
+if (typeof dh !== "undefined" && !dh.prototype.__nvT2) { dh.prototype.__nvT2 = 1; const GT = dh.prototype.getTargets;
+  dh.prototype.getTargets = function () { const r = GT.apply(this, arguments), S = this.scene, b2 = S?.boss2;
+    if (S?.isNavio && b2 && b2.active && !b2.dead && !r.includes(b2)) r.push(b2); return r } }
 function __nvGorgonTick(S) {
   const st = S.__nvSt, G = st.go; if (!G || G.done || !G.a && !G.b) return;
   const dead = b => !b || b.dead || b.hp <= 0, L = [G.a, G.b];
+  // p216.184: o herói só acerta o chefe principal da cena (combat.getTargets) e o jogo zera esse chefe quando um morre
+  // (onBossDefeated) — a última sereia ficava fora dos alvos e não levava dano. A cada quadro as vivas ficam registradas.
+  { const viv = L.filter(b => !dead(b) && b.active); if (viv.length) { viv.includes(S.boss) || (S.boss = viv[0]); S.boss2 = viv.find(b => b !== S.boss) || null } }
   // fora de uma sala de chefe o jogo não move as duas direito: as duas são atualizadas só aqui, com o tempo real do quadro
   if (!S.uiOpen && S.state === "playing") for (const b of L) if (b && b.active && !b.dead) { try { b.__nvMine = 1; b.update(Math.min(S.game.loop.delta, 50) / 1000, S.player) } catch (e) {} finally { b.__nvMine = 0 } }
   const hp = L.reduce((n, b) => n + (dead(b) ? 0 : Math.max(0, b.hp)), 0), cut = L.filter(dead).length;
