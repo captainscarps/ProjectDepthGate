@@ -52,3 +52,36 @@ try{window.__bestiaryOpenG=__bestiaryOpen}catch(e){}
   const B0 = __bkEntries;
   __bkEntries = function () { return B0().filter(e => e.boss || (e.d && typeof e.d === "object" && e.d.maxHp && e.d.texture)) };
 }
+/* ══ p216.185: chefes novos no livro e página que não passa do número ══════════════════════════════════════════════ */
+Object.assign(__BK_ATK, { FIREBALL_VOLLEY: "Rajada de bolas de fogo", SKY_STRAFE: "Rasante de fogo", GROUND_SHATTER: "Chão rachado",
+  METEOR: "Meteoros", SUMMON: "Invocação", FRONTAL_CONE: "Golpe em cone", SHOCK_WAVE: "Onda de choque" });
+Object.assign(__BK_LORE, {
+  SEREIA_A: "Ligeia, a mais velha das Sereias das Profundezas. Subiu da fenda que se abriu no Corvo do Mar e é ela quem a mantém aberta. Rasga com as garras e enfeitiça com o canto — quem para para ouvir não volta a lutar.",
+  SEREIA_B: "Partênope, a irmã carmesim. Mais rápida e mais cruel que Ligeia, cerca o alvo enquanto a irmã canta. Quando uma das duas cai, a outra entra em fúria."
+});
+Object.assign(__BK_EXTRA_WHERE, { SEREIA_A: "Corvo do Mar — missão do Capitão Scarps", SEREIA_B: "Corvo do Mar — missão do Capitão Scarps" });
+["SEREIA_A", "SEREIA_B"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));   // antes da Guardiã (último)
+// definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
+setTimeout(() => {
+  try { for (const k of ["boss-sereia-a", "boss-sereia-b"]) __BDEF.has(k) || __BDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/bosses/${k}.png`, cfg: { frameWidth: 128, frameHeight: 128 } }) } catch (e) {}
+  try { typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {}
+  try { typeof __dgDefs === "function" && __dgDefs() } catch (e) {}
+}, 0);
+// o Dragão Pálido é criado depois do carregamento: ao abrir o livro, as definições novas são aplicadas de novo
+{ const E0 = __bkEntries; __bkEntries = function () { try { typeof __dgDefs === "function" && __dgDefs(); typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {} const out = E0.apply(this, arguments);
+    // lugares repetidos ("Vulcão de Cinzas" e "Vulcão de Cinzas (Caldeira)…") viram um só
+    for (const e of out) if (e.where?.length > 1) { const w = [...new Set(e.where)]; e.where = w.filter(x => !w.some(y => y !== x && y.includes(x))) }
+    return out } }
+{ const P = __BookScene.prototype, T1 = P.T, PR = P.pageEntryR;
+  // página com texto demais (chefe com muitos ataques e lugares): refaz mais compacta até caber acima do número da página
+  P.T = function (c, x, y, s, size = 9, color, o = {}) { const k = this.__cmp || 0; if (k && c === this.R) { size -= .45 * k; o = { ...o, ls: Math.max(0, (o.ls ?? 2) - k) } } return T1.call(this, c, x, y, s, size, color, o) };
+  // nomes dos golpes das sereias no jeito delas (as duas usam os golpes das Górgonas)
+  const SER = { SLAM: "Golpe de garras", ROCKS: "Chuva do abismo", SHOCKWAVE: "Grito das profundezas", CHARGE: "Bote da cauda", PROJECTILE: "Canto que fere", AREA_BLAST: "Redemoinho" };
+  P.pageEntryR = function (e) {
+    if (/^SEREIA_/.test(e?.k || "") && !this.__ser) { const old = {}; for (const k in SER) { old[k] = __BK_ATK[k]; __BK_ATK[k] = SER[k] } this.__ser = 1;
+      try { return P.pageEntryR.apply(this, arguments) } finally { Object.assign(__BK_ATK, old); this.__ser = 0 } }
+    this.__cmp = 0; const n0 = this.R.list.length; let r = PR.apply(this, arguments);
+    for (let k = 1; k <= 4 && this.__overflow; k++) { for (const o of this.R.list.slice(n0)) o.destroy(); this.__cmp = k; r = PR.apply(this, arguments) }
+    this.__cmp = 0; return r;
+  };
+}

@@ -20,3 +20,12 @@ const __GW_V2 = ["gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-p
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
   for (const k of __GW_V2) this.textures.exists(k + "-v2") || L.spritesheet(k + "-v2", `assets/pixel-art/enemies/v2/${k}.png`, { frameWidth: 64, frameHeight: 64 });
   L.setPath(op) } catch (e) {} return r }}
+/* p216.185: virar para o lado certo. As folhas -v2 olham para a direita e o jogo vira o desenho pela direção em que o
+   inimigo anda; parado (a bruxa ataca de longe e espera) ou preparando/dando o golpe, olha para o herói — antes um trecho
+   antigo do cemitério (das folhas de 8 direções) travava o desenho sem virar e eles andavam de costas para a esquerda. */
+{ const U0 = lh.prototype.update;
+  lh.prototype.update = function () { const r = U0.apply(this, arguments);
+    try { if (!this.dead && this.active && /^gw-.*-v2$/.test(this.data_?.texture || "")) { const v = this.body?.velocity, P = this.scene.player, st = this.ai?.state;
+      if (v && Math.abs(v.x) > 6 && st !== "telegraph" && st !== "attack" && st !== "cast") this.setFlipX(v.x < 0);
+      else if (P && Math.abs(P.x - this.x) > 4) this.setFlipX(P.x < this.x) } } catch (e) {}
+    return r } }

@@ -172,7 +172,9 @@ function __gyBake(B) {
 /* ─── inimigos do cemitério: direção certa + movimento procedural ─── */
 {
   const DIR = [2, 1, 0, 7, 6, 5, 4, 3]; // índice do ângulo (0=leste, sentido horário) -> quadro da folha
-  const isGw = (o) => /^gw-/.test(o.data_?.texture || "");
+  // p216.185: só as folhas antigas de 8 direções paradas. As folhas -v2 (inimigos-gw.js) têm caminhada de perfil e viram
+  // pelo jogo; este trecho forçava "sem virar" e o quadro da direção a cada quadro — andando para a esquerda, de costas
+  const isGw = (o) => /^gw-/.test(o.data_?.texture || "") && !/-v2$/.test(o.data_?.texture || "");
   // escala base guardada uma vez (a do nascimento); a cada quadro volta a ela antes da lógica do jogo
   const undo = (o) => { const f = o.__gwF; if (!f) return; o.__gwF = null; o.setScale(o.__gwB.x, o.__gwB.y); o.setAngle(0) };
   function pose(o, boss) {

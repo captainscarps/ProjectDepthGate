@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.184 · cache ded-web-v6.26.5-sereias-dano)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.185 · cache ded-web-v6.26.6-bestiario-cemiterio)
+
+P216.185 — BESTIÁRIO COM AS SEREIAS E OS DRAGÕES NOVOS; CEMITÉRIO SEM INIMIGOS DE COSTAS
+- Bestiário (bestiary-fix.js): Ligeia e Partênope como chefes (retrato, subtítulo, história, golpes com nome de sereia,
+  "Corvo do Mar — missão do Capitão Scarps"); a arte delas entra na lista de chefes carregados ao abrir o livro.
+  Ataques novos com nome (Rajada de bolas de fogo, Rasante de fogo, Chão rachado…). Ao abrir, as definições novas dos
+  dragões e das sereias são reaplicadas (o Pálido mostrava os ataques antigos). Lugares repetidos viram um só, e a
+  página da direita se refaz mais compacta quando o texto passaria do número da página (Dragão Ancião e Pálido).
+- navio.js: as sereias só são definidas com a base pronta e refazem se tiverem nascido vazias (a Partênope aparecia
+  sem números no livro).
+- Cemitério (inimigos-gw.js + trecho de graveyard.js no pacote): o módulo antigo das folhas de 8 direções ainda rodava
+  para as folhas novas -v2 e travava o desenho sem virar — andando para a esquerda, de costas. Agora só vale para as
+  folhas antigas; as novas viram pela direção em que andam e, paradas ou atacando, olham para o herói. Testado com os
+  9 inimigos (zumbi, coveiro, sudário, múmia, lobisomem, vampiro, bruxa, espantalho, abominação).
+  Obs.: graveyard.js é aplicado por patch_endless_trees.py (que não se roda); a troca foi feita direto no pacote e no
+  fonte.
 
 P216.184 — AS DUAS SEREIAS LEVAM DANO ATÉ O FIM
 - A lista de alvos do herói (combat.getTargets: golpes, flechas, magias, explosões) só tinha o chefe principal da cena;

@@ -643,8 +643,9 @@ const NV_SER_ANIMS = { idle: { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8], frameRate: 8
   strike: { frames: [21, 22, 23, 24, 25, 26], frameRate: 15, repeat: 0 }, phase: { frames: [31, 32, 33, 34, 35], frameRate: 8, repeat: 0 },
   special: { frames: [32, 33, 34, 35], frameRate: 8, repeat: -1 } };
 function __nvSerDefs() {   // na hora da luta (a tabela de chefes fica pronta depois deste trecho); fora dos sorteios (implemented: false)
-  Yt.SEREIA_A || (Yt.SEREIA_A = { ...Yt.ANCIENT_COLOSSUS, name: "Ligeia", texture: "boss-sereia-a", scale: 1.15, implemented: !1, anims: NV_SER_ANIMS });
-  Yt.SEREIA_B || (Yt.SEREIA_B = { ...Yt.WILD_ENT, name: "Partênope", texture: "boss-sereia-b", scale: 1.15, implemented: !1, anims: NV_SER_ANIMS });
+  // p216.185: só com a base pronta (e refaz se tiver nascido vazia — a Górgona da Floresta é criada depois)
+  Yt.SEREIA_A?.maxHp || !Yt.ANCIENT_COLOSSUS?.maxHp || (Yt.SEREIA_A = { ...Yt.ANCIENT_COLOSSUS, name: "Ligeia", subtitle: __L3("Sereia do Abismo", "Siren of the Abyss", "Sirena del Abismo"), texture: "boss-sereia-a", scale: 1.15, implemented: !1, anims: NV_SER_ANIMS });
+  Yt.SEREIA_B?.maxHp || !Yt.WILD_ENT?.maxHp || (Yt.SEREIA_B = { ...Yt.WILD_ENT, name: "Partênope", subtitle: __L3("Sereia Carmesim", "Crimson Siren", "Sirena Carmesí"), texture: "boss-sereia-b", scale: 1.15, implemented: !1, anims: NV_SER_ANIMS });
 }
 function __nvSerLoad(S, cb) {
   __nvSerDefs();
