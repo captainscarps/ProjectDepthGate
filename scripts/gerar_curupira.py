@@ -1,5 +1,6 @@
 """Curupira (p216.196) — chefe da aldeia nas Profundezas Amazônicas. PixelLab animate-pixminimax em 128 px.
-Fonte: scripts/art-src/curupira/src.png (conceito de generate-image-v2, olhando para a ESQUERDA). Saída: tiras <anim>.png.
+Fonte: scripts/art-src/curupira/src.png (conceito de generate-image-v2, olhando para a ESQUERDA; o pé da frente foi virado
+à mão para trás — o Curupira da lenda tem os pés virados, com os dedos apontando para as costas). Saída: tiras <anim>.png.
 Montagem: scripts/build_curupira.py → assets/pixel-art/bosses/boss-curupira.png.
 Uso: PIXELLAB_API_KEY=... python3 scripts/gerar_curupira.py [anim…]"""
 import os, sys
@@ -7,8 +8,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pixellab_api import post, job, images_of, b64
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = 128; S = os.path.join(ROOT, "scripts/art-src/curupira")
-SUBJ = ("Curupira, the guardian spirit of the Brazilian rainforest: a wiry forest spirit with dark reddish-brown skin painted with white "
-        "patterns, wild long hair made of roaring orange flames, glowing ember eyes, feet turned backwards, a loincloth of leaves and a burning wooden staff")
+SUBJ = ("Curupira, Brazilian forest spirit: wiry, reddish-brown skin with white paint, hair of roaring flames, ember eyes, "
+        "leaf loincloth, burning staff. His feet are turned BACKWARDS: toes point behind him (right), heels forward, in every frame")
 JOBS = {
  "walk": ("running forward fast in a crouched agile sprint, legs stepping quickly one after the other, the flaming hair streaming behind, staff held forward", 8),
  "idle": ("standing in a crouched guard stance, swaying, the flaming hair flickering and blazing, the staff tip burning, eyes glowing", 8),

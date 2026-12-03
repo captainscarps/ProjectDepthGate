@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.196 · cache ded-web-v6.27.7-curupira)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.197 · cache ded-web-v6.27.8-aldeia-fogo)
+
+P216.197 — CURUPIRA COM OS PÉS VIRADOS, ALDEIA EM CHAMAS E O PAJÉ
+- Curupira: animações refeitas e montagem com os pés sempre virados para trás (dedos apontando para as costas, como na
+  lenda). O conceito teve o pé da frente virado à mão; build_curupira.py espelha em volta do tornozelo todo pé que ainda
+  aponte para a frente (pes_para_tras).
+- Aldeia da Mata destruída: enquanto o Curupira vive, ocas e maloca ficam chamuscadas e pegando fogo (labaredas, brasas,
+  fumaça e luz). Ao derrotá-lo o fogo se apaga aos poucos e o Pajé (arte nova: assets/pixel-art/aldeia/paje.png,
+  scripts/gerar_paje.py → build_paje.py) sai da maloca, vai até o herói, agradece e dá a bênção (vida cheia). Num
+  "Continuar" com a aldeia já salva não há fogo e o Pajé fica perto da maloca (curupira.js).
 
 P216.196 — PROFUNDEZAS AMAZÔNICAS MAIORES: ALDEIA DA MATA E O CURUPIRA
 - A fase cresceu de 72 para 104 colunas: a leste das Pedras Pintadas há a Trilha das Ocas (inimigos da mata) e, ao norte

@@ -31812,11 +31812,86 @@ try {
 } catch (e) { console.warn("[aldeia]", e) }
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { try { __curDefs() } catch (e) {} const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
   for (const k of __ALD_TEX) this.textures.exists("ald-" + k) || L.image("ald-" + k, `assets/pixel-art/aldeia/${k}.png`);
+  this.textures.exists("npc-paje") || L.spritesheet("npc-paje", "assets/pixel-art/aldeia/paje.png", { frameWidth: 128, frameHeight: 128 });
   L.setPath(op) } catch (e) {} return r }}
 /* a fogueira da aldeia ilumina e crepita */
 { const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { if (this.levelId === "bosque" && !this.endlessRun?.()) for (const f of __ALD_FIRE) this.lighting?.addLight?.({ x: f.col * 32 + 16, y: f.row * 32 + 8, radius: 150, intensity: 1.1, flicker: 1.2, warm: !0, color: 16750130 }) } catch (e) {}
+    return r } }
+/* ─── aldeia em chamas (o Curupira queimou a aldeia) e o Pajé que agradece ───────────────────────────────────────────
+   Enquanto o Curupira vive, as ocas e a maloca estão chamuscadas e pegando fogo (labaredas, brasas, fumaça e luz).
+   Ao derrotá-lo o fogo morre aos poucos, o Pajé sai da maloca, vai até o herói, agradece e dá a bênção (vida cheia).
+   Num "Continuar" com a aldeia já salva, não há fogo e o Pajé fica perto da maloca. Folha do Pajé: aldeia/paje.png
+   (scripts/gerar_paje.py → scripts/build_paje.py): 0–7 parado · 8–15 agradece. */
+const __PAJE_FALAS = [   // curtas: a caixa da história tem 4 linhas antes do botão
+  "Guerreiro... você acalmou o Curupira.",
+  "Ele guarda a mata. Derrubaram as árvores sagradas e a fúria dele queimou a aldeia.",
+  "Leve a bênção do nosso povo até o Anhangá."
+];
+function __aldHuts(S) { return S.children.list.filter(o => o.texture && /^ald-(oca-a|oca-b|maloca)$/.test(o.texture.key)) }
+function __aldFogo(S) {
+  if (S.__aldFire) return; S.__aldFire = []; const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  if (!S.anims.exists("torch-flame-burn")) return;
+  for (const h of __aldHuts(S)) {
+    const b = h.getBounds(); h.setTint(0x6a4a3e); h.__aldTint = 1;
+    const sc = S.add.ellipse(b.centerX, b.bottom - 4, b.width * .9, 22, 0x000000, .35).setDepth(h.depth - 1); S.__aldFire.push({ o: sc, k: "sombra" });
+    const n = h.texture.key === "ald-maloca" ? 6 : 5;
+    for (let i = 0; i < n; i++) {
+      const x = b.left + b.width * (.15 + .7 * i / Math.max(1, n - 1)) + R(-8, 8), y = b.top + b.height * (.3 + Math.random() * .5);
+      const f = S.add.sprite(x, y, "torch-flame", 0).play({ key: "torch-flame-burn", startFrame: R(0, 4) }).setOrigin(.5, 1).setScale(2.4 + Math.random() * 1.4).setDepth(h.depth + 1).setBlendMode(j.BlendModes.ADD);
+      S.__aldFire.push({ o: f, k: "chama" });
+      if (i % 2 === 0) { const L = S.lighting?.addLight?.({ x, y: y - 10, radius: 110, intensity: .95, flicker: 1.5, warm: !0, color: 16742954 }); L && S.__aldFire.push({ o: L, k: "luz" }) }
+    }
+    try {
+      const sm = S.add.particles(b.centerX, b.top + b.height * .3, "px", { x: { min: -b.width * .3, max: b.width * .3 }, speedY: { min: -38, max: -18 }, speedX: { min: -8, max: 8 },
+        scale: { start: 4, end: 12 }, alpha: { start: .45, end: 0 }, tint: 0x2a2624, lifespan: 3000, frequency: 90 }).setDepth(h.depth + 3);
+      const em = S.add.particles(b.centerX, b.top + b.height * .45, "px", { x: { min: -b.width * .3, max: b.width * .3 }, speedY: { min: -70, max: -30 }, speedX: { min: -20, max: 20 },
+        scale: { start: 1.2, end: 0 }, alpha: { start: 1, end: 0 }, tint: [0xffb040, 0xff6a20, 0xffe080], lifespan: 1200, frequency: 90, blendMode: "ADD" }).setDepth(h.depth + 2);
+      S.__aldFire.push({ o: sm, k: "fumaca" }, { o: em, k: "brasa" });
+    } catch (e) {}
+  }
+}
+function __aldApaga(S) {
+  const F = S.__aldFire || []; S.__aldFire = null;
+  for (const it of F) {
+    if (it.k === "luz") { const L = S.lighting?.lights, i = L ? L.indexOf(it.o) : -1; S.time.delayedCall(1400, () => { i >= 0 && L.indexOf(it.o) >= 0 && L.splice(L.indexOf(it.o), 1) }); continue }
+    if (it.k === "brasa") { it.o.stop?.(); S.time.delayedCall(1500, () => it.o.destroy()); continue }
+    if (it.k === "fumaca") { S.time.delayedCall(4500, () => it.o.stop?.()); S.time.delayedCall(8000, () => it.o.destroy()); continue }
+    if (it.k === "sombra") continue;
+    S.tweens.add({ targets: it.o, alpha: 0, scaleX: .2, scaleY: .2, duration: 1600, delay: Math.random() * 600, onComplete: () => it.o.destroy() });
+  }
+}
+function __aldPaje(S, falar) {
+  if (S.__aldPaje || !S.textures.exists("npc-paje")) return;
+  if (!S.anims.exists("npc-paje-idle")) {
+    S.anims.create({ key: "npc-paje-idle", frames: S.anims.generateFrameNumbers("npc-paje", { start: 0, end: 7 }), frameRate: 6, repeat: -1 });
+    S.anims.create({ key: "npc-paje-agradece", frames: S.anims.generateFrameNumbers("npc-paje", { start: 8, end: 15 }), frameRate: 7, repeat: 0 });
+  }
+  const m = __aldHuts(S).find(h => h.texture.key === "ald-maloca"), b = m ? m.getBounds() : { centerX: 86 * 32, bottom: 8 * 32 };
+  const p = S.add.sprite(b.centerX, b.bottom + 6, "npc-paje", 0).setOrigin(.5, .85).setScale(.46).play("npc-paje-idle"); S.__aldPaje = p;
+  const sh = S.add.ellipse(p.x, p.y + 2, 26, 8, 0x000000, .35);
+  const upd = () => { if (!p.active) return; p.setDepth(p.y); sh.setPosition(p.x, p.y + 2).setDepth(p.y - 1); const P = S.player; P && Math.abs(P.x - p.x) > 4 && p.setFlipX(P.x < p.x) };
+  S.events.on("postupdate", upd); p.once("destroy", () => { S.events.off("postupdate", upd); sh.destroy() });
+  if (!falar) return;
+  p.setAlpha(0); S.tweens.add({ targets: p, alpha: 1, duration: 500 });
+  const P = S.player, tx = P ? P.x + (P.x > p.x ? -46 : 46) : p.x, ty = P ? P.y : p.y + 60;
+  S.tweens.add({ targets: p, x: tx, y: ty, duration: Math.min(2600, Math.hypot(tx - p.x, ty - p.y) * 14), delay: 600, onComplete: () => {
+    p.play("npc-paje-agradece"); p.once("animationcomplete", () => p.play("npc-paje-idle"));
+    S.game.events.emit("story:show", { title: "Pajé da Aldeia da Mata", lines: __PAJE_FALAS });
+    S.game.events.once("story:closed", () => { if (!S.scene.isActive()) return;
+      try { const Pl = S.player; Pl.heal ? Pl.heal(Pl.maxHp) : (Pl.hp = Pl.maxHp, S.game.events.emit("hud:hp", Pl.hp, Pl.maxHp)); S.effects?.burstTinted?.(Pl.x, Pl.y, 0x8ae0b0, 18) } catch (e) {}
+      S.game.events.emit("ui:banner", "BÊNÇÃO DO PAJÉ — VIDA RESTAURADA", "#8ae0b0") });
+  } });
+}
+{ const C1 = Sd.prototype.create;
+  Sd.prototype.create = function () { const r = C1.apply(this, arguments);
+    try { if (this.levelId === "bosque" && !this.endlessRun?.()) { const S = this;
+      S.time.delayedCall(60, () => { const rm = S.roomManager?.byId?.get("bosque-30"); if (rm?.state === "cleared") __aldPaje(S, !1); else __aldFogo(S) }) } } catch (e) {}
+    return r } }
+{ const D0 = Sd.prototype.onBossDefeated;
+  Sd.prototype.onBossDefeated = function (b) { const r = D0.apply(this, arguments);
+    try { if (b?.typeKey === "CURUPIRA") { const S = this; S.time.delayedCall(1200, () => __aldApaga(S)); S.time.delayedCall(3200, () => S.scene.isActive() && __aldPaje(S, !0)) } } catch (e) {}
     return r } }
 /*__CURUPIRA__*/
 /*__BKFIX__*/
