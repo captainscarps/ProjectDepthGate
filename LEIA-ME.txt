@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.201 · cache ded-web-v6.28.2-curupira-ref)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.202 · cache ded-web-v6.28.3-boiuna)
+
+P216.202 — BOIÚNA, A COBRA GRANDE DO RIO, NO LUGAR DO CURUPIRA
+- O Curupira saiu do jogo (arte, folhas e scripts apagados). O chefe da Aldeia da Mata (bosque-30) agora é a Boiúna:
+  cobra gigante negra e verde, olhos amarelos, água escorrendo. Folha 256 px (scripts/gerar_boiuna.py → build_boiuna.py,
+  assets/pixel-art/bosses/boss-boiuna.png): rastejando, parada, bote, dano, morte e jato de água.
+- Golpes: bote (SLAM), avanço rastejando (CHARGE), onda de água (SHOCKWAVE) e jato de água (sopro com a paleta de
+  água no boss-fx e no chefes-golpes). Continua chefe "do meio": o Anhangá segue como chefe final.
+- A aldeia agora está alagada em vez de queimada: ocas molhadas e escuras, poças com brilho e marolas. Ao vencer, a água
+  baixa aos poucos, as ocas secam e o Pajé agradece com falas novas sobre a Boiúna e dá a bênção (vida cheia).
+- Bestiário: entrada da Boiúna com lore. Módulo renomeado para scripts/source/boiuna.js (marcador /*__BOIUNA__*/).
 
 P216.201 — CURUPIRA NO VISUAL DA REFERÊNCIA, COM OS PÉS VIRADOS
 - Desenho novo no visual da referência do usuário: magro e agachado, pele escura com veios de lava em espiral, cabeça de

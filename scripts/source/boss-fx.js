@@ -165,7 +165,7 @@ const __BX = {
   W("executeFireBreath", function () {
     const S = this.scene, d = this.slamArea; if (!d) return;
     __FX.tex(S);
-    const deg = d.rot * 57.3, mx = d.cx - Math.cos(d.rot) * d.w / 2, my = d.cy - Math.sin(d.rot) * d.w / 2, P = __FX.PAL[/^DG_/.test(this.typeKey) && __BEL[this.typeKey] || "fire"];   // p216.187: dragões coloridos do Infinito sopram na cor deles
+    const deg = d.rot * 57.3, mx = d.cx - Math.cos(d.rot) * d.w / 2, my = d.cy - Math.sin(d.rot) * d.w / 2, P = __FX.PAL[/^(DG_|BOIUNA)/.test(this.typeKey) && __BEL[this.typeKey] || "fire"];   // p216.187/202 (Boiúna: jato de água): dragões coloridos do Infinito sopram na cor deles
     if (!__FX.ok()) return;
     const jet = S.add.particles(0, 0, "fx2-flame", { x: mx, y: my, frequency: 7 / __FX.q, quantity: 2, lifespan: { min: 380, max: 600 }, speed: { min: d.w * 1.3, max: d.w * 1.9 }, angle: { min: deg - 13, max: deg + 13 }, scale: { start: .6, end: 1.9 }, alpha: { start: .75, end: 0 }, tint: [P.mid, P.out, P.deep, P.core], rotate: { min: 0, max: 360 }, blendMode: "ADD" }).setDepth(d.cy + 60);
     const smk = S.add.particles(0, 0, "fx2-smoke", { x: mx, y: my, frequency: 40 / __FX.q, lifespan: { min: 700, max: 1100 }, speed: { min: d.w * .8, max: d.w * 1.2 }, angle: { min: deg - 12, max: deg + 12 }, scale: { start: .6, end: 2 }, alpha: { start: .4, end: 0 }, tint: P.smoke, gravityY: -40 }).setDepth(d.cy + 59);
