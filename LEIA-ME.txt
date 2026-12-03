@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.195 · cache ded-web-v6.27.6-amazonia)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.196 · cache ded-web-v6.27.7-curupira)
+
+P216.196 — PROFUNDEZAS AMAZÔNICAS MAIORES: ALDEIA DA MATA E O CURUPIRA
+- A fase cresceu de 72 para 104 colunas: a leste das Pedras Pintadas há a Trilha das Ocas (inimigos da mata) e, ao norte
+  dela, a Aldeia da Mata — aldeia indígena com ocas, maloca, fogueira acesa (com luz), terreiro de terra batida, jirau,
+  rede e canoa (arte do PixelLab em assets/pixel-art/aldeia/). Chão desenhado estendido por scripts/build_aldeia_mapa.py
+  (bqb-0..6 × 0..2; os pedaços originais da borda ficam em scripts/art-src/bqb-orig/).
+- Chefe novo: Curupira, o guardião de fogo da mata (cabelos de chamas, pés virados para trás, cajado em brasa). Corre e
+  investe, bate no chão, sopra fogo, solta onda de fogo e, enfurecido, chama chuva de brasas. 128 px com corrida, parado,
+  golpe, especial, dano e morte (scripts/gerar_curupira.py → scripts/build_curupira.py; jogo: scripts/source/curupira.js).
+  Página própria no bestiário.
+- O Curupira é chefe "do meio" (midBoss): derrotá-lo não encerra a fase; o Anhangá continua sendo o chefe final atrás do
+  portão dos selos. No pacote: o diretor de campanha só conta como chefe final quem não é midBoss, e completeRoom não
+  fecha a fase numa sala midBoss.
+- Chefes olham para o herói também enquanto se recuperam de um golpe (frente-heroi.js); ao preparar, miram o golpe.
 
 P216.195 — INIMIGOS DAS PROFUNDEZAS AMAZÔNICAS COM VESTES INDÍGENAS
 - Seis versões próprias da mata (PixelLab, com o desenho novo de cada um como referência): cocar de penas de arara,

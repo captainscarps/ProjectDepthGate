@@ -84,6 +84,10 @@ Object.assign(__BK_LORE, {
   DRAGON_WYRMLING_FROST: "Filhote de dragão do gelo, de escamas claras e asas brancas. Curioso e rápido, sopra um cone de geada que congela quem chega perto.",
   GOBLIN: "Pequeno, ganancioso e muito rápido. Anda agachado com sua espada curta enferrujada; sozinho é inofensivo, em bando cerca o viajante distraído."
 });
+/* p216.196: Curupira, o chefe da Aldeia da Mata */
+try { window.__curDefs?.() } catch (e) {}
+__BK_LORE.CURUPIRA = "O guardião da mata das lendas: cabelos de fogo, olhos de brasa e pés virados para trás, para que ninguém siga o seu rastro. Protege a Aldeia da Mata de quem vem derrubar a floresta — corre como o vento, arremessa fogo com o cajado e incendeia o chão.";
+__BK_BOSSES.includes("CURUPIRA") || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, "CURUPIRA");
 for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
 // definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
 setTimeout(() => {
@@ -92,7 +96,7 @@ setTimeout(() => {
   try { typeof __dgDefs === "function" && __dgDefs() } catch (e) {}
 }, 0);
 // o Dragão Pálido é criado depois do carregamento: ao abrir o livro, as definições novas são aplicadas de novo
-{ const E0 = __bkEntries; __bkEntries = function () { try { typeof __dgDefs === "function" && __dgDefs(); typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {} const out = E0.apply(this, arguments);
+{ const E0 = __bkEntries; __bkEntries = function () { try { typeof __dgDefs === "function" && __dgDefs(); typeof __nvSerDefs === "function" && __nvSerDefs(); window.__curDefs?.() } catch (e) {} const out = E0.apply(this, arguments);
     // lugares repetidos ("Vulcão de Cinzas" e "Vulcão de Cinzas (Caldeira)…") viram um só
     for (const e of out) if (e.where?.length > 1) { const w = [...new Set(e.where)]; e.where = w.filter(x => !w.some(y => y !== x && y.includes(x))) }
     return out } }

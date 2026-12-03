@@ -18,7 +18,8 @@ function __fhTick() {
     }
     for (const b of [S.boss, S.boss2]) {
       if (!b || !b.active || b.dead || b.__dgLift || b.flying || b.__dgHold) continue;
-      const v = b.body?.velocity, dx = P.x - b.x; if (Math.abs(dx) < 8 || (v && Math.hypot(v.x, v.y) > 25)) continue;
+      const v = b.body?.velocity, dx = P.x - b.x, calm = b.state_ === "telegraph" || b.state_ === "recover" || b.state_ === "idle";
+      if (Math.abs(dx) < 8 || (!calm && v && Math.hypot(v.x, v.y) > 25)) continue;   // preparando/recuperando: sempre de frente (mesmo escorregando)
       if (b.state_ === "fleeing" || b.state_ === "dead" || b.state_ === "phase_transition") continue;
       b.setFlipX(dx < 0);
     }
