@@ -72,6 +72,10 @@ Object.assign(__BK_LORE, {
 /* p216.193: troll novo (a página dele tinha o texto do ciclope) e goblin com espada curta */
 Object.assign(__BK_LORE, {
   TROLL: "Corcunda, coberto de verrugas e musgo, mora nas cavernas úmidas das matas fundas. Arrasta um tronco de árvore como clava e esmaga tudo à frente; aguenta muito castigo e não se deixa empurrar.",
+  FROST_WOLF: "Um urso enorme de pelo branco-azulado com estacas de gelo crescendo nas costas. Anda devagar pela neve, mas quando morde não larga.",
+  YETI: "O gigante peludo das geleiras. Braços compridos, presas afiadas e um rugido que derruba neve das encostas; esmaga o chão com os dois punhos.",
+  FROST_DEMON: "Um bruto do tamanho de uma porta, com chifres de carneiro, barba de pingentes e armadura de gelo que cresce na própria pele. Cada soco estilhaça o gelo.",
+  DRAGON_WYRMLING_FROST: "Filhote de dragão do gelo, de escamas claras e asas brancas. Curioso e rápido, sopra um cone de geada que congela quem chega perto.",
   GOBLIN: "Pequeno, ganancioso e muito rápido. Anda agachado com sua espada curta enferrujada; sozinho é inofensivo, em bando cerca o viajante distraído."
 });
 for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }

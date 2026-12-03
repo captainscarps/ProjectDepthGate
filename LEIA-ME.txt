@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.193 · cache ded-web-v6.27.4-troll)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.194 · cache ded-web-v6.27.5-neve)
+
+P216.194 — INIMIGOS DA NEVE CRIADOS DO ZERO
+- Urso Glacial, Yeti, Bruto de Gelo e Dragão Jovem do Gelo com desenho novo (PixelLab, sem referência) e caminhada,
+  parado, golpe, dano e morte em 128 px (gerar_inimigos_novos.py / build_inimigos_novos.py; inimigos-novos.js).
+  Os outros da Cidadela Glacial (Goblin do Gelo, Fundeiro do Gelo, Golem de Cristal, Esqueleto de Gelo) já eram novos
+  desde a p216.190/191. História nova no bestiário para os quatro.
+- Tamanhos: urso, yeti e dragão jovem do gelo eram minúsculos (33–37 px); agora ficam do porte certo. O troll novo
+  (p216.193) estava grande demais (102 px no mundo) e ficou ~78 px, um terço maior que o orc.
 
 P216.193 — TROLL NOVO E RETRATOS MAIORES NO BESTIÁRIO
 - Troll criado do zero (PixelLab): troll de caverna corcunda, pele cinza-esverdeada com verrugas e musgo, presas e um

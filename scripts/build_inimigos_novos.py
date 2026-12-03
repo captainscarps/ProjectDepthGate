@@ -13,7 +13,8 @@ from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, "scripts/art-src/inimigos-novos"); O = os.path.join(ROOT, "assets/pixel-art/enemies/v2"); F = 128
 ALL = ["mk3e-goblin", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-goblin", "mk3e-frost-goblin-archer", "mk3e-orc", "mk3e-orc-warrior",
-       "mk3e-orc-brute", "mk3e-fire-elemental", "mk3e-ice-elemental", "mk3e-harpy", "mk3e-cyclops", "mk3e-troll"]
+       "mk3e-orc-brute", "mk3e-fire-elemental", "mk3e-ice-elemental", "mk3e-harpy", "mk3e-cyclops", "mk3e-troll",
+       "mk3e-frost-wolf", "mk3e-yeti", "mk3e-frost-demon", "mk3e-wyrmling-frost"]
 FLY = {"mk3e-harpy"}   # flutuam: o sobe e desce do desenho fica
 os.makedirs(O, exist_ok=True)
 def fr(k, a):

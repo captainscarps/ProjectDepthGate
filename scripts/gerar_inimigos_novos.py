@@ -1,4 +1,4 @@
-"""Goblins, orcs, golens, harpia, ciclope (p216.190) e troll (p216.193) criados do zero — PixelLab animate-pixminimax em 128 px, movimentos completos.
+"""Goblins, orcs, golens, harpia, ciclope (p216.190) troll (p216.193) e inimigos da neve (p216.194) criados do zero — PixelLab animate-pixminimax em 128 px, movimentos completos.
 Fonte: scripts/art-src/inimigos-novos/<inimigo>/src.png (perfil olhando para a ESQUERDA: desenho novo feito com
 generate-image-v2, sem referência).
 Saída: scripts/art-src/inimigos-novos/<inimigo>/<anim>.png (tiras 128×128). Montagem: scripts/build_inimigos_novos.py.
@@ -54,6 +54,22 @@ E = {
     "idle": "hovering in place flapping the feathered wings steadily up and down, bobbing in the air, hair blowing",
     "attack": "rears back in the air, then beats the wings forward hard flinging sharp feathers ahead, then hovers again",
     "death": "is struck, the wings stop flapping, she tumbles and falls to the ground in a heap of feathers and lies still"}),
+ "mk3e-frost-wolf": ("a huge fierce glacial bear on four legs with thick frosty white and pale blue fur, sharp icicles along its back and glowing pale blue eyes",
+   {"walk": "walking forward on four legs with heavy padding steps, the legs moving in a natural bear gait one after the other, shoulders rolling, head low",
+    "idle": "standing on four legs breathing heavily with frosty breath, sniffing the air, swaying the head, icicles glinting",
+    "attack": "a quick bite attack in profile: the bear keeps all four paws on the ground and its head pointing left, opens its jaws wide, snaps its head forward to the left biting, then pulls the head back"}),
+ "mk3e-yeti": ("a huge shaggy white yeti with long thick fur, a pale blue-grey face with fangs and very long powerful arms with dark blue hands",
+   {"walk": "lumbering forward with heavy stomping steps, legs stepping one after the other, the long arms swinging and knuckles brushing the snow, fur bouncing",
+    "idle": "standing in place breathing heavily, beating its chest once, shaggy fur swaying, frosty breath puffing",
+    "attack": "raises both long arms high, then hammers them down together onto the ground in front of it, then straightens up roaring"}),
+ "mk3e-frost-demon": ("a hulking frost brute giant with pale blue skin, ice armour shards on the shoulders and forearms, curled ram horns, an icicle beard and enormous icy fists",
+   {"walk": "stomping forward with slow heavy steps, legs stepping one after the other, huge icy fists swinging, ice shards rattling",
+    "idle": "standing in place breathing out cold mist, massive shoulders rising and falling, clenching the icy fists",
+    "attack": "winds an enormous icy fist far back, then throws a crushing punch forward shattering frost, then pulls back"}),
+ "mk3e-wyrmling-frost": ("a young ice dragon on four legs with pale blue and white scales, small white wings, a frosty crest of ice spikes and glowing cyan eyes",
+   {"walk": "walking forward on four legs with quick light steps, the legs moving one after the other, tail swaying, small wings twitching",
+    "idle": "standing on four legs, breathing out wisps of cold mist, tail swishing, wings flexing, head tilting curiously",
+    "attack": "rears the head back, then thrusts it forward breathing a short cone of icy frost from the mouth, then closes the jaws"}),
  "mk3e-troll": ("a huge hunched cave troll with mossy grey-green warty skin, a long crooked nose, lower tusks, long arms dragging a heavy tree-trunk club, a ragged loincloth and moss on the shoulders",
    {"walk": "lumbering forward hunched over with heavy slow steps, legs stepping one after the other, the long arms swinging, the tree-trunk club dragging on the ground",
     "idle": "standing hunched in place breathing heavily, the big belly and shoulders rising and falling, sniffing the air, scratching with the free hand",

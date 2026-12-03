@@ -1,4 +1,4 @@
-/* ══ p216.190: goblins, orcs, golens, harpia e ciclope criados do zero ═════════════════════════════════════════════
+/* ══ p216.190: goblins, orcs, golens, harpia e ciclope criados do zero (+ troll p216.193, neve p216.194) ═════════════════════════════════════════════
    Desenhos novos (PixelLab generate-image-v2, sem referência) com caminhada, parado, golpe (preparo + ataque), dano e
    morte em 128 px — scripts/gerar_inimigos_novos.py → scripts/build_inimigos_novos.py → assets/pixel-art/enemies/v2/.
    Folha <textura>-v2, 8 colunas: 0–7 andando · 8–15 parado · 16–19 preparo · 20–23 golpe · 24–27 dano · 32–39 morte.
@@ -7,8 +7,10 @@
    Só os inimigos da campanha mudam; as fases de plataforma (travessias) continuam com as folhas antigas. */
 const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-assassin": 57, "mk3e-frost-goblin": 57, "mk3e-frost-goblin-archer": 57,
   "mk3e-orc": 56, "mk3e-orc-warrior": 83, "mk3e-orc-brute": 59, "mk3e-fire-elemental": 73, "mk3e-ice-elemental": 65, "mk3e-harpy": 52, "mk3e-cyclops": 61,
-  "mk3e-troll": 60 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica maior que o orc
-const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
+  "mk3e-troll": 46,
+  // p216.194: neve — urso, yeti e dragão jovem do gelo eram minúsculos (33–37 px); ficam do porte certo
+  "mk3e-frost-wolf": 55, "mk3e-yeti": 43, "mk3e-frost-demon": 56, "mk3e-wyrmling-frost": 53 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
+const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {
