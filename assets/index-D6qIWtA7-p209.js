@@ -8559,6 +8559,7 @@ class __BookScene extends j.Scene {
         }
       }
       let sc = (e.boss ? this.__pk.b : this.__pk.c) * this.gameScale(e) * (__BK_PORTRAIT_BOOST[e.k] ?? 1);
+      sc = Math.max(sc, fit(bb, 1) * (e.boss ? .6 : .78));   // p216.193: os pequenos não somem na moldura (ocupam pelo menos ~3/4 dela)
       sc = Math.min(sc, fit(bb, 1));
       const sp = this.add.sprite(0, 0, tex, 0).setOrigin(0, 0).setScale(sc);
       sp.setPosition(Math.round(bx + bw / 2 - (bb.x + bb.w / 2) * sc), Math.round(by + bh - 14 - (bb.y + bb.h) * sc));
@@ -31575,105 +31576,7 @@ try { typeof __QLIST !== "undefined" && !__QLIST.some(q => q.id === "navio") && 
       : ["on", __L3("Fale com o Capitão Scarps na Doca do Refúgio para voltar ao Corvo do Mar.", "Talk to Captain Scarps at the Refuge Dock to return to the Sea Raven.", "Habla con el Capitán Scarps en el Muelle del Refugio para volver al Cuervo del Mar.")];
   } }) } catch (e) { console.warn("[navio] missão", e) }
 
-/*__AJUSTES__*//*__BKFIX__*/
-/* Bestiário: correções (scripts/patch_bestiary_fix.py) */
-try{window.__bestiaryOpenG=__bestiaryOpen}catch(e){}
-{
-  const P = __BookScene.prototype;
-  // registros sem nome travavam a virada de página (run(...).toUpperCase de undefined)
-  const R0 = P.render;
-  P.render = function () {
-    for (const e of this.E || []) if (e?.d && !e.d.name) {
-      const pretty = String(e.k || "?").toLowerCase().split("_").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
-      let n = null; try { n = St(`enemy.${e.k}`, null) } catch (_) {}
-      e.d = { ...e.d, name: n || pretty };
-    }
-    return R0.apply(this, arguments);
-  };
-  // texto mais arejado: mais espaço entre linhas e letra um pouco maior nos parágrafos
-  const T0 = P.T;
-  P.T = function (c, x, y, s, size = 9, color, o = {}) {
-    const multi = !!o.ww || /\n/.test(String(s ?? ""));
-    const q = { ...o, ls: (o.ls ?? 2) + (multi ? 3 : 1) };
-    if (multi && size < 9.5) size += .5;
-    return T0.call(this, c, x, y, s ?? "", size, color, q);
-  };
-}
-{
-  // índice: com muitos nomes, duas colunas por página e linhas legíveis (antes as linhas se sobrepunham)
-  const P = __BookScene.prototype, I0 = P.pageIndex;
-  P.pageIndex = function (c, X, PW, a, b, head) {
-    const n = b - a;
-    if (n <= 16) return I0.apply(this, arguments);
-    let y = 44;
-    if (head) { this.T(c, X + PW / 2, y, head, 11, __BK_RED, { ox: .5, st: "bold" }); this.orn(c, X + PW / 2, y + 20, 50); }
-    y += 32;
-    const rows = Math.ceil(n / 2), step = Math.min(17, (306 - y) / rows), CW = (PW - 6) / 2;
-    for (let i = a; i < b; i++) {
-      const j = i - a, col = Math.floor(j / rows), yy = Math.round(y + (j % rows) * step);
-      const e = this.E[i], num = e.boss ? i - this.nC + 1 : i + 1;
-      let name = `${String(num).padStart(2, "0")} ${e.d.name}`;
-      const sel = (this.spread === 1 || this.spread === 2) && i === this.sel;
-      const x0 = X + col * (CW + 6);
-      const t = this.T(c, x0 + 4, yy, name, 8, __BK_INK, { st: sel ? "bold" : "normal" });
-      while (t.width > CW - 22 && name.length > 6) { name = name.slice(0, -2); t.setText(name + "…") }
-      const p = this.T(c, x0 + CW - 2, yy, String(2 * (this.FRONT + i) + 1), 8, __BK_FAINT, { ox: 1 });
-      sel && (() => { const g = this.add.graphics(); g.fillStyle(7999252, .14).fillRect(x0, yy - 2, CW, 12); c.add(g); c.sendToBack(g) })();
-      const z = this.add.zone(x0 + CW / 2, yy + 5, CW, Math.max(11, step)).setInteractive({ useHandCursor: !0 });
-      z.on("pointerdown", () => this.go(this.FRONT + i)); z.on("pointerover", () => t.setColor(__BK_RED)); z.on("pointerout", () => t.setColor(__BK_INK));
-      c.add(z);
-    }
-  };
-}
-{
-  // tabelas auxiliares que não são criaturas (ex.: "anims") não entram no livro
-  const B0 = __bkEntries;
-  __bkEntries = function () { return B0().filter(e => e.boss || (e.d && typeof e.d === "object" && e.d.maxHp && e.d.texture)) };
-}
-/* ══ p216.185: chefes novos no livro e página que não passa do número ══════════════════════════════════════════════ */
-Object.assign(__BK_ATK, { FIREBALL_VOLLEY: "Rajada de bolas de fogo", SKY_STRAFE: "Rasante de fogo", GROUND_SHATTER: "Chão rachado",
-  METEOR: "Meteoros", SUMMON: "Invocação", FRONTAL_CONE: "Golpe em cone", SHOCK_WAVE: "Onda de choque" });
-Object.assign(__BK_LORE, {
-  SEREIA_A: "Ligeia, a mais velha das Sereias das Profundezas. Subiu da fenda que se abriu no Corvo do Mar e é ela quem a mantém aberta. Rasga com as garras e enfeitiça com o canto — quem para para ouvir não volta a lutar.",
-  SEREIA_B: "Partênope, a irmã carmesim. Mais rápida e mais cruel que Ligeia, cerca o alvo enquanto a irmã canta. Quando uma das duas cai, a outra entra em fúria."
-});
-Object.assign(__BK_EXTRA_WHERE, { SEREIA_A: "Corvo do Mar — missão do Capitão Scarps", SEREIA_B: "Corvo do Mar — missão do Capitão Scarps" });
-["SEREIA_A", "SEREIA_B"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));   // antes da Guardiã (último)
-/* p216.187: dragões refeitos — o Pálido virou basalto com lava; quatro dragões novos do modo Infinito */
-Object.assign(__BK_LORE, {
-  PALE_DRAGON: "Nasceu dentro da montanha: escamas de basalto cinzento rachadas por veias de lava viva. Sobrevoa a caldeira, cospe bolas de fogo e rasga o chão com rasantes em chamas; quando enfurecido, faz chover meteoros.",
-  DG_ESMERALDA: "Uma serpe de pescoço comprido e escamas cor de jade. O fogo dela é verde e não se apaga com água — dizem que é veneno queimando. Ataca do alto, rápida, e some antes do contra-ataque.",
-  DG_ABISSAL: "A irmã sombria da Serpe Esmeralda, criada no fundo do abismo onde a luz não chega. Cospe uma chama violeta que parece engolir o ar à volta.",
-  DG_SAFIRA: "Um dragão enorme de escamas azuis como o céu antes da tempestade. Seu fogo é azul e frio de olhar, mas queima como qualquer outro.",
-  DG_DOURADO: "Coberto de escamas que brilham como moedas, guarda os tesouros esquecidos das profundezas. Quem o derrota sai com os bolsos cheios — se sair."
-});
-for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
-// definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
-setTimeout(() => {
-  try { for (const k of ["boss-sereia-a", "boss-sereia-b"]) __BDEF.has(k) || __BDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/bosses/${k}.png`, cfg: { frameWidth: 128, frameHeight: 128 } }) } catch (e) {}
-  try { typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {}
-  try { typeof __dgDefs === "function" && __dgDefs() } catch (e) {}
-}, 0);
-// o Dragão Pálido é criado depois do carregamento: ao abrir o livro, as definições novas são aplicadas de novo
-{ const E0 = __bkEntries; __bkEntries = function () { try { typeof __dgDefs === "function" && __dgDefs(); typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {} const out = E0.apply(this, arguments);
-    // lugares repetidos ("Vulcão de Cinzas" e "Vulcão de Cinzas (Caldeira)…") viram um só
-    for (const e of out) if (e.where?.length > 1) { const w = [...new Set(e.where)]; e.where = w.filter(x => !w.some(y => y !== x && y.includes(x))) }
-    return out } }
-{ const P = __BookScene.prototype, T1 = P.T, PR = P.pageEntryR;
-  // página com texto demais (chefe com muitos ataques e lugares): refaz mais compacta até caber acima do número da página
-  P.T = function (c, x, y, s, size = 9, color, o = {}) { const k = this.__cmp || 0; if (k && c === this.R) { size -= .45 * k; o = { ...o, ls: Math.max(0, (o.ls ?? 2) - k) } } return T1.call(this, c, x, y, s, size, color, o) };
-  // nomes dos golpes das sereias no jeito delas (as duas usam os golpes das Górgonas)
-  const SER = { SLAM: "Golpe de garras", ROCKS: "Chuva do abismo", SHOCKWAVE: "Grito das profundezas", CHARGE: "Bote da cauda", PROJECTILE: "Canto que fere", AREA_BLAST: "Redemoinho" };
-  P.pageEntryR = function (e) {
-    if (/^SEREIA_/.test(e?.k || "") && !this.__ser) { const old = {}; for (const k in SER) { old[k] = __BK_ATK[k]; __BK_ATK[k] = SER[k] } this.__ser = 1;
-      try { return P.pageEntryR.apply(this, arguments) } finally { Object.assign(__BK_ATK, old); this.__ser = 0 } }
-    this.__cmp = 0; const n0 = this.R.list.length; let r = PR.apply(this, arguments);
-    for (let k = 1; k <= 4 && this.__overflow; k++) { for (const o of this.R.list.slice(n0)) o.destroy(); this.__cmp = k; r = PR.apply(this, arguments) }
-    this.__cmp = 0; return r;
-  };
-}
-
-/*__BKFIX__*/
+/*__AJUSTES__*/
 /*__MBV2__*/
 /* ══ p216.189: inimigos do vulcão com movimento de verdade ═════════════════════════════════════════════════════════
    As folhas mb-* (bruto de magma, perseguidor de brasas, espírito das cinzas, sábio dos cristais, besta meteórica, colosso
@@ -31715,8 +31618,9 @@ const __MB_V2 = ["mb-magma-brute", "mb-cinder-stalker", "mb-ash-spirit", "mb-cry
    da folha antiga (__MK_OLD); o corpo físico continua o mesmo (o jogo divide o corpo pela mesma escala).
    Só os inimigos da campanha mudam; as fases de plataforma (travessias) continuam com as folhas antigas. */
 const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-assassin": 57, "mk3e-frost-goblin": 57, "mk3e-frost-goblin-archer": 57,
-  "mk3e-orc": 56, "mk3e-orc-warrior": 83, "mk3e-orc-brute": 59, "mk3e-fire-elemental": 73, "mk3e-ice-elemental": 65, "mk3e-harpy": 52, "mk3e-cyclops": 61 };
-const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
+  "mk3e-orc": 56, "mk3e-orc-warrior": 83, "mk3e-orc-brute": 59, "mk3e-fire-elemental": 73, "mk3e-ice-elemental": 65, "mk3e-harpy": 52, "mk3e-cyclops": 61,
+  "mk3e-troll": 60 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica maior que o orc
+const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {
@@ -31805,3 +31709,107 @@ function __fhTick() {
 { const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { this.events.off("postupdate", __fhTick, this); this.events.on("postupdate", __fhTick, this) } catch (e) {} return r } }
 /*__FRENTE__*/
+/*__BKFIX__*/
+/* Bestiário: correções (scripts/patch_bestiary_fix.py) */
+try{window.__bestiaryOpenG=__bestiaryOpen}catch(e){}
+{
+  const P = __BookScene.prototype;
+  // registros sem nome travavam a virada de página (run(...).toUpperCase de undefined)
+  const R0 = P.render;
+  P.render = function () {
+    for (const e of this.E || []) if (e?.d && !e.d.name) {
+      const pretty = String(e.k || "?").toLowerCase().split("_").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+      let n = null; try { n = St(`enemy.${e.k}`, null) } catch (_) {}
+      e.d = { ...e.d, name: n || pretty };
+    }
+    return R0.apply(this, arguments);
+  };
+  // texto mais arejado: mais espaço entre linhas e letra um pouco maior nos parágrafos
+  const T0 = P.T;
+  P.T = function (c, x, y, s, size = 9, color, o = {}) {
+    const multi = !!o.ww || /\n/.test(String(s ?? ""));
+    const q = { ...o, ls: (o.ls ?? 2) + (multi ? 3 : 1) };
+    if (multi && size < 9.5) size += .5;
+    return T0.call(this, c, x, y, s ?? "", size, color, q);
+  };
+}
+{
+  // índice: com muitos nomes, duas colunas por página e linhas legíveis (antes as linhas se sobrepunham)
+  const P = __BookScene.prototype, I0 = P.pageIndex;
+  P.pageIndex = function (c, X, PW, a, b, head) {
+    const n = b - a;
+    if (n <= 16) return I0.apply(this, arguments);
+    let y = 44;
+    if (head) { this.T(c, X + PW / 2, y, head, 11, __BK_RED, { ox: .5, st: "bold" }); this.orn(c, X + PW / 2, y + 20, 50); }
+    y += 32;
+    const rows = Math.ceil(n / 2), step = Math.min(17, (306 - y) / rows), CW = (PW - 6) / 2;
+    for (let i = a; i < b; i++) {
+      const j = i - a, col = Math.floor(j / rows), yy = Math.round(y + (j % rows) * step);
+      const e = this.E[i], num = e.boss ? i - this.nC + 1 : i + 1;
+      let name = `${String(num).padStart(2, "0")} ${e.d.name}`;
+      const sel = (this.spread === 1 || this.spread === 2) && i === this.sel;
+      const x0 = X + col * (CW + 6);
+      const t = this.T(c, x0 + 4, yy, name, 8, __BK_INK, { st: sel ? "bold" : "normal" });
+      while (t.width > CW - 22 && name.length > 6) { name = name.slice(0, -2); t.setText(name + "…") }
+      const p = this.T(c, x0 + CW - 2, yy, String(2 * (this.FRONT + i) + 1), 8, __BK_FAINT, { ox: 1 });
+      sel && (() => { const g = this.add.graphics(); g.fillStyle(7999252, .14).fillRect(x0, yy - 2, CW, 12); c.add(g); c.sendToBack(g) })();
+      const z = this.add.zone(x0 + CW / 2, yy + 5, CW, Math.max(11, step)).setInteractive({ useHandCursor: !0 });
+      z.on("pointerdown", () => this.go(this.FRONT + i)); z.on("pointerover", () => t.setColor(__BK_RED)); z.on("pointerout", () => t.setColor(__BK_INK));
+      c.add(z);
+    }
+  };
+}
+{
+  // tabelas auxiliares que não são criaturas (ex.: "anims") não entram no livro
+  const B0 = __bkEntries;
+  __bkEntries = function () { return B0().filter(e => e.boss || (e.d && typeof e.d === "object" && e.d.maxHp && e.d.texture)) };
+}
+/* ══ p216.185: chefes novos no livro e página que não passa do número ══════════════════════════════════════════════ */
+Object.assign(__BK_ATK, { FIREBALL_VOLLEY: "Rajada de bolas de fogo", SKY_STRAFE: "Rasante de fogo", GROUND_SHATTER: "Chão rachado",
+  METEOR: "Meteoros", SUMMON: "Invocação", FRONTAL_CONE: "Golpe em cone", SHOCK_WAVE: "Onda de choque" });
+Object.assign(__BK_LORE, {
+  SEREIA_A: "Ligeia, a mais velha das Sereias das Profundezas. Subiu da fenda que se abriu no Corvo do Mar e é ela quem a mantém aberta. Rasga com as garras e enfeitiça com o canto — quem para para ouvir não volta a lutar.",
+  SEREIA_B: "Partênope, a irmã carmesim. Mais rápida e mais cruel que Ligeia, cerca o alvo enquanto a irmã canta. Quando uma das duas cai, a outra entra em fúria."
+});
+Object.assign(__BK_EXTRA_WHERE, { SEREIA_A: "Corvo do Mar — missão do Capitão Scarps", SEREIA_B: "Corvo do Mar — missão do Capitão Scarps" });
+["SEREIA_A", "SEREIA_B"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));   // antes da Guardiã (último)
+/* p216.187: dragões refeitos — o Pálido virou basalto com lava; quatro dragões novos do modo Infinito */
+Object.assign(__BK_LORE, {
+  PALE_DRAGON: "Nasceu dentro da montanha: escamas de basalto cinzento rachadas por veias de lava viva. Sobrevoa a caldeira, cospe bolas de fogo e rasga o chão com rasantes em chamas; quando enfurecido, faz chover meteoros.",
+  DG_ESMERALDA: "Uma serpe de pescoço comprido e escamas cor de jade. O fogo dela é verde e não se apaga com água — dizem que é veneno queimando. Ataca do alto, rápida, e some antes do contra-ataque.",
+  DG_ABISSAL: "A irmã sombria da Serpe Esmeralda, criada no fundo do abismo onde a luz não chega. Cospe uma chama violeta que parece engolir o ar à volta.",
+  DG_SAFIRA: "Um dragão enorme de escamas azuis como o céu antes da tempestade. Seu fogo é azul e frio de olhar, mas queima como qualquer outro.",
+  DG_DOURADO: "Coberto de escamas que brilham como moedas, guarda os tesouros esquecidos das profundezas. Quem o derrota sai com os bolsos cheios — se sair."
+});
+/* p216.193: troll novo (a página dele tinha o texto do ciclope) e goblin com espada curta */
+Object.assign(__BK_LORE, {
+  TROLL: "Corcunda, coberto de verrugas e musgo, mora nas cavernas úmidas das matas fundas. Arrasta um tronco de árvore como clava e esmaga tudo à frente; aguenta muito castigo e não se deixa empurrar.",
+  GOBLIN: "Pequeno, ganancioso e muito rápido. Anda agachado com sua espada curta enferrujada; sozinho é inofensivo, em bando cerca o viajante distraído."
+});
+for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
+// definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
+setTimeout(() => {
+  try { for (const k of ["boss-sereia-a", "boss-sereia-b"]) __BDEF.has(k) || __BDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/bosses/${k}.png`, cfg: { frameWidth: 128, frameHeight: 128 } }) } catch (e) {}
+  try { typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {}
+  try { typeof __dgDefs === "function" && __dgDefs() } catch (e) {}
+}, 0);
+// o Dragão Pálido é criado depois do carregamento: ao abrir o livro, as definições novas são aplicadas de novo
+{ const E0 = __bkEntries; __bkEntries = function () { try { typeof __dgDefs === "function" && __dgDefs(); typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {} const out = E0.apply(this, arguments);
+    // lugares repetidos ("Vulcão de Cinzas" e "Vulcão de Cinzas (Caldeira)…") viram um só
+    for (const e of out) if (e.where?.length > 1) { const w = [...new Set(e.where)]; e.where = w.filter(x => !w.some(y => y !== x && y.includes(x))) }
+    return out } }
+{ const P = __BookScene.prototype, T1 = P.T, PR = P.pageEntryR;
+  // página com texto demais (chefe com muitos ataques e lugares): refaz mais compacta até caber acima do número da página
+  P.T = function (c, x, y, s, size = 9, color, o = {}) { const k = this.__cmp || 0; if (k && c === this.R) { size -= .45 * k; o = { ...o, ls: Math.max(0, (o.ls ?? 2) - k) } } return T1.call(this, c, x, y, s, size, color, o) };
+  // nomes dos golpes das sereias no jeito delas (as duas usam os golpes das Górgonas)
+  const SER = { SLAM: "Golpe de garras", ROCKS: "Chuva do abismo", SHOCKWAVE: "Grito das profundezas", CHARGE: "Bote da cauda", PROJECTILE: "Canto que fere", AREA_BLAST: "Redemoinho" };
+  P.pageEntryR = function (e) {
+    if (/^SEREIA_/.test(e?.k || "") && !this.__ser) { const old = {}; for (const k in SER) { old[k] = __BK_ATK[k]; __BK_ATK[k] = SER[k] } this.__ser = 1;
+      try { return P.pageEntryR.apply(this, arguments) } finally { Object.assign(__BK_ATK, old); this.__ser = 0 } }
+    this.__cmp = 0; const n0 = this.R.list.length; let r = PR.apply(this, arguments);
+    for (let k = 1; k <= 4 && this.__overflow; k++) { for (const o of this.R.list.slice(n0)) o.destroy(); this.__cmp = k; r = PR.apply(this, arguments) }
+    this.__cmp = 0; return r;
+  };
+}
+
+/*__BKFIX__*/

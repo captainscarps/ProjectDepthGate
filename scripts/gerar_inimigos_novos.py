@@ -1,4 +1,4 @@
-"""Goblins, orcs, golens, harpia e ciclope criados do zero (p216.190) — PixelLab animate-pixminimax em 128 px, movimentos completos.
+"""Goblins, orcs, golens, harpia, ciclope (p216.190) e troll (p216.193) criados do zero — PixelLab animate-pixminimax em 128 px, movimentos completos.
 Fonte: scripts/art-src/inimigos-novos/<inimigo>/src.png (perfil olhando para a ESQUERDA: desenho novo feito com
 generate-image-v2, sem referência).
 Saída: scripts/art-src/inimigos-novos/<inimigo>/<anim>.png (tiras 128×128). Montagem: scripts/build_inimigos_novos.py.
@@ -54,6 +54,10 @@ E = {
     "idle": "hovering in place flapping the feathered wings steadily up and down, bobbing in the air, hair blowing",
     "attack": "rears back in the air, then beats the wings forward hard flinging sharp feathers ahead, then hovers again",
     "death": "is struck, the wings stop flapping, she tumbles and falls to the ground in a heap of feathers and lies still"}),
+ "mk3e-troll": ("a huge hunched cave troll with mossy grey-green warty skin, a long crooked nose, lower tusks, long arms dragging a heavy tree-trunk club, a ragged loincloth and moss on the shoulders",
+   {"walk": "lumbering forward hunched over with heavy slow steps, legs stepping one after the other, the long arms swinging, the tree-trunk club dragging on the ground",
+    "idle": "standing hunched in place breathing heavily, the big belly and shoulders rising and falling, sniffing the air, scratching with the free hand",
+    "attack": "stays in side view facing left the whole time, never turning its back: raises the tree-trunk club high in front of him with both hands, then smashes it down onto the ground to the left with great force, then drags it back"}),
  "mk3e-cyclops": ("a giant one-eyed cyclops with grey-green skin, a single huge eye, a bald head with a small horn, a fur loincloth and a big spiked wooden club",
    {"walk": "lumbering forward with huge heavy steps, legs stepping one after the other, the spiked club swinging, the big belly bouncing",
     "idle": "standing in place breathing heavily, the single eye blinking and looking around, tapping the club on the palm",

@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.192 · cache ded-web-v6.27.3-frente-heroi)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.193 · cache ded-web-v6.27.4-troll)
+
+P216.193 — TROLL NOVO E RETRATOS MAIORES NO BESTIÁRIO
+- Troll criado do zero (PixelLab): troll de caverna corcunda, pele cinza-esverdeada com verrugas e musgo, presas e um
+  tronco de árvore como clava; caminhada, parado, golpe (sem virar de costas), dano e morte em 128 px
+  (gerar_inimigos_novos.py / build_inimigos_novos.py; inimigos-novos.js). O antigo media 33 px na tela; o novo é maior
+  que o orc. A página do bestiário tinha o texto do ciclope: história nova (bestiary-fix.js).
+- Bestiário (bestiary-book.js): o retrato continua proporcional ao tamanho no jogo, mas agora ocupa pelo menos ~3/4 da
+  moldura (chefes ~60%) — goblins, dragões jovens, espíritos e outros pequenos não ficam mais minúsculos.
 
 P216.192 — INIMIGOS SEMPRE DE FRENTE PARA O HERÓI
 - Antes cada inimigo virava pela direção em que andava: quem recuava (arqueiros, magos, fantasma, lobo), quem disparava

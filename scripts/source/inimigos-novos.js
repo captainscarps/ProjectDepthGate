@@ -6,8 +6,9 @@
    da folha antiga (__MK_OLD); o corpo físico continua o mesmo (o jogo divide o corpo pela mesma escala).
    Só os inimigos da campanha mudam; as fases de plataforma (travessias) continuam com as folhas antigas. */
 const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-assassin": 57, "mk3e-frost-goblin": 57, "mk3e-frost-goblin-archer": 57,
-  "mk3e-orc": 56, "mk3e-orc-warrior": 83, "mk3e-orc-brute": 59, "mk3e-fire-elemental": 73, "mk3e-ice-elemental": 65, "mk3e-harpy": 52, "mk3e-cyclops": 61 };
-const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
+  "mk3e-orc": 56, "mk3e-orc-warrior": 83, "mk3e-orc-brute": 59, "mk3e-fire-elemental": 73, "mk3e-ice-elemental": 65, "mk3e-harpy": 52, "mk3e-cyclops": 61,
+  "mk3e-troll": 60 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica maior que o orc
+const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {
