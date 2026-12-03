@@ -41,19 +41,22 @@ setTimeout(() => { try { __BDEF.has("boss-boiuna") || __BDEF.set("boss-boiuna", 
 /* "?r=202": força baixar a arte nova em quem ainda tinha a versão anterior guardada */
 const __ALD_TEX = ["oca-a", "oca-b", "maloca", "fogueira", "jirau", "rede", "canoa"];
 const __ALD_FIRE = [{ col: 85, row: 12 }];
+/* p216.204: árvores amazônicas, palmeiras, bananeiras, juncos e vitórias-régias (scripts/gerar_aldeia_natureza.py); as
+   que encostam nas clareiras e na margem do rio vêm na lista "front" do bqb-meta.json (scripts/build_aldeia_mapa.py) */
+const __ALD_NAT = ["sumauma", "palmeira", "bananeira", "margem", "vitoria"].flatMap(k => [0, 1, 2, 3].map(i => "nat-" + k + i));
 try {
   const L = ki.bosque;
   if (L && !L.rooms.some(r => r.id === "bosque-30")) {
-    L.world.cols = Math.max(L.world.cols, 104);   // chão desenhado (bqb-*) vai até 104 colunas
-    const S = (tex, col, row, bw, bh) => ({ type: "sprite", tex: "ald-" + tex, col, row, solid: !!bw, ...(bw ? { bw, bh } : {}) });
+    L.world.cols = Math.max(L.world.cols, 112);   // chão desenhado (bqb-*) vai até 112 colunas (o rio fica em 102–112)
+    const S = (tex, col, row, bw, bh) => ({ type: "sprite", tex: /^nat-/.test(tex) ? tex : "ald-" + tex, col, row, solid: !!bw, ...(bw ? { bw, bh } : {}) });
     L.rooms.push({ id: "bosque-31", name: "Trilha das Ocas", rect: { x: 72, y: 25, w: 13, h: 10 }, ambient: .32, walls: [],
       enemies: [{ type: "GOBLIN_AMA", col: 79, row: 28 }, { type: "GOBLIN_ARCHER_AMA", col: 82, row: 27 }, { type: "GOBLIN_ARCHER_AMA", col: 75, row: 32 },
         { type: "HUNTER_HOUND_AMA", col: 80, row: 32 }, { type: "ORC_WARRIOR_AMA", col: 82, row: 31, elite: !0 }],
       decor: [S("canoa", 74, 28, 40, 14), S("jirau", 83, 33, 40, 12), { type: "sprite", tex: "nb-grass6", col: 76, row: 33, solid: !1 }, { type: "sprite", tex: "nb-stump5", col: 73, row: 33, solid: !0, bw: 11, bh: 10 },
         { type: "torch", col: 75, row: 24 }, { type: "torch", col: 82, row: 24 }] });
-    L.rooms.push({ id: "bosque-30", name: "Aldeia da Mata", rect: { x: 70, y: 4, w: 30, h: 14 }, ambient: .3, walls: [], enemies: [], midBoss: !0,
+    L.rooms.push({ id: "bosque-30", name: "Aldeia da Mata", rect: { x: 70, y: 4, w: 32, h: 14 }, ambient: .3, walls: [], enemies: [], midBoss: !0,
       decor: [S("oca-a", 74, 8, 84, 22), S("maloca", 86, 7, 96, 24), S("oca-b", 96, 8, 84, 22), S("oca-b", 73, 17, 84, 22), S("oca-a", 97, 17, 84, 22),
-        S("fogueira", 85, 12, 34, 14), S("jirau", 79, 14, 40, 12), S("rede", 92, 14, 40, 10), S("canoa", 90, 17, 40, 14),
+        S("fogueira", 85, 12, 34, 14), S("jirau", 79, 14, 40, 12), S("rede", 92, 14, 40, 10), S("canoa", 100, 14, 40, 14), S("nat-bananeira0", 100, 6, 30, 12), S("nat-palmeira2", 99, 10, 20, 10), S("nat-bananeira2", 71, 12, 30, 12), S("nat-palmeira1", 92, 5, 20, 10),
         { type: "sprite", tex: "nb-grass4", col: 81, row: 16, solid: !1 }, { type: "sprite", tex: "nb-grass6", col: 89, row: 5, solid: !1 },
         { type: "torch", col: 70, row: 3 }, { type: "torch", col: 99, row: 3 }],   // tochas nos cantos: luz forte em cima das ocas apagava a sombra delas
       boss: "BOIUNA", bossCol: 85, bossRow: 14 });
@@ -62,6 +65,7 @@ try {
 } catch (e) { console.warn("[aldeia]", e) }
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { try { __boiDefs() } catch (e) {} const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
   for (const k of __ALD_TEX) this.textures.exists("ald-" + k) || L.image("ald-" + k, `assets/pixel-art/aldeia/${k}.png?r=202`);
+  for (const k of __ALD_NAT) this.textures.exists(k) || L.image(k, `assets/pixel-art/aldeia/${k}.png?r=204`);
   this.textures.exists("npc-paje") || L.spritesheet("npc-paje", "assets/pixel-art/aldeia/paje.png?r=202", { frameWidth: 128, frameHeight: 128 });
   L.setPath(op) } catch (e) {} return r }}
 /* a fogueira da aldeia ilumina e crepita */
@@ -133,6 +137,22 @@ function __aldPaje(S, falar) {
         // sombra já vem desenhada na arte, então a genérica sai
         for (const o of S.children.list.filter(o => o.texture && /^ald-/.test(o.texture.key))) for (const e of S.children.list) if (e.type === "Ellipse" && (e.depth | 0) <= 1 && Math.abs(e.x - o.x) < 6 && Math.abs(e.y - o.y) < 8) e.destroy();
         const rm = S.roomManager?.byId?.get("bosque-30"); if (rm?.state === "cleared") __aldPaje(S, !1); else __aldAgua(S) }) } } catch (e) {}
+    return r } }
+/* p216.204: o rio da Boiúna na lateral leste — vitórias-régias boiando e brilhos da correnteza descendo o rio.
+   A curva é a mesma de scripts/build_aldeia_mapa.py (RC = centro, RW = meia largura da água). */
+const __RIO_C = y => 3392 + 38 * Math.sin(y / 205 + .6) + 16 * Math.sin(y / 71 + 2.1), __RIO_W = y => 78 + 10 * Math.sin(y / 130 + 1.3);
+{ const C3 = Sd.prototype.create;
+  Sd.prototype.create = function () { const r = C3.apply(this, arguments);
+    try { if (this.levelId === "bosque" && !this.endlessRun?.()) { const S = this, R = (a, b) => a + Math.random() * (b - a);
+      for (const [y, k, o, s] of [[150, 0, -.45, .5], [330, 2, .4, .45], [520, 1, -.5, .5], [760, 3, .35, .45], [980, 0, .45, .5], [1190, 2, -.4, .45], [60, 3, .2, .4], [640, 1, .1, .4]]) {
+        const x = __RIO_C(y) + __RIO_W(y) * o; if (!S.textures.exists("nat-vitoria" + k)) continue;
+        const v = S.add.image(x, y, "nat-vitoria" + k).setScale(s).setDepth(1.3).setFlipX(Math.random() < .5);
+        S.tweens.add({ targets: v, y: y + 2, angle: R(-3, 3), duration: R(1800, 2600), yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) }
+      const brilho = () => { if (!S.scene.isActive()) return; const cam = S.cameras.main, y0 = R(cam.worldView.top - 40, cam.worldView.bottom);
+        if (cam.worldView.right > 3260) { const x = __RIO_C(y0) + __RIO_W(y0) * R(-.75, .75), b = S.add.rectangle(x, y0, R(6, 14), 2, 0xbfe6d6, .7).setDepth(1.25);
+          S.tweens.add({ targets: b, y: y0 + R(50, 90), x: x + R(-6, 6), alpha: 0, duration: R(1400, 2200), onComplete: () => b.destroy() }) }
+        S.time.delayedCall(R(70, 150), brilho) };
+      brilho() } } catch (e) {}
     return r } }
 /* p216.203: rastro molhado — ao rastejar, a Boiúna deixa marolas e respingos na grama */
 { const C2 = Sd.prototype.create;

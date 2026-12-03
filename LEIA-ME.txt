@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.203 · cache ded-web-v6.28.4-boiuna-mov)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.204 · cache ded-web-v6.28.5-aldeia-rio)
+
+P216.204 — ALDEIA DA MATA REFEITA: MATA FECHADA, CANTOS ARREDONDADOS E O RIO DA BOIÚNA
+- Arte nova do PixelLab (scripts/gerar_aldeia_natureza.py, 50 gerações): sumaúmas gigantes com raízes tabulares,
+  palmeiras de açaí, bananeiras, touceiras de junco e taboa (sem o torrão de lama) e vitórias-régias com flor.
+  Recortes em assets/pixel-art/aldeia/nat-*.png.
+- scripts/build_aldeia_mapa.py refeito: o chão vai até 112 colunas. Mata fechada de verdade com ~900 árvores
+  carimbadas por profundidade (com sombra e mais escuras longe das clareiras); clareiras de cantos arredondados e borda
+  irregular; grama no estilo do mapa original sem repetição; terreiro em volta da fogueira.
+- Rio na lateral leste, de cima a baixo e serpenteando: água escura em faixas, correnteza, reflexos, espuma na beira e
+  barranco de lama. No jogo: vitórias-régias boiando e brilhos descendo com a correnteza. A aldeia vai até o barranco
+  (sala 32 colunas) e a canoa fica na margem.
+- Árvores e juncos que encostam nas clareiras e no rio ficam na lista "front" (por cima do herói), agora com escala.
+- Bananeiras e palmeiras dentro da aldeia (com colisão no tronco).
 
 P216.203 — MOVIMENTO DA BOIÚNA MELHORADO
 - Rastejar novo em 12 quadros que fecham o ciclo (sem o "pulo" no fim da volta): as voltas do corpo rolam em ondas
