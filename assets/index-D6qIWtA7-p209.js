@@ -13686,6 +13686,7 @@ const __FX = {
     lightning: { core: 0xffffff, mid: 0xd4ecff, out: 0x74a8ff, deep: 0x2a4ab0, smoke: 0xbcd8ff, light: 0xa8ccff },
     nature: { core: 0xf2ffd8, mid: 0x9ade60, out: 0x48a03e, deep: 0x1c4a1c, smoke: 0x6a8a4a, light: 0xa6e47a },
     steel: { core: 0xffffff, mid: 0xfff0c8, out: 0xd8b878, deep: 0x7a6040, smoke: 0x9a8a78, light: 0xffe6b0 },
+    water: { core: 0xeafaff, mid: 0x9fd8f0, out: 0x3f9ad0, deep: 0x1c4f7a, smoke: 0xcfeefa, light: 0x7fc8ec },   // p216.203: Boiúna
   },
   ok() { return this.live < this.CAP },
   n(k) { return Math.max(1, Math.round(k * this.q)) },
@@ -13758,6 +13759,10 @@ const __FX = {
       this.em(S, "fx2-flake", { speed: { min: 10, max: 60 * s }, angle: { min: 0, max: 360 }, rotate: { min: 0, max: 360 }, lifespan: { min: 500, max: 900 }, scale: { start: 1, end: .4 }, alpha: { start: .95, end: 0 }, tint: P.core, gravityY: 30, blendMode: "ADD" }, 7 * s, x, y, d);
       this.em(S, "fx2-smoke", { speed: { min: 8, max: 30 }, angle: { min: 0, max: 360 }, lifespan: { min: 500, max: 900 }, scale: { start: .4 * s, end: 1.1 * s }, alpha: { start: .45, end: 0 }, tint: P.smoke, blendMode: "ADD" }, 3 * s, x, y, d - 1);
       this.ring(S, x, y, P.mid, 22 * s, 300, d);
+    } else if (el === "water") {   // p216.203: respingos de água (gotas que sobem e caem, bolhas e marola)
+      this.em(S, "fx2-dot", { speed: { min: 70 * s, max: 200 * s }, angle: { min: 200, max: 340 }, lifespan: { min: 380, max: 700 }, scale: { start: .8, end: .25 }, alpha: { start: .9, end: 0 }, tint: [P.core, P.mid, P.out], gravityY: 520 }, 12 * s, x, y, d);
+      this.em(S, "fx2-bubble", { speed: { min: 10, max: 50 * s }, angle: { min: 0, max: 360 }, lifespan: { min: 400, max: 750 }, scale: { start: .5, end: 1 }, alpha: { start: .6, end: 0 }, tint: [P.core, P.mid] }, 4 * s, x, y, d);
+      this.ring(S, x, y, P.mid, 24 * s, 380, d);
     } else if (el === "poison") {
       this.em(S, "fx2-bubble", { speed: { min: 20, max: 70 * s }, angle: { min: 200, max: 340 }, lifespan: { min: 400, max: 800 }, scale: { start: .6, end: 1.2 }, alpha: { start: .7, end: 0 }, tint: [P.core, P.mid], gravityY: -50 }, 8 * s, x, y, d);
       this.em(S, "fx2-dot", { speed: { min: 40 * s, max: 130 * s }, angle: { min: 0, max: 360 }, lifespan: { min: 250, max: 480 }, scale: { start: .7, end: .1 }, alpha: { start: .7, end: 0 }, tint: [P.mid, P.out], gravityY: 220 }, 8 * s, x, y, d);
@@ -14339,6 +14344,7 @@ const __SIGN = {
   nature: ["ESPINHOS DA TERRA", "EARTH THORNS", "ESPINAS DE LA TIERRA"], arcane: ["PENTAGRAMA ARCANO", "ARCANE PENTAGRAM", "PENTAGRAMA ARCANO"],
   holy: ["COLUNAS DE LUZ", "PILLARS OF LIGHT", "COLUMNAS DE LUZ"], lightning: ["CORRENTES DO TROVÃO", "THUNDER CHAINS", "CADENAS DEL TRUENO"],
   steel: ["PISÃO SÍSMICO", "SEISMIC STOMP", "PISOTÓN SÍSMICO"],
+  water: ["GÊISERES DO RIO", "RIVER GEYSERS", "GÉISERES DEL RÍO"],   // p216.203: Boiúna
 };
 function __sigSpikes(S, x, y, r, tint) {
   for (let k = 0; k < 4; k++) {
@@ -14378,7 +14384,9 @@ function __bossSignature(b) {
   try { const nm = __SIGN[el] ?? __SIGN.steel, t = typeof window.__L3G === "function" ? window.__L3G(nm[0], nm[1], nm[2]) : nm[0]; S.effects.floatText(b.x, b.y - b.displayHeight * .7, t, "#" + Pa.mid.toString(16).padStart(6, "0"), 11) } catch (e) {}
   S.audioRef?.play?.("sfx-boss-attack");
   const dx = p.x - b.x, dy = p.y - b.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, ang = Math.atan2(uy, ux);
-  if (el === "fire") {
+  if (el === "water") {   // p216.203: gêiseres de água em volta do herói (Boiúna)
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + Math.random() * .5, d = k === 0 ? 0 : 60 + Math.random() * 40; circ(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * .75, 30, 860, k * 120, (x, y) => { __sigColumn(S, x, y, "water"); __FX.impact(S, x, y, "water", 1.5); __BX.stop(S, 25) }) }
+  } else if (el === "fire") {
     for (let k = 0; k < 6; k++) circ(b.x + ux * (50 + k * 46), b.y + uy * (50 + k * 46), 30, 760, k * 130, (x, y) => { __FX.impact(S, x, y, "fire", 1.5); __sigColumn(S, x, y, "fire"); __BX.scorch(S, x, y, 30); __BX.stop(S, 30) });
   } else if (el === "ice") {
     for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; circ(p.x + Math.cos(a) * 74, p.y + Math.sin(a) * 52, 26, 900, 0, (x, y, r) => { __FX.impact(S, x, y, "ice", 1.2); __sigSpikes(S, x, y, r, 0xd8f2ff) }) }
@@ -31755,7 +31763,7 @@ const __AMA = {   // tipo base → [tipo novo, nome, textura nova, altura do des
    aldeia: poças e marolas em volta das ocas molhadas. Ela dá o bote, avança rastejando, solta uma onda de água e cospe um
    jato de água do rio. É chefe "do meio" (midBoss): derrotá-la não encerra a fase — o Anhangá continua sendo o chefe
    final. Ao vencer, a água baixa e o Pajé agradece. Folha boss-boiuna.png (scripts/gerar_boiuna.py → build_boiuna.py),
-   256 px, 8 colunas: 0–7 rastejando · 8–15 parada · 16–19 preparo · 20–23 bote · 24–27 dano · 32–39 morte · 40–47 jato. */
+   256 px, 8 colunas: 48–59 rastejando (ciclo de 12 quadros; 0–7 = primeiros 8) · 8–15 parada · 16–19 preparo · 20–23 bote · 24–27 dano · 32–39 morte · 40–47 jato. */
 const __BOI_R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 function __boiDefs() {
   const B = Yt.ANHANGA; if (Yt.BOIUNA || !B) return;
@@ -31772,7 +31780,7 @@ function __boiDefs() {
     attackPools: { 1: ["SLAM", "CHARGE", "FIRE_BREATH"], 2: ["SLAM", "CHARGE", "FIRE_BREATH", "SHOCKWAVE"], 3: ["CHARGE", "FIRE_BREATH", "SHOCKWAVE", "SLAM"] },
     phase2: { hpRatio: .5, speedMult: 1.3, cooldownMult: .65, damageMult: 1.25, radiusMult: 1.3, chargeSpeedMult: 1.2, tint: 0xb8f0ff },
     intro: { awaken: "AS ÁGUAS DO RIO SE AGITAM...", objective: "DERROTE A BOIÚNA", roarSound: "sfx-beast-alert" },
-    anims: { idle: { frames: __BOI_R(8, 15), frameRate: 8, repeat: -1 }, walk: { frames: __BOI_R(0, 7), frameRate: 10, repeat: -1 },
+    anims: { idle: { frames: __BOI_R(8, 15), frameRate: 8, repeat: -1 }, walk: { frames: __BOI_R(48, 59), frameRate: 12, repeat: -1 },
       attack: { frames: __BOI_R(16, 23), frameRate: 12, repeat: 0 }, windup: { frames: __BOI_R(16, 19), frameRate: 9, repeat: 0 },
       strike: { frames: __BOI_R(20, 23), frameRate: 13, repeat: 0 }, hurt: { frames: __BOI_R(24, 27), frameRate: 12, repeat: 0 },
       death: { frames: __BOI_R(32, 39), frameRate: 8, repeat: 0 }, phase: { frames: __BOI_R(40, 47), frameRate: 10, repeat: 0 },
@@ -31780,13 +31788,13 @@ function __boiDefs() {
   };
   Yt.BOIUNA.attackPools[1] = Yt.BOIUNA.attackPools[1].filter(k => Yt.BOIUNA.attacks[k]);
   for (const n of [2, 3]) Yt.BOIUNA.attackPools[n] = Yt.BOIUNA.attackPools[n].filter(k => Yt.BOIUNA.attacks[k]);
-  try { __BEL.BOIUNA = "ice"; try { __BG_FLAV["boss-boiuna"] = "water" } catch (e) {} } catch (e) {}
+  try { __BEL.BOIUNA = "water"; try { __BG_FLAV["boss-boiuna"] = "water" } catch (e) {} } catch (e) {}
 }
 window.__boiDefs = __boiDefs; try { __boiDefs() } catch (e) {} setTimeout(() => { try { __boiDefs() } catch (e) {} }, 0);
 /* o Anhangá (base da Boiúna) só existe depois da tela de abertura: a definição também roda no preload do jogo */
 { const GP = Sd.prototype.preload; Sd.prototype.preload = function () { try { __boiDefs() } catch (e) {} return GP?.apply(this, arguments) } }
 /* a folha entra na lista de chefes (carregada só nas fases que têm a Boiúna e no bestiário) */
-setTimeout(() => { try { __BDEF.has("boss-boiuna") || __BDEF.set("boss-boiuna", { type: "spritesheet", url: "assets/pixel-art/bosses/boss-boiuna.png?r=202", cfg: { frameWidth: 256, frameHeight: 256 } }) } catch (e) {} }, 0);
+setTimeout(() => { try { __BDEF.has("boss-boiuna") || __BDEF.set("boss-boiuna", { type: "spritesheet", url: "assets/pixel-art/bosses/boss-boiuna.png?r=203", cfg: { frameWidth: 256, frameHeight: 256 } }) } catch (e) {} }, 0);
 /* ─── a fase maior ─── */
 /* "?r=202": força baixar a arte nova em quem ainda tinha a versão anterior guardada */
 const __ALD_TEX = ["oca-a", "oca-b", "maloca", "fogueira", "jirau", "rede", "canoa"];
@@ -31883,6 +31891,20 @@ function __aldPaje(S, falar) {
         // sombra já vem desenhada na arte, então a genérica sai
         for (const o of S.children.list.filter(o => o.texture && /^ald-/.test(o.texture.key))) for (const e of S.children.list) if (e.type === "Ellipse" && (e.depth | 0) <= 1 && Math.abs(e.x - o.x) < 6 && Math.abs(e.y - o.y) < 8) e.destroy();
         const rm = S.roomManager?.byId?.get("bosque-30"); if (rm?.state === "cleared") __aldPaje(S, !1); else __aldAgua(S) }) } } catch (e) {}
+    return r } }
+/* p216.203: rastro molhado — ao rastejar, a Boiúna deixa marolas e respingos na grama */
+{ const C2 = Sd.prototype.create;
+  Sd.prototype.create = function () { const r = C2.apply(this, arguments);
+    try { const S = this; let lx = null, ly = null, t = 0;
+      const fn = (_, dt) => { const b = S.children.list.find(o => o.typeKey === "BOIUNA" && o.active && !o.dead); if (!b) { lx = null; return }
+        const bb = b.getBounds(), x = bb.centerX, y = bb.bottom - 8; if (lx == null) { lx = x; ly = y; return }
+        t += dt || 16; if (Math.hypot(x - lx, y - ly) < 22 || t < 120) return; t = 0; lx = x; ly = y;
+        const w = bb.width * .7, rg = S.add.ellipse(x + (Math.random() - .5) * w * .5, y, w * .5, 10).setStrokeStyle(2, 0xbfe8ff, .6).setDepth(1.7);
+        S.tweens.add({ targets: rg, scaleX: 1.8, scaleY: 1.8, alpha: 0, duration: 900, onComplete: () => rg.destroy() });
+        const pd = S.add.ellipse(x, y, w * .8, 14, 0x2f6f9a, .3).setDepth(1.5);
+        S.tweens.add({ targets: pd, alpha: 0, duration: 2200, onComplete: () => pd.destroy() });
+        try { S.effects?.burstTinted?.(x + (Math.random() - .5) * w * .6, y - 4, 0x9fd8f0, 4) } catch (e) {} };
+      S.events.on("postupdate", fn); S.events.once("shutdown", () => S.events.off("postupdate", fn)) } catch (e) {}
     return r } }
 { const D0 = Sd.prototype.onBossDefeated;
   Sd.prototype.onBossDefeated = function (b) { const r = D0.apply(this, arguments);

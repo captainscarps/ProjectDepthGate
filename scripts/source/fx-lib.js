@@ -13,6 +13,7 @@ const __FX = {
     lightning: { core: 0xffffff, mid: 0xd4ecff, out: 0x74a8ff, deep: 0x2a4ab0, smoke: 0xbcd8ff, light: 0xa8ccff },
     nature: { core: 0xf2ffd8, mid: 0x9ade60, out: 0x48a03e, deep: 0x1c4a1c, smoke: 0x6a8a4a, light: 0xa6e47a },
     steel: { core: 0xffffff, mid: 0xfff0c8, out: 0xd8b878, deep: 0x7a6040, smoke: 0x9a8a78, light: 0xffe6b0 },
+    water: { core: 0xeafaff, mid: 0x9fd8f0, out: 0x3f9ad0, deep: 0x1c4f7a, smoke: 0xcfeefa, light: 0x7fc8ec },   // p216.203: Boiúna
   },
   ok() { return this.live < this.CAP },
   n(k) { return Math.max(1, Math.round(k * this.q)) },
@@ -85,6 +86,10 @@ const __FX = {
       this.em(S, "fx2-flake", { speed: { min: 10, max: 60 * s }, angle: { min: 0, max: 360 }, rotate: { min: 0, max: 360 }, lifespan: { min: 500, max: 900 }, scale: { start: 1, end: .4 }, alpha: { start: .95, end: 0 }, tint: P.core, gravityY: 30, blendMode: "ADD" }, 7 * s, x, y, d);
       this.em(S, "fx2-smoke", { speed: { min: 8, max: 30 }, angle: { min: 0, max: 360 }, lifespan: { min: 500, max: 900 }, scale: { start: .4 * s, end: 1.1 * s }, alpha: { start: .45, end: 0 }, tint: P.smoke, blendMode: "ADD" }, 3 * s, x, y, d - 1);
       this.ring(S, x, y, P.mid, 22 * s, 300, d);
+    } else if (el === "water") {   // p216.203: respingos de água (gotas que sobem e caem, bolhas e marola)
+      this.em(S, "fx2-dot", { speed: { min: 70 * s, max: 200 * s }, angle: { min: 200, max: 340 }, lifespan: { min: 380, max: 700 }, scale: { start: .8, end: .25 }, alpha: { start: .9, end: 0 }, tint: [P.core, P.mid, P.out], gravityY: 520 }, 12 * s, x, y, d);
+      this.em(S, "fx2-bubble", { speed: { min: 10, max: 50 * s }, angle: { min: 0, max: 360 }, lifespan: { min: 400, max: 750 }, scale: { start: .5, end: 1 }, alpha: { start: .6, end: 0 }, tint: [P.core, P.mid] }, 4 * s, x, y, d);
+      this.ring(S, x, y, P.mid, 24 * s, 380, d);
     } else if (el === "poison") {
       this.em(S, "fx2-bubble", { speed: { min: 20, max: 70 * s }, angle: { min: 200, max: 340 }, lifespan: { min: 400, max: 800 }, scale: { start: .6, end: 1.2 }, alpha: { start: .7, end: 0 }, tint: [P.core, P.mid], gravityY: -50 }, 8 * s, x, y, d);
       this.em(S, "fx2-dot", { speed: { min: 40 * s, max: 130 * s }, angle: { min: 0, max: 360 }, lifespan: { min: 250, max: 480 }, scale: { start: .7, end: .1 }, alpha: { start: .7, end: 0 }, tint: [P.mid, P.out], gravityY: 220 }, 8 * s, x, y, d);

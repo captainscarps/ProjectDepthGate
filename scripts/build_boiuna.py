@@ -2,7 +2,7 @@
 """Boiúna (p216.202) — folha do chefe a partir das tiras do PixelLab (scripts/gerar_boiuna.py).
 Quadros 256×256, 8 colunas, espelhados para olhar à direita (padrão do jogo):
   0 rastejando (0–7) · 1 parada (8–15) · 2 bote (16–19 preparo, 20–23 mordida) · 3 dano (24–27) · 4 morte (32–39) ·
-  5 especial (40–47: ergue-se e cospe um jato de água do rio). Saída: assets/pixel-art/bosses/boss-boiuna.png"""
+  5 especial (40–47: ergue-se e cospe um jato de água do rio) · 6–7 rastejar completo (48–59, 12 quadros em ciclo). Saída: assets/pixel-art/bosses/boss-boiuna.png"""
 import os
 import numpy as np
 from PIL import Image, ImageOps
@@ -22,9 +22,10 @@ def lock(L):   # o corpo enrolado fica no mesmo lugar (sem escorregar nem quicar
     for a in L:
         cx, b = base(a); out.append(np.roll(np.roll(a, int(ref[1] - b), 0), int(round(ref[0] - cx)), 1))
     return out
-rows = [lock([hard(f) for f in fr("walk")[1:9]]), lock([hard(f) for f in fr("idle")[1:9]]), [hard(f) for f in fr("attack")[1:9]],
-        [hard(f) for f in fr("hurt")[1:5]], [hard(f) for f in fr("death")[1:9]], [hard(f) for f in fr("special")[1:9]]]
-sheet = Image.new("RGBA", (F * 8, F * 6))
+W2 = lock([hard(f) for f in fr("walk2")[1:13]])   # p216.203: rastejar novo em 12 quadros que fecham o ciclo
+rows = [W2[:8], lock([hard(f) for f in fr("idle")[1:9]]), [hard(f) for f in fr("attack")[1:9]],
+        [hard(f) for f in fr("hurt")[1:5]], [hard(f) for f in fr("death")[1:9]], [hard(f) for f in fr("special")[1:9]], W2[:8], W2[8:]]
+sheet = Image.new("RGBA", (F * 8, F * 8))
 for r, L in enumerate(rows):
     for c, a in enumerate(L[:8]): sheet.alpha_composite(ImageOps.mirror(Image.fromarray(a)), (c * F, r * F))
 sheet.save(os.path.join(O, "boss-boiuna.png"), optimize=True)

@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.202 · cache ded-web-v6.28.3-boiuna)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.203 · cache ded-web-v6.28.4-boiuna-mov)
+
+P216.203 — MOVIMENTO DA BOIÚNA MELHORADO
+- Rastejar novo em 12 quadros que fecham o ciclo (sem o "pulo" no fim da volta): as voltas do corpo rolam em ondas
+  da cauda ao pescoço e a cabeça balança a cada onda (PixelLab, 2 gerações; tira art-src/boiuna/walk2.png). A folha
+  ganhou as linhas 6–7 (quadros 48–59) para o ciclo completo.
+- Rastro molhado: ao rastejar ela deixa marolas, poças que somem e respingos na grama.
+- Elemento novo "água" (fx-lib: paleta e impacto com gotas, bolhas e marola). A Boiúna usa água em todos os golpes, sem
+  os cristais de gelo de antes, e ganhou golpe exclusivo próprio: GÊISERES DO RIO (colunas de água em volta do herói).
 
 P216.202 — BOIÚNA, A COBRA GRANDE DO RIO, NO LUGAR DO CURUPIRA
 - O Curupira saiu do jogo (arte, folhas e scripts apagados). O chefe da Aldeia da Mata (bosque-30) agora é a Boiúna:

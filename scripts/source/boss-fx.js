@@ -227,6 +227,7 @@ const __SIGN = {
   nature: ["ESPINHOS DA TERRA", "EARTH THORNS", "ESPINAS DE LA TIERRA"], arcane: ["PENTAGRAMA ARCANO", "ARCANE PENTAGRAM", "PENTAGRAMA ARCANO"],
   holy: ["COLUNAS DE LUZ", "PILLARS OF LIGHT", "COLUMNAS DE LUZ"], lightning: ["CORRENTES DO TROVÃO", "THUNDER CHAINS", "CADENAS DEL TRUENO"],
   steel: ["PISÃO SÍSMICO", "SEISMIC STOMP", "PISOTÓN SÍSMICO"],
+  water: ["GÊISERES DO RIO", "RIVER GEYSERS", "GÉISERES DEL RÍO"],   // p216.203: Boiúna
 };
 function __sigSpikes(S, x, y, r, tint) {
   for (let k = 0; k < 4; k++) {
@@ -266,7 +267,9 @@ function __bossSignature(b) {
   try { const nm = __SIGN[el] ?? __SIGN.steel, t = typeof window.__L3G === "function" ? window.__L3G(nm[0], nm[1], nm[2]) : nm[0]; S.effects.floatText(b.x, b.y - b.displayHeight * .7, t, "#" + Pa.mid.toString(16).padStart(6, "0"), 11) } catch (e) {}
   S.audioRef?.play?.("sfx-boss-attack");
   const dx = p.x - b.x, dy = p.y - b.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, ang = Math.atan2(uy, ux);
-  if (el === "fire") {
+  if (el === "water") {   // p216.203: gêiseres de água em volta do herói (Boiúna)
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + Math.random() * .5, d = k === 0 ? 0 : 60 + Math.random() * 40; circ(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * .75, 30, 860, k * 120, (x, y) => { __sigColumn(S, x, y, "water"); __FX.impact(S, x, y, "water", 1.5); __BX.stop(S, 25) }) }
+  } else if (el === "fire") {
     for (let k = 0; k < 6; k++) circ(b.x + ux * (50 + k * 46), b.y + uy * (50 + k * 46), 30, 760, k * 130, (x, y) => { __FX.impact(S, x, y, "fire", 1.5); __sigColumn(S, x, y, "fire"); __BX.scorch(S, x, y, 30); __BX.stop(S, 30) });
   } else if (el === "ice") {
     for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; circ(p.x + Math.cos(a) * 74, p.y + Math.sin(a) * 52, 26, 900, 0, (x, y, r) => { __FX.impact(S, x, y, "ice", 1.2); __sigSpikes(S, x, y, r, 0xd8f2ff) }) }
