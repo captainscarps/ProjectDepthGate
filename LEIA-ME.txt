@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.204 · cache ded-web-v6.28.5-aldeia-rio)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.205 · cache ded-web-v6.28.6-heroi-hd)
+
+P216.205 — HERÓIS SEMPRE NO VISUAL NOVO (FIM DO BONECO ANTIGO)
+- Bug: o irmão do "Laço dos Irmãos" (e qualquer herói cuja folha não estava carregada na cena) aparecia como o boneco
+  antigo de peças (pv-body/pv-head…). Desde a p216.161 cada fase só carrega a folha do herói em uso, e o irmão é de
+  outra classe. Também acontecia com Assassino das Sombras e Bruxo, classes que saíram do jogo e não têm folha.
+- Correção em limpeza-assets.js (sem chance de voltar):
+  · o herói visual (Qe) nunca mostra o boneco antigo: se a folha da classe não está carregada, ele fica invisível,
+    a folha é carregada na hora e o herói entra direto no visual novo;
+  · Samurai e Arqueiro carregam também a folha do irmão em toda fase;
+  · Assassino das Sombras e Bruxo viram Ladina e Necromante ao entrar numa cena (save antigo ou link direto), e o
+    visual usa a classe mais próxima.
 
 P216.204 — ALDEIA DA MATA REFEITA: MATA FECHADA, CANTOS ARREDONDADOS E O RIO DA BOIÚNA
 - Arte nova do PixelLab (scripts/gerar_aldeia_natureza.py, 50 gerações): sumaúmas gigantes com raízes tabulares,

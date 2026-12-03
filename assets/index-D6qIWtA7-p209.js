@@ -29732,8 +29732,7 @@ window.__nvDbg = { cp: (S, p) => { S.__nvSt.p = p; __nvCp(S, p) }, bow: S => __n
 
 
 
-/*__LIMPEZA__*/
-/* ══ p216.161: arte antiga fora do jogo ══════════════════════════════════════════════════════════════════════════
+/*__LIMPEZA__*//* ══ p216.161: arte antiga fora do jogo ══════════════════════════════════════════════════════════════════════════
    Arquivos que não são mais usados foram apagados (scripts/varrer_assets.py + varredura de uso scripts/qa/t_texuso.py).
    Algumas listas antigas do jogo ainda pedem essas chaves; o carregador agora as ignora (nada de erro 404 nem de
    textura carregada à toa): classes que não existem no jogo (shadow_assassin, warlock), o barco antigo (todas as
@@ -29778,6 +29777,8 @@ function __hClsOf(S) { const d = S.scene?.settings?.data || S.sys?.settings?.dat
   const hubC = S.sys?.settings?.key === "Hub" || S.scene?.key === "Hub" ? S.registry?.get?.("hub:classId") : null;
   for (const v of [hubC, d.classId, d.restore?.classId, d.restore?.campaign?.classId, d.carry?.classId, d.p2Class, d.restoreEndless?.classId, S.registry?.get?.("endless:p2Class")]) v && out.push(v);
   if (!out.length) { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/depthgate|save|slot/i.test(k)) continue; for (const m of (localStorage.getItem(k) || "").matchAll(/"classId"\s*:\s*"([A-Z_]+)"/g)) out.push(m[1]) } } catch (e) {} }
+  // p216.205: Laço dos Irmãos — o irmão (Samurai ⇄ Arqueiro) anda junto no Templo: a folha dele vem com a do herói
+  for (const v of [...out]) { const b = { BERSERKER: "ARCHER", ARCHER: "BERSERKER" }[String(v).toUpperCase()]; b && out.push(b) }
   return out; }
 { const want = ["Hub", "Game", "Cutscene", "ArcticPrologue", "Traversal", "MainMenu", "ClassSelect"];
   const patch = () => { const g = window.__DED_GAME, sc = g?.scene?.scenes; if (!sc?.length) return !1;
@@ -29925,6 +29926,51 @@ try { Fl.prototype.__abil = function () {
   if (!eq) try { const sl = this.game.registry.get("save:slot") || 1, e = typeof Nn === "function" ? Nn(sl) : null, p = e?.ok && e.data?.player; if (p?.skills?.equipped && (!p.classId || p.classId === cid)) eq = p.skills.equipped } catch (e) {}
   const ids = eq ? eq.filter(Boolean) : (this.classDef?.abilities || []);
   return ids.slice(0, 4).map(id => Ye[id]).filter(Boolean) } } catch (e) {}
+
+
+/* ══ p216.205: herói SEMPRE no visual novo (nunca o boneco antigo de peças) ══════════════════════════════════════════
+   O boneco de peças (pv-body/pv-head/pv-arm…) era o visual de antes das folhas mk4b. Ele aparecia quando a folha da
+   classe não estava carregada naquela cena (o irmão do "Laço dos Irmãos": só a folha do herói em uso era carregada) ou
+   quando a classe não tem folha (Assassino das Sombras e Bruxo, classes que saíram do jogo). Agora:
+   · classe sem folha → usa o visual da classe mais próxima (Assassino → Ladina, Bruxo → Necromante);
+   · folha ainda não carregada → o herói fica invisível só até a folha chegar (carrega na hora) e então entra no
+     visual novo — o boneco antigo nunca é mostrado. */
+const __HD_ALIAS = { SHADOW_ASSASSIN: "ROGUE", WARLOCK: "NECROMANCER" };
+try { const Q0 = Qe;
+  Qe = class extends Q0 {
+    constructor(sc, def, opt) { const al = def && __HD_ALIAS[def.id]; super(sc, al && pe[al] ? pe[al] : def, opt); al && (this.__hdFrom = def.id);
+      try { if (!this.mk2) this.__hdWait() } catch (e) { console.warn("[herói hd]", e) } }
+    __hdWait() {
+      const S = this.scene, cls = this.classDef.id.toLowerCase(), key = "mk4b-" + cls, C = this.container;
+      if (!__HCLS.includes(cls)) return;
+      C.setVisible(!1); this.__hdHidden = 1;
+      const go = () => { if (!C.scene) return; try { this.__hdInit() } catch (e) { console.warn("[herói hd]", e) } };
+      if (S.textures.exists(key) && S.cache.json.get(key + "-layout")) { __hAnims(S, [cls]); return go() }
+      if (!__HDEF.has(key)) return;
+      __heroNeed(S, [cls]); S.load.once("complete", go); S.load.isLoading() || S.load.start();
+    }
+    __hdInit() {
+      const S = this.scene, l = "mk4b-" + this.classDef.id.toLowerCase(), lay = S.cache.json.get(l + "-layout");
+      if (this.mk2 || !S.textures.exists(l) || !lay) return;
+      this.mk2Key = l; this.animPrefix = l; this.mk2Layout = lay; this.mk2Scale = lay.scale ?? .8; this.bakedWeapon = !!lay.bakedWeapon;
+      this.idleVarIn = 3 + Math.random() * 4; this.hurtAnimT = 0; this.guardStartT = 0; this.dashAnimT = 0;
+      const u = 14 - ((lay.footY ?? lay.frameH - 1) - lay.frameH / 2) * this.mk2Scale;
+      this.mk2 = S.add.sprite(0, u, l).setScale(this.mk2Scale); this.container.addAt(this.mk2, this.container.getIndex(this.legL));
+      for (const p of [this.legL, this.legR, this.body, this.armBack, this.head, this.hair, this.armFront]) p.setVisible(!1);
+      S.anims.exists(l + "-idle") && this.mk2.play(l + "-idle");
+      try { this.setWeapon(this.weaponKey, null) } catch (e) {}
+      try { S.playerVisual === this && S.inventory && this.refreshEquipment?.(S.inventory) } catch (e) {}
+      this.container.setVisible(!0); this.__hdHidden = 0;
+    }
+  };
+} catch (e) { console.warn("[herói hd]", e) }
+/* classes que saíram do jogo não entram mais numa partida (save antigo ou link direto): viram a classe mais próxima */
+{ const fix = d => { if (d && __HD_ALIAS[d.classId]) d.classId = __HD_ALIAS[d.classId]; return d };
+  const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
+    for (const s of sc) { const k = s.sys?.settings?.key; if (!["Hub", "Game", "Traversal", "Cutscene", "ArcticPrologue"].includes(k) || s.__aliasP) continue; s.__aliasP = 1; const i0 = s.init;
+      s.init = function (d) { try { fix(d); fix(this.sys?.settings?.data); const r = this.registry; r && __HD_ALIAS[r.get("hub:classId")] && r.set("hub:classId", __HD_ALIAS[r.get("hub:classId")]) } catch (e) {} return i0 ? i0.apply(this, arguments) : void 0 } }
+    return !0 };
+  const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
 
 /*__LIMPEZA__*/
 
