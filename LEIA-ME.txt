@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.197 · cache ded-web-v6.27.8-aldeia-fogo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.198 · cache ded-web-v6.27.9-curupira-novo)
+
+P216.198 — CURUPIRA REFEITO E OCAS COM SOMBRA NO CHÃO
+- Curupira refeito do zero: desenho novo em que as pernas inteiras (da tanga para baixo) foram espelhadas — tronco olhando
+  para um lado e pés apontando para o outro, inteiros, sem o recorte no tornozelo da versão anterior (a correção automática
+  pés_para_tras saiu do build). Animações novas a partir desse desenho; quadros em que o PixelLab virava o corpo no golpe
+  são desvirados no build (olha_igual em build_curupira.py).
+- Ocas, maloca, jirau, rede, canoa e fogueira ganharam sombra de chão desenhada na própria arte
+  (scripts/build_aldeia_sombras.py; originais em scripts/art-src/aldeia/) — não parecem mais flutuar.
 
 P216.197 — CURUPIRA COM OS PÉS VIRADOS, ALDEIA EM CHAMAS E O PAJÉ
 - Curupira: animações refeitas e montagem com os pés sempre virados para trás (dedos apontando para as costas, como na

@@ -31835,7 +31835,6 @@ function __aldFogo(S) {
   if (!S.anims.exists("torch-flame-burn")) return;
   for (const h of __aldHuts(S)) {
     const b = h.getBounds(); h.setTint(0x6a4a3e); h.__aldTint = 1;
-    const sc = S.add.ellipse(b.centerX, b.bottom - 4, b.width * .9, 22, 0x000000, .35).setDepth(h.depth - 1); S.__aldFire.push({ o: sc, k: "sombra" });
     const n = h.texture.key === "ald-maloca" ? 6 : 5;
     for (let i = 0; i < n; i++) {
       const x = b.left + b.width * (.15 + .7 * i / Math.max(1, n - 1)) + R(-8, 8), y = b.top + b.height * (.3 + Math.random() * .5);
