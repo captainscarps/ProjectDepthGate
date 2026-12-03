@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.189 · cache ded-web-v6.27.0-vulcao-inimigos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.190 · cache ded-web-v6.27.1-inimigos-novos)
+
+P216.190 — GOBLINS, ORCS, GOLENS, HARPIA E CICLOPE CRIADOS DO ZERO
+- Doze inimigos com desenho novo (PixelLab, sem referência) e caminhada, parado, golpe, dano e morte em 128 px:
+  Goblin, Goblin Fundeiro, Goblin de Elite, Goblin do Gelo, Goblin Fundeiro do Gelo, Orc, Orc Guerreiro, Golem de
+  Pedra, Golem de Magma, Golem de Cristal, Harpia e Ciclope (scripts/gerar_inimigos_novos.py →
+  scripts/build_inimigos_novos.py; jogo: scripts/source/inimigos-novos.js, folhas <textura>-v2).
+- Mesmo tamanho na tela que antes (altura do desenho novo igualada à da folha antiga) e mesmo corpo físico. Viram para o
+  lado em que andam; parados ou golpeando, olham para o herói. As fases de plataforma (travessias) seguem com as folhas
+  antigas.
 
 P216.189 — INIMIGOS DO VULCÃO REFEITOS DE PERFIL COM MOVIMENTO
 - Bruto de Magma, Perseguidor de Brasas, Espírito das Cinzas, Sábio dos Cristais, Besta Meteórica e Colosso de Basalto

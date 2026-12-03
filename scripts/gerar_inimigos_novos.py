@@ -1,0 +1,77 @@
+"""Goblins, orcs, golens, harpia e ciclope criados do zero (p216.190) — PixelLab animate-pixminimax em 128 px, movimentos completos.
+Fonte: scripts/art-src/inimigos-novos/<inimigo>/src.png (perfil olhando para a ESQUERDA: desenho novo feito com
+generate-image-v2, sem referência).
+Saída: scripts/art-src/inimigos-novos/<inimigo>/<anim>.png (tiras 128×128). Montagem: scripts/build_inimigos_novos.py.
+Uso: PIXELLAB_API_KEY=... python3 scripts/gerar_inimigos_novos.py <inimigo> [anim…]"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pixellab_api import post, job, images_of, b64
+from PIL import Image
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = 128
+E = {
+ "mk3e-goblin": ("a small mean green goblin warrior with big pointed ears, yellow eyes, patched leather armour and a rusty short sword",
+   {"walk": "scurrying forward with quick sneaky steps, legs stepping one after the other, the sword held low, ears bouncing",
+    "idle": "standing in place hunched and twitchy, looking around, ears flicking, tapping the rusty sword",
+    "attack": "jumps forward and slashes the rusty sword in a fast downward arc, then hops back into the crouch"}),
+ "mk3e-goblin-archer": ("a small green goblin slinger with big pointed ears, a brown leather hood and a leather sling",
+   {"walk": "scurrying forward with quick sneaky steps, legs stepping one after the other, the sling dangling from one hand",
+    "idle": "crouching in place, slowly swinging the empty sling, ears flicking, looking around",
+    "attack": "loads a stone, whirls the sling quickly over the head, then whips the arm forward releasing the stone, then crouches again"}),
+ "mk3e-goblin-assassin": ("an elite goblin assassin with dark green skin, a black hooded cloak, a red scarf over the mouth and two curved daggers",
+   {"walk": "sneaking forward fast in a low crouch, legs stepping one after the other, the black cloak flowing, daggers held ready",
+    "idle": "crouching in a ready stance, spinning a dagger in the fingers, the cloak and red scarf fluttering",
+    "attack": "dashes forward and strikes with both daggers in a quick crossing double slash, then leaps back into the crouch"}),
+ "mk3e-frost-goblin": ("a small frost goblin with pale blue skin, big pointed ears, white fur pelts and boots and an ice crystal dagger",
+   {"walk": "scurrying forward with quick steps, legs stepping one after the other, fur pelts bouncing, frosty breath puffing",
+    "idle": "standing in place shivering and hunched, puffing frosty breath, tapping the ice dagger",
+    "attack": "jumps forward and stabs with the ice crystal dagger in a quick lunge, then hops back"}),
+ "mk3e-frost-goblin-archer": ("a small frost goblin slinger with pale blue skin, a white fur hood and a leather sling with a glowing ice shard",
+   {"walk": "scurrying forward with quick steps, legs stepping one after the other, the sling dangling, fur hood bouncing",
+    "idle": "crouching in place, slowly swinging the sling with the glowing ice shard, frosty breath puffing",
+    "attack": "whirls the sling quickly over the head, then whips the arm forward hurling the glowing ice shard, then crouches again"}),
+ "mk3e-orc": ("a muscular green orc grunt with big tusks, a black topknot, leather straps, an iron shoulder pad and a heavy iron axe",
+   {"walk": "marching forward with heavy confident strides, legs stepping one after the other, the axe held in both hands, shoulders rolling",
+    "idle": "standing in place breathing heavily, gripping the axe, snarling, shoulders rising and falling",
+    "attack": "raises the heavy axe high over the head, then chops it down hard in front of him, then lifts it back"}),
+ "mk3e-orc-warrior": ("a huge armoured orc warrior with dark green skin, tusks, a horned iron helmet, dark iron plate armour, a jagged cleaver sword and a round spiked shield",
+   {"walk": "marching forward heavily behind the round shield, armoured legs stepping one after the other, the cleaver ready",
+    "idle": "standing in a guard stance behind the spiked shield, breathing heavily, the cleaver resting on the shoulder",
+    "attack": "steps forward and swings the jagged cleaver in a wide horizontal slash, then raises the shield again"}),
+ "mk3e-orc-brute": ("a stone golem made of mossy grey boulders with a glowing blue rune on the chest, glowing blue eyes and huge rock fists",
+   {"walk": "lumbering forward with slow heavy stomping steps, stone legs stepping one after the other, huge arms swinging, small pebbles falling",
+    "idle": "standing in place, boulder shoulders slowly rising and falling, the blue rune pulsing, eyes glowing",
+    "attack": "raises both huge rock fists together over the head, then smashes them down onto the ground, then straightens up"}),
+ "mk3e-fire-elemental": ("a magma golem with a body of black cooling lava rock, bright molten orange cracks, flames rising from the shoulders and head and glowing molten fists",
+   {"walk": "stomping forward with heavy steps, legs stepping one after the other, flames on the shoulders and head flickering, molten cracks glowing",
+    "idle": "standing in place, flames flickering on the head and shoulders, molten cracks pulsing brighter and dimmer, fists smouldering",
+    "attack": "pulls a molten fist back gathering a ball of fire, then hurls the fireball forward with a throwing motion, then settles"}),
+ "mk3e-ice-elemental": ("a crystal ice golem of jagged translucent light-blue ice crystals with a glowing cyan core in the chest and sharp crystal shards on the shoulders",
+   {"walk": "striding forward with stiff heavy steps, crystal legs stepping one after the other, the cyan core glowing, frost sparkles falling",
+    "idle": "standing in place, the cyan core pulsing, ice crystals shimmering, frost mist drifting",
+    "attack": "raises a crystal arm, the core flares bright, then thrusts the arm forward launching a sharp ice shard, then settles"}),
+ "mk3e-harpy": ("a fierce harpy, a woman with wild red hair, large brown and grey feathered wings for arms and bird legs with sharp talons, flying",
+   {"walk": "flying forward, the big feathered wings flapping fully up and down in a smooth loop, red hair streaming, talons tucked",
+    "idle": "hovering in place flapping the feathered wings steadily up and down, bobbing in the air, hair blowing",
+    "attack": "rears back in the air, then beats the wings forward hard flinging sharp feathers ahead, then hovers again",
+    "death": "is struck, the wings stop flapping, she tumbles and falls to the ground in a heap of feathers and lies still"}),
+ "mk3e-cyclops": ("a giant one-eyed cyclops with grey-green skin, a single huge eye, a bald head with a small horn, a fur loincloth and a big spiked wooden club",
+   {"walk": "lumbering forward with huge heavy steps, legs stepping one after the other, the spiked club swinging, the big belly bouncing",
+    "idle": "standing in place breathing heavily, the single eye blinking and looking around, tapping the club on the palm",
+    "attack": "lifts the spiked club high over the head with both hands, then smashes it down onto the ground with great force, then lifts it back"}),
+}
+COMMON = {"hurt": ("flinches back from a heavy hit, head jerking back, then recovers to the standing pose", 4),
+          "death": ("collapses and dies: staggers, falls down to the ground and lies still", 8)}
+N = {"walk": 8, "idle": 8, "attack": 8}
+k = sys.argv[1]; want = sys.argv[2:]; S = os.path.join(ROOT, "scripts/art-src/inimigos-novos", k)
+subj, jobs = E[k]; src = Image.open(os.path.join(S, "src.png")).convert("RGBA")
+allj = {a: (d, N[a]) for a, d in jobs.items() if a in N}
+for a in ("hurt", "death"): allj[a] = (jobs[a], COMMON[a][1]) if a in jobs else COMMON[a]
+for name, (desc, n) in allj.items():
+    if want and name not in want: continue
+    dst = os.path.join(S, name + ".png")
+    if os.path.exists(dst): continue
+    fr = images_of(job(post("/animate-pixminimax", {"first_frame": b64(src), "description": desc, "frame_count": n, "no_background": True,
+         "drift_threshold": 0, "direction": "west", "subject_description": subj, "initial_pose": "side view facing left"})))
+    st = Image.new("RGBA", (F * len(fr), F))
+    for i, f in enumerate(fr): st.paste(f.resize((F, F), Image.NEAREST) if f.size != (F, F) else f, (i * F, 0))
+    st.save(dst); print(k, name, len(fr), flush=True)

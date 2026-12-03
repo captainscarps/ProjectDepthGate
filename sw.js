@@ -1,4 +1,4 @@
-const CACHE = "ded-web-v6.27.0-vulcao-inimigos";
+const CACHE = "ded-web-v6.27.1-inimigos-novos";
 /* Imagens, sons e dados ficam num cache que NÃO é apagado a cada versão. Ao ativar uma versão nova,
    o asset-versions.json (gerado por scripts/build_asset_versions.py antes de publicar) é comparado com o
    anterior e só os arquivos que mudaram são apagados (e baixados de novo quando o jogo pedir).
