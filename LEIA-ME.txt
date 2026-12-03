@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.190 · cache ded-web-v6.27.1-inimigos-novos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.191 · cache ded-web-v6.27.2-esqueletos)
+
+P216.191 — TODOS OS ESQUELETOS CRIADOS DO ZERO (INCLUSIVE O LACAIO DO NECROMANTE)
+- Esqueleto, Esqueleto Arqueiro, Esqueleto Mago, Esqueleto Guerreiro, Esqueleto de Gelo, Legionário Esquelético,
+  Atirador Esquelético, Lanceiro Esquelético e o Servo Erguido (lacaio invocado pelo Necromante) com desenho novo
+  (PixelLab, sem referência) e caminhada, parado, golpe, dano e morte com os ossos desmontando, em 128 px
+  (scripts/gerar_esqueletos.py → scripts/build_esqueletos.py; jogo: scripts/source/esqueletos.js, folhas <textura>-v2).
+- Os lacaios invocados (Servo Erguido e Esqueleto) usam a mesma arte; a prévia da habilidade também.
+- Mesmo tamanho na tela e mesmo corpo físico. O Coveiro Esqueleto do cemitério já tinha sido refeito na p216.188.
 
 P216.190 — GOBLINS, ORCS, GOLENS, HARPIA E CICLOPE CRIADOS DO ZERO
 - Doze inimigos com desenho novo (PixelLab, sem referência) e caminhada, parado, golpe, dano e morte em 128 px:

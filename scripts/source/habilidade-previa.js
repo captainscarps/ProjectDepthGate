@@ -27,7 +27,7 @@ function __hpvBuild(U, S, id, c, sp, A, g) {
     for (let i = 0; i < n; i++) { const p = add(U.add.image(0, 0, pk).setVisible(!1).setScale((pk === "proj-arrow" ? .75 : .65) * k)); d.projectile.tint && p.setTint(d.projectile.tint); proj.push(p) } }
   let fx = null, fm = null;
   if (F && typeof __FXH !== "undefined" && __FXH[F[0]] && U.textures.exists("fxh-" + F[0])) { fm = __FXH[F[0]]; fx = add(U.add.sprite(0, 0, "fxh-" + F[0], 0).setVisible(!1).setScale(Math.min(F[3] * k, ww * .62 / fm.w, wh * .7 / fm.h))) }
-  let mini = null; const mk = d.minion?.type && __HPV_MIN[d.minion.type], ek = d.type === "eagle" ? "druid-eagle" : mk;
+  let mini = null; const mk0 = d.minion?.type && __HPV_MIN[d.minion.type], mk = mk0 && U.textures.exists(mk0 + "-v2") ? mk0 + "-v2" : mk0, ek = d.type === "eagle" ? "druid-eagle" : mk;
   if (ek && U.textures.exists(ek)) { const fh = U.textures.get(ek).get(0).height || 64; mini = add(U.add.sprite(wx + ww * .25, fy, ek, 0).setOrigin(.5, .95).setAlpha(0)); const bb = (() => { try { const f = U.textures.get(ek).get(0), cv = document.createElement("canvas"); cv.width = f.width; cv.height = f.height; const x = cv.getContext("2d"); x.drawImage(f.source.image, f.cutX, f.cutY, f.width, f.height, 0, 0, f.width, f.height); const D = x.getImageData(0, 0, f.width, f.height).data; let t = f.height, b = 0; for (let y = 0; y < f.height; y++) for (let xx = 0; xx < f.width; xx++) if (D[(y * f.width + xx) * 4 + 3] > 20) { t = Math.min(t, y); b = Math.max(b, y) } return Math.max(8, b - t + 1) } catch (e) { return fh * .6 } })();
     mini.setScale(Math.min(2.2 * k, wh * (d.type === "eagle" ? .22 : .4) / bb)) }
   const formK = d.type === "shapeshift" && d.form ? `mk4b-druid-${d.form}` : null, hasForm = formK && U.textures.exists(formK);
