@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.205 · cache ded-web-v6.28.6-heroi-hd)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.206 · cache ded-web-v6.28.7-limpeza)
+
+P216.206 — FAXINA: SAI DO JOGO O QUE ERA ANTIGO E NÃO É MAIS USADO
+- Folhas antigas de 36 inimigos que foram refeitos (cemitério, vulcão, goblins, orcs, golens, harpia, ciclope, trolls,
+  neve, esqueletos e o Servo Erguido): os arquivos foram apagados e o carregador não pede mais essas chaves
+  (__DEAD_OLD em limpeza-assets.js), o que tira ~24 MB de textura da memória. Ficam só as folhas que ainda são usadas:
+  as versões novas (-v2) e as 6 antigas que as travessias de plataforma usam (goblin, orc, harpia, fantasma,
+  esqueleto e esqueleto guerreiro).
+- A Velha da Cabana antiga (recolorida da bruxa de 64 px) saiu: a chefe, o retrato e a senhora usam só a Velha nova
+  (gw-crone2). Correção junto: a checagem do lobisomem na luta da Velha não achava a folha -v2.
+- Vídeos de final de Assassino das Sombras e Bruxo (classes que saíram do jogo) e duas peças do navio que nunca
+  entravam (ninho e canhão 2, desenhado por código) foram apagados.
 
 P216.205 — HERÓIS SEMPRE NO VISUAL NOVO (FIM DO BONECO ANTIGO)
 - Bug: o irmão do "Laço dos Irmãos" (e qualquer herói cuja folha não estava carregada na cena) aparecia como o boneco

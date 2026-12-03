@@ -14856,8 +14856,8 @@ function __wqDefs() {
   phase2: { hpRatio: .5, speedMult: 1.35, cooldownMult: .65, damageMult: 1.25, radiusMult: 1.25, chargeSpeedMult: 1.2, tint: 0x9be05a },
 };
 Yt.WITCH_CRONE = {
-  ...(Yt.REAPER || Yt.ABYSS_GUARDIAN), name: "Bruxa das Sepulturas", subtitle: "A Velha da Cabana", texture: "gw-crone", scale: 1.85,
-  bodySize: 30, maxHp: 125, contactDamage: 2, speed: 56, xp: 950, gold: { min: 120, max: 200 }, attackCooldownMs: 1600,
+  ...(Yt.REAPER || Yt.ABYSS_GUARDIAN), name: "Bruxa das Sepulturas", subtitle: "A Velha da Cabana", texture: "gw-crone2", scale: .925,
+  bodySize: 60, maxHp: 125, contactDamage: 2, speed: 56, xp: 950, gold: { min: 120, max: 200 }, attackCooldownMs: 1600,
   attacks: {
     SLAM: { damage: 3, range: 62, width: 74, telegraphMs: 600, recoverMs: 520 },
     SHOCKWAVE: { damage: 3, radius: 112, telegraphMs: 820, recoverMs: 650 },
@@ -14905,11 +14905,7 @@ function __wqTex(S) {
     for (let i = 0; i < O.length; i += 4) { if (!O[i + 3]) continue; const r = fn(O[i], O[i + 1], O[i + 2]); if (r) { O[i] = r[0]; O[i + 1] = r[1]; O[i + 2] = r[2] } }
     x.putImageData(d, 0, 0); cv.refresh(); return !0;
   };
-  // manto e chapéu (cinza-arroxeado, pouco saturado) viram verde-musgo podre
-  if (recolor("gw-witch", "gw-crone", (r, g, b) => { const [h, s, l] = __wqHsl(r, g, b); return s < .34 && l > .05 && l < .56 ? __wqRgb(96, .32 + s * .3, Math.min(.6, l * 1.08)) : null })) {
-    const t = T.get("gw-crone"); if (!t.has(7)) for (let k = 0; k < 8; k++) t.add(k, 0, k * 64, 0, 64, 64);
-    for (const a of ["idle", "walk", "attack", "hurt", "death", "windup", "strike", "phase", "special"]) { const ak = "gw-crone-" + a, an = S.anims.get(ak); if (an && !(an.frames?.length > 0)) S.anims.remove(ak); S.anims.exists(ak) || S.anims.create({ key: "gw-crone-" + a, frames: [{ key: "gw-crone", frame: 0 }], frameRate: 4, repeat: a === "idle" || a === "walk" ? -1 : 0 }) }
-  }
+  // p216.206: a Velha antiga (recolorida da bruxa de 64 px) saiu do jogo; só existe a Velha nova (gw-crone2)
   /* p216.79: a Velha com movimento — mesma recoloração sobre a bruxa nova (andando, parada e golpe de perfil) */
   // p216.188: a bruxa nova voa na vassoura (quadros de 128 px, com dano e morte); o roxo do manto e do chapéu também vira musgo
   if (recolor("gw-witch-v2", "gw-crone2", (r, g, b) => { const [h, s, l] = __wqHsl(r, g, b); return (s < .34 || (h >= 250 && h <= 335)) && l > .05 && l < .62 ? __wqRgb(96, .32 + Math.min(s, .5) * .3, Math.min(.6, l * 1.08)) : null })) {
@@ -14921,11 +14917,11 @@ function __wqTex(S) {
   }
   // retrato para os diálogos (rosto ampliado do quadro de frente)
   const face = T.exists("velha-face");
-  if ((face || T.exists("gw-crone")) && !T.exists("velha-p-talk")) {
-    const src = T.get(face ? "velha-face" : "gw-crone").getSourceImage();
+  if ((face || T.exists("gw-crone2")) && !T.exists("velha-p-talk")) {
+    const src = T.get(face ? "velha-face" : "gw-crone2").getSourceImage();
     for (const [ex, tint] of [["talk", null], ["smile", null], ["calm", null], ["aggression", "rgba(120,255,90,.22)"], ["special", "rgba(120,255,90,.32)"]]) {
       const cv = T.createCanvas("velha-p-" + ex, 128, 128), x = cv.getContext(); x.imageSmoothingEnabled = !1;
-      face ? x.drawImage(src, 0, 0) : x.drawImage(src, 8, 2, 40, 40, 0, 0, 128, 128);
+      face ? x.drawImage(src, 0, 0) : x.drawImage(src, 1040, 8, 80, 80, 0, 0, 128, 128);
       if (tint) { x.globalCompositeOperation = "source-atop"; x.fillStyle = tint; x.fillRect(0, 0, 128, 128); x.globalCompositeOperation = "source-over" }
       cv.refresh();
     }
@@ -15014,9 +15010,9 @@ function __wqLady(S, x, y) {
     S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
     return { spr: s, sh, destroy() { S.events.off("update", U); s.destroy(); sh.destroy() } };
   }
-  const s = S.add.sprite(x, y, "gw-crone", 0).setOrigin(.5, .92).setDepth(y).setScale(.78);
+  const s = S.add.sprite(x, y, "gw-crone2", 8).setOrigin(.5, .92).setDepth(y).setScale(.39);
   const sh = S.add.ellipse(x, y + 2, 26, 8, 0, .35).setDepth(y - 1);
-  const U = () => { if (!s.active || !S.player) return; const a = (Math.atan2(S.player.y - s.y, S.player.x - s.x) * 180 / Math.PI + 360) % 360; s.setFrame([2, 1, 0, 7, 6, 5, 4, 3][Math.round(a / 45) % 8]); s.y = y + Math.sin(S.time.now / 600) * .6 };
+  const U = () => { if (!s.active || !S.player) return; const a = (Math.atan2(S.player.y - s.y, S.player.x - s.x) * 180 / Math.PI + 360) % 360; s.setFlipX(S.player.x < s.x); s.y = y + Math.sin(S.time.now / 600) * .6 };
   S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
   return { spr: s, sh, destroy() { S.events.off("update", U); s.destroy(); sh.destroy() } };
 }
@@ -15365,7 +15361,7 @@ function __wqWitchAI(S, b) {
   const summon = (p2) => {
     const alive = (S.enemies?.getChildren?.() ?? []).filter((e) => e.__summon && e.active && !e.dead);
     if (alive.length >= (p2 ? 5 : 3)) return;
-    const wolf = alive.some((e) => e.data_?.texture === "gw-werewolf");
+    const wolf = alive.some((e) => /^gw-werewolf(-v2)?$/.test(e.data_?.texture || ""));
     const types = p2 && !wolf ? ["GW_WEREWOLF", "GW_SHEET_GHOST"] : p2 ? ["GW_SKELETON_GRAVEDIGGER", "GW_SHEET_GHOST"] : [Math.random() < .5 ? "GW_SKELETON_GRAVEDIGGER" : "GW_SHEET_GHOST"];
     try { __FX.ring(S, b.x, b.y, 0x7ad84a, 90, 500, b.y + 4) } catch (e) {}
     types.forEach((ty, k) => {
@@ -29738,9 +29734,12 @@ window.__nvDbg = { cp: (S, p) => { S.__nvSt.p = p; __nvCp(S, p) }, bow: S => __n
    textura carregada à toa): classes que não existem no jogo (shadow_assassin, warlock), o barco antigo (todas as
    classes usam o barco de 16 direções), a Bruxa da Raposa (a chefe da Floresta Morta voltou a ser a Rainha
    Necromante) e as folhas das cenas de teste de desenvolvimento. */
+/* p216.206: folhas antigas dos inimigos refeitos (as fichas usam <textura>-v2; as travessias ainda usam goblin, orc, harpia,
+   fantasma, esqueleto e esqueleto guerreiro antigos, que continuam) */
+const __DEAD_OLD = new Set(["gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-pumpkin-scarecrow", "gw-mummy", "gw-witch", "gw-werewolf", "gw-stitched-brute", "gw-vampire", "mb-magma-brute", "mb-cinder-stalker", "mb-ash-spirit", "mb-crystal-sage", "mb-meteoro", "mb-basalt-colossus", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-goblin", "mk3e-frost-goblin-archer", "mk3e-orc-warrior", "mk3e-orc-brute", "mk3e-fire-elemental", "mk3e-ice-elemental", "mk3e-cyclops", "mk3e-frost-demon", "mk3e-troll", "mk3e-yeti", "mk3e-frost-wolf", "mk3e-wyrmling-frost", "mk3e-skeleton-archer", "mk3e-skeleton-mage", "nf-skeleton-legion", "mk3e-ice-skeleton", "nf-skeleton-sharp", "nf-skeleton-spear", "necro-servant"]);
 const __DEAD_TEX = /^(boss-witch(-v2)?|mk4b-(shadow_assassin|warlock)(-.*)?|barco-(warrior|archer|mage|necromancer|druid|shaman|rogue|berserker|hunter)|np-(hero|warrior|archer|mage|ghoul|tiles)|ab-w|hero-art-.*)$/;
 { const LP = j.Loader.LoaderPlugin.prototype, A0 = LP.addFile;
-  LP.addFile = function (f) { const L = (Array.isArray(f) ? f : [f]).filter(x => !(x && __DEAD_TEX.test(x.key))); return L.length ? A0.call(this, L) : void 0 } }
+  LP.addFile = function (f) { const L = (Array.isArray(f) ? f : [f]).filter(x => !(x && (__DEAD_TEX.test(x.key) || __DEAD_OLD.has(x.key)))); return L.length ? A0.call(this, L) : void 0 } }
 
 /* ══ p216.161: folhas dos heróis só da classe em uso ═════════════════════════════════════════════════════════════
    O jogo carregava no início as folhas de TODOS os heróis (base, 5 trajes, direções, golpes, pesca, armaduras únicas:
