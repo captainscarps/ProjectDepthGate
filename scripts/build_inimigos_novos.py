@@ -15,7 +15,8 @@ S = os.path.join(ROOT, "scripts/art-src/inimigos-novos"); O = os.path.join(ROOT,
 ALL = ["mk3e-goblin", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-goblin", "mk3e-frost-goblin-archer", "mk3e-orc", "mk3e-orc-warrior",
        "mk3e-orc-brute", "mk3e-fire-elemental", "mk3e-ice-elemental", "mk3e-harpy", "mk3e-cyclops", "mk3e-troll",
        "mk3e-frost-wolf", "mk3e-yeti", "mk3e-frost-demon", "mk3e-wyrmling-frost",
-       "mk3e-goblin-ama", "mk3e-goblin-archer-ama", "mk3e-goblin-assassin-ama", "mk3e-troll-ama", "mk3e-orc-warrior-ama", "hunter-hound-ama"]
+       "mk3e-goblin-ama", "mk3e-goblin-archer-ama", "mk3e-goblin-assassin-ama", "mk3e-troll-ama", "mk3e-orc-warrior-ama", "hunter-hound-ama",
+       "mk3e-wyrmling", "mk3e-wyrmling-shadow", "mk3e-drake", "mk3e-dragon-priest", "mk3e-dragon-knight"]   # p216.207: Fortaleza dos Dragões
 FLY = {"mk3e-harpy"}   # flutuam: o sobe e desce do desenho fica
 os.makedirs(O, exist_ok=True)
 def fr(k, a):

@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.206 · cache ded-web-v6.28.7-limpeza)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.207 · cache ded-web-v6.28.8-fortaleza)
+
+P216.207 — INIMIGOS DA FORTALEZA DOS DRAGÕES REFEITOS
+- Dragão Jovem, Dragão Jovem Sombrio, Draco Colérico, Sacerdote Dracônico e Cavaleiro Dracônico criados do zero em 128 px
+  (conceitos escolhidos pelo usuário: 1, 1, 3, 3, 1 — scripts/gerar_conceitos_fortaleza.py), com caminhada, parado,
+  golpe (sopro de fogo, sopro sombrio, mordida, bola de fogo do cajado e maça), dano e morte
+  (scripts/gerar_inimigos_novos.py → build_inimigos_novos.py → enemies/v2/). Entram pela mesma troca do inimigos-novos.js
+  (__MK_OLD/__MK_H): dragões jovens do porte do jovem do gelo, draco ~1,5× um orc, sacerdote e cavaleiro do porte humano.
+- As folhas antigas desses cinco foram apagadas e entraram no bloqueio do carregador (__DEAD_OLD).
 
 P216.206 — FAXINA: SAI DO JOGO O QUE ERA ANTIGO E NÃO É MAIS USADO
 - Folhas antigas de 36 inimigos que foram refeitos (cemitério, vulcão, goblins, orcs, golens, harpia, ciclope, trolls,
