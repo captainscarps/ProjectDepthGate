@@ -90,12 +90,13 @@ function __wqTex(S) {
     for (const a of ["idle", "walk", "attack", "hurt", "death", "windup", "strike", "phase", "special"]) { const ak = "gw-crone-" + a, an = S.anims.get(ak); if (an && !(an.frames?.length > 0)) S.anims.remove(ak); S.anims.exists(ak) || S.anims.create({ key: "gw-crone-" + a, frames: [{ key: "gw-crone", frame: 0 }], frameRate: 4, repeat: a === "idle" || a === "walk" ? -1 : 0 }) }
   }
   /* p216.79: a Velha com movimento — mesma recoloração sobre a bruxa nova (andando, parada e golpe de perfil) */
-  if (recolor("gw-witch-v2", "gw-crone2", (r, g, b) => { const [h, s, l] = __wqHsl(r, g, b); return s < .34 && l > .05 && l < .56 ? __wqRgb(96, .32 + s * .3, Math.min(.6, l * 1.08)) : null })) {
-    const t = T.get("gw-crone2"); if (!t.has(23)) for (let k = 0; k < 24; k++) t.add(k, 0, (k % 8) * 64, Math.floor(k / 8) * 64, 64, 64);
+  // p216.188: a bruxa nova voa na vassoura (quadros de 128 px, com dano e morte); o roxo do manto e do chapéu também vira musgo
+  if (recolor("gw-witch-v2", "gw-crone2", (r, g, b) => { const [h, s, l] = __wqHsl(r, g, b); return (s < .34 || (h >= 250 && h <= 335)) && l > .05 && l < .62 ? __wqRgb(96, .32 + Math.min(s, .5) * .3, Math.min(.6, l * 1.08)) : null })) {
+    const t = T.get("gw-crone2"); if (!t.has(39)) for (let k = 0; k < 40; k++) t.add(k, 0, (k % 8) * 128, Math.floor(k / 8) * 128, 128, 128);
     const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => ({ key: "gw-crone2", frame: a + i }));
-    const D = { idle: [R(8, 15), 6, -1], walk: [R(0, 7), 10, -1], attack: [R(16, 23), 12, 0], windup: [R(16, 19), 8, 0], strike: [R(20, 23), 14, 0], hurt: [R(8, 8), 8, 0], death: [R(8, 8), 4, 0], phase: [R(16, 23), 10, 0], special: [R(8, 15), 8, -1] };
+    const D = { idle: [R(8, 15), 6, -1], walk: [R(0, 7), 10, -1], attack: [R(16, 23), 12, 0], windup: [R(16, 19), 8, 0], strike: [R(20, 23), 14, 0], hurt: [R(24, 27), 12, 0], death: [R(32, 39), 9, 0], phase: [R(16, 23), 10, 0], special: [R(8, 15), 8, -1] };
     for (const [a, [fr, rate, rep]] of Object.entries(D)) S.anims.exists("gw-crone2-" + a) || S.anims.create({ key: "gw-crone2-" + a, frames: fr, frameRate: rate, repeat: rep });
-    Yt.WITCH_CRONE && (Yt.WITCH_CRONE.texture = "gw-crone2");
+    Yt.WITCH_CRONE && Object.assign(Yt.WITCH_CRONE, { texture: "gw-crone2", scale: .925, bodySize: 60 });   // metade da escala e corpo em px de 128: mesmo tamanho na tela
   }
   // retrato para os diálogos (rosto ampliado do quadro de frente)
   const face = T.exists("velha-face");

@@ -14902,12 +14902,13 @@ function __wqTex(S) {
     for (const a of ["idle", "walk", "attack", "hurt", "death", "windup", "strike", "phase", "special"]) { const ak = "gw-crone-" + a, an = S.anims.get(ak); if (an && !(an.frames?.length > 0)) S.anims.remove(ak); S.anims.exists(ak) || S.anims.create({ key: "gw-crone-" + a, frames: [{ key: "gw-crone", frame: 0 }], frameRate: 4, repeat: a === "idle" || a === "walk" ? -1 : 0 }) }
   }
   /* p216.79: a Velha com movimento — mesma recoloração sobre a bruxa nova (andando, parada e golpe de perfil) */
-  if (recolor("gw-witch-v2", "gw-crone2", (r, g, b) => { const [h, s, l] = __wqHsl(r, g, b); return s < .34 && l > .05 && l < .56 ? __wqRgb(96, .32 + s * .3, Math.min(.6, l * 1.08)) : null })) {
-    const t = T.get("gw-crone2"); if (!t.has(23)) for (let k = 0; k < 24; k++) t.add(k, 0, (k % 8) * 64, Math.floor(k / 8) * 64, 64, 64);
+  // p216.188: a bruxa nova voa na vassoura (quadros de 128 px, com dano e morte); o roxo do manto e do chapéu também vira musgo
+  if (recolor("gw-witch-v2", "gw-crone2", (r, g, b) => { const [h, s, l] = __wqHsl(r, g, b); return (s < .34 || (h >= 250 && h <= 335)) && l > .05 && l < .62 ? __wqRgb(96, .32 + Math.min(s, .5) * .3, Math.min(.6, l * 1.08)) : null })) {
+    const t = T.get("gw-crone2"); if (!t.has(39)) for (let k = 0; k < 40; k++) t.add(k, 0, (k % 8) * 128, Math.floor(k / 8) * 128, 128, 128);
     const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => ({ key: "gw-crone2", frame: a + i }));
-    const D = { idle: [R(8, 15), 6, -1], walk: [R(0, 7), 10, -1], attack: [R(16, 23), 12, 0], windup: [R(16, 19), 8, 0], strike: [R(20, 23), 14, 0], hurt: [R(8, 8), 8, 0], death: [R(8, 8), 4, 0], phase: [R(16, 23), 10, 0], special: [R(8, 15), 8, -1] };
+    const D = { idle: [R(8, 15), 6, -1], walk: [R(0, 7), 10, -1], attack: [R(16, 23), 12, 0], windup: [R(16, 19), 8, 0], strike: [R(20, 23), 14, 0], hurt: [R(24, 27), 12, 0], death: [R(32, 39), 9, 0], phase: [R(16, 23), 10, 0], special: [R(8, 15), 8, -1] };
     for (const [a, [fr, rate, rep]] of Object.entries(D)) S.anims.exists("gw-crone2-" + a) || S.anims.create({ key: "gw-crone2-" + a, frames: fr, frameRate: rate, repeat: rep });
-    Yt.WITCH_CRONE && (Yt.WITCH_CRONE.texture = "gw-crone2");
+    Yt.WITCH_CRONE && Object.assign(Yt.WITCH_CRONE, { texture: "gw-crone2", scale: .925, bodySize: 60 });   // metade da escala e corpo em px de 128: mesmo tamanho na tela
   }
   // retrato para os diálogos (rosto ampliado do quadro de frente)
   const face = T.exists("velha-face");
@@ -25116,22 +25117,24 @@ function __bgFox(sc) {
    direções do personagem parado: a "caminhada" girava o boneco em volta de si mesmo e ele deslizava pelo chão.
    Agora cada um tem caminhada, respiração parado e golpe (preparo + ataque) desenhados de perfil — PixelLab
    animate-pixminimax a partir do quadro de perfil (scripts/build_inimigos_gw.py → assets/pixel-art/enemies/v2/).
-   Folha nova <textura>-v2: linha 0 andando, 1 parado, 2 golpe (0–3 preparo, 4–7 ataque); quadros de 64 px.   */
+   Folha nova <textura>-v2: linha 0 andando, 1 parado, 2 golpe (0–3 preparo, 4–7 ataque); quadros de 64 px.
+   p216.188: refeitos em 128 px com movimentos completos (scripts/gerar_inimigos_gw2.py): + linha 3 dano (4 quadros) e
+   linha 4 morte (8). A Bruxa das Sepulturas agora voa na vassoura e lança o feitiço verde com a mão.   */
 const __GW_V2 = ["gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-pumpkin-scarecrow", "gw-mummy", "gw-witch", "gw-werewolf", "gw-stitched-brute", "gw-vampire"];
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {
     if (!d || !__GW_V2.includes(d.texture)) continue;
     const t = d.texture + "-v2";
-    try { Si[t] = Si[d.texture] ?? 1 } catch (e) {}
+    try { Si[t] = (Si[d.texture] ?? 1) * .5 * (t === "gw-witch-v2" ? 1.4 : 1) } catch (e) {}   // a vassoura ocupa a largura do quadro: bruxa um pouco maior   // p216.188: quadros de 128 px (antes 64) mostrados na metade = mesmo tamanho, o dobro de detalhe
     d.texture = t;
-    d.anims = { idle: { frames: R(8, 15), frameRate: 6, repeat: -1 }, walk: { frames: R(0, 7), frameRate: 10, repeat: -1 }, hurt: { frames: [8], frameRate: 8, repeat: 0 },
-      death: { frames: [8], frameRate: 4, repeat: 0 }, alert: { frames: [8, 9], frameRate: 6, repeat: 0 }, windup: { frames: R(16, 19), frameRate: 8, repeat: 0 },
+    d.anims = { idle: { frames: R(8, 15), frameRate: 7, repeat: -1 }, walk: { frames: R(0, 7), frameRate: 11, repeat: -1 }, hurt: { frames: R(24, 27), frameRate: 14, repeat: 0 },
+      death: { frames: R(32, 39), frameRate: 15, repeat: 0 }, alert: { frames: [8, 9], frameRate: 6, repeat: 0 }, windup: { frames: R(16, 19), frameRate: 8, repeat: 0 },
       strike: { frames: R(20, 23), frameRate: 14, repeat: 0 }, attack: { frames: R(16, 23), frameRate: 12, repeat: 0 } };
   }
 }
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
-  for (const k of __GW_V2) this.textures.exists(k + "-v2") || L.spritesheet(k + "-v2", `assets/pixel-art/enemies/v2/${k}.png`, { frameWidth: 64, frameHeight: 64 });
+  for (const k of __GW_V2) this.textures.exists(k + "-v2") || L.spritesheet(k + "-v2", `assets/pixel-art/enemies/v2/${k}.png`, { frameWidth: 128, frameHeight: 128 });
   L.setPath(op) } catch (e) {} return r }}
 /* p216.185: virar para o lado certo. As folhas -v2 olham para a direita e o jogo vira o desenho pela direção em que o
    inimigo anda; parado (a bruxa ataca de longe e espera) ou preparando/dando o golpe, olha para o herói — antes um trecho

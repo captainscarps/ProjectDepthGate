@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.187 · cache ded-web-v6.26.8-dragoes-novos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.188 · cache ded-web-v6.26.9-cemiterio-hd)
+
+P216.188 — INIMIGOS DO CEMITÉRIO REFEITOS COM MOVIMENTO FLUIDO; BRUXA NOVA NA VASSOURA
+- Os nove (zumbi, coveiro, sudário, espantalho, múmia, bruxa, lobisomem, abominação, vampiro) refeitos no PixelLab em
+  128 px (scripts/gerar_inimigos_gw2.py → scripts/build_inimigos_gw.py): caminhada com passos de verdade (travada no
+  lugar, sem escorregar), respiração parado, golpe com preparo, dano (4 quadros) e morte caindo no chão (8 quadros).
+  Mostrados na metade da escala: mesmo tamanho, o dobro de detalhe (inimigos-gw.js).
+- Bruxa das Sepulturas: desenho novo voando na vassoura (manto roxo, chama verde na mão); lança o feitiço com a mão e
+  cai da vassoura ao morrer. Um pouco maior que antes. A Velha da Cabana (chefe) usa a mesma arte em verde-musgo, agora
+  com dano e morte (witch-quest.js).
 
 P216.187 — DRAGÕES REFEITOS DO ZERO + QUATRO DRAGÕES NOVOS NO MODO INFINITO
 - Arte nova (PixelLab, sem a referência antiga): scripts/gerar_dragoes2.py gera conceito e animações de quatro desenhos

@@ -1,26 +1,44 @@
 #!/usr/bin/env python3
-"""Inimigos do cemitério (gw-*) com movimento (p216.79) — PixelLab animate-pixminimax a partir do quadro de perfil
-(quadro 6 da folha antiga de 8 direções), feito em 128 px e reduzido para 64. Fontes scripts/art-src/inimigos-gw/
-<inimigo>-{walk,idle,attack}.png (9 quadros; o 0 é a pose base). O perfil desenhado olha para a ESQUERDA: aqui é
-espelhado para olhar à direita (o jogo espelha quando o inimigo anda para a esquerda).
-Saída assets/pixel-art/enemies/v2/<inimigo>.png: linha 0 andando (8), 1 parado (8), 2 golpe (4 preparo + 4 ataque); no golpe, índice negativo = quadro que a IA já desenhou virado (não espelha)."""
+"""Inimigos do cemitério (gw-*) — p216.79, refeitos em p216.188 com movimentos completos em 128 px.
+Fontes: scripts/art-src/inimigos-gw2/<inimigo>/{walk,idle,attack,hurt,death}.png (PixelLab, scripts/gerar_inimigos_gw2.py;
+o quadro 0 de cada tira é a pose base e fica de fora). O perfil desenhado olha para a ESQUERDA: aqui é espelhado para olhar
+à direita (o jogo espelha quando o inimigo anda para a esquerda).
+Saída assets/pixel-art/enemies/v2/<inimigo>.png — quadros 128×128, 8 colunas:
+  linha 0 andando (0–7) · 1 parado (8–15) · 2 golpe (16–19 preparo, 20–23 ataque) · 3 dano (24–27) · 4 morte (32–39).
+A caminhada e o parado ficam travados no lugar (sem escorregar); quem anda no chão também fica com os pés na mesma linha."""
 import os
 import numpy as np
 from PIL import Image, ImageOps
+from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-S = os.path.join(ROOT, "scripts/art-src/inimigos-gw"); O = os.path.join(ROOT, "assets/pixel-art/enemies/v2")
-ATK = {"gw-zombie": [1, 1, 2, 2, 3, 3, 3, 2], "gw-skeleton-gravedigger": [1, 2, 2, 2, -3, -4, -5, 6], "gw-sheet-ghost": [1, 2, 3, 3, 4, -5, -5, 4],
-       "gw-pumpkin-scarecrow": [1, 2, 3, 4, 4, 5, 4, 3], "gw-mummy": [1, 2, 3, 3, 4, 5, 6, 7], "gw-witch": [1, 2, 3, 3, 4, 5, 6, 7],
-       "gw-werewolf": [1, 2, 3, 4, 5, 6, 7, 7], "gw-stitched-brute": [1, 2, 3, 3, 4, 4, 4, 3], "gw-vampire": [1, 2, 3, 4, 5, 6, 7, 8]}
+S = os.path.join(ROOT, "scripts/art-src/inimigos-gw2"); O = os.path.join(ROOT, "assets/pixel-art/enemies/v2"); F = 128
+ALL = ["gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-pumpkin-scarecrow", "gw-mummy", "gw-witch", "gw-werewolf", "gw-stitched-brute", "gw-vampire"]
+FLY = {"gw-sheet-ghost", "gw-witch"}   # flutuam: o sobe e desce do desenho fica
 os.makedirs(O, exist_ok=True)
 def fr(k, a):
-    im = Image.open(os.path.join(S, f"{k}-{a}.png")).convert("RGBA"); w = im.height
-    return [im.crop((i * w, 0, i * w + w, w)) for i in range(im.width // w)]
-for k, atk in ATK.items():
-    A = fr(k, "attack"); rows = [[(f, 1) for f in fr(k, "walk")[1:9]], [(f, 1) for f in fr(k, "idle")[1:9]], [(A[abs(i)], i > 0) for i in atk]]   # índice negativo: a IA já virou o quadro, não espelhar
-    sheet = Image.new("RGBA", (64 * 8, 64 * 3))
+    im = Image.open(os.path.join(S, k, a + ".png")).convert("RGBA")
+    return [im.crop((i * F, 0, i * F + F, F)) for i in range(im.width // F)]
+def hard(f):
+    a = np.array(f); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+    al = a[..., 3] > 0; lab, n = ndimage.label(al)   # pontinhos soltos longe do corpo saem
+    if n > 1:
+        sz = ndimage.sum(al, lab, range(1, n + 1)); a[~np.isin(lab, [i + 1 for i, s in enumerate(sz) if s >= 6])] = 0
+    return a
+def anchor(a):   # centro horizontal da metade de baixo do desenho e linha dos pés
+    ys, xs = np.nonzero(a[..., 3]); cut = ys.min() + (ys.max() - ys.min()) * .55
+    return xs[ys >= cut].mean(), ys.max()
+def lock(frames, ref, fly):
+    rx, rb = ref; out = []
+    for a in frames:
+        if not a[..., 3].any(): out.append(a); continue
+        cx, b = anchor(a); dx, dy = int(round(rx - cx)), 0 if fly else int(rb - b)
+        out.append(np.roll(np.roll(a, dy, 0), dx, 1))
+    return out
+for k in ALL:
+    ref = anchor(hard(Image.open(os.path.join(S, k, "src.png")).convert("RGBA"))); fly = k in FLY
+    rows = [lock([hard(f) for f in fr(k, "walk")[1:9]], ref, fly), lock([hard(f) for f in fr(k, "idle")[1:9]], ref, fly),
+            [hard(f) for f in fr(k, "attack")[1:9]], [hard(f) for f in fr(k, "hurt")[1:5]], [hard(f) for f in fr(k, "death")[1:9]]]
+    sheet = Image.new("RGBA", (F * 8, F * 5))
     for r, L in enumerate(rows):
-        for c, (f, mir) in enumerate(L[:8]):
-            g = f.resize((64, 64), Image.LANCZOS); g = ImageOps.mirror(g) if mir else g; a = np.array(g); a[..., 3] = np.where(a[..., 3] > 100, 255, 0)
-            sheet.alpha_composite(Image.fromarray(a), (c * 64, r * 64))
-    sheet.save(os.path.join(O, f"{k}.png")); print(k)
+        for c, a in enumerate(L[:8]): sheet.alpha_composite(ImageOps.mirror(Image.fromarray(a)), (c * F, r * F))
+    sheet.save(os.path.join(O, f"{k}.png"), optimize=True); print(k, [len(L) for L in rows])
