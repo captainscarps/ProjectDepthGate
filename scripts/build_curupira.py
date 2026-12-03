@@ -31,27 +31,31 @@ def lock(frames, ref, fly):
 import sys
 
 def olha_igual(frames, ref):
-    """O PixelLab às vezes vira o Curupira de costas no preparo do golpe. Compara o tronco de cada quadro com o parado e
-    com o parado espelhado; quem bate melhor com o espelhado é espelhado de volta (os pés continuam virados para trás,
-    porque o espelho vira o corpo inteiro junto)."""
-    def tronco(a):
+    """O PixelLab às vezes desenha quadros do golpe virados para o outro lado. Compara as PERNAS de cada quadro (terço de
+    baixo, alinhado pelo centro) com as do parado e com as do parado espelhado; quem bate melhor com o espelhado é
+    espelhado de volta. Espelhar o quadro inteiro mantém os pés virados para trás."""
+    def pernas(a):
         m = a[..., 3] > 0; ys, xs = np.nonzero(m)
         if not len(ys): return None
-        top = ys.min(); m = m[top:top + 60]; cx = int(xs[ys < top + 60].mean())
-        out = np.zeros((60, 80), bool); sl = m[:, max(0, cx - 40):cx + 40]; out[:sl.shape[0], :sl.shape[1]] = sl; return out
-    r, rm = tronco(ref), tronco(ref[:, ::-1])
+        y0 = ys.max() - int((ys.max() - ys.min()) * .33); sel = ys >= y0; cx = int(round(xs[sel].mean()))
+        out = np.zeros((48, 96), bool); sub = m[y0:y0 + 48, max(0, cx - 48):cx + 48]; out[:sub.shape[0], :sub.shape[1]] = sub; return out
+    r, rm = pernas(ref), pernas(ref[:, ::-1])
     out = []
     for a in frames:
-        t = tronco(a)
-        if t is not None and (t & rm).sum() / (t | rm).sum() > (t & r).sum() / (t | r).sum() + .04: a = a[:, ::-1].copy()
+        t = pernas(a)
+        if t is not None and (t & rm).sum() / max(1, (t | rm).sum()) > (t & r).sum() / max(1, (t | r).sum()): a = a[:, ::-1].copy()
         out.append(a)
     return out
 k = "curupira"
 ref = anchor(hard(Image.open(os.path.join(S, k, "src.png")).convert("RGBA")))
 ref0 = hard(Image.open(os.path.join(S, k, "src.png")).convert("RGBA"))
 rows = [lock([hard(f) for f in fr(k, "walk")[1:9]], ref, False), lock([hard(f) for f in fr(k, "idle")[1:9]], ref, False),
-        olha_igual([hard(f) for f in fr(k, "attack")[1:9]], ref0), [hard(f) for f in fr(k, "hurt")[1:5]], [hard(f) for f in fr(k, "death")[1:9]],
+        None, [hard(f) for f in fr(k, "hurt")[1:5]], [hard(f) for f in fr(k, "death")[1:9]],
         olha_igual([hard(f) for f in fr(k, "special")[1:9]], ref0)]
+# golpe: o PixelLab virava o corpo no meio do arremesso; o golpe é montado com o começo/fim do arremesso (que olham certo)
+# e o giro do cajado por cima da cabeça do especial — a bola de fogo em si é o efeito do jogo
+A = olha_igual([hard(f) for f in fr(k, "attack")[1:9]], ref0); SP = rows[5]
+rows[2] = [A[0], A[1], SP[2], SP[2], SP[3], SP[4], SP[5], A[7]]
 sheet = Image.new("RGBA", (F * 8, F * 6))
 for r, L in enumerate(rows):
     for c, a in enumerate(L[:8]): sheet.alpha_composite(ImageOps.mirror(Image.fromarray(a)), (c * F, r * F))

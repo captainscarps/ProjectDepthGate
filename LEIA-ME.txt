@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.198 · cache ded-web-v6.27.9-curupira-novo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.199 · cache ded-web-v6.28.0-curupira-lenda)
+
+P216.199 — CURUPIRA COM OS PÉS VIRADOS DE VERDADE E OCAS NO CHÃO
+- Curupira refeito com /create-image-pro-flash do PixelLab, o único modelo que desenhou os pés virados como na lenda
+  (calcanhares para a frente, dedos para trás, pés inteiros). Animações novas a partir desse desenho: caminhada
+  agachada e golpe com os pés plantados; quadros que o PixelLab desenhava virados são desvirados pela forma das pernas
+  (olha_igual) e o golpe é montado com o arremesso e o giro do cajado (build_curupira.py).
+- Ocas flutuando: o jogo põe uma elipse de sombra pequena na origem de cada decoração, e a arte com margem embaixo a
+  deixava solta abaixo da oca. As peças da aldeia agora têm a sombra desenhada colada na base
+  (build_aldeia_sombras.py) e a elipse genérica é tirada delas (curupira.js).
 
 P216.198 — CURUPIRA REFEITO E OCAS COM SOMBRA NO CHÃO
 - Curupira refeito do zero: desenho novo em que as pernas inteiras (da tanga para baixo) foram espelhadas — tronco olhando

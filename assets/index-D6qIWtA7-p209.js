@@ -31886,7 +31886,11 @@ function __aldPaje(S, falar) {
 { const C1 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C1.apply(this, arguments);
     try { if (this.levelId === "bosque" && !this.endlessRun?.()) { const S = this;
-      S.time.delayedCall(60, () => { const rm = S.roomManager?.byId?.get("bosque-30"); if (rm?.state === "cleared") __aldPaje(S, !1); else __aldFogo(S) }) } } catch (e) {}
+      S.time.delayedCall(60, () => {
+        // a elipse de sombra genérica fica embaixo da origem do sprite (abaixo da base desenhada): nas peças da aldeia a
+        // sombra já vem desenhada na arte, então a genérica sai
+        for (const o of S.children.list.filter(o => o.texture && /^ald-/.test(o.texture.key))) for (const e of S.children.list) if (e.type === "Ellipse" && (e.depth | 0) <= 1 && Math.abs(e.x - o.x) < 6 && Math.abs(e.y - o.y) < 8) e.destroy();
+        const rm = S.roomManager?.byId?.get("bosque-30"); if (rm?.state === "cleared") __aldPaje(S, !1); else __aldFogo(S) }) } } catch (e) {}
     return r } }
 { const D0 = Sd.prototype.onBossDefeated;
   Sd.prototype.onBossDefeated = function (b) { const r = D0.apply(this, arguments);
