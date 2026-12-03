@@ -4,7 +4,7 @@
    - sopro de fogo em jato, garras com cortes, pisões com poeira, rachaduras e destroços
    - segunda fase com clarão, onda e aura do elemento do chefe; morte com explosão do elemento
    Usa a biblioteca __FX (fx-lib.js). */
-const __BEL = { DRAGON_ANCIENT: "fire", MAGMA_TITAN: "fire", LAVA_GOLEM: "fire", FROST_WARDEN: "ice", PALE_DRAGON: "fire", REAPER: "shadow",
+const __BEL = { DG_ESMERALDA: "poison", DG_ABISSAL: "arcane", DG_SAFIRA: "ice", DG_DOURADO: "fire", DRAGON_ANCIENT: "fire", MAGMA_TITAN: "fire", LAVA_GOLEM: "fire", FROST_WARDEN: "ice", PALE_DRAGON: "fire", REAPER: "shadow",
   ABYSS_GUARDIAN: "shadow", ANHANGA: "shadow", FOX_WITCH: "arcane", CASTLE_LORD: "shadow", BEHOLDER: "arcane", CERBERUS: "fire",
   SATYR_SISTERS: "poison", ANCIENT_COLOSSUS: "holy", FOREST_ENT: "poison", WILD_ENT: "poison", RIVER_TENGU: "lightning" };
 function __bossEl(b) { return __BEL[b?.typeKey] ?? __fxElOf({ id: b?.typeKey, name: b?.data_?.name, texture: b?.data_?.texture }) ?? "shadow" }
@@ -165,7 +165,7 @@ const __BX = {
   W("executeFireBreath", function () {
     const S = this.scene, d = this.slamArea; if (!d) return;
     __FX.tex(S);
-    const deg = d.rot * 57.3, mx = d.cx - Math.cos(d.rot) * d.w / 2, my = d.cy - Math.sin(d.rot) * d.w / 2, P = __FX.PAL.fire;
+    const deg = d.rot * 57.3, mx = d.cx - Math.cos(d.rot) * d.w / 2, my = d.cy - Math.sin(d.rot) * d.w / 2, P = __FX.PAL[/^DG_/.test(this.typeKey) && __BEL[this.typeKey] || "fire"];   // p216.187: dragões coloridos do Infinito sopram na cor deles
     if (!__FX.ok()) return;
     const jet = S.add.particles(0, 0, "fx2-flame", { x: mx, y: my, frequency: 7 / __FX.q, quantity: 2, lifespan: { min: 380, max: 600 }, speed: { min: d.w * 1.3, max: d.w * 1.9 }, angle: { min: deg - 13, max: deg + 13 }, scale: { start: .6, end: 1.9 }, alpha: { start: .75, end: 0 }, tint: [P.mid, P.out, P.deep, P.core], rotate: { min: 0, max: 360 }, blendMode: "ADD" }).setDepth(d.cy + 60);
     const smk = S.add.particles(0, 0, "fx2-smoke", { x: mx, y: my, frequency: 40 / __FX.q, lifespan: { min: 700, max: 1100 }, speed: { min: d.w * .8, max: d.w * 1.2 }, angle: { min: deg - 12, max: deg + 12 }, scale: { start: .6, end: 2 }, alpha: { start: .4, end: 0 }, tint: P.smoke, gravityY: -40 }).setDepth(d.cy + 59);
@@ -184,7 +184,7 @@ const __BX = {
   W("executeShockwave", function () { ground.call(this, this.x, this.y, this.shockRadius ?? 80, __bossEl(this)); __FX.impact(this.scene, this.x, this.y - 10, __bossEl(this), 1.6) });
   W("executeRoar", function () { const S = this.scene, el = __bossEl(this); __BX.dust(S, this.x, this.y, (this.shockRadius ?? 90) * .8, 0x8a7a66, 18); __BX.flash(S, __FX.PAL[el].out, 200, .3); __FX.ring(S, this.x, this.y - 20, __FX.PAL[el].mid, this.shockRadius ?? 90, 500) });
   W("executeLanding", function (x, y, e) { ground.call(this, x, y, e?.landRadius ?? 90, __bossEl(this)) });
-  W("executeMeteorImpact", function (x, y, r) { const S = this.scene; __FX.impact(S, x, y, "fire", 2.4); __BX.scorch(S, x, y, r); __BX.debris(S, x, y, 8, [0x3a2a22, 0xff7a2a, 0x5a4a3a]); __BX.flash(S, 0xff6a2a, 90, .15) });
+  W("executeMeteorImpact", function (x, y, r) { const S = this.scene; __FX.impact(S, x, y, /^DG_/.test(this.typeKey) && __BEL[this.typeKey] || "fire", 2.4); __BX.scorch(S, x, y, r); __BX.debris(S, x, y, 8, [0x3a2a22, 0xff7a2a, 0x5a4a3a]); __BX.flash(S, 0xff6a2a, 90, .15) });
   W("executeIceImpact", function (x, y, r) {
     const S = this.scene; __FX.impact(S, x, y, "ice", 2.2);
     for (let k = 0; k < 5; k++) {

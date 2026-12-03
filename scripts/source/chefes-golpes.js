@@ -10,7 +10,7 @@ const __BG_BOSS = { "boss-minotaur": 128, "boss-gorgon": 128, "boss-lava-golem":
   "boss-anhanga": 72, "boss-gorgon-forest": 128, "boss-necro-queen": 128, "boss-cerberus": 128, "boss-ent": 128,
   "boss-observer": 128, "boss-guardian-fallen": 256, "boss-tengu": 128 };
 /* sabor do efeito de área de cada chefe */
-const __BG_FLAV = { "boss-lava-golem": "fire", "boss-magma-titan": "fire", "boss-dragon3": "fire", "boss-pale-dragon": "fire", "boss-icegolem": "ice",
+const __BG_FLAV = { "boss-lava-golem": "fire", "boss-magma-titan": "fire", "boss-dragon3": "fire", "boss-pale-dragon": "fire", "boss-dg-esmeralda": "fire", "boss-dg-abissal": "dark", "boss-dg-safira": "ice", "boss-dg-dourado": "fire", "boss-icegolem": "ice",
   "boss-necro-queen": "dark", "boss-observer": "dark", "boss-guardian-fallen": "dark", "boss-tengu": "dark", "boss-anhanga": "dark" };
 const __BG_FX = { impact: 128, shock: 128, slash: 128, rock: 128, fire: 128, ice: 128, dark: 128, warn: 128, dust: 64 };
 /* quadros usados de cada efeito (a IA às vezes deixa um quadro parado no começo ou um borrão no fim) */
@@ -54,15 +54,18 @@ function __bgStrike(B) {
 {const U0 = hh.prototype.updateAnim; hh.prototype.updateAnim = function () {
   try { __bgAnims(this.scene); if (!this.dead && this.__bgUntil && this.scene.time.now < this.__bgUntil && !this.flying) return } catch (e) {}
   return U0.apply(this, arguments) }}
+/* p216.187: fogo dos dragões coloridos do Infinito: gelo (Safira), sombra (Abissal) ou fogo pintado (Esmeralda) */
+function __bgFireOf(B) { const f = __BG_FLAV[B?.data_?.texture]; if (f === "ice" || f === "dark") return { k: f, o: {} };
+  const c = typeof __DG_NEW !== "undefined" && __DG_NEW[B?.typeKey]?.fx?.[0]; return { k: "fire", o: c ? { tint: c } : {} } }
 {const fl = B => __BG_FLAV[B.data_?.texture] || null, W = (n, f) => { const o = hh.prototype[n]; if (typeof o !== "function") return; hh.prototype[n] = function (...a) { if (!this.dead) try { f.call(this, ...a) } catch (e) {} return o.apply(this, a) } };
   W("executeSlam", function () { __bgStrike(this); const A = this.slamArea; if (!A) return; const sz = Math.max(A.w, A.h) * 1.15; __bfx(this.scene, ["fire", "ice", "dark"].includes(fl(this)) ? fl(this) : "impact", A.cx, A.cy, sz, { depth: A.cy - 2 }); __bfx(this.scene, "dust", A.cx, A.cy, sz * .7) });
   W("executeShockwave", function () { __bgStrike(this); const r = this.shockRadius || 100, f = fl(this); __bfx(this.scene, "shock", this.x, this.y, r * 2.25, { depth: this.y - 4, tint: f === "fire" ? 0xffb070 : f === "ice" ? 0xbfefff : f === "dark" ? 0xc890ff : null }); f && __bfx(this.scene, f, this.x, this.y + 6, Math.min(170, r * 1.3), { depth: this.y + 2 }) });
   W("executeTailSweep", function () { __bgStrike(this); const r = this.shockRadius || 100; __bfx(this.scene, "shock", this.x, this.y, r * 2.25, { depth: this.y - 4 }); __bfx(this.scene, "slash", this.x, this.y, r * 1.6, { rot: Math.random() * 6.28 }) });
   W("executeRoar", function () { __bgStrike(this); const r = this.shockRadius || 150; __bfx(this.scene, "shock", this.x, this.y, r * 2.25, { depth: this.y - 4, tint: 0xffd0a0 }); __bfx(this.scene, "shock", this.x, this.y, r * 1.35, { depth: this.y - 3 }) });
   W("executeFrontal", function () { __bgStrike(this); const A = this.slamArea; if (!A) return; __bfx(this.scene, "slash", A.cx, A.cy, Math.max(A.w, A.h) * 1.2, { rot: A.rot, depth: A.cy + 40 }) });
-  W("executeFireBreath", function () { __bgStrike(this); const A = this.slamArea; if (!A) return; for (let k = 0; k < 5; k++) { const t = (k / 4 - .5) * A.w * .9; this.scene.time.delayedCall(k * 60, () => __bfx(this.scene, "fire", A.cx + Math.cos(A.rot) * t, A.cy + Math.sin(A.rot) * t, A.h * 1.6)) } });
+  W("executeFireBreath", function () { __bgStrike(this); const A = this.slamArea; if (!A) return; const fv = __bgFireOf(this); for (let k = 0; k < 5; k++) { const t = (k / 4 - .5) * A.w * .9; this.scene.time.delayedCall(k * 60, () => __bfx(this.scene, fv.k, A.cx + Math.cos(A.rot) * t, A.cy + Math.sin(A.rot) * t, A.h * 1.6, fv.o)) } });
   W("executeRockImpact", function (x, y, r) { __bfx(this.scene, "rock", x, y - 6, (r || 34) * 2.6, { depth: y + 4 }); __bfx(this.scene, "dust", x, y, (r || 34) * 2) });
-  W("executeMeteorImpact", function (x, y, r) { __bfx(this.scene, "fire", x, y - 4, (r || 40) * 2.6, { depth: y + 4 }) });
+  W("executeMeteorImpact", function (x, y, r) { const fv = __bgFireOf(this); __bfx(this.scene, fv.k, x, y - 4, (r || 40) * 2.6, { depth: y + 4, ...fv.o }) });
   W("executeIceImpact", function (x, y, r) { __bfx(this.scene, "ice", x, y - 6, (r || 40) * 2.6, { depth: y + 4 }) });
   W("executeLanding", function () { __bfx(this.scene, "impact", this.x, this.y + 10, 190, { depth: this.y - 2 }); __bfx(this.scene, "shock", this.x, this.y, 260, { depth: this.y - 4 }) });
   W("executeChargeStart", function () { __bgStrike(this); const d = this.data_.attacks?.CHARGE?.durationMs ?? 600; for (let t = 0; t < d; t += 90) this.scene.time.delayedCall(t, () => { if (!this.active || this.dead) return; __bfx(this.scene, "dust", this.x - (this.chargeDir?.x ?? 0) * 18, this.y + this.displayHeight * .18, 44, { depth: this.y - 1 }) }) });

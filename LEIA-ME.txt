@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.186 · cache ded-web-v6.26.7-dragoes-hd)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.187 · cache ded-web-v6.26.8-dragoes-novos)
+
+P216.187 — DRAGÕES REFEITOS DO ZERO + QUATRO DRAGÕES NOVOS NO MODO INFINITO
+- Arte nova (PixelLab, sem a referência antiga): scripts/gerar_dragoes2.py gera conceito e animações de quatro desenhos
+  (scripts/art-src/dragoes/<desenho>/); scripts/build_dragoes.py aplica as cores (scripts/dragoes_cores.py) e monta os
+  atlas HD. Desenhos: Ancião blindado (Fortaleza), dragão vulcânico em basalto cinza com veias de lava (Vulcão),
+  serpe e dragão clássico (Infinito).
+- Modo Infinito: Serpe Esmeralda (fogo verde), Serpe Abissal (chama violeta), Dragão Safira (fogo azul/gelo) e Dragão
+  Dourado entram no sorteio de chefes. Todos usam os golpes dos dragões (voo, rasante, bolas de fogo, sopro, meteoros)
+  com o fogo na cor deles (dragoes.js, boss-fx.js, chefes-golpes.js). Bestiário com retrato e história dos quatro.
+- Memória: Infinito, castelo e fenda não carregam mais dragões de início; a folha do dragão do andar carrega em segundo
+  plano quando o andar é criado e sai quando não serve mais (limpeza-assets.js: __bossHdSync). Se o dragão nascer antes
+  da folha chegar, ele espera escondido e parado.
 
 P216.186 — DRAGÕES EM ALTA RESOLUÇÃO
 - Arte (scripts/build_dragoes.py): cada quadro do PixelLab passa por limpeza do ruído (pontos soltos de cor), ampliação

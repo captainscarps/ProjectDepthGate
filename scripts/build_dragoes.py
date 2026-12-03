@@ -1,25 +1,37 @@
-"""Dragões em alta (p216.186) — Ancião (vermelho) e Pálido (cinza).
-Cada quadro do PixelLab (256 px, scripts/art-src/dragao/*.png) passa por: limpeza do ruído (pontos soltos de cor), ampliação
-2× com xBR (ffmpeg; arredonda as diagonais sem borrar) e recorte do retângulo útil. Saída em atlas (Phaser multiatlas):
+"""Dragões em alta (p216.186; refeitos do zero em p216.187) — Fortaleza, Vulcão e os quatro do modo Infinito.
+Fonte: scripts/art-src/dragoes/<desenho>/<anim>.png (PixelLab, scripts/gerar_dragoes2.py), cores em scripts/dragoes_cores.py.
+Cada quadro (256 px) passa por: cores da variante, limpeza do ruído (pontos soltos de cor), ampliação 2× com xBR (ffmpeg;
+arredonda as diagonais sem borrar) e recorte do retângulo útil. Saída em atlas (Phaser multiatlas):
   assets/pixel-art/bosses/<tex>.json + <tex>-<n>.png (páginas até 4096 px) · <tex>-ret.png (retrato do bestiário)
 Quadros "0".."67" (512×512 lógicos, recortados): 0–7 parado · 8–15 andando · 16–23 mordida/garra · 24–35 sopro de fogo ·
-36–39 cuspe · 40–47 voando · 48–55 rugido · 56–59 dano · 60–67 morte. No jogo: escala 0,5 (dragoes.js)."""
+36–39 cuspe · 40–47 voando · 48–55 rugido · 56–59 dano · 60–67 morte. No jogo: escala 0,5 (dragoes.js).
+Uso: python3 scripts/build_dragoes.py [textura…]"""
 import os, json, subprocess, colorsys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+import sys
+from multiprocessing import Pool
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dragoes_cores as CORES
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-S = os.path.join(ROOT, "scripts/art-src/dragao"); OUT = os.path.join(ROOT, "assets/pixel-art/bosses"); F = 256; K = 2; PAGE = 4096
-def fr(n): im = Image.open(os.path.join(S, n + ".png")).convert("RGBA"); return [im.crop((i * F, 0, i * F + F, F)) for i in range(im.width // F)]
+SRC = os.path.join(ROOT, "scripts/art-src/dragoes"); OUT = os.path.join(ROOT, "assets/pixel-art/bosses"); F = 256; K = 2; PAGE = 4096
+# textura → (desenho, paleta ou None)
+TEX = {"boss-dragon3": ("fortaleza", None), "boss-pale-dragon": ("vulcao", CORES.vulcao),
+       "boss-dg-esmeralda": ("serpe", CORES.VARS["esmeralda"]), "boss-dg-abissal": ("serpe", CORES.VARS["abissal"]),
+       "boss-dg-safira": ("classico", CORES.VARS["safira"]), "boss-dg-dourado": ("classico", CORES.VARS["dourado"])}
+def fr(d, n): im = Image.open(os.path.join(SRC, d, n + ".png")).convert("RGBA"); return [im.crop((i * F, 0, i * F + F, F)) for i in range(im.width // F)]
 def shift(f, dx, dy): o = Image.new("RGBA", f.size); o.paste(f, (int(dx), int(dy)), f); return o
-def steady(frames, ref_cx=122.5, base=249):   # caminhada travada no lugar (o PixelLab escorregava e quicava)
-    out = []
+def steady(d, frames):   # caminhada travada no lugar (o PixelLab escorrega e quica); referência: o conceito parado
+    a = np.array(Image.open(os.path.join(SRC, d, "src.png")))[:, :, 3] > 0; ys, xs = np.nonzero(a); cut = ys.min() + (ys.max() - ys.min()) * .6
+    ref_cx, base = xs[ys > cut].mean(), ys.max(); out = []
     for f in frames:
-        a = np.array(f)[:, :, 3] > 0; ys, xs = np.nonzero(a); out.append(shift(f, round(ref_cx - xs[ys > 150].mean()), base - ys.max()))
+        a = np.array(f)[:, :, 3] > 0; ys, xs = np.nonzero(a); out.append(shift(f, round(ref_cx - xs[ys > cut].mean()), base - ys.max()))
     return out
-br = fr("breath")
-seq = fr("idle")[1:9] + steady(fr("walk")[1:9]) + fr("bite")[1:9] + br[1:9] + br[5:9] + fr("hurt")[0:4] + fr("fly2")[1:9] + fr("roar")[1:9] + fr("hurt2")[1:5] + fr("death")[1:9]
-assert len(seq) == 68
+def seq(d):
+    br = fr(d, "breath")
+    s = fr(d, "idle")[1:9] + steady(d, fr(d, "walk")[1:9]) + fr(d, "bite")[1:9] + br[1:9] + br[5:9] + fr(d, "spit")[1:5] + fr(d, "fly")[1:9] + fr(d, "roar")[1:9] + fr(d, "hurt")[1:5] + fr(d, "death")[1:9]
+    assert len(s) == 68, len(s); return s
 def denoise(a, thr=70):   # troca pontos de cor soltos pela mediana dos vizinhos (não mexe no contorno)
     rgb = a[:, :, :3].astype(int); al = a[:, :, 3] > 0
     med = np.stack([ndimage.median_filter(rgb[:, :, c], size=3) for c in range(3)], -1)
@@ -34,16 +46,13 @@ def hd(a):
     idx = ndimage.distance_transform_edt(~al, return_distances=False, return_indices=True)   # cor espalhada no fundo: contorno sem halo escuro
     R = xbr(a[:, :, :3][idx[0], idx[1]].astype(np.uint8)); A = xbr(np.repeat((al * 255).astype(np.uint8)[..., None], 3, -1))[:, :, 0]
     return np.dstack([R, np.where(A >= 128, 255, 0).astype(np.uint8)])
-def cinza(Hd, S_, V):
-    if 12 <= Hd <= 48 and S_ > .55 and V > .75: return (Hd / 360, S_, V)                 # fogo, olhos e brasas
-    if 20 <= Hd <= 50 and S_ <= .55: return (30 / 360, S_ * .25, V * .9)                 # chifres, garras, barriga
-    if 260 <= Hd <= 340: return (230 / 360, S_ * .25, V * .8)                            # membrana das asas
-    return (0, S_ * .05, V * .85 + .06)                                                  # escamas
-def recolor(a, fn):
-    a = a.copy(); ys, xs = np.nonzero(a[:, :, 3]); cache = {}
+def recolor(a, fn, cache):
+    a = a.copy(); ys, xs = np.nonzero(a[:, :, 3])
     for y, x in zip(ys, xs):
         k = tuple(int(v) for v in a[y, x, :3])
-        if k not in cache: H, S_, V = colorsys.rgb_to_hsv(*(np.array(k) / 255)); cache[k] = tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(*fn(H * 360, S_, V)))
+        if k not in cache:
+            H, S_, V = colorsys.rgb_to_hsv(*(np.array(k) / 255)); h, s_, v = fn(H * 360, S_, V)
+            cache[k] = tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb((h % 360) / 360, min(1, max(0, s_)), min(1, max(0, v))))
         a[y, x, :3] = cache[k]
     return a
 def build(tex, frames):
@@ -75,6 +84,8 @@ def build(tex, frames):
     r = items[0]; ret = np.zeros((W, W, 4), np.uint8); h, w = r[1].shape[:2]; ret[r[3]:r[3] + h, r[2]:r[2] + w] = r[1]
     Image.fromarray(ret, "RGBA").save(os.path.join(OUT, tex + "-ret.png"), optimize=True)
     print(tex, [(t["image"], t["size"]["w"], t["size"]["h"]) for t in tx], "memória", round(sum(t["size"]["w"] * t["size"]["h"] for t in tx) * 4 / 2 ** 20, 1), "MB")
-arr = [np.array(f) for f in seq]
-build("boss-dragon3", arr)
-build("boss-pale-dragon", [recolor(a, cinza) for a in arr])
+def run(tex):
+    d, pal = TEX[tex]; arr = [np.array(f) for f in seq(d)]; cache = {}
+    build(tex, [recolor(a, pal, cache) for a in arr] if pal else arr)
+if __name__ == "__main__":
+    with Pool(min(6, os.cpu_count() or 2)) as P: P.map(run, sys.argv[1:] or list(TEX))

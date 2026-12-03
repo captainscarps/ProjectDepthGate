@@ -2899,7 +2899,7 @@ Comprar um item misterioso?`,basePrice:35,pricePerDepth:5,reward:{kind:"item",ch
 por um baú superior?`,goldCost:40,reward:{kind:"chest",tierBoost:1}},{id:"cursed-fountain",kind:"cursed-fountain",title:"FONTE AMALDIÇOADA",text:`A água negra reflete outra pessoa.
 Beber?`,outcomes:[{chance:30,message:"PODER SOMBRIO (+3 dano)",buff:{stat:"damage",amount:3,durationSec:45}},{chance:25,message:"VISÃO SOMBRIA (+12% crítico)",buff:{stat:"critChance",amount:12,durationSec:45}},{chance:20,message:"VIGOR RESTAURADO",healPct:1},{chance:25,message:"MALDIÇÃO! (-2 defesa)",buff:{stat:"defense",amount:-2,durationSec:40},curse:!0}]},{id:"risky-treasure",kind:"risky-treasure",title:"TESOURO ARRISCADO",text:`Um baú dourado... cercado de ossos frescos.
 Pegar mesmo assim?`,ambushCount:4,reward:{kind:"chest",tierBoost:1}},{id:"ancient-statue",kind:"statue-choice",title:"ESTÁTUA ANTIGA",text:`A estátua oferece uma bênção.
-Escolha:`,options:[{label:"PODER",message:"BÊNÇÃO DE PODER (+3 dano)",buff:{stat:"damage",amount:3,durationSec:60}},{label:"DEFESA",message:"BÊNÇÃO DE DEFESA (+3 defesa)",buff:{stat:"defense",amount:3,durationSec:60}},{label:"VELOCIDADE",message:"BÊNÇÃO DE VELOCIDADE (+35)",buff:{stat:"speed",amount:35,durationSec:60}}]}],sd=[{id:"healing-fountain",label:"Beber da fonte",texture:"fountain",tint:8376552,effect:{healPct:.5,message:"VIDA RESTAURADA"}},{id:"war-idol",label:"Tocar o ídolo",texture:"altar",tint:13208138,effect:{buff:{stat:"damage",amount:2,durationSec:30},message:"FÚRIA ANTIGA (+2 DANO)"}},{id:"speed-shrine",label:"Tocar o santuário",texture:"statue",tint:9101488,effect:{buff:{stat:"speed",amount:40,durationSec:35},message:"PASSOS DO VENTO (+40 VELOCIDADE)"}},{id:"arcane-shrine",label:"Canalizar o santuário",texture:"fountain",tint:10125264,effect:{restoreResource:!0,buff:{stat:"magicDamage",amount:2,durationSec:35},message:"PODER ARCANO RESTAURADO"}},{id:"crit-shrine",label:"Afiar os sentidos",texture:"altar",tint:16765514,effect:{buff:{stat:"critChance",amount:10,durationSec:35},message:"OLHAR MORTAL (+10% CRÍTICO)"}},{id:"fortune-shrine",label:"Oferecer uma prece",texture:"statue",tint:13214282,effect:{gold:{min:25,max:60},message:"A FORTUNA SORRI"}}];{const B={eforest:"ruins",ebosque:"ruins",erio:"fortress",emorta:"catacombs",ecastle:"catacombs",graveyard:"catacombs"};for(const g of Object.values(ga))for(const[n,b]of Object.entries(B))g.biomes.includes(b)&&!g.biomes.includes(n)&&g.biomes.push(n);Object.assign(ed,{eforest:{wallTop:[],onWall:[],solid:["mossy-rock"],flat:["vegetation","roots"],lightExtra:[]},ebosque:{wallTop:[],onWall:[],solid:["mossy-rock"],flat:["vegetation","roots"],lightExtra:[]},erio:{wallTop:[],onWall:[],solid:["mossy-rock"],flat:["vegetation"],lightExtra:[]},emorta:{wallTop:[],onWall:[],solid:["mossy-rock","statue"],flat:["bones","skull","roots"],lightExtra:[]},ecastle:{wallTop:["torch"],onWall:["banner","chains"],solid:["statue","barrel","crate","sarcophagus"],flat:["bones","rubble"],lightExtra:["candle"]},graveyard:{wallTop:["gy-fence1","gy-fence2","gy-bone1"],onWall:["gy-lantern1","chains"],solid:["gy-statue1","gy-statue2","gy-statue3","gy-statue4","gy-statue5","gy-tree1","gy-tree2","gy-fence3","gy-decor1","gy-decor2"],flat:["gy-grass1","gy-grass2","gy-bone2","gy-bone3","gy-road1","gy-road2"],lightExtra:["gy-lantern1"]}});for(const[n,b]of Object.entries(B)){ed[n]??=ed[b];js[n]??=js[b]}}function vr(c,i,b){const A=["ABYSS_GUARDIAN","ANCIENT_COLOSSUS","FROST_WARDEN","DRAGON_ANCIENT","ANHANGA","RIVER_TENGU","FOX_WITCH","CASTLE_LORD","REAPER","BEHOLDER","PALE_DRAGON","CERBERUS","SATYR_SISTERS"].filter(k=>Yt[k]),M={catacombs:"ABYSS_GUARDIAN",ruins:"ANCIENT_COLOSSUS",frozen:"FROST_WARDEN",fortress:"DRAGON_ANCIENT",ebosque:"ANHANGA",erio:"WILD_ENT",emorta:"FOX_WITCH",ecastle:"CASTLE_LORD",graveyard:"REAPER"},k=M[b];return k&&Yt[k]&&(c<12||i.chance(.7))?k:i.pick(A)}const mr={ABYSS_GUARDIAN:{name:"Minotauro Corrompido",tint:10111712,hpMult:1.3,damageMult:1.2},ANCIENT_COLOSSUS:{name:"Górgona Corrompida",tint:7000224,hpMult:1.3,damageMult:1.2},DRAGON_ANCIENT:{name:"Dragão Ancião Enfurecido",tint:16734778,hpMult:1.25,damageMult:1.3},FROST_WARDEN:{name:"Sentinela do Gelo Desperta",tint:12118271,hpMult:1.3,damageMult:1.25}};function gr(c,i,t){return c<12?null:t.chance(Math.min(.6,.25+c*.01))?mr[i]:null}function Fe(c){return c%3===0}const Zi=[{minDepth:100,waves:["BEHOLDER","CERBERUS","PALE_DRAGON"],variants:!0},{minDepth:85,waves:["ABYSS_GUARDIAN","ANCIENT_COLOSSUS","DRAGON_ANCIENT"],variants:!0},{minDepth:75,waves:["ABYSS_GUARDIAN","ANCIENT_COLOSSUS","DRAGON_ANCIENT"]},{minDepth:50,waves:["ANCIENT_COLOSSUS","DRAGON_ANCIENT"]},{minDepth:25,waves:["ABYSS_GUARDIAN","ANCIENT_COLOSSUS"]}];function yr(c){return c%25===0}/*p216.132: chefes do Infinito em "saco" — nenhum chefe se repete até todos os outros aparecerem; o chefe do bioma tem preferência enquanto ainda não saiu nesta volta. Determinístico pela semente da run (recarregar não muda nada).*/const __BPL=new Map();function __bossPlan(seed,depth){const K=String(seed);let P=__BPL.get(K);if(!P){P={d:0,bag:[],last:null,out:{}};__BPL.set(K,P)}const M={catacombs:"ABYSS_GUARDIAN",ruins:"ANCIENT_COLOSSUS",frozen:"FROST_WARDEN",fortress:"DRAGON_ANCIENT",ebosque:"ANHANGA",erio:"WILD_ENT",emorta:"FOX_WITCH",ecastle:"CASTLE_LORD",graveyard:"REAPER",edesert:"ANCIENT_COLOSSUS",evulcao:"MAGMA_TITAN",ecastelo:"CASTLE_LORD"},ALL=[...new Set(["ABYSS_GUARDIAN","ANCIENT_COLOSSUS","FROST_WARDEN","DRAGON_ANCIENT","ANHANGA","RIVER_TENGU","FOX_WITCH","CASTLE_LORD","REAPER","BEHOLDER","PALE_DRAGON","CERBERUS","SATYR_SISTERS",...Object.values(M)])].filter(k=>Yt[k]);while(P.d<depth){const d=++P.d,rush=yr(d);if(!Fe(d))continue;/*só fundo com sala de chefe (a onda de chefes só acontece quando o fundo também é múltiplo de 3)*/const r=new $e(`${K}:bossbag:${d}`),take=pref=>{if(!P.bag.length)P.bag=ALL.slice();const F=k=>k==="WILD_ENT"?"ANCIENT_COLOSSUS":k,C=P.bag.filter(k=>F(k)!==F(P.last)),k=pref&&F(pref)!==F(P.last)&&P.bag.includes(pref)?pref:r.pick(C.length?C:P.bag);/*as duas Górgonas nunca em seguida*/P.bag.splice(P.bag.indexOf(k),1);P.last=k;return k};if(rush){const t=Zi.find(z=>d>=z.minDepth)??Zi[Zi.length-1];P.out[d]=t.waves.map(()=>({key:take(null),variant:!!t.variants}))}else P.out[d]=take(M[pr(d,seed)])}return P.out[depth]??null}try{window.__bossPlan=__bossPlan}catch(e){}function xr(c){const i=Zi.find(t=>c>=t.minDepth)??Zi[Zi.length-1];return i.waves.map(t=>({key:t,variant:!!i.variants}))}const Ji=["COMMON","RARE","EPIC","LEGENDARY"];function xs(c){const i=Ji.indexOf(c);return Ji[Math.min(Ji.length-1,i+1)]??"RARE"}function ad(c,i,t,e){const d=[],o=Math.max(1,Math.floor(i/4)),a=Math.max(1,Math.floor(t/4));switch(c){case"CROSS":d.push({x:0,y:0,w:o,h:a},{x:i-o,y:0,w:o,h:a},{x:0,y:t-a,w:o,h:a},{x:i-o,y:t-a,w:o,h:a});break;case"L_SHAPE":{const n=e.pick([{x:0,y:0},{x:i-o-1,y:0},{x:0,y:t-a-1},{x:i-o-1,y:t-a-1}]);d.push({x:n.x,y:n.y,w:o+1,h:a+1});break}case"HALL":{const n=[2,t-3];for(const s of n)for(let r=2;r<i-2;r+=3)Math.abs(r-Math.floor(i/2))<=1||d.push({x:r,y:s,w:1,h:1});break}case"ARENA":d.push({x:2,y:1,w:2,h:2},{x:i-4,y:1,w:2,h:2},{x:2,y:t-3,w:2,h:2},{x:i-4,y:t-3,w:2,h:2});break;case"CHAMBER":i>=9&&t>=8&&e.chance(.5)&&d.push({x:2,y:2,w:1,h:1},{x:i-3,y:t-3,w:1,h:1});break}return d}function nd(c,i,t,e){if(c==="BOSS")return"ARENA";if(i<9||t<7)return e.pick(["RECTANGLE","CHAMBER"]);const d=["RECTANGLE","L_SHAPE","CROSS","CHAMBER"];return i>=12&&t<=8&&d.push("HALL"),i>=12&&t>=9&&d.push("LARGE_RECTANGLE","ARENA"),e.pick(d)}function rd(c,i,t){const e=Math.floor(i/3),d=i-Math.floor(i/3)-1,o=Math.floor(t/3),a=t-Math.floor(t/3)-1;for(const n of c){const s=n.x+n.w-1,r=n.y+n.h-1;if((n.y===0||r===t-1)&&s>=e&&n.x<=d||(n.x===0||s===i-1)&&r>=o&&n.y<=a)return!1}return!0}function od(c){const i=c.walls.reduce((e,d)=>e+d.w*d.h,0);return!(c.w*c.h-i<Math.max(16,c.w*c.h*.55)||!rd(c.walls,c.w,c.h))}function ji(c,i){
+Escolha:`,options:[{label:"PODER",message:"BÊNÇÃO DE PODER (+3 dano)",buff:{stat:"damage",amount:3,durationSec:60}},{label:"DEFESA",message:"BÊNÇÃO DE DEFESA (+3 defesa)",buff:{stat:"defense",amount:3,durationSec:60}},{label:"VELOCIDADE",message:"BÊNÇÃO DE VELOCIDADE (+35)",buff:{stat:"speed",amount:35,durationSec:60}}]}],sd=[{id:"healing-fountain",label:"Beber da fonte",texture:"fountain",tint:8376552,effect:{healPct:.5,message:"VIDA RESTAURADA"}},{id:"war-idol",label:"Tocar o ídolo",texture:"altar",tint:13208138,effect:{buff:{stat:"damage",amount:2,durationSec:30},message:"FÚRIA ANTIGA (+2 DANO)"}},{id:"speed-shrine",label:"Tocar o santuário",texture:"statue",tint:9101488,effect:{buff:{stat:"speed",amount:40,durationSec:35},message:"PASSOS DO VENTO (+40 VELOCIDADE)"}},{id:"arcane-shrine",label:"Canalizar o santuário",texture:"fountain",tint:10125264,effect:{restoreResource:!0,buff:{stat:"magicDamage",amount:2,durationSec:35},message:"PODER ARCANO RESTAURADO"}},{id:"crit-shrine",label:"Afiar os sentidos",texture:"altar",tint:16765514,effect:{buff:{stat:"critChance",amount:10,durationSec:35},message:"OLHAR MORTAL (+10% CRÍTICO)"}},{id:"fortune-shrine",label:"Oferecer uma prece",texture:"statue",tint:13214282,effect:{gold:{min:25,max:60},message:"A FORTUNA SORRI"}}];{const B={eforest:"ruins",ebosque:"ruins",erio:"fortress",emorta:"catacombs",ecastle:"catacombs",graveyard:"catacombs"};for(const g of Object.values(ga))for(const[n,b]of Object.entries(B))g.biomes.includes(b)&&!g.biomes.includes(n)&&g.biomes.push(n);Object.assign(ed,{eforest:{wallTop:[],onWall:[],solid:["mossy-rock"],flat:["vegetation","roots"],lightExtra:[]},ebosque:{wallTop:[],onWall:[],solid:["mossy-rock"],flat:["vegetation","roots"],lightExtra:[]},erio:{wallTop:[],onWall:[],solid:["mossy-rock"],flat:["vegetation"],lightExtra:[]},emorta:{wallTop:[],onWall:[],solid:["mossy-rock","statue"],flat:["bones","skull","roots"],lightExtra:[]},ecastle:{wallTop:["torch"],onWall:["banner","chains"],solid:["statue","barrel","crate","sarcophagus"],flat:["bones","rubble"],lightExtra:["candle"]},graveyard:{wallTop:["gy-fence1","gy-fence2","gy-bone1"],onWall:["gy-lantern1","chains"],solid:["gy-statue1","gy-statue2","gy-statue3","gy-statue4","gy-statue5","gy-tree1","gy-tree2","gy-fence3","gy-decor1","gy-decor2"],flat:["gy-grass1","gy-grass2","gy-bone2","gy-bone3","gy-road1","gy-road2"],lightExtra:["gy-lantern1"]}});for(const[n,b]of Object.entries(B)){ed[n]??=ed[b];js[n]??=js[b]}}function vr(c,i,b){const A=["ABYSS_GUARDIAN","ANCIENT_COLOSSUS","FROST_WARDEN","DRAGON_ANCIENT","ANHANGA","RIVER_TENGU","FOX_WITCH","CASTLE_LORD","REAPER","BEHOLDER","PALE_DRAGON","DG_ESMERALDA","DG_ABISSAL","DG_SAFIRA","DG_DOURADO","CERBERUS","SATYR_SISTERS"].filter(k=>Yt[k]),M={catacombs:"ABYSS_GUARDIAN",ruins:"ANCIENT_COLOSSUS",frozen:"FROST_WARDEN",fortress:"DRAGON_ANCIENT",ebosque:"ANHANGA",erio:"WILD_ENT",emorta:"FOX_WITCH",ecastle:"CASTLE_LORD",graveyard:"REAPER"},k=M[b];return k&&Yt[k]&&(c<12||i.chance(.7))?k:i.pick(A)}const mr={ABYSS_GUARDIAN:{name:"Minotauro Corrompido",tint:10111712,hpMult:1.3,damageMult:1.2},ANCIENT_COLOSSUS:{name:"Górgona Corrompida",tint:7000224,hpMult:1.3,damageMult:1.2},DRAGON_ANCIENT:{name:"Dragão Ancião Enfurecido",tint:16734778,hpMult:1.25,damageMult:1.3},FROST_WARDEN:{name:"Sentinela do Gelo Desperta",tint:12118271,hpMult:1.3,damageMult:1.25}};function gr(c,i,t){return c<12?null:t.chance(Math.min(.6,.25+c*.01))?mr[i]:null}function Fe(c){return c%3===0}const Zi=[{minDepth:100,waves:["BEHOLDER","CERBERUS","PALE_DRAGON"],variants:!0},{minDepth:85,waves:["ABYSS_GUARDIAN","ANCIENT_COLOSSUS","DRAGON_ANCIENT"],variants:!0},{minDepth:75,waves:["ABYSS_GUARDIAN","ANCIENT_COLOSSUS","DRAGON_ANCIENT"]},{minDepth:50,waves:["ANCIENT_COLOSSUS","DRAGON_ANCIENT"]},{minDepth:25,waves:["ABYSS_GUARDIAN","ANCIENT_COLOSSUS"]}];function yr(c){return c%25===0}/*p216.132: chefes do Infinito em "saco" — nenhum chefe se repete até todos os outros aparecerem; o chefe do bioma tem preferência enquanto ainda não saiu nesta volta. Determinístico pela semente da run (recarregar não muda nada).*/const __BPL=new Map();function __bossPlan(seed,depth){const K=String(seed);let P=__BPL.get(K);if(!P){P={d:0,bag:[],last:null,out:{}};__BPL.set(K,P)}const M={catacombs:"ABYSS_GUARDIAN",ruins:"ANCIENT_COLOSSUS",frozen:"FROST_WARDEN",fortress:"DRAGON_ANCIENT",ebosque:"ANHANGA",erio:"WILD_ENT",emorta:"FOX_WITCH",ecastle:"CASTLE_LORD",graveyard:"REAPER",edesert:"ANCIENT_COLOSSUS",evulcao:"MAGMA_TITAN",ecastelo:"CASTLE_LORD"},ALL=[...new Set(["ABYSS_GUARDIAN","ANCIENT_COLOSSUS","FROST_WARDEN","DRAGON_ANCIENT","ANHANGA","RIVER_TENGU","FOX_WITCH","CASTLE_LORD","REAPER","BEHOLDER","PALE_DRAGON","DG_ESMERALDA","DG_ABISSAL","DG_SAFIRA","DG_DOURADO","CERBERUS","SATYR_SISTERS",...Object.values(M)])].filter(k=>Yt[k]);while(P.d<depth){const d=++P.d,rush=yr(d);if(!Fe(d))continue;/*só fundo com sala de chefe (a onda de chefes só acontece quando o fundo também é múltiplo de 3)*/const r=new $e(`${K}:bossbag:${d}`),take=pref=>{if(!P.bag.length)P.bag=ALL.slice();const F=k=>k==="WILD_ENT"?"ANCIENT_COLOSSUS":k,C=P.bag.filter(k=>F(k)!==F(P.last)),k=pref&&F(pref)!==F(P.last)&&P.bag.includes(pref)?pref:r.pick(C.length?C:P.bag);/*as duas Górgonas nunca em seguida*/P.bag.splice(P.bag.indexOf(k),1);P.last=k;return k};if(rush){const t=Zi.find(z=>d>=z.minDepth)??Zi[Zi.length-1];P.out[d]=t.waves.map(()=>({key:take(null),variant:!!t.variants}))}else P.out[d]=take(M[pr(d,seed)])}return P.out[depth]??null}try{window.__bossPlan=__bossPlan}catch(e){}function xr(c){const i=Zi.find(t=>c>=t.minDepth)??Zi[Zi.length-1];return i.waves.map(t=>({key:t,variant:!!i.variants}))}const Ji=["COMMON","RARE","EPIC","LEGENDARY"];function xs(c){const i=Ji.indexOf(c);return Ji[Math.min(Ji.length-1,i+1)]??"RARE"}function ad(c,i,t,e){const d=[],o=Math.max(1,Math.floor(i/4)),a=Math.max(1,Math.floor(t/4));switch(c){case"CROSS":d.push({x:0,y:0,w:o,h:a},{x:i-o,y:0,w:o,h:a},{x:0,y:t-a,w:o,h:a},{x:i-o,y:t-a,w:o,h:a});break;case"L_SHAPE":{const n=e.pick([{x:0,y:0},{x:i-o-1,y:0},{x:0,y:t-a-1},{x:i-o-1,y:t-a-1}]);d.push({x:n.x,y:n.y,w:o+1,h:a+1});break}case"HALL":{const n=[2,t-3];for(const s of n)for(let r=2;r<i-2;r+=3)Math.abs(r-Math.floor(i/2))<=1||d.push({x:r,y:s,w:1,h:1});break}case"ARENA":d.push({x:2,y:1,w:2,h:2},{x:i-4,y:1,w:2,h:2},{x:2,y:t-3,w:2,h:2},{x:i-4,y:t-3,w:2,h:2});break;case"CHAMBER":i>=9&&t>=8&&e.chance(.5)&&d.push({x:2,y:2,w:1,h:1},{x:i-3,y:t-3,w:1,h:1});break}return d}function nd(c,i,t,e){if(c==="BOSS")return"ARENA";if(i<9||t<7)return e.pick(["RECTANGLE","CHAMBER"]);const d=["RECTANGLE","L_SHAPE","CROSS","CHAMBER"];return i>=12&&t<=8&&d.push("HALL"),i>=12&&t>=9&&d.push("LARGE_RECTANGLE","ARENA"),e.pick(d)}function rd(c,i,t){const e=Math.floor(i/3),d=i-Math.floor(i/3)-1,o=Math.floor(t/3),a=t-Math.floor(t/3)-1;for(const n of c){const s=n.x+n.w-1,r=n.y+n.h-1;if((n.y===0||r===t-1)&&s>=e&&n.x<=d||(n.x===0||s===i-1)&&r>=o&&n.y<=a)return!1}return!0}function od(c){const i=c.walls.reduce((e,d)=>e+d.w*d.h,0);return!(c.w*c.h-i<Math.max(16,c.w*c.h*.55)||!rd(c.walls,c.w,c.h))}function ji(c,i){
 const isCoop=!!globalThis.__DED_GAME?.registry?.get("endless:coop");
 const t=xi[i]??xi.COMBAT;
 const minW=(i==="BOSS"&&isCoop)?24:t.size.minW;
@@ -14115,7 +14115,7 @@ try { window.__dgFX = __FX } catch (e) {}
    - sopro de fogo em jato, garras com cortes, pisões com poeira, rachaduras e destroços
    - segunda fase com clarão, onda e aura do elemento do chefe; morte com explosão do elemento
    Usa a biblioteca __FX (fx-lib.js). */
-const __BEL = { DRAGON_ANCIENT: "fire", MAGMA_TITAN: "fire", LAVA_GOLEM: "fire", FROST_WARDEN: "ice", PALE_DRAGON: "fire", REAPER: "shadow",
+const __BEL = { DG_ESMERALDA: "poison", DG_ABISSAL: "arcane", DG_SAFIRA: "ice", DG_DOURADO: "fire", DRAGON_ANCIENT: "fire", MAGMA_TITAN: "fire", LAVA_GOLEM: "fire", FROST_WARDEN: "ice", PALE_DRAGON: "fire", REAPER: "shadow",
   ABYSS_GUARDIAN: "shadow", ANHANGA: "shadow", FOX_WITCH: "arcane", CASTLE_LORD: "shadow", BEHOLDER: "arcane", CERBERUS: "fire",
   SATYR_SISTERS: "poison", ANCIENT_COLOSSUS: "holy", FOREST_ENT: "poison", WILD_ENT: "poison", RIVER_TENGU: "lightning" };
 function __bossEl(b) { return __BEL[b?.typeKey] ?? __fxElOf({ id: b?.typeKey, name: b?.data_?.name, texture: b?.data_?.texture }) ?? "shadow" }
@@ -14276,7 +14276,7 @@ const __BX = {
   W("executeFireBreath", function () {
     const S = this.scene, d = this.slamArea; if (!d) return;
     __FX.tex(S);
-    const deg = d.rot * 57.3, mx = d.cx - Math.cos(d.rot) * d.w / 2, my = d.cy - Math.sin(d.rot) * d.w / 2, P = __FX.PAL.fire;
+    const deg = d.rot * 57.3, mx = d.cx - Math.cos(d.rot) * d.w / 2, my = d.cy - Math.sin(d.rot) * d.w / 2, P = __FX.PAL[/^DG_/.test(this.typeKey) && __BEL[this.typeKey] || "fire"];   // p216.187: dragões coloridos do Infinito sopram na cor deles
     if (!__FX.ok()) return;
     const jet = S.add.particles(0, 0, "fx2-flame", { x: mx, y: my, frequency: 7 / __FX.q, quantity: 2, lifespan: { min: 380, max: 600 }, speed: { min: d.w * 1.3, max: d.w * 1.9 }, angle: { min: deg - 13, max: deg + 13 }, scale: { start: .6, end: 1.9 }, alpha: { start: .75, end: 0 }, tint: [P.mid, P.out, P.deep, P.core], rotate: { min: 0, max: 360 }, blendMode: "ADD" }).setDepth(d.cy + 60);
     const smk = S.add.particles(0, 0, "fx2-smoke", { x: mx, y: my, frequency: 40 / __FX.q, lifespan: { min: 700, max: 1100 }, speed: { min: d.w * .8, max: d.w * 1.2 }, angle: { min: deg - 12, max: deg + 12 }, scale: { start: .6, end: 2 }, alpha: { start: .4, end: 0 }, tint: P.smoke, gravityY: -40 }).setDepth(d.cy + 59);
@@ -14295,7 +14295,7 @@ const __BX = {
   W("executeShockwave", function () { ground.call(this, this.x, this.y, this.shockRadius ?? 80, __bossEl(this)); __FX.impact(this.scene, this.x, this.y - 10, __bossEl(this), 1.6) });
   W("executeRoar", function () { const S = this.scene, el = __bossEl(this); __BX.dust(S, this.x, this.y, (this.shockRadius ?? 90) * .8, 0x8a7a66, 18); __BX.flash(S, __FX.PAL[el].out, 200, .3); __FX.ring(S, this.x, this.y - 20, __FX.PAL[el].mid, this.shockRadius ?? 90, 500) });
   W("executeLanding", function (x, y, e) { ground.call(this, x, y, e?.landRadius ?? 90, __bossEl(this)) });
-  W("executeMeteorImpact", function (x, y, r) { const S = this.scene; __FX.impact(S, x, y, "fire", 2.4); __BX.scorch(S, x, y, r); __BX.debris(S, x, y, 8, [0x3a2a22, 0xff7a2a, 0x5a4a3a]); __BX.flash(S, 0xff6a2a, 90, .15) });
+  W("executeMeteorImpact", function (x, y, r) { const S = this.scene; __FX.impact(S, x, y, /^DG_/.test(this.typeKey) && __BEL[this.typeKey] || "fire", 2.4); __BX.scorch(S, x, y, r); __BX.debris(S, x, y, 8, [0x3a2a22, 0xff7a2a, 0x5a4a3a]); __BX.flash(S, 0xff6a2a, 90, .15) });
   W("executeIceImpact", function (x, y, r) {
     const S = this.scene; __FX.impact(S, x, y, "ice", 2.2);
     for (let k = 0; k < 5; k++) {
@@ -25025,7 +25025,7 @@ const __BG_BOSS = { "boss-minotaur": 128, "boss-gorgon": 128, "boss-lava-golem":
   "boss-anhanga": 72, "boss-gorgon-forest": 128, "boss-necro-queen": 128, "boss-cerberus": 128, "boss-ent": 128,
   "boss-observer": 128, "boss-guardian-fallen": 256, "boss-tengu": 128 };
 /* sabor do efeito de área de cada chefe */
-const __BG_FLAV = { "boss-lava-golem": "fire", "boss-magma-titan": "fire", "boss-dragon3": "fire", "boss-pale-dragon": "fire", "boss-icegolem": "ice",
+const __BG_FLAV = { "boss-lava-golem": "fire", "boss-magma-titan": "fire", "boss-dragon3": "fire", "boss-pale-dragon": "fire", "boss-dg-esmeralda": "fire", "boss-dg-abissal": "dark", "boss-dg-safira": "ice", "boss-dg-dourado": "fire", "boss-icegolem": "ice",
   "boss-necro-queen": "dark", "boss-observer": "dark", "boss-guardian-fallen": "dark", "boss-tengu": "dark", "boss-anhanga": "dark" };
 const __BG_FX = { impact: 128, shock: 128, slash: 128, rock: 128, fire: 128, ice: 128, dark: 128, warn: 128, dust: 64 };
 /* quadros usados de cada efeito (a IA às vezes deixa um quadro parado no começo ou um borrão no fim) */
@@ -25069,15 +25069,18 @@ function __bgStrike(B) {
 {const U0 = hh.prototype.updateAnim; hh.prototype.updateAnim = function () {
   try { __bgAnims(this.scene); if (!this.dead && this.__bgUntil && this.scene.time.now < this.__bgUntil && !this.flying) return } catch (e) {}
   return U0.apply(this, arguments) }}
+/* p216.187: fogo dos dragões coloridos do Infinito: gelo (Safira), sombra (Abissal) ou fogo pintado (Esmeralda) */
+function __bgFireOf(B) { const f = __BG_FLAV[B?.data_?.texture]; if (f === "ice" || f === "dark") return { k: f, o: {} };
+  const c = typeof __DG_NEW !== "undefined" && __DG_NEW[B?.typeKey]?.fx?.[0]; return { k: "fire", o: c ? { tint: c } : {} } }
 {const fl = B => __BG_FLAV[B.data_?.texture] || null, W = (n, f) => { const o = hh.prototype[n]; if (typeof o !== "function") return; hh.prototype[n] = function (...a) { if (!this.dead) try { f.call(this, ...a) } catch (e) {} return o.apply(this, a) } };
   W("executeSlam", function () { __bgStrike(this); const A = this.slamArea; if (!A) return; const sz = Math.max(A.w, A.h) * 1.15; __bfx(this.scene, ["fire", "ice", "dark"].includes(fl(this)) ? fl(this) : "impact", A.cx, A.cy, sz, { depth: A.cy - 2 }); __bfx(this.scene, "dust", A.cx, A.cy, sz * .7) });
   W("executeShockwave", function () { __bgStrike(this); const r = this.shockRadius || 100, f = fl(this); __bfx(this.scene, "shock", this.x, this.y, r * 2.25, { depth: this.y - 4, tint: f === "fire" ? 0xffb070 : f === "ice" ? 0xbfefff : f === "dark" ? 0xc890ff : null }); f && __bfx(this.scene, f, this.x, this.y + 6, Math.min(170, r * 1.3), { depth: this.y + 2 }) });
   W("executeTailSweep", function () { __bgStrike(this); const r = this.shockRadius || 100; __bfx(this.scene, "shock", this.x, this.y, r * 2.25, { depth: this.y - 4 }); __bfx(this.scene, "slash", this.x, this.y, r * 1.6, { rot: Math.random() * 6.28 }) });
   W("executeRoar", function () { __bgStrike(this); const r = this.shockRadius || 150; __bfx(this.scene, "shock", this.x, this.y, r * 2.25, { depth: this.y - 4, tint: 0xffd0a0 }); __bfx(this.scene, "shock", this.x, this.y, r * 1.35, { depth: this.y - 3 }) });
   W("executeFrontal", function () { __bgStrike(this); const A = this.slamArea; if (!A) return; __bfx(this.scene, "slash", A.cx, A.cy, Math.max(A.w, A.h) * 1.2, { rot: A.rot, depth: A.cy + 40 }) });
-  W("executeFireBreath", function () { __bgStrike(this); const A = this.slamArea; if (!A) return; for (let k = 0; k < 5; k++) { const t = (k / 4 - .5) * A.w * .9; this.scene.time.delayedCall(k * 60, () => __bfx(this.scene, "fire", A.cx + Math.cos(A.rot) * t, A.cy + Math.sin(A.rot) * t, A.h * 1.6)) } });
+  W("executeFireBreath", function () { __bgStrike(this); const A = this.slamArea; if (!A) return; const fv = __bgFireOf(this); for (let k = 0; k < 5; k++) { const t = (k / 4 - .5) * A.w * .9; this.scene.time.delayedCall(k * 60, () => __bfx(this.scene, fv.k, A.cx + Math.cos(A.rot) * t, A.cy + Math.sin(A.rot) * t, A.h * 1.6, fv.o)) } });
   W("executeRockImpact", function (x, y, r) { __bfx(this.scene, "rock", x, y - 6, (r || 34) * 2.6, { depth: y + 4 }); __bfx(this.scene, "dust", x, y, (r || 34) * 2) });
-  W("executeMeteorImpact", function (x, y, r) { __bfx(this.scene, "fire", x, y - 4, (r || 40) * 2.6, { depth: y + 4 }) });
+  W("executeMeteorImpact", function (x, y, r) { const fv = __bgFireOf(this); __bfx(this.scene, fv.k, x, y - 4, (r || 40) * 2.6, { depth: y + 4, ...fv.o }) });
   W("executeIceImpact", function (x, y, r) { __bfx(this.scene, "ice", x, y - 6, (r || 40) * 2.6, { depth: y + 4 }) });
   W("executeLanding", function () { __bfx(this.scene, "impact", this.x, this.y + 10, 190, { depth: this.y - 2 }); __bfx(this.scene, "shock", this.x, this.y, 260, { depth: this.y - 4 }) });
   W("executeChargeStart", function () { __bgStrike(this); const d = this.data_.attacks?.CHARGE?.durationMs ?? 600; for (let t = 0; t < d; t += 90) this.scene.time.delayedCall(t, () => { if (!this.active || this.dead) return; __bfx(this.scene, "dust", this.x - (this.chargeDir?.x ?? 0) * 18, this.y + this.displayHeight * .18, 44, { depth: this.y - 1 }) }) });
@@ -29782,15 +29785,30 @@ const __BRX = /^boss-/, __BDEF = new Map();
     const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__BRX.test(x.key)) return !0;
       __BDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
     return L.length ? A2.call(this, L) : void 0 } }
-/* p216.186: os dois dragões são atlas em alta (512 px, quadros recortados, ~47 MB cada na placa de vídeo). O bestiário
-   não carrega o atlas: usa só o retrato <textura>-ret (1 quadro). */
-const __BHD = new Set(["boss-dragon3", "boss-pale-dragon"]);
+/* p216.186: os dragões são atlas em alta (512 px, quadros recortados, ~47 MB cada na placa de vídeo). O bestiário
+   não carrega o atlas: usa só o retrato <textura>-ret (1 quadro).
+   p216.187: seis dragões (Fortaleza, Vulcão e quatro do Infinito). Fases que carregariam "todos os chefes" (Infinito,
+   castelo, fenda) não carregam nenhum dragão de início: __bossHdSync (chamado pelo jogo) carrega só o dragão das salas
+   do andar atual, em segundo plano, e solta os que não servem mais. */
+const __BHD = new Set(["boss-dragon3", "boss-pale-dragon", "boss-dg-esmeralda", "boss-dg-abissal", "boss-dg-safira", "boss-dg-dourado"]);
+function __bossHdReg() { const r = __BDEF.get("boss-dragon3"); if (!r) return;
+  for (const k of __BHD) __BDEF.has(k) || __BDEF.set(k, { type: "spritesheet", url: String(r.url).replace(/boss-dragon3\.png/, k + ".png"), cfg: r.cfg }) }
+function __bossHdBase(k) { const d = __BDEF.get(k); return d ? String(d.url).replace(/[?#].*$/, "").replace(/\.png$/, "") : null }
+function __bossHdSync(S, need, onLoad) {   // need: Set de texturas de dragão que o andar usa
+  try { __bossHdReg();
+    __texFree(S, t => __BHD.has(t) && !need.has(t) && !(S.__bhdLoading?.has(t)));
+    const L = S.load, miss = [...need].filter(k => __BHD.has(k) && !S.textures.exists(k) && !(S.__bhdLoading?.has(k)) && __bossHdBase(k)); if (!miss.length) return 0;
+    S.__bhdLoading ||= new Set(); __hBypass++;
+    try { for (const k of miss) { const base = __bossHdBase(k); S.__bhdLoading.add(k); L.multiatlas(k, base + ".json", base.replace(/[^/]*$/, "")) } } finally { __hBypass-- }
+    L.once("complete", () => { for (const k of miss) S.__bhdLoading.delete(k); __bossAnimFix(S); onLoad && onLoad() });
+    L.isLoading() || L.start(); return miss.length } catch (e) { console.warn("[dragões]", e); return 0 } }
+window.__bossHdSync = __bossHdSync;
 function __bossNeed(S, texs, ret) {   // texs: lista de texturas de chefe (null = todas) · ret: bestiário (retratos)
-  const L = S.load; let n = 0; __hBypass++;
+  const L = S.load; let n = 0; __hBypass++; __bossHdReg();
   try { for (const [k, d] of __BDEF) { if (texs && !texs.some(t => k === t || k.startsWith(t + "-"))) continue;
     if (__BHD.has(k)) { const base = String(d.url).replace(/[?#].*$/, "").replace(/\.png$/, "");
       if (ret) { S.textures.exists(k + "-ret") || (L.image(k + "-ret", base + "-ret.png"), n++); continue }
-      if (S.textures.exists(k)) continue; L.multiatlas(k, base + ".json", base.replace(/[^/]*$/, "")); n++; continue }
+      if (!texs || S.textures.exists(k)) continue; L.multiatlas(k, base + ".json", base.replace(/[^/]*$/, "")); n++; continue }
     if (S.textures.exists(k)) continue;
     if (d.type === "spritesheet") L.spritesheet(k, d.url, d.cfg); else if (d.type === "image") L.image(k, d.url); else continue; n++ } } finally { __hBypass-- }
   n && L.once("complete", () => __bossAnimFix(S));
@@ -31132,7 +31150,7 @@ function __ucIn(o,S){try{if(!o?.root||!S?.tweens)return;o.__tw?.stop?.();o.root.
 /*__UIMODERN__*/
 /*__DRAGOES__*/
 /* ══ p216.181: Dragões novos — Dragão Ancião (Fortaleza, vermelho) e Dragão Pálido (Vulcão, cinza) ══════════════════
-   Arte: PixelLab a partir da referência do usuário (scripts/gerar_dragao.py → scripts/build_dragoes.py). As duas folhas
+   Arte: PixelLab, refeita do zero em p216.187 (scripts/gerar_dragoes2.py → scripts/build_dragoes.py). Todas as folhas
    têm a mesma ordem de quadros (p216.186: atlas HD 512×512 recortado, quadros "0".."67"; antes 256×256, 8 colunas): 0–7 parado · 8–15 andando · 16–23 mordida/garra · 24–35 sopro de
    fogo · 36–39 cuspe · 40–47 voando · 48–55 rugido · 56–59 dano · 60–67 morte.
    Ataques novos dos dois:
@@ -31141,7 +31159,17 @@ function __ucIn(o,S){try{if(!o?.root||!S?.tweens)return;o.__tw?.stop?.();o.root.
      explosões; pousa do outro lado.
    · FLYOVER (o voo que persegue o herói) agora cospe bolas de fogo do alto enquanto voa; o Pálido também ganhou.
    Em voo o dragão sobe na tela (a sombra fica no chão) e não colide. Troca de fase ou morte cancelam o ataque. */
-const __DG_KEYS = ["DRAGON_ANCIENT", "PALE_DRAGON"];
+const __DG_KEYS = ["DRAGON_ANCIENT", "PALE_DRAGON", "DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"];
+/* p216.187: dragões refeitos do zero. Ancião = Fortaleza; Pálido = Vulcão (basalto cinza com veias de lava); quatro dragões
+   novos só no modo Infinito (sorteados com os outros chefes): duas serpes e dois dragões clássicos em cores alternativas.
+   O fogo de cada um tem a cor dele (verde, violeta, azul; o dourado cospe fogo normal). */
+const __DG_NEW = {
+  DG_ESMERALDA: { tex: "boss-dg-esmeralda", name: "Serpe Esmeralda", sub: "A Chama Verde", fx: [0x5aff7a, 0xd8ff8a], aw: "UM SILVO VERDE ECOA PELAS PAREDES...", obj: "DERROTE A SERPE ESMERALDA" },
+  DG_ABISSAL: { tex: "boss-dg-abissal", name: "Serpe Abissal", sub: "A Chama do Vazio", fx: [0xb45aff, 0xeab4ff], aw: "A ESCURIDÃO GANHA ASAS...", obj: "DERROTE A SERPE ABISSAL" },
+  DG_SAFIRA: { tex: "boss-dg-safira", name: "Dragão Safira", sub: "O Fogo Azul das Tempestades", fx: [0x4aa8ff, 0xc8f0ff], aw: "UM TROVÃO RUGE NO FUNDO DO ABISMO...", obj: "DERROTE O DRAGÃO SAFIRA" },
+  DG_DOURADO: { tex: "boss-dg-dourado", name: "Dragão Dourado", sub: "O Tesouro Vivo", fx: null, aw: "O BRILHO DO OURO ACORDA ALGO ENORME...", obj: "DERROTE O DRAGÃO DOURADO" }
+};
+const __DG_COL = (b, c) => { const f = b && __DG_NEW[b.typeKey]?.fx; if (!f) return c; return c === 16761418 ? f[1] : (c === 16738846 || (c >= 16700000 && c <= 16770000)) ? f[0] : c };
 const __DG_ANIMS = {
   idle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameRate: 6, repeat: -1 },
   walk: { frames: [8, 9, 10, 11, 12, 13, 14, 15], frameRate: 9, repeat: -1 },
@@ -31164,6 +31192,12 @@ const __DG_ATK = {
 const __DG_DONE = new WeakSet();
 function __dgDefs() {   // na hora do chefe nascer (a definição do Pálido é criada depois deste trecho)
   if (typeof Yt === "undefined") return;
+  const A0 = Yt.DRAGON_ANCIENT;
+  if (A0) for (const [k, v] of Object.entries(__DG_NEW)) if (!Yt[k]) {
+    const d = Yt[k] = { ...A0, name: v.name, subtitle: v.sub, texture: v.tex, firstEncounter: void 0 };
+    d.phases = (A0.phases || []).map((f, i) => ({ ...f, tint: i ? 0xf2f2f2 : 0xffffff }));
+    A0.intro && (d.intro = { ...A0.intro, awaken: v.aw, objective: v.obj });
+  }
   for (const k of __DG_KEYS) {
     const d = Yt[k]; if (!d || __DG_DONE.has(d)) continue; __DG_DONE.add(d);   // (uma marca no objeto seria copiada pelo Pálido, que nasce de {...DRAGON_ANCIENT})
     Object.assign(d, { scale: .5, bodySize: 120, bodyCenterY: 400, shadowOffY: 50, anims: __DG_ANIMS });   // p216.186: arte em 512 (atlas HD) mostrada a 0,5 = mesmo tamanho de antes, o dobro de detalhe
@@ -31180,17 +31214,43 @@ function __dgDefs() {   // na hora do chefe nascer (a definição do Pálido é 
   // arte; agora é só um brilho quente
   const soft = L => (L || []).forEach((f, i) => { f.tint = i ? 0xffc8a8 : 0xffe2cc });
   A && (soft(A.phases), soft(A.firstEncounter?.phases));
+  for (const k of Object.keys(__DG_NEW)) Yt[k] && (Yt[k].attackPools = P?.attackPools || A?.attackPools);
+  P && (P.phases || []).forEach((f, i) => { f.tint = i ? 0xffd8c0 : 0xffffff });   // o Pálido novo já é cinza com lava: sem tom azulado
 }
 __dgDefs();
 /* animações dos dois dragões com os quadros novos (as do início do jogo foram feitas com a tabela antiga) */
 function __dgAnimsFix(S) {
-  for (const t of ["boss-dragon3", "boss-pale-dragon"]) { if (!S.textures.exists(t) || !S.textures.get(t).has("67")) continue;
+  for (const k of __DG_KEYS) { const t = Yt[k]?.texture; if (!t || !S.textures.exists(t) || !S.textures.get(t).has("67")) continue;
     for (const [e, d] of Object.entries(__DG_ANIMS)) { const k = `${t}-${e}`, a = S.anims.get(k); if (a?.__dg) continue; a && S.anims.remove(k);
       const n = S.anims.create({ key: k, frames: d.frames.map(f => ({ key: t, frame: f })), frameRate: d.frameRate, repeat: d.repeat }); n && (n.__dg = 1) } }
 }
 if (typeof Sd !== "undefined" && !Sd.prototype.__dgSpawn) {
   Sd.prototype.__dgSpawn = 1; const SB = Sd.prototype.spawnBoss;
-  Sd.prototype.spawnBoss = function (k) { if (__DG_KEYS.includes(k)) { try { __dgDefs(); __dgAnimsFix(this) } catch (e) {} } const b = SB.apply(this, arguments); __DG_KEYS.includes(k) && __dgArena(b); return b };
+  Sd.prototype.spawnBoss = function (k) { if (__DG_KEYS.includes(k)) { try { __dgDefs(); __dgAnimsFix(this);
+      const t = Yt[k]?.texture; if (t && !this.textures.exists(t)) for (const e of Object.keys(__DG_ANIMS)) this.anims.exists(`${t}-${e}`) && this.anims.remove(`${t}-${e}`)   // sem folha ainda: animações vazias travariam o play
+    } catch (e) {} } const b = SB.apply(this, arguments); __DG_KEYS.includes(k) && (__dgArena(b), __dgWait(b)); return b };
+  // p216.187: andar com dragão (Infinito, castelo, fenda): a folha dele carrega em segundo plano assim que o andar existe
+  const UPD = Sd.prototype.update;
+  Sd.prototype.update = function (t) { const r = UPD.apply(this, arguments); if (!(t - (this.__dgSyncT || 0) < 700)) { this.__dgSyncT = t; __dgSync(this) } return r };
+}
+function __dgNeed(S) {
+  const need = new Set(), add = k => { const t = k && Yt[k]?.texture; t && __DG_KEYS.includes(k) && need.add(t) };
+  try { for (const r of S.roomManager?.byId?.values?.() || []) { add(r.def?.boss); for (const b of r.def?.bossRush || []) add(b?.key || b) } } catch (e) {}
+  for (const b of [S.boss, S.boss2]) b && b.active && add(b.typeKey);
+  const lv = S.level || S.levelDef; lv?.bossKey && add(lv.bossKey); for (const b of lv?.bossRush || []) add(b?.key);
+  return need;
+}
+function __dgSync(S) { if (typeof window.__bossHdSync !== "function" || !S.sys?.isActive?.()) return; __dgDefs(); window.__bossHdSync(S, __dgNeed(S), () => { __dgAnimsFix(S); __dgWake(S) }) }
+/* se o dragão nascer antes da folha chegar: fica escondido e parado até ela carregar, aí monta o desenho e o corpo */
+function __dgWait(b) {
+  const S = b?.scene, t = b?.data_?.texture; if (!S || !t || S.textures.exists(t) && S.textures.get(t).has("67")) return;
+  b.__dgHold = 1; b.setVisible(!1); b.shadow?.setVisible(!1); b.body && (b.body.enable = !1); __dgSync(S);
+}
+function __dgWake(S) {
+  for (const b of [S.boss, S.boss2]) { if (!b?.__dgHold || !b.active) continue; const o = b.data_, t = o.texture; if (!S.textures.exists(t)) continue;
+    b.__dgHold = 0; b.setTexture(t, "0"); b.setScale(o.scale); b.setOrigin(.5, o.bodyCenterY / b.height);
+    b.body && (b.body.enable = !0, b.body.setSize(o.bodySize, o.bodySize * .85), b.body.setOffset((b.width - o.bodySize) / 2, o.bodyCenterY - o.bodySize * .85 / 2));
+    b.shadow?.setScale(b.displayWidth / 30).setVisible(!0); b.setVisible(!0); b.play(`${t}-idle`, !0) }
 }
 /* p216.182: limites da arena pelo DESENHO, não pelos pés. O jogo dá ao chefe a sala menos 46 px; o dragão é largo e
    alto (asas), então asas e cabeça passavam das paredes para o escuro fora da sala. O dragão guarda os limites da sala
@@ -31200,7 +31260,7 @@ function __dgArena(b) {
   Object.defineProperty(b, "arenaBounds", { configurable: !0, set(v) { this.__dgRaw = v }, get() {
     const r = this.__dgRaw; if (!r) return r;
     const F = (this.frame?.realHeight || 512) / 256, sy = Math.abs(this.scaleY || 1), top = r.y1 - 46 + 4, left = r.x1 - 46 + 6, right = r.x2 + 46 - 6, bot = Math.min(r.y2, r.y2 + 46 - 6 - (254 * F - this.displayOriginY) * sy);   // pés e cauda também
-    const hw = 128 * F * Math.abs(this.scaleX || 1), up = (this.displayOriginY - 12 * F) * Math.abs(this.scaleY || 1);
+    const hw = 128 * F * Math.abs(this.scaleX || 1), up = (this.displayOriginY - 4 * F) * Math.abs(this.scaleY || 1);
     let x1 = left + hw, x2 = right - hw, y1 = top + up, y2 = bot;
     if (x1 > x2) x1 = x2 = (left + right) / 2; if (y1 > y2) y1 = y2 = Math.max(top + up, (top + bot) / 2);
     return { x1, x2, y1, y2 } } });
@@ -31225,16 +31285,16 @@ function __dgLiftOff(b) { if (!b.__dgLift) return; b.__dgLift = 0; __dgLiftTo(b,
 function __dgFireball(b, x, y, atk, done) {
   const S = b.scene; __dgTex(S); const m = __dgMouth(b), r = atk.radius;
   const a = b.__dgRaw || b.arenaBounds; a && (x = j.Math.Clamp(x, a.x1, a.x2), y = j.Math.Clamp(y, a.y1, a.y2));   // bolas de fogo: a sala inteira
-  S.telegraphs.circle(x, y, r, atk.flightMs, 16738846, () => {});
-  const fb = S.add.image(m.x, m.y, "dg-fireball").setBlendMode(j.BlendModes.ADD).setScale(1.3).setDepth(y + 400);
+  S.telegraphs.circle(x, y, r, atk.flightMs, __DG_COL(b, 16738846), () => {});
+  const fb = S.add.image(m.x, m.y, "dg-fireball").setBlendMode(j.BlendModes.ADD).setScale(1.3).setDepth(y + 400), C1 = __DG_COL(b, 16738846), C2 = __DG_COL(b, 16761418); C1 !== 16738846 && fb.setTint(C2, C2, C1, C1);
   const peak = Math.min(m.y, y) - 90, t0 = S.time.now;
   const ev = S.time.addEvent({ delay: 16, loop: !0, callback: () => {
     const k = Math.min(1, (S.time.now - t0) / atk.flightMs), px = m.x + (x - m.x) * k, py = (1 - k) * (1 - k) * m.y + 2 * (1 - k) * k * peak + k * k * y;
-    fb.setPosition(px, py).setRotation(k * 6); (S.time.now & 3) === 0 && S.effects?.burstTinted?.(px, py, k % .2 < .1 ? 16738846 : 16761418, 2);
+    fb.setPosition(px, py).setRotation(k * 6); (S.time.now & 3) === 0 && S.effects?.burstTinted?.(px, py, k % .2 < .1 ? C1 : C2, 2);
     if (k < 1) return; ev.remove(); fb.destroy();
-    S.effects?.burstTinted?.(x, y, 16738846, 16); S.effects?.burstTinted?.(x, y, 16761418, 8); S.effects?.shockwaveRing?.(x, y, r);
+    S.effects?.burstTinted?.(x, y, C1, 16); S.effects?.burstTinted?.(x, y, C2, 8); S.effects?.shockwaveRing?.(x, y, r);
     S.audioRef?.play?.("sfx-ancient-dragon-meteor"); S.cameraSys?.shake?.(.004, 100);
-    const P = S.player; if (P && !P.dead && !b.dead && S.damageSystem.circleHit(x, y, r, P.x, P.y, P.body.width / 2)) { const d = Math.hypot(P.x - x, P.y - y) || 1; b.hitPlayer(b.scaledDamage(atk.damage), { x: (P.x - x) / d, y: (P.y - y) / d }) }
+    const P = S.player; if (P && !P.dead && !b.dead && b.scene && S.damageSystem.circleHit(x, y, r, P.x, P.y, P.body.width / 2)) { const d = Math.hypot(P.x - x, P.y - y) || 1; b.hitPlayer(b.scaledDamage(atk.damage), { x: (P.x - x) / d, y: (P.y - y) / d }) }
     done && done();
   } });
   return ev;
@@ -31274,13 +31334,13 @@ if (typeof hh !== "undefined" && !hh.prototype.__dgHook) {
       S.tweens.add({ targets: this.shadow, alpha: .25, scaleX: this.shadow.scaleX * .6, scaleY: this.shadow.scaleY * .6, duration: 450 });
       S.tweens.add({ targets: this, x: x0, y, duration: 650, ease: "Sine.easeInOut", onUpdate: () => this.setFlipX(x1 < this.x), onComplete: () => {
         if (!live()) return; const len = Math.abs(x1 - x0);
-        S.telegraphs.rect((x0 + x1) / 2, y, len, e.radius * 1.6, 0, e.telegraphMs, 16738846, () => {});
+        S.telegraphs.rect((x0 + x1) / 2, y, len, e.radius * 1.6, 0, e.telegraphMs, __DG_COL(this, 16738846), () => {});
         S.time.delayedCall(e.telegraphMs, () => {
           if (!live()) return; S.audioRef?.play?.("sfx-ancient-dragon-fire"); this.__dgAnim = "fly";
           let last = -999;
           S.tweens.add({ targets: this, x: x1, duration: e.flyMs, ease: "Linear", onUpdate: () => {
             if (!live()) return; if (Math.abs(this.x - last) < 46) return; last = this.x; const fx = this.x, fy = y;
-            S.effects?.burstTinted?.(fx, fy, 16738846, 10); S.effects?.burstTinted?.(fx, fy - 30, 16761418, 5);
+            S.effects?.burstTinted?.(fx, fy, __DG_COL(this, 16738846), 10); S.effects?.burstTinted?.(fx, fy - 30, __DG_COL(this, 16761418), 5);
             const P2 = S.player; if (P2 && !P2.dead && S.damageSystem.circleHit(fx, fy, e.radius, P2.x, P2.y, P2.body.width / 2) && !(P2.__dgHitT > S.time.now)) { P2.__dgHitT = S.time.now + 500; b2(this, P2, fx, fy, e) }
           }, onComplete: () => {
             if (!live()) return; this.__dgAnim = null; this.flying = !1; this.body.checkCollision.none = !1; __dgLiftOff(this); this.clampToArena?.();
@@ -31312,102 +31372,27 @@ if (typeof hh !== "undefined" && !hh.prototype.__dgHook) {
   hh.prototype.executeLanding = function () { if (!__dgIs(this)) return EL.apply(this, arguments); __dgLiftOff(this); return asAncient(this, EL, arguments) };
   // o desenho inteiro fica dentro da sala também andando (o jogo só segura os pés nas paredes)
   const UP = hh.prototype.update;
-  hh.prototype.update = function () { const r = UP.apply(this, arguments); if (__dgIs(this) && !this.dead && this.__dgRaw && this.active) this.clampToArena(); return r };
+  hh.prototype.update = function () { if (this.__dgHold) { this.setVelocity?.(0, 0); return } const r = UP.apply(this, arguments); if (__dgIs(this) && !this.dead && this.__dgRaw && this.active) this.clampToArena(); return r };
   // troca de fase e morte cancelam o ataque novo em andamento (e trazem o dragão de volta ao chão)
   const cancel = b => { if (!__dgIs(b)) return; b.__dgTok = (b.__dgTok || 0) + 1; b.__dgAnim = null; b.scene?.tweens?.killTweensOf?.(b); if (b.flying || b.__dgLift) { b.flying = !1; b.body && (b.body.checkCollision.none = !1); __dgLiftOff(b) } };
   for (const m of ["enterPhaseN", "enterPhase2", "die"]) { const f = hh.prototype[m]; if (typeof f !== "function") continue; hh.prototype[m] = function () { cancel(this); return f.apply(this, arguments) } }
 }
+/* p216.187: os golpes do próprio jogo (sopro, meteoros, varrida…) pintam o fogo de laranja; nos dragões coloridos a cor é
+   trocada só durante a chamada do golpe */
+if (typeof hh !== "undefined" && !hh.prototype.__dgCol) {
+  hh.prototype.__dgCol = 1;
+  const wrapFx = S => { if (!S || S.__dgFxW) return; S.__dgFxW = 1;
+    const E = S.effects, T = S.telegraphs;
+    if (E?.burstTinted) { const f = E.burstTinted; E.burstTinted = function (x, y, c, ...r) { return f.call(this, x, y, S.__dgColB ? __DG_COL(S.__dgColB, c) : c, ...r) } }
+    if (T) for (const m of ["circle", "rect", "cone"]) { const f = T[m]; if (typeof f !== "function") continue; T[m] = function (...a) { if (S.__dgColB) for (let i = 0; i < a.length; i++) if (typeof a[i] === "number" && a[i] > 65535) a[i] = __DG_COL(S.__dgColB, a[i]); return f.apply(this, a) } } };
+  for (const m of Object.getOwnPropertyNames(hh.prototype)) {
+    if (!/^(execute|startTelegraph$|startFlyover$|enterPhase)/.test(m) || typeof hh.prototype[m] !== "function") continue;
+    const f = hh.prototype[m];
+    hh.prototype[m] = function () { const S = this.scene; if (!S || !__DG_NEW[this.typeKey]?.fx) return f.apply(this, arguments); wrapFx(S); const o = S.__dgColB; S.__dgColB = this; try { return f.apply(this, arguments) } finally { S.__dgColB = o } };
+  }
+}
 /*__DRAGOES__*/
-/*__BKFIX__*/
-/* Bestiário: correções (scripts/patch_bestiary_fix.py) */
-try{window.__bestiaryOpenG=__bestiaryOpen}catch(e){}
-{
-  const P = __BookScene.prototype;
-  // registros sem nome travavam a virada de página (run(...).toUpperCase de undefined)
-  const R0 = P.render;
-  P.render = function () {
-    for (const e of this.E || []) if (e?.d && !e.d.name) {
-      const pretty = String(e.k || "?").toLowerCase().split("_").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
-      let n = null; try { n = St(`enemy.${e.k}`, null) } catch (_) {}
-      e.d = { ...e.d, name: n || pretty };
-    }
-    return R0.apply(this, arguments);
-  };
-  // texto mais arejado: mais espaço entre linhas e letra um pouco maior nos parágrafos
-  const T0 = P.T;
-  P.T = function (c, x, y, s, size = 9, color, o = {}) {
-    const multi = !!o.ww || /\n/.test(String(s ?? ""));
-    const q = { ...o, ls: (o.ls ?? 2) + (multi ? 3 : 1) };
-    if (multi && size < 9.5) size += .5;
-    return T0.call(this, c, x, y, s ?? "", size, color, q);
-  };
-}
-{
-  // índice: com muitos nomes, duas colunas por página e linhas legíveis (antes as linhas se sobrepunham)
-  const P = __BookScene.prototype, I0 = P.pageIndex;
-  P.pageIndex = function (c, X, PW, a, b, head) {
-    const n = b - a;
-    if (n <= 16) return I0.apply(this, arguments);
-    let y = 44;
-    if (head) { this.T(c, X + PW / 2, y, head, 11, __BK_RED, { ox: .5, st: "bold" }); this.orn(c, X + PW / 2, y + 20, 50); }
-    y += 32;
-    const rows = Math.ceil(n / 2), step = Math.min(17, (306 - y) / rows), CW = (PW - 6) / 2;
-    for (let i = a; i < b; i++) {
-      const j = i - a, col = Math.floor(j / rows), yy = Math.round(y + (j % rows) * step);
-      const e = this.E[i], num = e.boss ? i - this.nC + 1 : i + 1;
-      let name = `${String(num).padStart(2, "0")} ${e.d.name}`;
-      const sel = (this.spread === 1 || this.spread === 2) && i === this.sel;
-      const x0 = X + col * (CW + 6);
-      const t = this.T(c, x0 + 4, yy, name, 8, __BK_INK, { st: sel ? "bold" : "normal" });
-      while (t.width > CW - 22 && name.length > 6) { name = name.slice(0, -2); t.setText(name + "…") }
-      const p = this.T(c, x0 + CW - 2, yy, String(2 * (this.FRONT + i) + 1), 8, __BK_FAINT, { ox: 1 });
-      sel && (() => { const g = this.add.graphics(); g.fillStyle(7999252, .14).fillRect(x0, yy - 2, CW, 12); c.add(g); c.sendToBack(g) })();
-      const z = this.add.zone(x0 + CW / 2, yy + 5, CW, Math.max(11, step)).setInteractive({ useHandCursor: !0 });
-      z.on("pointerdown", () => this.go(this.FRONT + i)); z.on("pointerover", () => t.setColor(__BK_RED)); z.on("pointerout", () => t.setColor(__BK_INK));
-      c.add(z);
-    }
-  };
-}
-{
-  // tabelas auxiliares que não são criaturas (ex.: "anims") não entram no livro
-  const B0 = __bkEntries;
-  __bkEntries = function () { return B0().filter(e => e.boss || (e.d && typeof e.d === "object" && e.d.maxHp && e.d.texture)) };
-}
-/* ══ p216.185: chefes novos no livro e página que não passa do número ══════════════════════════════════════════════ */
-Object.assign(__BK_ATK, { FIREBALL_VOLLEY: "Rajada de bolas de fogo", SKY_STRAFE: "Rasante de fogo", GROUND_SHATTER: "Chão rachado",
-  METEOR: "Meteoros", SUMMON: "Invocação", FRONTAL_CONE: "Golpe em cone", SHOCK_WAVE: "Onda de choque" });
-Object.assign(__BK_LORE, {
-  SEREIA_A: "Ligeia, a mais velha das Sereias das Profundezas. Subiu da fenda que se abriu no Corvo do Mar e é ela quem a mantém aberta. Rasga com as garras e enfeitiça com o canto — quem para para ouvir não volta a lutar.",
-  SEREIA_B: "Partênope, a irmã carmesim. Mais rápida e mais cruel que Ligeia, cerca o alvo enquanto a irmã canta. Quando uma das duas cai, a outra entra em fúria."
-});
-Object.assign(__BK_EXTRA_WHERE, { SEREIA_A: "Corvo do Mar — missão do Capitão Scarps", SEREIA_B: "Corvo do Mar — missão do Capitão Scarps" });
-["SEREIA_A", "SEREIA_B"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));   // antes da Guardiã (último)
-// definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
-setTimeout(() => {
-  try { for (const k of ["boss-sereia-a", "boss-sereia-b"]) __BDEF.has(k) || __BDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/bosses/${k}.png`, cfg: { frameWidth: 128, frameHeight: 128 } }) } catch (e) {}
-  try { typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {}
-  try { typeof __dgDefs === "function" && __dgDefs() } catch (e) {}
-}, 0);
-// o Dragão Pálido é criado depois do carregamento: ao abrir o livro, as definições novas são aplicadas de novo
-{ const E0 = __bkEntries; __bkEntries = function () { try { typeof __dgDefs === "function" && __dgDefs(); typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {} const out = E0.apply(this, arguments);
-    // lugares repetidos ("Vulcão de Cinzas" e "Vulcão de Cinzas (Caldeira)…") viram um só
-    for (const e of out) if (e.where?.length > 1) { const w = [...new Set(e.where)]; e.where = w.filter(x => !w.some(y => y !== x && y.includes(x))) }
-    return out } }
-{ const P = __BookScene.prototype, T1 = P.T, PR = P.pageEntryR;
-  // página com texto demais (chefe com muitos ataques e lugares): refaz mais compacta até caber acima do número da página
-  P.T = function (c, x, y, s, size = 9, color, o = {}) { const k = this.__cmp || 0; if (k && c === this.R) { size -= .45 * k; o = { ...o, ls: Math.max(0, (o.ls ?? 2) - k) } } return T1.call(this, c, x, y, s, size, color, o) };
-  // nomes dos golpes das sereias no jeito delas (as duas usam os golpes das Górgonas)
-  const SER = { SLAM: "Golpe de garras", ROCKS: "Chuva do abismo", SHOCKWAVE: "Grito das profundezas", CHARGE: "Bote da cauda", PROJECTILE: "Canto que fere", AREA_BLAST: "Redemoinho" };
-  P.pageEntryR = function (e) {
-    if (/^SEREIA_/.test(e?.k || "") && !this.__ser) { const old = {}; for (const k in SER) { old[k] = __BK_ATK[k]; __BK_ATK[k] = SER[k] } this.__ser = 1;
-      try { return P.pageEntryR.apply(this, arguments) } finally { Object.assign(__BK_ATK, old); this.__ser = 0 } }
-    this.__cmp = 0; const n0 = this.R.list.length; let r = PR.apply(this, arguments);
-    for (let k = 1; k <= 4 && this.__overflow; k++) { for (const o of this.R.list.slice(n0)) o.destroy(); this.__cmp = k; r = PR.apply(this, arguments) }
-    this.__cmp = 0; return r;
-  };
-}
-
-/*__BKFIX__*//*__AJUSTES__*/
+/*__AJUSTES__*/
 /* ══ p216.168: Fenda Desafio ════════════════════════════════════════════════════════════════════════════════════
    - Sem portais no meio: o gerador (o mesmo do Abismo) abria o portal de "descer mais fundo" ao limpar a sala de
      saída. Na Fenda só existe o portal de volta ao Refúgio, e só depois dos 3 chefes (sem teleporte automático:
@@ -31587,4 +31572,102 @@ try { typeof __QLIST !== "undefined" && !__QLIST.some(q => q.id === "navio") && 
       : ["on", __L3("Fale com o Capitão Scarps na Doca do Refúgio para voltar ao Corvo do Mar.", "Talk to Captain Scarps at the Refuge Dock to return to the Sea Raven.", "Habla con el Capitán Scarps en el Muelle del Refugio para volver al Cuervo del Mar.")];
   } }) } catch (e) { console.warn("[navio] missão", e) }
 
-/*__AJUSTES__*/
+/*__AJUSTES__*//*__BKFIX__*/
+/* Bestiário: correções (scripts/patch_bestiary_fix.py) */
+try{window.__bestiaryOpenG=__bestiaryOpen}catch(e){}
+{
+  const P = __BookScene.prototype;
+  // registros sem nome travavam a virada de página (run(...).toUpperCase de undefined)
+  const R0 = P.render;
+  P.render = function () {
+    for (const e of this.E || []) if (e?.d && !e.d.name) {
+      const pretty = String(e.k || "?").toLowerCase().split("_").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+      let n = null; try { n = St(`enemy.${e.k}`, null) } catch (_) {}
+      e.d = { ...e.d, name: n || pretty };
+    }
+    return R0.apply(this, arguments);
+  };
+  // texto mais arejado: mais espaço entre linhas e letra um pouco maior nos parágrafos
+  const T0 = P.T;
+  P.T = function (c, x, y, s, size = 9, color, o = {}) {
+    const multi = !!o.ww || /\n/.test(String(s ?? ""));
+    const q = { ...o, ls: (o.ls ?? 2) + (multi ? 3 : 1) };
+    if (multi && size < 9.5) size += .5;
+    return T0.call(this, c, x, y, s ?? "", size, color, q);
+  };
+}
+{
+  // índice: com muitos nomes, duas colunas por página e linhas legíveis (antes as linhas se sobrepunham)
+  const P = __BookScene.prototype, I0 = P.pageIndex;
+  P.pageIndex = function (c, X, PW, a, b, head) {
+    const n = b - a;
+    if (n <= 16) return I0.apply(this, arguments);
+    let y = 44;
+    if (head) { this.T(c, X + PW / 2, y, head, 11, __BK_RED, { ox: .5, st: "bold" }); this.orn(c, X + PW / 2, y + 20, 50); }
+    y += 32;
+    const rows = Math.ceil(n / 2), step = Math.min(17, (306 - y) / rows), CW = (PW - 6) / 2;
+    for (let i = a; i < b; i++) {
+      const j = i - a, col = Math.floor(j / rows), yy = Math.round(y + (j % rows) * step);
+      const e = this.E[i], num = e.boss ? i - this.nC + 1 : i + 1;
+      let name = `${String(num).padStart(2, "0")} ${e.d.name}`;
+      const sel = (this.spread === 1 || this.spread === 2) && i === this.sel;
+      const x0 = X + col * (CW + 6);
+      const t = this.T(c, x0 + 4, yy, name, 8, __BK_INK, { st: sel ? "bold" : "normal" });
+      while (t.width > CW - 22 && name.length > 6) { name = name.slice(0, -2); t.setText(name + "…") }
+      const p = this.T(c, x0 + CW - 2, yy, String(2 * (this.FRONT + i) + 1), 8, __BK_FAINT, { ox: 1 });
+      sel && (() => { const g = this.add.graphics(); g.fillStyle(7999252, .14).fillRect(x0, yy - 2, CW, 12); c.add(g); c.sendToBack(g) })();
+      const z = this.add.zone(x0 + CW / 2, yy + 5, CW, Math.max(11, step)).setInteractive({ useHandCursor: !0 });
+      z.on("pointerdown", () => this.go(this.FRONT + i)); z.on("pointerover", () => t.setColor(__BK_RED)); z.on("pointerout", () => t.setColor(__BK_INK));
+      c.add(z);
+    }
+  };
+}
+{
+  // tabelas auxiliares que não são criaturas (ex.: "anims") não entram no livro
+  const B0 = __bkEntries;
+  __bkEntries = function () { return B0().filter(e => e.boss || (e.d && typeof e.d === "object" && e.d.maxHp && e.d.texture)) };
+}
+/* ══ p216.185: chefes novos no livro e página que não passa do número ══════════════════════════════════════════════ */
+Object.assign(__BK_ATK, { FIREBALL_VOLLEY: "Rajada de bolas de fogo", SKY_STRAFE: "Rasante de fogo", GROUND_SHATTER: "Chão rachado",
+  METEOR: "Meteoros", SUMMON: "Invocação", FRONTAL_CONE: "Golpe em cone", SHOCK_WAVE: "Onda de choque" });
+Object.assign(__BK_LORE, {
+  SEREIA_A: "Ligeia, a mais velha das Sereias das Profundezas. Subiu da fenda que se abriu no Corvo do Mar e é ela quem a mantém aberta. Rasga com as garras e enfeitiça com o canto — quem para para ouvir não volta a lutar.",
+  SEREIA_B: "Partênope, a irmã carmesim. Mais rápida e mais cruel que Ligeia, cerca o alvo enquanto a irmã canta. Quando uma das duas cai, a outra entra em fúria."
+});
+Object.assign(__BK_EXTRA_WHERE, { SEREIA_A: "Corvo do Mar — missão do Capitão Scarps", SEREIA_B: "Corvo do Mar — missão do Capitão Scarps" });
+["SEREIA_A", "SEREIA_B"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));   // antes da Guardiã (último)
+/* p216.187: dragões refeitos — o Pálido virou basalto com lava; quatro dragões novos do modo Infinito */
+Object.assign(__BK_LORE, {
+  PALE_DRAGON: "Nasceu dentro da montanha: escamas de basalto cinzento rachadas por veias de lava viva. Sobrevoa a caldeira, cospe bolas de fogo e rasga o chão com rasantes em chamas; quando enfurecido, faz chover meteoros.",
+  DG_ESMERALDA: "Uma serpe de pescoço comprido e escamas cor de jade. O fogo dela é verde e não se apaga com água — dizem que é veneno queimando. Ataca do alto, rápida, e some antes do contra-ataque.",
+  DG_ABISSAL: "A irmã sombria da Serpe Esmeralda, criada no fundo do abismo onde a luz não chega. Cospe uma chama violeta que parece engolir o ar à volta.",
+  DG_SAFIRA: "Um dragão enorme de escamas azuis como o céu antes da tempestade. Seu fogo é azul e frio de olhar, mas queima como qualquer outro.",
+  DG_DOURADO: "Coberto de escamas que brilham como moedas, guarda os tesouros esquecidos das profundezas. Quem o derrota sai com os bolsos cheios — se sair."
+});
+for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
+// definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
+setTimeout(() => {
+  try { for (const k of ["boss-sereia-a", "boss-sereia-b"]) __BDEF.has(k) || __BDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/bosses/${k}.png`, cfg: { frameWidth: 128, frameHeight: 128 } }) } catch (e) {}
+  try { typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {}
+  try { typeof __dgDefs === "function" && __dgDefs() } catch (e) {}
+}, 0);
+// o Dragão Pálido é criado depois do carregamento: ao abrir o livro, as definições novas são aplicadas de novo
+{ const E0 = __bkEntries; __bkEntries = function () { try { typeof __dgDefs === "function" && __dgDefs(); typeof __nvSerDefs === "function" && __nvSerDefs() } catch (e) {} const out = E0.apply(this, arguments);
+    // lugares repetidos ("Vulcão de Cinzas" e "Vulcão de Cinzas (Caldeira)…") viram um só
+    for (const e of out) if (e.where?.length > 1) { const w = [...new Set(e.where)]; e.where = w.filter(x => !w.some(y => y !== x && y.includes(x))) }
+    return out } }
+{ const P = __BookScene.prototype, T1 = P.T, PR = P.pageEntryR;
+  // página com texto demais (chefe com muitos ataques e lugares): refaz mais compacta até caber acima do número da página
+  P.T = function (c, x, y, s, size = 9, color, o = {}) { const k = this.__cmp || 0; if (k && c === this.R) { size -= .45 * k; o = { ...o, ls: Math.max(0, (o.ls ?? 2) - k) } } return T1.call(this, c, x, y, s, size, color, o) };
+  // nomes dos golpes das sereias no jeito delas (as duas usam os golpes das Górgonas)
+  const SER = { SLAM: "Golpe de garras", ROCKS: "Chuva do abismo", SHOCKWAVE: "Grito das profundezas", CHARGE: "Bote da cauda", PROJECTILE: "Canto que fere", AREA_BLAST: "Redemoinho" };
+  P.pageEntryR = function (e) {
+    if (/^SEREIA_/.test(e?.k || "") && !this.__ser) { const old = {}; for (const k in SER) { old[k] = __BK_ATK[k]; __BK_ATK[k] = SER[k] } this.__ser = 1;
+      try { return P.pageEntryR.apply(this, arguments) } finally { Object.assign(__BK_ATK, old); this.__ser = 0 } }
+    this.__cmp = 0; const n0 = this.R.list.length; let r = PR.apply(this, arguments);
+    for (let k = 1; k <= 4 && this.__overflow; k++) { for (const o of this.R.list.slice(n0)) o.destroy(); this.__cmp = k; r = PR.apply(this, arguments) }
+    this.__cmp = 0; return r;
+  };
+}
+
+/*__BKFIX__*/

@@ -62,15 +62,30 @@ const __BRX = /^boss-/, __BDEF = new Map();
     const L = (Array.isArray(f) ? f : [f]).filter(x => { if (!x || x.type === "json" || !__BRX.test(x.key)) return !0;
       __BDEF.set(x.key, { type: x.type, url: x.url, cfg: x.config }); return !1 });
     return L.length ? A2.call(this, L) : void 0 } }
-/* p216.186: os dois dragões são atlas em alta (512 px, quadros recortados, ~47 MB cada na placa de vídeo). O bestiário
-   não carrega o atlas: usa só o retrato <textura>-ret (1 quadro). */
-const __BHD = new Set(["boss-dragon3", "boss-pale-dragon"]);
+/* p216.186: os dragões são atlas em alta (512 px, quadros recortados, ~47 MB cada na placa de vídeo). O bestiário
+   não carrega o atlas: usa só o retrato <textura>-ret (1 quadro).
+   p216.187: seis dragões (Fortaleza, Vulcão e quatro do Infinito). Fases que carregariam "todos os chefes" (Infinito,
+   castelo, fenda) não carregam nenhum dragão de início: __bossHdSync (chamado pelo jogo) carrega só o dragão das salas
+   do andar atual, em segundo plano, e solta os que não servem mais. */
+const __BHD = new Set(["boss-dragon3", "boss-pale-dragon", "boss-dg-esmeralda", "boss-dg-abissal", "boss-dg-safira", "boss-dg-dourado"]);
+function __bossHdReg() { const r = __BDEF.get("boss-dragon3"); if (!r) return;
+  for (const k of __BHD) __BDEF.has(k) || __BDEF.set(k, { type: "spritesheet", url: String(r.url).replace(/boss-dragon3\.png/, k + ".png"), cfg: r.cfg }) }
+function __bossHdBase(k) { const d = __BDEF.get(k); return d ? String(d.url).replace(/[?#].*$/, "").replace(/\.png$/, "") : null }
+function __bossHdSync(S, need, onLoad) {   // need: Set de texturas de dragão que o andar usa
+  try { __bossHdReg();
+    __texFree(S, t => __BHD.has(t) && !need.has(t) && !(S.__bhdLoading?.has(t)));
+    const L = S.load, miss = [...need].filter(k => __BHD.has(k) && !S.textures.exists(k) && !(S.__bhdLoading?.has(k)) && __bossHdBase(k)); if (!miss.length) return 0;
+    S.__bhdLoading ||= new Set(); __hBypass++;
+    try { for (const k of miss) { const base = __bossHdBase(k); S.__bhdLoading.add(k); L.multiatlas(k, base + ".json", base.replace(/[^/]*$/, "")) } } finally { __hBypass-- }
+    L.once("complete", () => { for (const k of miss) S.__bhdLoading.delete(k); __bossAnimFix(S); onLoad && onLoad() });
+    L.isLoading() || L.start(); return miss.length } catch (e) { console.warn("[dragões]", e); return 0 } }
+window.__bossHdSync = __bossHdSync;
 function __bossNeed(S, texs, ret) {   // texs: lista de texturas de chefe (null = todas) · ret: bestiário (retratos)
-  const L = S.load; let n = 0; __hBypass++;
+  const L = S.load; let n = 0; __hBypass++; __bossHdReg();
   try { for (const [k, d] of __BDEF) { if (texs && !texs.some(t => k === t || k.startsWith(t + "-"))) continue;
     if (__BHD.has(k)) { const base = String(d.url).replace(/[?#].*$/, "").replace(/\.png$/, "");
       if (ret) { S.textures.exists(k + "-ret") || (L.image(k + "-ret", base + "-ret.png"), n++); continue }
-      if (S.textures.exists(k)) continue; L.multiatlas(k, base + ".json", base.replace(/[^/]*$/, "")); n++; continue }
+      if (!texs || S.textures.exists(k)) continue; L.multiatlas(k, base + ".json", base.replace(/[^/]*$/, "")); n++; continue }
     if (S.textures.exists(k)) continue;
     if (d.type === "spritesheet") L.spritesheet(k, d.url, d.cfg); else if (d.type === "image") L.image(k, d.url); else continue; n++ } } finally { __hBypass-- }
   n && L.once("complete", () => __bossAnimFix(S));

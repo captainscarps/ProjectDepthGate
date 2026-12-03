@@ -61,6 +61,15 @@ Object.assign(__BK_LORE, {
 });
 Object.assign(__BK_EXTRA_WHERE, { SEREIA_A: "Corvo do Mar — missão do Capitão Scarps", SEREIA_B: "Corvo do Mar — missão do Capitão Scarps" });
 ["SEREIA_A", "SEREIA_B"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));   // antes da Guardiã (último)
+/* p216.187: dragões refeitos — o Pálido virou basalto com lava; quatro dragões novos do modo Infinito */
+Object.assign(__BK_LORE, {
+  PALE_DRAGON: "Nasceu dentro da montanha: escamas de basalto cinzento rachadas por veias de lava viva. Sobrevoa a caldeira, cospe bolas de fogo e rasga o chão com rasantes em chamas; quando enfurecido, faz chover meteoros.",
+  DG_ESMERALDA: "Uma serpe de pescoço comprido e escamas cor de jade. O fogo dela é verde e não se apaga com água — dizem que é veneno queimando. Ataca do alto, rápida, e some antes do contra-ataque.",
+  DG_ABISSAL: "A irmã sombria da Serpe Esmeralda, criada no fundo do abismo onde a luz não chega. Cospe uma chama violeta que parece engolir o ar à volta.",
+  DG_SAFIRA: "Um dragão enorme de escamas azuis como o céu antes da tempestade. Seu fogo é azul e frio de olhar, mas queima como qualquer outro.",
+  DG_DOURADO: "Coberto de escamas que brilham como moedas, guarda os tesouros esquecidos das profundezas. Quem o derrota sai com os bolsos cheios — se sair."
+});
+for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
 // definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
 setTimeout(() => {
   try { for (const k of ["boss-sereia-a", "boss-sereia-b"]) __BDEF.has(k) || __BDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/bosses/${k}.png`, cfg: { frameWidth: 128, frameHeight: 128 } }) } catch (e) {}
