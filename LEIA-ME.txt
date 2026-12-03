@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.199 · cache ded-web-v6.28.0-curupira-lenda)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.200 · cache ded-web-v6.28.1-ocas-chao)
+
+P216.200 — OCAS APOIADAS NO CHÃO (SEM A FAIXA RETA) E ARTE NOVA FORÇADA
+- A sombra das ocas era uma elipse larga e achatada (faixa reta embaixo), que dava impressão de flutuar. Agora
+  (build_aldeia_sombras.py): as últimas linhas da palha escurecem onde tocam o chão e a sombra segue o contorno da base,
+  escapando poucos pixels para baixo/direita. As tochas da aldeia foram para os cantos (a luz forte em cima das ocas
+  apagava a sombra) e a luz da fogueira ficou um pouco mais fraca.
+- Curupira e peças da aldeia carregam com "?r=200": quem tinha a arte anterior guardada no navegador baixa a nova.
 
 P216.199 — CURUPIRA COM OS PÉS VIRADOS DE VERDADE E OCAS NO CHÃO
 - Curupira refeito com /create-image-pro-flash do PixelLab, o único modelo que desenhou os pés virados como na lenda
