@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.194 · cache ded-web-v6.27.5-neve)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.195 · cache ded-web-v6.27.6-amazonia)
+
+P216.195 — INIMIGOS DAS PROFUNDEZAS AMAZÔNICAS COM VESTES INDÍGENAS
+- Seis versões próprias da mata (PixelLab, com o desenho novo de cada um como referência): cocar de penas de arara,
+  pintura de urucum e jenipapo, saia de palha trançada, colar de sementes e armas de madeira. Goblin da Mata (lança de
+  ponta de pedra), Zarabatana da Mata (dardos de zarabatana), Espreitador da Mata (facas de osso), Troll da Mata e Orc
+  Guerreiro da Mata (borduna; o orc com escudo de fibra trançada) e Cão de Caça da Mata. Animações completas em 128 px.
+- scripts/source/amazonia.js: tipos *_AMA com os mesmos atributos dos originais; só a fase "bosque" troca (direto nos
+  dados da fase, então o bestiário mostra onde cada um aparece). Eldervale e o cão companheiro do Caçador não mudam.
+  História própria no bestiário para os seis.
 
 P216.194 — INIMIGOS DA NEVE CRIADOS DO ZERO
 - Urso Glacial, Yeti, Bruto de Gelo e Dragão Jovem do Gelo com desenho novo (PixelLab, sem referência) e caminhada,

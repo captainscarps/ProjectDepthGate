@@ -31711,6 +31711,40 @@ function __fhTick() {
 { const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { this.events.off("postupdate", __fhTick, this); this.events.on("postupdate", __fhTick, this) } catch (e) {} return r } }
 /*__FRENTE__*/
+
+/*__AMAZONIA__*/
+/* ══ p216.195: inimigos das Profundezas Amazônicas com vestes indígenas ═════════════════════════════════════════════
+   Versões próprias (PixelLab, com o desenho novo de cada um como referência) com cocar de penas de arara, pintura de
+   urucum e jenipapo, saia de palha trançada e colar de sementes; armas de madeira (lança, zarabatana, borduna, facas de
+   osso). Folhas <textura>-ama → assets/pixel-art/enemies/v2/<textura>-ama.png (mesma montagem de inimigos-novos.js).
+   Só a fase "bosque" troca: os tipos viram *_AMA direto nos dados da fase (o bestiário mostra onde cada um aparece).
+   O Cão de Caça do Caçador (companheiro do herói) continua o mesmo; só o inimigo da mata muda. */
+const __AMA = {   // tipo base → [tipo novo, nome, textura nova, altura do desenho novo (build)]
+  GOBLIN: ["GOBLIN_AMA", "Goblin da Mata", "mk3e-goblin-ama", 99],
+  GOBLIN_ARCHER: ["GOBLIN_ARCHER_AMA", "Zarabatana da Mata", "mk3e-goblin-archer-ama", 100],
+  GOBLIN_ASSASSIN: ["GOBLIN_ASSASSIN_AMA", "Espreitador da Mata", "mk3e-goblin-assassin-ama", 99],
+  TROLL: ["TROLL_AMA", "Troll da Mata", "mk3e-troll-ama", 109.5],
+  ORC_WARRIOR: ["ORC_WARRIOR_AMA", "Orc Guerreiro da Mata", "mk3e-orc-warrior-ama", 121.5],
+  HUNTER_HOUND: ["HUNTER_HOUND_AMA", "Cão de Caça da Mata", "hunter-hound-ama", 91]
+};
+{
+  const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const H0 = { GOBLIN: 101, GOBLIN_ARCHER: 95.5, GOBLIN_ASSASSIN: 99, TROLL: 103, ORC_WARRIOR: 108.5 };   // altura do desenho base (-v2)
+  for (const [k, [nk, nm, tx, h]] of Object.entries(__AMA)) {
+    const d = ee[k]; if (!d || !h) continue;
+    const t = tx + "-v2";
+    try { Si[t] = k === "HUNTER_HOUND" ? (Si[d.texture] ?? 1) * 68 / h : (Si[d.texture] ?? 1) * H0[k] / h } catch (e) {}
+    ee[nk] = { ...d, name: nm, texture: t,
+      anims: { idle: { frames: R(8, 15), frameRate: 7, repeat: -1 }, walk: { frames: R(0, 7), frameRate: 11, repeat: -1 }, run: { frames: R(0, 7), frameRate: 14, repeat: -1 },
+        hurt: { frames: R(24, 27), frameRate: 14, repeat: 0 }, death: { frames: R(32, 39), frameRate: 15, repeat: 0 }, alert: { frames: [8, 9], frameRate: 6, repeat: 0 },
+        windup: { frames: R(16, 19), frameRate: 8, repeat: 0 }, strike: { frames: R(20, 23), frameRate: 14, repeat: 0 }, attack: { frames: R(16, 23), frameRate: 12, repeat: 0 } } };
+  }
+  try { for (const r of ki.bosque?.rooms || []) if (r.enemies?.length) r.enemies = r.enemies.map(e => { const a = __AMA[e.type]; return a && ee[a[0]] && !e.boss ? { ...e, type: a[0] } : e }) } catch (e) {}
+}
+{const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
+  for (const [, , tx, h] of Object.values(__AMA)) h && !this.textures.exists(tx + "-v2") && L.spritesheet(tx + "-v2", `assets/pixel-art/enemies/v2/${tx}.png`, { frameWidth: 128, frameHeight: 128 });
+  L.setPath(op) } catch (e) {} return r }}
+/*__AMAZONIA__*/
 /*__BKFIX__*/
 /* Bestiário: correções (scripts/patch_bestiary_fix.py) */
 try{window.__bestiaryOpenG=__bestiaryOpen}catch(e){}
@@ -31786,6 +31820,12 @@ Object.assign(__BK_LORE, {
 /* p216.193: troll novo (a página dele tinha o texto do ciclope) e goblin com espada curta */
 Object.assign(__BK_LORE, {
   TROLL: "Corcunda, coberto de verrugas e musgo, mora nas cavernas úmidas das matas fundas. Arrasta um tronco de árvore como clava e esmaga tudo à frente; aguenta muito castigo e não se deixa empurrar.",
+  GOBLIN_AMA: "Goblin das Profundezas Amazônicas. Usa cocar de penas de arara e pintura de urucum e jenipapo; caça em bando com lanças de ponta de pedra.",
+  GOBLIN_ARCHER_AMA: "Atira dardos com uma zarabatana comprida, escondido entre as folhas. Quando você ouve o sopro, o dardo já chegou.",
+  GOBLIN_ASSASSIN_AMA: "Pintado de jenipapo da cabeça aos pés, some nas sombras da mata. Ataca como uma onça, com duas facas de osso.",
+  TROLL_AMA: "O troll das águas escuras da Amazônia, enfeitado de penas e pinturas. Arrasta uma borduna de madeira de lei que racha o chão.",
+  ORC_WARRIOR_AMA: "Guerreiro orc da mata, com cocar de penas, escudo de fibra trançada e uma borduna entalhada. Defende o território com unhas e dentes.",
+  HUNTER_HOUND_AMA: "Cão de caça das aldeias da mata, pintado de jenipapo e com colar de sementes e penas. Fareja o intruso de longe e não larga a presa.",
   FROST_WOLF: "Um urso enorme de pelo branco-azulado com estacas de gelo crescendo nas costas. Anda devagar pela neve, mas quando morde não larga.",
   YETI: "O gigante peludo das geleiras. Braços compridos, presas afiadas e um rugido que derruba neve das encostas; esmaga o chão com os dois punhos.",
   FROST_DEMON: "Um bruto do tamanho de uma porta, com chifres de carneiro, barba de pingentes e armadura de gelo que cresce na própria pele. Cada soco estilhaça o gelo.",

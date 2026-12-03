@@ -72,6 +72,12 @@ Object.assign(__BK_LORE, {
 /* p216.193: troll novo (a página dele tinha o texto do ciclope) e goblin com espada curta */
 Object.assign(__BK_LORE, {
   TROLL: "Corcunda, coberto de verrugas e musgo, mora nas cavernas úmidas das matas fundas. Arrasta um tronco de árvore como clava e esmaga tudo à frente; aguenta muito castigo e não se deixa empurrar.",
+  GOBLIN_AMA: "Goblin das Profundezas Amazônicas. Usa cocar de penas de arara e pintura de urucum e jenipapo; caça em bando com lanças de ponta de pedra.",
+  GOBLIN_ARCHER_AMA: "Atira dardos com uma zarabatana comprida, escondido entre as folhas. Quando você ouve o sopro, o dardo já chegou.",
+  GOBLIN_ASSASSIN_AMA: "Pintado de jenipapo da cabeça aos pés, some nas sombras da mata. Ataca como uma onça, com duas facas de osso.",
+  TROLL_AMA: "O troll das águas escuras da Amazônia, enfeitado de penas e pinturas. Arrasta uma borduna de madeira de lei que racha o chão.",
+  ORC_WARRIOR_AMA: "Guerreiro orc da mata, com cocar de penas, escudo de fibra trançada e uma borduna entalhada. Defende o território com unhas e dentes.",
+  HUNTER_HOUND_AMA: "Cão de caça das aldeias da mata, pintado de jenipapo e com colar de sementes e penas. Fareja o intruso de longe e não larga a presa.",
   FROST_WOLF: "Um urso enorme de pelo branco-azulado com estacas de gelo crescendo nas costas. Anda devagar pela neve, mas quando morde não larga.",
   YETI: "O gigante peludo das geleiras. Braços compridos, presas afiadas e um rugido que derruba neve das encostas; esmaga o chão com os dois punhos.",
   FROST_DEMON: "Um bruto do tamanho de uma porta, com chifres de carneiro, barba de pingentes e armadura de gelo que cresce na própria pele. Cada soco estilhaça o gelo.",

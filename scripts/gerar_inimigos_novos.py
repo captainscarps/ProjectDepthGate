@@ -1,4 +1,4 @@
-"""Goblins, orcs, golens, harpia, ciclope (p216.190) troll (p216.193) e inimigos da neve (p216.194) criados do zero — PixelLab animate-pixminimax em 128 px, movimentos completos.
+"""Goblins, orcs, golens, harpia, ciclope (p216.190) troll (p216.193) inimigos da neve (p216.194) criados do zero, e versões da Amazônia (p216.195) — PixelLab animate-pixminimax em 128 px, movimentos completos.
 Fonte: scripts/art-src/inimigos-novos/<inimigo>/src.png (perfil olhando para a ESQUERDA: desenho novo feito com
 generate-image-v2, sem referência).
 Saída: scripts/art-src/inimigos-novos/<inimigo>/<anim>.png (tiras 128×128). Montagem: scripts/build_inimigos_novos.py.
@@ -70,6 +70,31 @@ E = {
    {"walk": "walking forward on four legs with quick light steps, the legs moving one after the other, tail swaying, small wings twitching",
     "idle": "standing on four legs, breathing out wisps of cold mist, tail swishing, wings flexing, head tilting curiously",
     "attack": "rears the head back, then thrusts it forward breathing a short cone of icy frost from the mouth, then closes the jaws"}),
+ "mk3e-goblin-ama": ("a small green goblin warrior wearing Amazon indigenous-inspired attire: a macaw feather headdress, red and black geometric body paint, a woven palm-fiber skirt and a seed necklace, holding a short wooden spear with a stone tip",
+   {"walk": "scurrying forward with quick light steps, legs stepping one after the other, the spear held low, feathers of the headdress bouncing",
+    "idle": "crouching in place alert, looking around, ears flicking, the headdress feathers swaying, gripping the spear",
+    "attack": "leaps forward and thrusts the stone-tipped spear in a quick jab, then hops back into the crouch"}),
+ "mk3e-goblin-archer-ama": ("a small green goblin hunter wearing Amazon indigenous-inspired attire: a macaw feather headdress, red and black geometric body paint, a woven palm-fiber skirt and a seed necklace, holding a long wooden blowgun",
+   {"walk": "sneaking forward with quick light steps, legs stepping one after the other, the long blowgun held along the body",
+    "idle": "crouching in place, peering around, the headdress feathers swaying, the blowgun resting on the shoulder",
+    "attack": "raises the long blowgun to the mouth, aims forward, puffs the cheeks and blows a dart out of the tube, then lowers it"}),
+ "mk3e-goblin-assassin-ama": ("an elite dark green goblin stalker with black stripes painted across the face and body, a headband of black and red feathers, a woven palm-fiber skirt and two bone knives",
+   {"walk": "stalking forward fast in a low crouch, legs stepping one after the other, bone knives held ready",
+    "idle": "crouching in a ready stance like a jaguar, swaying slightly, spinning a bone knife in the fingers",
+    "attack": "pounces forward and strikes with both bone knives in a quick crossing slash, then leaps back into the crouch"}),
+ "mk3e-troll-ama": ("a huge hunched grey-green troll with tusks wearing Amazon indigenous-inspired attire: a macaw feather headdress, red and black geometric body paint, a woven palm-fiber skirt and a seed necklace, dragging a big carved hardwood war club",
+   {"walk": "lumbering forward hunched over with heavy slow steps, legs stepping one after the other, the carved war club dragging, feathers bouncing",
+    "idle": "standing hunched in place breathing heavily, shoulders rising and falling, the headdress feathers swaying",
+    "attack": "stays in side view facing left the whole time, never turning its back: raises the carved war club high in front of him with both hands, then smashes it down onto the ground to the left, then drags it back"}),
+ "mk3e-orc-warrior-ama": ("a huge muscular green orc warrior with tusks wearing Amazon indigenous-inspired attire: a macaw feather headdress, red and black geometric body paint, a woven palm-fiber skirt and a seed necklace, a round woven fiber shield and a heavy carved hardwood war club",
+   {"walk": "marching forward heavily behind the round woven shield, legs stepping one after the other, the war club ready, feathers bouncing",
+    "idle": "standing in a guard stance behind the woven shield, breathing heavily, the war club resting on the shoulder",
+    "attack": "stays in side view facing left: steps forward and swings the carved war club in a wide horizontal blow, then raises the shield again"}),
+ "hunter-hound-ama": ("a lean fierce jungle hunting dog with dark brown fur, black geometric paint stripes and a woven collar with seeds and red macaw feathers",
+   {"walk": "running forward on four legs in a smooth looping trot, legs moving in a natural dog gait, tail up, ears forward",
+    "idle": "standing on four legs alert, panting, ears twitching, tail wagging slowly, sniffing the air",
+    "attack": "stays in side view facing left: crouches, then lunges forward biting with snapping jaws, then lands back on four legs",
+    "death": "yelps, collapses onto its side on the ground and lies still"}),
  "mk3e-troll": ("a huge hunched cave troll with mossy grey-green warty skin, a long crooked nose, lower tusks, long arms dragging a heavy tree-trunk club, a ragged loincloth and moss on the shoulders",
    {"walk": "lumbering forward hunched over with heavy slow steps, legs stepping one after the other, the long arms swinging, the tree-trunk club dragging on the ground",
     "idle": "standing hunched in place breathing heavily, the big belly and shoulders rising and falling, sniffing the air, scratching with the free hand",
