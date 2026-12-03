@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.200 · cache ded-web-v6.28.1-ocas-chao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.201 · cache ded-web-v6.28.2-curupira-ref)
+
+P216.201 — CURUPIRA NO VISUAL DA REFERÊNCIA, COM OS PÉS VIRADOS
+- Desenho novo no visual da referência do usuário: magro e agachado, pele escura com veios de lava em espiral, cabeça de
+  chamas, colar de contas e saia de palha, sem arma (arremessa fogo com as mãos). Criado com /create-image-pro-flash e com
+  cada pé virado em volta do tornozelo (calcanhar para a frente, dedos para trás).
+- build_curupira.py (pes_virados): em cada quadro acha cada pé e o tornozelo; se os dedos apontarem para a frente, espelha
+  só o pé em volta do tornozelo (pés grandes: a emenda não aparece). Vale para parado, andando, golpe, especial e dano.
+- Arte carrega com "?r=201" (força o download da nova). História do bestiário atualizada.
 
 P216.200 — OCAS APOIADAS NO CHÃO (SEM A FAIXA RETA) E ARTE NOVA FORÇADA
 - A sombra das ocas era uma elipse larga e achatada (faixa reta embaixo), que dava impressão de flutuar. Agora

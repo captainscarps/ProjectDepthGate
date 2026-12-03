@@ -86,7 +86,7 @@ Object.assign(__BK_LORE, {
 });
 /* p216.196: Curupira, o chefe da Aldeia da Mata */
 try { window.__curDefs?.() } catch (e) {}
-__BK_LORE.CURUPIRA = "O guardião da mata das lendas: cabelos de fogo, olhos de brasa e pés virados para trás, para que ninguém siga o seu rastro. Protege a Aldeia da Mata de quem vem derrubar a floresta — corre como o vento, arremessa fogo com o cajado e incendeia o chão.";
+__BK_LORE.CURUPIRA = "O guardião da mata das lendas: cabelos de fogo, olhos de brasa e pés virados para trás, para que ninguém siga o seu rastro. Protege a Aldeia da Mata de quem vem derrubar a floresta — anda agachado como um bicho, arremessa fogo com as mãos e incendeia o chão.";
 __BK_BOSSES.includes("CURUPIRA") || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, "CURUPIRA");
 for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
 // definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes

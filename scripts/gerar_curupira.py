@@ -1,6 +1,7 @@
 """Curupira (p216.196) — chefe da aldeia nas Profundezas Amazônicas. PixelLab animate-pixminimax em 128 px.
-Fonte: scripts/art-src/curupira/src.png — gerado com /create-image-pro-flash (o único modelo que desenhou os pés virados
-de verdade, como na lenda): olha para a ESQUERDA, calcanhares para a frente (esquerda) e dedos para trás (direita). Saída: tiras <anim>.png.
+Fonte: scripts/art-src/curupira/src.png — p216.201, no visual da referência do usuário: magro, pele escura com veios de
+lava em espiral, cabeça de chamas, colar de contas, saia de palha, sem arma. Desenho de /create-image-pro-flash com cada pé
+virado em volta do tornozelo (calcanhar para a frente, dedos para trás, como na lenda). Saída: tiras <anim>.png.
 Montagem: scripts/build_curupira.py → assets/pixel-art/bosses/boss-curupira.png.
 Uso: PIXELLAB_API_KEY=... python3 scripts/gerar_curupira.py [anim…]"""
 import os, sys
@@ -8,15 +9,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pixellab_api import post, job, images_of, b64
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = 128; S = os.path.join(ROOT, "scripts/art-src/curupira")
-SUBJ = ("Curupira: wiry forest spirit, reddish-brown skin, white paint, hair of flames, leaf loincloth, burning staff. "
-        "His feet are REVERSED: facing left, heels point left and toes point right, in every single frame")
+SUBJ = ("Curupira: thin wiry demon, dark brown skin with glowing orange lava vein swirls, head of rising flames, white bead "
+        "necklace, straw skirt, no weapon. Feet REVERSED: facing left, heels point left, toes point right")
 JOBS = {
- "walk": ("creeping forward to the left in a low crouched sneaking walk, small steps, the feet stay reversed (heels to the left, toes to the right) on every step, flaming hair swaying, staff held low", 8),
- "idle": ("standing in a crouched guard stance, swaying, the flaming hair flickering and blazing, the staff tip burning, eyes glowing", 8),
- "attack": ("keeps facing left and keeps both reversed feet planted in the same place: only the arms move, swinging the burning staff forward to the left and hurling a ball of fire to the left, then back to the stance", 8),
- "special": ("stays in side view facing left: plants the staff, throws the head back and the flaming hair erupts into a big blaze, then slams the staff on the ground sending fire outward", 8),
- "hurt": ("flinches back from a heavy hit, the flaming hair flaring, then recovers to the stance", 4),
- "death": ("staggers, the flames of the hair die down to smoke, drops the staff and collapses to the ground lying still", 8),
+ "walk": ("creeping forward to the left in a low crouched sneaking walk with small steps, arms and long fingers swaying, the flames on the head flickering", 8),
+ "idle": ("crouched in place swaying like a wild animal, breathing, fingers twitching, the flames on the head blazing and flickering, lava veins pulsing", 8),
+ "attack": ("keeps facing left with both feet planted in place: pulls one clawed hand back gathering fire, then thrusts the hand forward to the left throwing a burst of fire, then back to the crouch", 8),
+ "special": ("keeps facing left with feet planted: throws the head back screaming, the flames on the head erupt into a huge blaze and the lava veins glow bright, then slams both hands on the ground", 8),
+ "hurt": ("flinches back from a heavy hit, the flames on the head flaring, then recovers to the crouch", 4),
+ "death": ("staggers, the flames on the head die down to smoke, the lava veins fade, and he collapses to the ground lying still", 8),
 }
 want = sys.argv[1:]; src = Image.open(os.path.join(S, "src.png")).convert("RGBA")
 for name, (desc, n) in JOBS.items():

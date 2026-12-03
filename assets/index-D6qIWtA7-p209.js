@@ -31787,9 +31787,9 @@ window.__curDefs = __curDefs; try { __curDefs() } catch (e) {} setTimeout(() => 
 /* o Anhangá (base do Curupira) só existe depois da tela de abertura: a definição também roda no preload do jogo */
 { const GP = Sd.prototype.preload; Sd.prototype.preload = function () { try { __curDefs() } catch (e) {} return GP?.apply(this, arguments) } }
 /* a folha entra na lista de chefes (carregada só nas fases que têm o Curupira e no bestiário) */
-setTimeout(() => { try { __BDEF.has("boss-curupira") || __BDEF.set("boss-curupira", { type: "spritesheet", url: "assets/pixel-art/bosses/boss-curupira.png?r=200", cfg: { frameWidth: 128, frameHeight: 128 } }) } catch (e) {} }, 0);
+setTimeout(() => { try { __BDEF.has("boss-curupira") || __BDEF.set("boss-curupira", { type: "spritesheet", url: "assets/pixel-art/bosses/boss-curupira.png?r=201", cfg: { frameWidth: 128, frameHeight: 128 } }) } catch (e) {} }, 0);
 /* ─── a fase maior ─── */
-/* "?r=200": força baixar a arte nova (Curupira e peças da aldeia) em quem ainda tinha a versão anterior guardada */
+/* "?r=201": força baixar a arte nova (Curupira e peças da aldeia) em quem ainda tinha a versão anterior guardada */
 const __ALD_TEX = ["oca-a", "oca-b", "maloca", "fogueira", "jirau", "rede", "canoa"];
 const __ALD_FIRE = [{ col: 85, row: 12 }];
 try {
@@ -31812,8 +31812,8 @@ try {
   }
 } catch (e) { console.warn("[aldeia]", e) }
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { try { __curDefs() } catch (e) {} const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
-  for (const k of __ALD_TEX) this.textures.exists("ald-" + k) || L.image("ald-" + k, `assets/pixel-art/aldeia/${k}.png?r=200`);
-  this.textures.exists("npc-paje") || L.spritesheet("npc-paje", "assets/pixel-art/aldeia/paje.png?r=200", { frameWidth: 128, frameHeight: 128 });
+  for (const k of __ALD_TEX) this.textures.exists("ald-" + k) || L.image("ald-" + k, `assets/pixel-art/aldeia/${k}.png?r=201`);
+  this.textures.exists("npc-paje") || L.spritesheet("npc-paje", "assets/pixel-art/aldeia/paje.png?r=201", { frameWidth: 128, frameHeight: 128 });
   L.setPath(op) } catch (e) {} return r }}
 /* a fogueira da aldeia ilumina e crepita */
 { const C0 = Sd.prototype.create;
@@ -31987,7 +31987,7 @@ Object.assign(__BK_LORE, {
 });
 /* p216.196: Curupira, o chefe da Aldeia da Mata */
 try { window.__curDefs?.() } catch (e) {}
-__BK_LORE.CURUPIRA = "O guardião da mata das lendas: cabelos de fogo, olhos de brasa e pés virados para trás, para que ninguém siga o seu rastro. Protege a Aldeia da Mata de quem vem derrubar a floresta — corre como o vento, arremessa fogo com o cajado e incendeia o chão.";
+__BK_LORE.CURUPIRA = "O guardião da mata das lendas: cabelos de fogo, olhos de brasa e pés virados para trás, para que ninguém siga o seu rastro. Protege a Aldeia da Mata de quem vem derrubar a floresta — anda agachado como um bicho, arremessa fogo com as mãos e incendeia o chão.";
 __BK_BOSSES.includes("CURUPIRA") || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, "CURUPIRA");
 for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
 // definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
