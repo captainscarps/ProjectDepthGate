@@ -124,6 +124,19 @@ E = {
    {"walk": "marching forward with heavy armoured strides, legs stepping one after the other, the spiked mace held ready, the red tail swaying",
     "idle": "standing in a guard stance breathing heavily, the spiked mace resting on the shoulder, tail swaying slowly",
     "attack": "stays in side view facing left: raises the spiked mace high, then smashes it down hard in front of him, then lifts it back"}),
+ # p216.208: Floresta Morta (escolhidos 1, 1, 1)
+ "mk3e-cursed-ent2": ("a small cursed sapling creature, a young twisted dead tree walking on two root legs, dark grey bark, a few sickly pale green leaves, an angry carved face with glowing green eyes and thin branch arms",
+   {"walk": "scuttling forward on its two root legs with quick creaky steps, legs stepping one after the other, branch arms swinging, leaves trembling",
+    "idle": "standing in place swaying like a sapling in the wind, branch fingers twitching, green eyes glowing and blinking",
+    "attack": "leans back, then lashes forward whipping both branch arms in a scratching swipe, then straightens up"}),
+ "mk3e-cursed-ent1": ("a cursed walking tree, a tall dead tree monster on thick root legs, cracked dark bark, bare twisted branches as arms with claw twigs, a hollow snarling face with glowing red eyes",
+   {"walk": "lumbering forward on thick root legs with heavy creaking steps, legs stepping one after the other, branch arms swaying, bare branches shaking",
+    "idle": "standing in place creaking and swaying, branches rattling, the red eyes glowing, claw twigs flexing",
+    "attack": "raises both long branch arms high, then slams the claw branches down in front of it in a heavy strike, then lifts them back"}),
+ "mk3e-cursed-ent3": ("a huge ancient corrupted treant elder, a massive old tree giant on root legs, rotting dark bark covered in green moss and purple glowing fungus, a heavy crown of dying brown leaves, long branch arms, a bearded wooden face with glowing yellow eyes",
+   {"walk": "stomping forward slowly on massive root legs, legs stepping one after the other, the heavy leaf crown swaying, moss dripping",
+    "idle": "standing in place breathing slowly like an old giant, the leaf crown rustling, purple fungus pulsing with light",
+    "attack": "lifts one huge branch arm high, then smashes it down onto the ground in front with great force, roots cracking, then lifts it back"}),
 }
 COMMON = {"hurt": ("flinches back from a heavy hit, head jerking back, then recovers to the standing pose", 4),
           "death": ("collapses and dies: staggers, falls down to the ground and lies still", 8)}

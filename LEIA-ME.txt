@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.207 · cache ded-web-v6.28.8-fortaleza)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.208 · cache ded-web-v6.28.9-floresta-morta)
+
+P216.208 — INIMIGOS DA FLORESTA MORTA REFEITOS
+- Muda Amaldiçoada, Árvore Amaldiçoada e Ancião Corrompido criados do zero em 128 px (conceitos escolhidos 1, 1, 1),
+  com caminhada, parado, golpe (arranhão de galhos, golpe com os dois braços e pancada no chão), dano e morte.
+- Tamanhos acertados: antes o Ancião aparecia menor que a Muda; agora a Muda é pequena, a Árvore tem o porte de um orc
+  grande e o Ancião é bem maior. Folhas antigas apagadas e bloqueadas no carregador.
 
 P216.207 — INIMIGOS DA FORTALEZA DOS DRAGÕES REFEITOS
 - Dragão Jovem, Dragão Jovem Sombrio, Draco Colérico, Sacerdote Dracônico e Cavaleiro Dracônico criados do zero em 128 px
