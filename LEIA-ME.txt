@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.188 · cache ded-web-v6.26.9-cemiterio-hd)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.189 · cache ded-web-v6.27.0-vulcao-inimigos)
+
+P216.189 — INIMIGOS DO VULCÃO REFEITOS DE PERFIL COM MOVIMENTO
+- Bruto de Magma, Perseguidor de Brasas, Espírito das Cinzas, Sábio dos Cristais, Besta Meteórica e Colosso de Basalto
+  eram um boneco de frente com tons trocados. Agora têm desenho de perfil novo (PixelLab, com a arte antiga como
+  referência) e caminhada, parado, golpe (preparo + ataque), dano e morte em 128 px (scripts/gerar_inimigos_vulcao.py →
+  scripts/build_inimigos_vulcao.py; jogo: scripts/source/inimigos-vulcao.js, folhas <textura>-v2). Mesmo tamanho na tela;
+  viram para o lado em que andam e, parados ou golpeando, olham para o herói. Também valem nas cavernas de Dorf.
 
 P216.188 — INIMIGOS DO CEMITÉRIO REFEITOS COM MOVIMENTO FLUIDO; BRUXA NOVA NA VASSOURA
 - Os nove (zumbi, coveiro, sudário, espantalho, múmia, bruxa, lobisomem, abominação, vampiro) refeitos no PixelLab em
