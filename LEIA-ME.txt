@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.219 · cache ded-web-v6.30.0-golem-ossos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.220 · cache ded-web-v6.30.1-sombra)
+
+P216.220 — SOMBRA INVOCADA REFEITA
+- Sombra Invocada (conceito 1: espectro de fumaça negra com capuz fundo, olhos violeta, garras longas e cauda de fumaça)
+  criada em 128 px com flutuar, parado, garras (preparo e golpe), dano e morte se desfazendo em fumaça
+  (scripts/gerar_sombra.py → build_inimigos_novos.py: enemy-necro-shade, flutua). Do tamanho de um herói.
+- Continua resistente a golpes físicos (recebe 25%). Folha antiga (necro-shade) apagada e bloqueada; a cena de Valdrak
+  que usava as sombras antigas passa a usar a nova.
 
 P216.219 — GOLEM DE OSSOS
 - Nova invocação da Rainha Necromante (conceito 2: bruto de esqueletos fundidos, crânio com espinhos e brilho violeta

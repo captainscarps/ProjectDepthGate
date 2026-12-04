@@ -61,7 +61,7 @@ class __ValdrakAntiga extends j.Scene {
     this.cache.json.exists("vk-lights") || L.json("vk-lights", P + "map/lights.json");
     this.cache.json.exists("vk-map") || L.json("vk-map", P + "map/map.json");
     const sp = { "aelric-young": ["idle", "idle2", "walk", "run", "attack1", "attack2", "jump", "hurt", "dead"], "aelric-king": ["idle", "dialogue", "walk", "attack", "protection", "special"], "elyndra-queen": ["idle", "walk", "attack", "protection", "shield", "special", "dialogue"] };
-    ex("vk-shade") || L.spritesheet("vk-shade", "assets/pixel-art/enemies/necro-shade.png", { frameWidth: 76, frameHeight: 89 });
+    ex("vk-shade") || L.spritesheet("vk-shade", "assets/pixel-art/enemies/v2/enemy-necro-shade.png", { frameWidth: 128, frameHeight: 128 });   // p216.220: sombra nova
     if (this.mode === "mem2") { ex("vk-tground") || L.image("vk-tground", P + "map/temple-ground.png"); ex("vk-tprops") || L.atlas("vk-tprops", P + "map/temple-props.png", P + "map/temple-props.json"); this.cache.json.exists("vk-temple") || L.json("vk-temple", P + "map/temple.json") }
     // p216.147: o Rei e a Guardiã usam SÓ as folhas redesenhadas (story/rei-sp-*, story/guardia-sp-*). As versões novas
     // existem paradas e falando; andar/golpe/defesa usam essas mesmas poses até o PixelLab gerar as próprias (regra: nada
@@ -89,7 +89,7 @@ class __ValdrakAntiga extends j.Scene {
     mk("vk-ak-hurt", "vk-aelric-king-protection", 10, 0); mk("vk-ak-dead", "vk-aelric-king-protection", 6, 0); mk("vk-ak-special", "vk-aelric-king-special", 6, 0);
     mk("vk-q-idle", "vk-elyndra-queen-idle", 7); mk("vk-q-walk", "vk-elyndra-queen-walk", 8); mk("vk-q-atk", "vk-elyndra-queen-attack", 12, 0); mk("vk-q-prot", "vk-elyndra-queen-protection", 8, 0);
     mk("vk-q-shield", "vk-elyndra-queen-shield", 10, 0); mk("vk-q-talk", "vk-elyndra-queen-dialogue", 8);
-    mk("vk-s-idle", "vk-shade", 6, -1, 0, 3); mk("vk-s-walk", "vk-shade", 12, -1, 4, 15); mk("vk-s-atk", "vk-shade", 14, 0, 16, 22); mk("vk-s-die", "vk-shade", 10, 0, 23, 27);
+    mk("vk-s-idle", "vk-shade", 8, -1, 8, 15); mk("vk-s-walk", "vk-shade", 10, -1, 0, 7); mk("vk-s-atk", "vk-shade", 13, 0, 16, 23); mk("vk-s-die", "vk-shade", 12, 0, 32, 39);
     mk("vk-mira-idle", "elf-1", 6, -1, 0, 5); mk("vk-mira-walk", "elf-1", 11, -1, 32, 43);
     mk("vk-p1-idle", "peasant-1", 6, -1, 16, 22); mk("vk-p2-idle", "peasant-2", 6, -1, 0, 6); mk("vk-p4-idle", "peasant-4", 6, -1, 0, 6); mk("vk-p3-idle", "peasant-3", 6, -1, 0, 6);
     mk("vk-tico-idle", "menino", 6, -1, 0, 5); mk("vk-tico-walk", "menino", 12, -1, 12, 23);
@@ -886,7 +886,7 @@ class __ValdrakAntiga extends j.Scene {
   }
   spawnShade() {
     const S = this, M = S.M, x = M.gateX + (Math.random() - .5) * 520, y = M.wallH + 150 + Math.random() * 300;
-    const s = S.add.sprite(x, y, "vk-shade", 0).setOrigin(.5, .97).setScale(1.3).setAlpha(0); s.play("vk-s-walk"); S.tweens.add({ targets: s, alpha: 1, duration: 500 });
+    const s = S.add.sprite(x, y, "vk-shade", 0).setOrigin(.5, .9).setScale(.75).setAlpha(0); s.play("vk-s-walk"); S.tweens.add({ targets: s, alpha: 1, duration: 500 });
     const gl = S.add.image(x, y - 30, "light").setTint(0xa01040).setBlendMode(j.BlendModes.ADD).setScale(.45).setAlpha(.5).setDepth(y - 1); s.on("destroy", () => gl.destroy()); { const fU = () => { if (gl.active && s.active) gl.setPosition(s.x, s.y - 30).setAlpha(s.alpha * .5); else S.events.off("update", fU) }; S.events.on("update", fU) };
     const e = { s, hp: 2, shade: !0, cd: 900, kx: 0, stun: 0, onDie: () => { S.kills++; S.setObj("o_defend", ` (${Math.min(10, S.kills)}/10)`); S.kills >= 10 && S.absorb() } }; S.enemies.push(e); return e;
   }

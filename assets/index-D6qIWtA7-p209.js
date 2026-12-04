@@ -29738,7 +29738,7 @@ window.__nvDbg = { cp: (S, p) => { S.__nvSt.p = p; __nvCp(S, p) }, bow: S => __n
    Necromante) e as folhas das cenas de teste de desenvolvimento. */
 /* p216.206: folhas antigas dos inimigos refeitos (as fichas usam <textura>-v2; as travessias ainda usam goblin, orc, harpia,
    fantasma, esqueleto e esqueleto guerreiro antigos, que continuam) */
-const __DEAD_OLD = new Set(["gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-pumpkin-scarecrow", "gw-mummy", "gw-witch", "gw-werewolf", "gw-stitched-brute", "gw-vampire", "mb-magma-brute", "mb-cinder-stalker", "mb-ash-spirit", "mb-crystal-sage", "mb-meteoro", "mb-basalt-colossus", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-goblin", "mk3e-frost-goblin-archer", "mk3e-orc-warrior", "mk3e-orc-brute", "mk3e-fire-elemental", "mk3e-ice-elemental", "mk3e-cyclops", "mk3e-frost-demon", "mk3e-troll", "mk3e-yeti", "mk3e-frost-wolf", "mk3e-wyrmling-frost", "mk3e-skeleton-archer", "mk3e-skeleton-mage", "nf-skeleton-legion", "mk3e-ice-skeleton", "nf-skeleton-sharp", "nf-skeleton-spear", "necro-servant", "mk3e-wyrmling", "mk3e-wyrmling-shadow", "mk3e-drake", "mk3e-dragon-priest", "mk3e-dragon-knight", "mk3e-cursed-ent2", "mk3e-cursed-ent1", "mk3e-cursed-ent3", "enemy-mimic", "nf-anubis", "nf-manticore", "nf-revived-statue", "nf-pyro-cultist"]);   // p216.207: + Fortaleza dos Dragões
+const __DEAD_OLD = new Set(["necro-shade", "gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-pumpkin-scarecrow", "gw-mummy", "gw-witch", "gw-werewolf", "gw-stitched-brute", "gw-vampire", "mb-magma-brute", "mb-cinder-stalker", "mb-ash-spirit", "mb-crystal-sage", "mb-meteoro", "mb-basalt-colossus", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-goblin", "mk3e-frost-goblin-archer", "mk3e-orc-warrior", "mk3e-orc-brute", "mk3e-fire-elemental", "mk3e-ice-elemental", "mk3e-cyclops", "mk3e-frost-demon", "mk3e-troll", "mk3e-yeti", "mk3e-frost-wolf", "mk3e-wyrmling-frost", "mk3e-skeleton-archer", "mk3e-skeleton-mage", "nf-skeleton-legion", "mk3e-ice-skeleton", "nf-skeleton-sharp", "nf-skeleton-spear", "necro-servant", "mk3e-wyrmling", "mk3e-wyrmling-shadow", "mk3e-drake", "mk3e-dragon-priest", "mk3e-dragon-knight", "mk3e-cursed-ent2", "mk3e-cursed-ent1", "mk3e-cursed-ent3", "enemy-mimic", "nf-anubis", "nf-manticore", "nf-revived-statue", "nf-pyro-cultist"]);   // p216.207: + Fortaleza dos Dragões
 const __DEAD_TEX = /^(boss-witch(-v2)?|mk4b-(shadow_assassin|warlock)(-.*)?|barco-(warrior|archer|mage|necromancer|druid|shaman|rogue|berserker|hunter)|np-(hero|warrior|archer|mage|ghoul|tiles)|ab-w|hero-art-.*)$/;
 { const LP = j.Loader.LoaderPlugin.prototype, A0 = LP.addFile;
   LP.addFile = function (f) { const L = (Array.isArray(f) ? f : [f]).filter(x => !(x && (__DEAD_TEX.test(x.key) || __DEAD_OLD.has(x.key)))); return L.length ? A0.call(this, L) : void 0 } }
@@ -30044,7 +30044,7 @@ class __ValdrakAntiga extends j.Scene {
     this.cache.json.exists("vk-lights") || L.json("vk-lights", P + "map/lights.json");
     this.cache.json.exists("vk-map") || L.json("vk-map", P + "map/map.json");
     const sp = { "aelric-young": ["idle", "idle2", "walk", "run", "attack1", "attack2", "jump", "hurt", "dead"], "aelric-king": ["idle", "dialogue", "walk", "attack", "protection", "special"], "elyndra-queen": ["idle", "walk", "attack", "protection", "shield", "special", "dialogue"] };
-    ex("vk-shade") || L.spritesheet("vk-shade", "assets/pixel-art/enemies/necro-shade.png", { frameWidth: 76, frameHeight: 89 });
+    ex("vk-shade") || L.spritesheet("vk-shade", "assets/pixel-art/enemies/v2/enemy-necro-shade.png", { frameWidth: 128, frameHeight: 128 });   // p216.220: sombra nova
     if (this.mode === "mem2") { ex("vk-tground") || L.image("vk-tground", P + "map/temple-ground.png"); ex("vk-tprops") || L.atlas("vk-tprops", P + "map/temple-props.png", P + "map/temple-props.json"); this.cache.json.exists("vk-temple") || L.json("vk-temple", P + "map/temple.json") }
     // p216.147: o Rei e a Guardiã usam SÓ as folhas redesenhadas (story/rei-sp-*, story/guardia-sp-*). As versões novas
     // existem paradas e falando; andar/golpe/defesa usam essas mesmas poses até o PixelLab gerar as próprias (regra: nada
@@ -30072,7 +30072,7 @@ class __ValdrakAntiga extends j.Scene {
     mk("vk-ak-hurt", "vk-aelric-king-protection", 10, 0); mk("vk-ak-dead", "vk-aelric-king-protection", 6, 0); mk("vk-ak-special", "vk-aelric-king-special", 6, 0);
     mk("vk-q-idle", "vk-elyndra-queen-idle", 7); mk("vk-q-walk", "vk-elyndra-queen-walk", 8); mk("vk-q-atk", "vk-elyndra-queen-attack", 12, 0); mk("vk-q-prot", "vk-elyndra-queen-protection", 8, 0);
     mk("vk-q-shield", "vk-elyndra-queen-shield", 10, 0); mk("vk-q-talk", "vk-elyndra-queen-dialogue", 8);
-    mk("vk-s-idle", "vk-shade", 6, -1, 0, 3); mk("vk-s-walk", "vk-shade", 12, -1, 4, 15); mk("vk-s-atk", "vk-shade", 14, 0, 16, 22); mk("vk-s-die", "vk-shade", 10, 0, 23, 27);
+    mk("vk-s-idle", "vk-shade", 8, -1, 8, 15); mk("vk-s-walk", "vk-shade", 10, -1, 0, 7); mk("vk-s-atk", "vk-shade", 13, 0, 16, 23); mk("vk-s-die", "vk-shade", 12, 0, 32, 39);
     mk("vk-mira-idle", "elf-1", 6, -1, 0, 5); mk("vk-mira-walk", "elf-1", 11, -1, 32, 43);
     mk("vk-p1-idle", "peasant-1", 6, -1, 16, 22); mk("vk-p2-idle", "peasant-2", 6, -1, 0, 6); mk("vk-p4-idle", "peasant-4", 6, -1, 0, 6); mk("vk-p3-idle", "peasant-3", 6, -1, 0, 6);
     mk("vk-tico-idle", "menino", 6, -1, 0, 5); mk("vk-tico-walk", "menino", 12, -1, 12, 23);
@@ -30869,7 +30869,7 @@ class __ValdrakAntiga extends j.Scene {
   }
   spawnShade() {
     const S = this, M = S.M, x = M.gateX + (Math.random() - .5) * 520, y = M.wallH + 150 + Math.random() * 300;
-    const s = S.add.sprite(x, y, "vk-shade", 0).setOrigin(.5, .97).setScale(1.3).setAlpha(0); s.play("vk-s-walk"); S.tweens.add({ targets: s, alpha: 1, duration: 500 });
+    const s = S.add.sprite(x, y, "vk-shade", 0).setOrigin(.5, .9).setScale(.75).setAlpha(0); s.play("vk-s-walk"); S.tweens.add({ targets: s, alpha: 1, duration: 500 });
     const gl = S.add.image(x, y - 30, "light").setTint(0xa01040).setBlendMode(j.BlendModes.ADD).setScale(.45).setAlpha(.5).setDepth(y - 1); s.on("destroy", () => gl.destroy()); { const fU = () => { if (gl.active && s.active) gl.setPosition(s.x, s.y - 30).setAlpha(s.alpha * .5); else S.events.off("update", fU) }; S.events.on("update", fU) };
     const e = { s, hp: 2, shade: !0, cd: 900, kx: 0, stun: 0, onDie: () => { S.kills++; S.setObj("o_defend", ` (${Math.min(10, S.kills)}/10)`); S.kills >= 10 && S.absorb() } }; S.enemies.push(e); return e;
   }
@@ -32229,4 +32229,16 @@ try { const B = ee.MB_BASALT_COLOSSUS, R = (a, b) => Array.from({ length: b - a 
   const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
     try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("enemy-bone-golem-v2") || L.spritesheet("enemy-bone-golem-v2", "assets/pixel-art/enemies/v2/enemy-bone-golem.png", { frameWidth: 128, frameHeight: 128 }); L.setPath(op) } catch (e) {}
     return r } } catch (e) { console.warn("[golem de ossos]", e) }
+/* p216.220: Sombra Invocada refeita — espectro de fumaça negra com capuz e olhos violeta (scripts/gerar_sombra.py →
+   build_inimigos_novos.py: enemy-necro-shade, flutua). A folha antiga (necro-shade, 76×89) foi apagada. */
+try { const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), N = ee.NECRO_SHADE;
+  if (N) { Object.assign(N, { texture: "enemy-necro-shade-v2",
+    anims: { walk: { frames: R(0, 7), frameRate: 10, repeat: -1 }, run: { frames: R(0, 7), frameRate: 13, repeat: -1 }, idle: { frames: R(8, 15), frameRate: 8, repeat: -1 },
+      alert: { frames: [8, 9], frameRate: 6, repeat: 0 }, attack: { frames: R(16, 23), frameRate: 13, repeat: 0 }, windup: { frames: R(16, 19), frameRate: 9, repeat: 0 },
+      strike: { frames: R(20, 23), frameRate: 14, repeat: 0 }, recover: { frames: [23], frameRate: 8, repeat: 0 }, hurt: { frames: R(24, 27), frameRate: 12, repeat: 0 },
+      death: { frames: R(32, 39), frameRate: 12, repeat: 0 } } });
+    Si["enemy-necro-shade-v2"] = .4;   // 98 px parado × 0,4 ≈ 40 px na tela: do tamanho de um herói
+    const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
+      try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("enemy-necro-shade-v2") || L.spritesheet("enemy-necro-shade-v2", "assets/pixel-art/enemies/v2/enemy-necro-shade.png", { frameWidth: 128, frameHeight: 128 }); L.setPath(op) } catch (e) {}
+      return r } } } catch (e) { console.warn("[sombra]", e) }
 /*__CEMRAINHA__*/

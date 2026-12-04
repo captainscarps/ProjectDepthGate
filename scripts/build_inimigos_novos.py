@@ -20,8 +20,9 @@ ALL = ["mk3e-goblin", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-
        "mk3e-cursed-ent2", "mk3e-cursed-ent1", "mk3e-cursed-ent3",   # p216.208: Floresta Morta
        "enemy-mimic",   # p216.212
        "nf-anubis", "nf-manticore", "nf-revived-statue", "nf-pyro-cultist",   # p216.213: Deserto Esquecido
-       "enemy-bone-golem"]   # p216.219: Golem de Ossos (invocação da Rainha Necromante)
-FLY = {"mk3e-harpy"}   # flutuam: o sobe e desce do desenho fica
+       "enemy-bone-golem",   # p216.219: Golem de Ossos (invocação da Rainha Necromante)
+       "enemy-necro-shade"]   # p216.220: Sombra Invocada
+FLY = {"mk3e-harpy", "enemy-necro-shade"}   # flutuam: o sobe e desce do desenho fica
 os.makedirs(O, exist_ok=True)
 def fr(k, a):
     im = Image.open(os.path.join(S, k, a + ".png")).convert("RGBA")

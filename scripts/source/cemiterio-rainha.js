@@ -35,3 +35,15 @@ try { const B = ee.MB_BASALT_COLOSSUS, R = (a, b) => Array.from({ length: b - a 
   const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
     try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("enemy-bone-golem-v2") || L.spritesheet("enemy-bone-golem-v2", "assets/pixel-art/enemies/v2/enemy-bone-golem.png", { frameWidth: 128, frameHeight: 128 }); L.setPath(op) } catch (e) {}
     return r } } catch (e) { console.warn("[golem de ossos]", e) }
+/* p216.220: Sombra Invocada refeita — espectro de fumaça negra com capuz e olhos violeta (scripts/gerar_sombra.py →
+   build_inimigos_novos.py: enemy-necro-shade, flutua). A folha antiga (necro-shade, 76×89) foi apagada. */
+try { const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), N = ee.NECRO_SHADE;
+  if (N) { Object.assign(N, { texture: "enemy-necro-shade-v2",
+    anims: { walk: { frames: R(0, 7), frameRate: 10, repeat: -1 }, run: { frames: R(0, 7), frameRate: 13, repeat: -1 }, idle: { frames: R(8, 15), frameRate: 8, repeat: -1 },
+      alert: { frames: [8, 9], frameRate: 6, repeat: 0 }, attack: { frames: R(16, 23), frameRate: 13, repeat: 0 }, windup: { frames: R(16, 19), frameRate: 9, repeat: 0 },
+      strike: { frames: R(20, 23), frameRate: 14, repeat: 0 }, recover: { frames: [23], frameRate: 8, repeat: 0 }, hurt: { frames: R(24, 27), frameRate: 12, repeat: 0 },
+      death: { frames: R(32, 39), frameRate: 12, repeat: 0 } } });
+    Si["enemy-necro-shade-v2"] = .4;   // 98 px parado × 0,4 ≈ 40 px na tela: do tamanho de um herói
+    const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
+      try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("enemy-necro-shade-v2") || L.spritesheet("enemy-necro-shade-v2", "assets/pixel-art/enemies/v2/enemy-necro-shade.png", { frameWidth: 128, frameHeight: 128 }); L.setPath(op) } catch (e) {}
+      return r } } } catch (e) { console.warn("[sombra]", e) }
