@@ -18,7 +18,7 @@ const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-ass
   "enemy-mimic": 87,
   // p216.213: Deserto Esquecido — antes pequenos (Anúbis 35 px na tela, Mantícora 23, Estátua 29); agora Anúbis e Cultista do porte
   // de um orc, a Mantícora como uma fera média e a Estátua bem grande
-  "nf-anubis": 58, "nf-manticore": 70, "nf-revived-statue": 95, "nf-pyro-cultist": 73 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
+  "nf-anubis": 58, "nf-manticore": 90, "nf-revived-statue": 95, "nf-pyro-cultist": 73 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
 const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 , "nf-anubis": 115, "nf-manticore": 103, "nf-revived-statue": 113, "nf-pyro-cultist": 111.5 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);

@@ -110,7 +110,11 @@ function __bossOfLevel(d) {
   const lv = (typeof ki !== "undefined" && ki[d.levelId]) || null; if (!lv || d.levelId === "castle") return null;
   const keys = new Set(); for (const r of lv.rooms || []) { r.boss && keys.add(r.boss); for (const b of r.bossRush || []) b?.key && keys.add(b.key) }
   keys.has("SATYR_SISTERS") && keys.add("SATYR_SISTER_1").add("SATYR_SISTER_2");
-  const out = [...keys].map(k => Yt[k]?.texture).filter(Boolean); return out.length ? out : [];
+  const out = [...keys].map(k => Yt[k]?.texture).filter(Boolean);
+  // p216.214: inimigos comuns/elite que usam folha de chefe (ex.: Golem de Lava elite do Vulcão)
+  try { typeof window.__golemElite === "function" && window.__golemElite();
+    for (const r of lv.rooms || []) for (const e of r.enemies || []) { const t = typeof ee !== "undefined" && ee[e?.type]?.texture; t && /^boss-/.test(t) && !out.includes(t) && out.push(t) } } catch (e) {}
+  return out.length ? out : [];
 }
 { const want = { Game: S => __bossOfLevel(S.scene?.settings?.data || {}), Cutscene: () => ["boss-dragon3"] };
   const patch = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;

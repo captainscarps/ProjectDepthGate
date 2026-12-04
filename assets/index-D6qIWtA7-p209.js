@@ -9347,11 +9347,11 @@ for(const[k,d]of Object.entries(__NF_DEFS)){const m=__NF_META[d.anims];d.anims=_
 try{ga.UNDEAD.biomes.includes("temple")||ga.UNDEAD.biomes.push("temple");
  ga.LEGION={biomes:["catacombs","ruins","temple"],members:[{type:"SKELETON_SPEARMAN",cost:3,minDepth:2},{type:"SKELETON_LEGIONARY",cost:4,minDepth:3},{type:"SKELETON_SHARPSHOOTER",cost:4,minDepth:4}]};
  ga.PYRO_CULT={biomes:["fortress","catacombs","temple"],members:[{type:"PYRO_CULTIST",cost:4,minDepth:3},{type:"PYRO_ASHBLADE",cost:5,minDepth:5},{type:"PYRO_ZEALOT",cost:6,minDepth:7}]};
- ga.DESERT={biomes:["temple"],members:[{type:"SKELETON_SPEARMAN",cost:3,minDepth:1},{type:"MANTICORE",cost:7,minDepth:4},{type:"ANUBIS_WARDEN",cost:7,minDepth:5},{type:"REVIVED_STATUE",cost:9,minDepth:8}]}}catch(e){}
+ ga.DESERT={biomes:["temple"],members:[{type:"SKELETON_SPEARMAN",cost:3,minDepth:1},{type:"MANTICORE",cost:7,minDepth:4},{type:"SKELETON_LEGIONARY",cost:7,minDepth:5},{type:"REVIVED_STATUE",cost:9,minDepth:8}]}}catch(e){}
 /* campanha: as salas de cada fase ganham os inimigos novos (troca fixa por sala, sempre igual) */
 function __nfH(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return(h%1e3)/1e3}
 const __NF_MIX=[
- [/^deserto/,{GOBLIN:[1,"SKELETON_SPEARMAN"],GOBLIN_ARCHER:[1,"SKELETON_SHARPSHOOTER"],DEMON:[1,"MANTICORE"],DEMON_CASTER:[1,["PYRO_CULTIST","REVIVED_STATUE"]],ORC_WARRIOR:[1,"ANUBIS_WARDEN"],SKELETON_WARRIOR:[.6,"SKELETON_LEGIONARY"],SKELETON_MAGE:[1,"REVIVED_STATUE"],SKELETON:[.5,"SKELETON_LEGIONARY"],GHOST:[.6,["REVIVED_STATUE","REVIVED_STATUE","ANUBIS_WARDEN"]],NECRO_SHADE:[.5,"PYRO_ASHBLADE"]}],
+ [/^deserto/,{GOBLIN:[1,"SKELETON_SPEARMAN"],GOBLIN_ARCHER:[1,"SKELETON_SHARPSHOOTER"],DEMON:[1,"MANTICORE"],DEMON_CASTER:[1,["PYRO_CULTIST","REVIVED_STATUE"]],ORC_WARRIOR:[1,"REVIVED_STATUE"],SKELETON_WARRIOR:[.6,"SKELETON_LEGIONARY"],SKELETON_MAGE:[1,"REVIVED_STATUE"],SKELETON:[.5,"SKELETON_LEGIONARY"],GHOST:[.6,["REVIVED_STATUE","REVIVED_STATUE","MANTICORE"]],NECRO_SHADE:[.5,"PYRO_ASHBLADE"]}],
  [/^c\d\d$/,{SKELETON_WARRIOR:[.5,"SKELETON_LEGIONARY"],SKELETON:[.45,"SKELETON_SPEARMAN"],SKELETON_ARCHER:[.6,"SKELETON_SHARPSHOOTER"],DEMON_CASTER:[1,"PYRO_CULTIST"],SKELETON_MAGE:[.4,"PYRO_CULTIST"]}],
  [/^(ossuario|galeria|cripta|capela)/,{SKELETON_WARRIOR:[.6,"SKELETON_LEGIONARY"],SKELETON_ARCHER:[.7,"SKELETON_SHARPSHOOTER"],SKELETON:[.5,"SKELETON_SPEARMAN"],SKELETON_MAGE:[.5,"PYRO_CULTIST"]}],
  [/^morta/,{SKELETON_WARRIOR:[.6,"SKELETON_LEGIONARY"],SKELETON:[.45,"SKELETON_SPEARMAN"],SKELETON_ARCHER:[1,"SKELETON_SHARPSHOOTER"],SKELETON_MAGE:[.35,"PYRO_CULTIST"],DEMON:[1,"PYRO_ZEALOT"]}],
@@ -29840,7 +29840,11 @@ function __bossOfLevel(d) {
   const lv = (typeof ki !== "undefined" && ki[d.levelId]) || null; if (!lv || d.levelId === "castle") return null;
   const keys = new Set(); for (const r of lv.rooms || []) { r.boss && keys.add(r.boss); for (const b of r.bossRush || []) b?.key && keys.add(b.key) }
   keys.has("SATYR_SISTERS") && keys.add("SATYR_SISTER_1").add("SATYR_SISTER_2");
-  const out = [...keys].map(k => Yt[k]?.texture).filter(Boolean); return out.length ? out : [];
+  const out = [...keys].map(k => Yt[k]?.texture).filter(Boolean);
+  // p216.214: inimigos comuns/elite que usam folha de chefe (ex.: Golem de Lava elite do Vulcão)
+  try { typeof window.__golemElite === "function" && window.__golemElite();
+    for (const r of lv.rooms || []) for (const e of r.enemies || []) { const t = typeof ee !== "undefined" && ee[e?.type]?.texture; t && /^boss-/.test(t) && !out.includes(t) && out.push(t) } } catch (e) {}
+  return out.length ? out : [];
 }
 { const want = { Game: S => __bossOfLevel(S.scene?.settings?.data || {}), Cutscene: () => ["boss-dragon3"] };
   const patch = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;
@@ -31683,7 +31687,7 @@ const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-ass
   "enemy-mimic": 87,
   // p216.213: Deserto Esquecido — antes pequenos (Anúbis 35 px na tela, Mantícora 23, Estátua 29); agora Anúbis e Cultista do porte
   // de um orc, a Mantícora como uma fera média e a Estátua bem grande
-  "nf-anubis": 58, "nf-manticore": 70, "nf-revived-statue": 95, "nf-pyro-cultist": 73 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
+  "nf-anubis": 58, "nf-manticore": 90, "nf-revived-statue": 95, "nf-pyro-cultist": 73 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
 const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 , "nf-anubis": 115, "nf-manticore": 103, "nf-revived-statue": 113, "nf-pyro-cultist": 111.5 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -31988,6 +31992,48 @@ const __RIO_C = y => 3392 + 38 * Math.sin(y / 205 + .6) + 16 * Math.sin(y / 71 +
     try { if (b?.typeKey === "BOIUNA") { const S = this; S.time.delayedCall(1200, () => __aldSeca(S)); S.time.delayedCall(3200, () => S.scene.isActive() && __aldPaje(S, !0)) } } catch (e) {}
     return r } }
 /*__BOIUNA__*/
+
+/*__DESERTO__*/
+/* ══ p216.214: Anúbis é o chefe do Deserto Esquecido e o Golem de Lava vira elite do Vulcão de Cinzas ══════════════════
+   · Anúbis (folha nova nf-anubis-v2, p216.213) ganha ficha de chefe (Yt.ANUBIS) e assume a sala final da Pirâmide
+     Esquecida no lugar do Golem de Lava. Como ele agora é o chefe, os Guardiões de Anúbis comuns saem do deserto
+     (viram Estátuas Despertas / Legionários).
+   · Golem de Lava vira inimigo de elite (ee.LAVA_GOLEM_ELITE, mesma arte do chefe, um pouco menor) numa sala do Vulcão.
+     A folha boss-lava-golem só é carregada no Vulcão (__bossOfLevel em limpeza-assets.js). Ele segue sorteável como chefe do modo infinito. */
+const __AN_R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+try {
+  Yt.ANUBIS || (Yt.ANUBIS = { ...Yt.ABYSS_GUARDIAN, name: "Anúbis", subtitle: "Senhor do Deserto Esquecido", texture: "nf-anubis-v2", scale: 1.32,
+    bodySize: 30, maxHp: 66, speed: 64, phase2: { ...Yt.ABYSS_GUARDIAN.phase2, tint: 0xffe08a },
+    intro: { awaken: "OS OLHOS DE ANÚBIS SE ACENDEM...", objective: "DERROTE ANÚBIS", roarSound: "sfx-beast-alert" },
+    anims: { idle: { frames: __AN_R(8, 15), frameRate: 7, repeat: -1 }, walk: { frames: __AN_R(0, 7), frameRate: 10, repeat: -1 },
+      attack: { frames: __AN_R(16, 23), frameRate: 12, repeat: 0 }, hurt: { frames: __AN_R(24, 27), frameRate: 12, repeat: 0 },
+      death: { frames: __AN_R(32, 39), frameRate: 8, repeat: 0 }, windup: { frames: __AN_R(16, 19), frameRate: 8, repeat: 0 },
+      strike: { frames: __AN_R(20, 23), frameRate: 14, repeat: 0 }, phase: { frames: [8, 9, 10, 11, 16, 17, 18, 19], frameRate: 9, repeat: 0 },
+      special: { frames: [18, 19], frameRate: 6, repeat: -1 } } });
+  try { __BEL.ANUBIS = "holy" } catch (e) {}
+} catch (e) { console.warn("[anúbis]", e) }
+try { // a Pirâmide Esquecida passa a ser de Anúbis; os Guardiões comuns saem das salas do deserto
+  const L = ki.temple; if (L) for (const r of L.rooms) {
+    r.boss === "LAVA_GOLEM" && (r.boss = "ANUBIS");
+    for (const e of r.enemies || []) e.type === "ANUBIS_WARDEN" && (e.type = "REVIVED_STATUE") } } catch (e) {}
+function __golemElite() { try { // Golem de Lava de elite (mesma arte do chefe; anima como inimigo) — o Yt.LAVA_GOLEM só existe depois do boot
+  const G = Yt.LAVA_GOLEM?.anims, B = ee.MB_BASALT_COLOSSUS;
+  if (G && B && !ee.LAVA_GOLEM_ELITE) {
+    ee.LAVA_GOLEM_ELITE = { ...B, name: "Golem de Lava", texture: "boss-lava-golem", sizeClass: "large", bodySize: 30, speed: 54, maxHp: 46, damage: 5, knockbackResist: 1,
+      xp: 520, gold: { min: 45, max: 80, chance: 1 },
+      ai: { ...B.ai, attacks: (B.ai?.attacks || []).map(a => ({ ...a, damage: (a.damage || 4) + 1 })) },
+      anims: { idle: { frames: G.idle.frames, frameRate: 7, repeat: -1 }, walk: { frames: G.walk.frames, frameRate: 10, repeat: -1 },
+        run: { frames: G.walk.frames, frameRate: 13, repeat: -1 }, alert: { frames: G.idle.frames.slice(0, 2), frameRate: 6, repeat: 0 },
+        attack: { frames: G.attack.frames, frameRate: 11, repeat: 0 }, windup: { frames: G.windup.frames, frameRate: 7, repeat: 0 },
+        strike: { frames: G.strike.frames, frameRate: 13, repeat: 0 }, recover: { frames: [G.attack.frames.at(-1)], frameRate: 8, repeat: 0 },
+        hurt: { frames: G.hurt.frames, frameRate: 10, repeat: 0 }, death: { frames: G.death.frames, frameRate: 7, repeat: 0 } } };
+    Si["boss-lava-golem"] = .62;   // chefe: escala 2,0 na tela; elite ≈ 1,24 (inimigos dobram a escala)
+    const V = ki.vulcao, rs = V?.rooms?.filter(r => !r.boss && (r.enemies || []).length >= 2);
+    if (rs?.length && !V.rooms.some(r => (r.enemies || []).some(e => e.type === "LAVA_GOLEM_ELITE"))) { const r = rs[Math.floor(rs.length * .6)];
+      r.enemies.push({ type: "LAVA_GOLEM_ELITE", col: r.rect.x + Math.floor(r.rect.w / 2), row: r.rect.y + Math.floor(r.rect.h / 2), elite: !0 }) }
+  } } catch (e) { console.warn("[golem elite]", e) } }
+window.__golemElite = __golemElite; __golemElite();
+/*__DESERTO__*/
 /*__BKFIX__*/
 /* Bestiário: correções (scripts/patch_bestiary_fix.py) */
 try{window.__bestiaryOpenG=__bestiaryOpen}catch(e){}
@@ -32079,6 +32125,11 @@ Object.assign(__BK_LORE, {
 try { window.__boiDefs?.() } catch (e) {}
 __BK_LORE.BOIUNA = "A Cobra Grande das lendas do rio: escamas negras e verdes, olhos amarelos que brilham na água escura. Dorme no fundo dos rios e guarda as águas da mata. Quando envenenaram o rio, a fúria dela trouxe a cheia que alagou a Aldeia da Mata. Dá botes rápidos, avança rastejando, levanta ondas e cospe jatos de água."
 __BK_BOSSES.includes("BOIUNA") || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, "BOIUNA");
+/* p216.214: Anúbis vira o chefe do Deserto Esquecido; o Golem de Lava vira elite do Vulcão */
+try { window.__golemElite?.() } catch (e) {}
+__BK_LORE.ANUBIS = "O senhor dos mortos com cabeça de chacal, guardião da Pirâmide Esquecida. Pesa a alma de quem entra no deserto e não deixa ninguém sair com o que é da areia. Gira o cajado dourado em golpes pesados e investe sem aviso quando a luz dos olhos dele se acende."
+__BK_LORE.LAVA_GOLEM_ELITE = "Um coração de magma que saiu do fundo do Vulcão de Cinzas. Anda devagar, mas cada pancada racha o chão e espalha brasa. Só os aventureiros mais preparados devem enfrentá-lo."
+__BK_BOSSES.includes("ANUBIS") || __BK_BOSSES.splice(__BK_BOSSES.indexOf("LAVA_GOLEM") + 1, 0, "ANUBIS");
 for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
 // definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
 setTimeout(() => {

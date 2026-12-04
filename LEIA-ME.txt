@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.213 · cache ded-web-v6.29.4-deserto)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.214 · cache ded-web-v6.29.5-anubis-golem)
+
+P216.214 — ANÚBIS, CHEFE DO DESERTO · GOLEM DE LAVA ELITE DO VULCÃO
+- Anúbis (arte nova do p216.213) passa a ser o chefe da Pirâmide Esquecida, no lugar do Golem de Lava: escala de chefe,
+  golpes com preparação, fase 2 dourada, abertura "OS OLHOS DE ANÚBIS SE ACENDEM...", elemento sagrado e entrada no
+  bestiário. Os Guardiões de Anúbis comuns saíram do deserto (viraram Estátuas Despertas, Mantícoras e Legionários).
+- Golem de Lava vira inimigo elite do Vulcão de Cinzas (uma sala com 2+ inimigos, a Forja Soterrada), com a mesma arte
+  do chefe em porte de elite. Continua sorteável como chefe no modo infinito. A folha do golem é carregada no Vulcão
+  porque o carregador de chefes por fase agora também olha os inimigos das salas que usam folha de chefe.
+- Mantícora um pouco maior.
 
 P216.213 — INIMIGOS DO DESERTO ESQUECIDO REFEITOS
 - Guardião de Anúbis (conceito 1), Mantícora (2), Estátua Desperta (3, estátua de chacal com rachaduras turquesa) e

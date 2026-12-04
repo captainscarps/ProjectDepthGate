@@ -88,6 +88,11 @@ Object.assign(__BK_LORE, {
 try { window.__boiDefs?.() } catch (e) {}
 __BK_LORE.BOIUNA = "A Cobra Grande das lendas do rio: escamas negras e verdes, olhos amarelos que brilham na água escura. Dorme no fundo dos rios e guarda as águas da mata. Quando envenenaram o rio, a fúria dela trouxe a cheia que alagou a Aldeia da Mata. Dá botes rápidos, avança rastejando, levanta ondas e cospe jatos de água."
 __BK_BOSSES.includes("BOIUNA") || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, "BOIUNA");
+/* p216.214: Anúbis vira o chefe do Deserto Esquecido; o Golem de Lava vira elite do Vulcão */
+try { window.__golemElite?.() } catch (e) {}
+__BK_LORE.ANUBIS = "O senhor dos mortos com cabeça de chacal, guardião da Pirâmide Esquecida. Pesa a alma de quem entra no deserto e não deixa ninguém sair com o que é da areia. Gira o cajado dourado em golpes pesados e investe sem aviso quando a luz dos olhos dele se acende."
+__BK_LORE.LAVA_GOLEM_ELITE = "Um coração de magma que saiu do fundo do Vulcão de Cinzas. Anda devagar, mas cada pancada racha o chão e espalha brasa. Só os aventureiros mais preparados devem enfrentá-lo."
+__BK_BOSSES.includes("ANUBIS") || __BK_BOSSES.splice(__BK_BOSSES.indexOf("LAVA_GOLEM") + 1, 0, "ANUBIS");
 for (const k of ["DG_ESMERALDA", "DG_ABISSAL", "DG_SAFIRA", "DG_DOURADO"]) { __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k); __BK_ENDLESS_BOSS.add(k) }
 // definições atuais dos chefes novos (dragões refeitos e sereias) também no livro, e a arte das sereias carregada com os outros chefes
 setTimeout(() => {

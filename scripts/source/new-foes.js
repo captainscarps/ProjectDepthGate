@@ -53,11 +53,11 @@ for(const[k,d]of Object.entries(__NF_DEFS)){const m=__NF_META[d.anims];d.anims=_
 try{ga.UNDEAD.biomes.includes("temple")||ga.UNDEAD.biomes.push("temple");
  ga.LEGION={biomes:["catacombs","ruins","temple"],members:[{type:"SKELETON_SPEARMAN",cost:3,minDepth:2},{type:"SKELETON_LEGIONARY",cost:4,minDepth:3},{type:"SKELETON_SHARPSHOOTER",cost:4,minDepth:4}]};
  ga.PYRO_CULT={biomes:["fortress","catacombs","temple"],members:[{type:"PYRO_CULTIST",cost:4,minDepth:3},{type:"PYRO_ASHBLADE",cost:5,minDepth:5},{type:"PYRO_ZEALOT",cost:6,minDepth:7}]};
- ga.DESERT={biomes:["temple"],members:[{type:"SKELETON_SPEARMAN",cost:3,minDepth:1},{type:"MANTICORE",cost:7,minDepth:4},{type:"ANUBIS_WARDEN",cost:7,minDepth:5},{type:"REVIVED_STATUE",cost:9,minDepth:8}]}}catch(e){}
+ ga.DESERT={biomes:["temple"],members:[{type:"SKELETON_SPEARMAN",cost:3,minDepth:1},{type:"MANTICORE",cost:7,minDepth:4},{type:"SKELETON_LEGIONARY",cost:7,minDepth:5},{type:"REVIVED_STATUE",cost:9,minDepth:8}]}}catch(e){}
 /* campanha: as salas de cada fase ganham os inimigos novos (troca fixa por sala, sempre igual) */
 function __nfH(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return(h%1e3)/1e3}
 const __NF_MIX=[
- [/^deserto/,{GOBLIN:[1,"SKELETON_SPEARMAN"],GOBLIN_ARCHER:[1,"SKELETON_SHARPSHOOTER"],DEMON:[1,"MANTICORE"],DEMON_CASTER:[1,["PYRO_CULTIST","REVIVED_STATUE"]],ORC_WARRIOR:[1,"ANUBIS_WARDEN"],SKELETON_WARRIOR:[.6,"SKELETON_LEGIONARY"],SKELETON_MAGE:[1,"REVIVED_STATUE"],SKELETON:[.5,"SKELETON_LEGIONARY"],GHOST:[.6,["REVIVED_STATUE","REVIVED_STATUE","ANUBIS_WARDEN"]],NECRO_SHADE:[.5,"PYRO_ASHBLADE"]}],
+ [/^deserto/,{GOBLIN:[1,"SKELETON_SPEARMAN"],GOBLIN_ARCHER:[1,"SKELETON_SHARPSHOOTER"],DEMON:[1,"MANTICORE"],DEMON_CASTER:[1,["PYRO_CULTIST","REVIVED_STATUE"]],ORC_WARRIOR:[1,"REVIVED_STATUE"],SKELETON_WARRIOR:[.6,"SKELETON_LEGIONARY"],SKELETON_MAGE:[1,"REVIVED_STATUE"],SKELETON:[.5,"SKELETON_LEGIONARY"],GHOST:[.6,["REVIVED_STATUE","REVIVED_STATUE","MANTICORE"]],NECRO_SHADE:[.5,"PYRO_ASHBLADE"]}],
  [/^c\d\d$/,{SKELETON_WARRIOR:[.5,"SKELETON_LEGIONARY"],SKELETON:[.45,"SKELETON_SPEARMAN"],SKELETON_ARCHER:[.6,"SKELETON_SHARPSHOOTER"],DEMON_CASTER:[1,"PYRO_CULTIST"],SKELETON_MAGE:[.4,"PYRO_CULTIST"]}],
  [/^(ossuario|galeria|cripta|capela)/,{SKELETON_WARRIOR:[.6,"SKELETON_LEGIONARY"],SKELETON_ARCHER:[.7,"SKELETON_SHARPSHOOTER"],SKELETON:[.5,"SKELETON_SPEARMAN"],SKELETON_MAGE:[.5,"PYRO_CULTIST"]}],
  [/^morta/,{SKELETON_WARRIOR:[.6,"SKELETON_LEGIONARY"],SKELETON:[.45,"SKELETON_SPEARMAN"],SKELETON_ARCHER:[1,"SKELETON_SHARPSHOOTER"],SKELETON_MAGE:[.35,"PYRO_CULTIST"],DEMON:[1,"PYRO_ZEALOT"]}],
