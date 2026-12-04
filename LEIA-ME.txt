@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.226 · cache ded-web-v6.30.7-dragao-palido)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.227 · cache ded-web-v6.30.8-inimigos-finais)
+
+P216.227 — ÚLTIMOS INIMIGOS COMUNS REFEITOS
+- Fantasma (conceito 3: espectro azul de mortalha esfarrapada, flutua), Cão de Caça (4: cão de guerra cinza de coleira de
+  espinhos — também é o cão invocado pelo Caçador), Lâmina das Cinzas (1: assassino encapuzado de adagas em brasa) e
+  Zelote Piromante (1: sacerdote fanático com incensário em chamas na corrente) criados em 128 px com andar, parado,
+  golpe, dano e morte (scripts/gerar_inimigos_finais.py → build_inimigos_novos.py). Tamanho: fantasma e lâmina ≈ 1,1×
+  um herói, zelote ≈ 1,25×, cão ≈ 0,85×. O cão novo vira para o lado certo (regra de virar inclui hunter-hound).
+- Folhas antigas apagadas (ghost-ai, hunter-hound, nf-pyro-zealot) e bloqueadas; nf-pyro-ashblade.png fica só para a
+  cena de Valdrak (vk-raider). O espírito Hän do Caçador usa o cão novo.
+- Com isso todos os inimigos comuns da campanha têm arte nova (faltam só os Olhos Espiões e as fases vistas de lado).
 
 P216.226 — DRAGÃO PÁLIDO REFEITO
 - O chefe do Vulcão de Cinzas era o desenho do dragão de basalto ("vulcao") só recolorido de cinza. Agora tem desenho

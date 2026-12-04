@@ -169,7 +169,7 @@ function __etCheat(S,P,D0){const now=S.time.now,F=S.__etFloor??(S.__etFloor={}),
   g.lineStyle(1,16777215,.6*f).lineBetween(x-6,y-h*.5,x+2,y+h*.3)});
  if(R(S,"dd_ren")&&!F.ren)return lockRev("ren",__L3("RENASCER","REBIRTH","RENACER"),5287994,.5,(z,f,life)=>{const g=z.g.clear().setDepth(S.player.y+60),x=z.x,y=z.y,s=Math.min(1,life*5);
   g.fillStyle(6044970,f).fillRect(x-4,y-26*s,8,26*s+6).fillStyle(3368499,.95*f).fillCircle(x,y-30*s,16*s).fillStyle(5287994,.95*f).fillCircle(x-8,y-34*s,10*s).fillCircle(x+9,y-32*s,9*s)});
- if(R(S,"hd_han")&&!F.han){F.han=1;try{const w=(S.textures.exists("hunter-hound")?S.add.sprite(P.x-90,P.y,"hunter-hound",0):__heroImg(S,null,1).setPosition(P.x-90,P.y)).setTint(12640767).setAlpha(.7).setBlendMode(j.BlendModes.ADD).setDepth(P.y+1);S.tweens.add({targets:w,x:P.x,duration:340,onComplete:()=>S.tweens.add({targets:w,alpha:0,scale:1.6,duration:420,onComplete:()=>w.destroy()})})}catch(e){}
+ if(R(S,"hd_han")&&!F.han){F.han=1;try{const w=(S.textures.exists("hunter-hound-v2")?S.add.sprite(P.x-90,P.y,"hunter-hound-v2",8).setScale(.38).setFlipX(!0):__heroImg(S,null,1).setPosition(P.x-90,P.y)).setTint(12640767).setAlpha(.7).setBlendMode(j.BlendModes.ADD).setDepth(P.y+1);S.tweens.add({targets:w,x:P.x,duration:340,onComplete:()=>S.tweens.add({targets:w,alpha:0,scale:1.6,duration:420,onComplete:()=>w.destroy()})})}catch(e){}
   return rev(P.maxHp*.5,1.5,__L3("ESPÍRITO HÄN","HÄN SPIRIT","ESPÍRITU HÄN"),12640767)}
  if(R(S,"nd_nao")&&!F.nao){F.nao=1;rev(1,6.3,__L3("NÃO MORTO","UNDEAD","NO MUERTO"),5963696);S.__etSpec={until:now+6e3,k:0,D0};P.setAlpha?.(.5);try{S.playerVisual?.setTintAll?.(5963696)}catch(e){}return!0}
  return!1}

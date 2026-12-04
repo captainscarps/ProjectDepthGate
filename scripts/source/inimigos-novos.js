@@ -20,8 +20,10 @@ const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-ass
   // de um orc, a Mantícora como uma fera média e a Estátua bem grande
   "nf-anubis": 58, "nf-manticore": 90, "nf-revived-statue": 95, "nf-pyro-cultist": 73,
   // p216.225: demônios — bruto ≈ 1,5× um herói, conjurador e demônio das sombras ≈ 1,2×, o voraz ≈ 1,55×
-  "mk3e-demon": 83, "mk3e-demon-caster": 45, "enemy-shadow-demon1": 58, "enemy-shadow-demon2": 75 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
-const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 , "nf-anubis": 115, "nf-manticore": 103, "nf-revived-statue": 113, "nf-pyro-cultist": 111.5, "mk3e-demon": 102.5, "mk3e-demon-caster": 110, "enemy-shadow-demon1": 112.5, "enemy-shadow-demon2": 120 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
+  "mk3e-demon": 83, "mk3e-demon-caster": 45, "enemy-shadow-demon1": 58, "enemy-shadow-demon2": 75,
+  // p216.227: fantasma ≈ 1,1× um herói, cão ≈ 0,85×, lâmina ≈ 1,1×, zelote ≈ 1,25×
+  "mk3e-ghost": 70, "hunter-hound": 89, "nf-pyro-ashblade": 77, "nf-pyro-zealot": 86 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
+const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 , "nf-anubis": 115, "nf-manticore": 103, "nf-revived-statue": 113, "nf-pyro-cultist": 111.5, "mk3e-demon": 102.5, "mk3e-demon-caster": 110, "enemy-shadow-demon1": 112.5, "enemy-shadow-demon2": 120, "mk3e-ghost": 104, "hunter-hound": 81, "nf-pyro-ashblade": 85.5, "nf-pyro-zealot": 93 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {
@@ -43,7 +45,7 @@ const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-as
 /* virar para o lado certo: pela direção em que anda; parado ou golpeando, olha para o herói */
 { const U0 = lh.prototype.update;
   lh.prototype.update = function () { const r = U0.apply(this, arguments);
-    try { if (!this.dead && this.active && /^(mk3e|nf|enemy)-.*-v2$/.test(this.data_?.texture || "")) { const v = this.body?.velocity, P = this.scene.player, st = this.ai?.state;
+    try { if (!this.dead && this.active && /^((mk3e|nf|enemy)-.*|hunter-hound)-v2$/.test(this.data_?.texture || "")) { const v = this.body?.velocity, P = this.scene.player, st = this.ai?.state;
       if (v && Math.abs(v.x) > 6 && st !== "telegraph" && st !== "attack" && st !== "cast") this.setFlipX(v.x < 0);
       else if (P && Math.abs(P.x - this.x) > 4) this.setFlipX(P.x < this.x) } } catch (e) {}
     return r } }
