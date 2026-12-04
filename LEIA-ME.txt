@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.227 · cache ded-web-v6.30.8-inimigos-finais)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.228 · cache ded-web-v6.30.9-ilhas)
+
+P216.228 — ILHAS NO ESTILO ARQUIPÉLAGO TROPICAL (PROTÓTIPO)
+- Novo chão "assado" das Ilhas (scripts/build_ilhas.py → newmaps/rib-*.png): água turquesa (rasa perto das ilhas, funda
+  longe) com espuma batendo nos penhascos, ilhas de borda orgânica com a parede de penhasco aparecendo embaixo (só nas
+  faixas de parede: a área andável é a mesma), grama com tufos e flores, caminhos de pedras irregulares ligando as pontes
+  ao centro das salas, pontes de tábua com postes e cordas, 26 rochas no mar, palmeiras, bananeiras e juncos na beira
+  (objetos da frente, ordenados pela altura) e, na entrada (Margem das Ilhas), cais com barril, caixote, lanterna e barco.
+- Peças novas do PixelLab (scripts/gerar_ilhas.py): parede de penhasco, rochas no mar, cais e barco.
+- Próximo: temas de cada sala (cachoeiras, ruínas, acampamento, naufrágio, templo da Górgona) e animações.
 
 P216.227 — ÚLTIMOS INIMIGOS COMUNS REFEITOS
 - Fantasma (conceito 3: espectro azul de mortalha esfarrapada, flutua), Cão de Caça (4: cão de guerra cinza de coleira de
