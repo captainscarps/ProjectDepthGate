@@ -18,6 +18,8 @@ C = {
  "mk3e-cursed-ent2": "a small cursed sapling creature, a young twisted dead tree that walks on two root legs, dark grey-brown bark, a few sickly pale green leaves, a carved angry face with glowing green eyes and thin branch arms",
  "mk3e-cursed-ent1": "a cursed walking tree, a tall dead tree monster walking on thick root legs, cracked dark bark, bare twisted branches as arms with claw twigs, a hollow snarling face with glowing red eyes and dripping black sap",
  "mk3e-cursed-ent3": "a huge ancient corrupted treant elder, a massive old tree giant walking on root legs, rotting dark bark covered in moss and purple fungus, a heavy crown of dying leaves, long branch arms, a deep bearded wooden face with glowing yellow eyes",
+  # p216.212: Mímico (catacumbas e castelo)
+ "enemy-mimic": "a treasure chest mimic monster, an old iron-banded wooden chest with its lid open like a huge mouth full of sharp fangs, a long purple tongue, glowing yellow eyes inside the lid, small gold coins spilling out, standing on short clawed wooden legs",
 }
 for k, d in C.items():
     if sys.argv[1:] and k not in sys.argv[1:]: continue
