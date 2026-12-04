@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.214 · cache ded-web-v6.29.5-anubis-golem)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.215 · cache ded-web-v6.29.6-golens)
+
+P216.215 — GOLENS REFEITOS
+- Golem de Lava (conceito 1: rocha vulcânica rachada com magma e fumaça nas costas), Titã de Magma (4: armadura de
+  basalto, chifres de obsidiana, coroa de fogo e núcleo em brasa; antes era o Golem de Lava pintado de vermelho) e
+  Golem de Gelo (2: gelo de geleira com espinhos e núcleo ciano) criados do zero em 128 px com caminhada, parado, socos
+  no chão (preparo e golpe), dano, morte e erupção/rugido de fase. Folhas novas em 8 colunas (scripts/build_golens.py)
+  e golpe caprichado (anim/boss-*-windup/-strike).
+- Tamanho na tela: Golem de Lava chefe ≈ 170 px, elite do Vulcão ≈ 127 px; Titã ≈ 200 px; Golem de Gelo ≈ 180 px
+  (antes 111). Golem de Lava ganhou o subtítulo "A Fúria da Forja Soterrada" (não é mais o chefe da Pirâmide).
 
 P216.214 — ANÚBIS, CHEFE DO DESERTO · GOLEM DE LAVA ELITE DO VULCÃO
 - Anúbis (arte nova do p216.213) passa a ser o chefe da Pirâmide Esquecida, no lugar do Golem de Lava: escala de chefe,

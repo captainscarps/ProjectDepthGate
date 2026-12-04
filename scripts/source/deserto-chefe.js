@@ -31,7 +31,7 @@ function __golemElite() { try { // Golem de Lava de elite (mesma arte do chefe; 
         attack: { frames: G.attack.frames, frameRate: 11, repeat: 0 }, windup: { frames: G.windup.frames, frameRate: 7, repeat: 0 },
         strike: { frames: G.strike.frames, frameRate: 13, repeat: 0 }, recover: { frames: [G.attack.frames.at(-1)], frameRate: 8, repeat: 0 },
         hurt: { frames: G.hurt.frames, frameRate: 10, repeat: 0 }, death: { frames: G.death.frames, frameRate: 7, repeat: 0 } } };
-    Si["boss-lava-golem"] = .62;   // chefe: escala 2,0 na tela; elite ≈ 1,24 (inimigos dobram a escala)
+    Si["boss-lava-golem"] = .5;   // p216.215: arte nova (110 px parado); elite ≈ 130 px na tela (inimigos dobram a escala)
     const V = ki.vulcao, rs = V?.rooms?.filter(r => !r.boss && (r.enemies || []).length >= 2);
     if (rs?.length && !V.rooms.some(r => (r.enemies || []).some(e => e.type === "LAVA_GOLEM_ELITE"))) { const r = rs[Math.floor(rs.length * .6)];
       r.enemies.push({ type: "LAVA_GOLEM_ELITE", col: r.rect.x + Math.floor(r.rect.w / 2), row: r.rect.y + Math.floor(r.rect.h / 2), elite: !0 }) }
