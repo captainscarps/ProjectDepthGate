@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.208 · cache ded-web-v6.28.9-floresta-morta)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.209 · cache ded-web-v6.29.0-minotauro)
+
+P216.209 — MINOTAURO DO ABISMO REFEITO
+- Desenho novo (conceito 3: pelo marrom-escuro, chifres de marfim, olhos vermelhos, argola no focinho, ombreiras e
+  braçadeiras de ferro com correntes, runas roxas e machado de duas lâminas no ombro), com parado, andando, golpe do
+  machado de cima para baixo, dano e morte (scripts/gerar_minotauro.py → scripts/build_minotauro.py).
+- A folha boss-minotaur.png manteve o layout antigo (35 quadros), porque outros chefes herdam as animações do Minotauro;
+  as folhas do golpe caprichado (anim/boss-minotaur-windup/-strike) também foram refeitas.
+- Escala 1,29 → 1,12 (o desenho novo é mais alto); o Senhor Tengu, que herdava a escala, ficou com 1,29 fixo.
+- Conceitos novos das sereias (scripts/gerar_sereias_conceito.py), aguardando escolha.
 
 P216.208 — INIMIGOS DA FLORESTA MORTA REFEITOS
 - Muda Amaldiçoada, Árvore Amaldiçoada e Ancião Corrompido criados do zero em 128 px (conceitos escolhidos 1, 1, 1),
