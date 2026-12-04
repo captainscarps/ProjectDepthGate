@@ -137,6 +137,11 @@ E = {
    {"walk": "stomping forward slowly on massive root legs, legs stepping one after the other, the heavy leaf crown swaying, moss dripping",
     "idle": "standing in place breathing slowly like an old giant, the leaf crown rustling, purple fungus pulsing with light",
     "attack": "lifts one huge branch arm high, then smashes it down onto the ground in front with great force, roots cracking, then lifts it back"}),
+ # p216.212: Mímico (escolhido 2)
+ "enemy-mimic": ("a treasure chest mimic monster: an iron-banded wooden chest with its lid open like a huge mouth full of sharp fangs, a long purple tongue, glowing yellow eyes inside the lid and short clawed legs",
+   {"walk": "scuttling forward on its short clawed legs with quick hopping steps, the lid flapping open and shut, the tongue lolling",
+    "idle": "crouching in place, the lid slowly opening and closing as if breathing, the tongue licking the fangs, a coin falling out",
+    "attack": "stays in side view facing left: rears back, then lunges forward snapping the lid shut in a vicious bite, the tongue lashing out, then opens again"}),
 }
 COMMON = {"hurt": ("flinches back from a heavy hit, head jerking back, then recovers to the standing pose", 4),
           "death": ("collapses and dies: staggers, falls down to the ground and lies still", 8)}

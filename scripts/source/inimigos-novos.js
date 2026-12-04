@@ -13,8 +13,10 @@ const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-ass
   // p216.207: Fortaleza dos Dragões — dragões jovens do porte do jovem do gelo, draco bem maior, sacerdote e cavaleiro do porte de um orc
   "mk3e-wyrmling": 53, "mk3e-wyrmling-shadow": 53, "mk3e-drake": 62, "mk3e-dragon-priest": 74, "mk3e-dragon-knight": 69,
   // p216.208: Floresta Morta — a muda pequena, a árvore do porte de um orc grande e o ancião bem maior (antes o ancião era menor que a muda)
-  "mk3e-cursed-ent2": 49, "mk3e-cursed-ent1": 75, "mk3e-cursed-ent3": 125 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
-const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
+  "mk3e-cursed-ent2": 49, "mk3e-cursed-ent1": 75, "mk3e-cursed-ent3": 125,
+  // p216.212: Mímico — antes minúsculo, agora do porte de um goblin
+  "enemy-mimic": 87 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
+const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {

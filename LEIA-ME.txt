@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.211 · cache ded-web-v6.29.2-tengu)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.212 · cache ded-web-v6.29.3-mimico)
+
+P216.212 — MÍMICO REFEITO
+- Mímico novo (conceito 2: baú com ferragens prateadas, bocarra de presas, olhos amarelos, língua roxa e perninhas com
+  garras) com caminhada aos pulinhos, parado "respirando" com a tampa, mordida, dano e morte. Antes era minúsculo; agora
+  tem o porte de um goblin (inimigos-novos.js). Folha antiga apagada e bloqueada no carregador.
 
 P216.211 — SENHOR TENGU REFEITO
 - Desenho novo (conceito 2: cara vermelha de nariz comprido, cabelo branco, asas de corvo abertas, manto carmesim de
