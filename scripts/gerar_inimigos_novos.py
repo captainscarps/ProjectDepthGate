@@ -142,6 +142,23 @@ E = {
    {"walk": "scuttling forward on its short clawed legs with quick hopping steps, the lid flapping open and shut, the tongue lolling",
     "idle": "crouching in place, the lid slowly opening and closing as if breathing, the tongue licking the fangs, a coin falling out",
     "attack": "stays in side view facing left: rears back, then lunges forward snapping the lid shut in a vicious bite, the tongue lashing out, then opens again"}),
+ # p216.213: Deserto Esquecido (escolhidos 1, 2, 3, 2)
+ "nf-anubis": ("an Anubis warden, a tall jackal-headed Egyptian guardian with black fur, a striped blue and gold nemes headdress, a gold collar and armlets, a white linen kilt and a golden was-staff",
+   {"walk": "marching forward with steady proud strides, legs stepping one after the other, the golden staff planted and lifted with each step, tail swaying",
+    "idle": "standing tall in place, the jackal head turning slowly, ears twitching, the golden staff held upright, tail swaying",
+    "attack": "stays in side view facing left: swings the golden staff back, then thrusts its hooked end forward in a powerful strike, then pulls it back"}),
+ "nf-manticore": ("a manticore on four legs with a golden lion body, a dark red mane, purple bat wings folded on the back and a purple scorpion tail with a stinger curled over the back",
+   {"walk": "prowling forward on four legs with powerful cat steps, the legs moving one after the other, the scorpion tail swaying above, wings twitching",
+    "idle": "standing on four legs growling, the scorpion tail swaying and twitching above the back, wings shifting, mane ruffling",
+    "attack": "stays in side view facing left: crouches, then the scorpion tail whips over the head and stabs forward with the stinger, then curls back"}),
+ "nf-revived-statue": ("an awakened golden sandstone statue of a jackal-headed Egyptian guardian with glowing turquoise cracks, broken stone pieces floating near the shoulders and heavy stone fists",
+   {"walk": "lumbering forward with heavy grinding stone steps, legs stepping one after the other, sand dust falling, turquoise cracks pulsing",
+    "idle": "standing in place, the turquoise cracks pulsing with light, floating stone pieces hovering up and down, sand trickling from the joints",
+    "attack": "stays in side view facing left: raises both heavy stone fists high, then slams them down onto the ground in front, cracks flaring bright, then lifts them back"}),
+ "nf-pyro-cultist": ("a fire cultist mage in dark red and black hooded robes with a gold sash, a white mask under the hood and a flame burning in one hand",
+   {"walk": "walking forward slowly with the long robe swaying over the legs stepping one after the other, the flame flickering in the raised hand",
+    "idle": "standing in place, the robe swaying, the flame in the hand flickering and growing, embers drifting around",
+    "attack": "draws the burning hand back, the flame grows bright, then thrusts the hand forward hurling a fireball, then lowers the hand"}),
 }
 COMMON = {"hurt": ("flinches back from a heavy hit, head jerking back, then recovers to the standing pose", 4),
           "death": ("collapses and dies: staggers, falls down to the ground and lies still", 8)}

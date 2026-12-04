@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.212 · cache ded-web-v6.29.3-mimico)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.213 · cache ded-web-v6.29.4-deserto)
+
+P216.213 — INIMIGOS DO DESERTO ESQUECIDO REFEITOS
+- Guardião de Anúbis (conceito 1), Mantícora (2), Estátua Desperta (3, estátua de chacal com rachaduras turquesa) e
+  Cultista Piromante (2) criados do zero em 128 px com caminhada, parado, golpe (cajado, ferrão, socos no chão e bola de
+  fogo), dano e morte. Entram pela troca do inimigos-novos.js, que agora também cria os golpes extras dos inimigos do
+  deserto (cast, bite, shoot, recover) e vira para o lado certo os -v2 de "nf-" e "enemy-". Antes eram pequenos
+  (Mantícora com 23 px na tela); agora têm porte de orc, de fera média e, a Estátua, de inimigo grande.
+- Folhas antigas apagadas e bloqueadas no carregador.
 
 P216.212 — MÍMICO REFEITO
 - Mímico novo (conceito 2: baú com ferragens prateadas, bocarra de presas, olhos amarelos, língua roxa e perninhas com

@@ -15,18 +15,24 @@ const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-ass
   // p216.208: Floresta Morta — a muda pequena, a árvore do porte de um orc grande e o ancião bem maior (antes o ancião era menor que a muda)
   "mk3e-cursed-ent2": 49, "mk3e-cursed-ent1": 75, "mk3e-cursed-ent3": 125,
   // p216.212: Mímico — antes minúsculo, agora do porte de um goblin
-  "enemy-mimic": 87 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
-const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
+  "enemy-mimic": 87,
+  // p216.213: Deserto Esquecido — antes pequenos (Anúbis 35 px na tela, Mantícora 23, Estátua 29); agora Anúbis e Cultista do porte
+  // de um orc, a Mantícora como uma fera média e a Estátua bem grande
+  "nf-anubis": 58, "nf-manticore": 70, "nf-revived-statue": 95, "nf-pyro-cultist": 73 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
+const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 , "nf-anubis": 115, "nf-manticore": 103, "nf-revived-statue": 113, "nf-pyro-cultist": 111.5 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {
     if (!d || !__MK_OLD[d.texture] || !__MK_H[d.texture]) continue;
     const o = d.texture, t = o + "-v2";
     try { Si[t] = (Si[o] ?? 1) * __MK_OLD[o] / __MK_H[o] } catch (e) {}
-    d.texture = t;
+    d.texture = t; const a0 = d.anims || {};
     d.anims = { idle: { frames: R(8, 15), frameRate: 7, repeat: -1 }, walk: { frames: R(0, 7), frameRate: 11, repeat: -1 }, run: { frames: R(0, 7), frameRate: 14, repeat: -1 },
       hurt: { frames: R(24, 27), frameRate: 14, repeat: 0 }, death: { frames: R(32, 39), frameRate: 15, repeat: 0 }, alert: { frames: [8, 9], frameRate: 6, repeat: 0 },
       windup: { frames: R(16, 19), frameRate: 8, repeat: 0 }, strike: { frames: R(20, 23), frameRate: 14, repeat: 0 }, attack: { frames: R(16, 23), frameRate: 12, repeat: 0 } };
+    // p216.213: golpes extras dos inimigos novos do deserto (cast/bite/shoot) e o "recuperar" usam o mesmo golpe
+    for (const x of ["cast", "bite", "shoot"]) a0[x] && (d.anims[x] = { frames: R(16, 23), frameRate: 12, repeat: 0 });
+    a0.recover && (d.anims.recover = { frames: [23], frameRate: 8, repeat: 0 });
   }
 }
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
@@ -35,7 +41,7 @@ const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-as
 /* virar para o lado certo: pela direção em que anda; parado ou golpeando, olha para o herói */
 { const U0 = lh.prototype.update;
   lh.prototype.update = function () { const r = U0.apply(this, arguments);
-    try { if (!this.dead && this.active && /^mk3e-.*-v2$/.test(this.data_?.texture || "")) { const v = this.body?.velocity, P = this.scene.player, st = this.ai?.state;
+    try { if (!this.dead && this.active && /^(mk3e|nf|enemy)-.*-v2$/.test(this.data_?.texture || "")) { const v = this.body?.velocity, P = this.scene.player, st = this.ai?.state;
       if (v && Math.abs(v.x) > 6 && st !== "telegraph" && st !== "attack" && st !== "cast") this.setFlipX(v.x < 0);
       else if (P && Math.abs(P.x - this.x) > 4) this.setFlipX(P.x < this.x) } } catch (e) {}
     return r } }
