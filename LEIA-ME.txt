@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.222 · cache ded-web-v6.30.3-bestiario)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.223 · cache ded-web-v6.30.4-chefes-finais)
+
+P216.223 — ÚLTIMOS CHEFES REFEITOS
+- Elyndra, a Devoradora de Selos (conceito 1): armadura prateada e carmesim rachada, cabelo de chamas, selos rúnicos
+  vermelhos e espada carmesim; folha agora em 128 px (antes 256), escala .68, corpo 40.
+- Cérbero Infernal (2): três cabeças, couro negro com magma, juba de fogo, correntes; especial de fogo das três bocas.
+  O Cérbero da Podridão (missão da Bruxa) herda a arte nova.
+- Beholder Abissal (1): esfera roxa flutuante com olho vermelho, bocarra e olhos em hastes; raio do olho (antes 42 px).
+- Ceifador da Morte (3): esqueleto de manto negro, foice e névoa azul de almas; folha nova boss-reaper (a antiga
+  gw-reaper, de 64 px, foi apagada).
+- Irmãs Sátiro: Kallisto (1, lança de espinhos, cipós) e Thalia (1, cajado de chama sombria, tempestade de sombras).
+- Todos em 128 px com andar, parado, golpe (preparo e golpe), dano, morte e especial (scripts/gerar_chefes4.py,
+  scripts/build_chefes4.py); "fly" do Cérbero e "charge" das Sátiras usam a caminhada acelerada. Tamanho: Elyndra,
+  Cérbero, Beholder e Ceifador ≈ 1,7× a altura de um herói; Sátiras ≈ 1,3×.
 
 P216.222 — CHEFES NO TAMANHO CERTO NO BESTIÁRIO
 - No bestiário os chefes apareciam menores que os inimigos comuns: a escala do grupo era puxada pelo maior chefe (os

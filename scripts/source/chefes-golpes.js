@@ -8,7 +8,8 @@
 /* p216.181: os dois dragões saíram daqui — têm preparo, golpe, sopro, cuspe, voo e rugido próprios (dragoes.js) */
 const __BG_BOSS = { "boss-minotaur": 128, "boss-gorgon": 128, "boss-lava-golem": 128, "boss-magma-titan": 128, "boss-icegolem": 128,
   "boss-anhanga": 128, "boss-gorgon-forest": 128, "boss-necro-queen": 128, "boss-cerberus": 128, "boss-ent": 128,
-  "boss-observer": 128, "boss-guardian-fallen": 256, "boss-tengu": 128 };
+  "boss-observer": 128, "boss-guardian-fallen": 128, "boss-tengu": 128,
+  "boss-beholder": 128, "boss-reaper": 128, "boss-satyr-sister1": 128, "boss-satyr-sister2": 128 };   // p216.223: chefes refeitos em 128 px
 /* sabor do efeito de área de cada chefe */
 const __BG_FLAV = { "boss-lava-golem": "fire", "boss-magma-titan": "fire", "boss-dragon3": "fire", "boss-pale-dragon": "fire", "boss-dg-esmeralda": "fire", "boss-dg-abissal": "dark", "boss-dg-safira": "ice", "boss-dg-dourado": "fire", "boss-icegolem": "ice",
   "boss-necro-queen": "dark", "boss-observer": "dark", "boss-guardian-fallen": "dark", "boss-tengu": "dark", "boss-anhanga": "dark" };

@@ -13,7 +13,8 @@ const __ELY = {
     if (!D || D.__ely) return;
     D.__ely = 1;
     Object.assign(D, {
-      scale: 1.32, bodySize: 60, maxHp: 210, contactDamage: 4, speed: 82, attackCooldownMs: 850,
+      scale: .68, bodySize: 40, maxHp: 210,   // p216.223: arte nova em 128 px (antes 256)
+      contactDamage: 4, speed: 82, attackCooldownMs: 850,
       attacks: {
         SLAM: { damage: 6, range: 88, width: 100, telegraphMs: 480, recoverMs: 320, maxDist: 140 },
         CHARGE: { damage: 6, speed: 540, length: 360, durationMs: 650, telegraphMs: 560, recoverMs: 420, minDist: 110 },
