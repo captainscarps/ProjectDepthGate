@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.210 · cache ded-web-v6.29.1-anhanga-sereias)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.211 · cache ded-web-v6.29.2-tengu)
+
+P216.211 — SENHOR TENGU REFEITO
+- Desenho novo (conceito 2: cara vermelha de nariz comprido, cabelo branco, asas de corvo abertas, manto carmesim de
+  monge-samurai, katana e leque de penas) com parado em guarda, andando, corte de katana, dano, morte e rajada de vento
+  do leque (fase e especial). Folha 128 px, 8 colunas (scripts/gerar_tengu.py → scripts/build_tengu.py); golpe
+  caprichado (anim/boss-tengu-*) refeito. Escala 1,29 → 1,25. Ele é chefe sorteado do modo infinito.
 
 P216.210 — ANHANGÁ E SEREIAS REFEITOS
 - Anhangá (chefe final das Profundezas Amazônicas) refeito a partir da referência do usuário (conceito 2): máscara de
