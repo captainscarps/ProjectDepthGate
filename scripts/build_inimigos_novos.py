@@ -19,7 +19,8 @@ ALL = ["mk3e-goblin", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-
        "mk3e-wyrmling", "mk3e-wyrmling-shadow", "mk3e-drake", "mk3e-dragon-priest", "mk3e-dragon-knight",   # p216.207: Fortaleza dos Dragões
        "mk3e-cursed-ent2", "mk3e-cursed-ent1", "mk3e-cursed-ent3",   # p216.208: Floresta Morta
        "enemy-mimic",   # p216.212
-       "nf-anubis", "nf-manticore", "nf-revived-statue", "nf-pyro-cultist"]   # p216.213: Deserto Esquecido
+       "nf-anubis", "nf-manticore", "nf-revived-statue", "nf-pyro-cultist",   # p216.213: Deserto Esquecido
+       "enemy-bone-golem"]   # p216.219: Golem de Ossos (invocação da Rainha Necromante)
 FLY = {"mk3e-harpy"}   # flutuam: o sobe e desce do desenho fica
 os.makedirs(O, exist_ok=True)
 def fr(k, a):

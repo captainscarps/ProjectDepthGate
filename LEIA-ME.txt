@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.218 · cache ded-web-v6.29.9-cemiterio)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.219 · cache ded-web-v6.30.0-golem-ossos)
+
+P216.219 — GOLEM DE OSSOS
+- Nova invocação da Rainha Necromante (conceito 2: bruto de esqueletos fundidos, crânio com espinhos e brilho violeta
+  no peito), criado em 128 px com caminhada, parado, soco (preparo e golpe), dano e morte
+  (scripts/gerar_golem_ossos.py → build_inimigos_novos.py: enemy-bone-golem). Resiste a magia (recebe 25%).
+- A Rainha invoca no máximo um por vez, a partir da fase 2 (vida abaixo de 50%); as sombras continuam vindo junto.
 
 P216.218 — RAINHA DO TAMANHO CERTO, SOMBRAS RESISTENTES E CEMITÉRIO SÓ DE ESQUELETOS
 - Rainha Necromante: escala 0,52 (≈ 1,3× a altura de um herói; antes ≈ 3,5×).
