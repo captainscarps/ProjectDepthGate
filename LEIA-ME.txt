@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.221 · cache ded-web-v6.30.2-chefes-campanha)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.222 · cache ded-web-v6.30.3-bestiario)
+
+P216.222 — CHEFES NO TAMANHO CERTO NO BESTIÁRIO
+- No bestiário os chefes apareciam menores que os inimigos comuns: a escala do grupo era puxada pelo maior chefe (os
+  dragões gigantes) e todos os outros encolhiam. Agora cada chefe preenche a moldura da ilustração (96%).
+- Conceitos dos chefes restantes (Elyndra, Cérbero, Beholder, Ceifador e Irmãs Sátiro) em scripts/art-src/chefes4.
 
 P216.221 — CHEFES DA CAMPANHA REFEITOS: OBSERVADOR E AS DUAS GÓRGONAS
 - O Observador (Castelo de Valdrak, conceito 1): agora é o Rei de Valdrak possuído — armadura negra, capa roxa rasgada,

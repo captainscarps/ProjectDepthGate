@@ -8561,6 +8561,7 @@ class __BookScene extends j.Scene {
       let sc = (e.boss ? this.__pk.b : this.__pk.c) * this.gameScale(e) * (__BK_PORTRAIT_BOOST[e.k] ?? 1);
       sc = Math.max(sc, fit(bb, 1) * (e.boss ? .6 : .78));   // p216.193: os pequenos não somem na moldura (ocupam pelo menos ~3/4 dela)
       sc = Math.min(sc, fit(bb, 1));
+      e.boss && (sc = fit(bb, 1) * .96);   // p216.222: chefe sempre preenche a moldura (antes os dragões gigantes encolhiam todos os outros chefes)
       const sp = this.add.sprite(0, 0, tex, 0).setOrigin(0, 0).setScale(sc);
       sp.setPosition(Math.round(bx + bw / 2 - (bb.x + bb.w / 2) * sc), Math.round(by + bh - 14 - (bb.y + bb.h) * sc));
       const an = `${tex}-idle`; this.anims.exists(an) && sp.play(an);
