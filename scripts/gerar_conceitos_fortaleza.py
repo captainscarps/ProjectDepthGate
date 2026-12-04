@@ -20,6 +20,11 @@ C = {
  "mk3e-cursed-ent3": "a huge ancient corrupted treant elder, a massive old tree giant walking on root legs, rotting dark bark covered in moss and purple fungus, a heavy crown of dying leaves, long branch arms, a deep bearded wooden face with glowing yellow eyes",
   # p216.212: Mímico (catacumbas e castelo)
  "enemy-mimic": "a treasure chest mimic monster, an old iron-banded wooden chest with its lid open like a huge mouth full of sharp fangs, a long purple tongue, glowing yellow eyes inside the lid, small gold coins spilling out, standing on short clawed wooden legs",
+  # p216.213: Deserto Esquecido
+ "nf-anubis": "an Anubis warden, a tall jackal-headed Egyptian guardian warrior with black fur, golden eyes, a striped blue and gold nemes headdress, a gold collar and armlets, a white linen kilt, holding a golden was-staff with a hooked top",
+ "nf-manticore": "a manticore on four legs, a lion body with a tawny mane, leathery bat wings folded on the back, a scorpion tail curled up over the back with a venom stinger, a fierce snarling face with sharp fangs",
+ "nf-revived-statue": "an awakened ancient sandstone statue guardian, a huge cracked golden-sandstone humanoid figure with Egyptian carvings, glowing turquoise eyes and glowing cracks, broken pieces floating off its shoulders, heavy stone fists",
+ "nf-pyro-cultist": "a fire cultist mage in dark red and black hooded robes with a gold sash, a pale masked face under the hood, flames dancing in one raised hand, burning embers around the robe hem",
 }
 for k, d in C.items():
     if sys.argv[1:] and k not in sys.argv[1:]: continue
