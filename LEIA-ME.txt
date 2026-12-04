@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.215 · cache ded-web-v6.29.6-golens)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.216 · cache ded-web-v6.29.7-limites)
+
+P216.216 — CHEFES E INIMIGOS GRANDES NÃO ENTRAM MAIS NAS PAREDES
+- O corpo físico dos chefes ficava no meio do quadro e os pés da arte bem abaixo: o corpo parava na parede, mas o
+  desenho entrava ~1,5 bloco nela. Novo limites-cenario.js: para todo chefe sem bodyCenterY, mede os pés no 1º quadro
+  "parado" e põe o corpo (origem e sombra junto) nos pés, como os dragões já faziam. Pés na parede: 0 px (antes ~45).
+- Inimigos grandes (sobra > 12 px, ex.: Golem de Lava elite, antes 30 px) têm a caixa de colisão descida até os pés; os
+  comuns (≤ 10 px) não mudam.
 
 P216.215 — GOLENS REFEITOS
 - Golem de Lava (conceito 1: rocha vulcânica rachada com magma e fumaça nas costas), Titã de Magma (4: armadura de
