@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.209 · cache ded-web-v6.29.0-minotauro)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.210 · cache ded-web-v6.29.1-anhanga-sereias)
+
+P216.210 — ANHANGÁ E SEREIAS REFEITOS
+- Anhangá (chefe final das Profundezas Amazônicas) refeito a partir da referência do usuário (conceito 2): máscara de
+  crânio de cervo com galhada, juba de pelo, pintura vermelha, tanga com losangos, pernas de cervo e lança. Folha nova
+  de 128 px (antes 72): andando, parado, estocada de lança, dano, morte e magia com brilho verde na galhada (fase e
+  especial). scripts/gerar_anhanga.py → scripts/build_anhanga.py; golpe caprichado (anim/boss-anhanga-*) refeito.
+- Sereias do navio com desenhos próprios (antes a Partênope era a Ligeia recolorida): Ligeia (conceito 4, verde-água
+  com coroa de coral) e Partênope (conceito 2, carmesim com nadadeiras de peixe-leão). Mesmo layout da folha
+  (scripts/gerar_sereias2.py → scripts/build_sereias.py).
 
 P216.209 — MINOTAURO DO ABISMO REFEITO
 - Desenho novo (conceito 3: pelo marrom-escuro, chifres de marfim, olhos vermelhos, argola no focinho, ombreiras e
