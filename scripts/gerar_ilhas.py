@@ -14,6 +14,16 @@ PECAS = {
  "rochas": "a cluster of mossy grey sea rocks sticking out of turquoise water with white sea foam splashing around their base, top-down view",
  "cais": "a weathered wooden pier dock seen from above at a slight angle, wooden plank deck with thick wooden posts and rope railings, "
          "a lantern on a post, a few barrels and crates on it",
+ "cachoeira": "a narrow waterfall pouring straight down a mossy rock cliff face into turquoise water, white foam and splash at the bottom, "
+              "front view, tall vertical waterfall segment",
+ "arco": "an ancient crumbling stone ruin archway with weathered grey blocks, green vines and moss hanging from it, a broken top stone, standing",
+ "pilares": "a broken ancient stone ruin pillar with moss and vines, cracked weathered grey stone, standing, some fallen blocks at its base",
+ "barracas": "a canvas camp tent of a tropical island explorer camp, beige patched canvas with wooden poles and ropes, open front flap",
+ "naufragio": "the broken wooden wreck of a sailing ship stranded on a sandy beach, tilted hull with broken planks and ribs, a snapped mast "
+              "with torn sails and ropes, barnacles and seaweed",
+ "runas": "a circular ancient stone rune platform on the ground seen from above, carved glowing cyan runes in a circle, weathered grey "
+          "stone tiles with moss in the cracks, flat",
+ "corais": "a cluster of colorful coral reef and seaweed in shallow turquoise water seen from above, pink, orange and purple corals, small rocks",
  "barco": "a small old wooden rowboat with two oars floating on turquoise water, seen from above at a slight angle, ripples around it",
 }
 def um(k):
@@ -23,5 +33,5 @@ def um(k):
         im.save(os.path.join(D, f"opcoes-{i}.png"))
     return k + " ok"
 if __name__ == "__main__":
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(7) as ex:
         for r in ex.map(um, sys.argv[1:] or list(PECAS)): print(r, flush=True)

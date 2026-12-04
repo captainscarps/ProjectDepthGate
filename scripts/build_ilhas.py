@@ -121,7 +121,13 @@ edge = land & ~ndimage.binary_erosion(land, iterations=3)
 grass[edge] *= .72
 lip = land & ~ndimage.binary_erosion(land, iterations=1)
 grass[lip] = [52, 58, 40]
-tuf = (noise(h2, w2, 1, 71) > .965) & land & ~lip; grass[tuf] = [58, 96, 34]
+for g_ in G["rooms"]:
+    if g_["id"] != "rio-12": continue
+    q = g_["rect"]; X0, Y0, X1, Y1 = (q["x"] - 2) * T // S, (q["y"] + q["h"] * .42) * T // S, (q["x"] + q["w"] + 2) * T // S, (q["y"] + q["h"] + 3) * T // S
+    sand = land & (xx >= X0) & (xx < X1) & (yy >= Y0 + (noise(h2, w2, 10, 81) * 16).astype(int)) & (yy < Y1)
+    sc_ = np.array([226, 200, 142]) + ((noise(h2, w2, 2, 82) - .5) * 30)[..., None]
+    grass[sand] = sc_[sand]; grass[sand & lip] = [150, 126, 86]
+tuf = (noise(h2, w2, 1, 71) > .965) & land & ~lip & ~(grass[..., 0] > 200); grass[tuf] = [58, 96, 34]
 tuf2 = np.roll(tuf, -1, 0) & land; grass[tuf2] = [140, 190, 80]
 flo = (noise(h2, w2, 1, 72) > .994) & land & ~edge; fc = np.random.RandomState(73).randint(3, size=(h2, w2))
 grass[flo & (fc == 0)] = [232, 70, 62]; grass[flo & (fc == 1)] = [246, 238, 210]; grass[flo & (fc == 2)] = [250, 200, 70]
@@ -138,10 +144,10 @@ for r in rooms:
     for (x0, y0, x1, y1, o) in BR:
         bx, by = (x0 + x1) / 2, (y0 + y1) / 2; rx0, ry0, rx1, ry1 = r["x"] * T / S, r["y"] * T / S, (r["x"] + r["w"]) * T / S, (r["y"] + r["h"]) * T / S
         if o == "h" and ry0 <= by <= ry1 and (abs(x0 - rx1) < 20 or abs(x1 - rx0) < 20):
-            ex = rx1 if abs(x0 - rx1) < 20 else rx0; path |= seg(ex, by, cx, by, 40) | seg(cx, by, cx, cy, 34)
+            ex = rx1 if abs(x0 - rx1) < 20 else rx0; path |= seg(ex, by, cx, by, 30) | seg(cx, by, cx, cy, 24)
         if o == "v" and rx0 <= bx <= rx1 and (abs(y0 - ry1) < 20 or abs(y1 - ry0) < 20):
-            ey = ry1 if abs(y0 - ry1) < 20 else ry0; path |= seg(bx, ey, bx, cy, 40) | seg(bx, cy, cx, cy, 34)
-    path |= seg(cx - 1, cy, cx + 1, cy, 60)
+            ey = ry1 if abs(y0 - ry1) < 20 else ry0; path |= seg(bx, ey, bx, cy, 30) | seg(bx, cy, cx, cy, 24)
+    path |= seg(cx - 1, cy, cx + 1, cy, 44)
 path &= ndimage.binary_erosion(land, iterations=4)
 path &= ~((noise(h2, w2, 5, 61) > .8) & ~ndimage.binary_erosion(path, iterations=3))   # borda quebrada
 # pedras do calçamento: pedras irregulares (Voronoi) com rejunte escuro e luz em cima
@@ -204,11 +210,27 @@ def fits(x, y, w, h, pad=10):
     return free_px[y0:y1, x0:x1].all() and not taken[y0:y1, x0:x1].any()
 def put(im, x, y):   # base (abaixo de tudo)
     base.alpha_composite(im, (int(x - im.width / 2), int(y - im.height))); taken[max(0, int(y - im.height)):int(y), max(0, int(x - im.width / 2)):int(x + im.width / 2)] = True
+RID = {g_["id"]: g_["rect"] for g_ in G["rooms"]}
+# cachoeiras no penhasco de baixo da Corredeira (fora da boca da ponte)
+q = RID["rio-00"]; QX0, QX1, QY1 = q["x"] * T, (q["x"] + q["w"]) * T, (q["y"] + q["h"]) * T
+for k, f in enumerate((.2, .72)):
+    im = load(os.path.join(SRC, "cachoeira", f"opcoes-{(0, 2)[k]}.png"), h=124); x = QX0 + (QX1 - QX0) * f
+    if any(c["x"] * T - 90 < x < (c["x"] + c["w"]) * T + 90 and c["y"] * T >= QY1 - 40 for c in corr): x += 160
+    put(im, x, QY1 + 92)
+# corais em volta da Enseada dos Corais
+q = RID["rio-22"]; CR = [load(os.path.join(SRC, "corais", f"opcoes-{i}.png"), h=hh) for i, hh in ((0, 86), (1, 74), (2, 92), (3, 80))]
+for k in range(3000):
+    if sum(1 for _ in range(0)) or k > 2999: break
+cn = 0
+for k in range(4000):
+    if cn >= 9: break
+    im = CR[rnd.randrange(4)]; x = rnd.randrange(q["x"] * T - 200, (q["x"] + q["w"]) * T + 200); y = rnd.randrange(q["y"] * T - 120, (q["y"] + q["h"]) * T + 260)
+    if 0 < x < PW and 0 < y < PH and fits(x, y, im.width, im.height, 8): put(im, x, y); cn += 1
 # rochas no mar
 ROCK = [load(os.path.join(SRC, "rochas", f"opcoes-{i}.png"), h=hh) for i, hh in ((0, 78), (1, 70), (2, 84), (3, 56), (0, 54), (2, 60))]
 placed = 0
 for k in range(4000):
-    if placed >= 26: break
+    if placed >= 46: break
     im = ROCK[rnd.randrange(len(ROCK))]; x, y = rnd.randrange(40, PW - 40), rnd.randrange(60, PH - 20)
     if fits(x, y, im.width, im.height, 18): put(im, x, y); placed += 1
 # cais e barco na entrada (Margem das Ilhas): à esquerda da sala, na água
@@ -232,12 +254,19 @@ for r in rooms:
     X0, Y0, X1, Y1 = r["x"] * T, r["y"] * T, (r["x"] + r["w"]) * T, (r["y"] + r["h"]) * T
     spots = [(X0 + 8, Y0 + 10), (X1 - 8, Y0 + 10), (X0 + 4, Y1 - 6), (X1 - 4, Y1 - 6)]
     spots += [(X0 + (X1 - X0) * f, Y0 + 6) for f in (.3, .7)]
+    def perto_ponte(x, y):   # não tapa a boca das pontes
+        for c in corr:
+            cx0, cy0, cx1, cy1 = c["x"] * T, c["y"] * T, (c["x"] + c["w"]) * T, (c["y"] + c["h"]) * T
+            if cx0 - 110 < x < cx1 + 110 and cy0 - 110 < y < cy1 + 130: return True
+        return False
     for i, (x, y) in enumerate(spots):
+        if perto_ponte(x, y): continue
         if i < 4 and rnd.random() < .85:
             n = rnd.randrange(4); FRONT.append([int(x), int(y), ftex(f"rib-p{n}", PALM[n]), 1])
         else:
             n = rnd.randrange(4); FRONT.append([int(x), int(y), ftex(f"rib-p{4 + n}", BAN[n]), 1])
-    for f in (.18, .5, .82):   # juncos na beira de baixo (sobre o penhasco)
+    for f in (.18, .5, .82):   # juncos (fora da boca das pontes)
+        if perto_ponte(X0 + (X1 - X0) * f, Y1): continue
         n = rnd.randrange(4); FRONT.append([int(X0 + (X1 - X0) * f + rnd.randrange(-20, 20)), int(Y1 + 4), ftex(f"rib-p{8 + n}", MAR[n]), 1])
 # barris, caixotes e bandeira no cais
 FRONT.append([int(dx + 40), int(dy + 6), ftex("rib-p12", load(os.path.join(A, "props", "barrel.png"), h=34)), 1])
@@ -250,6 +279,7 @@ for x, y, t_, s in FRONT:
     w = FT[t_].width * .55; sd.ellipse([x - w / 2, y - 7, x + w / 2, y + 5], fill=(0, 0, 0, 70))
 base.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2)))
 
+for k, (pth, hh) in json.load(open(os.path.join(SRC, "ilhas_props.json"))).items(): FT[k] = load(os.path.join(ROOT, pth), h=hh)
 os.makedirs(OUT, exist_ok=True); Z = 512; cols, rows = math.ceil(PW / Z), math.ceil(PH / Z)
 for y in range(rows):
     for x in range(cols):

@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.228 · cache ded-web-v6.30.9-ilhas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.229 · cache ded-web-v6.31.0-arquipelago)
+
+P216.229 — ILHAS AMPLIADAS: ARQUIPÉLAGO 3×3 COM TEMAS
+- Mapa 72×42 → 96×72 blocos, 6 → 9 ilhas maiores ligadas por 11 pontes (scripts/build_ilhas_fase.py reescreve a fase no
+  bundle e grava a geometria). Salas antigas mantêm nome, inimigos e enfeites (posições proporcionais) e ganham 1–2
+  inimigos; novas: Ruínas Submersas, Praia do Naufrágio e Enseada dos Corais. Portão do chefe entre o Rochedo Partido e
+  a Ilha da Górgona; desafios, selos (agora 3) e relicário continuam distribuídos pelo jogo.
+- Temas (peças novas do PixelLab): Corredeira com cachoeiras no penhasco; Remanso Calmo com barracas, fogueira, barris e
+  caixotes; Pedra do Eco e Ruínas Submersas com arcos e pilares em ruína; Praia do Naufrágio com areia e o navio
+  encalhado; Enseada dos Corais com corais no mar; Ilha da Górgona com círculo de runas (a Górgona nasce no centro),
+  arco, bandeiras e pilares. Objetos dentro das salas são enfeites sólidos (colisão e profundidade pela altura).
+- Caminhos de pedra mais finos; palmeiras e juncos não tapam mais a boca das pontes.
 
 P216.228 — ILHAS NO ESTILO ARQUIPÉLAGO TROPICAL (PROTÓTIPO)
 - Novo chão "assado" das Ilhas (scripts/build_ilhas.py → newmaps/rib-*.png): água turquesa (rasa perto das ilhas, funda
