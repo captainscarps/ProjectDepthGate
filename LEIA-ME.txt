@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.225 · cache ded-web-v6.30.6-demonios)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.226 · cache ded-web-v6.30.7-dragao-palido)
+
+P216.226 — DRAGÃO PÁLIDO REFEITO
+- O chefe do Vulcão de Cinzas era o desenho do dragão de basalto ("vulcao") só recolorido de cinza. Agora tem desenho
+  próprio (conceito 3: escamas cinza-cinza rachadas com linhas de brasa, coroa de chifres, olhos de fogo e asas rasgadas
+  com bordas em brasa), feito em 256 px com as 9 animações dos dragões (parado, andando, mordida, sopro, cuspe, voo,
+  rugido, dano e morte) — scripts/gerar_palido.py (conceitos) e gerar_dragoes2.py palido; build_dragoes.py monta o atlas
+  em alta e build_dragoes_ret.py o retrato animado do bestiário.
 
 P216.225 — DEMÔNIOS REFEITOS E CHEFES ANIMADOS NO BESTIÁRIO
 - Demônio (conceito 1: bruto vermelho de chifres, braceletes dourados e runa no peito), Demônio Conjurador (3: manto com

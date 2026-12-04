@@ -17,7 +17,8 @@ import dragoes_cores as CORES
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "scripts/art-src/dragoes"); OUT = os.path.join(ROOT, "assets/pixel-art/bosses"); F = 256; K = 2; PAGE = 4096
 # textura → (desenho, paleta ou None)
-TEX = {"boss-dragon3": ("fortaleza", None), "boss-pale-dragon": ("vulcao", CORES.vulcao),
+TEX = {"boss-dragon3": ("fortaleza", None), "boss-pale-dragon": ("palido", None),   # p216.226: desenho próprio (antes "vulcao" recolorido)
+      
        "boss-dg-esmeralda": ("serpe", CORES.VARS["esmeralda"]), "boss-dg-abissal": ("serpe", CORES.VARS["abissal"]),
        "boss-dg-safira": ("classico", CORES.VARS["safira"]), "boss-dg-dourado": ("classico", CORES.VARS["dourado"])}
 def fr(d, n): im = Image.open(os.path.join(SRC, d, n + ".png")).convert("RGBA"); return [im.crop((i * F, 0, i * F + F, F)) for i in range(im.width // F)]

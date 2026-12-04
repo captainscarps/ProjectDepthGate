@@ -1,6 +1,6 @@
 """Dragões refeitos do zero (p216.187) — PixelLab, sem a arte de referência antiga.
 Fontes: scripts/art-src/dragoes/<id>/src.png (conceito 256×256 de generate-image-v2, virado para a direita).
-  fortaleza = Dragão Ancião (Fortaleza) · vulcao = Dragão Pálido (Vulcão; cinza com lava, recolorido no build)
+  fortaleza = Dragão Ancião (Fortaleza) · palido = Dragão Pálido (Vulcão, p216.226; antes "vulcao" recolorido no build)
   serpe / classico = dragões do modo infinito (cores alternativas no build)
 animate-pixminimax, direção leste (o jogo espelha). Saída: scripts/art-src/dragoes/<id>/<anim>.png (tiras 256×256).
 Uso: PIXELLAB_API_KEY=... python3 scripts/gerar_dragoes2.py <id> [anim…]"""
@@ -17,6 +17,8 @@ SUBJ = {
           "golden-yellow belly, huge wings with orange membranes and a long whip tail",
  "vulcao": "a monstrous volcanic dragon of dark basalt rock with glowing lava veins, burning ember eyes, jagged rock spikes along "
            "the spine and tattered charred wings with fire glowing through the holes",
+ "palido": "a huge pale ash-grey dragon with cracked grey stone scales and thin glowing orange ember lines, a horned head with a crown of "
+            "dark horns and burning orange eyes, jagged spikes along the spine, big tattered ash-grey wings with smoldering edges and a long spiked tail",   # p216.226
  "classico": "a bulky muscular red dragon with bright red scales, a cream ridged belly, two long ivory horns, big bat wings with "
              "orange membranes, a spiked back ridge and a long tail",
 }
