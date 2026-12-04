@@ -8516,7 +8516,15 @@ class __BookScene extends j.Scene {
       e.boss && (sc = fit(bb, 1) * .96);   // p216.222: chefe sempre preenche a moldura (antes os dragões gigantes encolhiam todos os outros chefes)
       const sp = this.add.sprite(0, 0, tex, 0).setOrigin(0, 0).setScale(sc);
       sp.setPosition(Math.round(bx + bw / 2 - (bb.x + bb.w / 2) * sc), Math.round(by + bh - 14 - (bb.y + bb.h) * sc));
-      const an = `${tex}-idle`; this.anims.exists(an) && sp.play(an);
+      const an = `${tex}-idle`;
+      // p216.225: todo chefe se mexe no livro — cria a animação "parado" se ela não existir (retrato animado dos dragões:
+      // todos os quadros do retrato; Sereias e outros carregados à parte: quadros "idle" da ficha)
+      if (!this.anims.exists(an)) try {
+        const T = this.textures.get(tex), nF = T.frameTotal - 1, idl = d.anims?.idle;
+        if (/-ret$/.test(tex) && nF > 2) this.anims.create({ key: an, frames: this.anims.generateFrameNumbers(tex, { start: 0, end: nF - 1 }), frameRate: 6, repeat: -1 });
+        else if (idl?.frames?.length > 1 && idl.frames.every(f => T.has(f))) this.anims.create({ key: an, frames: idl.frames.map(f => ({ key: tex, frame: f })), frameRate: idl.frameRate || 7, repeat: -1 });
+      } catch (x) {}
+      this.anims.exists(an) && sp.play(an);
       L.add(sp);
     } else this.T(L, bx + bw / 2, by + bh / 2 - 12, "?", 26, __BK_FAINT, { ox: .5, st: "bold" });
     // descrição
@@ -29693,7 +29701,7 @@ window.__nvDbg = { cp: (S, p) => { S.__nvSt.p = p; __nvCp(S, p) }, bow: S => __n
    Necromante) e as folhas das cenas de teste de desenvolvimento. */
 /* p216.206: folhas antigas dos inimigos refeitos (as fichas usam <textura>-v2; as travessias ainda usam goblin, orc, harpia,
    fantasma, esqueleto e esqueleto guerreiro antigos, que continuam) */
-const __DEAD_OLD = new Set(["necro-shade", "gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-pumpkin-scarecrow", "gw-mummy", "gw-witch", "gw-werewolf", "gw-stitched-brute", "gw-vampire", "mb-magma-brute", "mb-cinder-stalker", "mb-ash-spirit", "mb-crystal-sage", "mb-meteoro", "mb-basalt-colossus", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-goblin", "mk3e-frost-goblin-archer", "mk3e-orc-warrior", "mk3e-orc-brute", "mk3e-fire-elemental", "mk3e-ice-elemental", "mk3e-cyclops", "mk3e-frost-demon", "mk3e-troll", "mk3e-yeti", "mk3e-frost-wolf", "mk3e-wyrmling-frost", "mk3e-skeleton-archer", "mk3e-skeleton-mage", "nf-skeleton-legion", "mk3e-ice-skeleton", "nf-skeleton-sharp", "nf-skeleton-spear", "necro-servant", "mk3e-wyrmling", "mk3e-wyrmling-shadow", "mk3e-drake", "mk3e-dragon-priest", "mk3e-dragon-knight", "mk3e-cursed-ent2", "mk3e-cursed-ent1", "mk3e-cursed-ent3", "enemy-mimic", "nf-anubis", "nf-manticore", "nf-revived-statue", "nf-pyro-cultist"]);   // p216.207: + Fortaleza dos Dragões
+const __DEAD_OLD = new Set(["mk3e-demon", "mk3e-demon-caster", "enemy-shadow-demon1", "enemy-shadow-demon2", "necro-shade", "gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-pumpkin-scarecrow", "gw-mummy", "gw-witch", "gw-werewolf", "gw-stitched-brute", "gw-vampire", "mb-magma-brute", "mb-cinder-stalker", "mb-ash-spirit", "mb-crystal-sage", "mb-meteoro", "mb-basalt-colossus", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-goblin", "mk3e-frost-goblin-archer", "mk3e-orc-warrior", "mk3e-orc-brute", "mk3e-fire-elemental", "mk3e-ice-elemental", "mk3e-cyclops", "mk3e-frost-demon", "mk3e-troll", "mk3e-yeti", "mk3e-frost-wolf", "mk3e-wyrmling-frost", "mk3e-skeleton-archer", "mk3e-skeleton-mage", "nf-skeleton-legion", "mk3e-ice-skeleton", "nf-skeleton-sharp", "nf-skeleton-spear", "necro-servant", "mk3e-wyrmling", "mk3e-wyrmling-shadow", "mk3e-drake", "mk3e-dragon-priest", "mk3e-dragon-knight", "mk3e-cursed-ent2", "mk3e-cursed-ent1", "mk3e-cursed-ent3", "enemy-mimic", "nf-anubis", "nf-manticore", "nf-revived-statue", "nf-pyro-cultist"]);   // p216.207: + Fortaleza dos Dragões
 const __DEAD_TEX = /^(boss-witch(-v2)?|mk4b-(shadow_assassin|warlock)(-.*)?|barco-(warrior|archer|mage|necromancer|druid|shaman|rogue|berserker|hunter)|np-(hero|warrior|archer|mage|ghoul|tiles)|ab-w|hero-art-.*)$/;
 { const LP = j.Loader.LoaderPlugin.prototype, A0 = LP.addFile;
   LP.addFile = function (f) { const L = (Array.isArray(f) ? f : [f]).filter(x => !(x && (__DEAD_TEX.test(x.key) || __DEAD_OLD.has(x.key)))); return L.length ? A0.call(this, L) : void 0 } }
@@ -29776,7 +29784,7 @@ function __bossNeed(S, texs, ret) {   // texs: lista de texturas de chefe (null 
   const L = S.load; let n = 0; __hBypass++; __bossHdReg();
   try { for (const [k, d] of __BDEF) { if (texs && !texs.some(t => k === t || k.startsWith(t + "-"))) continue;
     if (__BHD.has(k)) { const base = String(d.url).replace(/[?#].*$/, "").replace(/\.png$/, "");
-      if (ret) { S.textures.exists(k + "-ret") || (L.image(k + "-ret", base + "-ret.png"), n++); continue }
+      if (ret) { S.textures.exists(k + "-ret") || (L.spritesheet(k + "-ret", base + "-ret.png", { frameWidth: 256, frameHeight: 256 }), n++); continue }   // p216.225: retrato animado (8 quadros)
       if (!texs || S.textures.exists(k)) continue; L.multiatlas(k, base + ".json", base.replace(/[^/]*$/, "")); n++; continue }
     if (S.textures.exists(k)) continue;
     if (d.type === "spritesheet") L.spritesheet(k, d.url, d.cfg); else if (d.type === "image") L.image(k, d.url); else continue; n++ } } finally { __hBypass-- }
@@ -31644,8 +31652,10 @@ const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-ass
   "enemy-mimic": 87,
   // p216.213: Deserto Esquecido — antes pequenos (Anúbis 35 px na tela, Mantícora 23, Estátua 29); agora Anúbis e Cultista do porte
   // de um orc, a Mantícora como uma fera média e a Estátua bem grande
-  "nf-anubis": 58, "nf-manticore": 90, "nf-revived-statue": 95, "nf-pyro-cultist": 73 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
-const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 , "nf-anubis": 115, "nf-manticore": 103, "nf-revived-statue": 113, "nf-pyro-cultist": 111.5 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
+  "nf-anubis": 58, "nf-manticore": 90, "nf-revived-statue": 95, "nf-pyro-cultist": 73,
+  // p216.225: demônios — bruto ≈ 1,5× um herói, conjurador e demônio das sombras ≈ 1,2×, o voraz ≈ 1,55×
+  "mk3e-demon": 83, "mk3e-demon-caster": 45, "enemy-shadow-demon1": 58, "enemy-shadow-demon2": 75 };   // p216.193: o troll antigo media 33 px (minúsculo); o novo fica ~1/3 maior que o orc
+const __MK_H = { "mk3e-goblin": 101, "mk3e-goblin-archer": 95.5, "mk3e-goblin-assassin": 99, "mk3e-frost-goblin": 89, "mk3e-frost-goblin-archer": 96, "mk3e-orc": 114, "mk3e-orc-warrior": 108.5, "mk3e-orc-brute": 98, "mk3e-fire-elemental": 104.5, "mk3e-ice-elemental": 110, "mk3e-harpy": 80, "mk3e-cyclops": 101, "mk3e-troll": 103, "mk3e-frost-wolf": 104, "mk3e-yeti": 108, "mk3e-frost-demon": 101.5, "mk3e-wyrmling-frost": 92.5 , "mk3e-wyrmling": 96.5, "mk3e-wyrmling-shadow": 102, "mk3e-drake": 90, "mk3e-dragon-priest": 108, "mk3e-dragon-knight": 106 , "mk3e-cursed-ent2": 92, "mk3e-cursed-ent1": 106, "mk3e-cursed-ent3": 120 , "enemy-mimic": 110.5 , "nf-anubis": 115, "nf-manticore": 103, "nf-revived-statue": 113, "nf-pyro-cultist": 111.5, "mk3e-demon": 102.5, "mk3e-demon-caster": 110, "enemy-shadow-demon1": 112.5, "enemy-shadow-demon2": 120 };   // altura (px) do desenho parado, saída de build_inimigos_novos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {

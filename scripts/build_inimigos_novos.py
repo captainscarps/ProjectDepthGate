@@ -21,7 +21,8 @@ ALL = ["mk3e-goblin", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-
        "enemy-mimic",   # p216.212
        "nf-anubis", "nf-manticore", "nf-revived-statue", "nf-pyro-cultist",   # p216.213: Deserto Esquecido
        "enemy-bone-golem",   # p216.219: Golem de Ossos (invocação da Rainha Necromante)
-       "enemy-necro-shade"]   # p216.220: Sombra Invocada
+       "enemy-necro-shade",   # p216.220: Sombra Invocada
+       "mk3e-demon", "mk3e-demon-caster", "enemy-shadow-demon1", "enemy-shadow-demon2"]   # p216.225: demônios
 FLY = {"mk3e-harpy", "enemy-necro-shade"}   # flutuam: o sobe e desce do desenho fica
 os.makedirs(O, exist_ok=True)
 def fr(k, a):

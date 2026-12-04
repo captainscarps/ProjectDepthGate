@@ -361,7 +361,15 @@ class __BookScene extends j.Scene {
       e.boss && (sc = fit(bb, 1) * .96);   // p216.222: chefe sempre preenche a moldura (antes os dragões gigantes encolhiam todos os outros chefes)
       const sp = this.add.sprite(0, 0, tex, 0).setOrigin(0, 0).setScale(sc);
       sp.setPosition(Math.round(bx + bw / 2 - (bb.x + bb.w / 2) * sc), Math.round(by + bh - 14 - (bb.y + bb.h) * sc));
-      const an = `${tex}-idle`; this.anims.exists(an) && sp.play(an);
+      const an = `${tex}-idle`;
+      // p216.225: todo chefe se mexe no livro — cria a animação "parado" se ela não existir (retrato animado dos dragões:
+      // todos os quadros do retrato; Sereias e outros carregados à parte: quadros "idle" da ficha)
+      if (!this.anims.exists(an)) try {
+        const T = this.textures.get(tex), nF = T.frameTotal - 1, idl = d.anims?.idle;
+        if (/-ret$/.test(tex) && nF > 2) this.anims.create({ key: an, frames: this.anims.generateFrameNumbers(tex, { start: 0, end: nF - 1 }), frameRate: 6, repeat: -1 });
+        else if (idl?.frames?.length > 1 && idl.frames.every(f => T.has(f))) this.anims.create({ key: an, frames: idl.frames.map(f => ({ key: tex, frame: f })), frameRate: idl.frameRate || 7, repeat: -1 });
+      } catch (x) {}
+      this.anims.exists(an) && sp.play(an);
       L.add(sp);
     } else this.T(L, bx + bw / 2, by + bh / 2 - 12, "?", 26, __BK_FAINT, { ox: .5, st: "bold" });
     // descrição

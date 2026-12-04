@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.224 · cache ded-web-v6.30.5-raio-beholder)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.225 · cache ded-web-v6.30.6-demonios)
+
+P216.225 — DEMÔNIOS REFEITOS E CHEFES ANIMADOS NO BESTIÁRIO
+- Demônio (conceito 1: bruto vermelho de chifres, braceletes dourados e runa no peito), Demônio Conjurador (3: manto com
+  runas e fogo infernal nas duas mãos), Demônio das Sombras (3: magro, de escuridão, olhos brancos) e Demônio Voraz das
+  Sombras (2: fera de escuridão com crânio e olhos vermelhos) criados em 128 px com andar, parado, golpe, dano e morte
+  (scripts/gerar_demonios.py → build_inimigos_novos.py). Tamanho: bruto ≈ 1,5× um herói, conjurador e sombras ≈ 1,2×,
+  voraz ≈ 1,55×. Folhas antigas apagadas e bloqueadas.
+- Bestiário: os 6 dragões apareciam parados (o livro usava um retrato de 1 quadro para não carregar o atlas pesado). Agora
+  o retrato é a animação "parado" reduzida a 256 px (scripts/build_dragoes_ret.py, 8 quadros, ~2 MB na placa). Partênope
+  também ficava parada (a animação dela só existia no navio); o livro agora cria a animação "parado" de qualquer chefe
+  que não a tenha. Todos os 24 chefes se mexem.
 
 P216.224 — RAIO DO BEHOLDER DE VERDADE
 - O ataque RAY do Beholder Abissal (alcance 240) nunca tinha sido implementado: ao ser escolhido, caía no ataque genérico de
