@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.216 · cache ded-web-v6.29.7-limites)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.217 · cache ded-web-v6.29.8-rainha)
+
+P216.217 — RAINHA NECROMANTE REFEITA
+- Rainha Necromante (chefe da Floresta Morta) criada do zero em 128 px (conceito 1: rainha morta-viva pálida, coroa
+  dourada com chifres, vestido negro e roxo com dourado, capa esfarrapada e cajado com crânio de carneiro e chama
+  violeta) com caminhada, parado, rajada do cajado (preparo e disparo), invocação dos mortos (fase e especial), dano e
+  morte. Folha em 8 colunas (scripts/build_rainha.py) e golpe caprichado (anim/boss-necro-queen-windup/-strike).
+- Tamanho na tela ≈ 150 px (antes ≈ 100). Pés no limite do cenário (limites-cenario.js).
 
 P216.216 — CHEFES E INIMIGOS GRANDES NÃO ENTRAM MAIS NAS PAREDES
 - O corpo físico dos chefes ficava no meio do quadro e os pés da arte bem abaixo: o corpo parava na parede, mas o
