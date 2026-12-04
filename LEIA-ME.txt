@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.220 · cache ded-web-v6.30.1-sombra)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.221 · cache ded-web-v6.30.2-chefes-campanha)
+
+P216.221 — CHEFES DA CAMPANHA REFEITOS: OBSERVADOR E AS DUAS GÓRGONAS
+- O Observador (Castelo de Valdrak, conceito 1): agora é o Rei de Valdrak possuído — armadura negra, capa roxa rasgada,
+  coroa rachada, olho alaranjado aberto no peito, tentáculos e espada negra (antes era só um olho flutuante).
+  Golpe de espada, especial com o olho do peito e tentáculos.
+- Górgona das Ruínas (conceito 4): cabelo de cobras roxas, peitoral de bronze e arco; dispara flechas, especial com o
+  olhar de pedra e vira estátua ao morrer.
+- Górgona da Floresta (Ilhas, conceito 2): armadura de casca e folhas, cauda com musgo e lança com cipós; estocada,
+  especial de cipós espinhosos.
+- Os três em 128 px com andar, parado, golpe (preparo e golpe), dano, morte e especial (scripts/gerar_chefes3.py,
+  scripts/build_chefes3.py). Tamanho próximo dos heróis: Observador ≈ 1,6× e Górgonas ≈ 1,3× a altura de um herói.
 
 P216.220 — SOMBRA INVOCADA REFEITA
 - Sombra Invocada (conceito 1: espectro de fumaça negra com capuz fundo, olhos violeta, garras longas e cauda de fumaça)
