@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.217 · cache ded-web-v6.29.8-rainha)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.218 · cache ded-web-v6.29.9-cemiterio)
+
+P216.218 — RAINHA DO TAMANHO CERTO, SOMBRAS RESISTENTES E CEMITÉRIO SÓ DE ESQUELETOS
+- Rainha Necromante: escala 0,52 (≈ 1,3× a altura de um herói; antes ≈ 3,5×).
+- Resistência por tipo de dano (cemiterio-rainha.js): inimigo com data_.resist recebe o dano físico ou mágico
+  multiplicado e mostra "RESISTE A GOLPES" / "RESISTE À MAGIA". Sombra Invocada: recebe 25% do dano físico.
+  Golem de Ossos (resiste a magia) entra quando a arte for escolhida; a Rainha já está preparada para invocá-lo na fase 2.
+- Inimigos do cemitério (zumbi, coveiro, sudário, espantalho, múmia, bruxa, lobisomem, abominação e vampiro) saíram do
+  jogo e as folhas foram apagadas. Floresta da Cripta, cemitério do Infinito e invocações da Bruxa agora usam esqueletos
+  variados (comum, guerreiro, lanceiro, arqueiro, mago, atirador e legionário); o Ceifador invoca fantasmas. A folha da
+  bruxa fica só como base da Velha (gw-crone2).
 
 P216.217 — RAINHA NECROMANTE REFEITA
 - Rainha Necromante (chefe da Floresta Morta) criada do zero em 128 px (conceito 1: rainha morta-viva pálida, coroa

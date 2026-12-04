@@ -55,10 +55,10 @@ try { Object.assign(__BEL, { CERBERUS_ROT: "poison", WITCH_CRONE: "poison" }) } 
     rooms: [
       { id: "cr-00", name: "Clareira do Portal", rect: { x: 4, y: 18, w: 12, h: 10 }, ambient: .55, walls: [], enemies: [], decor: [st("gy-statue3", 6, 20), st("gy-statue7", 13, 26)] },
       { id: "cr-01", name: "Túmulos Revirados", rect: { x: 22, y: 16, w: 14, h: 12 }, ambient: .5, walls: [], decor: [st("gy-statue2", 24, 18), st("gy-statue5", 33, 18), st("gy-statue9", 24, 25), st("gy-statue11", 33, 25)],
-        enemies: [{ type: "GW_ZOMBIE", col: 26, row: 19 }, { type: "GW_ZOMBIE", col: 31, row: 24 }, { type: "GW_SKELETON_GRAVEDIGGER", col: 32, row: 20 }, { type: "GW_ZOMBIE", col: 25, row: 24 }] },
+        enemies: [{ type: "SKELETON_WARRIOR", col: 26, row: 19 }, { type: "SKELETON", col: 31, row: 24 }, { type: "SKELETON_ARCHER", col: 32, row: 20 }, { type: "SKELETON_SPEARMAN", col: 25, row: 24 }] },
       { id: "cr-02", name: "Cabana na Névoa", rect: { x: 21, y: 2, w: 16, h: 9 }, ambient: .48, walls: [], enemies: [], decor: [], wqCabin: !0 },
       { id: "cr-03", name: "Portões dos Mortos", rect: { x: 42, y: 15, w: 14, h: 14 }, ambient: .45, walls: [], decor: [st("gy-statue14", 44, 17), st("gy-statue16", 53, 17), st("gy-statue18", 44, 27), st("gy-statue20", 53, 27)],
-        enemies: [{ type: "GW_ZOMBIE", col: 45, row: 19 }, { type: "GW_SHEET_GHOST", col: 52, row: 19 }, { type: "GW_SKELETON_GRAVEDIGGER", col: 47, row: 25 }, { type: "GW_PUMPKIN_SCARECROW", col: 51, row: 24, elite: !0 }] },
+        enemies: [{ type: "SKELETON_LEGIONARY", col: 45, row: 19 }, { type: "SKELETON_MAGE", col: 52, row: 19 }, { type: "SKELETON_SHARPSHOOTER", col: 47, row: 25 }, { type: "SKELETON_WARRIOR", col: 51, row: 24, elite: !0 }] },
       { id: "cr-04", name: "Covil da Podridão", rect: { x: 61, y: 12, w: 18, h: 20 }, ambient: .42, walls: [], enemies: [], decor: [st("gy-statue22", 63, 14), st("gy-statue24", 76, 14)], boss: "CERBERUS_ROT", bossCol: 70, bossRow: 20 },
       { id: "cr-int", name: "Dentro da Cabana", rect: { x: 4, y: 36, w: 10, h: 7 }, ambient: .62, walls: [], enemies: [], decor: [], interior: !0 },
     ],
@@ -540,8 +540,8 @@ function __wqWitchAI(S, b) {
   const summon = (p2) => {
     const alive = (S.enemies?.getChildren?.() ?? []).filter((e) => e.__summon && e.active && !e.dead);
     if (alive.length >= (p2 ? 5 : 3)) return;
-    const wolf = alive.some((e) => /^gw-werewolf(-v2)?$/.test(e.data_?.texture || ""));
-    const types = p2 && !wolf ? ["GW_WEREWOLF", "GW_SHEET_GHOST"] : p2 ? ["GW_SKELETON_GRAVEDIGGER", "GW_SHEET_GHOST"] : [Math.random() < .5 ? "GW_SKELETON_GRAVEDIGGER" : "GW_SHEET_GHOST"];
+    const wolf = alive.some((e) => e.typeKey === "SKELETON_LEGIONARY");
+    const types = p2 && !wolf ? ["SKELETON_LEGIONARY", "SKELETON_ARCHER"] : p2 ? ["SKELETON_WARRIOR", "SKELETON_MAGE"] : [Math.random() < .5 ? "SKELETON_WARRIOR" : "SKELETON_ARCHER"];
     try { __FX.ring(S, b.x, b.y, 0x7ad84a, 90, 500, b.y + 4) } catch (e) {}
     types.forEach((ty, k) => {
       const a = Math.random() * 6.28, r = 70 + Math.random() * 50, x = b.x + Math.cos(a) * r, y = b.y + Math.sin(a) * r;

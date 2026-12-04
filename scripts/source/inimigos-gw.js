@@ -6,7 +6,9 @@
    Folha nova <textura>-v2: linha 0 andando, 1 parado, 2 golpe (0–3 preparo, 4–7 ataque); quadros de 64 px.
    p216.188: refeitos em 128 px com movimentos completos (scripts/gerar_inimigos_gw2.py): + linha 3 dano (4 quadros) e
    linha 4 morte (8). A Bruxa das Sepulturas agora voa na vassoura e lança o feitiço verde com a mão.   */
-const __GW_V2 = ["gw-zombie", "gw-skeleton-gravedigger", "gw-sheet-ghost", "gw-pumpkin-scarecrow", "gw-mummy", "gw-witch", "gw-werewolf", "gw-stitched-brute", "gw-vampire"];
+// p216.218: os inimigos do cemitério saíram do jogo (o cemitério agora só tem esqueletos); fica só a folha da bruxa,
+// base da Velha (gw-crone2, witch-quest.js)
+const __GW_V2 = ["gw-witch"];
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   for (const d of Object.values(ee)) {
