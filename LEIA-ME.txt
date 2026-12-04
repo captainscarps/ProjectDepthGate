@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.223 · cache ded-web-v6.30.4-chefes-finais)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.224 · cache ded-web-v6.30.5-raio-beholder)
+
+P216.224 — RAIO DO BEHOLDER DE VERDADE
+- O ataque RAY do Beholder Abissal (alcance 240) nunca tinha sido implementado: ao ser escolhido, caía no ataque genérico de
+  onda (sem raio definido) e só o raio desenhado na animação — curto, preso ao quadro — aparecia, sem chegar ao herói.
+- Novo beholder-raio.js: com o herói entre 90 px e o alcance, o Beholder prefere o raio (60%); marca a faixa no chão
+  durante o aviso, o olho acende, e dispara um feixe vermelho do olho até o fim do alcance; quem estiver na faixa leva dano.
 
 P216.223 — ÚLTIMOS CHEFES REFEITOS
 - Elyndra, a Devoradora de Selos (conceito 1): armadura prateada e carmesim rachada, cabelo de chamas, selos rúnicos
