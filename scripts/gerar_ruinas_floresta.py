@@ -26,6 +26,13 @@ SALAS = {
    ((186, 186, 326, 272), "a crossroads of old cracked ancient stone paving slabs half buried in the dirt paths, moss and grass between the stones", False),
    ((334, 262, 456, 360), "a giant fallen stone head of an ancient king statue lying on its side in the grass, cracked, covered in moss and roots", True),
    ((56, 262, 172, 350), "a ruined ancient stone altar with a cracked top slab, moss, ivy and small mushrooms around it", True)]),
+ "salao": ((752, 816), [   # sala de pedra (parte de cima): base é captura do jogo sem luz/personagens
+   ((0, 52, 250, 116), "an ancient stone brick temple wall with big cracks, thick tree roots breaking through the bricks, green moss in the joints and faded carved runic inscriptions", False),
+   ((262, 52, 512, 116), "an ancient stone brick temple wall with a broken hole letting light in, hanging ivy vines, water trickling down leaving wet dark stains, moss", False),
+   ((196, 112, 316, 176), "a cracked ancient stone throne on a small stepped dais against the wall, covered in moss and creeping roots, top-down", True),
+   ((56, 156, 140, 346), "two broken ancient stone columns standing in a temple hall, moss and roots wrapped around them, fallen stone chunks at their base, top-down", True),
+   ((374, 156, 458, 346), "two broken ancient stone columns standing in a temple hall, ivy wrapped around them, cracked capitals, top-down", True),
+   ((168, 236, 344, 360), "a faded cracked ancient circular stone mosaic on the temple floor, grass and small ferns growing through the cracks, fallen leaves, top-down", False)]),
  "trilha": ((752, 2048), [
    ((222, 330, 316, 444), "wide ancient cracked stone stairs going down along a forest path, moss and ferns on the sides", False),
    ((330, 326, 410, 404), "a toppled ancient stone obelisk with faded carved runes lying in the grass, mossy and cracked", True),
