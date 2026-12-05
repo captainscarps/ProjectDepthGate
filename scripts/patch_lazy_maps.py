@@ -20,7 +20,7 @@ while T in s:
     b = s.index(T, a + 1)
     s = s[:a] + s[b + len(T):]
 SRC = r'''
-const __LZ_RE=/^(vcb|dsb|bqb|rib|mtb|gsb|frb|frt|rfb|cab)-\d+-\d+$|^gsb-ext$/;window.__LAZY=window.__LAZY||[];
+const __LZ_RE=/^(vcb|dsb|bqb|rib|rub|mtb|gsb|frb|frt|rfb|cab)-\d+-\d+$|^gsb-ext$/;window.__LAZY=window.__LAZY||[];
 {const P0=bo.prototype.preload;bo.prototype.preload=function(){const ld=this.load,orig=ld.image;ld.image=function(k,u,...r){if(typeof k==="string"&&typeof u==="string"&&__LZ_RE.test(k)){window.__LAZY.push([k,u]);return ld}return orig.call(ld,k,u,...r)};try{return P0.apply(this,arguments)}finally{ld.image=orig}};
  const C0=bo.prototype.create;bo.prototype.create=function(){const r=C0?.apply(this,arguments);try{const G=this.game;if(window.__LAZY.length&&!G.scene.getScene("LazyMaps")){G.scene.add("LazyMaps",__LazyMaps,!0);G.scene.sendToBack("LazyMaps")}}catch(e){}return r}}
 class __LazyMaps extends j.Scene{constructor(){super("LazyMaps")}
@@ -29,7 +29,7 @@ class __LazyMaps extends j.Scene{constructor(){super("LazyMaps")}
 /* a fase espera os mapas que ainda não chegaram */
 /* só os mapas DESTA fase (antes esperava todos os mapas do jogo: no celular, com a rede lenta, a tela ficava preta
    por muito tempo ao continuar um jogo salvo). Mostra "Carregando…" com barra e nunca fica presa num download travado. */
-const __LZ_LV={forest:["frb","frt"],castle:["cab"],fortress:["cab"],bosque:["bqb"],rio:["rib"],morta:["mtb"],temple:["dsb"],vulcao:["vcb"],glacial:["gsb"],ruins:["rfb"]};
+const __LZ_LV={forest:["frb","frt"],castle:["cab"],fortress:["cab"],bosque:["bqb"],rio:["rib"],morta:["mtb"],temple:["dsb"],vulcao:["vcb"],glacial:["gsb"],ruins:["rub"]};
 Sd.prototype.preload=function(){const S=this,D=S.scene.settings.data||{},lv=D.levelId??D.restore?.campaign?.levelId,need=!D.endless&&__LZ_LV[lv],L=[];
  for(const[k,u]of window.__LAZY||[]){if(S.textures.exists(k))continue;if(need&&!need.includes(k.split("-")[0]))continue;L.push([k,u])}
  /* o carregador de fundo (LazyMaps) pode estar com estes mesmos mapas na fila: tira de lá para não baixar duas vezes

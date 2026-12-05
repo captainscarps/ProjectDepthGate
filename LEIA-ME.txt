@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.231 · cache ded-web-v6.31.2-direcao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.232 · cache ded-web-v6.31.3-ruinas)
+
+P216.232 — RUÍNAS ANTIGAS NO ESTILO BOSQUE MORTO COM RUÍNAS
+- Novo chão "assado" da fase inteira (scripts/build_ruinas.py → newmaps/rub-*.png; antes: paredes de masmorra em cima e
+  floresta verde embaixo): calçamento de pedra escura irregular nas salas de pedra e trilhas de terra com pedras na parte
+  da floresta, folhas vermelhas secas, bordas orgânicas, névoa baixa e chão de floresta morta fora das salas.
+- Peças novas do PixelLab (scripts/gerar_ruinas.py): árvores mortas retorcidas (com musgo, e algumas com lanterna e
+  crânio), muros de pedra em ruína no alto das salas, arcos com escada e velas (Arena, Salão dos Antigos, Templo, Pátio),
+  portão de ferro com lanternas e bandeiras na chegada, carroça quebrada no Pátio (sólida), samambaias vermelhas e um
+  riacho verde-azulado com ponte de tábuas onde cruza o caminho. Obstáculos soltos que já existiam viram pilares de pedra
+  (salas de pedra) ou árvores (floresta) no mesmo lugar. Vaga-lumes e névoa que se movem.
+- Salas, corredores, inimigos e desafios não mudaram.
 
 P216.231 — INIMIGOS NÃO ANDAM MAIS DE COSTAS
 - Conferidos os 63 inimigos do bestiário (folha parada, golpe e o lado para onde o jogo vira cada um ao perseguir o herói).
