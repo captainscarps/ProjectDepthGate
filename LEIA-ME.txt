@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.243 · cache ded-web-v6.32.4-inimigos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.244 · cache ded-web-v6.32.5-npcs)
+
+P216.244 — REVISITA COM VOLTA E CONFIRMAÇÃO, NPCs NO TAMANHO CERTO, ANÚBIS, DIÁLOGO SEM LAÇO
+- Peças do templo/floresta das Ruínas (árvore, escombros, fragmentos… de 128 px reduzidos) destoavam do cenário e da
+  resolução do jogo: desligadas (ruinas-templo.js fica parado); as salas de pedra e a floresta voltam aos objetos
+  originais, com o chão original.
+- Revisita: o cristal já é do herói e não cai de novo, então a fase não voltava ao Refúgio. Ao derrotar o chefe, a
+  Guardiã abre um portal de volta ao lado do herói ("Voltar ao Refúgio"), com tempo de pegar o saque.
+- Menu de portais: escolher um portal abre "Entrar em …?" com ENTRAR / VOLTAR; e o menu ignora o toque/tecla/botão
+  do controle que fechou o diálogo (0,45 s, e botão de controle ainda apertado não conta) — antes já escolhia sozinho.
+- Diálogo em laço: o mesmo botão que fechava a última fala reabria a conversa. Ao fechar qualquer diálogo, a
+  interação trava por ~0,45 s.
+- NPCs: escala calculada pela altura visível do desenho (Bispo, Freira, Menino, Carcereiro, Gaspar, Alline e os
+  moradores do Refúgio) — todos do tamanho do herói e da Guardiã (npc-tamanho.js).
+- Anúbis (chefe do Deserto): andava e preparava o golpe olhando para trás; quadros espelhados (só o golpe já estava
+  certo).
 
 P216.243 — INIMIGOS SEM "PULO" AO ATACAR, LADO CERTO E FLORESTA DAS RUÍNAS SEM REMENDOS
 - "Pulo" ao atacar: golpes antigos (estocada do Lanceiro Esquelético, pancada no chão do Orc Bruto, Yeti, Estátua

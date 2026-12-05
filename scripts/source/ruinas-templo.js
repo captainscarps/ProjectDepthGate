@@ -18,7 +18,7 @@ const __RT_BIG = [   // a posição é ajustada para dentro se o desenho encosta
   ["templo", 1776, 1176, "rt-escombros", 70], ["arena-colosso", 686, 330, "rt-arvore", 40], ["arena-colosso", 1334, 360, "rt-escombros", 70]];
 { const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
     try { const L = this.load, op = L.path; L.setPath("");
-      for (const k of __RT_KEYS) this.textures.exists("rt-" + k) || L.image("rt-" + k, `assets/pixel-art/ruins-temple/rt-${k}.png`);
+      if (window.__rtOn) for (const k of __RT_KEYS) this.textures.exists("rt-" + k) || L.image("rt-" + k, `assets/pixel-art/ruins-temple/rt-${k}.png`);
       L.setPath(op) } catch (e) {}
     return r } }
 function __rtRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
@@ -90,5 +90,7 @@ function __rtTemplo(S) {
   const sal = rooms.find(r => r.id === "salao-antigos");
   sal && S.add.image((sal.rect.x + sal.rect.w / 2) * dt, (sal.rect.y + sal.rect.h / 2 + .5) * dt, "rt-mosaico").setDepth(1.4) }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
-    try { this.levelId === "ruins" && !this.endlessRun?.() && __rtTemplo(this) } catch (e) { console.warn("[templo]", e) }
+    // p216.244: DESLIGADO a pedido — as peças (128 px reduzidas) destoavam do cenário natural e da resolução do jogo.
+    // Salas de pedra e floresta das Ruínas voltam aos objetos originais. O código fica para referência.
+    if (window.__rtOn) try { this.levelId === "ruins" && !this.endlessRun?.() && __rtTemplo(this) } catch (e) { console.warn("[templo]", e) }
     return r } }

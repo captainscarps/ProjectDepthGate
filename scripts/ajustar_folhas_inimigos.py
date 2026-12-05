@@ -22,12 +22,15 @@ ESPELHAR = {
     "mb-basalt-colossus": SEM_GOLPE,     # Colosso de Basalto: anda para a esquerda, soca para a direita
     "mb-meteoro": list(range(16, 20)),   # Meteoro: só o preparo arremessava para a esquerda
 }
+# p216.244: segunda rodada (só estes; a marca evita repetir os de cima)
+ESPELHAR2 = {"nf-anubis": list(range(20)) + list(range(24, 40))}   # Anúbis (chefe do Deserto): só o golpe olhava para a direita
 done = json.load(open(MARK)) if os.path.exists(MARK) else {}
 def feet(c):
     ys = np.nonzero(c[..., 3] > 60)[0]; return int(ys.max()) if len(ys) else None
 for f in sorted(os.listdir(D)):
     k = f[:-4]
-    if done.get(k): continue
+    if done.get(k) and not (k in ESPELHAR2 and not done.get(k + ':2')): continue
+    if done.get(k): ESPELHAR[k] = ESPELHAR2[k]
     a = np.array(Image.open(os.path.join(D, f)).convert("RGBA")); H, W = a.shape[:2]; cols = W // 128
     cell = lambda i: (slice((i // cols) * 128, (i // cols) * 128 + 128), slice((i % cols) * 128, (i % cols) * 128 + 128))
     n = (H // 128) * cols; log = []
@@ -46,5 +49,6 @@ for f in sorted(os.listdir(D)):
             a[cell(i)] = o; moved += 1
         if moved: log.append(f"pés alinhados em {moved} quadros")
     Image.fromarray(a).save(os.path.join(D, f), optimize=True); done[k] = 1
+    if k in ESPELHAR2: done[k + ':2'] = 1
     log and print(k, "·", ", ".join(log))
 os.makedirs(os.path.dirname(MARK), exist_ok=True); json.dump(done, open(MARK, "w"), indent=0)

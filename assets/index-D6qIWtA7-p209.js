@@ -32481,7 +32481,7 @@ const __RT_BIG = [   // a posição é ajustada para dentro se o desenho encosta
   ["templo", 1776, 1176, "rt-escombros", 70], ["arena-colosso", 686, 330, "rt-arvore", 40], ["arena-colosso", 1334, 360, "rt-escombros", 70]];
 { const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
     try { const L = this.load, op = L.path; L.setPath("");
-      for (const k of __RT_KEYS) this.textures.exists("rt-" + k) || L.image("rt-" + k, `assets/pixel-art/ruins-temple/rt-${k}.png`);
+      if (window.__rtOn) for (const k of __RT_KEYS) this.textures.exists("rt-" + k) || L.image("rt-" + k, `assets/pixel-art/ruins-temple/rt-${k}.png`);
       L.setPath(op) } catch (e) {}
     return r } }
 function __rtRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
@@ -32553,7 +32553,9 @@ function __rtTemplo(S) {
   const sal = rooms.find(r => r.id === "salao-antigos");
   sal && S.add.image((sal.rect.x + sal.rect.w / 2) * dt, (sal.rect.y + sal.rect.h / 2 + .5) * dt, "rt-mosaico").setDepth(1.4) }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
-    try { this.levelId === "ruins" && !this.endlessRun?.() && __rtTemplo(this) } catch (e) { console.warn("[templo]", e) }
+    // p216.244: DESLIGADO a pedido — as peças (128 px reduzidas) destoavam do cenário natural e da resolução do jogo.
+    // Salas de pedra e floresta das Ruínas voltam aos objetos originais. O código fica para referência.
+    if (window.__rtOn) try { this.levelId === "ruins" && !this.endlessRun?.() && __rtTemplo(this) } catch (e) { console.warn("[templo]", e) }
     return r } }
 /*__RUTEMPLO__*/
 /*__REVISITA__*/
@@ -32591,7 +32593,8 @@ function __revisitMenu(S) {
     "\"The portals you have crossed still obey me. I can reopen them, to fetch what was left behind or finish what was lost on the way. But the Rupture remembers those who return: each visit makes the region more dangerous.\"",
     "\"Los portales que ya cruzaste aún me obedecen. Puedo reabrirlos, para buscar lo que quedó atrás o terminar lo que se perdió en el camino. Pero la Ruptura recuerda a quien vuelve: cada visita hace la región más peligrosa.\""),
     { align: "center", lineSpacing: 3, wordWrap: { width: W - 44 } }).setOrigin(.5, 0);
-  const items = []; let sel = 0, closed = !1;
+  const items = []; let sel = 0, closed = !1, ask = null, cs = 0, CB = null, lockT = performance.now() + 450;
+  const locked = () => performance.now() < lockT;   // o toque/botão que fechou o diálogo não escolhe nada
   const gx = cx - (cols * bw + (cols - 1) * gap) / 2, gy = y0 + 112;
   done.forEach((id, i) => { const c = i % cols, r = Math.floor(i / cols), bx = gx + c * (bw + gap), by = gy + r * (bh + gap), n = rv[id] || 0;
     const g = ui.add.graphics(), nm = tx(bx + 8, by + 4, __rvName(id), { fontStyle: "bold", fontSize: "9.5px", fixedWidth: bw - 16 });
@@ -32599,32 +32602,56 @@ function __revisitMenu(S) {
     const sub = tx(bx + 8, by + 17, (n ? __L3(`Revisitas: ${n}`, `Revisits: ${n}`, `Revisitas: ${n}`) + " · " : "") + __L3(`Perigo: +${pe}% de vida`, `Danger: +${pe}% health`, `Peligro: +${pe}% de vida`),
       { fontFamily: MONO, fontSize: "7.5px", color: n >= __RV_MAX - 1 ? "#fca5a5" : "#d9c79a", fixedWidth: bw - 16 });
     const z = ui.add.zone(bx + bw / 2, by + bh / 2, bw, bh).setInteractive({ useHandCursor: !0 });
-    z.on("pointerover", () => { sel = i; draw() }); z.on("pointerdown", () => go(i)); R.add([g, z]); R.bringToTop(nm); R.bringToTop(sub);
+    z.on("pointerover", () => { sel = i; draw() }); z.on("pointerdown", () => ask == null && !locked() && go(i)); R.add([g, z]); R.bringToTop(nm); R.bringToTop(sub);
     items.push({ g, bx, by, w: bw, id }) });
   const nb = { bx: cx - 70, by: y0 + H - 32, w: 140 }, ng = ui.add.graphics(); R.add(ng);
   const nt = tx(cx, nb.by + 12, __L3("AGORA NÃO", "NOT NOW", "AHORA NO"), { fontStyle: "bold", fontSize: "9.5px", color: "#d1c7b7" }).setOrigin(.5, .5);
-  const nz = ui.add.zone(cx, nb.by + 12, 140, 24).setInteractive({ useHandCursor: !0 }); nz.on("pointerover", () => { sel = items.length; draw() }); nz.on("pointerdown", () => close()); R.add(nz);
+  const nz = ui.add.zone(cx, nb.by + 12, 140, 24).setInteractive({ useHandCursor: !0 }); nz.on("pointerover", () => { sel = items.length; draw() }); nz.on("pointerdown", () => ask == null && !locked() && close()); R.add(nz);
   function draw() { items.forEach((it, i) => { const on = i === sel; it.g.clear().fillStyle(on ? 0x3a2a12 : 0x1c140b, .96).fillRoundedRect(it.bx, it.by, it.w, bh, 4)
       .lineStyle(on ? 2 : 1, on ? 0xffffff : 0xc9a24a, .9).strokeRoundedRect(it.bx, it.by, it.w, bh, 4) });
     const on = sel === items.length; ng.clear().fillStyle(on ? 0x3a2c1d : 0x241a10, .95).fillRoundedRect(nb.bx, nb.by, nb.w, 24, 4).lineStyle(on ? 2 : 1, on ? 0xffffff : 0x8a7f66, .9).strokeRoundedRect(nb.bx, nb.by, nb.w, 24, 4);
     nt.setColor(on ? "#ffffff" : "#d1c7b7") }
   function shut() { closed = !0; S.__riftModalOpen = !1; ui.input.keyboard?.off("keydown", key); R.destroy() }
-  function close() { if (closed) return; shut(); S.uiOpen = !1; S.physics?.resume?.() }
-  function go(i) { if (closed) return; if (i >= items.length) return close(); const id = items[i].id; shut();
+  function close() { if (closed) return; shut(); S.uiOpen = !1; S.physics?.resume?.(); S.__uiClosedAt = performance.now(); S.__uiClosedF = S.game.loop.frame }
+  // confirmação: escolher um portal abre "Entrar em …?" com ENTRAR / VOLTAR (VOLTAR também com Esc / B)
+  function askOpen(i) { ask = i; cs = 0; lockT = performance.now() + 300; const id = items[i].id, pe = Math.round((__rvHp((rv[id] || 0) + 1) - 1) * 100);
+    CB = ui.add.container(0, 0).setDepth(9975); const w = 300, h = 96, x = cx - w / 2, y = cy - h / 2;
+    const bk = ui.add.rectangle(cx, cy, _ * 1.5, st * 1.5, 0, .45).setInteractive(); bk.on("pointerdown", () => !locked() && askClose());
+    const g = ui.add.graphics().fillStyle(0x140d07, .99).fillRoundedRect(x, y, w, h, 8).lineStyle(2, 0xffd24a, .95).strokeRoundedRect(x, y, w, h, 8);
+    const t = ui.add.text(cx, y + 12, __L3(`Entrar em ${__rvName(id)}?`, `Enter ${__rvName(id)}?`, `¿Entrar en ${__rvName(id)}?`), { fontFamily: SER, fontStyle: "bold", fontSize: "11px", color: "#ffe9a8", stroke: "#0a0604", strokeThickness: 2, align: "center", wordWrap: { width: w - 24 } }).setOrigin(.5, 0);
+    const t2 = ui.add.text(cx, y + 32, __L3(`Inimigos e chefe +${pe}% de vida`, `Enemies and boss +${pe}% health`, `Enemigos y jefe +${pe}% de vida`), { fontFamily: MONO, fontSize: "8px", color: "#fca5a5", stroke: "#0a0604", strokeThickness: 2 }).setOrigin(.5, 0);
+    CB.add([bk, g, t, t2]); CB.btn = [];
+    [[__L3("ENTRAR", "ENTER", "ENTRAR"), cx - 70], [__L3("VOLTAR", "BACK", "VOLVER"), cx + 70]].forEach(([lb, bx], k) => {
+      const bg = ui.add.graphics(), tt = ui.add.text(bx, y + h - 22, lb, { fontFamily: SER, fontStyle: "bold", fontSize: "9.5px", color: "#fff", stroke: "#0a0604", strokeThickness: 2 }).setOrigin(.5, .5);
+      const zz = ui.add.zone(bx, y + h - 22, 116, 24).setInteractive({ useHandCursor: !0 }); zz.on("pointerover", () => { cs = k; drawAsk() }); zz.on("pointerdown", () => { if (locked()) return; cs = k; askOk() });
+      CB.add([bg, tt, zz]); CB.btn.push({ bg, tt, bx, by: y + h - 34 }) });
+    R.add(CB); drawAsk() }
+  function drawAsk() { CB?.btn.forEach((b, k) => { const on = k === cs; b.bg.clear().fillStyle(k ? (on ? 0x3a2c1d : 0x241a10) : (on ? 0x5a3a10 : 0x2e2008), .96).fillRoundedRect(b.bx - 58, b.by, 116, 24, 4)
+      .lineStyle(on ? 2 : 1, on ? 0xffffff : 0xc9a24a, .9).strokeRoundedRect(b.bx - 58, b.by, 116, 24, 4); b.tt.setColor(on ? "#ffffff" : "#d1c7b7") }) }
+  function askClose() { CB?.destroy(); CB = null; ask = null; lockT = performance.now() + 200; draw() }
+  function askOk() { if (cs === 0) go2(ask); else askClose() }
+  function go(i) { if (closed) return; if (i >= items.length) return close(); askOpen(i) }
+  function go2(i) { if (closed) return; const id = items[i].id; shut();
     const n = __rvBump(S, id); S.game.events.emit("ui:banner", __L3(`✦ REVISITANDO: ${__rvName(id).toUpperCase()} ✦`, `✦ REVISITING: ${__rvName(id).toUpperCase()} ✦`, `✦ REVISITANDO: ${__rvName(id).toUpperCase()} ✦`), "#ffd24a");
     __goLevel(S, id, { revisit: n }) }
   const mv = (dx, dy) => { if (sel >= items.length) { if (dy < 0) sel = items.length - 1; draw(); return }
     let c = sel % cols + dx, r = Math.floor(sel / cols) + dy; if (dy > 0 && r * cols + Math.max(0, c) >= items.length) { sel = items.length; draw(); return }
     c = Math.max(0, Math.min(cols - 1, c)); r = Math.max(0, r); sel = Math.min(items.length - 1, r * cols + c); draw() };
   function key(ev) { if (closed) return; const k = ev.key; let h = !0;
+    if (locked()) { ev.stopImmediatePropagation?.(); return }
+    if (ask != null) { if (k === "ArrowLeft" || k === "a" || k === "A" || k === "ArrowRight" || k === "d" || k === "D") { cs = 1 - cs; drawAsk() }
+      else if (k === "Enter" || k === " " || k === "e" || k === "E") askOk(); else if (k === "Escape" || k === "Backspace" || k === "q" || k === "Q") askClose(); else h = !1;
+      h && ev.stopImmediatePropagation?.(); return }
     if (k === "ArrowLeft" || k === "a" || k === "A") mv(-1, 0); else if (k === "ArrowRight" || k === "d" || k === "D") mv(1, 0);
     else if (k === "ArrowUp" || k === "w" || k === "W") mv(0, -1); else if (k === "ArrowDown" || k === "s" || k === "S") mv(0, 1);
     else if (k === "Enter" || k === " " || k === "e" || k === "E") go(sel); else if (k === "Escape" || k === "Backspace" || k === "q" || k === "Q") close(); else h = !1;
     h && ev.stopImmediatePropagation?.() }
-  ui.input.keyboard?.on("keydown", key); dim.on("pointerdown", () => close());
-  let prev = {}; const poll = () => { if (closed) return; try { const p = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected);
+  ui.input.keyboard?.on("keydown", key); dim.on("pointerdown", () => ask == null && !locked() && close());
+  let prev = null; const poll = () => { if (closed) return; try { const p = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected);
       if (p) { const b = i => !!p.buttons[i]?.pressed, ax = p.axes[0] || 0, ay = p.axes[1] || 0;
         const s = { l: b(14) || ax < -.5, r: b(15) || ax > .5, u: b(12) || ay < -.5, d: b(13) || ay > .5, ok: b(0), no: b(1) || b(9) };
+        if (!prev || locked()) { prev = s; closed || requestAnimationFrame(poll); return }   // botão ainda apertado do diálogo não conta
+        if (ask != null) { (s.l && !prev.l || s.r && !prev.r) ? (cs = 1 - cs, drawAsk()) : s.ok && !prev.ok ? askOk() : s.no && !prev.no && askClose(); prev = s; closed || requestAnimationFrame(poll); return }
         s.l && !prev.l ? mv(-1, 0) : s.r && !prev.r ? mv(1, 0) : s.u && !prev.u ? mv(0, -1) : s.d && !prev.d ? mv(0, 1) : s.ok && !prev.ok ? go(sel) : s.no && !prev.no && close(); prev = s } } catch (e) {}
     closed || requestAnimationFrame(poll) }; requestAnimationFrame(poll);
   draw() }
@@ -32639,9 +32666,31 @@ function __rvScale(S, n) { const k = S?.__rv; if (!k || !n || n.__rvS) return; n
     const r = C0.apply(this, arguments);
     if (this.__rv) try { this.time.delayedCall(1800, () => this.game.events.emit("ui:banner", __L3(`REVISITA ${this.__rv} — INIMIGOS +${Math.round((__rvHp(this.__rv) - 1) * 100)}% DE VIDA`, `REVISIT ${this.__rv} — ENEMIES +${Math.round((__rvHp(this.__rv) - 1) * 100)}% HEALTH`, `REVISITA ${this.__rv} — ENEMIGOS +${Math.round((__rvHp(this.__rv) - 1) * 100)}% DE VIDA`), "#fca5a5")) } catch (e) {}
     return r } }
+// p216.244: numa revisita o cristal já é do herói e não cai de novo — antes a fase não voltava ao Refúgio. Agora, ao
+// derrotar o chefe, a Guardiã abre um portal de volta ao lado do herói (dá tempo de pegar o saque; entra com E/toque).
+function __rvExitPortal(S) {
+  if (!S?.__rv || S.__rvExit || !S.scene.isActive()) return; S.__rvExit = 1;
+  const P = S.player, W = S.dungeon?.wallLayer, ok = (x, y) => !W?.getTileAt(Math.floor(x / dt), Math.floor(y / dt))?.collides;
+  let x = P.x, y = P.y; for (const [dx, dy] of [[0, -34], [34, 0], [-34, 0], [0, 34], [26, -26], [-26, -26]]) if (ok(P.x + dx, P.y + dy) && ok(P.x + dx, P.y + dy + 20)) { x = P.x + dx; y = P.y + dy; break }
+  try { new ha(S, x, y) } catch (e) {}
+  S.effectsRef?.burstTinted?.(x, y, 13214282, 18); S.audioRef?.play?.("sfx-endless-depth-up");
+  S.game.events.emit("ui:banner", __L3("A GUARDIÃ ABRIU UM PORTAL DE VOLTA AO REFÚGIO", "THE GUARDIAN OPENED A PORTAL BACK TO THE REFUGE", "LA GUARDIANA ABRIÓ UN PORTAL DE VUELTA AL REFUGIO"), "#ffd24a");
+  const z = S.add.zone(x, y, 4, 4); z.interactLabel = __L3("Voltar ao Refúgio", "Return to the Refuge", "Volver al Refugio");
+  z.interact = () => { if (S.transitioning) return; __goLevel(S, "forest", { hubReturn: !0, fromLevel: S.levelId }) }; S.dungeon.objects.push(z) }
+{ const C1 = Sd.prototype.create; Sd.prototype.create = function () { const r = C1.apply(this, arguments);
+    if (this.__rv) try { const f = () => this.time.delayedCall(1600, () => __rvExitPortal(this)); this.game.events.on("boss:defeated", f);
+      this.events.once("shutdown", () => this.game.events.off("boss:defeated", f)) } catch (e) {}
+    return r } }
+window.__rvDbg2 = S => __rvExitPortal(S);
 { const SE = Sd.prototype.spawnEnemy; Sd.prototype.spawnEnemy = function () { const n = SE.apply(this, arguments); try { __rvScale(this, n) } catch (e) {} return n } }
 { const SB = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function () { const n = SB.apply(this, arguments); try { __rvScale(this, this.boss); __rvScale(this, this.boss2) } catch (e) {} return n } }
 window.__rvDbg = { menu: S => __revisitMenu(S), get: S => __rvGet(S) };
+// p216.244: diálogo que reabria sozinho — o mesmo toque/tecla que fechava a última fala era lido como "conversar"
+// de novo (laço infinito). Ao fechar qualquer diálogo, a interação fica travada por ~0,45 s (mesma trava do inventário).
+{ const C2 = Sd.prototype.create; Sd.prototype.create = function () { const r = C2.apply(this, arguments);
+    try { const f = () => { this.__uiClosedAt = performance.now() + 100; this.__uiClosedF = this.game.loop.frame };
+      this.game.events.on("dlg:closed", f); this.events.once("shutdown", () => this.game.events.off("dlg:closed", f)) } catch (e) {}
+    return r } }
 /*__REVISITA__*/
 /*__INIESC__*/
 /* ══ p216.243: inimigo não "pula" de tamanho ao atacar ═══════════════════════════════════════════════════════════════
@@ -32671,3 +32720,32 @@ for (const C of [lh, oh, hh, Wh]) { const S0 = C.prototype.setScale;
     return S0.apply(this, arguments) } }
 try { window.__dbgTab && (window.__dbgTab.ee = ee) } catch (e) {}   // testes (scripts/qa): tabela de inimigos
 /*__INIESC__*/
+/*__NPCTAM__*/
+/* ══ p216.244: NPCs no mesmo tamanho dos heróis ══════════════════════════════════════════════════════════════════════════
+   Cada NPC de missão tinha uma escala chutada para o tamanho da folha dele, e as folhas têm molduras diferentes (o Bispo
+   ocupa pouco do quadro de 128 px, a Freira quase todo o de 72 px…): uns ficavam bem maiores que o herói e a Guardiã.
+   Agora a escala sai da altura VISÍVEL do desenho (pixels opacos do 1º quadro): adultos ≈ 46 px (altura da Guardiã e
+   do herói), criança ≈ 34 px. Vale para todos os NPCs criados por __qNpc (Bispo, Freira, Menino, Carcereiro, Gaspar,
+   Alline…) e para os moradores do Refúgio. */
+const __NPC_H = { bispo: 47, freira: 45, menino: 34, carcereiro: 47, gaspar: 46, alline: 44, paje: 46 };
+const __npcVis = {};
+function __npcVisH(scene, key) {
+  if (__npcVis[key] != null) return __npcVis[key];
+  try { const f = scene.textures.getFrame(key, 0), c = document.createElement("canvas"); c.width = f.cutWidth; c.height = f.cutHeight;
+    const x = c.getContext("2d"); x.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight);
+    const d = x.getImageData(0, 0, c.width, c.height).data; let t = -1, b = -1;
+    for (let y = 0; y < c.height; y++) { let any = !1; for (let i = 0; i < c.width; i++) if (d[(y * c.width + i) * 4 + 3] > 60) { any = !0; break } if (any) { t < 0 && (t = y); b = y } }
+    return __npcVis[key] = t < 0 ? 0 : b - t + 1 } catch (e) { return __npcVis[key] = 0 } }
+function __npcFit(scene, spr, key, sitting, k = 1) {
+  const want = __NPC_H[key] * k; if (!want || !spr) return; const vh = __npcVisH(scene, key); if (!vh) return;
+  spr.setScale(want * (sitting ? .72 : 1) / vh) }
+{ const Q0 = __qNpc; __qNpc = function (S, key, x, y, o = {}) { const r = Q0.apply(this, arguments);
+    try { if (r?.spr && !o.keepScale) { __npcFit(S, r.spr, key); r.sh?.setSize?.(Math.max(18, r.spr.displayWidth * .55), 7) } } catch (e) {}
+    return r } }
+// moradores do Refúgio (refugio2.js cria com H.add.sprite(x, y, tex, 0).setOrigin(.5, 1).setScale(sc)); a vila do
+// Refúgio é desenhada ≈ 0,72× o tamanho das fases (o herói lá também é menor), então o alvo acompanha
+{ const I0 = Fl.prototype.__inters; Fl.prototype.__inters = function () { const r = I0.apply(this, arguments);
+    try { for (const o of this.children.list) { const k = o.texture?.key; if (o.type === "Sprite" && __NPC_H[k] && o.originY === 1) __npcFit(this, o, k, k === "paje", .72) } } catch (e) {}
+    return r } }
+window.__npcDbg = (S, k, x, y) => __qNpc(S, k, x, y, { scale: 1 });   // testes (scripts/qa)
+/*__NPCTAM__*/
