@@ -14,7 +14,7 @@
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { const D = this.roomManager?.doorsGroup; this.player2 && D && this.physics.add.collider(this.player2, D) } catch (e) {}
     try {   // troncos sólidos dos objetos da frente do chão "assado" (5º campo = largura da base)
-      const P = { forest: "frb", castle: "cab", bosque: "bqb", rio: "rib", ruins: "rub", morta: "mtb", temple: "dsb", vulcao: "vcb" }[this.level?.id], M = P && this.cache.json.get(P + "-meta"), G = this.dungeon?.solids;
+      const P = { forest: "frb", castle: "cab", bosque: "bqb", rio: "rib", morta: "mtb", temple: "dsb", vulcao: "vcb" }[this.level?.id], M = P && this.cache.json.get(P + "-meta"), G = this.dungeon?.solids;
       if (M?.front && G) for (const [x, y, t, s, bw] of M.front) { if (!bw) continue; const z = this.add.zone(x, y - 5, bw, 10); this.physics.add.existing(z, !0); G.add(z) } } catch (e) { console.warn("[troncos]", e) }
     return r } }
 { const PU = Wh.prototype.preUpdate; Wh.prototype.preUpdate = function () {
