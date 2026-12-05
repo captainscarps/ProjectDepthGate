@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.234 · cache ded-web-v6.31.5-ruinas-floresta)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.235 · cache ded-web-v6.31.6-lago)
+
+P216.235 — LAGO SOMBRIO SEM MANCHAS QUADRADAS
+- As sombras de contato por bloco (ambiente.js) tratavam o lago e as árvores da floresta assada das Ruínas como
+  paredes e desenhavam quadrados escuros sobre a água. Na parte da floresta das Ruínas elas não são mais pintadas (a
+  sombra já vem no chão assado).
+- As armadilhas de espinhos que caíam dentro do lago foram para a margem mais próxima (ruinas-floresta.js).
 
 P216.234 — RUÍNAS TOMADAS PELA FLORESTA (RUÍNAS ANTIGAS)
 - A floresta verde continua; as ruínas foram pintadas POR CIMA da arte da fase com o inpaint do PixelLab (só as áreas

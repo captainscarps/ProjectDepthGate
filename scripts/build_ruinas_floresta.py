@@ -33,6 +33,14 @@ open(js, "w").write('''/* ══ p216.234: ruínas tomadas pela floresta (Ruína
    (rfb-*.png) por scripts/build_ruinas_floresta.py. Aqui ficam as caixas de colisão das peças sólidas (escadas e lajes
    são chão): [x, y, largura, altura] em pixels do mundo. Gerado automaticamente — não editar à mão. */
 const __RF_SOLIDS = ''' + json.dumps(solids) + ''';
+// armadilhas de espinhos que caíam dentro do Lago Sombrio vão para a margem (bloco de terra mais próximo da sala)
+try { const P = new Set(''' + json.dumps(sorted({f"{x // 32},{y // 32}" for x, y in M["pond"]})) + '''), L = ki.ruins, G = L && L.rooms;
+  for (const r of G || []) for (const d of r.decor || []) { if (d.type !== "trap-spikes" || !P.has(d.col + "," + d.row)) continue;
+    let best = null; for (let rr = r.rect.y + 1; rr < r.rect.y + r.rect.h - 1; rr++) for (let cc = r.rect.x + 1; cc < r.rect.x + r.rect.w - 1; cc++) {
+      if (P.has(cc + "," + rr) || [-1, 0, 1].some(a => [-1, 0, 1].some(b => P.has((cc + a) + "," + (rr + b))))) continue;
+      if ((r.decor || []).some(o => o !== d && o.col === cc && o.row === rr)) continue;
+      const dd = (cc - d.col) ** 2 + (rr - d.row) ** 2; if (!best || dd < best[0]) best = [dd, cc, rr] }
+    if (best) { d.col = best[1]; d.row = best[2] } } } catch (e) { console.warn("[armadilhas do lago]", e) }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { const G = this.dungeon?.solids; if (this.level?.id === "ruins" && G && !this.endlessRun?.())
       for (const [x, y, w, h] of __RF_SOLIDS) { const z = this.add.zone(x + w / 2, y + h / 2, w, h); this.physics.add.existing(z, !0); G.add(z) } } catch (e) { console.warn("[ruínas floresta]", e) }
