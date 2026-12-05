@@ -32607,7 +32607,7 @@ function __revisitMenu(S) {
   const nb = { bx: cx - 70, by: y0 + H - 32, w: 140 }, ng = ui.add.graphics(); R.add(ng);
   const nt = tx(cx, nb.by + 12, __L3("AGORA NÃO", "NOT NOW", "AHORA NO"), { fontStyle: "bold", fontSize: "9.5px", color: "#d1c7b7" }).setOrigin(.5, .5);
   const nz = ui.add.zone(cx, nb.by + 12, 140, 24).setInteractive({ useHandCursor: !0 }); nz.on("pointerover", () => { sel = items.length; draw() }); nz.on("pointerdown", () => ask == null && !locked() && close()); R.add(nz);
-  function draw() { items.forEach((it, i) => { const on = i === sel; it.g.clear().fillStyle(on ? 0x3a2a12 : 0x1c140b, .96).fillRoundedRect(it.bx, it.by, it.w, bh, 4)
+  function draw() { window.__rvSel = [sel, ask, cs]; items.forEach((it, i) => { const on = i === sel; it.g.clear().fillStyle(on ? 0x3a2a12 : 0x1c140b, .96).fillRoundedRect(it.bx, it.by, it.w, bh, 4)
       .lineStyle(on ? 2 : 1, on ? 0xffffff : 0xc9a24a, .9).strokeRoundedRect(it.bx, it.by, it.w, bh, 4) });
     const on = sel === items.length; ng.clear().fillStyle(on ? 0x3a2c1d : 0x241a10, .95).fillRoundedRect(nb.bx, nb.by, nb.w, 24, 4).lineStyle(on ? 2 : 1, on ? 0xffffff : 0x8a7f66, .9).strokeRoundedRect(nb.bx, nb.by, nb.w, 24, 4);
     nt.setColor(on ? "#ffffff" : "#d1c7b7") }
@@ -32626,7 +32626,7 @@ function __revisitMenu(S) {
       const zz = ui.add.zone(bx, y + h - 22, 116, 24).setInteractive({ useHandCursor: !0 }); zz.on("pointerover", () => { cs = k; drawAsk() }); zz.on("pointerdown", () => { if (locked()) return; cs = k; askOk() });
       CB.add([bg, tt, zz]); CB.btn.push({ bg, tt, bx, by: y + h - 34 }) });
     R.add(CB); drawAsk() }
-  function drawAsk() { CB?.btn.forEach((b, k) => { const on = k === cs; b.bg.clear().fillStyle(k ? (on ? 0x3a2c1d : 0x241a10) : (on ? 0x5a3a10 : 0x2e2008), .96).fillRoundedRect(b.bx - 58, b.by, 116, 24, 4)
+  function drawAsk() { window.__rvSel = [sel, ask, cs]; CB?.btn.forEach((b, k) => { const on = k === cs; b.bg.clear().fillStyle(k ? (on ? 0x3a2c1d : 0x241a10) : (on ? 0x5a3a10 : 0x2e2008), .96).fillRoundedRect(b.bx - 58, b.by, 116, 24, 4)
       .lineStyle(on ? 2 : 1, on ? 0xffffff : 0xc9a24a, .9).strokeRoundedRect(b.bx - 58, b.by, 116, 24, 4); b.tt.setColor(on ? "#ffffff" : "#d1c7b7") }) }
   function askClose() { CB?.destroy(); CB = null; ask = null; lockT = performance.now() + 200; draw() }
   function askOk() { if (cs === 0) go2(ask); else askClose() }
@@ -32639,6 +32639,7 @@ function __revisitMenu(S) {
     c = Math.max(0, Math.min(cols - 1, c)); r = Math.max(0, r); sel = Math.min(items.length - 1, r * cols + c); draw() };
   function key(ev) { if (closed) return; const k = ev.key; let h = !0;
     if (locked()) { ev.stopImmediatePropagation?.(); return }
+    if (ev.isTrusted === !1 && /^[qQeE]$/.test(k)) { ev.stopImmediatePropagation?.(); return }
     if (ask != null) { if (k === "ArrowLeft" || k === "a" || k === "A" || k === "ArrowRight" || k === "d" || k === "D") { cs = 1 - cs; drawAsk() }
       else if (k === "Enter" || k === " " || k === "e" || k === "E") askOk(); else if (k === "Escape" || k === "Backspace" || k === "q" || k === "Q") askClose(); else h = !1;
       h && ev.stopImmediatePropagation?.(); return }
@@ -32647,13 +32648,9 @@ function __revisitMenu(S) {
     else if (k === "Enter" || k === " " || k === "e" || k === "E") go(sel); else if (k === "Escape" || k === "Backspace" || k === "q" || k === "Q") close(); else h = !1;
     h && ev.stopImmediatePropagation?.() }
   ui.input.keyboard?.on("keydown", key); dim.on("pointerdown", () => ask == null && !locked() && close());
-  let prev = null; const poll = () => { if (closed) return; try { const p = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected);
-      if (p) { const b = i => !!p.buttons[i]?.pressed, ax = p.axes[0] || 0, ay = p.axes[1] || 0;
-        const s = { l: b(14) || ax < -.5, r: b(15) || ax > .5, u: b(12) || ay < -.5, d: b(13) || ay > .5, ok: b(0), no: b(1) || b(9) };
-        if (!prev || locked()) { prev = s; closed || requestAnimationFrame(poll); return }   // botão ainda apertado do diálogo não conta
-        if (ask != null) { (s.l && !prev.l || s.r && !prev.r) ? (cs = 1 - cs, drawAsk()) : s.ok && !prev.ok ? askOk() : s.no && !prev.no && askClose(); prev = s; closed || requestAnimationFrame(poll); return }
-        s.l && !prev.l ? mv(-1, 0) : s.r && !prev.r ? mv(1, 0) : s.u && !prev.u ? mv(0, -1) : s.d && !prev.d ? mv(0, 1) : s.ok && !prev.ok ? go(sel) : s.no && !prev.no && close(); prev = s } } catch (e) {}
-    closed || requestAnimationFrame(poll) }; requestAnimationFrame(poll);
+  // controle: o jogo já converte o controle em teclas enquanto há uma janela aberta (D-pad/analógico = setas,
+  // A = Enter, B = Esc, LB/RB = q/e). Antes este menu também lia o controle direto → cada aperto contava 2 vezes e
+  // LB/RB fechavam ou entravam. Agora só as teclas; q/e vindas do controle (eventos sintéticos) são ignoradas.
   draw() }
 __offerRiftPrompt = function (S) { return __revisitMenu(S) };
 // bestiário: a Fenda não é mais lugar de encontro
@@ -32671,8 +32668,12 @@ function __rvScale(S, n) { const k = S?.__rv; if (!k || !n || n.__rvS) return; n
 function __rvExitPortal(S) {
   if (!S?.__rv || S.__rvExit || !S.scene.isActive()) return; S.__rvExit = 1;
   const P = S.player, W = S.dungeon?.wallLayer, ok = (x, y) => !W?.getTileAt(Math.floor(x / dt), Math.floor(y / dt))?.collides;
-  let x = P.x, y = P.y; for (const [dx, dy] of [[0, -34], [34, 0], [-34, 0], [0, 34], [26, -26], [-26, -26]]) if (ok(P.x + dx, P.y + dy) && ok(P.x + dx, P.y + dy + 20)) { x = P.x + dx; y = P.y + dy; break }
-  try { new ha(S, x, y) } catch (e) {}
+  let x = P.x, y = P.y; for (const [dx, dy] of [[0, -44], [44, 0], [-44, 0], [0, 44], [34, -34], [-34, -34]]) if (ok(P.x + dx, P.y + dy) && ok(P.x + dx, P.y + dy + 20)) { x = P.x + dx; y = P.y + dy; break }
+  // redemoinho branco da Guardiã (mesmo dos outros portais que ela abre — pack PixelPortal, portals.js)
+  try { const o = __PP.make(S, x, y + 20, "w", 1.2, 0xf2f7ff, y + 2);
+    if (o) { o.ov.setAlpha(.42); o.s.setAlpha(0); S.tweens.add({ targets: o.s, alpha: 1, duration: 420 });
+      const gl = S.add.image(x, y - 16, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffffff).setScale(.05).setAlpha(.5).setDepth(y + 3);
+      S.tweens.add({ targets: gl, scale: .42, alpha: .3, duration: 500, ease: "Quad.easeOut" }) } } catch (e) {}
   S.effectsRef?.burstTinted?.(x, y, 13214282, 18); S.audioRef?.play?.("sfx-endless-depth-up");
   S.game.events.emit("ui:banner", __L3("A GUARDIÃ ABRIU UM PORTAL DE VOLTA AO REFÚGIO", "THE GUARDIAN OPENED A PORTAL BACK TO THE REFUGE", "LA GUARDIANA ABRIÓ UN PORTAL DE VUELTA AL REFUGIO"), "#ffd24a");
   const z = S.add.zone(x, y, 4, 4); z.interactLabel = __L3("Voltar ao Refúgio", "Return to the Refuge", "Volver al Refugio");

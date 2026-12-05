@@ -18,12 +18,15 @@ ESPELHAR = {
     "mk3e-orc-warrior": TUDO,            # Orc Guerreiro: escudo à frente para a esquerda, golpe para a esquerda
     "mk3e-orc-warrior-ama": TUDO,        # idem (Amazônia)
     "nf-skeleton-sharp": SEM_GOLPE,      # Atirador: anda com a besta para a esquerda, mas atira para a direita
-    "mb-ash-spirit": SEM_GOLPE,          # Espírito de Cinzas: anda para a esquerda, sopra para a direita
-    "mb-basalt-colossus": SEM_GOLPE,     # Colosso de Basalto: anda para a esquerda, soca para a direita
     "mb-meteoro": list(range(16, 20)),   # Meteoro: só o preparo arremessava para a esquerda
 }
 # p216.244: segunda rodada (só estes; a marca evita repetir os de cima)
-ESPELHAR2 = {"nf-anubis": list(range(20)) + list(range(24, 40))}   # Anúbis (chefe do Deserto): só o golpe olhava para a direita
+ESPELHAR2 = {"nf-anubis": list(range(20)) + list(range(24, 40)),   # Anúbis (chefe do Deserto): só o golpe olhava para a direita
+             "nf-pyro-zealot": list(range(20)) + list(range(24, 40)),
+             "mk3e-dragon-priest": list(range(20)) + list(range(24, 40)),   # Sacerdote Dragão: focinho do crânio para a esquerda (só o golpe certo)
+             "mk3e-frost-goblin": list(range(20, 24))}                      # Goblin de Gelo: só o golpe virava o rosto para trás   # Zelote: rosto para a esquerda; o golpe (fogo à frente) fica
+# p216.245: Espírito de Cinzas e Colosso de Basalto já olhavam para a direita (o espelho do p216.243 foi engano) — voltam
+# ao original e só têm os pés alinhados (marca "<nome>:3").
 done = json.load(open(MARK)) if os.path.exists(MARK) else {}
 def feet(c):
     ys = np.nonzero(c[..., 3] > 60)[0]; return int(ys.max()) if len(ys) else None
@@ -52,3 +55,7 @@ for f in sorted(os.listdir(D)):
     if k in ESPELHAR2: done[k + ':2'] = 1
     log and print(k, "·", ", ".join(log))
 os.makedirs(os.path.dirname(MARK), exist_ok=True); json.dump(done, open(MARK, "w"), indent=0)
+# p216.245 (feito uma vez, à mão): Guardiã Caída (chefe final) — boss-guardian-fallen.png quadros 0–19 e 24–47 e
+# anim/boss-guardian-fallen-windup.png olhavam para a esquerda; o golpe (20–23 e anim/…-strike.png) já olhava para a direita.
+# p216.245 (à mão): Medusa da Floresta (boss-gorgon-forest.png e anim/…-windup/-strike.png) olhava toda para a
+# esquerda (cauda para a direita, lança estocando para a esquerda) — espelhada inteira.

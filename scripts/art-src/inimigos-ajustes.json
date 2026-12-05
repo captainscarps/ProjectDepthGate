@@ -7,8 +7,6 @@
 "gw-witch": 1,
 "hunter-hound-ama": 1,
 "hunter-hound": 1,
-"mb-ash-spirit": 1,
-"mb-basalt-colossus": 1,
 "mb-cinder-stalker": 1,
 "mb-crystal-sage": 1,
 "mb-magma-brute": 1,
@@ -61,5 +59,10 @@
 "nf-skeleton-legion": 1,
 "nf-skeleton-sharp": 1,
 "nf-skeleton-spear": 1,
-"nf-anubis:2": 1
+"nf-anubis:2": 1,
+"mb-ash-spirit": 1,
+"mb-basalt-colossus": 1,
+"nf-pyro-zealot:2": 1,
+"mk3e-dragon-priest:2": 1,
+"mk3e-frost-goblin:2": 1
 }

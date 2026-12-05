@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.244 · cache ded-web-v6.32.5-npcs)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.245 · cache ded-web-v6.32.6-lados)
+
+P216.245 — TODOS OS INIMIGOS E CHEFES CONFERIDOS (LADO), PORTAL DE VOLTA NOVO, MENU NO CONTROLE
+- Revisão quadro a quadro (rosto ampliado no andar, parado, preparo e golpe) das 62 folhas de inimigos e 18 de chefes
+  (mais as animações de preparo/golpe dos chefes). O jogo espera tudo olhando para a DIREITA. Corrigidos:
+  Zelote (rosto para a esquerda ao andar e preparar), Sacerdote Dragão (focinho do crânio para a esquerda; só o golpe
+  certo), Goblin de Gelo (o golpe virava o rosto), Guardiã Caída (chefe final: andar, parado, preparo, dano, morte e
+  fase para a esquerda) e Medusa da Floresta (inteira para a esquerda: cauda à direita, estocada à esquerda).
+  O Espírito de Cinzas e o Colosso de Basalto já estavam certos — o espelho do p216.243 foi engano e voltaram ao
+  original. Registro em scripts/ajustar_folhas_inimigos.py.
+- Portal de volta da revisita: o ícone antigo ("portal" de pedra verde) saiu; agora é o redemoinho branco da Guardiã
+  (pack PixelPortal), o mesmo dos outros portais que ela abre.
+- Menu de portais no controle: o jogo já converte o controle em teclas com janelas abertas e o menu também lia o
+  controle direto — cada aperto contava duas vezes e LB/RB fechavam/entravam. Agora só as teclas convertidas
+  (D-pad/analógico navegam na grade, A escolhe/confirma, B volta), LB/RB ignorados.
 
 P216.244 — REVISITA COM VOLTA E CONFIRMAÇÃO, NPCs NO TAMANHO CERTO, ANÚBIS, DIÁLOGO SEM LAÇO
 - Peças do templo/floresta das Ruínas (árvore, escombros, fragmentos… de 128 px reduzidos) destoavam do cenário e da
