@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.233 · cache ded-web-v6.31.4-ruinas-volta)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.234 · cache ded-web-v6.31.5-ruinas-floresta)
+
+P216.234 — RUÍNAS TOMADAS PELA FLORESTA (RUÍNAS ANTIGAS)
+- A floresta verde continua; as ruínas foram pintadas POR CIMA da arte da fase com o inpaint do PixelLab (só as áreas
+  escolhidas são redesenhadas, no mesmo estilo e luz): Clareira das Raízes (coluna tombada, estátua de cavaleiro, canto de
+  muro, lajes na trilha), Lago Sombrio (santuário com bacia na margem, pilares quebrados, escadaria descendo na água),
+  Bosque Retorcido (lajes no cruzamento, cabeça de estátua caída, altar) e Trilha Amaldiçoada (escadaria, obelisco
+  tombado, muro baixo). scripts/gerar_ruinas_floresta.py gera; scripts/build_ruinas_floresta.py cola nos pedaços rfb
+  (originais guardados em scripts/art-src/ruinas-floresta/rfb-original) e grava a colisão das 9 peças sólidas
+  (ruinas-floresta.js); escadas e lajes são chão.
 
 P216.233 — RUÍNAS ANTIGAS VOLTAM AO VISUAL ANTERIOR
 - O chão novo do p216.232 (bosque morto com ruínas) foi desfeito a pedido: voltam as paredes de masmorra nas salas de
