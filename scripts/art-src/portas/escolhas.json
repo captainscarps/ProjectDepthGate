@@ -1,0 +1,5 @@
+{"ruinas": {"op": 0, "folha": [34, 36, 95, 111]},
+ "catacumbas": {"op": 2, "folha": [31, 30, 99, 117]},
+ "fortaleza": {"op": 1, "folha": [31, 32, 99, 111]},
+ "glacial": {"op": 0, "folha": [34, 30, 95, 112]},
+ "portao": {"op": 0, "folha": [33, 58, 96, 113]}}

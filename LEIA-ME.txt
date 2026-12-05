@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.235 · cache ded-web-v6.31.6-lago)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.236 · cache ded-web-v6.31.7-portas)
+
+P216.236 — PORTAS NOVAS POR REGIÃO
+- As portas desenhadas pelo código (tábuas com um ponto dourado) foram trocadas por arte do PixelLab, uma por região:
+  Ruínas (madeira antiga num arco de pedra com raízes), Catacumbas (grade de cripta com caveira), Fortaleza (carvalho
+  com placas rebitadas), Cidadela Glacial (madeira congelada num arco de gelo) e o portão do chefe (grade levadiça com
+  bandeira e tochas) nas fases que usavam o "gate". scripts/gerar_portas.py gera (conceitos, versão aberta, correntes);
+  scripts/build_portas.py monta assets/pixel-art/doors/door3-<estilo>-<h|v>.png (5 quadros: fechada, abrindo ×2,
+  aberta, trancada com correntes e cadeado). Ligação no jogo: portas.js.
+- Física: porta de frente em parede grossa tem o arco na face da parede e a colisão cobre os 2 blocos (o herói não
+  "entra" no desenho); a distância para abrir foi medida a partir da nova base. Aberta, a porta fica por baixo dos
+  personagens. Portas seladas (chefe/chave) ganham só um brilho leve da cor do selo em vez de escurecer a arte.
+- Portas de espinhos (Floresta, Deserto, Vulcão) e paredes secretas continuam como estavam.
 
 P216.235 — LAGO SOMBRIO SEM MANCHAS QUADRADAS
 - As sombras de contato por bloco (ambiente.js) tratavam o lago e as árvores da floresta assada das Ruínas como
