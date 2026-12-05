@@ -32433,3 +32433,72 @@ function __d3Apply(S, d) {
     if (!this.__d3Dy || !p) return UP.call(this, p, t);
     const q = Object.create(p); Object.defineProperty(q, "y", { value: p.y - this.__d3Dy }); return UP.call(this, q, t) } }
 /*__PORTAS3__*/
+/*__RUTEMPLO__*/
+/* ══ p216.237: templo tomado pela floresta (salas de pedra das Ruínas Antigas) ════════════════════════════════════════════
+   Entrada, Salão dos Antigos, Pátio Arruinado, Templo Perdido e Arena do Colosso. Nada é colado por cima de uma
+   captura: cada peça é um sprite isolado do PixelLab (scripts/gerar_ruinas_templo.py → scripts/build_ruinas_templo.py →
+   assets/pixel-art/ruins-temple/rt-*.png) posto sobre o chão e as paredes que já existem.
+   • Objetos antigos (coluna quebrada, estátua, altar, pedra com musgo, fonte, fragmentos, raízes) trocam de desenho no
+     mesmo lugar e com a mesma colisão (a base fica onde estava).
+   • Peças grandes novas, sólidas só na base (o herói passa atrás da copa/dos blocos): árvore rompendo o piso (Arena) e escombros
+     de teto, em cantos livres longe de portas, armadilhas e enigmas.
+   • Decalques de chão sem borda quadrada (musgo entre as lajes, rachaduras com samambaia, raízes, folhas, mosaico do sol
+     no Salão) e hera pendurada nas paredes de cima. Posições fixas por semente: iguais em toda partida. */
+const __RT_SWAP = { "broken-column": "rt-coluna", "ancient-statue": "rt-estatua", "ruin-altar": "rt-altar", "altar": "rt-altar",
+  "mossy-rock": "rt-pedra", "fountain": "rt-fonte", "temple-fragment": "rt-fragmento", "roots": "rt-raizes" };
+const __RT_KEYS = ["coluna", "estatua", "altar", "pedra", "fonte", "fragmento", "arvore", "escombros", "musgo", "rachadura", "raizes", "folhas", "mosaico", "hera"];
+// peças grandes: [sala, x, y (base), textura, largura sólida] — longe das portas (no Salão as duas portas laterais
+// ficam na altura de cima, então só os escombros no canto de baixo)
+const __RT_BIG = [["salao-antigos", 1226, 1206, "rt-escombros", 70],
+  ["templo", 1776, 1176, "rt-escombros", 70], ["arena-colosso", 686, 330, "rt-arvore", 40], ["arena-colosso", 1334, 360, "rt-escombros", 70]];
+{ const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
+    try { const L = this.load, op = L.path; L.setPath("");
+      for (const k of __RT_KEYS) this.textures.exists("rt-" + k) || L.image("rt-" + k, `assets/pixel-art/ruins-temple/rt-${k}.png`);
+      L.setPath(op) } catch (e) {}
+    return r } }
+function __rtRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
+function __rtTemplo(S) {
+  const L = S.level, W = S.dungeon?.wallLayer, G = S.dungeon?.solids; if (!L?.rooms || !W || !S.textures.exists("rt-arvore")) return;
+  const rooms = L.rooms.filter(r => ["entrada-ruinas", "salao-antigos", "patio", "templo", "arena-colosso"].includes(r.id));
+  const inRoom = (x, y, m = 0) => rooms.find(r => x >= r.rect.x * dt - m && x < (r.rect.x + r.rect.w) * dt + m && y >= r.rect.y * dt - 3 * dt - m && y < (r.rect.y + r.rect.h) * dt + m);
+  const wall = (c, r) => !!W.getTileAt(c, r)?.collides;
+  // 1) objetos antigos → desenho novo, base no mesmo ponto, colisão intocada
+  const busy = [];
+  for (const o of [...S.children.list]) { const k = o.texture?.key;
+    if (o.type !== "Image" && o.type !== "Sprite") continue;
+    if (/^(pz-|trap-|door|chest|cx-|ice-crystal|dx-crystal|merchant|shop|icon-)/.test(k || "")) busy.push([o.x, o.y, 44]);
+    const nk = __RT_SWAP[k]; if (!nk || !inRoom(o.x, o.y, 64)) continue;
+    if (o.type === "Sprite" || (k === "ruin-altar" && !o.body)) continue;   // altares de enigma ficam como estão
+    const bottom = o.y + (1 - o.originY) * o.displayHeight, floor = o.depth <= 2;
+    o.setTexture(nk); o.setScale(1); o.setOrigin(.5, 1); o.y = bottom;
+    if (k === "temple-fragment" || k === "roots") o.setScale(.85);
+    floor || o.setDepth(bottom - 2); busy.push([o.x, bottom, 40]) }
+  for (const d of S.roomManager?.doors ?? []) busy.push([d.x, d.y, 80]);
+  for (const t of S.traps?.getChildren?.() ?? []) busy.push([t.x, t.y, 30]);
+  const free = (x, y, r) => busy.every(([bx, by, br]) => Math.hypot(bx - x, by - y) > br + r);
+  // 2) peças grandes (sólidas na base)
+  for (const [rid, x, y, key, bw] of __RT_BIG) { if (!rooms.some(r => r.id === rid)) continue;
+    const im = S.add.image(x, y, key).setOrigin(.5, 1).setDepth(y - 4);
+    if (G) { const z = S.add.zone(x, y - 9, bw, 16); S.physics.add.existing(z, !0); G.add(z) }
+    busy.push([x, y - 20, 60]) }
+  // 3) decalques de chão e hera nas paredes de cima
+  for (const r of rooms) { const R = r.rect, rnd = __rtRand(R.x * 977 + R.y * 131 + 7);
+    const n = Math.round(R.w * R.h / 16);
+    for (let i = 0, t = 0; i < n && t < n * 12; t++) {
+      const c = R.x + rnd() * R.w, rw = R.y + rnd() * R.h, x = c * dt, y = rw * dt;
+      // perto das paredes e cantos (o meio da sala fica limpo para lutar)
+      const edge = Math.min(c - R.x, R.x + R.w - c, rw - R.y, R.y + R.h - rw); if (edge > 2.6 && rnd() < .8) continue;
+      if (!free(x, y, 18)) continue;
+      const kind = ["rt-musgo", "rt-musgo", "rt-rachadura", "rt-folhas", "rt-raizes", "rt-musgo"][Math.floor(rnd() * 6)];
+      S.add.image(x, y, kind).setDepth(1.5).setAlpha(.92).setAngle(kind === "rt-folhas" ? 0 : Math.floor(rnd() * 4) * 90)
+        .setFlipX(rnd() < .5).setScale(.75 + rnd() * .35).setTint(kind === "rt-musgo" || kind === "rt-rachadura" ? 15132390 : 11579568); i++ }
+    for (let c = R.x + 1; c < R.x + R.w - 1;) {
+      if (wall(c, R.y - 1) && !wall(c, R.y) && wall(c + 1, R.y - 1) && free((c + 1) * dt, R.y * dt, 30) && rnd() < .55) {
+        S.add.image((c + 1) * dt, (R.y - 2) * dt + 6, rnd() < .7 ? "rt-hera" : "rt-raizes").setOrigin(.5, 0).setDepth(R.y * dt + 8).setTint(13687984).setFlipX(rnd() < .5); c += 3 }
+      else c += 1 } }
+  const sal = rooms.find(r => r.id === "salao-antigos");
+  sal && S.add.image((sal.rect.x + sal.rect.w / 2) * dt, (sal.rect.y + sal.rect.h / 2 + .5) * dt, "rt-mosaico").setDepth(1.4) }
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { this.levelId === "ruins" && !this.endlessRun?.() && __rtTemplo(this) } catch (e) { console.warn("[templo]", e) }
+    return r } }
+/*__RUTEMPLO__*/

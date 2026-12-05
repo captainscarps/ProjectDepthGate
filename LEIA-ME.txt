@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.236 · cache ded-web-v6.31.7-portas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.237 · cache ded-web-v6.31.8-templo)
+
+P216.237 — RUÍNAS: TEMPLO TOMADO PELA FLORESTA (SALAS DE PEDRA)
+- Entrada, Salão dos Antigos, Pátio Arruinado, Templo Perdido e Arena do Colosso ganharam o visual de templo engolido
+  pela floresta, SEM pedaços colados: cada peça é um sprite isolado do PixelLab com fundo transparente, posto por cima
+  do chão e das paredes que já existem (scripts/gerar_ruinas_templo.py gera; scripts/build_ruinas_templo.py recorta,
+  reduz e tira o pedaço de chão/parede que vinha atrás do musgo, da rachadura e da hera → assets/pixel-art/
+  ruins-temple/rt-*.png; ligação no jogo: ruinas-templo.js).
+- Coluna quebrada, estátua, altar, pedra com musgo, fonte, fragmentos e raízes trocam de desenho no mesmo lugar e com a
+  mesma colisão. Altares de enigma, espelhos, cristais e baús não mudam.
+- Peças grandes sólidas só na base: árvore rompendo o piso e escombros de teto (Arena, Salão, Templo), longe de
+  portas, armadilhas e enigmas.
+- Musgo entre as lajes, rachaduras com samambaia, raízes e folhas perto das paredes (o meio das salas fica limpo para
+  lutar), mosaico do sol no Salão e hera/raízes penduradas nas paredes de cima. Posições fixas (iguais em toda partida).
 
 P216.236 — PORTAS NOVAS POR REGIÃO
 - As portas desenhadas pelo código (tábuas com um ponto dourado) foram trocadas por arte do PixelLab, uma por região:
