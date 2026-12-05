@@ -262,9 +262,9 @@ for r in rooms:
     for i, (x, y) in enumerate(spots):
         if perto_ponte(x, y): continue
         if i < 4 and rnd.random() < .85:
-            n = rnd.randrange(4); FRONT.append([int(x), int(y), ftex(f"rib-p{n}", PALM[n]), 1])
+            n = rnd.randrange(4); FRONT.append([int(x), int(y), ftex(f"rib-p{n}", PALM[n]), 1, 18])   # 5º campo: tronco sólido (largura)
         else:
-            n = rnd.randrange(4); FRONT.append([int(x), int(y), ftex(f"rib-p{4 + n}", BAN[n]), 1])
+            n = rnd.randrange(4); FRONT.append([int(x), int(y), ftex(f"rib-p{4 + n}", BAN[n]), 1, 24])
     for f in (.18, .5, .82):   # juncos (fora da boca das pontes)
         if perto_ponte(X0 + (X1 - X0) * f, Y1): continue
         n = rnd.randrange(4); FRONT.append([int(X0 + (X1 - X0) * f + rnd.randrange(-20, 20)), int(Y1 + 4), ftex(f"rib-p{8 + n}", MAR[n]), 1])
@@ -275,7 +275,7 @@ FRONT.append([int(ent["x"] * T + 22), int((ent["y"] + 2) * T), ftex("rib-p14", l
 
 # sombras das palmeiras no chão
 sh = Image.new("RGBA", (PW, PH)); sd = ImageDraw.Draw(sh)
-for x, y, t_, s in FRONT:
+for x, y, t_, s, *_ in FRONT:
     w = FT[t_].width * .55; sd.ellipse([x - w / 2, y - 7, x + w / 2, y + 5], fill=(0, 0, 0, 70))
 base.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2)))
 
@@ -287,6 +287,6 @@ for y in range(rows):
 for k, im in FT.items(): im.save(os.path.join(OUT, k + ".png"), optimize=True)
 json.dump({"chunk": Z, "cols": cols, "rows": rows, "front": FRONT}, open(os.path.join(OUT, "rib-meta.json"), "w"), separators=(",", ":"))
 pv = base.copy()
-for x, y, t_, sc in sorted(FRONT, key=lambda f: f[1]): im = FT[t_]; pv.alpha_composite(im, (int(x - im.width / 2), int(y - im.height)))
+for x, y, t_, sc, *_ in sorted(FRONT, key=lambda f: f[1]): im = FT[t_]; pv.alpha_composite(im, (int(x - im.width / 2), int(y - im.height)))
 pv.convert("RGB").resize((PW // 2, PH // 2), Image.LANCZOS).save("/tmp/qa/ilhas_mapa.png"); pv.convert("RGB").crop((0, 650, 900, 1250)).save("/tmp/qa/ilhas_entrada.png")
 print("ok", len(FRONT), "objetos na frente,", placed, "rochas;", sorted(FT))

@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.229 · cache ded-web-v6.31.0-arquipelago)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.230 · cache ded-web-v6.31.1-fisica-balanco)
+
+P216.230 — DESEMPENHO, FÍSICA E BALANCEAMENTO
+- Memória: cada fase carregava, da classe do herói, todas as camadas de armadura (t0–t4) e todas as armaduras únicas
+  (≈120 MB no Guerreiro, ≈145 MB no Druida). Agora só a armadura em uso fica (mais a base, a camada 0 e a cabeça
+  descoberta); as outras saem 4 s depois de a fase abrir e voltam sozinhas (com as animações) quando o herói veste outra
+  armadura (limpeza-assets.js). Texturas por fase: ≈ −85 MB (Ilhas 620 → 533 MB).
+- Física (fisica-balanco.js): 2º jogador, 2ª chefe das lutas em dupla e invocações do herói batem nas portas fechadas;
+  palmeiras e bananeiras das Ilhas têm tronco sólido (5º campo de "front" no rib-meta.json = largura da base).
+- Dificuldade: as fases principais já escalam pelo nível e pelo equipamento. As missões secundárias (Cripta, Cabana da
+  Bruxa, Templo dos Irmãos, navio das Sereias) usavam a escala antiga só por nível e com teto baixo; agora usam a mesma
+  escala, um pouco mais forte (inimigos +15% vida / +10% dano; chefes +25% / +12%). Floresta de Eldervale acompanha o
+  herói a partir do nível 4 (75% da escala). Chefes da campanha: +15% de vida, +8% de dano, golpes 7% mais frequentes.
 
 P216.229 — ILHAS AMPLIADAS: ARQUIPÉLAGO 3×3 COM TEMAS
 - Mapa 72×42 → 96×72 blocos, 6 → 9 ilhas maiores ligadas por 11 pontes (scripts/build_ilhas_fase.py reescreve a fase no

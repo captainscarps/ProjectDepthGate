@@ -244,3 +244,44 @@ try { const Q0 = Qe;
       s.init = function (d) { try { fix(d); fix(this.sys?.settings?.data); const r = this.registry; r && __HD_ALIAS[r.get("hub:classId")] && r.set("hub:classId", __HD_ALIAS[r.get("hub:classId")]) } catch (e) {} return i0 ? i0.apply(this, arguments) : void 0 } }
     return !0 };
   const iv = setInterval(() => { P() && clearInterval(iv) }, 50); }
+
+/* ══ p216.230: só a armadura em uso fica na memória durante a fase ══════════════════════════════════════════════════
+   Cada fase carregava, da classe do herói, as folhas de TODAS as camadas de armadura (t0–t4) e de todas as armaduras
+   únicas (≈120 MB no Guerreiro, ≈145 MB no Druida), mas o herói usa uma por vez. Agora, 4 s depois de a fase abrir (e
+   depois de cada troca de equipamento), as folhas da classe fora de uso saem da memória — ficam a folha-base, a camada 0
+   (fonte das cores da forja), a cabeça descoberta (lendárias) e todas as da armadura atual (perfil, direções, golpes,
+   pesca, brilho). As animações dessas folhas são guardadas; ao vestir uma armadura cuja folha saiu, só ela é recarregada
+   (com as animações) e o visual troca quando chega. No cooperativo nada é liberado (dois heróis). */
+const __HANI = new Map();   // textura liberada → animações dela (para recriar ao recarregar)
+function __hFree(S) {
+  try { if (!S?.sys?.isActive?.() || S.player2) return; const V = S.playerVisual; if (!V?.mk2 || !V.animPrefix || V.__hLoading) return;
+    const cls = V.classDef?.id?.toLowerCase?.(); if (!__HCLS.includes(cls)) return;
+    const cur = V.animPrefix.replace(/~.*$/, ""), keep = [cur, `mk4b-${cls}-t0`, `mk4b-${cls}-nh`];
+    let n = 0;
+    for (const k of __HDEF.keys()) { if (!k.startsWith(`mk4b-${cls}-`) || !S.textures.exists(k)) continue;
+      if (k === `mk4b-${cls}` || keep.some(p => k === p || k.startsWith(p + "-"))) continue;
+      if (S.children.list.some(o => o.texture?.key === k)) continue;   // nada na tela usando
+      const sv = [];
+      for (const a of S.anims.anims.getArray().slice()) if (a.frames?.[0]?.textureKey === k) {
+        sv.push({ key: a.key, frames: a.frames.map(f => ({ key: k, frame: f.textureFrame })), frameRate: a.frameRate, repeat: a.repeat, yoyo: a.yoyo }); S.anims.remove(a.key) }
+      __HANI.set(k, sv); S.textures.remove(k); n++ }
+    n && console.log(`[memória] ${n} folhas de armadura fora de uso liberadas`) } catch (e) { console.warn("[memória]", e) } }
+function __hReload(S, sheet, done) {   // recarrega só as folhas desta armadura (perfil, direções, golpes, pesca, brilho)
+  const ks = [...__HDEF.keys()].filter(k => (k === sheet || k.startsWith(sheet + "-")) && !S.textures.exists(k)); if (!ks.length) return done();
+  const L = S.load; __hBypass++;
+  try { for (const k of ks) { const d = __HDEF.get(k); d.type === "spritesheet" ? L.spritesheet(k, d.url, d.cfg) : d.type === "image" && L.image(k, d.url) } } finally { __hBypass-- }
+  L.once("complete", () => { for (const k of ks) for (const a of __HANI.get(k) || []) S.anims.exists(a.key) || S.anims.create(a);
+    try { __hAnims(S, [sheet.split("-")[1]]) } catch (e) {} done() });
+  L.isLoading() || L.start() }
+window.__hFree = __hFree;
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { this.time.delayedCall(4000, () => __hFree(this)) } catch (e) {} return r } }
+{ const K0 = Qe.prototype.setSkin; Qe.prototype.setSkin = function (i) {
+    try { const S = this.scene; if (i?.sheet && !S.textures.exists(i.sheet) && __HDEF.has(i.sheet) && S?.sys?.settings?.key === "Game") {
+        if (this.__hLoading === i.sheet) return; this.__hLoading = i.sheet;
+        __hReload(S, i.sheet, () => { this.__hLoading = 0; try { this.container?.scene && K0.call(this, i) } catch (e) {} S.time.delayedCall(4000, () => __hFree(S)) });
+        return } } catch (e) {}
+    return K0.apply(this, arguments) } }
+{ const R0 = Qe.prototype.refreshEquipment; if (R0) Qe.prototype.refreshEquipment = function () { const r = R0.apply(this, arguments);
+    try { const S = this.scene; if (S?.sys?.settings?.key === "Game") { this.__hFT?.remove?.(); this.__hFT = S.time.delayedCall(4000, () => __hFree(S)) } } catch (e) {}
+    return r } }
