@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.240 · cache ded-web-v6.32.1-portas2)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.241 · cache ded-web-v6.32.2-arco)
+
+P216.241 — O HERÓI PASSA POR BAIXO DO ARCO DAS PORTAS
+- A porta aberta fica atrás dos personagens, então o herói aparecia por cima do arco inteiro. Agora a parte de cima do
+  arco (verga) é uma cópia recortada da porta que fica NA FRENTE de quem está na metade de baixo do vão: o herói entra
+  sob o arco e a pedra cobre o alto da cabeça; antes de entrar e depois de passar ele fica na frente da porta, sem
+  parecer em pé em cima da pedra. Na porta lateral, o batente de baixo fica na frente de quem passa (portas.js).
 
 P216.240 — PORTAS DE FRENTE ABREM PARA A SALA (E ABREM NA VOLTA)
 - Aberta, a porta de frente mostrava um túnel escuro desenhado. Agora o vão do arco fica transparente — aparece o chão

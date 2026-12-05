@@ -32390,7 +32390,17 @@ const __D3 = { catacombs: "catacumbas", ruins: "ruinas", fortress: "fortaleza", 
       L.setPath(op) } catch (e) {}
     return r } }
 function __d3Frame(d) { return d.state === "open" ? 3 : d.state === "locked" ? 4 : 0 }
-function __d3Depth(d) { if (!d.__d3) return; d.setDepth(d.state === "open" ? d.y - 40 : d.__d3Bottom) }
+// Passar POR BAIXO do arco: aberta, a porta fica atrás dos personagens, mas a parte de cima do arco (verga) é uma
+// cópia recortada que fica NA FRENTE de quem está no vão — o herói entra sob o arco e a pedra cobre o alto da cabeça.
+// Na porta lateral é o batente de baixo que fica na frente (quem passa está ao norte dele).
+const __D3_VERGA = { ruinas: 25, catacumbas: 21, fortaleza: 21, glacial: 22, portao: 39 };   // linhas do quadro 64×64
+function __d3Depth(d) { if (!d.__d3) return; const open = d.state === "open"; d.setDepth(open ? d.y - 40 : d.__d3Bottom);
+  if (d.__d3Top) d.__d3Top.setVisible(open && d.visible).setAlpha(d.alpha) }
+function __d3Over(S, d, o) {
+  const im = S.add.image(d.x, d.y, d.modelKey, o === "h" ? 3 : 0).setOrigin(d.originX, d.originY);
+  if (o === "h") { im.__vh = __D3_VERGA[d.__d3] ?? 22; im.setCrop(0, 0, 64, im.__vh).setDepth(d.__d3Bottom + .5); d.__d3Top = im }
+  else { im.setCrop(0, 51, 32, 13).setDepth(d.y + 32.5); d.__d3Bot = im }
+  d.once("destroy", () => im.destroy()) }
 function __d3Apply(S, d) {
   if (!d || d.__d3 || d.__thorn || d.state === "secret" || d.def?.secret) return;
   const th = (S.level?.theme?.id ?? S.dungeon?.level?.theme?.id ?? S.levelId) || "", o = d.def.orientation;
@@ -32404,7 +32414,7 @@ function __d3Apply(S, d) {
     else { d.setOrigin(.5, .75); d.refreshBody(); d.body.setSize(64, 32, !1); d.body.setOffset(0, 32); d.__d3Bottom = d.y + 16 }
   } else { d.setOrigin(.5, .5); d.refreshBody(); d.__d3Bottom = d.y + 32 }
   d.cdSeal && d.isTinted && d.setTint(d.cdSeal === "key" ? 16766586 : 11569919);
-  d.body.enable = d.state !== "open"; __d3Depth(d) }
+  __d3Over(S, d, o); d.body.enable = d.state !== "open"; __d3Depth(d) }
 { const TS = sh.prototype.setTextureForState; sh.prototype.setTextureForState = function () {
     if (!this.__d3) return TS.apply(this, arguments); this.setFrame(__d3Frame(this)); __d3Depth(this) } }
 { const OP = sh.prototype.open; sh.prototype.open = function () {
@@ -32430,6 +32440,11 @@ function __d3Apply(S, d) {
 // porta alta: a colisão desce 1 bloco (face do arco), então a distância para abrir/mostrar "trancada" é medida a partir
 // da base nova — senão o herói encostava na porta e ela não abria (o jogo mede 42 px do centro).
 { const UP = sh.prototype.update; sh.prototype.update = function (p, t) {
+    // verga na frente só de quem está na metade de baixo do vão (sob o arco); quem já passou para a parte de cima ou
+    // está fora da porta fica na frente dela — assim o herói entra sob o arco sem parecer "em pé" em cima da pedra
+    const T = this.__d3Top; if (T && T.visible && p) { const top = this.y - this.displayHeight * this.originY, vb = top + T.__vh;
+      const under = Math.abs(p.x - this.x) < 30 && p.y > vb - 2 && p.y <= top + this.displayHeight + 2;
+      const pd = p.depth ?? p.y; T.setDepth(under ? Math.max(pd, top + this.displayHeight) + 1 : Math.min(vb - 1, pd - 1)) }
     if (!this.__d3Dy || !p || p.y <= this.y + 16) return UP.call(this, p, t);   // vindo de cima (voltando) a base é a de sempre
     const q = Object.create(p); Object.defineProperty(q, "y", { value: Math.max(this.y + 16, p.y - this.__d3Dy) }); return UP.call(this, q, t) } }
 /*__PORTAS3__*/
