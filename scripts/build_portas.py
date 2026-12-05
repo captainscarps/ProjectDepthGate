@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Portas novas por região (p216.236) → assets/pixel-art/doors/door3-<estilo>-<h|v>.png
 Quadros (5): 0 fechada · 1 e 2 abrindo · 3 aberta · 4 trancada (correntes com cadeado).
-h (paredes de cima/baixo): 64×64, porta de frente dentro do arco (arte do PixelLab: fechada e aberta repintada); os
-  quadros de abrir são as duas folhas da porta fechada encolhidas em direção às dobradiças, sobre a passagem aberta.
+h (paredes de cima/baixo): 64×64, porta de frente dentro do arco (arte do PixelLab). Aberta, o vão do arco fica
+  transparente (vê-se o chão do jogo) e as duas folhas ficam recolhidas junto às dobradiças; os quadros de abrir são
+  as folhas encolhendo até lá.
 v (paredes laterais): 32×64, arte própria vista de cima (lado-*.png de scripts/gerar_portas_lado.py): batentes em
   cima e embaixo, folha comprida no meio que recolhe até o batente de cima.
 Fontes: scripts/art-src/portas/<estilo>/opcoes-<n>.png, aberta.png, escolhas.json; correntes/opcoes-1.png.
@@ -31,9 +32,16 @@ for k, e in ESC.items():
     diff = (np.abs(A[..., :3] - B[..., :3]).sum(-1) > 40) | (A[..., 3] != B[..., 3])
     box = np.zeros_like(diff); box[y0:y1 + 1, x0:x1 + 1] = True; leaf = diff & box & (A[..., 3] > 0)
     cx = (x0 + x1) / 2
+    # vão do arco: em cada linha, do primeiro ao último pixel da folha — fica transparente quando a porta abre, e o
+    # chão do jogo aparece por ele (a porta abre para a sala, não para um túnel desenhado)
+    hole = np.zeros_like(leaf)
+    for yy in range(y0, y1 + 1):
+        xs = np.nonzero(leaf[yy])[0]
+        if len(xs) > 1: hole[yy, xs[0]:xs[-1] + 1] = True
+    base = np.array(cl); base[hole] = 0; base = Image.fromarray(base)
     frames = [cl]
-    for f in (.6, .25):   # folhas girando: cada metade encolhe na direção da sua dobradiça e escurece
-        fr = op.copy()
+    for f in (.6, .28, .13):   # folhas girando para dentro: cada metade encolhe até a sua dobradiça e escurece
+        fr = base.copy()
         for side in (0, 1):
             L = np.zeros_like(A); m = leaf.copy(); m[:, int(cx):] = False if side == 0 else m[:, int(cx):]
             if side == 1: m[:, :int(cx)] = False
@@ -44,7 +52,6 @@ for k, e in ESC.items():
             sa = np.array(strip).astype(float); sa[..., :3] *= .62 + .38 * f; strip = Image.fromarray(sa.astype(np.uint8))
             fr.alpha_composite(strip, (hx0 if side == 0 else hx1 - nw, 0))
         frames.append(fr)
-    frames.append(op)
     lk = cl.copy(); ch = CH.resize((int((x1 - x0) * 1.05), int((x1 - x0) * 1.05)), Image.LANCZOS)
     lk.alpha_composite(ch, (int(cx - ch.width / 2), int((y0 + y1) / 2 - ch.height / 2 + 6))); frames.append(lk)
     bb = cl.getbbox()

@@ -58,5 +58,5 @@ function __d3Apply(S, d) {
 // porta alta: a colisão desce 1 bloco (face do arco), então a distância para abrir/mostrar "trancada" é medida a partir
 // da base nova — senão o herói encostava na porta e ela não abria (o jogo mede 42 px do centro).
 { const UP = sh.prototype.update; sh.prototype.update = function (p, t) {
-    if (!this.__d3Dy || !p) return UP.call(this, p, t);
-    const q = Object.create(p); Object.defineProperty(q, "y", { value: p.y - this.__d3Dy }); return UP.call(this, q, t) } }
+    if (!this.__d3Dy || !p || p.y <= this.y + 16) return UP.call(this, p, t);   // vindo de cima (voltando) a base é a de sempre
+    const q = Object.create(p); Object.defineProperty(q, "y", { value: Math.max(this.y + 16, p.y - this.__d3Dy) }); return UP.call(this, q, t) } }

@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.239 · cache ded-web-v6.32.0-revisita)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.240 · cache ded-web-v6.32.1-portas2)
+
+P216.240 — PORTAS DE FRENTE ABREM PARA A SALA (E ABREM NA VOLTA)
+- Aberta, a porta de frente mostrava um túnel escuro desenhado. Agora o vão do arco fica transparente — aparece o chão
+  de verdade da passagem e da sala — e as duas folhas ficam recolhidas junto às dobradiças; ao abrir, as folhas giram
+  para dentro em 3 quadros (build_portas.py).
+- Ao voltar por uma porta de frente vindo da sala de cima, ela não abria: a distância de abrir era medida da base nova
+  (feita para quem chega por baixo). Agora vale a base certa conforme o lado de onde o herói chega (portas.js).
 
 P216.239 — SAI A FENDA DESAFIO; A GUARDIÃ REABRE OS PORTAIS JÁ VENCIDOS
 - A Fenda Desafio não é mais oferecida (o código fica parado, sem entrada no jogo) e o bestiário não a cita mais.
