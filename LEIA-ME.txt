@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.241 · cache ded-web-v6.32.2-arco)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.242 · cache ded-web-v6.32.3-arco2)
+
+P216.242 — A PASSAGEM ATRAVESSA A PAREDE (SEM "EM PÉ" EM CIMA DO ARCO)
+- Nas paredes grossas, acima do arco o topo da parede tinha um vão de chão: ao sair pelo arco o herói aparecia em pé em
+  cima da pedra. Agora o topo da parede continua por cima da passagem (mesmo autotile do jogo; os topos vizinhos
+  perdem a borda virada para o vão): o herói entra sob o arco, some sob o topo da parede e reaparece na sala do outro
+  lado — como nas passagens de Zelda. A verga cobre quem está no vão pela posição real dos pés (portas.js).
 
 P216.241 — O HERÓI PASSA POR BAIXO DO ARCO DAS PORTAS
 - A porta aberta fica atrás dos personagens, então o herói aparecia por cima do arco inteiro. Agora a parte de cima do

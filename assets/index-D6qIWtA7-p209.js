@@ -32414,7 +32414,7 @@ function __d3Apply(S, d) {
     else { d.setOrigin(.5, .75); d.refreshBody(); d.body.setSize(64, 32, !1); d.body.setOffset(0, 32); d.__d3Bottom = d.y + 16 }
   } else { d.setOrigin(.5, .5); d.refreshBody(); d.__d3Bottom = d.y + 32 }
   d.cdSeal && d.isTinted && d.setTint(d.cdSeal === "key" ? 16766586 : 11569919);
-  __d3Over(S, d, o); d.body.enable = d.state !== "open"; __d3Depth(d) }
+  __d3Over(S, d, o); o === "h" && d.__d3Dy && __d3Roof(S, d); d.body.enable = d.state !== "open"; __d3Depth(d) }
 { const TS = sh.prototype.setTextureForState; sh.prototype.setTextureForState = function () {
     if (!this.__d3) return TS.apply(this, arguments); this.setFrame(__d3Frame(this)); __d3Depth(this) } }
 { const OP = sh.prototype.open; sh.prototype.open = function () {
@@ -32440,13 +32440,30 @@ function __d3Apply(S, d) {
 // porta alta: a colisão desce 1 bloco (face do arco), então a distância para abrir/mostrar "trancada" é medida a partir
 // da base nova — senão o herói encostava na porta e ela não abria (o jogo mede 42 px do centro).
 { const UP = sh.prototype.update; sh.prototype.update = function (p, t) {
-    // verga na frente só de quem está na metade de baixo do vão (sob o arco); quem já passou para a parte de cima ou
-    // está fora da porta fica na frente dela — assim o herói entra sob o arco sem parecer "em pé" em cima da pedra
+    // verga na frente de quem está dentro do vão (da base da porta até o topo do arco): entrando, a pedra cobre a
+    // cabeça; saindo pelo outro lado, cobre as pernas até ele sair da parede. Fora do vão, ele fica na frente da porta.
     const T = this.__d3Top; if (T && T.visible && p) { const top = this.y - this.displayHeight * this.originY, vb = top + T.__vh;
-      const under = Math.abs(p.x - this.x) < 30 && p.y > vb - 2 && p.y <= top + this.displayHeight + 2;
-      const pd = p.depth ?? p.y; T.setDepth(under ? Math.max(pd, top + this.displayHeight) + 1 : Math.min(vb - 1, pd - 1)) }
+      const fy = p.y + p.displayHeight * (1 - (p.originY ?? .5)) - 2;   // pés de verdade (o desenho, não o centro)
+      const under = Math.abs(p.x - this.x) < 30 && fy > top + 1 && fy <= top + this.displayHeight + 4;
+      const pd = p.depth ?? p.y; T.setDepth(under ? Math.max(pd, fy, top + this.displayHeight) + 1 : Math.min(vb - 1, pd - 1)) }
     if (!this.__d3Dy || !p || p.y <= this.y + 16) return UP.call(this, p, t);   // vindo de cima (voltando) a base é a de sempre
     const q = Object.create(p); Object.defineProperty(q, "y", { value: Math.max(this.y + 16, p.y - this.__d3Dy) }); return UP.call(this, q, t) } }
+// Parede grossa: acima do arco, a passagem atravessa o topo da parede. Antes ficava um vão de chão ali (o herói parecia
+// sair "em pé" em cima do arco); agora o topo da parede continua por cima da passagem — como em Zelda: o herói entra
+// sob o arco, some sob o topo da parede e reaparece na sala do outro lado.
+function __d3Roof(S, d) {
+  const r = d.def.row - 1, c0 = d.def.col, W = S.dungeon?.wallLayer; if (!W) return;
+  const wall = (c, rr) => !!W.getTileAt(c, rr)?.collides; if (!wall(c0 - 1, r) || !wall(c0 + 2, r) || wall(c0, r) || wall(c0 + 1, r)) return;
+  const tops = S.children.list.filter(o => o.type === "Image" && /^walltop-/.test(o.texture?.key || ""));
+  const at = new Map(tops.map(o => [Math.round(o.x - 16) / dt + "," + Math.round(o.y - 16) / dt, o]));
+  const L = at.get((c0 - 1) + "," + r), R = at.get((c0 + 2) + "," + r); if (!L) return;
+  // mesmo autotile do jogo (bit 1 = aberto em cima, 2 = à direita, 8 = à esquerda; 0 = miolo escurecido), agora
+  // contando a passagem como parede: os topos ao lado perdem a borda virada para o vão e tudo vira uma faixa só
+  const fr = (c) => (wall(c, r - 1) ? 0 : 1) | (wall(c + 1, r) || c + 1 <= c0 + 1 ? 0 : 2) | (wall(c - 1, r) || c - 1 >= c0 ? 0 : 8);
+  const roof = [];
+  for (const c of [c0, c0 + 1]) { const f = fr(c), im = S.add.image(c * dt + 16, r * dt + 16, L.texture.key, f).setDepth(d.__d3Bottom + 1); f || im.setTint(9079434); roof.push(im) }
+  L.setFrame(fr(c0 - 1)); R?.setFrame(fr(c0 + 2));
+  d.once("destroy", () => roof.forEach(o => o.destroy())) }
 /*__PORTAS3__*/
 /*__RUTEMPLO__*/
 /* ══ p216.237: templo tomado pela floresta (salas de pedra das Ruínas Antigas) ════════════════════════════════════════════
