@@ -86,7 +86,7 @@ def job(resp, every=6, limit=900):
 
 
 def images_of(lr):
-    L = lr.get("images") or lr.get("frames") or []
+    L = lr.get("images") or lr.get("frames") or ([lr["image"]] if lr.get("image") else [])
     return [img(x) for x in L]
 
 
