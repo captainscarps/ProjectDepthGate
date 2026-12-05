@@ -24,6 +24,8 @@ ALL = ["mk3e-goblin", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-
        "enemy-necro-shade",   # p216.220: Sombra Invocada
        "mk3e-demon", "mk3e-demon-caster", "enemy-shadow-demon1", "enemy-shadow-demon2",   # p216.225: demônios
        "mk3e-ghost", "hunter-hound", "nf-pyro-ashblade", "nf-pyro-zealot"]   # p216.227: últimos inimigos comuns
+# p216.231: arte-fonte destes já olhava para a DIREITA (o PixelLab ignorou "facing left"): não espelhar, senão andam de costas
+SRC_RIGHT = {"mk3e-skeleton-warrior", "mk3e-cyclops", "mk3e-dragon-priest"}
 FLY = {"mk3e-harpy", "enemy-necro-shade", "mk3e-ghost"}   # flutuam: o sobe e desce do desenho fica
 os.makedirs(O, exist_ok=True)
 def fr(k, a):
@@ -52,7 +54,7 @@ for k in (sys.argv[1:] or ALL):
             [hard(f) for f in fr(k, "attack")[1:9]], [hard(f) for f in fr(k, "hurt")[1:5]], [hard(f) for f in fr(k, "death")[1:9]]]
     sheet = Image.new("RGBA", (F * 8, F * 5))
     for r, L in enumerate(rows):
-        for c, a in enumerate(L[:8]): sheet.alpha_composite(ImageOps.mirror(Image.fromarray(a)), (c * F, r * F))
+        for c, a in enumerate(L[:8]): im_ = Image.fromarray(a); sheet.alpha_composite(im_ if k in SRC_RIGHT else ImageOps.mirror(im_), (c * F, r * F))
     sheet.save(os.path.join(O, f"{k}.png"), optimize=True)
     hs = [np.nonzero(a[..., 3])[0] for a in rows[1]]; H = float(np.median([h.max() - h.min() + 1 for h in hs if len(h)]))
     print(k, [len(L) for L in rows], "altura do desenho parado:", H)   # usada em inimigos-novos.js para manter o tamanho na tela
