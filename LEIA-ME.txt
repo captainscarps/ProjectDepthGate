@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.238 · cache ded-web-v6.31.9-ajustes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.239 · cache ded-web-v6.32.0-revisita)
+
+P216.239 — SAI A FENDA DESAFIO; A GUARDIÃ REABRE OS PORTAIS JÁ VENCIDOS
+- A Fenda Desafio não é mais oferecida (o código fica parado, sem entrada no jogo) e o bestiário não a cita mais.
+- No fim da conversa com a Guardiã Elyndra, no lugar da Fenda, abre "Portais para revisitar": as regiões já concluídas
+  (até 9), para buscar itens que ficaram para trás e terminar missões que se perderam. Funciona com mouse, toque,
+  teclado (setas + Enter, Esc fecha) e controle.
+- Cada volta à mesma região deixa inimigos e chefe mais fortes (contado por região, no save do herói): +30% de vida e
+  +15% de dano por revisita, até a 5ª (+150% / +75%), por cima da escala normal por nível e equipamento. O menu mostra
+  quantas revisitas cada região já teve e o perigo da próxima; ao entrar aparece o aviso "REVISITA n". revisita.js.
 
 P216.238 — NADA POR CIMA DAS PAREDES + PORTA LATERAL NOVA
 - Regra do cenário aplicada às peças do templo (ruinas-templo.js): nenhum desenho passa por cima de parede. A árvore da
