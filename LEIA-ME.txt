@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.242 · cache ded-web-v6.32.3-arco2)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.243 · cache ded-web-v6.32.4-inimigos)
+
+P216.243 — INIMIGOS SEM "PULO" AO ATACAR, LADO CERTO E FLORESTA DAS RUÍNAS SEM REMENDOS
+- "Pulo" ao atacar: golpes antigos (estocada do Lanceiro Esquelético, pancada no chão do Orc Bruto, Yeti, Estátua
+  Revivida, Cavaleiro Dragão…) usavam escala ABSOLUTA (1,12 / 0,9 e setScale(1) no fim), feita para folhas mostradas
+  em escala 1; as folhas novas são mostradas reduzidas, então o inimigo ficava 2–3× maior por um instante — e alguns
+  continuavam grandes depois do golpe. Agora essas animações são relativas à escala de cada inimigo
+  (inimigos-escala.js). Conferido nos 65 inimigos: nenhum muda de tamanho ao atacar.
+- Pés no lugar: em 26 folhas o parado/preparo/golpe/dano estava desenhado mais alto ou mais baixo que o andar; cada
+  quadro foi alinhado à linha dos pés do andar (scripts/ajustar_folhas_inimigos.py).
+- De costas: Legionário Esquelético, Orc Guerreiro (e o da Amazônia) estavam desenhados olhando para a esquerda em
+  tudo; Atirador Esquelético, Espírito de Cinzas e Colosso de Basalto andavam para a esquerda mas atacavam para a
+  direita; o Meteoro arremessava para trás. Quadros espelhados para todos olharem para a direita, como o jogo espera.
+- Floresta das Ruínas: as ruínas que tinham sido repintadas no chão (p216.234) pareciam pedaços colados. O chão voltou
+  ao original e cada ruína sólida virou um sprite isolado (escombros, estátua, muro, fonte, coluna, pedra, altar) com
+  sombra e colisão na base, posto no lugar livre mais próximo sem encostar em árvore, água ou outro objeto.
 
 P216.242 — A PASSAGEM ATRAVESSA A PAREDE (SEM "EM PÉ" EM CIMA DO ARCO)
 - Nas paredes grossas, acima do arco o topo da parede tinha um vão de chão: ao sair pelo arco o herói aparecia em pé em

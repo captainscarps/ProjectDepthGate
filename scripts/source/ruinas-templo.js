@@ -73,6 +73,20 @@ function __rtTemplo(S) {
       if (wall(c, R.y - 1) && !wall(c, R.y) && wall(c + 1, R.y - 1) && free((c + 1) * dt, R.y * dt, 30) && rnd() < .55) {
         S.add.image((c + 1) * dt, (R.y - 2) * dt, rnd() < .7 ? "rt-hera" : "rt-raizes").setOrigin(.5, 0).setDepth(R.y * dt + 8).setTint(13687984).setFlipX(rnd() < .5); c += 3 }
       else c += 1 } }
+  // 4) floresta das Ruínas: as ruínas antes pintadas no chão (pareciam remendo) viram peças isoladas, sólidas na base,
+  //    sem encostar em árvore/parede, água do lago ou outro objeto sólido (procura o lugar livre mais próximo)
+  try { if (typeof __RF_PROPS !== "undefined" && G) {
+    const solid = G.getChildren().map(o => o.body).filter(Boolean);
+    const hitSolid = (x0, y0, x1, y1) => solid.some(b => b.x < x1 && b.x + b.width > x0 && b.y < y1 && b.y + b.height > y0);
+    const pond = (x0, y0, x1, y1) => { for (let r = Math.floor(y0 / dt); r <= Math.floor((y1 - 1) / dt); r++) for (let c = Math.floor(x0 / dt); c <= Math.floor((x1 - 1) / dt); c++) if (__RF_POND.has(c + "," + r)) return !0; return !1 };
+    for (const [x0, y0, key] of __RF_PROPS) { const fr = S.textures.getFrame(key); if (!fr) continue; let got = null;
+      for (const k of [1, .88, .76]) for (const dy of [0, 8, -8, 16, -16, 24, -24, 32, -32]) for (const dx of [0, 8, -8, 16, -16, 24, -24, 32, -32, 48, -48, 64, -64]) {
+        if (got) break; const x = x0 + dx, y = y0 + dy, w = fr.width * k, h = fr.height * k;
+        if (!fitsUp(x, y, w + 4, h) || pond(x - w / 2, y - h * .6, x + w / 2, y + 4) || hitSolid(x - w * .4, y - 18, x + w * .4, y) || !free(x, y - 10, Math.min(30, w / 3))) continue;
+        got = [x, y, k] }
+      if (!got) continue; const [x, y, k] = got, bw = Math.round(fr.width * k * .62);
+      S.add.image(x, y, key).setOrigin(.5, 1).setScale(k).setDepth(y - 4);
+      const z = S.add.zone(x, y - 8, bw, 14); S.physics.add.existing(z, !0); G.add(z); busy.push([x, y - 10, 50]) } } } catch (e) { console.warn("[ruínas floresta]", e) }
   const sal = rooms.find(r => r.id === "salao-antigos");
   sal && S.add.image((sal.rect.x + sal.rect.w / 2) * dt, (sal.rect.y + sal.rect.h / 2 + .5) * dt, "rt-mosaico").setDepth(1.4) }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);

@@ -32351,23 +32351,18 @@ window.__balDbg = (S) => { try { return { kind: __balKind(S), lvl: S.stats?.leve
   inimigo: __dgScale(S, !1), chefe: __dgScale(S, !0) } } catch (e) { return String(e) } };
 /*__FISBAL__*/
 /*__RUFLOR__*/
-/* ══ p216.234: ruínas tomadas pela floresta (Ruínas Antigas, parte da floresta) ═══════════════════════════════════════
-   As ruínas (colunas, estátuas, muros, altar, santuário, obelisco, escadarias e lajes) foram pintadas no chão assado
-   (rfb-*.png) por scripts/build_ruinas_floresta.py. Aqui ficam as caixas de colisão das peças sólidas (escadas e lajes
-   são chão): [x, y, largura, altura] em pixels do mundo. Gerado automaticamente — não editar à mão. */
-const __RF_SOLIDS = [[296, 1884, 96, 54], [492, 1943, 86, 58], [196, 2016, 86, 48], [1616, 1941, 83, 53], [1347, 1908, 82, 40], [1103, 1823, 87, 43], [824, 1818, 83, 38], [1093, 2406, 57, 34], [1003, 2261, 77, 29]];
+/* ══ p216.234 → p216.243: ruínas na floresta das Ruínas Antigas ════════════════════════════════════════════════════════
+   Peças isoladas (sprites com fundo transparente) postas por ruinas-templo.js: [x, base y, textura] em pixels do mundo.
+   O chão assado (rfb-*.png) é o original. Gerado por scripts/build_ruinas_floresta.py — não editar à mão. */
+const __RF_PROPS = [[345, 1946, "rt-escombros"], [536, 2010, "rt-estatua"], [240, 2070, "rt-fragmento"], [1658, 2002, "rt-fonte"], [1389, 1952, "rt-coluna"], [1147, 1870, "rt-pedra"], [866, 1860, "rt-altar"], [1122, 2442, "rt-coluna"], [1042, 2290, "rt-fragmento"]], __RF_POND = new Set(["43,62", "44,61", "44,62", "44,63", "45,61", "45,62", "45,63", "46,60", "46,61", "46,62", "46,63", "46,64", "47,60", "47,61", "47,62", "47,63", "47,64", "48,61", "48,62", "48,63", "49,61", "49,62", "49,63", "50,62"]);
 // armadilhas de espinhos que caíam dentro do Lago Sombrio vão para a margem (bloco de terra mais próximo da sala)
-try { const P = new Set(["43,62", "44,61", "44,62", "44,63", "45,61", "45,62", "45,63", "46,60", "46,61", "46,62", "46,63", "46,64", "47,60", "47,61", "47,62", "47,63", "47,64", "48,61", "48,62", "48,63", "49,61", "49,62", "49,63", "50,62"]), L = ki.ruins, G = L && L.rooms;
+try { const P = __RF_POND, L = ki.ruins, G = L && L.rooms;
   for (const r of G || []) for (const d of r.decor || []) { if (d.type !== "trap-spikes" || !P.has(d.col + "," + d.row)) continue;
     let best = null; for (let rr = r.rect.y + 1; rr < r.rect.y + r.rect.h - 1; rr++) for (let cc = r.rect.x + 1; cc < r.rect.x + r.rect.w - 1; cc++) {
       if (P.has(cc + "," + rr) || [-1, 0, 1].some(a => [-1, 0, 1].some(b => P.has((cc + a) + "," + (rr + b))))) continue;
       if ((r.decor || []).some(o => o !== d && o.col === cc && o.row === rr)) continue;
       const dd = (cc - d.col) ** 2 + (rr - d.row) ** 2; if (!best || dd < best[0]) best = [dd, cc, rr] }
     if (best) { d.col = best[1]; d.row = best[2] } } } catch (e) { console.warn("[armadilhas do lago]", e) }
-{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
-    try { const G = this.dungeon?.solids; if (this.level?.id === "ruins" && G && !this.endlessRun?.())
-      for (const [x, y, w, h] of __RF_SOLIDS) { const z = this.add.zone(x + w / 2, y + h / 2, w, h); this.physics.add.existing(z, !0); G.add(z) } } catch (e) { console.warn("[ruínas floresta]", e) }
-    return r } }
 /*__RUFLOR__*/
 /*__PORTAS3__*/
 /* ══ p216.236: portas novas por região ════════════════════════════════════════════════════════════════════════════════
@@ -32541,6 +32536,20 @@ function __rtTemplo(S) {
       if (wall(c, R.y - 1) && !wall(c, R.y) && wall(c + 1, R.y - 1) && free((c + 1) * dt, R.y * dt, 30) && rnd() < .55) {
         S.add.image((c + 1) * dt, (R.y - 2) * dt, rnd() < .7 ? "rt-hera" : "rt-raizes").setOrigin(.5, 0).setDepth(R.y * dt + 8).setTint(13687984).setFlipX(rnd() < .5); c += 3 }
       else c += 1 } }
+  // 4) floresta das Ruínas: as ruínas antes pintadas no chão (pareciam remendo) viram peças isoladas, sólidas na base,
+  //    sem encostar em árvore/parede, água do lago ou outro objeto sólido (procura o lugar livre mais próximo)
+  try { if (typeof __RF_PROPS !== "undefined" && G) {
+    const solid = G.getChildren().map(o => o.body).filter(Boolean);
+    const hitSolid = (x0, y0, x1, y1) => solid.some(b => b.x < x1 && b.x + b.width > x0 && b.y < y1 && b.y + b.height > y0);
+    const pond = (x0, y0, x1, y1) => { for (let r = Math.floor(y0 / dt); r <= Math.floor((y1 - 1) / dt); r++) for (let c = Math.floor(x0 / dt); c <= Math.floor((x1 - 1) / dt); c++) if (__RF_POND.has(c + "," + r)) return !0; return !1 };
+    for (const [x0, y0, key] of __RF_PROPS) { const fr = S.textures.getFrame(key); if (!fr) continue; let got = null;
+      for (const k of [1, .88, .76]) for (const dy of [0, 8, -8, 16, -16, 24, -24, 32, -32]) for (const dx of [0, 8, -8, 16, -16, 24, -24, 32, -32, 48, -48, 64, -64]) {
+        if (got) break; const x = x0 + dx, y = y0 + dy, w = fr.width * k, h = fr.height * k;
+        if (!fitsUp(x, y, w + 4, h) || pond(x - w / 2, y - h * .6, x + w / 2, y + 4) || hitSolid(x - w * .4, y - 18, x + w * .4, y) || !free(x, y - 10, Math.min(30, w / 3))) continue;
+        got = [x, y, k] }
+      if (!got) continue; const [x, y, k] = got, bw = Math.round(fr.width * k * .62);
+      S.add.image(x, y, key).setOrigin(.5, 1).setScale(k).setDepth(y - 4);
+      const z = S.add.zone(x, y - 8, bw, 14); S.physics.add.existing(z, !0); G.add(z); busy.push([x, y - 10, 50]) } } } catch (e) { console.warn("[ruínas floresta]", e) }
   const sal = rooms.find(r => r.id === "salao-antigos");
   sal && S.add.image((sal.rect.x + sal.rect.w / 2) * dt, (sal.rect.y + sal.rect.h / 2 + .5) * dt, "rt-mosaico").setDepth(1.4) }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
@@ -32634,3 +32643,31 @@ function __rvScale(S, n) { const k = S?.__rv; if (!k || !n || n.__rvS) return; n
 { const SB = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function () { const n = SB.apply(this, arguments); try { __rvScale(this, this.boss); __rvScale(this, this.boss2) } catch (e) {} return n } }
 window.__rvDbg = { menu: S => __revisitMenu(S), get: S => __rvGet(S) };
 /*__REVISITA__*/
+/*__INIESC__*/
+/* ══ p216.243: inimigo não "pula" de tamanho ao atacar ═══════════════════════════════════════════════════════════════
+   Alguns golpes (estocada do Lanceiro Esquelético, investidas e outros) fazem um "achatamento" rápido do desenho com
+   escala ABSOLUTA (ex.: scaleX 1,12 / scaleY 0,9). Isso foi escrito para as folhas antigas, mostradas em escala 1; as
+   folhas novas (128 px) são mostradas reduzidas (≈0,3–0,5), então o inimigo ficava 2–3× maior por um instante.
+   Aqui, toda animação de escala aplicada a um inimigo/chefe/invocação com escala-base diferente de 1 passa a ser
+   relativa à escala-base dele (1,12 → 1,12 × base). Animações que já são relativas não mudam.
+   • O golpe de "pancada no chão" (Orc Bruto, Yeti, Estátua Revivida, Cavaleiro Dragão…) terminava com setScale(1):
+     depois do primeiro golpe o inimigo ficava do tamanho da folha inteira (até 1,5× maior) para sempre. setScale(1)
+     num inimigo de escala-base diferente agora volta para a escala-base. */
+{ const TM = j.Tweens.TweenManager.prototype, A0 = TM.add;
+  const rel = (o) => o && o !== o.scene?.player && o.data_ && (o instanceof lh || o instanceof oh || o instanceof hh || o instanceof Wh || o.isBoss);
+  TM.add = function (cfg) {
+    try { const t = cfg?.targets, o = Array.isArray(t) ? (t.length === 1 ? t[0] : null) : t;
+      if (rel(o)) { const bs = o.__bs ?? (o.__bs = [Math.abs(o.scaleX), Math.abs(o.scaleY)]);
+        if (Math.abs(bs[0] - 1) > .15 || Math.abs(bs[1] - 1) > .15) {
+          const fix = (v, b) => typeof v === "number" && v > .6 && v < 1.6 && Math.abs(v / b - 1) > .4 ? v * b : v;
+          if ("scaleX" in cfg) cfg.scaleX = fix(cfg.scaleX, bs[0]); if ("scaleY" in cfg) cfg.scaleY = fix(cfg.scaleY, bs[1]);
+          if ("scale" in cfg && typeof cfg.scale === "number") { const v = fix(cfg.scale, bs[1]); if (v !== cfg.scale) { cfg.scaleX = cfg.scale * bs[0]; cfg.scaleY = v; delete cfg.scale } } } } } catch (e) {}
+    return A0.apply(this, arguments) } }
+{ const SE = Sd.prototype.spawnEnemy; Sd.prototype.spawnEnemy = function () { const n = SE.apply(this, arguments);
+    try { n && !n.__bs && (n.__bs = [Math.abs(n.scaleX), Math.abs(n.scaleY)]) } catch (e) {} return n } }
+for (const C of [lh, oh, hh, Wh]) { const S0 = C.prototype.setScale;
+  C.prototype.setScale = function (x, y) { const b = this.__bs;
+    if (b && x === 1 && (y === undefined || y === 1) && (Math.abs(b[0] - 1) > .15 || Math.abs(b[1] - 1) > .15)) return S0.call(this, b[0], b[1]);
+    return S0.apply(this, arguments) } }
+try { window.__dbgTab && (window.__dbgTab.ee = ee) } catch (e) {}   // testes (scripts/qa): tabela de inimigos
+/*__INIESC__*/
