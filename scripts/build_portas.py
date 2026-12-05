@@ -3,8 +3,8 @@
 Quadros (5): 0 fechada · 1 e 2 abrindo · 3 aberta · 4 trancada (correntes com cadeado).
 h (paredes de cima/baixo): 64×64, porta de frente dentro do arco (arte do PixelLab: fechada e aberta repintada); os
   quadros de abrir são as duas folhas da porta fechada encolhidas em direção às dobradiças, sobre a passagem aberta.
-v (paredes laterais): 32×64, montada da mesma arte: batentes de pedra em cima e embaixo, folha de lado no meio que
-  gira até encostar no batente de cima.
+v (paredes laterais): 32×64, arte própria vista de cima (lado-*.png de scripts/gerar_portas_lado.py): batentes em
+  cima e embaixo, folha comprida no meio que recolhe até o batente de cima.
 Fontes: scripts/art-src/portas/<estilo>/opcoes-<n>.png, aberta.png, escolhas.json; correntes/opcoes-1.png.
 Uso: python3 scripts/build_portas.py"""
 import os, json
@@ -19,6 +19,8 @@ def fit(im, w, h):   # reduz mantendo proporção, encostado embaixo e centraliz
     bb = im.getbbox(); c = im.crop(bb); s = min(w / c.width, h / c.height)
     c = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.LANCZOS)
     o = Image.new("RGBA", (w, h)); o.alpha_composite(c, ((w - c.width) // 2, h - c.height)); return hard(o), bb, s
+LADO = {"ruinas": ("lado-0.png", None), "catacumbas": ("lado-2.png", None), "fortaleza": ("lado2-1.png", None),
+        "glacial": ("lado2-3.png", None), "portao": ("lado-3.png", (64, 0, 128, 128))}
 CH = Image.open(os.path.join(SRC, "correntes", "opcoes-1.png")).convert("RGBA")
 for k, e in ESC.items():
     cl = Image.open(os.path.join(SRC, k, f"opcoes-{e['op']}.png")).convert("RGBA")
@@ -51,27 +53,27 @@ for k, e in ESC.items():
         c = fr.crop(bb); s = 64 / c.width; c = c.resize((64, min(64, round(c.height * s))), Image.LANCZOS)
         cell = Image.new("RGBA", (64, 64)); cell.alpha_composite(c, (0, 64 - c.height)); H.alpha_composite(hard(cell), (i * 64, 0))
     H.save(os.path.join(OUT, f"door3-{k}-h.png"), optimize=True)
-    # ── lateral (v): batentes de pedra + folha de lado ────────────────────────────────────────────────────────────────
-    # batente: faixa de pedra do arco logo acima da folha (no portão, a parede de pedra embaixo, à esquerda)
-    sb = (8, 86, 72, 110) if k == "portao" else (int(cx) - 32, max(0, y0 - 26), int(cx) + 32, max(24, y0 - 2))
-    if k == "catacumbas":   # o topo do arco tem a caveira (fica esticada); usa o pilar esquerdo deitado
-        stone = hard(cl.crop((8, 58, 32, 118)).rotate(90, expand=True).resize((32, 12), Image.LANCZOS))
-    else: stone = hard(cl.crop(sb).resize((32, 12), Image.LANCZOS))
-    leafimg = Image.fromarray(np.where(leaf[..., None], A, 0).astype(np.uint8)).crop((x0, y0, x1 + 1, y1 + 1))
+    # ── lateral (v): arte própria vista de cima (scripts/gerar_portas_lado.py) — batente de pedra em cima e embaixo,
+    #    folha comprida no meio que gira e recolhe até o batente de cima; trancada = correntes sobre a folha.
+    n, cr = LADO[k]; sv = Image.open(os.path.join(SRC, k, n)).convert("RGBA")
+    if cr: sv = sv.crop(cr)
+    sv = sv.crop(sv.getbbox()); sc = 64 / sv.height; vw = min(30, round(sv.width * sc))
+    sv = hard(sv.resize((vw, 64), Image.LANCZOS)); ox = (32 - vw) // 2
+    P0, P1 = 13, 51   # batentes: 0–13 e 51–64; folha no meio
+    post = Image.new("RGBA", (vw, 64)); post.alpha_composite(sv.crop((0, 0, vw, P0)), (0, 0)); post.alpha_composite(sv.crop((0, P1, vw, 64)), (0, P1))
+    leafv = sv.crop((0, P0, vw, P1))
     V = Image.new("RGBA", (32 * 5, 64))
-    def vframe(hh, lock=False):
+    def vframe(f, lock=False):
         c = Image.new("RGBA", (32, 64))
-        if hh > 0:
-            lf = leafimg.resize((18, hh), Image.LANCZOS); la = np.array(lf).astype(float)
-            la[..., :3] *= .75 + .25 * hh / 40; lf = hard(Image.fromarray(la.astype(np.uint8)))
-            sh = Image.new("RGBA", (18, hh), (0, 0, 0, 80)); c.alpha_composite(sh, (9, 13))   # sombra da folha no chão
-            c.alpha_composite(lf, (7, 12))
-        c.alpha_composite(stone, (0, 0)); c.alpha_composite(ImageOps.flip(stone), (0, 52))
-        if lock:
-            ch2 = hard(CH.resize((28, 28), Image.LANCZOS)); c.alpha_composite(ch2, (2, 18))
+        c.alpha_composite(Image.new("RGBA", (max(2, vw - 8), P1 - P0), (12, 10, 10, 90)), (ox + 4, P0))   # vão escuro
+        if f > 0:
+            hh = max(2, round((P1 - P0) * f)); lf = leafv.resize((vw, hh), Image.NEAREST); la = np.array(lf).astype(float)
+            la[..., :3] *= .7 + .3 * f; c.alpha_composite(Image.fromarray(la.astype(np.uint8)), (ox, P0))
+        c.alpha_composite(post, (ox, 0))
+        if lock: ch2 = hard(CH.resize((26, 26), Image.LANCZOS)); c.alpha_composite(ch2, (3, 19))
         return c
-    for i, hh in enumerate((40, 26, 12, 0)): V.alpha_composite(vframe(hh), (i * 32, 0))
-    V.alpha_composite(vframe(40, True), (4 * 32, 0))
+    for i, f in enumerate((1, .62, .28, 0)): V.alpha_composite(vframe(f), (i * 32, 0))
+    V.alpha_composite(vframe(1, True), (4 * 32, 0))
     V.save(os.path.join(OUT, f"door3-{k}-v.png"), optimize=True)
     print(k, "ok")
 prev = Image.new("RGBA", (64 * 5 * 3 + 20, len(ESC) * 3 * 64 + 40), (40, 40, 48, 255))

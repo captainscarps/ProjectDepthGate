@@ -32449,7 +32449,8 @@ const __RT_SWAP = { "broken-column": "rt-coluna", "ancient-statue": "rt-estatua"
 const __RT_KEYS = ["coluna", "estatua", "altar", "pedra", "fonte", "fragmento", "arvore", "escombros", "musgo", "rachadura", "raizes", "folhas", "mosaico", "hera"];
 // peças grandes: [sala, x, y (base), textura, largura sólida] — longe das portas (no Salão as duas portas laterais
 // ficam na altura de cima, então só os escombros no canto de baixo)
-const __RT_BIG = [["salao-antigos", 1226, 1206, "rt-escombros", 70],
+const __RT_BIG = [   // a posição é ajustada para dentro se o desenho encostar numa parede (ou a peça não entra)
+ ["salao-antigos", 1226, 1206, "rt-escombros", 70],
   ["templo", 1776, 1176, "rt-escombros", 70], ["arena-colosso", 686, 330, "rt-arvore", 40], ["arena-colosso", 1334, 360, "rt-escombros", 70]];
 { const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
     try { const L = this.load, op = L.path; L.setPath("");
@@ -32462,6 +32463,11 @@ function __rtTemplo(S) {
   const rooms = L.rooms.filter(r => ["entrada-ruinas", "salao-antigos", "patio", "templo", "arena-colosso"].includes(r.id));
   const inRoom = (x, y, m = 0) => rooms.find(r => x >= r.rect.x * dt - m && x < (r.rect.x + r.rect.w) * dt + m && y >= r.rect.y * dt - 3 * dt - m && y < (r.rect.y + r.rect.h) * dt + m);
   const wall = (c, r) => !!W.getTileAt(c, r)?.collides;
+  // regra do cenário: nenhum desenho passa por cima de parede. Um objeto em pé só pode ter o topo (¼ de cima)
+  // diante da face da parede de cima, como os personagens; decalques de chão ficam 100% sobre o chão.
+  const clear = (x0, y0, x1, y1) => { for (let r = Math.floor(y0 / dt); r <= Math.floor((y1 - 1) / dt); r++)
+    for (let c = Math.floor(x0 / dt); c <= Math.floor((x1 - 1) / dt); c++) if (wall(c, r)) return !1; return !0 };
+  const fitsUp = (x, y, w, h) => clear(x - w / 2, y - h * .75, x + w / 2, y);
   // 1) objetos antigos → desenho novo, base no mesmo ponto, colisão intocada
   const busy = [];
   for (const o of [...S.children.list]) { const k = o.texture?.key;
@@ -32472,14 +32478,19 @@ function __rtTemplo(S) {
     const bottom = o.y + (1 - o.originY) * o.displayHeight, floor = o.depth <= 2;
     o.setTexture(nk); o.setScale(1); o.setOrigin(.5, 1); o.y = bottom;
     if (k === "temple-fragment" || k === "roots") o.setScale(.85);
+    while (!fitsUp(o.x, o.y, o.displayWidth, o.displayHeight) && o.scale > .62) o.setScale(o.scale * .9);
     floor || o.setDepth(bottom - 2); busy.push([o.x, bottom, 40]) }
   for (const d of S.roomManager?.doors ?? []) busy.push([d.x, d.y, 80]);
   for (const t of S.traps?.getChildren?.() ?? []) busy.push([t.x, t.y, 30]);
   const free = (x, y, r) => busy.every(([bx, by, br]) => Math.hypot(bx - x, by - y) > br + r);
   // 2) peças grandes (sólidas na base)
-  for (const [rid, x, y, key, bw] of __RT_BIG) { if (!rooms.some(r => r.id === rid)) continue;
-    const im = S.add.image(x, y, key).setOrigin(.5, 1).setDepth(y - 4);
-    if (G) { const z = S.add.zone(x, y - 9, bw, 16); S.physics.add.existing(z, !0); G.add(z) }
+  for (const [rid, x0, y0, key, bw] of __RT_BIG) { if (!rooms.some(r => r.id === rid)) continue;
+    const fr = S.textures.getFrame(key); let x = null, y = y0, sc = 1;
+    for (const k of [1, .88, .76]) for (const dy of [0, -8, -16, -24, -32]) for (const dx of [0, 8, -8, 16, -16, 24, -24, 32, -32, 40, -40, 48, -48, 64, -64])
+      if (x == null && fitsUp(x0 + dx, y0 + dy, fr.width * k + 4, fr.height * k)) { x = x0 + dx; y = y0 + dy; sc = k }
+    if (x == null) continue;
+    const im = S.add.image(x, y, key).setOrigin(.5, 1).setScale(sc).setDepth(y - 4);
+    if (G) { const z = S.add.zone(x, y - 9, bw * sc, 16); S.physics.add.existing(z, !0); G.add(z) }
     busy.push([x, y - 20, 60]) }
   // 3) decalques de chão e hera nas paredes de cima
   for (const r of rooms) { const R = r.rect, rnd = __rtRand(R.x * 977 + R.y * 131 + 7);
@@ -32490,11 +32501,13 @@ function __rtTemplo(S) {
       const edge = Math.min(c - R.x, R.x + R.w - c, rw - R.y, R.y + R.h - rw); if (edge > 2.6 && rnd() < .8) continue;
       if (!free(x, y, 18)) continue;
       const kind = ["rt-musgo", "rt-musgo", "rt-rachadura", "rt-folhas", "rt-raizes", "rt-musgo"][Math.floor(rnd() * 6)];
+      const sc = .75 + rnd() * .35, fr = S.textures.getFrame(kind), hw = Math.max(fr.width, fr.height) * sc / 2;
+      if (!clear(x - hw, y - hw, x + hw, y + hw)) continue;
       S.add.image(x, y, kind).setDepth(1.5).setAlpha(.92).setAngle(kind === "rt-folhas" ? 0 : Math.floor(rnd() * 4) * 90)
-        .setFlipX(rnd() < .5).setScale(.75 + rnd() * .35).setTint(kind === "rt-musgo" || kind === "rt-rachadura" ? 15132390 : 11579568); i++ }
+        .setFlipX(rnd() < .5).setScale(sc).setTint(kind === "rt-musgo" || kind === "rt-rachadura" ? 15132390 : 11579568); i++ }
     for (let c = R.x + 1; c < R.x + R.w - 1;) {
       if (wall(c, R.y - 1) && !wall(c, R.y) && wall(c + 1, R.y - 1) && free((c + 1) * dt, R.y * dt, 30) && rnd() < .55) {
-        S.add.image((c + 1) * dt, (R.y - 2) * dt + 6, rnd() < .7 ? "rt-hera" : "rt-raizes").setOrigin(.5, 0).setDepth(R.y * dt + 8).setTint(13687984).setFlipX(rnd() < .5); c += 3 }
+        S.add.image((c + 1) * dt, (R.y - 2) * dt, rnd() < .7 ? "rt-hera" : "rt-raizes").setOrigin(.5, 0).setDepth(R.y * dt + 8).setTint(13687984).setFlipX(rnd() < .5); c += 3 }
       else c += 1 } }
   const sal = rooms.find(r => r.id === "salao-antigos");
   sal && S.add.image((sal.rect.x + sal.rect.w / 2) * dt, (sal.rect.y + sal.rect.h / 2 + .5) * dt, "rt-mosaico").setDepth(1.4) }

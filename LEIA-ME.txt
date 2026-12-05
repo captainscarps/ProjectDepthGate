@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.237 · cache ded-web-v6.31.8-templo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.238 · cache ded-web-v6.31.9-ajustes)
+
+P216.238 — NADA POR CIMA DAS PAREDES + PORTA LATERAL NOVA
+- Regra do cenário aplicada às peças do templo (ruinas-templo.js): nenhum desenho passa por cima de parede. A árvore da
+  Arena invadia a parede da esquerda; agora cada peça grande procura o lugar mais próximo (e, se preciso, um tamanho um
+  pouco menor) em que caiba inteira sobre o chão — só o ¼ de cima de um objeto em pé pode ficar diante da face da
+  parede de cima, como os personagens. Objetos trocados encolhem até caber; decalques de chão que tocariam parede não
+  são postos; a hera termina exatamente na base da parede.
+- Porta lateral (paredes verticais) refeita com arte própria vista de cima (scripts/gerar_portas_lado.py): batente de
+  pedra em cima e embaixo e a folha comprida no meio, que recolhe até o batente de cima ao abrir. Antes era a porta de
+  frente espremida, com pedaços do arco esticados.
 
 P216.237 — RUÍNAS: TEMPLO TOMADO PELA FLORESTA (SALAS DE PEDRA)
 - Entrada, Salão dos Antigos, Pátio Arruinado, Templo Perdido e Arena do Colosso ganharam o visual de templo engolido
