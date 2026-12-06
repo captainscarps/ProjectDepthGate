@@ -105,6 +105,9 @@ function __ambPaint(S, C, R) {
     // p216.235: na floresta assada das Ruínas (rfb) as "paredes" são árvores e o lago — sombras quadradas por bloco
     // ficavam como manchas na água; lá a sombra já vem pintada no chão
     if (D.level?.id === "ruins" && r >= (D.__rfRow ?? 49) - 1) continue;
+    // p216.246: Castelo de Valdrak (fora e dentro) já vem com a sombra das paredes pintada no cenário montado
+    // (scripts/castle/build_castle.py); por cima disso estas manchas e meias-luas ficavam sem sentido
+    if (D.level?.id === "castle") continue;
     const x = c * t, y = r * t;
     // contato com as paredes: em cima (a face da parede faz sombra comprida), dos lados e embaixo
     const ink = C.frost ? "70,100,160" : C.ink || "0,0,0", fk = C.frost ? .55 : C.soft ? .6 : 1;      // na neve a sombra é azul
