@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.258 · cache ded-web-v6.33.9-emendas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.259 · cache ded-web-v6.34.0-relicario)
+
+P216.259 — RELICÁRIO SELADO NOVO
+• O santuário dos desafios (onde os selos dos enigmas acendem as gemas e, com todos acesos, a casca quebra e solta a
+  relíquia) era desenhado pelo código. Agora é arte do PixelLab (scripts/gerar_relicario.py → assets/pixel-art/puzzles/
+  rl-base.png e rl-casca.png, 20 gerações): pedestal de pedra antiga com runas, aro dourado e quatro encaixes; casca de
+  lascas de cristal com o orbe flutuando dentro. As gemas acendem nos encaixes desenhados. Só o visual muda
+  (relicario.js) — colisão, selos e a quebra continuam iguais, em todas as fases.
 
 P216.258 — SEM RETAS DE COR NOS CENÁRIOS PINTADOS
 • Floresta Morta: os 20 blocos pintados agora são juntados pelo gradiente (Poisson, scripts/montar_morta_cena.py) — o
