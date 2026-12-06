@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.257 · cache ded-web-v6.33.8-celas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.258 · cache ded-web-v6.33.9-emendas)
+
+P216.258 — SEM RETAS DE COR NOS CENÁRIOS PINTADOS
+• Floresta Morta: os 20 blocos pintados agora são juntados pelo gradiente (Poisson, scripts/montar_morta_cena.py) — o
+  desenho de cada bloco entra, mas o "degrau" de brilho/cor onde um bloco encontra o outro não; as faixas e retângulos
+  de tom diferente com borda reta sumiram. A correção de cor segue a própria pintura (e não a grade de 32 px da fase),
+  a cor de fundo é puxada para o roxo da cena e os remendos de chão são redondos e suaves.
+• Valdrak por dentro: mesma montagem pelo gradiente nas emendas entre blocos da Sala do Trono, Cripta e Grande Salão
+  (scripts/montar_valdrak_dentro.py, CORTES). Conferidos também as outras salas, o pátio e o Cemitério do Infinito
+  (texturas contínuas) — sem retas de tom.
 
 P216.257 — CELAS DE VALDRAK COM GRADE DE VERDADE · CEMITÉRIO COM A ARTE DA FLORESTA MORTA
 • Celas do porão: a grade da frente das celas de cima virou uma peça à parte (scripts/build_celas_grade.py →

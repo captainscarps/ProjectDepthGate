@@ -28,6 +28,35 @@ TETO = {}
 # olhos pintados na parede (centro x, y no mundo, raios da íris): a pupila sai da pintura e vira peça que segue o herói
 OLHOS_IN = {"t-trono": [(720, 97, 15, 12), (929, 95, 15, 13)]}
 OLHOS = {}
+
+# p216.258: emendas entre blocos pintados (linha reta de tom diferente). Montagem pelo gradiente: nas colunas/linhas
+# onde um bloco encontra o outro, o "degrau" de brilho/cor não entra no desenho, e a camada é refeita (Poisson) para
+# reproduzir o resto do desenho — o detalhe fica, a reta some.
+CORTES = {"t-trono": [("x", 800), ("x", 1088)], "s-cripta": [("x", 672), ("x", 992)], "t-salao": [("x", 736), ("x", 864), ("x", 1120), ("x", 1248)]}
+def sem_emendas(out, bx0, by0, cortes):
+    from scipy import fft
+    a = out[..., :3].astype(np.float32); H_, W_ = a.shape[:2]; op = out[..., 3] > 0
+    gx = a[:, 1:] - a[:, :-1]; gy = a[1:] - a[:-1]
+    gx[~(op[:, 1:] & op[:, :-1])] = 0; gy[~(op[1:] & op[:-1])] = 0
+    for ax, v in cortes:
+        c = v - (bx0 if ax == "x" else by0)
+        if ax == "x" and 0 < c < W_: gx[:, max(0, c - 14):c + 14] = 0
+        if ax == "y" and 0 < c < H_: gy[max(0, c - 14):c + 14] = 0
+    div = np.zeros_like(a); div[:, :-1] += gx; div[:, 1:] -= gx; div[:-1] += gy; div[1:] -= gy
+    kx = 2 * np.cos(np.pi * np.arange(W_) / W_) - 2; ky = 2 * np.cos(np.pi * np.arange(H_) / H_) - 2
+    den = ky[:, None] + kx[None, :]; den[0, 0] = 1; res = a.copy()
+    for ch in range(3):
+        d = fft.dctn(-div[..., ch], type=2, norm="ortho") / -den; d[0, 0] = 0
+        sol = fft.idctn(d, type=2, norm="ortho"); sol += a[..., ch][op].mean() - sol[op].mean(); res[..., ch] = sol
+    # só perto das emendas muda (até 140 px); longe delas fica o original
+    wgt = np.zeros((H_, W_), np.float32)
+    for ax, v in cortes:
+        c = v - (bx0 if ax == "x" else by0)
+        d = np.abs((np.arange(W_)[None, :] if ax == "x" else np.arange(H_)[:, None]) - c)
+        wgt = np.maximum(wgt, np.clip(1 - d / 140, 0, 1))
+    wgt = (wgt * op)[..., None]
+    out[..., :3] = np.clip(a * (1 - wgt) + res * wgt, 0, 255).astype(out.dtype)
+    return out
 REMENDO = {"t-salao": [(1168, 1104, 48, 80, -160)]}   # (x, y, w, h, deslocamento vertical da origem)
 for (f, sala), blks in SALAS.items():
     raw = np.array(andar(f)); H, W = raw.shape[:2]
@@ -80,6 +109,7 @@ for (f, sala), blks in SALAS.items():
         reg[m2, :3] = ch[:h_, :w_][m2, :3]
         k = f"vd-lustre-{sala}-{i}"; Image.fromarray(lu).save(os.path.join(ROOT, f"assets/pixel-art/valdrak/{k}.png"))
         TETO[sala].append([int(lx + bx0), int(ly + by0), k])
+    if sala in CORTES: out = sem_emendas(out, bx0, by0, CORTES[sala])
     OLHOS[sala] = []
     for i, (wx, wy, RX, RY) in enumerate(OLHOS_IN.get(sala, [])):
         EX, EY = wx - bx0, wy - by0; o = out.astype(np.float32); H_, W_ = o.shape[:2]
