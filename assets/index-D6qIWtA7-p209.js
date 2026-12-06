@@ -8854,6 +8854,9 @@ function __skinTex(scene, srcKey, cls, color) {
 }
 function __skinFor(scene, skin, classId, eq) {
   const arm = eq?.armor; if (!skin || !arm || arm.tint == null) return skin;
+  // p216.250: a Araí não é recolorida pela cor da armadura (a recoloração pintava pele e cabelo; só as armaduras com
+  // skin própria mudam o visual dela)
+  if (classId === "SHAMAN") return skin;
   // a cor da armadura parte do traje base da classe (as outras folhas têm cores próprias)
   const base = `mk4b-${classId.toLowerCase()}-t0`, src = scene.textures.exists(base) ? base : skin.sheet;
   try { const k = __skinTex(scene, src, classId.toLowerCase(), arm.tint); return k ? { ...skin, sheet: k } : skin } catch (e) { return skin }
@@ -8868,7 +8871,8 @@ function __fullSet(eq) {
 // adornos (Xamã) + aura de conjunto
 function __adorn(V, eq) {
   const sc = V.scene, cls = V.classDef?.id;
-  if (cls === "SHAMAN") {
+  if (cls === "SHAMAN") { V.helmetImg?.setVisible(!1); V.armorImg?.setVisible(!1) }
+  if (cls === "SHAMAN" && window.__araiAdorn) {   // p216.250: desligado — elmo e acessório não mudam mais a Araí
     const hm = eq?.helmet, ac = eq?.accessory1 ?? eq?.accessory2 ?? eq?.accessory;
     if (hm && sc.textures.exists("adorn-cocar")) {
       const tribal = hm.id === "cocar_tupa";

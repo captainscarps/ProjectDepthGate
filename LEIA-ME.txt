@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.249 · cache ded-web-v6.33.0-salao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.250 · cache ded-web-v6.33.1-arai)
+
+P216.250 — ARAÍ: ITENS NÃO DESCONFIGURAM MAIS A APARÊNCIA
+- Elmo e acessório desenhavam por cima da Araí um cocar e um colar recoloridos (ficavam soltos e desalinhados), e a
+  cor da armadura recoloria a folha inteira (pele e cabelo junto). Agora só as armaduras com skin própria mudam o
+  visual dela (item-skins.js: __adorn e __skinFor ignoram a Xamã).
+- Conceitos da Araí nova no PixelLab (scripts/gerar_arai.py → scripts/art-src/arai2/opcoes-*.png), para refazer
+  todas as animações dela como as dos outros heróis.
 
 P216.249 — GRANDE SALÃO DE VALDRAK PINTADO COMO CENA (EXEMPLO DE DENTRO)
 - Mesmo método do Pátio: o Grande Salão repintado pelo PixelLab sobre o próprio cenário (3 blocos de 512 px em
