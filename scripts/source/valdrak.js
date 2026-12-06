@@ -119,7 +119,7 @@ function __vdBuild(S) {
       const inR = o => o.x >= rm.x * T && o.x < (rm.x + rm.w) * T && o.y >= (rm.y - 3) * T && o.y < (rm.y + rm.h) * T;
       // os adereços do castelo podem ser criados depois desta camada: some com eles agora e de novo por alguns segundos
       const esconde = () => { for (const o of [...S.children.list]) { const tk = o.texture?.key || "";
-        if (o.visible && inR(o) && ((/^(cf-p-|cf-banner|cf-shield|cf-chandelier|torch-base|vd-)/.test(tk) && !/lectern|chest|stair|key|door|vd-lustre/.test(tk) && tk !== "vd-" + k) || o.type === "Ellipse" || /shadow|sombra/.test(tk))) { o.setVisible(!1); o.body && (o.body.enable = !1) } }
+        if (o.visible && inR(o) && ((/^(cf-p-|cf-banner|cf-shield|cf-chandelier|torch-base|vd-)/.test(tk) && !/lectern|chest|stair|key|door|vd-lustre|^vd-[ts]-/.test(tk) && tk !== "vd-" + k) || o.type === "Ellipse" || /shadow|sombra/.test(tk))) { o.setVisible(!1); o.body && (o.body.enable = !1) } }
         // p216.252: TODA colisão antiga dentro da sala sai (deixava paredes invisíveis onde não há nada pintado);
         // ficam só as das peças pintadas (__vd) e os bloqueios de porta
         for (const z of D.solids?.getChildren?.() ?? []) if (inR(z) && !z.__vd && !(z.texture?.key === "light" && z.displayWidth >= 64)) z.body && (z.body.enable = !1) };   // "light" pequeno = base invisível de móvel antigo; largo = bloqueio de porta

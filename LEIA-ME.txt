@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.252 · cache ded-web-v6.33.3-salao2)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.253 · cache ded-web-v6.33.4-castelo)
+
+P216.253 — CASTELO DE VALDRAK: TODAS AS SALAS DE DENTRO PINTADAS COMO CENA
+• As outras 10 salas do castelo (Arsenal, Galeria, Capela, Biblioteca, Antecâmara, Sala do Trono, Escadaria, Celas,
+  Cripta e Passagem) foram repintadas inteiras no PixelLab, no mesmo estilo do Grande Salão (scripts/gerar_valdrak_dentro.py
+  → scripts/montar_valdrak_dentro.py → assets/pixel-art/valdrak/vd-<sala>.png). Salas de vários blocos têm o tom igualado
+  na emenda, e a borda com o resto do andar é suave (sem linha entre a luz nova e a antiga).
+• Colisão medida em cada móvel pintado (mesas, bancos, altar, estantes, estátua, grades das celas, túmulos da cripta);
+  as bases invisíveis dos objetos antigos foram desligadas nessas salas (sem paredes invisíveis).
+• A Antecâmara não some mais quando se entra pela Sala do Trono.
 
 P216.252 — GRANDE SALÃO: COLISÃO CERTA, LUSTRES NO TETO, PORTAS NOVAS NO CASTELO
 - Paredes invisíveis: as bases invisíveis dos móveis antigos (corpos "light" pequenos) continuavam sólidas debaixo

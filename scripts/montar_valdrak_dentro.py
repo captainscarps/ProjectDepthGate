@@ -10,7 +10,17 @@ from gerar_valdrak_dentro import andar, SALAS, OUT, ROOT
 D = json.load(open(os.path.join(ROOT, "assets/castle2/castle-data.json")))["floors"]
 REG = {}
 # colisão das peças pintadas: [centro x, centro y, largura, altura] — vista de cima, a mesa inteira é sólida
-SOL = {"t-salao": [[771, 1050, 138, 50], [771, 1230, 138, 50], [1075, 1050, 90, 50], [1166, 1286, 60, 26]]}
+SOL = {"t-salao": [[771, 1050, 138, 50], [771, 1230, 138, 50], [1075, 1050, 90, 50], [1166, 1286, 60, 26]],
+ "t-arsenal": [[304, 1060, 34, 20], [360, 1052, 48, 52], [110, 1045, 70, 36], [368, 975, 30, 26], [80, 1145, 30, 24], [96, 1212, 60, 40], [148, 1232, 36, 36], [345, 1258, 74, 22]],
+ "t-galeria": [[1490, 975, 22, 26], [1520, 980, 30, 18], [1780, 972, 22, 26], [1630, 1180, 100, 36]],
+ "t-capela": [[254, 472, 76, 46], [152, 550, 74, 30], [92, 570, 40, 50], [152, 620, 80, 30], [350, 548, 80, 30], [350, 620, 80, 28], [420, 575, 36, 50], [410, 715, 40, 60], [84, 465, 30, 26], [426, 468, 28, 30]],
+ "t-biblioteca": [[1472, 470, 116, 30], [1728, 470, 116, 30], [1600, 482, 40, 26], [1602, 588, 70, 30], [1716, 670, 90, 70]],
+ "t-antecamara": [[800, 610, 60, 48]],
+ "t-trono": [[930, 225, 60, 30], [1196, 260, 80, 90]],
+ "s-escada": [[80, 340, 30, 26], [80, 370, 30, 26], [100, 400, 70, 26], [368, 380, 30, 40], [320, 402, 60, 22]],
+ "s-celas": [[676, 244, 72, 14], [918, 244, 340, 14], [800, 292, 8, 70], [800, 420, 8, 50], [928, 420, 8, 50], [1012, 316, 152, 12]],
+ "s-cripta": [[580, 735, 80, 50], [740, 735, 80, 50], [580, 870, 80, 56], [740, 870, 80, 56], [580, 955, 80, 56], [740, 955, 80, 56], [886, 960, 80, 60]],
+ "s-passagem": []}
 # coisas penduradas no teto (lustres): recorte da própria pintura desenhado ACIMA dos personagens
 LUS = {"t-salao": [(770, 974), (1097, 974), (932, 886)]}   # mesmos centros de scripts/gerar_valdrak_teto.py
 TETO = {}
@@ -20,8 +30,24 @@ for (f, sala), blks in SALAS.items():
     rm = next(r["rect"] for r in D[f]["rooms"] if r["id"] == sala)
     can = np.zeros((H, W, 4), np.float32)
     for x, y in blks:
-        b = np.array(Image.open(os.path.join(OUT, f"{f}-{x}-{y}.png")).convert("RGBA")).astype(np.float32)
-        h, w = min(512, H - y), min(512, W - x); can[y:y + h, x:x + w] = b[:h, :w]
+        b = np.array(Image.open(os.path.join(OUT, f"{f}-{x}-{y}.png" if sala == "t-salao" else f"{sala}-{x}-{y}.png")).convert("RGBA")).astype(np.float32)
+        h, w = min(512, H - y), min(512, W - x); b = b[:h, :w]
+        old = can[y:y + h, x:x + w]; ov = old[..., 3] > 0
+        if ov.sum() > 2000:   # bloco seguinte: mesmo tom do anterior (ganho por canal na faixa comum) e mistura em rampa
+            g = old[ov][:, :3].mean(0) / (b[ov][:, :3].mean(0) + 1); b[..., :3] = np.clip(b[..., :3] * g, 0, 255)
+            xs = np.nonzero(ov.any(0))[0]; ramp = np.ones((h, w), np.float32)
+            if len(xs) and xs.min() == 0 and xs.max() < w - 1:   # sobreposição à esquerda: rampa horizontal
+                e = xs.max() + 1; ramp[:, :e] = np.linspace(0, 1, e)[None, :]
+            # a parte nova (fora da faixa comum) recebe a cor do bloco anterior (média e desvio por canal), senão o
+            # PixelLab mantém o tom do mapa cru ali e aparece uma "linha" de luz
+            ref = old[ov][:, :3]; nw = ~ov & (b[..., 3] > 0)
+            if nw.sum() > 1000:
+                mu_r, sd_r = ref.mean(0), ref.std(0) + 1; src = b[nw][:, :3]; mu_s, sd_s = src.mean(0), src.std(0) + 1
+                t = np.clip((b[..., :3] - mu_s) / sd_s * sd_r + mu_r, 0, 255)
+                wgt = np.clip(np.array(Image.fromarray(np.where(ov, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(24))).astype(np.float32) / 255, 0, 1)
+                b[..., :3] = b[..., :3] * (1 - wgt[..., None]) + t * wgt[..., None]
+            b = old * (1 - ramp[..., None]) * ov[..., None] + b * np.where(ov[..., None], ramp[..., None], 1)
+        can[y:y + h, x:x + w] = b
     x0, y0, x1, y1 = (rm["x"]) * 32, (rm["y"] - 3) * 32, (rm["x"] + rm["w"]) * 32, (rm["y"] + rm["h"]) * 32
     m = np.zeros((H, W), np.uint8); m[y0:y1, x0:x1] = 255
     void = (raw[..., :3].max(-1) < 22) | (raw[..., 3] == 0)                # vazio preto → parede pintada (perto da sala)
