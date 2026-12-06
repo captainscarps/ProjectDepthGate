@@ -14612,6 +14612,13 @@ function __gyBake(B) {
   const G1 = px(M.t.grass[0], 6, 6), G2 = px(M.t.dark[0], 6, 6);
   const grass = [AD[G1], AD[G1 + 1], AD[G1 + 2]], dark = [AD[G2], AD[G2 + 1], AD[G2 + 2]];
   const stoneT = M.t.stone, dirtT = [1, 2, 5, 6].map((i) => M.t.cliff2[i]).filter(Boolean);
+  /* p216.257: chão, mata e trilha com a arte pintada da Floresta Morta (scripts/build_gy_pintado.py: pedaços recortados
+     da cena e costurados em texturas de 512 px que repetem sem emenda) */
+  const PT = (k) => { if (!S.textures.exists(k)) return null; const im = S.textures.get(k).getSourceImage(), c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0); return { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width, n: Math.floor(c.width / 128) } };
+  const PC = PT("gyp-chao-t"), PM = PT("gyp-mata-t"), PR = PT("gyp-trilha");
+  const samp = (P, cx, cy, out) => { const q = (((cy + 37) & 511) * P.w + ((cx + 91) & 511)) * 4; out[0] = P.d[q]; out[1] = P.d[q + 1]; out[2] = P.d[q + 2] };   // texturas de 512 px que repetem sem emenda
+  const sampR = (cx, cy, out) => { let u = cx & 127; u = u < 64 ? u : 127 - u; let v = cy & 255; v = v < 128 ? v : 255 - v; const q = (v * PR.w + u) * 4; out[0] = PR.d[q]; out[1] = PR.d[q + 1]; out[2] = PR.d[q + 2] };
+  const PNT = !!(PC && PM && PR), cc3 = [0, 0, 0];
   const img = g.createImageData(W0, H0), O = img.data;
   for (let cy = 0; cy < H0; cy += 2) for (let cx = 0; cx < W0; cx += 2) {
     const n = vn(cx / 46, cy / 46) * .55 + vn(cx / 17, cy / 17) * .3 + vn(cx / 6, cy / 6) * .15;
@@ -14630,17 +14637,24 @@ function __gyBake(B) {
     for (let k = 0; k < 4; k++) {
       const dx = k & 1, dy = k >> 1, i = ((cy + dy) * W0 + cx + dx) * 4;
       let r, gg, b;
-      if (kind === 1) { const q = px(tile, lx + dx, ly + dy); r = AD[q]; gg = AD[q + 1]; b = AD[q + 2] }
+      let f = m * e;
+      if (PNT) {   // arte pintada: o pedaço já tem luz e sombra próprias, a variação do jogo fica bem mais leve
+        if (kind === 2) { samp(PM, cx + dx, cy + dy, cc3); f = Math.min(1.08, m * 1.1) }
+        else if (kind === 1 && tile === stoneT[(hash(tc, tr) * stoneT.length) | 0]) { sampR(cx + dx, cy + dy, cc3); f = (.94 + (m - .9) * .4) * e }
+        else { samp(PC, cx + dx, cy + dy, cc3); f = (kind === 1 ? .76 : .88 + (m - .9) * .45) * e }
+        r = cc3[0]; gg = cc3[1]; b = cc3[2];
+      }
+      else if (kind === 1) { const q = px(tile, lx + dx, ly + dy); r = AD[q]; gg = AD[q + 1]; b = AD[q + 2] }
       else if (kind === 0) { r = grass[0]; gg = grass[1]; b = grass[2] }
       else { r = dark[0]; gg = dark[1]; b = dark[2] }
-      const f = m * e; O[i] = r * f; O[i + 1] = gg * f; O[i + 2] = b * f; O[i + 3] = 255;
+      O[i] = r * f; O[i + 1] = gg * f; O[i + 2] = b * f; O[i + 3] = 255;
     }
   }
   g.putImageData(img, 0, 0);
   tx.refresh();
   S.add.image(0, 0, key).setOrigin(0).setDepth(-2);
   B.groundLayer?.setVisible(!1); B.wallLayer?.setVisible(!1);
-  S.cameras.main.setBackgroundColor("#0e1612");
+  S.cameras.main.setBackgroundColor(PNT ? "#120e18" : "#0e1612");
   S.events.once("shutdown", () => { S.textures.exists(key) && S.textures.remove(key) });
   // árvores secas, lápides e cercas no platô perto das salas
   const ex = (k) => S.textures.exists(k), trees = ["gy-tree1", "gy-tree2", "gy-tree3", "gy-tree4", "gy-tree5", "gy-tree6", "gy-tree7", "gy-tree8", "gy-tree9", "gy-tree10"].filter(ex);
@@ -14667,7 +14681,7 @@ function __gyBake(B) {
       const [tk, w, h, big] = kd;
       const x = (c0 + w / 2) * T, y = (r + 1) * T - 2;
       const sh2 = S.add.ellipse(x + 6, y - 2, w * T * 1.05, 18, 0, .38).setDepth(.5);
-      const o = S.add.image(x, y, tk).setOrigin(.5, 1).setDepth(y).setTint(0xdfe3dd).setFlipX(rnd() < .5);
+      const o = S.add.image(x, y, tk).setOrigin(.5, 1).setDepth(y).setTint(PNT ? 0xa092b8 : 0xdfe3dd).setFlipX(rnd() < .5);
       list.push(o, sh2);
       if (big === 2 && S.textures.exists("light")) { const gl = S.add.image(x + (o.flipX ? 16 : -16), y - 30, "light").setBlendMode(j.BlendModes.ADD).setTint(0x9fc4ff).setScale(.2).setAlpha(.18).setDepth(y + 1); S.tweens.add({ targets: gl, alpha: .08, duration: 1600 + rnd() * 900, yoyo: !0, repeat: -1 }); list.push(gl) }
       placed.push({ c: c0, r, big: big === 2 });
@@ -14681,9 +14695,9 @@ function __gyBake(B) {
     const gk = (c >> 1) + "," + (r >> 1);
     if (grid.has(gk)) continue;
     const roll = rnd();
-    if (roll < .42 && trees.length) { grid.add(gk); const x = c * T + 16 + (rnd() - .5) * 10, y = (r + 1) * T; list.push(S.add.image(x, y, pick(trees)).setOrigin(.5, 1).setDepth(y).setTint(0xc8d0c8)) }
-    else if (roll < .5 && stones.length) { grid.add(gk); const x = c * T + 16, y = (r + 1) * T - 4; list.push(S.add.image(x, y, pick(stones)).setOrigin(.5, 1).setDepth(y)) }
-    else if (roll < .58 && fences.length && d === 1) { const x = c * T + 16, y = (r + 1) * T - 6; list.push(S.add.image(x, y, pick(fences)).setOrigin(.5, 1).setDepth(y)) }
+    if (roll < .42 && trees.length) { grid.add(gk); const x = c * T + 16 + (rnd() - .5) * 10, y = (r + 1) * T; list.push(S.add.image(x, y, pick(trees)).setOrigin(.5, 1).setDepth(y).setTint(PNT ? 0x8e80a2 : 0xc8d0c8)) }
+    else if (roll < .5 && stones.length) { grid.add(gk); const x = c * T + 16, y = (r + 1) * T - 4; list.push(S.add.image(x, y, pick(stones)).setOrigin(.5, 1).setDepth(y).setTint(PNT ? 0xc4bad2 : 0xffffff)) }
+    else if (roll < .58 && fences.length && d === 1) { const x = c * T + 16, y = (r + 1) * T - 6; list.push(S.add.image(x, y, pick(fences)).setOrigin(.5, 1).setDepth(y).setTint(PNT ? 0xb8aac6 : 0xffffff)) }
   }
   // lanternas e forcas animadas nas salas
   const A = M.anim;
@@ -14706,11 +14720,18 @@ function __gyBake(B) {
   }
   // névoa densa: duas camadas de ruído fractal repetível, uma rasteira (abaixo dos personagens) e uma fina por cima
   __gyFogTex(S);
-  const fogA = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(.9).setAlpha(.62).setTint(0xc9d4cc).setTileScale(2.2);
-  const fogB = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(8990).setAlpha(.2).setTint(0xaebbb3).setTileScale(3.4);
-  const fogC = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(.95).setAlpha(.34).setTint(0xdfe6e0).setTileScale(1.3).setFlipY(!0);
-  const drift = (t, dms) => { const k = dms / 1000; fogA.tilePositionX += 5.5 * k; fogA.tilePositionY += 1.2 * k; fogB.tilePositionX -= 3.2 * k; fogB.tilePositionY += .8 * k; fogC.tilePositionX += 9 * k; fogC.tilePositionY -= 1.6 * k; fogA.setAlpha(.56 + Math.sin(t / 5200) * .07); fogB.setAlpha(.18 + Math.sin(t / 7300 + 1) * .05) };
+  const fogA = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(.9).setAlpha(PNT ? .4 : .62).setTint(PNT ? 0xc0b2d6 : 0xc9d4cc).setTileScale(2.2);
+  const fogB = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(8990).setAlpha(.2).setTint(PNT ? 0xa99cc0 : 0xaebbb3).setTileScale(3.4);
+  const fogC = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(.95).setAlpha(PNT ? .2 : .34).setTint(PNT ? 0xd8cce8 : 0xdfe6e0).setTileScale(1.3).setFlipY(!0);
+  const drift = (t, dms) => { const k = dms / 1000; fogA.tilePositionX += 5.5 * k; fogA.tilePositionY += 1.2 * k; fogB.tilePositionX -= 3.2 * k; fogB.tilePositionY += .8 * k; fogC.tilePositionX += 9 * k; fogC.tilePositionY -= 1.6 * k; fogA.setAlpha((PNT ? .36 : .56) + Math.sin(t / 5200) * .07); fogB.setAlpha(.18 + Math.sin(t / 7300 + 1) * .05) };
   S.__gyFog = [fogA, fogB, fogC];
+  // grama verde do pack some; mausoléus, estátuas, cercas e árvores das salas (postos por outro código) ganham o tom roxo
+  // da Floresta Morta — sem isso o telhado verde e as árvores laranja destoavam do chão pintado
+  if (PNT) { const tom = () => { for (const o of S.children.list) { const k = o.texture?.key || "";
+      if (/^gy-grass/.test(k)) o.setVisible(!1);
+      else if (/^gy-tree/.test(k)) o.setTint(0x8e80a2);
+      else if (/^(gy-|gyt-|gya-)/.test(k) && !/^gy-fog/.test(k) && !o.isTinted) o.setTint(0xb4a8c8) } };
+    S.time.delayedCall(0, tom); S.time.delayedCall(600, tom) }
   S.events.on("update", drift); S.events.once("shutdown", () => S.events.off("update", drift));
   // só desenha o que está perto da câmera
   let lc = 0; const cull = () => { const now = S.time.now; if (now - lc < 90) return; lc = now; const v = S.cameras.main.worldView, x1 = v.x - 140, x2 = v.right + 140, y1 = v.y - 160, y2 = v.bottom + 160; for (const o of list) o.active && o.setVisible(o.x >= x1 && o.x <= x2 && o.y >= y1 && o.y <= y2) };
@@ -14726,7 +14747,7 @@ function __gyBake(B) {
   const P0 = bo.prototype.preload;
   bo.prototype.preload = function () {
     const r = P0.apply(this, arguments);
-    try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("gyt-atlas") || L.image("gyt-atlas", "assets/pixel-art/endless/gyt-atlas.png"); this.textures.exists("gyt-maus") || L.image("gyt-maus", "assets/pixel-art/endless/gyt-maus.png"); L.json("gyt-atlas", "assets/pixel-art/endless/gyt-atlas.json"); L.setPath(op) } catch (e) {}
+    try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("gyt-atlas") || L.image("gyt-atlas", "assets/pixel-art/endless/gyt-atlas.png"); this.textures.exists("gyt-maus") || L.image("gyt-maus", "assets/pixel-art/endless/gyt-maus.png"); L.json("gyt-atlas", "assets/pixel-art/endless/gyt-atlas.json"); for (const k of ["chao-t", "mata-t", "trilha"]) this.textures.exists("gyp-" + k) || L.image("gyp-" + k, `assets/pixel-art/endless/gyp-${k}.png`); L.setPath(op) } catch (e) {}
     return r;
   };
 }
@@ -30048,11 +30069,13 @@ const __VD_CORR = { "x-patio": 2, "t-salao": 1, "t-arsenal": 1, "t-galeria": 1, 
       this.textures.exists("vd-pupila") || L.image("vd-pupila", "assets/pixel-art/valdrak/vd-pupila.png");
       if (typeof __VD_SALAS !== "undefined") for (const k in __VD_SALAS) this.textures.exists("vd-" + k) || L.image("vd-" + k, `assets/pixel-art/valdrak/vd-${k}.png`);
       if (typeof __VD_SALAS_OLHOS !== "undefined") for (const k in __VD_SALAS_OLHOS) for (const E of __VD_SALAS_OLHOS[k]) this.textures.exists(E.k) || L.image(E.k, `assets/pixel-art/valdrak/${E.k}.png`);
+      this.textures.exists("vd-s-celas-grade") || L.image("vd-s-celas-grade", "assets/pixel-art/valdrak/vd-s-celas-grade.png");
       if (typeof __VD_SALAS_TETO !== "undefined") for (const k in __VD_SALAS_TETO) for (const [, , tk] of __VD_SALAS_TETO[k]) this.textures.exists(tk) || L.image(tk, `assets/pixel-art/valdrak/${tk}.png`);
       L.setPath(op) } catch (e) {}
     return r } }
 function __vdRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
 // o olho acompanha o herói: a pupila (recortada da pintura) anda dentro da íris; às vezes ele pisca
+const __VD_GRADE_D = 240;
 function __vdOlho(S, E, key) {
   const pu = S.add.image(E.x, E.y, key).setDepth(-1.4);
   const lid = S.add.ellipse(E.x, E.y, E.rx * 2 + 4, 2, 0x1a0f22).setDepth(-1.35).setVisible(!1);
@@ -30153,6 +30176,9 @@ function __vdBuild(S) {
       esconde(); for (const t of [400, 1200, 2500, 5000]) S.time.delayedCall(t, esconde);
       for (const [x, y, w, h] of (__VD_SALAS_SOL[k] || [])) { const z = S.add.zone(x, y, w, h); z.__vd = 1; S.physics.add.existing(z, !0); SG.add(z) }
       // lustres e o que pende do teto: o mesmo recorte da pintura, desenhado acima dos personagens (passa-se por baixo)
+      // p216.257: grade da frente das celas de cima (scripts/build_celas_grade.py) — na frente de quem está dentro da cela
+      // (pés acima da base da grade) e atrás de quem está no corredor; a base fica em y≈250
+      k === "s-celas" && S.textures.exists("vd-s-celas-grade") && (S.add.image(640, 184, "vd-s-celas-grade").setOrigin(0).setDepth(__VD_GRADE_D).__vdGrade = 1);
       for (const [x, y, tk] of (typeof __VD_SALAS_TETO !== "undefined" ? __VD_SALAS_TETO[k] || [] : []))
         S.textures.exists(tk) && S.add.image(x, y, tk).setOrigin(0).setDepth(8980);
       // olhos pintados na parede (Sala do Trono): a pupila segue o herói e pisca, como o olho do pátio
@@ -31879,7 +31905,7 @@ const __VD_SOLID = [[529, 498, 100, 26], [469, 572, 56, 28], [617, 578, 50, 22],
 /*__VDSALAS__*/
 /* gerado por scripts/montar_valdrak_dentro.py — salas de dentro pintadas como cena: posição da camada e colisões */
 const __VD_SALAS = {"t-salao": {"f": "f0", "x": 600, "y": 856}, "t-arsenal": {"f": "f0", "x": 0, "y": 792}, "t-galeria": {"f": "f0", "x": 1368, "y": 792}, "t-capela": {"f": "f0", "x": 0, "y": 312}, "t-biblioteca": {"f": "f0", "x": 1336, "y": 312}, "t-antecamara": {"f": "f0", "x": 664, "y": 408}, "t-trono": {"f": "f0", "x": 568, "y": 0}, "s-escada": {"f": "b1", "x": 0, "y": 0}, "s-celas": {"f": "b1", "x": 600, "y": 0}, "s-cripta": {"f": "b1", "x": 472, "y": 504}, "s-passagem": {"f": "b1", "x": 1240, "y": 504}};
-const __VD_SALAS_SOL = {"t-salao": [[771, 1050, 138, 50], [771, 1230, 138, 50], [1075, 1050, 90, 50], [1166, 1286, 60, 26]], "t-arsenal": [[304, 1060, 34, 20], [360, 1052, 48, 52], [110, 1045, 70, 36], [368, 975, 30, 26], [80, 1145, 30, 24], [96, 1212, 60, 40], [148, 1232, 36, 36], [345, 1258, 74, 22]], "t-galeria": [[1490, 975, 22, 26], [1520, 980, 30, 18], [1780, 972, 22, 26], [1630, 1180, 100, 36]], "t-capela": [[254, 472, 76, 46], [152, 550, 74, 30], [92, 570, 40, 50], [152, 620, 80, 30], [350, 548, 80, 30], [350, 620, 80, 28], [420, 575, 36, 50], [410, 715, 40, 60], [84, 465, 30, 26], [426, 468, 28, 30]], "t-biblioteca": [[1472, 470, 116, 30], [1728, 470, 116, 30], [1600, 482, 40, 26], [1602, 588, 70, 30], [1716, 670, 90, 70]], "t-antecamara": [[800, 610, 60, 48]], "t-trono": [[930, 225, 60, 30], [1196, 260, 80, 90]], "s-escada": [[80, 340, 30, 26], [80, 370, 30, 26], [100, 400, 70, 26], [368, 380, 30, 40], [320, 402, 60, 22]], "s-celas": [[676, 244, 72, 14], [918, 244, 340, 14], [800, 292, 8, 70], [800, 420, 8, 50], [928, 420, 8, 50], [1012, 316, 152, 12]], "s-cripta": [[580, 735, 80, 50], [740, 735, 80, 50], [580, 870, 80, 56], [740, 870, 80, 56], [580, 955, 80, 56], [740, 955, 80, 56], [886, 960, 80, 60]], "s-passagem": []};
+const __VD_SALAS_SOL = {"t-salao": [[771, 1050, 138, 50], [771, 1230, 138, 50], [1075, 1050, 90, 50], [1166, 1286, 60, 26]], "t-arsenal": [[304, 1060, 34, 20], [360, 1052, 48, 52], [110, 1045, 70, 36], [368, 975, 30, 26], [80, 1145, 30, 24], [96, 1212, 60, 40], [148, 1232, 36, 36], [345, 1258, 74, 22]], "t-galeria": [[1490, 975, 22, 26], [1520, 980, 30, 18], [1780, 972, 22, 26], [1630, 1180, 100, 36]], "t-capela": [[254, 472, 76, 46], [152, 550, 74, 30], [92, 570, 40, 50], [152, 620, 80, 30], [350, 548, 80, 30], [350, 620, 80, 28], [420, 575, 36, 50], [410, 715, 40, 60], [84, 465, 30, 26], [426, 468, 28, 30]], "t-biblioteca": [[1472, 470, 116, 30], [1728, 470, 116, 30], [1600, 482, 40, 26], [1602, 588, 70, 30], [1716, 670, 90, 70]], "t-antecamara": [[800, 610, 60, 48]], "t-trono": [[930, 225, 60, 30], [1196, 260, 80, 90]], "s-escada": [[80, 340, 30, 26], [80, 370, 30, 26], [100, 400, 70, 26], [368, 380, 30, 40], [320, 402, 60, 22]], "s-celas": [[676, 244, 72, 14], [918, 244, 340, 14], [800, 292, 8, 70], [800, 420, 8, 50], [928, 420, 8, 50], [1012, 316, 152, 12], [798, 189, 8, 122], [956, 189, 8, 122], [929, 293, 8, 74]], "s-cripta": [[580, 735, 80, 50], [740, 735, 80, 50], [580, 870, 80, 56], [740, 870, 80, 56], [580, 955, 80, 56], [740, 955, 80, 56], [886, 960, 80, 60]], "s-passagem": []};
 const __VD_SALAS_TETO = {"t-salao": [[706, 910, "vd-lustre-t-salao-0"], [1033, 910, "vd-lustre-t-salao-1"], [868, 856, "vd-lustre-t-salao-2"]], "t-arsenal": [], "t-galeria": [], "t-capela": [], "t-biblioteca": [], "t-antecamara": [], "t-trono": [], "s-escada": [], "s-celas": [], "s-cripta": [], "s-passagem": []};
 const __VD_SALAS_OLHOS = {"t-salao": [], "t-arsenal": [], "t-galeria": [], "t-capela": [], "t-biblioteca": [], "t-antecamara": [], "t-trono": [{"x": 720, "y": 97, "rx": 15, "ry": 12, "mx": 9, "my": 6, "k": "vd-pupila-t-trono-0"}, {"x": 929, "y": 95, "rx": 15, "ry": 13, "mx": 9, "my": 7, "k": "vd-pupila-t-trono-1"}], "s-escada": [], "s-celas": [], "s-cripta": [], "s-passagem": []};
 /*__VDSALAS__*/

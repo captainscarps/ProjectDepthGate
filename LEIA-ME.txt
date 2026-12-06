@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.256 · cache ded-web-v6.33.7-morta)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.257 · cache ded-web-v6.33.8-celas)
+
+P216.257 — CELAS DE VALDRAK COM GRADE DE VERDADE · CEMITÉRIO COM A ARTE DA FLORESTA MORTA
+• Celas do porão: a grade da frente das celas de cima virou uma peça à parte (scripts/build_celas_grade.py →
+  vd-s-celas-grade.png, recortada da pintura): quem entra na cela fica ATRÁS das barras e da porta; quem está no
+  corredor fica na frente. Paredes entre as celas de cima (não se passa de uma para outra por trás das barras) e a
+  grade de cima da cela de baixo, à direita, ganharam colisão — ninguém anda mais em cima das barras.
+• Cemitério dos Esquecidos (Infinito): chão, mata e trilhas agora usam a arte pintada da Floresta Morta, sem gastar
+  créditos (scripts/build_gy_pintado.py recorta pedaços limpos da cena e costura texturas de 512 px que repetem sem
+  emenda: gyp-chao-t, gyp-mata-t, gyp-trilha). Grama verde do pack saiu; árvores, mausoléus, estátuas e cercas
+  ganharam o tom roxo; névoa um pouco mais leve e lilás.
 
 P216.256 — FLORESTA MORTA REPINTADA E MAIOR
 • Três salas novas ao sul (morta-salas.js): Pântano dos Enforcados, Ossuário Profundo (elite e baú) e Altar dos Corvos

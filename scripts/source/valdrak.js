@@ -24,11 +24,13 @@ const __VD_CORR = { "x-patio": 2, "t-salao": 1, "t-arsenal": 1, "t-galeria": 1, 
       this.textures.exists("vd-pupila") || L.image("vd-pupila", "assets/pixel-art/valdrak/vd-pupila.png");
       if (typeof __VD_SALAS !== "undefined") for (const k in __VD_SALAS) this.textures.exists("vd-" + k) || L.image("vd-" + k, `assets/pixel-art/valdrak/vd-${k}.png`);
       if (typeof __VD_SALAS_OLHOS !== "undefined") for (const k in __VD_SALAS_OLHOS) for (const E of __VD_SALAS_OLHOS[k]) this.textures.exists(E.k) || L.image(E.k, `assets/pixel-art/valdrak/${E.k}.png`);
+      this.textures.exists("vd-s-celas-grade") || L.image("vd-s-celas-grade", "assets/pixel-art/valdrak/vd-s-celas-grade.png");
       if (typeof __VD_SALAS_TETO !== "undefined") for (const k in __VD_SALAS_TETO) for (const [, , tk] of __VD_SALAS_TETO[k]) this.textures.exists(tk) || L.image(tk, `assets/pixel-art/valdrak/${tk}.png`);
       L.setPath(op) } catch (e) {}
     return r } }
 function __vdRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
 // o olho acompanha o herói: a pupila (recortada da pintura) anda dentro da íris; às vezes ele pisca
+const __VD_GRADE_D = 240;
 function __vdOlho(S, E, key) {
   const pu = S.add.image(E.x, E.y, key).setDepth(-1.4);
   const lid = S.add.ellipse(E.x, E.y, E.rx * 2 + 4, 2, 0x1a0f22).setDepth(-1.35).setVisible(!1);
@@ -129,6 +131,9 @@ function __vdBuild(S) {
       esconde(); for (const t of [400, 1200, 2500, 5000]) S.time.delayedCall(t, esconde);
       for (const [x, y, w, h] of (__VD_SALAS_SOL[k] || [])) { const z = S.add.zone(x, y, w, h); z.__vd = 1; S.physics.add.existing(z, !0); SG.add(z) }
       // lustres e o que pende do teto: o mesmo recorte da pintura, desenhado acima dos personagens (passa-se por baixo)
+      // p216.257: grade da frente das celas de cima (scripts/build_celas_grade.py) — na frente de quem está dentro da cela
+      // (pés acima da base da grade) e atrás de quem está no corredor; a base fica em y≈250
+      k === "s-celas" && S.textures.exists("vd-s-celas-grade") && (S.add.image(640, 184, "vd-s-celas-grade").setOrigin(0).setDepth(__VD_GRADE_D).__vdGrade = 1);
       for (const [x, y, tk] of (typeof __VD_SALAS_TETO !== "undefined" ? __VD_SALAS_TETO[k] || [] : []))
         S.textures.exists(tk) && S.add.image(x, y, tk).setOrigin(0).setDepth(8980);
       // olhos pintados na parede (Sala do Trono): a pupila segue o herói e pisca, como o olho do pátio
