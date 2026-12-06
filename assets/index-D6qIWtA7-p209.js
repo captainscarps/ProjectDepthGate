@@ -31883,3 +31883,70 @@ const __VD_SALAS_SOL = {"t-salao": [[771, 1050, 138, 50], [771, 1230, 138, 50], 
 const __VD_SALAS_TETO = {"t-salao": [[706, 910, "vd-lustre-t-salao-0"], [1033, 910, "vd-lustre-t-salao-1"], [868, 856, "vd-lustre-t-salao-2"]], "t-arsenal": [], "t-galeria": [], "t-capela": [], "t-biblioteca": [], "t-antecamara": [], "t-trono": [], "s-escada": [], "s-celas": [], "s-cripta": [], "s-passagem": []};
 const __VD_SALAS_OLHOS = {"t-salao": [], "t-arsenal": [], "t-galeria": [], "t-capela": [], "t-biblioteca": [], "t-antecamara": [], "t-trono": [{"x": 720, "y": 97, "rx": 15, "ry": 12, "mx": 9, "my": 6, "k": "vd-pupila-t-trono-0"}, {"x": 929, "y": 95, "rx": 15, "ry": 13, "mx": 9, "my": 7, "k": "vd-pupila-t-trono-1"}], "s-escada": [], "s-celas": [], "s-cripta": [], "s-passagem": []};
 /*__VDSALAS__*/
+/*__MORTASAL__*/
+/* ══ p216.256: Floresta Morta maior — três salas novas ao sul ═════════════════════════════════════════════════════════
+   O mapa cresce de 42 para 60 linhas. Uma terceira fileira de clareiras liga-se às de cima e entre si:
+     Portão do Cemitério ─ Pântano dos Enforcados ─ Ossuário Profundo ─ Altar dos Corvos ─ Trilha dos Ossos
+                                                         │
+                                                  Capela em Ruínas
+   Ossuário e Altar têm elite e baú. O chefe continua no Trono da Rainha Necromante. Só a campanha (o modo infinito
+   usa outra fase). O cenário inteiro, salas novas inclusive, é pintado como cena (morta-cena.js). */
+try {
+  const L = ki.morta;
+  if (L && !L.rooms.some(r => r.id === "morta-02")) {
+    L.world.rows = Math.max(L.world.rows, 60);
+    const D = (tex, col, row, solid) => ({ type: "sprite", tex, col, row, solid: !!solid });
+    L.rooms.push({ id: "morta-02", name: "Pântano dos Enforcados", rect: { x: 6, y: 45, w: 16, h: 11 }, ambient: .5, walls: [],
+      enemies: [{ type: "GHOST", col: 10, row: 48 }, { type: "GHOST", col: 18, row: 50 }, { type: "NECRO_SERVANT", col: 14, row: 52 },
+        { type: "SKELETON_ARCHER", col: 19, row: 47 }, { type: "SKELETON", col: 9, row: 53 }],
+      decor: [{ type: "torch", col: 9, row: 44 }, { type: "torch", col: 18, row: 44 }, D("nm-bone1", 12, 50), D("nm-bone4", 16, 53), D("nm-grass1", 8, 49)] });
+    L.rooms.push({ id: "morta-12", name: "Ossuário Profundo", rect: { x: 29, y: 44, w: 14, h: 12 }, ambient: .5, walls: [],
+      enemies: [{ type: "SKELETON_WARRIOR", col: 36, row: 50, elite: !0 }, { type: "SKELETON_MAGE", col: 32, row: 47 }, { type: "SKELETON_MAGE", col: 40, row: 47 },
+        { type: "SKELETON", col: 33, row: 53 }, { type: "SKELETON", col: 39, row: 53 }, { type: "NECRO_SERVANT", col: 36, row: 46 }],
+      decor: [{ type: "torch", col: 32, row: 43 }, { type: "torch", col: 40, row: 43 }, { type: "chest", col: 36, row: 52, solid: !0 }, D("nm-bone3", 31, 51), D("nm-bone2", 41, 50)] });
+    L.rooms.push({ id: "morta-22", name: "Altar dos Corvos", rect: { x: 50, y: 45, w: 16, h: 11 }, ambient: .5, walls: [],
+      enemies: [{ type: "DEMON", col: 58, row: 50, elite: !0 }, { type: "GHOST", col: 53, row: 48 }, { type: "GHOST", col: 63, row: 48 },
+        { type: "NECRO_SERVANT", col: 54, row: 53 }, { type: "SKELETON_ARCHER", col: 62, row: 53 }],
+      decor: [{ type: "torch", col: 53, row: 44 }, { type: "torch", col: 62, row: 44 }, { type: "chest", col: 63, row: 52, solid: !0 }, D("nm-bone4", 52, 51), D("nm-grass8", 60, 54)] });
+    L.corridors.push({ x: 13, y: 35, w: 3, h: 10 }, { x: 35, y: 36, w: 3, h: 8 }, { x: 57, y: 35, w: 3, h: 10 },
+      { x: 22, y: 49, w: 7, h: 3 }, { x: 43, y: 49, w: 7, h: 3 });
+  }
+} catch (e) { console.warn("[floresta morta]", e) }
+/*__MORTASAL__*/
+/*__MCDADOS__*/
+/* gerado por scripts/montar_morta_cena.py — Floresta Morta pintada: peças (3×2 de 768×960) e colisão das peças pintadas */
+const __MC_SOL = [[490, 296, 28, 14], [272, 236, 24, 12], [301, 553, 58, 45], [546, 560, 26, 30], [1069, 474, 16, 10], [1306, 520, 20, 12], [1100, 232, 40, 12], [1715, 278, 96, 64], [1952, 266, 84, 64], [1904, 448, 30, 14], [2085, 410, 24, 12], [1715, 522, 230, 36], [2003, 522, 218, 36], [1650, 170, 80, 18], [312, 811, 240, 16], [206, 906, 22, 118], [525, 946, 52, 16], [640, 946, 102, 16], [531, 822, 20, 12], [592, 854, 20, 12], [563, 877, 20, 12], [541, 909, 20, 12], [630, 915, 20, 12], [662, 890, 20, 12], [659, 826, 20, 12], [682, 819, 20, 12], [310, 1107, 160, 18], [243, 1000, 20, 14], [592, 1100, 110, 14], [1042, 992, 99, 38], [1112, 992, 35, 60], [1214, 992, 35, 60], [1280, 994, 77, 36], [1309, 1021, 58, 30], [1320, 1072, 22, 96], [981, 1104, 42, 70], [1040, 1140, 96, 22], [1019, 797, 118, 50], [1312, 874, 96, 80], [1170, 1139, 160, 14], [1920, 952, 20, 12], [2066, 960, 20, 12], [1968, 1105, 40, 16], [2068, 1080, 20, 14], [2075, 1108, 44, 24], [1774, 1090, 38, 46], [1779, 1114, 16, 12], [563, 1453, 46, 26], [661, 1456, 45, 28], [528, 1524, 20, 54], [693, 1525, 22, 64], [602, 1456, 45, 28], [227, 1459, 67, 38], [229, 1714, 67, 42], [448, 1765, 512, 54], [234, 1650, 20, 14], [1358, 1498, 35, 115], [1358, 1728, 35, 128], [947, 1717, 26, 102], [992, 1432, 64, 20], [1299, 1430, 58, 20], [1170, 1784, 108, 34], [1088, 1765, 18, 14], [1631, 1720, 58, 58], [1754, 1750, 20, 14], [1984, 1748, 50, 16], [1856, 1772, 512, 44]];
+/*__MCDADOS__*/
+/*__MORTACENA__*/
+/* ══ p216.256: Floresta Morta pintada como cena (estilo "noite assombrada") ═════════════════════════════════════════════
+   O mapa inteiro da campanha (com as salas novas de morta-salas.js) foi repintado no PixelLab em blocos de 512 px
+   (scripts/gerar_morta_cena.py → scripts/montar_morta_cena.py → assets/pixel-art/morta/mc-<i>-<j>.png, 3×2 peças de
+   768×960). No jogo:
+   • as peças entram por cima do chão antigo; árvores, ossos, lápides, cercas e lanternas soltas antigas somem (e a
+     colisão delas sai — sem parede invisível); ficam tochas, baús, enigmas, alavancas, armadilhas, altar e portão;
+   • as peças pintadas que se erguem do chão (lápides, altar, ruínas, túmulos…) têm colisão na base (__MC_SOL), posta
+     antes dos enigmas se acomodarem (eles não caem em cima delas);
+   • as paredes de mata continuam sendo as da fase (a pintura segue o desenho delas).
+   Só na campanha (o infinito tem outra Floresta Morta). */
+{const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const r = P0.apply(this, arguments);
+  try { const D = this.scene.settings.data || {}, lv = D.levelId ?? D.restore?.campaign?.levelId;
+    if (lv === "morta" && !D.endless) { const L = this.load, op = L.path; L.setPath("");
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) this.textures.exists(`mc-${i}-${j}`) || L.image(`mc-${i}-${j}`, `assets/pixel-art/morta/mc-${i}-${j}.png`);
+      L.setPath(op) } } catch (e) {}
+  return r } }
+const __MC_ESC = /^(nm-(tree|road|stat|bone|grass|fence|lantern|stump|rock|skull|grave|cross|bush)|mtb-)/;
+function __mcBuild(S) {
+  if (!S.textures.exists("mc-0-0")) return;
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) S.add.image(i * 768, j * 960, `mc-${i}-${j}`).setOrigin(0).setDepth(-1.5);
+  const esc = (first) => { for (const o of [...S.children.list]) { const k = o.texture?.key || "";
+      if (o.visible && __MC_ESC.test(k)) { o.setVisible(!1); o.body && (o.body.enable = !1) }
+      // manchas e meias-luas soltas do ambiente no chão (sombras antigas) não combinam com a pintura
+      if (first && o.visible && (o.type === "Ellipse" || o.type === "Arc") && o.depth < 1.3) o.setVisible(!1) } };   // só as que já existem ao montar (as dos inimigos vêm depois)
+  esc(1); for (const t of [300, 1200, 3000]) S.time.delayedCall(t, () => esc(0));
+  const G = S.dungeon?.solids;
+  for (const [x, y, w, h] of (typeof __MC_SOL !== "undefined" ? __MC_SOL : [])) { const z = S.add.zone(x, y, w, h); S.physics.add.existing(z, !0); z.__mc = 1; G ? G.add(z) : 0 }
+}
+{const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+  try { this.levelId === "morta" && !this.endlessRun?.() && !this.level?.endless && __mcBuild(this) } catch (e) { console.warn("[floresta morta]", e) }
+  return r } }
+/*__MORTACENA__*/

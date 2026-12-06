@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.255 · cache ded-web-v6.33.6-skins)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.256 · cache ded-web-v6.33.7-morta)
+
+P216.256 — FLORESTA MORTA REPINTADA E MAIOR
+• Três salas novas ao sul (morta-salas.js): Pântano dos Enforcados, Ossuário Profundo (elite e baú) e Altar dos Corvos
+  (elite e baú), ligadas ao Portão do Cemitério, à Capela em Ruínas e à Trilha dos Ossos — o mapa vai de 42 para 60
+  linhas e ganha um caminho em volta. O chefe continua no Trono da Rainha Necromante.
+• O mapa inteiro foi repintado como cena no PixelLab, estilo "noite assombrada" (exemplo B aprovado): chão de terra
+  cinzenta com capim seco roxo, trilha de lajes no barro, muralha de árvores mortas com musgo e teias, névoa roxa,
+  fogos-fátuos, lápides, cercas, criptas, ossários, círculos de velas no Trono (scripts/gerar_morta_cena.py → 20 blocos
+  de 512 px; scripts/montar_morta_cena.py junta com o tom de cada bloco igualado, segue as paredes da fase bloco a
+  bloco e corta em assets/pixel-art/morta/mc-<i>-<j>.png). Só na campanha.
+• Árvores, ossos, lápides, cercas e lanternas soltas antigas saíram (com a colisão); tochas, baús, enigmas, alavancas,
+  armadilhas e portão ficam. As peças pintadas que se erguem do chão têm colisão na base (morta-cena-dados.js,
+  __MC_SOL) e são postas antes dos enigmas se acomodarem. O mapa continua todo alcançável (conferido).
 
 P216.255 — SKINS ANDANDO EM TODAS AS DIREÇÕES
 • Skins com cor (armaduras coloridas, da forja, variantes raras e lendárias) são pintadas aos poucos depois de vestir;
