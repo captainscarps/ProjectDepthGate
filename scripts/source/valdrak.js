@@ -20,6 +20,8 @@ const __VD_CORR = { "x-patio": 2, "t-salao": 1, "t-arsenal": 1, "t-galeria": 1, 
 { const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
     try { const L = this.load, op = L.path; L.setPath("");
       for (const k of __VD_KEYS) this.textures.exists("vd-" + k) || L.image("vd-" + k, `assets/pixel-art/valdrak/vd-${k}.png`);
+      this.textures.exists("vd-patio") || L.image("vd-patio", "assets/pixel-art/valdrak/vd-patio.png");
+      this.textures.exists("vd-pupila") || L.image("vd-pupila", "assets/pixel-art/valdrak/vd-pupila.png");
       L.setPath(op) } catch (e) {}
     return r } }
 function __vdRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
@@ -61,7 +63,7 @@ function __vdBuild(S) {
   g.save();
   // recorta o desenho só no chão andável (veia não passa por cima de parede)
   g.beginPath(); for (let r = 0; r < G.length; r++) for (let c = 0; c < G[0].length; c++) if (!solidT(c, r)) g.rect(c * T, r * T, T, T); g.clip();
-  for (const rm of S.level.rooms || []) { const n = __VD_CORR[rm.id] || 0; if (!n) continue; const Rc = rm.rect;
+  for (const rm of S.level.rooms || []) { const n = __VD_CORR[rm.id] || 0; if (!n || (fid === "ext" && S.textures.exists("vd-patio"))) continue; const Rc = rm.rect;
     for (let i = 0; i < n * 2; i++) {   // partem da base das paredes e dos cantos
       const side = R(), x = (Rc.x + .5 + R() * (Rc.w - 1)) * T;
       let sx, sy, a;
@@ -69,7 +71,7 @@ function __vdBuild(S) {
       else if (side < .78) { sx = (Rc.x + 1) * T; sy = (Rc.y + 1 + R() * (Rc.h - 2)) * T; a = 0 }
       else { sx = (Rc.x + Rc.w - 1) * T; sy = (Rc.y + 1 + R() * (Rc.h - 2)) * T; a = Math.PI }
       vein(sx, sy, a + (R() - .5) * .8, 60 + n * 30 + R() * 60, 2.4 + n * .45, 0) } }
-  if (fid === "ext") for (let i = 0; i < 6; i++) vein(960 + (R() - .5) * 50, 420, Math.PI / 2 + (R() - .5) * 2.4, 150 + R() * 150, 3.8, 0);   // do portão
+  if (fid === "ext" && !S.textures.exists("vd-patio")) for (let i = 0; i < 6; i++) vein(960 + (R() - .5) * 50, 420, Math.PI / 2 + (R() - .5) * 2.4, 150 + R() * 150, 3.8, 0);   // do portão
   g.restore(); tex.refresh();
   const vi = S.add.image(0, 0, key).setOrigin(0).setDepth(1.5);
   const vg = S.add.image(0, 0, key).setOrigin(0).setDepth(1.55).setBlendMode(j.BlendModes.ADD).setAlpha(.12);
@@ -78,24 +80,28 @@ function __vdBuild(S) {
   // ── peças
   // ── clima: crepúsculo roxo por cima de tudo (mais forte no castelo do que na mata; no Porão, mais escuro)
   const dusk = (y0, y1, col) => { const r = S.add.rectangle(0, y0, W, y1 - y0, col, 1).setOrigin(0).setDepth(9000).setBlendMode(j.BlendModes.MULTIPLY); r.__lzSkip = 1; return r };
-  if (fid === "ext") { dusk(0, 32 * T, 0xa8a2b8); dusk(32 * T, H, 0xd0cad8) } else dusk(0, H, fid === "b1" ? 0xb4aac4 : 0xd0c8dc);
+  if (fid === "ext") { S.textures.exists("vd-patio") || dusk(0, 32 * T, 0xa8a2b8) } else dusk(0, H, fid === "b1" ? 0xb4aac4 : 0xd0c8dc);
   const glow = (x, y, sc, col, a) => { const l = S.add.image(x, y, "light").setBlendMode(j.BlendModes.ADD).setTint(col).setScale(sc).setAlpha(a).setDepth(9001); l.__lzSkip = 1;
     S.tweens.add({ targets: l, alpha: a * .55, duration: 1500 + R() * 800, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }); return l };
-  if (fid === "ext") {
-    // fachada: o olho com brilho, tentáculos grandes ao lado do portão e menores nas alas, estandartes rasgados
-    put("olho", 960, 304, { wall: 1, depth: 3 }); glow(960, 290, .5, 0xb040ff, .45); glow(960, 440, .6, 0x9a30ff, .22);
-    put("tentaculo_g1", 864, 422, { wall: 1, depth: 3, flip: 1 })?.setTint(0x8a6aa0); put("tentaculo_g1", 1058, 422, { wall: 1, depth: 3 })?.setTint(0x8a6aa0);
-    for (const [x, f] of [[548, 0], [1372, 1]]) put("tentaculo1", x, 420, { wall: 1, depth: 3, flip: f })?.setTint(0x8a6aa0);
-    for (const x of [640, 1280]) put("estandarte", x, 404, { wall: 1, depth: 3 });
-    // a festa interrompida (mesma arrumação do conceito: estátua à esquerda do portão, barracas e frutas à direita,
-    // caixotes e barracas desmontadas embaixo à esquerda, bandeirolas pelo chão)
-    // concentrada diante do portão, como no conceito (o pátio é bem maior que o recorte do conceito)
-    put("rei_caido", 812, 520, { solid: 70 }); put("caixotes", 700, 600, { solid: 54 }); put("barril", 760, 640, { solid: 22 }); put("lanterna_g", 820, 690, { floor: 1 });
-    put("banca", 690, 720, { solid: 56 }); put("bandeirola_g", 800, 744, { floor: 1 }); put("lanternas", 880, 640, { floor: 1 }); put("toldo", 1170, 750, { solid: 40 });
-    put("barraca1", 1110, 520, { solid: 60 }); put("barraca2", 1220, 560, { solid: 56, flip: 1 }); put("carrinho", 1086, 620, { solid: 48 });
-    put("frutas", 1030, 576, { floor: 1 }); put("frutas", 1150, 640, { floor: 1 }); put("frutas", 1010, 660, { floor: 1 });
-    put("barril", 1270, 640, { solid: 22, flip: 1 }); put("lanterna_g", 1240, 700, { floor: 1 }); put("bandeirola_g", 1030, 742, { floor: 1, flip: 1 });
-    put("mesa_virada", 1300, 720, { solid: 44 }); put("caixotes", 1330, 520, { solid: 54 }); put("lanternas", 940, 720, { floor: 1 });
+  if (fid === "ext" && S.textures.exists("vd-patio")) {
+    // p216.248: o Pátio de Armas inteiro é UMA cena pintada (scripts/gerar_valdrak_patio.py → vd-patio.png) por cima
+    // do cenário montado; os adereços antigos do pátio saem (o livro de salvar, a grade, as portas e o cristal ficam)
+    S.add.image(__VD_PATIO.x, __VD_PATIO.y, "vd-patio").setOrigin(0).setDepth(-1.5);
+    const inP = (o) => o.x >= __VD_PATIO.x && o.x < __VD_PATIO.x + __VD_PATIO.w && o.y >= __VD_PATIO.y && o.y < __VD_PATIO.y + __VD_PATIO.h;
+    for (const o of [...S.children.list]) { const k = o.texture?.key || "";
+      if (inP(o) && /^(cf-p-(knight|obelisk|halberds|urns|pillar|rack|stones|rubble|bucket|axeblock)|torch-base|torch-flame|vd-)/.test(k) && k !== "vd-patio") { o.setVisible(!1); o.body && (o.body.enable = !1) } }
+    for (const z of D.solids?.getChildren?.() ?? []) if (inP(z) && z.type === "Zone") z.body && (z.body.enable = !1);
+    for (const [x, y, w, h] of __VD_SOLID) { const z = S.add.zone(x, y, w, h); S.physics.add.existing(z, !0); SG.add(z) }
+    // o olho acompanha o herói: a pupila (recortada da pintura) anda dentro da íris; às vezes ele pisca
+    const E = __VD_OLHO, pu = S.add.image(E.x, E.y, "vd-pupila").setDepth(-1.4);
+    const lid = S.add.ellipse(E.x, E.y, E.rx * 2 + 4, 2, 0x1a0f22).setDepth(-1.35).setVisible(!1);
+    glow(E.x, E.y, .35, 0xb040ff, .4);
+    S.events.on("update", () => { const P = S.player; if (!P || !pu.active) return;
+      const dx = P.x - E.x, dy = P.y - E.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 220);
+      pu.x += (E.x + dx / d * E.mx * k - pu.x) * .12; pu.y += (E.y + dy / d * E.my * k - pu.y) * .12 });
+    const blink = () => { if (!pu.active) return; lid.setVisible(!0).setSize(E.rx * 2 + 4, 2);
+      S.tweens.add({ targets: lid, height: E.ry * 2 + 4, duration: 90, yoyo: !0, onUpdate: () => lid.setSize(E.rx * 2 + 4, lid.height), onComplete: () => lid.setVisible(!1) });
+      S.time.delayedCall(2500 + Math.random() * 4000, blink) }; S.time.delayedCall(3000, blink);
     // o povo que fugiu (Clareira e Trilha) e tentáculos saindo do fosso
     put("tenda", 800, 1645, { solid: 50 }); put("tenda", 1130, 1650, { solid: 50, flip: 1 }); put("fogueira", 960, 1700, { solid: 26 });
     put("trouxas", 870, 1735, { floor: 1 }); put("carroca", 1190, 1770, { solid: 52 }); put("trouxas", 935, 1950, { floor: 1, flip: 1 });

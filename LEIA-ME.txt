@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.247 · cache ded-web-v6.32.8-valdrak2)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.248 · cache ded-web-v6.32.9-patio)
+
+P216.248 — PÁTIO DE ARMAS DE VALDRAK PINTADO COMO UMA CENA SÓ; O OLHO SEGUE O HERÓI
+- As peças soltas do pátio pareciam separadas. Agora o Pátio inteiro (fachada, muros, chão) é repintado pelo PixelLab
+  como uma cena (edit-images-v2 sobre o próprio cenário, mantendo a arquitetura e as passagens no lugar), em 6 blocos
+  de 512 px pintados em sequência — cada um continua o anterior — e com o tom igualado antes, sem emendas
+  (scripts/gerar_valdrak_patio.py, scripts/montar_valdrak_patio.py → assets/pixel-art/valdrak/vd-patio.png).
+  Muros fechando o pátio (sem mato entre os prédios), olho do Observador na fachada, tentáculos e estandartes rasgados,
+  fendas roxas saindo do portão, estátua do rei derrubada e a festa abandonada pelo chão.
+- O olho acompanha o herói: a pupila foi recortada da pintura e anda dentro da íris na direção dele; às vezes pisca.
+- Colisão na base das peças grandes pintadas (estátua, caixotes, barracas, mesa); os adereços antigos do pátio, as
+  peças soltas e as veias desenhadas pelo jogo saem dali. Livro de salvar, grade, portas e cristal continuam.
 
 P216.247 — VALDRAK MAIS PERTO DO CONCEITO
 - Pátio de Armas rearrumado como na arte-conceito: a festa interrompida concentrada diante do portão (estátua do rei

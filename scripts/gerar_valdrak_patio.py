@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pixellab_api import post, job, images_of, b64
-from gerar_valdrak_cena import mundo, ROOT, OUT
+from gerar_valdrak_cena import mundo, ROOT, OUT, escurece
 X0, Y0, X1, Y1 = 384, 100, 1536, 800
 CLIMA = ("dark moody dark fantasy pixel art, dim purple night light, keep the castle architecture, walls, towers, gate, doorway and cobblestone floor exactly "
          "in place and keep the same pixel size and outline, fill the green grass gaps between the buildings with dark stone castle wall so the courtyard is fully enclosed by walls")
@@ -23,7 +23,7 @@ B = [  # (x, y, o que pintar)
  (768, 288, "an abandoned festival on the cobblestones: overturned tables and benches, spilled food and fruit, fallen colorful bunting and paper lanterns, wide glowing purple corruption cracks"),
  (1024, 288, "an abandoned festival on the cobblestones: a torn blue market tent, barrels, crates, spilled fruit, fallen bunting, purple corruption cracks"),
 ]
-W = mundo(); canvas = W.copy(); painted = np.zeros((W.height, W.width), bool)
+W = mundo(); canvas = escurece(W) if os.path.exists(os.path.join(OUT, "txt-768-100.png")) else W.copy(); painted = np.zeros((W.height, W.width), bool)
 for i, (x, y, desc) in enumerate(B):
     dst = os.path.join(OUT, f"txt-{x}-{y}.png")
     base = canvas.crop((x, y, x + 512, y + 512))

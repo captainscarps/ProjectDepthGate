@@ -33,3 +33,13 @@ if __name__ == "__main__":
         body["reference_image"] = {"image": b64(bg), "width": 256, "height": 256}
     L = images_of(job(post("/edit-images-v2", body)))
     L[0].convert("RGBA").save(os.path.join(OUT, f"{x0}-{y0}-{m}.png")); print("ok", m)
+
+def escurece(W):
+    """o cenário cru do pátio com o mesmo tom escuro do bloco do portão já pintado (ganho por canal medido no chão de
+    pedra), para os blocos seguintes receberem uma base uniforme e não preservarem o claro do mapa original"""
+    import numpy as np
+    g = np.array(Image.open(os.path.join(OUT, "txt-768-100.png")).convert("RGBA")).astype(np.float32)
+    a = np.array(W).astype(np.float32); reg = a[400:800, 448:1472]
+    fl = lambda q: q[((q[..., :3].max(-1) - q[..., :3].min(-1)) < 40) & (q[..., 3] > 0)][:, :3].mean(0)
+    k = fl(g[330:512]) / (fl(reg) + 1)
+    a[..., :3] = np.clip(a[..., :3] * k, 0, 255); return Image.fromarray(a.astype(np.uint8))
