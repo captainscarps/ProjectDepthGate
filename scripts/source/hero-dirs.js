@@ -14,7 +14,7 @@ const __HDIRS={warrior:{t:[0,1,2,3,4],n:[8,8,8,8,8,8,8,8],c:9},druid:{t:[0,1,2,3
 {const P0=bo.prototype.preload;bo.prototype.preload=function(){const r=P0.apply(this,arguments);try{const L=this.load,op=L.path;L.setPath("");
  for(const[c,o]of Object.entries(__HDIRS))for(const t of o.t){const k=`mk4b-${c}-t${t}-dirs`;this.textures.exists(k)||L.spritesheet(k,`assets/pixel-art/characters/${o.f??`${c}-pack-t${t}-dirs.png`}`,{frameWidth:128,frameHeight:128})}L.setPath(op)}catch(e){}return r}}
 {const U0=Qe.prototype.update;Qe.prototype.update=function(i,t){const r=U0.apply(this,arguments);try{const m=this.mk2;if(!m||this.deadPose||window.__noHeroDirs)return r;
- let key=`${this.animPrefix}-dirs`;/* p216.106: o herói do Refúgio usa a folha base (mk4b-<classe>), sem camada: cai na folha de direções da camada 0 */if(!this.scene.textures.exists(key)&&/^mk4b-[a-z]+$/.test(this.animPrefix))key=`${this.animPrefix}-t0-dirs`;if(!this.scene.textures.exists(key)){this.__hd=null;return r}
+ let key=`${this.animPrefix}-dirs`;/* p216.106: o herói do Refúgio usa a folha base (mk4b-<classe>), sem camada: cai na folha de direções da camada 0 */if(!this.scene.textures.exists(key)&&/^mk4b-[a-z]+$/.test(this.animPrefix))key=`${this.animPrefix}-t0-dirs`;if(!this.scene.textures.exists(key))key=__hdFall(this.scene.textures,this.animPrefix,"-dirs");if(!key){this.__hd=null;return r}
  const busy=this.attackState==="attack"||this.__skBusy||!!this.__skA||(t?.dashTimer??0)>0||this.castTimer>0||this.hurtAnimT>0||!!t?.guarding;if(busy){return r}
  const vx=t?.body?.velocity.x??0,vy=t?.body?.velocity.y??0,sp=Math.hypot(vx,vy),C=this.container;
  if(sp>20){const ax=Math.abs(vx)/sp,ay=Math.abs(vy)/sp,pr=this.__hd?.row,h=.07;
@@ -35,3 +35,11 @@ const __HDIRS={warrior:{t:[0,1,2,3,4],n:[8,8,8,8,8,8,8,8],c:9},druid:{t:[0,1,2,3
  m.anims.stop();m.setTexture(key,fr);m.y=this.__hdY||0;this.lastSideSign=sg;C.setScale(sg*Math.abs(C.scaleX),C.scaleY);
  /* poeira no momento em que o pé toca o chão (quadro 1 e metade do ciclo) */
  if(sp>20&&k!==this.__hdK&&(k===0||k===Math.round(N/2)))this.scene.effectsRef?.burstTinted(t.x+(k?4:-4),t.y+12,9076582,2);this.__hdK=sp>20?k:-1}catch(e){}return r}}
+
+/* p216.255: folha de direções que ainda não existe (cores de armadura, forja, variantes raras e lendárias são pintadas
+   aos poucos depois de vestir; armadura única recarregando) → usa a folha de onde ela é pintada, em vez de deixar o herói
+   deslizando de perfil para cima/baixo. "…-nh" (lendária) tenta antes a cabeça descoberta da classe. */
+function __hdFall(T,p,suf){if(!p)return null;if(T.exists(p+suf))return p+suf;const m=/^mk4b-([a-z]+)/.exec(p);if(!m)return null;
+ if(/-nh(-|$)/.test(p)&&T.exists(`mk4b-${m[1]}-nh${suf}`))return`mk4b-${m[1]}-nh${suf}`;
+ for(let q=p.replace(/-[^-]+$/,"");q.length>m[0].length;q=q.replace(/-[^-]+$/,""))if(T.exists(q+suf))return q+suf;
+ return T.exists(`mk4b-${m[1]}-t0${suf}`)?`mk4b-${m[1]}-t0${suf}`:null}

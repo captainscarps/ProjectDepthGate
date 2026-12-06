@@ -88,7 +88,7 @@ function __skhFx(V, F, at) {
   if (where === "c") return __skhAt(S, name, C.x + sg * dx, feet + dy, sc, sg < 0, dep + 3, [m.ax / m.w, m.ay / m.h]);
   return __skhAt(S, name, C.x + sg * dx, feet + dy, sc, sg < 0, dep + 3);
 }
-function __skhKey(V) { return V.animPrefix + "-sk" }
+function __skhKey(V) { const k = V.animPrefix + "-sk"; try { if (!V.scene.textures.exists(k)) return __hdFall(V.scene.textures, V.animPrefix, "-sk") || k } catch (e) {} return k }   // p216.255: enquanto a pintura não fica pronta, a folha de origem
 /* golpe básico */
 {const A0 = Qe.prototype.playAttack; Qe.prototype.playAttack = function () {
   const a = A0.apply(this, arguments);

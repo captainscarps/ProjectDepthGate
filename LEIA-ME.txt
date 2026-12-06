@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.254 · cache ded-web-v6.33.5-olhos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.255 · cache ded-web-v6.33.6-skins)
+
+P216.255 — SKINS ANDANDO EM TODAS AS DIREÇÕES
+• Skins com cor (armaduras coloridas, da forja, variantes raras e lendárias) são pintadas aos poucos depois de vestir;
+  até a pintura acabar não existia a folha de direções/golpes e o herói deslizava de perfil para cima, para baixo e nas
+  diagonais. Agora, enquanto pinta, usa a folha de onde a pintura sai (hero-dirs.js __hdFall; golpes em
+  herois-skills.js) e troca sozinho quando fica pronta. A pintura ganhou mais tempo por quadro (8 ms, era 5).
+• Armadura única (Saqueador, Templário, Caçador de Dragão, Kyudo, Oni…) vestida no meio da fase, com a folha dela já
+  fora da memória, caía no traje comum recolorido e ficava assim. Agora a folha é recarregada e o visual certo entra
+  (limpeza-assets.js __uniSheet); a folha de origem da skin em uso não é mais liberada.
+• Arqueiro sem capacete (lendária) ganhou a corrida de frente e na diagonal de costas (PixelLab, build_corrida_direcoes.py).
+• Ainda sem corrida para cima/baixo/diagonais (usam o andar): Saqueador, Vendaval, Ossário e a lendária sem capacete de
+  Berserker, Druida, Caçador, Maga, Necromante e Ladina.
 
 P216.254 — OLHOS DA SALA DO TRONO SEGUEM O HERÓI
 • Os dois olhos pintados na parede da Sala do Trono agora fazem como o olho do pátio: a pupila (recortada da pintura,

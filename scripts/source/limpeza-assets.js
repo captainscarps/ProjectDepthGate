@@ -257,6 +257,10 @@ function __hFree(S) {
   try { if (!S?.sys?.isActive?.() || S.player2) return; const V = S.playerVisual; if (!V?.mk2 || !V.animPrefix || V.__hLoading) return;
     const cls = V.classDef?.id?.toLowerCase?.(); if (!__HCLS.includes(cls)) return;
     const cur = V.animPrefix.replace(/~.*$/, ""), keep = [cur, `mk4b-${cls}-t0`, `mk4b-${cls}-nh`];
+    // p216.255: a folha de onde a atual é pintada (variante rara → armadura única; cor/lendária → camada) fica também,
+    // senão a pintura das direções/golpes perdia a fonte; e a folha única da armadura vestida
+    for (let q = cur.replace(/-[^-]+$/, ""); q.length > `mk4b-${cls}`.length; q = q.replace(/-[^-]+$/, "")) keep.push(q);
+    try { const u = __uniSheet(S.inventory?.equipment, cls); u && keep.push(u) } catch (e) {}
     let n = 0;
     for (const k of __HDEF.keys()) { if (!k.startsWith(`mk4b-${cls}-`) || !S.textures.exists(k)) continue;
       if (k === `mk4b-${cls}` || keep.some(p => k === p || k.startsWith(p + "-"))) continue;
@@ -282,6 +286,20 @@ window.__hFree = __hFree;
         __hReload(S, i.sheet, () => { this.__hLoading = 0; try { this.container?.scene && K0.call(this, i) } catch (e) {} S.time.delayedCall(4000, () => __hFree(S)) });
         return } } catch (e) {}
     return K0.apply(this, arguments) } }
+/* p216.255: armadura única vestida com a folha dela fora da memória (liberada 4 s depois de abrir a fase, ou ainda não
+   carregada): o visual caía na cor da forja sobre o traje comum, e ficava assim. Agora a folha é recarregada e o visual
+   troca quando ela chega. */
+function __uniSheet(eq, cls) {
+  const a = eq?.armor; if (!a) return null; let id = a.id;
+  try { if (typeof __AV !== "undefined" && __AV[id]) id = __AV[id].base } catch (e) {}
+  let n = /^armor_forge_([a-z]+)$/.exec(id)?.[1] ?? (id === "armor_templario" ? "templario" : null);
+  if (cls === "warrior") { let c = 0; for (const o of Object.values(eq)) o?.setId === "DRAGON_HUNTER" && c++; if (c >= 5) n = "dh" }
+  const k = n && `mk4b-${cls}-${n}`; return k && __HDEF.has(k) ? k : null }
+{ const R1 = Qe.prototype.refreshEquipment; if (R1) Qe.prototype.refreshEquipment = function (inv) { const r = R1.apply(this, arguments);
+    try { const S = this.scene, cls = this.classDef?.id?.toLowerCase?.(), k = __uniSheet(inv?.equipment, cls);
+      if (k && !S.textures.exists(k) && this.__uniLd !== k && S.load) { this.__uniLd = k;
+        __hReload(S, k, () => { this.__uniLd = 0; try { this.container?.scene && S.textures.exists(k) && this.refreshEquipment(S.inventory ?? inv) } catch (e) {} }) } } catch (e) {}
+    return r } }
 { const R0 = Qe.prototype.refreshEquipment; if (R0) Qe.prototype.refreshEquipment = function () { const r = R0.apply(this, arguments);
     try { const S = this.scene; if (S?.sys?.settings?.key === "Game") { this.__hFT?.remove?.(); this.__hFT = S.time.delayedCall(4000, () => __hFree(S)) } } catch (e) {}
     return r } }

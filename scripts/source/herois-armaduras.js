@@ -92,9 +92,9 @@ function __haJob(scene, srcKey, key, s, d) {
 }
 function __haPump() {
   const t0 = performance.now();
-  while (__HA_Q.length && performance.now() - t0 < 5) {
+  while (__HA_Q.length && performance.now() - t0 < 8) {   // p216.255: 8 ms por vez (era 5): as direções ficam prontas antes
     const J = __HA_Q[0]; let done = !0;
-    try { done = J.run(5 - (performance.now() - t0)) } catch (e) { done = !0 }
+    try { done = J.run(8 - (performance.now() - t0)) } catch (e) { done = !0; console.warn("[armadura] pintura", J.d, e) }
     if (done) { __HA_Q.shift(); __HA_PEND.delete(J.d) }
   }
   __HA_Q.length ? setTimeout(__haPump, 16) : (__haPump.on = 0);

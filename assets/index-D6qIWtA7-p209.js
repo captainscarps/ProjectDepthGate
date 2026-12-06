@@ -23862,7 +23862,7 @@ function __skhFx(V, F, at) {
   if (where === "c") return __skhAt(S, name, C.x + sg * dx, feet + dy, sc, sg < 0, dep + 3, [m.ax / m.w, m.ay / m.h]);
   return __skhAt(S, name, C.x + sg * dx, feet + dy, sc, sg < 0, dep + 3);
 }
-function __skhKey(V) { return V.animPrefix + "-sk" }
+function __skhKey(V) { const k = V.animPrefix + "-sk"; try { if (!V.scene.textures.exists(k)) return __hdFall(V.scene.textures, V.animPrefix, "-sk") || k } catch (e) {} return k }   // p216.255: enquanto a pintura não fica pronta, a folha de origem
 /* golpe básico */
 {const A0 = Qe.prototype.playAttack; Qe.prototype.playAttack = function () {
   const a = A0.apply(this, arguments);
@@ -24016,9 +24016,9 @@ function __haJob(scene, srcKey, key, s, d) {
 }
 function __haPump() {
   const t0 = performance.now();
-  while (__HA_Q.length && performance.now() - t0 < 5) {
+  while (__HA_Q.length && performance.now() - t0 < 8) {   // p216.255: 8 ms por vez (era 5): as direções ficam prontas antes
     const J = __HA_Q[0]; let done = !0;
-    try { done = J.run(5 - (performance.now() - t0)) } catch (e) { done = !0 }
+    try { done = J.run(8 - (performance.now() - t0)) } catch (e) { done = !0; console.warn("[armadura] pintura", J.d, e) }
     if (done) { __HA_Q.shift(); __HA_PEND.delete(J.d) }
   }
   __HA_Q.length ? setTimeout(__haPump, 16) : (__haPump.on = 0);
@@ -24550,7 +24550,7 @@ const __HDIRS={warrior:{t:[0,1,2,3,4],n:[8,8,8,8,8,8,8,8],c:9},druid:{t:[0,1,2,3
 {const P0=bo.prototype.preload;bo.prototype.preload=function(){const r=P0.apply(this,arguments);try{const L=this.load,op=L.path;L.setPath("");
  for(const[c,o]of Object.entries(__HDIRS))for(const t of o.t){const k=`mk4b-${c}-t${t}-dirs`;this.textures.exists(k)||L.spritesheet(k,`assets/pixel-art/characters/${o.f??`${c}-pack-t${t}-dirs.png`}`,{frameWidth:128,frameHeight:128})}L.setPath(op)}catch(e){}return r}}
 {const U0=Qe.prototype.update;Qe.prototype.update=function(i,t){const r=U0.apply(this,arguments);try{const m=this.mk2;if(!m||this.deadPose||window.__noHeroDirs)return r;
- let key=`${this.animPrefix}-dirs`;/* p216.106: o herói do Refúgio usa a folha base (mk4b-<classe>), sem camada: cai na folha de direções da camada 0 */if(!this.scene.textures.exists(key)&&/^mk4b-[a-z]+$/.test(this.animPrefix))key=`${this.animPrefix}-t0-dirs`;if(!this.scene.textures.exists(key)){this.__hd=null;return r}
+ let key=`${this.animPrefix}-dirs`;/* p216.106: o herói do Refúgio usa a folha base (mk4b-<classe>), sem camada: cai na folha de direções da camada 0 */if(!this.scene.textures.exists(key)&&/^mk4b-[a-z]+$/.test(this.animPrefix))key=`${this.animPrefix}-t0-dirs`;if(!this.scene.textures.exists(key))key=__hdFall(this.scene.textures,this.animPrefix,"-dirs");if(!key){this.__hd=null;return r}
  const busy=this.attackState==="attack"||this.__skBusy||!!this.__skA||(t?.dashTimer??0)>0||this.castTimer>0||this.hurtAnimT>0||!!t?.guarding;if(busy){return r}
  const vx=t?.body?.velocity.x??0,vy=t?.body?.velocity.y??0,sp=Math.hypot(vx,vy),C=this.container;
  if(sp>20){const ax=Math.abs(vx)/sp,ay=Math.abs(vy)/sp,pr=this.__hd?.row,h=.07;
@@ -24571,6 +24571,14 @@ const __HDIRS={warrior:{t:[0,1,2,3,4],n:[8,8,8,8,8,8,8,8],c:9},druid:{t:[0,1,2,3
  m.anims.stop();m.setTexture(key,fr);m.y=this.__hdY||0;this.lastSideSign=sg;C.setScale(sg*Math.abs(C.scaleX),C.scaleY);
  /* poeira no momento em que o pé toca o chão (quadro 1 e metade do ciclo) */
  if(sp>20&&k!==this.__hdK&&(k===0||k===Math.round(N/2)))this.scene.effectsRef?.burstTinted(t.x+(k?4:-4),t.y+12,9076582,2);this.__hdK=sp>20?k:-1}catch(e){}return r}}
+
+/* p216.255: folha de direções que ainda não existe (cores de armadura, forja, variantes raras e lendárias são pintadas
+   aos poucos depois de vestir; armadura única recarregando) → usa a folha de onde ela é pintada, em vez de deixar o herói
+   deslizando de perfil para cima/baixo. "…-nh" (lendária) tenta antes a cabeça descoberta da classe. */
+function __hdFall(T,p,suf){if(!p)return null;if(T.exists(p+suf))return p+suf;const m=/^mk4b-([a-z]+)/.exec(p);if(!m)return null;
+ if(/-nh(-|$)/.test(p)&&T.exists(`mk4b-${m[1]}-nh${suf}`))return`mk4b-${m[1]}-nh${suf}`;
+ for(let q=p.replace(/-[^-]+$/,"");q.length>m[0].length;q=q.replace(/-[^-]+$/,""))if(T.exists(q+suf))return q+suf;
+ return T.exists(`mk4b-${m[1]}-t0${suf}`)?`mk4b-${m[1]}-t0${suf}`:null}
 
 /*__HERODIRS__*/
 /*__RUBRO__*/
@@ -29703,7 +29711,8 @@ window.__nvDbg = { cp: (S, p) => { S.__nvSt.p = p; __nvCp(S, p) }, bow: S => __n
 
 
 
-/*__LIMPEZA__*//* ══ p216.161: arte antiga fora do jogo ══════════════════════════════════════════════════════════════════════════
+/*__LIMPEZA__*/
+/* ══ p216.161: arte antiga fora do jogo ══════════════════════════════════════════════════════════════════════════
    Arquivos que não são mais usados foram apagados (scripts/varrer_assets.py + varredura de uso scripts/qa/t_texuso.py).
    Algumas listas antigas do jogo ainda pedem essas chaves; o carregador agora as ignora (nada de erro 404 nem de
    textura carregada à toa): classes que não existem no jogo (shadow_assassin, warlock), o barco antigo (todas as
@@ -29962,6 +29971,10 @@ function __hFree(S) {
   try { if (!S?.sys?.isActive?.() || S.player2) return; const V = S.playerVisual; if (!V?.mk2 || !V.animPrefix || V.__hLoading) return;
     const cls = V.classDef?.id?.toLowerCase?.(); if (!__HCLS.includes(cls)) return;
     const cur = V.animPrefix.replace(/~.*$/, ""), keep = [cur, `mk4b-${cls}-t0`, `mk4b-${cls}-nh`];
+    // p216.255: a folha de onde a atual é pintada (variante rara → armadura única; cor/lendária → camada) fica também,
+    // senão a pintura das direções/golpes perdia a fonte; e a folha única da armadura vestida
+    for (let q = cur.replace(/-[^-]+$/, ""); q.length > `mk4b-${cls}`.length; q = q.replace(/-[^-]+$/, "")) keep.push(q);
+    try { const u = __uniSheet(S.inventory?.equipment, cls); u && keep.push(u) } catch (e) {}
     let n = 0;
     for (const k of __HDEF.keys()) { if (!k.startsWith(`mk4b-${cls}-`) || !S.textures.exists(k)) continue;
       if (k === `mk4b-${cls}` || keep.some(p => k === p || k.startsWith(p + "-"))) continue;
@@ -29987,6 +30000,20 @@ window.__hFree = __hFree;
         __hReload(S, i.sheet, () => { this.__hLoading = 0; try { this.container?.scene && K0.call(this, i) } catch (e) {} S.time.delayedCall(4000, () => __hFree(S)) });
         return } } catch (e) {}
     return K0.apply(this, arguments) } }
+/* p216.255: armadura única vestida com a folha dela fora da memória (liberada 4 s depois de abrir a fase, ou ainda não
+   carregada): o visual caía na cor da forja sobre o traje comum, e ficava assim. Agora a folha é recarregada e o visual
+   troca quando ela chega. */
+function __uniSheet(eq, cls) {
+  const a = eq?.armor; if (!a) return null; let id = a.id;
+  try { if (typeof __AV !== "undefined" && __AV[id]) id = __AV[id].base } catch (e) {}
+  let n = /^armor_forge_([a-z]+)$/.exec(id)?.[1] ?? (id === "armor_templario" ? "templario" : null);
+  if (cls === "warrior") { let c = 0; for (const o of Object.values(eq)) o?.setId === "DRAGON_HUNTER" && c++; if (c >= 5) n = "dh" }
+  const k = n && `mk4b-${cls}-${n}`; return k && __HDEF.has(k) ? k : null }
+{ const R1 = Qe.prototype.refreshEquipment; if (R1) Qe.prototype.refreshEquipment = function (inv) { const r = R1.apply(this, arguments);
+    try { const S = this.scene, cls = this.classDef?.id?.toLowerCase?.(), k = __uniSheet(inv?.equipment, cls);
+      if (k && !S.textures.exists(k) && this.__uniLd !== k && S.load) { this.__uniLd = k;
+        __hReload(S, k, () => { this.__uniLd = 0; try { this.container?.scene && S.textures.exists(k) && this.refreshEquipment(S.inventory ?? inv) } catch (e) {} }) } } catch (e) {}
+    return r } }
 { const R0 = Qe.prototype.refreshEquipment; if (R0) Qe.prototype.refreshEquipment = function () { const r = R0.apply(this, arguments);
     try { const S = this.scene; if (S?.sys?.settings?.key === "Game") { this.__hFT?.remove?.(); this.__hFT = S.time.delayedCall(4000, () => __hFree(S)) } } catch (e) {}
     return r } }
