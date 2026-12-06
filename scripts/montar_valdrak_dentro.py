@@ -1,0 +1,34 @@
+"""Junta os blocos pintados de uma sala de dentro (scripts/gerar_valdrak_dentro.py) numa camada só, recortada: entra
+só a sala (com a parede de cima) e o vazio preto que virou parede — corredores e salas vizinhas ficam como estão.
+Saída: assets/pixel-art/valdrak/vd-<sala>.png + a posição em scripts/source/valdrak-salas.js"""
+import os, sys, json
+import numpy as np
+from PIL import Image, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gerar_valdrak_dentro import andar, SALAS, OUT, ROOT
+D = json.load(open(os.path.join(ROOT, "assets/castle2/castle-data.json")))["floors"]
+REG = {}
+REMENDO = {"t-salao": [(1168, 1104, 48, 80, -160)]}   # (x, y, w, h, deslocamento vertical da origem)
+for (f, sala), blks in SALAS.items():
+    raw = np.array(andar(f)); H, W = raw.shape[:2]
+    rm = next(r["rect"] for r in D[f]["rooms"] if r["id"] == sala)
+    can = np.zeros((H, W, 4), np.float32)
+    for x, y in blks:
+        b = np.array(Image.open(os.path.join(OUT, f"{f}-{x}-{y}.png")).convert("RGBA")).astype(np.float32)
+        h, w = min(512, H - y), min(512, W - x); can[y:y + h, x:x + w] = b[:h, :w]
+    x0, y0, x1, y1 = (rm["x"]) * 32, (rm["y"] - 3) * 32, (rm["x"] + rm["w"]) * 32, (rm["y"] + rm["h"]) * 32
+    m = np.zeros((H, W), np.uint8); m[y0:y1, x0:x1] = 255
+    void = (raw[..., :3].max(-1) < 22) | (raw[..., 3] == 0)                # vazio preto → parede pintada (perto da sala)
+    near = np.zeros((H, W), bool); near[max(0, y0 - 96):y1 + 96, max(0, x0 - 96):x1 + 96] = True
+    m[void & near & (can[..., 3] > 0)] = 255
+    m = np.array(Image.fromarray(m).filter(ImageFilter.GaussianBlur(3)))
+    ys, xs = np.nonzero(m); bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    out = can[by0:by1, bx0:bx1].copy(); out[..., 3] = m[by0:by1, bx0:bx1] * (can[by0:by1, bx0:bx1, 3] > 0)
+    for (px, py, pw, ph, dy) in REMENDO.get(sala, []):   # pedaço cortado pela borda da sala → chão pintado de outro lugar
+        out[py - by0:py - by0 + ph, px - bx0:px - bx0 + pw, :3] = can[py + dy:py + dy + ph, px:px + pw, :3]
+    Image.fromarray(out.astype(np.uint8)).save(os.path.join(ROOT, f"assets/pixel-art/valdrak/vd-{sala}.png"), optimize=True)
+    REG[sala] = {"f": f, "x": int(bx0), "y": int(by0)}; print(sala, out.shape)
+SOL = {"t-salao": [[702, 960, 140, 24], [702, 1146, 140, 24], [1103, 1040, 92, 24], [1013, 1172, 54, 20]]}   # mesas pintadas e armadura caída
+open(os.path.join(ROOT, "scripts/source/valdrak-salas.js"), "w").write(
+    "/* gerado por scripts/montar_valdrak_dentro.py — salas de dentro pintadas como cena: posição da camada e colisões */\n"
+    f"const __VD_SALAS = {json.dumps(REG)};\nconst __VD_SALAS_SOL = {json.dumps(SOL)};\n")

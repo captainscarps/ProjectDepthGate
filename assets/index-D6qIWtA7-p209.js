@@ -30015,6 +30015,7 @@ const __VD_CORR = { "x-patio": 2, "t-salao": 1, "t-arsenal": 1, "t-galeria": 1, 
       for (const k of __VD_KEYS) this.textures.exists("vd-" + k) || L.image("vd-" + k, `assets/pixel-art/valdrak/vd-${k}.png`);
       this.textures.exists("vd-patio") || L.image("vd-patio", "assets/pixel-art/valdrak/vd-patio.png");
       this.textures.exists("vd-pupila") || L.image("vd-pupila", "assets/pixel-art/valdrak/vd-pupila.png");
+      if (typeof __VD_SALAS !== "undefined") for (const k in __VD_SALAS) this.textures.exists("vd-" + k) || L.image("vd-" + k, `assets/pixel-art/valdrak/vd-${k}.png`);
       L.setPath(op) } catch (e) {}
     return r } }
 function __vdRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
@@ -30056,7 +30057,7 @@ function __vdBuild(S) {
   g.save();
   // recorta o desenho só no chão andável (veia não passa por cima de parede)
   g.beginPath(); for (let r = 0; r < G.length; r++) for (let c = 0; c < G[0].length; c++) if (!solidT(c, r)) g.rect(c * T, r * T, T, T); g.clip();
-  for (const rm of S.level.rooms || []) { const n = __VD_CORR[rm.id] || 0; if (!n || (fid === "ext" && S.textures.exists("vd-patio"))) continue; const Rc = rm.rect;
+  for (const rm of S.level.rooms || []) { const n = __VD_CORR[rm.id] || 0; if (!n || (fid === "ext" && S.textures.exists("vd-patio")) || (typeof __VD_SALAS !== "undefined" && __VD_SALAS[rm.id] && S.textures.exists("vd-" + rm.id))) continue; const Rc = rm.rect;
     for (let i = 0; i < n * 2; i++) {   // partem da base das paredes e dos cantos
       const side = R(), x = (Rc.x + .5 + R() * (Rc.w - 1)) * T;
       let sx, sy, a;
@@ -30101,6 +30102,20 @@ function __vdBuild(S) {
     put("barril", 1060, 1600, { solid: 22 }); put("caixotes", 760, 1760, { solid: 54 });
     for (const [x, f] of [[560, 0], [1500, 1]]) put("tentaculo_g1", x, 1150, { wall: 1, depth: 1150, flip: f, s: .8 });
   } else {
+    // p216.249: salas pintadas como cena (valdrak-salas.js); o andar inteiro recebe o tom delas por baixo, para corredores
+    // e salas ainda não pintadas não ficarem claros ao lado (sem "remendo")
+    const pint = Object.entries(typeof __VD_SALAS !== "undefined" ? __VD_SALAS : {}).filter(([k, v]) => v.f === fid && S.textures.exists("vd-" + k));
+    if (pint.length) { const t = S.add.rectangle(0, 0, W, H, 0xdba4ed, 1).setOrigin(0).setDepth(-1.8).setBlendMode(j.BlendModes.MULTIPLY); t.__lzSkip = 1 }
+    for (const [k, v] of pint) { S.add.image(v.x, v.y, "vd-" + k).setOrigin(0).setDepth(-1.5);
+      const rm = S.level.rooms.find(r => r.id === k)?.rect; if (!rm) continue;
+      const inR = o => o.x >= rm.x * T && o.x < (rm.x + rm.w) * T && o.y >= (rm.y - 3) * T && o.y < (rm.y + rm.h) * T;
+      // os adereços do castelo podem ser criados depois desta camada: some com eles agora e de novo por alguns segundos
+      const esconde = () => { for (const o of [...S.children.list]) { const tk = o.texture?.key || "";
+        if (o.visible && inR(o) && ((/^(cf-p-|cf-banner|cf-shield|cf-chandelier|torch-base|vd-)/.test(tk) && !/lectern|chest|stair|key|door/.test(tk) && tk !== "vd-" + k) || o.type === "Ellipse" || /shadow|sombra/.test(tk))) { o.setVisible(!1); o.body && (o.body.enable = !1) } }
+        for (const z of D.solids?.getChildren?.() ?? []) if (z.type === "Zone" && inR(z) && !z.__vd) z.body && (z.body.enable = !1) };
+      esconde(); for (const t of [400, 1200, 2500, 5000]) S.time.delayedCall(t, esconde);
+      for (const [x, y, w, h] of (__VD_SALAS_SOL[k] || [])) { const z = S.add.zone(x, y, w, h); z.__vd = 1; S.physics.add.existing(z, !0); SG.add(z) } }
+    if (pint.length) return;
     // banquete abandonado no lugar das mesas postas; cadeira caída e louça ao lado
     for (const o of [...S.children.list]) if (o.texture?.key === "cf-p-banquet" && S.textures.exists("vd-banquete")) {
       const by = o.y + (1 - o.originY) * o.displayHeight; o.setTexture("vd-banquete").setOrigin(.5, 1).setScale(1); o.y = by;
@@ -31801,3 +31816,8 @@ const __VD_OLHO = { x: 959, y: 272, rx: 15, ry: 11, mx: 9, my: 5 };
 // colisão das peças grandes pintadas: [centro x, centro y, largura, altura] (só a base de cada uma)
 const __VD_SOLID = [[529, 498, 100, 26], [469, 572, 56, 28], [617, 578, 50, 22], [504, 708, 108, 26], [839, 718, 78, 22], [1384, 468, 88, 24], [1401, 578, 78, 22], [1224, 738, 70, 20]];
 /*__VDPATIO__*/
+/*__VDSALAS__*/
+/* gerado por scripts/montar_valdrak_dentro.py — salas de dentro pintadas como cena: posição da camada e colisões */
+const __VD_SALAS = {"t-salao": {"f": "f0", "x": 600, "y": 856}};
+const __VD_SALAS_SOL = {"t-salao": [[702, 960, 140, 24], [702, 1146, 140, 24], [1103, 1040, 92, 24], [1013, 1172, 54, 20]]};
+/*__VDSALAS__*/

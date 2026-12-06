@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.248 · cache ded-web-v6.32.9-patio)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.249 · cache ded-web-v6.33.0-salao)
+
+P216.249 — GRANDE SALÃO DE VALDRAK PINTADO COMO CENA (EXEMPLO DE DENTRO)
+- Mesmo método do Pátio: o Grande Salão repintado pelo PixelLab sobre o próprio cenário (3 blocos de 512 px em
+  sequência, base escurecida para o tom ficar igual), mantendo paredes, portas e o tapete no lugar
+  (scripts/gerar_valdrak_dentro.py → scripts/montar_valdrak_dentro.py → assets/pixel-art/valdrak/vd-t-salao.png).
+  Banquete abandonado em quatro mesas, cadeiras caídas, louça e comida espalhadas, lustres de velas, estandartes
+  rasgados, armadura despedaçada e rachaduras roxas saindo das paredes. Só a sala entra na camada (corredores e
+  salas vizinhas não mudam).
+- O andar de dentro inteiro recebe por baixo o mesmo tom das salas pintadas, para corredores e salas ainda não
+  pintadas não parecerem remendo ao lado.
+- Os adereços antigos do salão, as sombras soltas deles e as veias desenhadas pelo jogo saem dali; as mesas e a
+  armadura pintadas têm colisão na base. Livro de salvar e saídas continuam.
 
 P216.248 — PÁTIO DE ARMAS DE VALDRAK PINTADO COMO UMA CENA SÓ; O OLHO SEGUE O HERÓI
 - As peças soltas do pátio pareciam separadas. Agora o Pátio inteiro (fachada, muros, chão) é repintado pelo PixelLab
