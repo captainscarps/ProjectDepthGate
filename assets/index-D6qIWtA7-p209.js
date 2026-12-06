@@ -30020,6 +30020,7 @@ const __VD_CORR = { "x-patio": 2, "t-salao": 1, "t-arsenal": 1, "t-galeria": 1, 
       this.textures.exists("vd-patio") || L.image("vd-patio", "assets/pixel-art/valdrak/vd-patio.png");
       this.textures.exists("vd-pupila") || L.image("vd-pupila", "assets/pixel-art/valdrak/vd-pupila.png");
       if (typeof __VD_SALAS !== "undefined") for (const k in __VD_SALAS) this.textures.exists("vd-" + k) || L.image("vd-" + k, `assets/pixel-art/valdrak/vd-${k}.png`);
+      if (typeof __VD_SALAS_TETO !== "undefined") for (const k in __VD_SALAS_TETO) for (const [, , tk] of __VD_SALAS_TETO[k]) this.textures.exists(tk) || L.image(tk, `assets/pixel-art/valdrak/${tk}.png`);
       L.setPath(op) } catch (e) {}
     return r } }
 function __vdRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
@@ -30115,10 +30116,15 @@ function __vdBuild(S) {
       const inR = o => o.x >= rm.x * T && o.x < (rm.x + rm.w) * T && o.y >= (rm.y - 3) * T && o.y < (rm.y + rm.h) * T;
       // os adereços do castelo podem ser criados depois desta camada: some com eles agora e de novo por alguns segundos
       const esconde = () => { for (const o of [...S.children.list]) { const tk = o.texture?.key || "";
-        if (o.visible && inR(o) && ((/^(cf-p-|cf-banner|cf-shield|cf-chandelier|torch-base|vd-)/.test(tk) && !/lectern|chest|stair|key|door/.test(tk) && tk !== "vd-" + k) || o.type === "Ellipse" || /shadow|sombra/.test(tk))) { o.setVisible(!1); o.body && (o.body.enable = !1) } }
-        for (const z of D.solids?.getChildren?.() ?? []) if (z.type === "Zone" && inR(z) && !z.__vd) z.body && (z.body.enable = !1) };
+        if (o.visible && inR(o) && ((/^(cf-p-|cf-banner|cf-shield|cf-chandelier|torch-base|vd-)/.test(tk) && !/lectern|chest|stair|key|door|vd-lustre/.test(tk) && tk !== "vd-" + k) || o.type === "Ellipse" || /shadow|sombra/.test(tk))) { o.setVisible(!1); o.body && (o.body.enable = !1) } }
+        // p216.252: TODA colisão antiga dentro da sala sai (deixava paredes invisíveis onde não há nada pintado);
+        // ficam só as das peças pintadas (__vd) e os bloqueios de porta
+        for (const z of D.solids?.getChildren?.() ?? []) if (inR(z) && !z.__vd && !(z.texture?.key === "light" && z.displayWidth >= 64)) z.body && (z.body.enable = !1) };   // "light" pequeno = base invisível de móvel antigo; largo = bloqueio de porta
       esconde(); for (const t of [400, 1200, 2500, 5000]) S.time.delayedCall(t, esconde);
-      for (const [x, y, w, h] of (__VD_SALAS_SOL[k] || [])) { const z = S.add.zone(x, y, w, h); z.__vd = 1; S.physics.add.existing(z, !0); SG.add(z) } }
+      for (const [x, y, w, h] of (__VD_SALAS_SOL[k] || [])) { const z = S.add.zone(x, y, w, h); z.__vd = 1; S.physics.add.existing(z, !0); SG.add(z) }
+      // lustres e o que pende do teto: o mesmo recorte da pintura, desenhado acima dos personagens (passa-se por baixo)
+      for (const [x, y, tk] of (typeof __VD_SALAS_TETO !== "undefined" ? __VD_SALAS_TETO[k] || [] : []))
+        S.textures.exists(tk) && S.add.image(x, y, tk).setOrigin(0).setDepth(8980) }   // acima de todos, abaixo da luz (9000)
     if (pint.length) return;
     // banquete abandonado no lugar das mesas postas; cadeira caída e louça ao lado
     for (const o of [...S.children.list]) if (o.texture?.key === "cf-p-banquet" && S.textures.exists("vd-banquete")) {
@@ -30134,6 +30140,24 @@ function __vdBuild(S) {
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { if (this.levelId === "castle" && this.level?.floorId) { let n = 0; const ev = this.time.addEvent({ delay: 200, loop: !0, callback: () => {
         if (++n > 60 || this.__vd) return ev.remove(); if (this.__c2drawn || n > 25) { ev.remove(); try { __vdBuild(this) } catch (e) { console.warn("[valdrak]", e) } } } }) } } catch (e) {}
+    return r } }
+
+// p216.252: portas e portões do castelo com a arte nova (portas.js): grade levadiça do portão, porta de carvalho com
+// placas na entrada do brasão. Fechada = quadro de trancada (correntes); ao abrir, anima e some. Sem frestas: a arte
+// cobre a largura toda da passagem (antes uma imagem esticada deixava ver o chão pelos lados).
+const __VD_PORTAS = { "cf-portcullis": "portao", "cf-gate": "portao", "cf-crestdoor": "fortaleza" };
+function __vdPortas(S) {
+  for (const o of [...S.children.list]) { const st = __VD_PORTAS[o.texture?.key]; if (!st || o.__vdP) continue;
+    const key = `door3-${st}-h`; if (!S.textures.exists(key)) continue; o.__vdP = 1;
+    const w = o.displayWidth, x = o.x, y = o.y, d = o.depth;
+    const n = S.add.sprite(x, y + 2, key, 4).setOrigin(.5, 1).setDisplaySize(w + 8, w + 8).setDepth(d); n.__vdP = 1;
+    o.setVisible(!1);
+    // quando o jogo tira a porta antiga (destrancou), a nova abre com animação e some
+    const watch = S.time.addEvent({ delay: 120, loop: !0, callback: () => { if (o.active && o.alpha > .98) return; watch.remove();
+      let f = 4; const step = () => { f = f === 4 ? 1 : f + 1; n.setFrame(f); if (f < 3) S.time.delayedCall(140, step); else S.tweens.add({ targets: n, alpha: 0, delay: 500, duration: 500, onComplete: () => n.destroy() }) };
+      n.setFrame(0); S.time.delayedCall(160, step) } }) } }
+{ const C1 = Sd.prototype.create; Sd.prototype.create = function () { const r = C1.apply(this, arguments);
+    try { if (this.levelId === "castle") for (const t of [300, 1200, 3000]) this.time.delayedCall(t, () => __vdPortas(this)) } catch (e) {}
     return r } }
 /*__VALDRAK__*/
 /*__UIMODERN__*/
@@ -31823,5 +31847,6 @@ const __VD_SOLID = [[529, 498, 100, 26], [469, 572, 56, 28], [617, 578, 50, 22],
 /*__VDSALAS__*/
 /* gerado por scripts/montar_valdrak_dentro.py — salas de dentro pintadas como cena: posição da camada e colisões */
 const __VD_SALAS = {"t-salao": {"f": "f0", "x": 600, "y": 856}};
-const __VD_SALAS_SOL = {"t-salao": [[702, 960, 140, 24], [702, 1146, 140, 24], [1103, 1040, 92, 24], [1013, 1172, 54, 20]]};
+const __VD_SALAS_SOL = {"t-salao": [[771, 1050, 138, 50], [771, 1230, 138, 50], [1075, 1050, 90, 50], [1166, 1286, 60, 26]]};
+const __VD_SALAS_TETO = {"t-salao": [[706, 910, "vd-lustre-t-salao-0"], [1033, 910, "vd-lustre-t-salao-1"], [868, 856, "vd-lustre-t-salao-2"]]};
 /*__VDSALAS__*/

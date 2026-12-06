@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.251 · cache ded-web-v6.33.2-arai2)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.252 · cache ded-web-v6.33.3-salao2)
+
+P216.252 — GRANDE SALÃO: COLISÃO CERTA, LUSTRES NO TETO, PORTAS NOVAS NO CASTELO
+- Paredes invisíveis: as bases invisíveis dos móveis antigos (corpos "light" pequenos) continuavam sólidas debaixo
+  da pintura. Agora toda colisão antiga da sala sai; ficam só as das peças pintadas, medidas na pintura (as mesas
+  inteiras — antes dava para andar por cima delas — e a armadura caída).
+- Lustres: o lustre pintado no chão foi apagado (inpaint do PixelLab, só piso) e virou peça do teto, recortada da
+  própria pintura e desenhada acima dos personagens e abaixo da luz: o herói passa por baixo
+  (scripts/gerar_valdrak_teto.py, scripts/montar_valdrak_dentro.py).
+- Emenda de luz: a borda da camada pintada se mistura em 14 px onde encosta no chão dos corredores (sem linha).
+- Portas do castelo com a arte nova (portas.js): grade levadiça no portão e na grade de ferro, porta de carvalho com
+  placas na porta do brasão; trancadas mostram correntes, ao abrir animam e somem. Sem frestas.
 
 P216.251 — ARAÍ REFEITA NO PIXELLAB (TODAS AS ANIMAÇÕES, TODAS AS DIREÇÕES)
 - Opção 2 do conceito (lança à frente). 8 rotações (generate-8-rotations-v3) e animações animate-pixminimax
