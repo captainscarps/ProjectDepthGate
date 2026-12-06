@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.245 · cache ded-web-v6.32.6-lados)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.246 · cache ded-web-v6.32.7-valdrak)
+
+P216.246 — CASTELO DE VALDRAK: A FESTA INTERROMPIDA E A CORRUPÇÃO DO OBSERVADOR
+- Conceito aprovado (scripts/art-src/valdrak/conceito-*.png). Peças isoladas do PixelLab no tamanho do jogo, com o
+  próprio castelo como referência de estilo (scripts/gerar_valdrak.py → scripts/build_valdrak.py →
+  assets/pixel-art/valdrak/vd-*.png), postas por valdrak.js sem passar por cima de paredes, portas ou outros objetos:
+  olho do Observador acima do portão, tentáculos na fachada e saindo do fosso, estandartes rasgados; no Pátio de Armas
+  a estátua do rei derrubada, barracas tombadas, frutas, bandeirolas e lanternas caídas, mesa virada; na Clareira e na
+  Trilha as tendas, a fogueira apagada, as trouxas e a carroça do povo que fugiu; dentro, o banquete abandonado
+  (cadeiras caídas, louça) e tapeçarias rasgadas.
+- Veias roxas de corrupção desenhadas pelo jogo, só sobre o chão, partindo das paredes e do portão; mais fortes do
+  Pátio até o Trono e o Porão; pulsam devagar.
+- Sombras sem sentido: as manchas e meias-luas do ambiente (ambiente.js) não são mais pintadas no castelo — o
+  cenário montado já tem a sombra das paredes.
+- Inimigos: conferidos no jogo os 65 inimigos (de frente para o herói dos dois lados); nenhum ficou de costas.
 
 P216.245 — TODOS OS INIMIGOS E CHEFES CONFERIDOS (LADO), PORTAL DE VOLTA NOVO, MENU NO CONTROLE
 - Revisão quadro a quadro (rosto ampliado no andar, parado, preparo e golpe) das 62 folhas de inimigos e 18 de chefes

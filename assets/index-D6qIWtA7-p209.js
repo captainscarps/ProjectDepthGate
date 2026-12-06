@@ -30046,7 +30046,7 @@ function __vdBuild(S) {
     let px = x, py = y; const pts = [[px, py]];
     for (let i = 0; i < len; i += 4) { ang += (R() - .5) * .7; px += Math.cos(ang) * 4; py += Math.sin(ang) * 4; pts.push([px, py]);
       if (depth < 2 && R() < .06) vein(px, py, ang + (R() < .5 ? -1 : 1) * (.5 + R() * .6), len * (.35 + R() * .3), wd * .65, depth + 1) }
-    for (const [lw, col] of [[wd * 2.6 + 2, "rgba(70,18,110,.25)"], [wd * 1.5, "rgba(26,6,40,.95)"], [Math.max(1, wd * .7), "rgba(150,60,230,.95)"], [Math.max(.6, wd * .3), "rgba(230,170,255,.9)"]]) {
+    for (const [lw, col] of [[wd * 2.6 + 2, "rgba(70,18,110,.25)"], [wd * 1.5, "rgba(26,6,40,.95)"], [Math.max(1, wd * .7), "rgba(118,36,178,.92)"], [Math.max(.6, wd * .28), "rgba(206,120,255,.7)"]]) {
       g.lineWidth = lw; g.strokeStyle = col; g.lineCap = "round"; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.stroke() } };
   const okFloor = (x, y) => !solidT(Math.floor(x / T), Math.floor(y / T));
   g.save();
@@ -30063,8 +30063,8 @@ function __vdBuild(S) {
   if (fid === "ext") for (let i = 0; i < 5; i++) vein(960 + (R() - .5) * 40, 418, Math.PI / 2 + (R() - .5) * 1.6, 140 + R() * 170, 3.6, 0);   // do portão
   g.restore(); tex.refresh();
   const vi = S.add.image(0, 0, key).setOrigin(0).setDepth(1.5);
-  const vg = S.add.image(0, 0, key).setOrigin(0).setDepth(1.55).setBlendMode(j.BlendModes.ADD).setAlpha(.15);
-  S.tweens.add({ targets: vg, alpha: .42, duration: 1700, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+  const vg = S.add.image(0, 0, key).setOrigin(0).setDepth(1.55).setBlendMode(j.BlendModes.ADD).setAlpha(.08);
+  S.tweens.add({ targets: vg, alpha: .3, duration: 1700, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
   vi.__lzSkip = vg.__lzSkip = 1;
   // ── peças
   if (fid === "ext") {
@@ -30073,7 +30073,7 @@ function __vdBuild(S) {
     for (const x of [640, 1280]) put("estandarte", x, 404, { wall: 1, depth: 3 });
     put("rei_caido", 690, 620, { solid: 70 }); put("barraca1", 1262, 570, { solid: 60 }); put("barraca2", 1360, 700, { solid: 56, flip: 1 });
     put("mesa_virada", 590, 712, { solid: 44 }); put("frutas", 1205, 626, { floor: 1 }); put("frutas", 1300, 760, { floor: 1 });
-    put("bandeirolas", 1040, 700, { floor: 1 }); put("bandeirolas", 790, 540, { floor: 1, flip: 1 }); put("lanternas", 1120, 610, { floor: 1 }); put("lanternas", 712, 528, { floor: 1 });
+    put("bandeirolas", 1040, 700, { floor: 1 }); put("bandeirolas", 790, 540, { floor: 1, flip: 1 }); put("lanternas", 1120, 610, { floor: 1 }); put("lanternas", 1080, 545, { floor: 1 });
     put("tenda", 800, 1645, { solid: 50 }); put("tenda", 1130, 1650, { solid: 50, flip: 1 }); put("fogueira", 960, 1700, { solid: 26 });
     put("trouxas", 870, 1735, { floor: 1 }); put("carroca", 1190, 1770, { solid: 52 }); put("trouxas", 935, 1950, { floor: 1, flip: 1 });
     for (const [x, f] of [[560, 0], [1500, 1]]) put("tentaculo1", x, 1144, { wall: 1, depth: 1144, flip: f, s: .8 });   // saindo do fosso
