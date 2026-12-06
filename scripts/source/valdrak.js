@@ -12,7 +12,8 @@
    parede de cima), nada sobre portas, escadas, livros de salvar ou outros objetos; peças sólidas têm colisão na base.
    As sombras soltas do ambiente (meias-luas e manchas) não são mais pintadas no castelo (ambiente.js). */
 const __VD_KEYS = ["olho", "tentaculo1", "rei_caido", "barraca1", "barraca2", "frutas", "bandeirolas", "lanternas", "mesa_virada", "estandarte",
-  "tenda", "fogueira", "trouxas", "carroca", "banquete", "cadeira", "louca", "tapecaria"];
+  "tenda", "fogueira", "trouxas", "carroca", "banquete", "cadeira", "louca", "tapecaria",
+  "tentaculo_g1", "caixotes", "barril", "banca", "carrinho", "bandeirola_g", "toldo", "lanterna_g"];
 // corrupção por sala (0 nada … 4 tomada)
 const __VD_CORR = { "x-patio": 2, "t-salao": 1, "t-arsenal": 1, "t-galeria": 1, "t-capela": 2, "t-biblioteca": 2, "t-antecamara": 3, "t-trono": 4,
   "s-escada": 2, "s-celas": 3, "s-cripta": 4, "s-passagem": 3 };
@@ -49,12 +50,13 @@ function __vdBuild(S) {
   const W = G[0].length * T, H = G.length * T, key = "vd-corr-" + fid;
   S.textures.exists(key) && S.textures.remove(key);
   const tex = S.textures.createCanvas(key, W, H), g = tex.getContext(), R = __vdRand(fid.length * 7919 + 13);
+  // p216.247: como no conceito — fendas largas, quebradas em ângulo, borda escura, miolo magenta aceso e brilho em volta
   const vein = (x, y, ang, len, wd, depth) => {
     let px = x, py = y; const pts = [[px, py]];
-    for (let i = 0; i < len; i += 4) { ang += (R() - .5) * .7; px += Math.cos(ang) * 4; py += Math.sin(ang) * 4; pts.push([px, py]);
-      if (depth < 2 && R() < .06) vein(px, py, ang + (R() < .5 ? -1 : 1) * (.5 + R() * .6), len * (.35 + R() * .3), wd * .65, depth + 1) }
-    for (const [lw, col] of [[wd * 2.6 + 2, "rgba(70,18,110,.25)"], [wd * 1.5, "rgba(26,6,40,.95)"], [Math.max(1, wd * .7), "rgba(118,36,178,.92)"], [Math.max(.6, wd * .28), "rgba(206,120,255,.7)"]]) {
-      g.lineWidth = lw; g.strokeStyle = col; g.lineCap = "round"; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.stroke() } };
+    for (let i = 0; i < len; i += 6) { ang += (R() - .5) * 1.1; px += Math.cos(ang) * 6; py += Math.sin(ang) * 6; pts.push([px, py]);
+      if (depth < 3 && R() < .14) vein(px, py, ang + (R() < .5 ? -1 : 1) * (.6 + R() * .7), len * (.3 + R() * .35), wd * .62, depth + 1) }
+    for (const [lw, col] of [[wd * 3 + 2, "rgba(120,30,200,.12)"], [wd * 1.8 + 1, "rgba(14,3,22,.96)"], [Math.max(1, wd * .7), "rgba(160,50,240,1)"], [Math.max(.6, wd * .26), "rgba(250,180,255,.9)"]]) {
+      g.lineWidth = lw; g.strokeStyle = col; g.lineCap = "round"; g.lineJoin = "miter"; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.stroke() } };
   const okFloor = (x, y) => !solidT(Math.floor(x / T), Math.floor(y / T));
   g.save();
   // recorta o desenho só no chão andável (veia não passa por cima de parede)
@@ -66,24 +68,39 @@ function __vdBuild(S) {
       if (side < .55) { sx = x; sy = (Rc.y + 1) * T; for (let r = Rc.y; r < Rc.y + Rc.h; r++) if (okFloor(sx, r * T + 4)) { sy = r * T + 2; break } a = Math.PI / 2 }
       else if (side < .78) { sx = (Rc.x + 1) * T; sy = (Rc.y + 1 + R() * (Rc.h - 2)) * T; a = 0 }
       else { sx = (Rc.x + Rc.w - 1) * T; sy = (Rc.y + 1 + R() * (Rc.h - 2)) * T; a = Math.PI }
-      vein(sx, sy, a + (R() - .5) * .8, 50 + n * 26 + R() * 50, 2.2 + n * .35, 0) } }
-  if (fid === "ext") for (let i = 0; i < 5; i++) vein(960 + (R() - .5) * 40, 418, Math.PI / 2 + (R() - .5) * 1.6, 140 + R() * 170, 3.6, 0);   // do portão
+      vein(sx, sy, a + (R() - .5) * .8, 60 + n * 30 + R() * 60, 2.4 + n * .45, 0) } }
+  if (fid === "ext") for (let i = 0; i < 6; i++) vein(960 + (R() - .5) * 50, 420, Math.PI / 2 + (R() - .5) * 2.4, 150 + R() * 150, 3.8, 0);   // do portão
   g.restore(); tex.refresh();
   const vi = S.add.image(0, 0, key).setOrigin(0).setDepth(1.5);
-  const vg = S.add.image(0, 0, key).setOrigin(0).setDepth(1.55).setBlendMode(j.BlendModes.ADD).setAlpha(.08);
-  S.tweens.add({ targets: vg, alpha: .3, duration: 1700, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+  const vg = S.add.image(0, 0, key).setOrigin(0).setDepth(1.55).setBlendMode(j.BlendModes.ADD).setAlpha(.12);
+  S.tweens.add({ targets: vg, alpha: .35, duration: 1700, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
   vi.__lzSkip = vg.__lzSkip = 1;
   // ── peças
+  // ── clima: crepúsculo roxo por cima de tudo (mais forte no castelo do que na mata; no Porão, mais escuro)
+  const dusk = (y0, y1, col) => { const r = S.add.rectangle(0, y0, W, y1 - y0, col, 1).setOrigin(0).setDepth(9000).setBlendMode(j.BlendModes.MULTIPLY); r.__lzSkip = 1; return r };
+  if (fid === "ext") { dusk(0, 32 * T, 0xa8a2b8); dusk(32 * T, H, 0xd0cad8) } else dusk(0, H, fid === "b1" ? 0xb4aac4 : 0xd0c8dc);
+  const glow = (x, y, sc, col, a) => { const l = S.add.image(x, y, "light").setBlendMode(j.BlendModes.ADD).setTint(col).setScale(sc).setAlpha(a).setDepth(9001); l.__lzSkip = 1;
+    S.tweens.add({ targets: l, alpha: a * .55, duration: 1500 + R() * 800, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }); return l };
   if (fid === "ext") {
-    put("olho", 960, 300, { wall: 1, depth: 3 });
-    for (const [x, f] of [[548, 0], [786, 1], [1134, 0], [1372, 1]]) put("tentaculo1", x, 420, { wall: 1, depth: 3, flip: f, s: .9 });
+    // fachada: o olho com brilho, tentáculos grandes ao lado do portão e menores nas alas, estandartes rasgados
+    put("olho", 960, 304, { wall: 1, depth: 3 }); glow(960, 290, .5, 0xb040ff, .45); glow(960, 440, .6, 0x9a30ff, .22);
+    put("tentaculo_g1", 864, 422, { wall: 1, depth: 3, flip: 1 })?.setTint(0x8a6aa0); put("tentaculo_g1", 1058, 422, { wall: 1, depth: 3 })?.setTint(0x8a6aa0);
+    for (const [x, f] of [[548, 0], [1372, 1]]) put("tentaculo1", x, 420, { wall: 1, depth: 3, flip: f })?.setTint(0x8a6aa0);
     for (const x of [640, 1280]) put("estandarte", x, 404, { wall: 1, depth: 3 });
-    put("rei_caido", 690, 620, { solid: 70 }); put("barraca1", 1262, 570, { solid: 60 }); put("barraca2", 1360, 700, { solid: 56, flip: 1 });
-    put("mesa_virada", 590, 712, { solid: 44 }); put("frutas", 1205, 626, { floor: 1 }); put("frutas", 1300, 760, { floor: 1 });
-    put("bandeirolas", 1040, 700, { floor: 1 }); put("bandeirolas", 790, 540, { floor: 1, flip: 1 }); put("lanternas", 1120, 610, { floor: 1 }); put("lanternas", 1080, 545, { floor: 1 });
+    // a festa interrompida (mesma arrumação do conceito: estátua à esquerda do portão, barracas e frutas à direita,
+    // caixotes e barracas desmontadas embaixo à esquerda, bandeirolas pelo chão)
+    // concentrada diante do portão, como no conceito (o pátio é bem maior que o recorte do conceito)
+    put("rei_caido", 812, 520, { solid: 70 }); put("caixotes", 700, 600, { solid: 54 }); put("barril", 760, 640, { solid: 22 }); put("lanterna_g", 820, 690, { floor: 1 });
+    put("banca", 690, 720, { solid: 56 }); put("bandeirola_g", 800, 744, { floor: 1 }); put("lanternas", 880, 640, { floor: 1 }); put("toldo", 1170, 750, { solid: 40 });
+    put("barraca1", 1110, 520, { solid: 60 }); put("barraca2", 1220, 560, { solid: 56, flip: 1 }); put("carrinho", 1086, 620, { solid: 48 });
+    put("frutas", 1030, 576, { floor: 1 }); put("frutas", 1150, 640, { floor: 1 }); put("frutas", 1010, 660, { floor: 1 });
+    put("barril", 1270, 640, { solid: 22, flip: 1 }); put("lanterna_g", 1240, 700, { floor: 1 }); put("bandeirola_g", 1030, 742, { floor: 1, flip: 1 });
+    put("mesa_virada", 1300, 720, { solid: 44 }); put("caixotes", 1330, 520, { solid: 54 }); put("lanternas", 940, 720, { floor: 1 });
+    // o povo que fugiu (Clareira e Trilha) e tentáculos saindo do fosso
     put("tenda", 800, 1645, { solid: 50 }); put("tenda", 1130, 1650, { solid: 50, flip: 1 }); put("fogueira", 960, 1700, { solid: 26 });
     put("trouxas", 870, 1735, { floor: 1 }); put("carroca", 1190, 1770, { solid: 52 }); put("trouxas", 935, 1950, { floor: 1, flip: 1 });
-    for (const [x, f] of [[560, 0], [1500, 1]]) put("tentaculo1", x, 1144, { wall: 1, depth: 1144, flip: f, s: .8 });   // saindo do fosso
+    put("barril", 1060, 1600, { solid: 22 }); put("caixotes", 760, 1760, { solid: 54 });
+    for (const [x, f] of [[560, 0], [1500, 1]]) put("tentaculo_g1", x, 1150, { wall: 1, depth: 1150, flip: f, s: .8 });
   } else {
     // banquete abandonado no lugar das mesas postas; cadeira caída e louça ao lado
     for (const o of [...S.children.list]) if (o.texture?.key === "cf-p-banquet" && S.textures.exists("vd-banquete")) {

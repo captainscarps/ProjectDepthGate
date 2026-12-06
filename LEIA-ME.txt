@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.246 · cache ded-web-v6.32.7-valdrak)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.247 · cache ded-web-v6.32.8-valdrak2)
+
+P216.247 — VALDRAK MAIS PERTO DO CONCEITO
+- Pátio de Armas rearrumado como na arte-conceito: a festa interrompida concentrada diante do portão (estátua do rei
+  derrubada à esquerda, barracas, carrinho de frutas e frutas espalhadas à direita, caixotes, barris, banca desmontada,
+  toldo caído, bandeirolas e lanternas grandes pelo chão), tentáculos grandes dos dois lados do portão, olho do
+  Observador com brilho. Peças novas: tentaculo_g1, caixotes, barril, banca, carrinho, bandeirola_g, toldo, lanterna_g.
+- Veias de corrupção redesenhadas como fendas largas (borda escura, miolo roxo aceso), saindo do portão.
+- Crepúsculo arroxeado leve por cima do castelo (mais no pátio, menos na mata; o porão mais escuro).
 
 P216.246 — CASTELO DE VALDRAK: A FESTA INTERROMPIDA E A CORRUPÇÃO DO OBSERVADOR
 - Conceito aprovado (scripts/art-src/valdrak/conceito-*.png). Peças isoladas do PixelLab no tamanho do jogo, com o

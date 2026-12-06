@@ -39,6 +39,18 @@ P = {
  "banquete":    (SAL, SF, (128, 80), TOP, "a long royal banquet table with a white cloth, abandoned feast: rotten food, roast, knocked over goblets and candles, top-down"),
  "cadeira":     (SAL, SF, (40, 48), TOP, "a knocked over ornate red velvet wooden chair lying on its side"),
  "louca":       (SAL, SF, (56, 40), TOP, "broken plates, spilled golden goblets and bread scattered on a stone floor, flat"),
+
+ # ── p216.247: versões maiores e mais peças (o pátio precisa ficar cheio como no conceito)
+ "olho_g":      (PAT, FA, (160, 120), SIDE, "a huge evil purple demonic eye with a glowing slit pupil bursting out of a cracked stone castle facade, purple veins and dark tendrils radiating around it"),
+ "tentaculo_g1": (PAT, WA, (112, 200), SIDE, "a huge dark purple slimy tentacle rising from the ground and climbing a castle wall, curling at the top, glowing purple suckers, dark fantasy"),
+ "tentaculo_g2": (PAT, WA, (120, 180), SIDE, "two huge dark purple tentacles twisting together rising from cracked ground, curled tips, glowing purple suckers"),
+ "caixotes":    (PAT, FL, (96, 80), TOP, "a pile of broken wooden crates and barrels from a market, some smashed open, straw spilling"),
+ "barril":      (PAT, FL, (48, 56), TOP, "a toppled wooden barrel with a broken lid, wine spilled"),
+ "banca":       (PAT, FL, (112, 88), TOP, "a broken wooden market stall frame without roof, a torn cloth hanging, a fallen sign"),
+ "carrinho":    (PAT, FL, (96, 72), TOP, "an overturned small wooden fruit cart with apples and oranges spilled around"),
+ "bandeirola_g": (PAT, FL, (176, 64), TOP, "a long fallen string of colorful triangular festival bunting flags lying across the ground, red blue yellow, some torn"),
+ "toldo":       (PAT, FL, (112, 96), TOP, "a collapsed torn blue cloth festival tent canopy lying on the ground with broken poles"),
+ "lanterna_g":  (PAT, FL, (48, 48), TOP, "a big fallen round red paper festival lantern, crumpled, on the ground"),
  "tapecaria":   (SAL, SW, (48, 88), SIDE, "a torn hanging royal tapestry with a faded king portrait, ripped and burned at the bottom, purple stains"),
  "veias_parede": (SAL, SW, (80, 80), SIDE, "glowing purple corruption veins and tendrils spreading over a stone brick wall, with a small eye in the cracks"),
  "teia":        (SAL, SW, (48, 48), SIDE, "a dusty cobweb in a corner"),
