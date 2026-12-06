@@ -23,10 +23,21 @@ const __VD_CORR = { "x-patio": 2, "t-salao": 1, "t-arsenal": 1, "t-galeria": 1, 
       this.textures.exists("vd-patio") || L.image("vd-patio", "assets/pixel-art/valdrak/vd-patio.png");
       this.textures.exists("vd-pupila") || L.image("vd-pupila", "assets/pixel-art/valdrak/vd-pupila.png");
       if (typeof __VD_SALAS !== "undefined") for (const k in __VD_SALAS) this.textures.exists("vd-" + k) || L.image("vd-" + k, `assets/pixel-art/valdrak/vd-${k}.png`);
+      if (typeof __VD_SALAS_OLHOS !== "undefined") for (const k in __VD_SALAS_OLHOS) for (const E of __VD_SALAS_OLHOS[k]) this.textures.exists(E.k) || L.image(E.k, `assets/pixel-art/valdrak/${E.k}.png`);
       if (typeof __VD_SALAS_TETO !== "undefined") for (const k in __VD_SALAS_TETO) for (const [, , tk] of __VD_SALAS_TETO[k]) this.textures.exists(tk) || L.image(tk, `assets/pixel-art/valdrak/${tk}.png`);
       L.setPath(op) } catch (e) {}
     return r } }
 function __vdRand(s) { return () => (s = (s * 1103515245 + 12345) & 2147483647, s / 2147483647) }
+// o olho acompanha o herói: a pupila (recortada da pintura) anda dentro da íris; às vezes ele pisca
+function __vdOlho(S, E, key) {
+  const pu = S.add.image(E.x, E.y, key).setDepth(-1.4);
+  const lid = S.add.ellipse(E.x, E.y, E.rx * 2 + 4, 2, 0x1a0f22).setDepth(-1.35).setVisible(!1);
+  S.events.on("update", () => { const P = S.player; if (!P || !pu.active) return;
+    const dx = P.x - E.x, dy = P.y - E.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 220);
+    pu.x += (E.x + dx / d * E.mx * k - pu.x) * .12; pu.y += (E.y + dy / d * E.my * k - pu.y) * .12 });
+  const blink = () => { if (!pu.active) return; lid.setVisible(!0).setSize(E.rx * 2 + 4, 2);
+    S.tweens.add({ targets: lid, height: E.ry * 2 + 4, duration: 90, yoyo: !0, onUpdate: () => lid.setSize(E.rx * 2 + 4, lid.height), onComplete: () => lid.setVisible(!1) });
+    S.time.delayedCall(2500 + Math.random() * 4000, blink) }; S.time.delayedCall(2000 + Math.random() * 3000, blink) }
 function __vdBuild(S) {
   const D = S.dungeon, G = D?.grid, fid = S.level?.floorId; if (!G || !fid || S.__vd) return; S.__vd = 1;
   const T = dt, solidT = (c, r) => r < 0 || c < 0 || r >= G.length || c >= G[0].length || G[r][c] !== 0;
@@ -95,15 +106,7 @@ function __vdBuild(S) {
     for (const z of D.solids?.getChildren?.() ?? []) if (inP(z) && z.type === "Zone") z.body && (z.body.enable = !1);
     for (const [x, y, w, h] of __VD_SOLID) { const z = S.add.zone(x, y, w, h); S.physics.add.existing(z, !0); SG.add(z) }
     // o olho acompanha o herói: a pupila (recortada da pintura) anda dentro da íris; às vezes ele pisca
-    const E = __VD_OLHO, pu = S.add.image(E.x, E.y, "vd-pupila").setDepth(-1.4);
-    const lid = S.add.ellipse(E.x, E.y, E.rx * 2 + 4, 2, 0x1a0f22).setDepth(-1.35).setVisible(!1);
-    glow(E.x, E.y, .35, 0xb040ff, .4);
-    S.events.on("update", () => { const P = S.player; if (!P || !pu.active) return;
-      const dx = P.x - E.x, dy = P.y - E.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 220);
-      pu.x += (E.x + dx / d * E.mx * k - pu.x) * .12; pu.y += (E.y + dy / d * E.my * k - pu.y) * .12 });
-    const blink = () => { if (!pu.active) return; lid.setVisible(!0).setSize(E.rx * 2 + 4, 2);
-      S.tweens.add({ targets: lid, height: E.ry * 2 + 4, duration: 90, yoyo: !0, onUpdate: () => lid.setSize(E.rx * 2 + 4, lid.height), onComplete: () => lid.setVisible(!1) });
-      S.time.delayedCall(2500 + Math.random() * 4000, blink) }; S.time.delayedCall(3000, blink);
+    __vdOlho(S, __VD_OLHO, "vd-pupila"); glow(__VD_OLHO.x, __VD_OLHO.y, .35, 0xb040ff, .4);
     // o povo que fugiu (Clareira e Trilha) e tentáculos saindo do fosso
     put("tenda", 800, 1645, { solid: 50 }); put("tenda", 1130, 1650, { solid: 50, flip: 1 }); put("fogueira", 960, 1700, { solid: 26 });
     put("trouxas", 870, 1735, { floor: 1 }); put("carroca", 1190, 1770, { solid: 52 }); put("trouxas", 935, 1950, { floor: 1, flip: 1 });
@@ -119,7 +122,7 @@ function __vdBuild(S) {
       const inR = o => o.x >= rm.x * T && o.x < (rm.x + rm.w) * T && o.y >= (rm.y - 3) * T && o.y < (rm.y + rm.h) * T;
       // os adereços do castelo podem ser criados depois desta camada: some com eles agora e de novo por alguns segundos
       const esconde = () => { for (const o of [...S.children.list]) { const tk = o.texture?.key || "";
-        if (o.visible && inR(o) && ((/^(cf-p-|cf-banner|cf-shield|cf-chandelier|torch-base|vd-)/.test(tk) && !/lectern|chest|stair|key|door|vd-lustre|^vd-[ts]-/.test(tk) && tk !== "vd-" + k) || o.type === "Ellipse" || /shadow|sombra/.test(tk))) { o.setVisible(!1); o.body && (o.body.enable = !1) } }
+        if (o.visible && inR(o) && ((/^(cf-p-|cf-banner|cf-shield|cf-chandelier|torch-base|vd-)/.test(tk) && !/lectern|chest|stair|key|door|vd-lustre|vd-pupila|^vd-[ts]-/.test(tk) && tk !== "vd-" + k) || o.type === "Ellipse" || /shadow|sombra/.test(tk))) { o.setVisible(!1); o.body && (o.body.enable = !1) } }
         // p216.252: TODA colisão antiga dentro da sala sai (deixava paredes invisíveis onde não há nada pintado);
         // ficam só as das peças pintadas (__vd) e os bloqueios de porta
         for (const z of D.solids?.getChildren?.() ?? []) if (inR(z) && !z.__vd && !(z.texture?.key === "light" && z.displayWidth >= 64)) z.body && (z.body.enable = !1) };   // "light" pequeno = base invisível de móvel antigo; largo = bloqueio de porta
@@ -127,7 +130,9 @@ function __vdBuild(S) {
       for (const [x, y, w, h] of (__VD_SALAS_SOL[k] || [])) { const z = S.add.zone(x, y, w, h); z.__vd = 1; S.physics.add.existing(z, !0); SG.add(z) }
       // lustres e o que pende do teto: o mesmo recorte da pintura, desenhado acima dos personagens (passa-se por baixo)
       for (const [x, y, tk] of (typeof __VD_SALAS_TETO !== "undefined" ? __VD_SALAS_TETO[k] || [] : []))
-        S.textures.exists(tk) && S.add.image(x, y, tk).setOrigin(0).setDepth(8980) }   // acima de todos, abaixo da luz (9000)
+        S.textures.exists(tk) && S.add.image(x, y, tk).setOrigin(0).setDepth(8980);
+      // olhos pintados na parede (Sala do Trono): a pupila segue o herói e pisca, como o olho do pátio
+      for (const E of (typeof __VD_SALAS_OLHOS !== "undefined" ? __VD_SALAS_OLHOS[k] || [] : [])) S.textures.exists(E.k) && (__vdOlho(S, E, E.k), glow(E.x, E.y, .3, 0xb040ff, .35)) }   // acima de todos, abaixo da luz (9000)
     if (pint.length) return;
     // banquete abandonado no lugar das mesas postas; cadeira caída e louça ao lado
     for (const o of [...S.children.list]) if (o.texture?.key === "cf-p-banquet" && S.textures.exists("vd-banquete")) {

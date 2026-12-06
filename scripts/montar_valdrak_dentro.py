@@ -24,6 +24,9 @@ SOL = {"t-salao": [[771, 1050, 138, 50], [771, 1230, 138, 50], [1075, 1050, 90, 
 # coisas penduradas no teto (lustres): recorte da própria pintura desenhado ACIMA dos personagens
 LUS = {"t-salao": [(770, 974), (1097, 974), (932, 886)]}   # mesmos centros de scripts/gerar_valdrak_teto.py
 TETO = {}
+# olhos pintados na parede (centro x, y no mundo, raios da íris): a pupila sai da pintura e vira peça que segue o herói
+OLHOS_IN = {"t-trono": [(720, 97, 15, 12), (929, 95, 15, 13)]}
+OLHOS = {}
 REMENDO = {"t-salao": [(1168, 1104, 48, 80, -160)]}   # (x, y, w, h, deslocamento vertical da origem)
 for (f, sala), blks in SALAS.items():
     raw = np.array(andar(f)); H, W = raw.shape[:2]
@@ -76,9 +79,25 @@ for (f, sala), blks in SALAS.items():
         reg[m2, :3] = ch[:h_, :w_][m2, :3]
         k = f"vd-lustre-{sala}-{i}"; Image.fromarray(lu).save(os.path.join(ROOT, f"assets/pixel-art/valdrak/{k}.png"))
         TETO[sala].append([int(lx + bx0), int(ly + by0), k])
+    OLHOS[sala] = []
+    for i, (wx, wy, RX, RY) in enumerate(OLHOS_IN.get(sala, [])):
+        EX, EY = wx - bx0, wy - by0; o = out.astype(np.float32); H_, W_ = o.shape[:2]
+        yy, xx = np.mgrid[0:H_, 0:W_]; d = np.sqrt(((xx - EX) / RX) ** 2 + ((yy - EY) / RY) ** 2); iris = d < 1
+        lum = o[..., :3].mean(-1); pup = iris & (lum < np.percentile(lum[iris], 25)) & (np.abs(xx - EX) <= 4)
+        lb, nl = ndimage.label(pup); pup = lb == (1 + np.argmax(ndimage.sum(pup, lb, range(1, nl + 1))))   # só a fenda (sem pontos soltos)
+        cut = ndimage.binary_dilation(pup, iterations=2) & iris                 # fenda + o brilho em volta dela
+        pu = np.zeros((RY * 2 + 4, RX * 2 + 4, 4), np.uint8)
+        for y_, x_ in zip(*np.nonzero(cut)): pu[y_ - EY + RY + 2, x_ - EX + RX + 2] = (*o[y_, x_, :3].astype(np.uint8), 255 if pup[y_, x_] else 170)
+        keep = (iris & ~cut).astype(np.float32); den = ndimage.gaussian_filter(keep, 3) + 1e-6   # íris refeita: média suave da volta
+        for ch_ in range(3): o[..., ch_] = np.where(cut, ndimage.gaussian_filter(o[..., ch_] * keep, 3) / den, o[..., ch_])
+        gl = np.clip(1 - d, 0, 1) * iris
+        o[..., 0] += gl * 50; o[..., 1] += gl * 8; o[..., 2] += gl * 80
+        out = np.clip(o, 0, 255).astype(np.uint8)
+        k = f"vd-pupila-{sala}-{i}"; Image.fromarray(pu).save(os.path.join(ROOT, f"assets/pixel-art/valdrak/{k}.png"))
+        OLHOS[sala].append({"x": wx, "y": wy, "rx": RX, "ry": RY, "mx": RX - 6, "my": RY - 6, "k": k})
     Image.fromarray(out.astype(np.uint8)).save(os.path.join(ROOT, f"assets/pixel-art/valdrak/vd-{sala}.png"), optimize=True)
     REG[sala] = {"f": f, "x": int(bx0), "y": int(by0)}; print(sala, out.shape)
 
 open(os.path.join(ROOT, "scripts/source/valdrak-salas.js"), "w").write(
     "/* gerado por scripts/montar_valdrak_dentro.py — salas de dentro pintadas como cena: posição da camada e colisões */\n"
-    f"const __VD_SALAS = {json.dumps(REG)};\nconst __VD_SALAS_SOL = {json.dumps(SOL)};\nconst __VD_SALAS_TETO = {json.dumps(TETO)};\n")
+    f"const __VD_SALAS = {json.dumps(REG)};\nconst __VD_SALAS_SOL = {json.dumps(SOL)};\nconst __VD_SALAS_TETO = {json.dumps(TETO)};\nconst __VD_SALAS_OLHOS = {json.dumps(OLHOS)};\n")
