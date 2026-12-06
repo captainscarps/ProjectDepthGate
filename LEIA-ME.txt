@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.250 · cache ded-web-v6.33.1-arai)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.251 · cache ded-web-v6.33.2-arai2)
+
+P216.251 — ARAÍ REFEITA NO PIXELLAB (TODAS AS ANIMAÇÕES, TODAS AS DIREÇÕES)
+- Opção 2 do conceito (lança à frente). 8 rotações (generate-8-rotations-v3) e animações animate-pixminimax
+  (scripts/gerar_arai.py → scripts/art-src/arai2/): parada, andar, CORRIDA de verdade (passadas largas, os dois pés
+  fora do chão — antes ela trotava), estocada de lança, magia do espírito, dano, morte e as habilidades (raízes,
+  dardos, dança, garra da onça); andar e correr de frente, de costas e nas diagonais.
+- Montagem: scripts/build_arai_pixellab.py (perfil, 39 quadros nas 5 camadas), scripts/build_herois_dirs.py shaman
+  (direções) e scripts/build_herois_sk.py shaman (golpes/habilidades; agora aceita a classe como argumento).
+  As fontes antigas ficaram em scripts/art-src/arai-antiga/.
+- A skin de armadura "penas" e as telas de seleção/retrato continuam com a arte de antes.
 
 P216.250 — ARAÍ: ITENS NÃO DESCONFIGURAM MAIS A APARÊNCIA
 - Elmo e acessório desenhavam por cima da Araí um cocar e um colar recoloridos (ficavam soltos e desalinhados), e a

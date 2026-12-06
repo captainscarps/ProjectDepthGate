@@ -24,7 +24,7 @@ HEROES = {
                     "reap": ("sk-reap", EIGHT), "armor": ("sk-armor", EIGHT)}),
     "druid": ("druida", ("druid-idle", 0), {"atk": ("attack", EIGHT), "cast": ("cast", EIGHT), "roots": ("sk-roots", EIGHT),
               "call": ("sk-call", EIGHT), "howl": ("sk-howl", EIGHT)}),
-    "shaman": ("arai", ("arai-idle", 0), {"atk": ("arai-attack", [1, 1, 2, 2, 2, 2, 1, 0]), "cast": ("sk-spirit", EIGHT),
+    "shaman": ("arai", ("arai-idle", 0), {"atk": ("arai-attack", [1, 2, 2, 3, 3, 4, 6, 8]),   # p216.251: Araí nova (estocada) "cast": ("sk-spirit", EIGHT),
                "roots": ("sk-roots", EIGHT), "darts": ("sk-darts", EIGHT), "dance": ("sk-dance", EIGHT),
                "claw": ("sk-claw", EIGHT)}),
     "rogue": ("ladina", ("idle", 1), {"atk": ("attack", [1, 2, 3, 4, 5, 6, 7, 8]), "cast": ("cast", EIGHT), "fan": ("sk-fan", EIGHT),
@@ -54,7 +54,10 @@ def mean_col(im):
     a = np.array(im).astype(float); m = a[..., 3] > 0
     return a[..., :3][m].mean(axis=0) if m.any() else np.zeros(3)
 
+import sys
+ONLY = set(sys.argv[1:])   # p216.251: python3 scripts/build_herois_sk.py shaman → só essa classe
 for pack, (folder, (idle, fi), rows) in HEROES.items():
+    if ONLY and pack not in ONLY: continue
     sheet0 = Image.open(os.path.join(OUT, f"{pack}-pack-t0-body.png")).convert("RGBA").crop((0, 0, S, S))
     ref = shrink(frames(folder, idle)[fi])
     (px, pb), (rx, rb) = bbox(sheet0), bbox(ref)

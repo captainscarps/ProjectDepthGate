@@ -33,7 +33,7 @@ seq = [
     K[1], K[2],                                  # 23 guardStart 24 guard
     H[2], H[3], H[2], H[4],                      # 25 hurt 26 hurtB 27 stunA 28 stunB
     R[3], R[4],                                  # 29 dashA 30 dash
-    P[2], P[4], P[6],                            # 31 castA 32 cast 33 castC (ergue a lança e chama o espírito)
+    P[2], P[2], P[1],                            # 31 castA 32 cast 33 castC (ergue a lança; os quadros com o corpo todo verde ficam de fora)
     D[4], D[6], D[8],                            # 34-36 morte (ajoelha, cai, deitada)
     I[0], I[0],                                  # 37 upA 38 upB
 ]
