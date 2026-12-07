@@ -4,6 +4,7 @@
   boss_guardia      a Guardiã transformada (GUARDIAN_FALLEN, Castelo de Valdrak)
   boss_chefes       os outros chefes (no lugar de dungeon_boss / dungeon_boss_2)
   boss_chefes_dark  opção mais sombria para os outros chefes
+  musica_prologo    calma, do prólogo do rio até chegar ao Coração da Floresta (mais baixa: -21 LUFS)
 Bruto em scripts/art-src/musica-chefes/<nome>.mp3 (pula o que já existe); depois o laço: os últimos 2,5 s são
 misturados por cima do começo (sem emenda audível quando a música volta ao início), um corte no início e no fim para
 não ter silêncio, e o volume levado a -11 LUFS (mais forte que as músicas de exploração) → assets/audio/music/<nome>.mp3.
@@ -27,6 +28,13 @@ M = {
                       "industrial sub-bass, rusty metallic scrapes and chains, a cold tolling church bell, occasional demonic brass "
                       "swells. Gloomy, oppressive, sinister and heavy, like fighting an abomination in a cursed crypt, but still "
                       "driving and intense for combat. " + LOOP, 96000),
+ "musica_prologo": ("Original very gentle and peaceful ambient music for the opening of a fantasy RPG: a traveler wakes on a boat "
+                    "drifting down a misty river through an ancient enchanted forest at dawn, then walks a quiet forest trail. "
+                    "70 BPM, D major / Lydian. Soft fingerpicked harp and nylon guitar, a warm wooden flute playing a slow tender "
+                    "melody with long pauses, felt piano notes, airy string pads and a very low warm drone, occasional soft "
+                    "chimes. Sparse, calm, hopeful and slightly mysterious, lots of space and silence between phrases so it "
+                    "blends with natural forest sounds of birds, wind and water. No drums, no percussion, no choir, no vocals. "
+                    "Seamless loop: no intro, no ending, no fade, same gentle mood at start and end.", 150000),
  "boss_guardia": ("Original tragic and furious final-act boss battle music for a dark fantasy RPG: a holy guardian corrupted by "
                   "the seals she swore to protect. 140 BPM, C minor. A haunting wordless female soprano lament soaring over a "
                   "violent hybrid orchestra, a sacred harp and celesta motif twisted into dissonance, massive choir chants, "
@@ -45,11 +53,12 @@ def dec(p):
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     return np.frombuffer(b, np.float32).reshape(-1, 2).copy()
 
-def enc(a, p):
+LUFS = {"musica_prologo": -21}
+def enc(a, p, lufs=-11):
     tmp = p + ".wav.raw"
     a.astype(np.float32).tofile(tmp)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", tmp,
-                    "-af", "loudnorm=I=-11:TP=-1.0:LRA=9", "-ar", str(SR), "-b:a", "192k", p], check=True)
+                    "-af", f"loudnorm=I={lufs}:TP=-1.0:LRA=9", "-ar", str(SR), "-b:a", "192k", p], check=True)
     os.remove(tmp)
 
 def laco(src, dst):
@@ -60,7 +69,7 @@ def laco(src, dst):
     t = np.linspace(0, 1, n, dtype=np.float32)[:, None]
     mix = tail * np.cos(t * np.pi / 2) + head * np.sin(t * np.pi / 2)   # potência constante
     out = np.concatenate([mix, a[n:-n]])
-    enc(out, dst)
+    enc(out, dst, LUFS.get(os.path.basename(dst)[:-4], -11))
 
 for k, (p, ms) in M.items():
     if sys.argv[1:] and k not in sys.argv[1:]: continue

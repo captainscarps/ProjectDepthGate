@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.268 · cache ded-web-v6.34.9-chefes-dark)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.269 · cache ded-web-v6.35.0-musica-prologo)
+
+P216.269 — MÚSICA CALMA DO PRÓLOGO ATÉ O CORAÇÃO DA FLORESTA
+• musica_prologo.mp3 (2min24, ElevenLabs Music, scripts/gerar_musica_chefes.py musica_prologo): harpa, violão de
+  nylon, flauta de madeira, piano abafado e cordas suaves, sem percussão e com muito espaço entre as frases para
+  conviver com os sons da mata. Bem mais baixa que as outras (-21 LUFS) e em laço sem emenda.
+• Toca no prólogo do rio (arctic-prologue.js, chave "prologo") e na Floresta de Eldervale até o herói chegar ao
+  Coração da Floresta pela primeira vez (sala "coracao"); daí em diante a floresta volta à música de exploração de
+  antes (marca "musProl" na história do herói, depthgate:story:<espaço>). Ligação em scripts/source/ajustes.js.
 
 P216.268 — MÚSICA DOS CHEFES COMUNS MAIS SOMBRIA
 • Os chefes comuns passam a tocar boss_chefes_dark.mp3 (1min34, 132 BPM): coro masculino grave em sílabas de latim,

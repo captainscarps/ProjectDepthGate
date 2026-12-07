@@ -199,7 +199,7 @@ create(){const S=this,M0=S.cache.json.get("rp-meta"),M=S.ret?__arcMirror(S,M0):M
  try{window.__dubPrefetch?.(__arcLines())}catch(e){}
  S.buildUI();S.lineDone=new Set;S.queue=[];S.lineTok=0;S.heroDone=new Set;S.ret?S.retStart():S.time.delayedCall(1600,()=>S.say(0));
  S.initAnimals();S.initLife();
- try{S.game.audioEngine?.music?.("forest")}catch(e){}
+ try{S.game.audioEngine?.music?.("prologo")}catch(e){}/* p216.269: música calma do prólogo (ajustes.js) */
  S.gust=.4;S.windEnv=null;fetch("assets/audio/ambient/river-wind.json").then(r=>r.json()).then(j_=>{S.windEnv=j_}).catch(()=>{});
  S.audioInit();S.events.once("shutdown",()=>S.audioStop());
  S.input.keyboard?.on("keydown-ESC",()=>S.togglePause());S.input.keyboard?.on("keydown-P",()=>S.togglePause());S.keyE=S.input.keyboard?.addKey?.("E");

@@ -189,3 +189,19 @@ try { Yt.GUARDIAN_FALLEN && (Yt.GUARDIAN_FALLEN.music = "guardia-boss"); for (co
 { const SB0 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const b = SB0.apply(this, arguments);
     try { const m = key === "GUARDIAN_FALLEN" ? "guardia-boss" : /^(THE_)?OBSERV/.test(String(key)) ? "observer-boss" : null; if (m) { Yt[key] && (Yt[key].music = m); this.audioRef?.bossEntrance?.(m) } } catch (e) {}
     return b } }
+
+/* ══ p216.269: música calma do começo (musica_prologo.mp3, -21 LUFS, bem abaixo dos sons da mata) ══════════════════
+   Toca no prólogo do rio e na Floresta de Eldervale até o herói chegar ao Coração da Floresta (sala "coracao") pela
+   primeira vez; a partir daí (marca "musProl" na história do herói) a floresta volta à música de exploração de antes. */
+__MUSMAP.prologo = "musica_prologo";
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { if (this.level?.id === "forest" && !this.isNavio && this.game.registry.get("mode") !== "endless") {
+      const K = (() => { try { return __stKey(this) } catch (e) { return null } })();
+      const got = () => { try { return !!JSON.parse(localStorage.getItem(K) || "{}").musProl } catch (e) { return !1 } };
+      const mark = () => { try { const o = JSON.parse(localStorage.getItem(K) || "{}"); o.musProl = 1; localStorage.setItem(K, JSON.stringify(o)) } catch (e) {} };
+      let last = null; const tick = () => { if (!this.sys.isActive() || this.state === "boss") return;
+        const id = this.roomManager?.activeRoom?.id ?? null; if (id == null || id === last) return; last = id;
+        if (id === "coracao" && K) mark();
+        this.audioRef?.playMusic?.(id === "coracao" || got() ? "forest" : "prologo") };
+      this.time.addEvent({ delay: 400, loop: !0, callback: tick }); this.time.delayedCall(50, tick) } } catch (e) {}
+    return r } }
