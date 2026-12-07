@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.259 · cache ded-web-v6.34.0-relicario)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.260 · cache ded-web-v6.34.1-pecas)
+
+P216.260 — PEÇAS DOS DESAFIOS COM ARTE NOVA
+• Braseiro, espelhos, pilares das runas (runa da cor de cada pilar), placa de pressão (solta e apertada, com o anel
+  dourado brilhando), pedra de empurrar, tabuleta, poste e pedra de reiniciar eram desenhados pelo código; agora são do
+  PixelLab no mesmo estilo do Relicário (pedra azul-acinzentada, aro dourado, musgo): scripts/gerar_pecas_desafio.py
+  (4 opções por peça, 80 gerações) → scripts/build_pecas_desafio.py (escolha, recorte, tamanho de jogo) →
+  assets/pixel-art/puzzles/pzn-*.png. O desenho entra dentro da textura antiga (relicario.js, __pznApply), então o
+  código dos enigmas — estados, símbolos, cores, colisão — continua igual. Casca do Relicário: opção 1.
 
 P216.259 — RELICÁRIO SELADO NOVO
 • O santuário dos desafios (onde os selos dos enigmas acendem as gemas e, com todos acesos, a casca quebra e solta a

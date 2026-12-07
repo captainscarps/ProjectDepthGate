@@ -12,6 +12,13 @@ REF = Image.open(os.path.join(ROOT, "scripts/art-src/relicario/base-0.png")).con
 V = ("pixel art game asset, 3/4 top-down dark fantasy RPG view, clean dark outline, soft top-left light, "
      "isolated on transparent background, centered, nothing else in the image")
 A = {
+ "espelho": "an ancient bronze round mirror disc tilted diagonally on a short carved grey-blue stone post with a small gold trim, polished reflective bronze face",
+ "pilar": "a short ancient grey-blue stone obelisk pillar with gold trim at the base and one big glowing blue rune carved on its front face, a little moss",
+ "placa": "an ancient square stone pressure plate flat on the ground seen from above at 3/4 angle, grey-blue carved slab with a circular rune ring engraved in the middle, thin gold inlay, very flat",
+ "pedra": "a heavy pushable carved grey-blue stone block, cube shaped with chiseled edges, a few cracks and moss, an engraved arrow rune on the front",
+ "plaqueta": "a small ancient stone tablet stele standing upright with engraved lines of runic text, grey-blue stone with a gold trim on top, a little moss",
+ "poste": "a short round ancient grey-blue stone post bollard with a gold ring near the top and carved lines, a little moss",
+ "reinicio": "a small rounded ancient grey-blue standing stone with a glowing circular arrow rune carved on its front, a little moss",
  "braseiro": "an unlit ancient iron brazier: a wide round iron bowl full of dark cold coals and ash on three short curved iron legs, "
              "standing on a small round grey-blue stone base, a plain flat stone plate on the front of the base, no fire",
 }

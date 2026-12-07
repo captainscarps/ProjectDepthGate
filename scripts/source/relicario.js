@@ -7,10 +7,23 @@
 { const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const r = P0.apply(this, arguments);
     try { const L = this.load, op = L.path; L.setPath("");
       for (const k of ["rl-base", "rl-casca"]) this.textures.exists(k) || L.image(k, `assets/pixel-art/puzzles/${k}.png`);
+      for (const k of __PZN) this.textures.exists("pzn-" + k) || L.image("pzn-" + k, `assets/pixel-art/puzzles/pzn-${k}.png`);
       L.setPath(op) } catch (e) {}
     return r } }
+/* p216.260: as outras peças dos desafios também (scripts/gerar_pecas_desafio.py → scripts/build_pecas_desafio.py →
+   pzn-<textura>.png): braseiro, espelhos, pilares das runas, placa de pressão (solta/apertada), pedra de empurrar,
+   tabuleta, poste e pedra de reiniciar. O desenho entra DENTRO da textura antiga (mesmo nome, tamanho novo), então todo
+   o código dos enigmas — troca de estado, cores, colisão — continua igual. */
+const __PZN = ["brazier", "mirror-a", "mirror-b", "stone", "plaque", "post", "reset", "plate", "plate-on", "pillar-0", "pillar-1", "pillar-2", "pillar-3"];
+function __pznApply(S) {
+  const T = S.textures; let n = 0;
+  for (const k of __PZN) { const ok = "pz-" + k, nk = "pzn-" + k; if (!T.exists(ok) || !T.exists(nk)) continue;
+    const t = T.get(ok); if (t.__pzn || !t.getContext) continue;
+    const im = T.get(nk).getSourceImage(); t.setSize(im.width, im.height); const g = t.getContext(); g.clearRect(0, 0, im.width, im.height); g.drawImage(im, 0, 0); t.refresh(); t.__pzn = 1; n++ }
+  if (n) for (const o of S.children.list) if (o.texture?.__pzn && o.setSizeToFrame) { o.setSizeToFrame(); o.updateDisplayOrigin?.() } }
 const __RL_SC = .7, __RL_TOP = 52, __RL_GEM = [[-13.8, -30.8], [-4.9, -28.6], [4.9, -28.6], [13.8, -30.8]];
 function __rlApply(S) {
+  try { __pznApply(S) } catch (e) {}
   if (!S.textures.exists("rl-base")) return;
   const L = S.children.list;
   for (const b of L) { if (b.type !== "Image" || b.texture?.key !== "pz-relic" || b.__rl) continue; b.__rl = 1;
