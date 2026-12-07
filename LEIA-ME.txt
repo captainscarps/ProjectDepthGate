@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.262 · cache ded-web-v6.34.3-arai-corre)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.263 · cache ded-web-v6.34.4-gaviao)
+
+P216.263 — GAVIÃO-REAL DA ARAÍ · CORRIDA DA MAGA VENDAVAL
+• O Espírito do Gavião-Real da Araí usava a águia do Druida. Agora é um gavião-real cinza e branco com as pontas das
+  asas em chama-espírito verde-água (scripts/gerar_gaviao_arai.py: conceito 10 gerações + 2 animações de 1 geração;
+  scripts/build_gaviao_arai.py → shaman-hawk.png, 5 quadros de asas + 1 pegando o item; gaviao-arai.js troca o desenho
+  só para a Araí — o Druida continua com a águia).
+• Corrida para baixo, para cima e nas diagonais de skins que só tinham o andar, agora barata (animate-pixminimax a partir
+  da pose parada de cada direção, 1 geração por direção: scripts/gerar_corrida_skins.py). Feita: Maga Vendaval.
 
 P216.262 — ARAÍ CORRE PARA BAIXO E PARA CIMA
 • A corrida de frente e de costas da Araí tinha saído de perfil (ela corria de lado ao ir para baixo ou para cima).
