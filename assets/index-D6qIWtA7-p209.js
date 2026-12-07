@@ -7543,7 +7543,7 @@ class __CodexScene extends j.Scene {
 
     // Barra de atalhos e dicas na borda inferior de couro
     this.hint = this.add.text(cx, 352, "", {
-      fontFamily: "'Courier New', monospace", fontStyle: "bold", fontSize: "8px", color: "#b8a888"
+      fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "8px", color: "#b8a888"
     }).setOrigin(.5, 1);
   }
 
@@ -7752,7 +7752,7 @@ class __CodexScene extends j.Scene {
       }).setInteractive({ useHandCursor: true });
       
       const pg = this.add.text(LX + PW - 10, y, `Pág ${2 * (this.BIOMES_START + i) + 1}`, {
-        fontFamily: "'Courier New', monospace", fontSize: "8px", color: "#7a6540"
+        fontFamily: "Georgia, serif", fontSize: "8px", color: "#7a6540"
       }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
 
       const act = () => this.go(this.BIOMES_START + i);
@@ -7776,7 +7776,7 @@ class __CodexScene extends j.Scene {
       }).setInteractive({ useHandCursor: true });
       
       const pg = this.add.text(RX + PW - 10, y, `Pág ${2 * (this.HEROES_START + i) + 1}`, {
-        fontFamily: "'Courier New', monospace", fontSize: "8px", color: "#6a7580"
+        fontFamily: "Georgia, serif", fontSize: "8px", color: "#6a7580"
       }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
 
       const act = () => this.go(this.HEROES_START + i);
@@ -7799,7 +7799,7 @@ class __CodexScene extends j.Scene {
       }).setInteractive({ useHandCursor: true });
 
       const pg = this.add.text(RX + PW - 10, y, `Pág ${2 * (this.LEGENDS_START + i) + 1}`, {
-        fontFamily: "'Courier New', monospace", fontSize: "8px", color: "#8a5060"
+        fontFamily: "Georgia, serif", fontSize: "8px", color: "#8a5060"
       }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
 
       const act = () => this.go(this.LEGENDS_START + i);
@@ -7820,78 +7820,53 @@ class __CodexScene extends j.Scene {
       fontFamily: "Georgia, serif", fontSize: "12.5px", fontStyle: "bold", color: "#2b190c"
     }));
 
-    L.add(this.add.text(LX + 10, 54, `Topografia • ${b.title}`, {
+    L.add(this.add.text(LX + 10, 54, b.danger ? `${__L3('Grau de perigo', 'Danger', 'Peligro')}  ${b.danger}` : b.title, {
       fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "8.5px", color: "#7a5c36"
     }));
 
-    // Canvas do Mapa Topográfico
-    const mapX = LX + 8, mapY = 68, mapW = PW - 16, mapH = 114;
-    const mapG = this.add.graphics();
-    mapG.fillStyle(0x130e09, 0.95).fillRoundedRect(mapX, mapY, mapW, mapH, 5);
-    mapG.lineStyle(1.5, 0x8a6230, 0.85).strokeRoundedRect(mapX, mapY, mapW, mapH, 5);
-    L.add(mapG);
-
-    // IMAGEM DO MAPA
+    /*cx-visual*/ const mapX = LX + 8, mapY = 68, mapW = PW - 16, mapH = 116;
     const mapKey = `codex-map-${b.id}`;
+    const mg = this.add.graphics();
+    mg.fillStyle(0x2a1a0c, 0.35).fillRoundedRect(mapX + 2, mapY + 3, mapW, mapH, 4);          // sombra no papel
+    mg.fillStyle(0x3a2412, 1).fillRoundedRect(mapX, mapY, mapW, mapH, 4);                     // couro
+    mg.fillStyle(0x120c07, 1).fillRect(mapX + 5, mapY + 5, mapW - 10, mapH - 10);
+    L.add(mg);
+    const ix = mapX + 6, iy = mapY + 6, iw = mapW - 12, ih = mapH - 12;
     if (this.textures.exists(mapKey)) {
-      const mapImg = this.add.image(mapX + mapW / 2, mapY + mapH / 2, mapKey);
-      mapImg.setDisplaySize(mapW - 6, mapH - 6);
-      L.add(mapImg);
-
-      const vig = this.add.graphics();
-      vig.lineStyle(2, 0x160f0a, 0.65).strokeRoundedRect(mapX + 2, mapY + 2, mapW - 4, mapH - 4, 4);
-      vig.lineStyle(1, 0xc9a24a, 0.75).strokeRoundedRect(mapX + 1, mapY + 1, mapW - 2, mapH - 2, 5);
-      L.add(vig);
+      const src = this.textures.get(mapKey).getSourceImage(), sw = src.width, sh = src.height;
+      const k = Math.max(iw / sw, ih / sh), cw = iw / k, ch = ih / k;
+      const im = this.add.image(ix, iy, mapKey).setOrigin(0, 0);
+      im.setCrop((sw - cw) / 2, (sh - ch) * 0.45, cw, ch); im.setScale(k);
+      im.x = ix - ((sw - cw) / 2) * k; im.y = iy - ((sh - ch) * 0.45) * k;
+      L.add(im);
     } else {
+      L.add(this.add.text(ix + iw / 2, iy + ih / 2, "…", { fontFamily: "Georgia, serif", fontSize: "16px", color: "#8a6a40" }).setOrigin(.5));
       try {
-        this.load.image(mapKey, `assets/images/codex_maps/map_${b.id}.jpg?v=5.71`);
-        this.load.once("complete", () => {
-          if (this.sys?.isActive?.() && this.spread === (this.BIOMES_START + idx)) this.render();
-        });
+        this.load.image(mapKey, `assets/images/codex_maps/map_${b.id}.jpg?v=5.72`);
+        this.load.once("complete", () => { if (this.sys?.isActive?.() && this.spread === (this.BIOMES_START + idx)) this.render() });
         this.load.start();
       } catch (err) {}
     }
-
-    // Cantoneiras douradas decorativas da moldura
-    const cSize = 6;
     const fg = this.add.graphics();
-    fg.lineStyle(1.5, 0xc9a24a, 0.9);
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + 3, mapY + 3, mapX + 3 + cSize, mapY + 3));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + 3, mapY + 3, mapX + 3, mapY + 3 + cSize));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + mapW - 3, mapY + 3, mapX + mapW - 3 - cSize, mapY + 3));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + mapW - 3, mapY + 3, mapX + mapW - 3, mapY + 3 + cSize));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + 3, mapY + mapH - 3, mapX + 3 + cSize, mapY + mapH - 3));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + 3, mapY + mapH - 3, mapX + 3, mapY + mapH - 3 - cSize));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + mapW - 3, mapY + mapH - 3, mapX + mapW - 3 - cSize, mapY + mapH - 3));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + mapW - 3, mapY + mapH - 3, mapX + mapW - 3, mapY + mapH - 3 - cSize));
-
-    // Rosa dos Ventos
-    const roseX = mapX + mapW - 14, roseY = mapY + 14;
-    fg.fillStyle(0x0a0705, 0.8).fillCircle(roseX, roseY, 10);
-    fg.lineStyle(1, 0xc9a24a, 0.85).strokeCircle(roseX, roseY, 10);
-    fg.lineStyle(1.5, 0xc9a24a, 1);
-    fg.strokeLineShape(new Phaser.Geom.Line(roseX, roseY - 9, roseX, roseY + 9));
-    fg.strokeLineShape(new Phaser.Geom.Line(roseX - 9, roseY, roseX + 9, roseY));
-    fg.fillStyle(0xdf3824, 1).fillTriangle(roseX, roseY - 9, roseX - 2.5, roseY - 1, roseX + 2.5, roseY - 1);
-    fg.fillStyle(0xecd79b, 0.8).fillTriangle(roseX, roseY + 9, roseX - 2, roseY + 1, roseX + 2, roseY + 1);
-    L.add(this.add.text(roseX, roseY - 10, "N", { fontFamily: "'Courier New', monospace", fontSize: "7px", fontStyle: "bold", color: "#ecd79b" }).setOrigin(0.5, 1));
-
-    // Barra de escala cartográfica
-    fg.lineStyle(1, 0xc9a24a, 0.8);
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + 8, mapY + mapH - 7, mapX + 42, mapY + mapH - 7));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + 8, mapY + mapH - 9, mapX + 8, mapY + mapH - 5));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + 25, mapY + mapH - 8, mapX + 25, mapY + mapH - 6));
-    fg.strokeLineShape(new Phaser.Geom.Line(mapX + 42, mapY + mapH - 9, mapX + 42, mapY + mapH - 5));
-    L.add(this.add.text(mapX + 25, mapY + mapH - 11, "50 braças", { fontFamily: "'Courier New', monospace", fontSize: "6.5px", color: "#b89e6e" }).setOrigin(0.5, 1));
-
-    // Cartouche do mapa
-    L.add(this.add.text(mapX + 8, mapY + 5, "VISTA TOPOGRÁFICA DO REINO", {
-      fontFamily: "'Courier New', monospace", fontSize: "7px", fontStyle: "bold", color: "#ecd79b"
-    }));
+    for (let q = 0; q < 9; q++) {                                                              // sombra interna (vinheta)
+      const al = 0.30 * (1 - q / 9);
+      fg.fillStyle(0x000000, al).fillRect(ix + q, iy + q, iw - 2 * q, 1).fillRect(ix + q, iy + ih - 1 - q, iw - 2 * q, 1)
+        .fillRect(ix + q, iy + q, 1, ih - 2 * q).fillRect(ix + iw - 1 - q, iy + q, 1, ih - 2 * q);
+    }
+    fg.fillStyle(0x0a0603, 0.62).fillRect(ix, iy + ih - 15, iw, 15);                           // faixa do título
+    fg.lineStyle(1, 0xc9a24a, 0.55).lineBetween(ix + 10, iy + ih - 15, ix + iw - 10, iy + ih - 15);
+    fg.lineStyle(1.5, 0xc9a24a, 0.95).strokeRect(mapX + 3.5, mapY + 3.5, mapW - 7, mapH - 7);   // filete dourado duplo
+    fg.lineStyle(1, 0xe8c873, 0.55).strokeRect(ix - .5, iy - .5, iw + 1, ih + 1);
+    for (const [px, py] of [[mapX + 3.5, mapY + 3.5], [mapX + mapW - 3.5, mapY + 3.5], [mapX + 3.5, mapY + mapH - 3.5], [mapX + mapW - 3.5, mapY + mapH - 3.5]]) {
+      fg.fillStyle(0x6b4a1c, 1).fillCircle(px, py, 3.6); fg.fillStyle(0xe8c873, 1).fillCircle(px, py, 2.4); fg.fillStyle(0xfff0c0, .9).fillCircle(px - .7, py - .7, .8);
+    }
+    for (const [px, py] of [[mapX + mapW / 2, mapY + 3.5], [mapX + mapW / 2, mapY + mapH - 3.5]])
+      fg.fillStyle(0xe8c873, 1).fillTriangle(px - 4, py, px, py - 2.6, px + 4, py).fillTriangle(px - 4, py, px, py + 2.6, px + 4, py);
     L.add(fg);
+    L.add(this.add.text(ix + iw / 2, iy + ih - 7.5, `✦  ${b.title}  ✦`, { fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "8px", color: "#ecd79b" }).setOrigin(.5).setResolution(2));
 
     // Painel de Parâmetros Geográficos com layout vertical dinâmico (sem sobreposição)
-    const legY = 188;
+    const legY = 192;
     const rows = [
       ["Grau de Perigo:", b.danger, "#a03020"],
       ["Atmosfera / Clima:", b.climate, "#4a3520"],
@@ -7903,7 +7878,7 @@ class __CodexScene extends j.Scene {
     const hudTexts = [];
     rows.forEach(([k, v, c]) => {
       const lbl = this.add.text(LX + 14, rowY, k, {
-        fontFamily: "'Courier New', monospace", fontSize: "7.5px", fontStyle: "bold", color: "#7a6244"
+        fontFamily: "Georgia, serif", fontSize: "7.5px", fontStyle: "bold", color: "#7a6244"
       });
       const val = this.add.text(LX + 94, rowY, v, {
         fontFamily: "Georgia, serif", fontSize: "8px", color: c, wordWrap: { width: PW - 108 }, lineSpacing: 2
@@ -7919,7 +7894,7 @@ class __CodexScene extends j.Scene {
     hudBox.lineStyle(1, 0x8a6230, 0.45).strokeRoundedRect(LX + 8, legY, PW - 16, hudBoxH, 4);
     L.add(hudBox);
     L.add(this.add.text(LX + 14, legY + 4, "DADOS CARTOGRÁFICOS & AMEAÇAS", {
-      fontFamily: "'Courier New', monospace", fontSize: "7.5px", fontStyle: "bold", color: "#8a5822"
+      fontFamily: "Georgia, serif", fontSize: "7.5px", fontStyle: "bold", color: "#8a5822"
     }));
     L.add(hudTexts);
 
@@ -7937,7 +7912,7 @@ class __CodexScene extends j.Scene {
 
     curY += tChron.height + 7;
     const tSecH = this.add.text(RX + 10, curY, "❖ ARQUITETURA & SEGREDOS OCULTOS", {
-      fontFamily: "'Courier New', monospace", fontSize: "7.5px", fontStyle: "bold", color: "#8a5822"
+      fontFamily: "Georgia, serif", fontSize: "7.5px", fontStyle: "bold", color: "#8a5822"
     });
     R.add(tSecH);
 
@@ -7952,7 +7927,7 @@ class __CodexScene extends j.Scene {
     // Caixa de Conselho do Explorador calculada dinamicamente para o texto caber 100% dentro
     const boxY = curY;
     const tipTitle = this.add.text(RX + 14, boxY + 5, "CONSELHO DO EXPLORADOR:", {
-      fontFamily: "'Courier New', monospace", fontSize: "7.5px", fontStyle: "bold", color: "#8a5822"
+      fontFamily: "Georgia, serif", fontSize: "7.5px", fontStyle: "bold", color: "#8a5822"
     });
     const tipTxt = this.add.text(RX + 14, boxY + 17, b.tip, {
       fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "8px", lineSpacing: 2.2, color: "#3a2818", wordWrap: { width: PW - 28 }
@@ -7979,27 +7954,40 @@ class __CodexScene extends j.Scene {
       fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "8.5px", color: "#6a523a"
     }));
 
-    // Moldura do Retrato / Sprite
-    const fBox = this.add.graphics();
-    const fx = LX + 8, fy = 68, fw = PW - 16, fh = 96;
-    fBox.fillStyle(0x0e141c, 0.95).fillRoundedRect(fx, fy, fw, fh, 5);
-    fBox.lineStyle(1.5, 0x4a78a0, 0.75).strokeRoundedRect(fx, fy, fw, fh, 5);
+    // Moldura do herói (p216.277)
+    const fx = LX + 8, fy = 68, fw = PW - 16, fh = 96, fBox = this.add.graphics();
+    fBox.fillStyle(0x1c2a3a, 0.35).fillRoundedRect(fx + 2, fy + 3, fw, fh, 5);
+    for (let q = 0; q < 24; q++) { const t = q / 23; fBox.fillStyle(Phaser.Display.Color.GetColor(14 + 30 * t | 0, 20 + 34 * t | 0, 30 + 40 * t | 0), 1).fillRect(fx, fy + fh * q / 24, fw, fh / 24 + 1) }
+    fBox.fillStyle(0x000000, 0.35).fillEllipse(fx + fw * 0.62, fy + fh - 11, 70, 10);
+    fBox.lineStyle(1.5, 0xc9a24a, 0.9).strokeRoundedRect(fx, fy, fw, fh, 5);
+    fBox.lineStyle(1, 0xe8c873, 0.35).strokeRoundedRect(fx + 3, fy + 3, fw - 6, fh - 6, 4);
     L.add(fBox);
-
-    // Sprite do Campeao animado oficial
+    const cls = String(h.id || "").toLowerCase(), pKey = `codex-hh-${cls}`;
+    if (this.textures.exists(pKey)) {                                     // retrato do rosto
+      const pr = this.add.image(fx + 50, fy + fh / 2, pKey).setDisplaySize(72, 72);
+      const rg = this.add.graphics(); rg.lineStyle(1.5, 0xc9a24a, .8).strokeCircle(fx + 50, fy + fh / 2, 36.5);
+      L.add([pr, rg]);
+    }
     const sKey = h.spriteKey;
     if (this.textures.exists(sKey)) {
       const layout = this.cache?.json?.get?.(`${sKey}-layout`);
       const footY = (layout?.footY ?? 119) / 128;
-      const sp = this.add.sprite(fx + fw / 2, fy + fh - 10, sKey, 0)
-        .setScale(1.4 * (layout?.hires ?? 1))
-        .setOrigin(0.5, footY);
+      const sp = this.add.sprite(fx + fw * 0.62, fy + fh - 10, sKey, layout?.map?.idle?.[0] ?? 0)
+        .setScale(1.25 * (layout?.hires ?? 1)).setOrigin(0.5, footY);
+      if (!this.anims.exists(`${sKey}-idle`) && layout?.map?.idle) try { this.anims.create({ key: `${sKey}-idle`, frames: layout.map.idle.map(f => ({ key: sKey, frame: f })), frameRate: 4, repeat: -1 }) } catch (e) {}
       this.anims.exists(`${sKey}-idle`) && sp.play(`${sKey}-idle`);
       L.add(sp);
-    } else {
-      L.add(this.add.text(fx + fw / 2, fy + fh / 2, `[ ${h.name} ]`, {
-        fontFamily: "Georgia, serif", fontSize: "14px", fontStyle: "bold", color: "#a8c0d8"
-      }).setOrigin(0.5));
+    }
+    if (!this.textures.exists(sKey) || !this.textures.exists(pKey)) {
+      if (!this.textures.exists(sKey)) L.add(this.add.text(fx + fw * 0.62, fy + fh / 2, "…", { fontFamily: "Georgia, serif", fontSize: "16px", color: "#a8c0d8" }).setOrigin(0.5));
+      try {
+        let n = 0;
+        if (!this.textures.exists(sKey)) { const d = typeof __HDEF !== "undefined" && __HDEF.get(sKey);
+          if (d) { __hBypass++; try { d.type === "spritesheet" ? this.load.spritesheet(sKey, d.url, d.cfg) : this.load.image(sKey, d.url) } finally { __hBypass-- } n++ } }
+        if (!this.textures.exists(pKey) && cls) { this.load.image(pKey, `assets/pixel-art/heroes-p/${cls}-hud.png`); n++ }
+        if (n && !this.__hLoad?.[idx]) { (this.__hLoad ||= {})[idx] = 1;
+          this.load.once("complete", () => { if (this.sys?.isActive?.() && this.spread === this.HEROES_START + idx) this.render() }); this.load.start() }
+      } catch (e) {}
     }
 
     // Painel de Origem Cósmica
@@ -8015,7 +8003,7 @@ class __CodexScene extends j.Scene {
     const infoTexts = [];
     items.forEach(([lbl, val]) => {
       const lTxt = this.add.text(LX + 14, itemY, lbl, {
-        fontFamily: "'Courier New', monospace", fontSize: "7px", fontStyle: "bold", color: "#5a7288"
+        fontFamily: "Georgia, serif", fontSize: "7px", fontStyle: "bold", color: "#5a7288"
       });
       const vTxt = this.add.text(LX + 14, itemY + 9, val, {
         fontFamily: "Georgia, serif", fontSize: "8px", color: "#243648", wordWrap: { width: PW - 28 }, lineSpacing: 1.5
@@ -8045,7 +8033,7 @@ class __CodexScene extends j.Scene {
 
     curY += tLore.height + 7;
     const tMotH = this.add.text(RX + 10, curY, "MOTIVAÇÃO NA CAMPANHA:", {
-      fontFamily: "'Courier New', monospace", fontSize: "7.5px", fontStyle: "bold", color: "#6a4a20"
+      fontFamily: "Georgia, serif", fontSize: "7.5px", fontStyle: "bold", color: "#6a4a20"
     });
     R.add(tMotH);
 
@@ -8058,7 +8046,7 @@ class __CodexScene extends j.Scene {
     curY += tMot.height + 7;
     const boxY = curY;
     const skTitle = this.add.text(RX + 14, boxY + 5, "ARSENAL & HABILIDADES:", {
-      fontFamily: "'Courier New', monospace", fontSize: "7.5px", fontStyle: "bold", color: "#204a70"
+      fontFamily: "Georgia, serif", fontSize: "7.5px", fontStyle: "bold", color: "#204a70"
     });
 
     let abY = boxY + 17;
@@ -8115,7 +8103,7 @@ class __CodexScene extends j.Scene {
     // Citação Solene
     const qY = 196;
     const qTitle = this.add.text(LX + 14, qY + 5, "REGISTRO DE VOZ & JURAMENTO:", {
-      fontFamily: "'Courier New', monospace", fontSize: "7px", fontStyle: "bold", color: "#8a2840"
+      fontFamily: "Georgia, serif", fontSize: "7px", fontStyle: "bold", color: "#8a2840"
     });
     const qTxt = this.add.text(LX + 14, qY + 16, leg.quote, {
       fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "8px", lineSpacing: 2.2, color: "#6a2034", wordWrap: { width: PW - 28 }
@@ -8140,7 +8128,7 @@ class __CodexScene extends j.Scene {
 
     curY += tChron.height + 7;
     const tEnigH = this.add.text(RX + 10, curY, "❖ O ENIGMA DOS PORTAIS", {
-      fontFamily: "'Courier New', monospace", fontSize: "7.5px", fontStyle: "bold", color: "#8a2840"
+      fontFamily: "Georgia, serif", fontSize: "7.5px", fontStyle: "bold", color: "#8a2840"
     });
     R.add(tEnigH);
 
@@ -8153,7 +8141,7 @@ class __CodexScene extends j.Scene {
     curY += tEnig.height + 7;
     const boxY = curY;
     const sTitle = this.add.text(RX + 14, boxY + 5, "REGISTRO SELADO PELAS SENTINELAS", {
-      fontFamily: "'Courier New', monospace", fontSize: "7.5px", fontStyle: "bold", color: "#8a2840"
+      fontFamily: "Georgia, serif", fontSize: "7.5px", fontStyle: "bold", color: "#8a2840"
     });
     const sTxt = this.add.text(RX + 14, boxY + 17, "As revelações finais acerca da natureza do Abismo aguardam aqueles que alcançarem a Câmara do Trono e desvendarem os últimos selos.", {
       fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "8px", lineSpacing: 2.2, color: "#501824", wordWrap: { width: PW - 28 }
@@ -8529,8 +8517,9 @@ class __BookScene extends j.Scene {
     } else this.T(L, bx + bw / 2, by + bh / 2 - 12, "?", 26, __BK_FAINT, { ox: .5, st: "bold" });
     // descrição
     const lore = e.locked ? __L3("Uma página arrancada… Só quem chegar ao fim da jornada saberá o que estava escrito aqui.", "A torn-out page… Only those who reach the end of the journey will know what was written here.", "Una página arrancada… Solo quien llegue al final del viaje sabrá lo que estaba escrito aquí.") : (__BK_LORE[e.k] || "");
-    const loreT = this.T(L, X + 2, by + bh + 8, lore, 9, __BK_INK, { st: "italic", ww: PW - 4, ls: 2 });
-    const rawKd = this.K[e.k];
+    /*bk-rodape*/let loreT = null;
+    for (const [fs, ls] of [[9, 2], [8.5, 2], [8, 1.5], [7.5, 1], [7, .5], [6.5, 0]]) { loreT && loreT.destroy(); loreT = this.T(L, X + 2, by + bh + 8, lore, fs, __BK_INK, { st: "italic", ww: PW - 4, ls }); if (by + bh + 8 + loreT.height <= 300) break }
+const rawKd = this.K[e.k];
     let tot = 0, cK = 0, eK = 0;
     if (typeof rawKd === "number") { tot = rawKd; cK = rawKd; eK = 0; }
     else if (typeof rawKd === "object" && rawKd !== null) {
@@ -8538,8 +8527,8 @@ class __BookScene extends j.Scene {
       eK = Number(rawKd.endless) || 0;
       tot = Number(rawKd.total) || (cK + eK);
     }
-    const kTxt = tot > 0 ? `${__L3("Derrotados", "Defeated", "Derrotados")}: ${tot} (Campanha: ${cK} | Infinito: ${eK})` : __L3("Ainda não derrotado", "Not yet defeated", "Aún no derrotado");
-    const kY = Math.min(314, Math.max(by + bh + 8 + (loreT?.height || 28) + 6, 296)); this.T(L, X + PW / 2, kY, kTxt, 7.5, tot ? __BK_INK : __BK_FAINT, { ox: .5, st: "italic" });
+    const kTxt = tot > 0 ? `${__L3("Derrotados", "Defeated", "Derrotados")}: ${tot}  ·  ${__L3("Campanha", "Campaign", "Campaña")} ${cK}  ·  ${__L3("Infinito", "Endless", "Infinito")} ${eK}` : __L3("Ainda não derrotado", "Not yet defeated", "Aún no derrotado");
+    this.T(L, X + PW / 2, 304, kTxt, 7.5, tot ? __BK_INK : __BK_FAINT, { ox: .5, st: "italic" });
   }
   pageEntryR(e, X, PW) {
     const R = this.R, d = e.d; let y = 40;
@@ -8606,7 +8595,7 @@ class __BookScene extends j.Scene {
     const wh = [...e.where];
     e.deep != null && wh.push(e.boss ? __L3("Modo Infinito (chefe de profundidade)", "Endless Mode (depth boss)", "Modo Infinito (jefe de profundidad)") : __L3(`Modo Infinito, a partir da profundidade ${e.deep}`, `Endless Mode, from depth ${e.deep}`, `Modo Infinito, desde la profundidad ${e.deep}`));
     const wl = wh.length ? wh : [__L3("Desconhecido", "Unknown", "Desconocido")];
-    const wt = this.T(R, X + 4, y, e.boss ? wl.join("  ·  ") : wl.map(s => "•  " + s).join("\n"), 8.5, __BK_INK, { ww: PW - 8, ls: 2 });
+    let wt = this.T(R, X + 4, y, e.boss ? wl.join("  ·  ") : wl.map(s => "•  " + s).join("\n"), 8.5, __BK_INK, { ww: PW - 8, ls: 2 }); for (const fs of [8.5, 8, 7.5, 7]) { if (y + wt.height <= 312) break; wt.destroy(); wt = this.T(R, X + 4, y, wl.join("  ·  "), fs, __BK_INK, { ww: PW - 8, ls: 1 }) }
     y += wt.height;
     this.__overflow = y > 312 ? y : 0;
   }
@@ -32359,5 +32348,31 @@ function __gsStart(S, b) {
 { const TU = Yh.prototype.tryUse; Yh.prototype.tryUse = function () { const S = this.scene; if (S?.__guardSeal) return __gsDeny(S, !1); return TU.apply(this, arguments) } }
 { const UP = Sd.prototype.usePotion; Sd.prototype.usePotion = function () { if (this.__guardSeal) return __gsDeny(this, !0); return UP.apply(this, arguments) } }
 try { const HU = __hbUse2; __hbUse2 = function (S) { if (S?.__guardSeal) return __gsDeny(S, !0); return HU.apply(this, arguments) } } catch (e) { console.warn("[guardiã] hotbar", e) }
+try { window.__codexOpenG = __codexOpen; window.__CODEX_H = __CODEX_HEROES; window.__CODEX_B = __CODEX_BIOMES } catch (e) {}
+try { window.__BKL = __BK_LORE } catch (e) {}
+/* p216.277 — Bestiário: criaturas que estavam sem descrição (página com o espaço vazio) */
+try { const NL = {
+  CURSED_SAPLING: "Brotos que nasceram onde o sangue do Abismo tocou a terra das Ruínas. Pequenos e rápidos, cercam o viajante em bando e mordem os tornozelos com raízes afiadas.",
+  CURSED_ENT: "Uma árvore antiga que a maldição acordou à força. Anda arrastando as raízes e bate com galhos pesados como troncos; a casca grossa aguenta muitos golpes.",
+  CURSED_ELDER: "O mais velho dos troncos corrompidos das Ruínas. Carrega no miolo a seiva negra que alimenta as mudas e protege o bosque doente como se ainda fosse o seu.",
+  SHADOW_DEMON_1: "Criatura feita da sombra que escorre das fendas do Abismo. Some no escuro e reaparece colado ao herói; luz e golpes rápidos a desfazem.",
+  SHADOW_DEMON_2: "Um demônio das sombras que se fartou de almas e cresceu. Mais forte e mais faminto, persegue sem descanso quem tenta fugir dele.",
+  SKELETON_LEGIONARY: "Soldado de uma legião antiga que o Abismo pôs de pé outra vez. Ainda marcha em formação, com gládio e escudo, e protege os companheiros da linha.",
+  SKELETON_SPEARMAN: "Lanceiro esquelético que mantém a distância de uma lança. Avança em estocadas longas e prefere atacar por trás das fileiras de escudos.",
+  SKELETON_SHARPSHOOTER: "Arqueiro de ossos que nunca piscou na vida nem na morte. Fica longe da briga e solta flechas certeiras; vale derrubá-lo primeiro.",
+  PYRO_CULTIST: "Seguidor do culto do fogo que acredita que as chamas do Abismo purificam. Lança bolas de fogo de longe e foge quando o inimigo se aproxima.",
+  PYRO_ZEALOT: "O fanático mais devoto do culto piromante. Entra na briga coberto de brasas e deixa o chão em chamas por onde passa.",
+  PYRO_ASHBLADE: "Espadachim do culto do fogo que tempera a lâmina nas cinzas dos sacrifícios. Ataca de perto com cortes rápidos que queimam.",
+  ANUBIS_WARDEN: "Sentinela de cabeça de chacal que guarda os túmulos do Deserto Esquecido. Pesa a alma de quem entra e castiga os saqueadores com a sua lança.",
+  MANTICORE: "Fera do deserto com corpo de leão, asas de couro e cauda de escorpião. Salta sobre a presa e envenena com o ferrão.",
+  REVIVED_STATUE: "Estátua de pedra do templo solar que voltou a se mover. Lenta, mas quase impossível de quebrar; cada golpe dela faz o chão tremer.",
+  SPY_EYE_PALE: "Um dos olhos do Observador. Aparece sem aviso para vigiar os heróis e foge se não for abatido a tempo, levando o que viu ao seu senhor.",
+  SPY_EYE_CRIMSON: "Olho espião vermelho como sangue, mais resistente que o pálido. Dizem que o que ele vê, o Observador sente.",
+  SPY_EYE_VOID: "O mais raro e mais forte dos olhos espiões, escuro como o vazio entre as estrelas. Poucos heróis conseguiram fechá-lo antes que fugisse.",
+  BONE_GOLEM: "Gigante montado com os ossos de muitos mortos, unido por magia necromântica. Lento e pesado, esmaga quem fica ao seu alcance.",
+  HUNTER_ONCA: "A onça-pintada das matas, rainha da floresta. Ataca de emboscada, com um salto rápido e mordida forte.",
+  HUNTER_URSO: "Urso-pardo grande e teimoso. Fica em pé para assustar e golpeia com as garras quando se sente ameaçado."
+};
+for (const k in NL) __BK_LORE[k] || (__BK_LORE[k] = NL[k]) } catch (e) { console.warn("[bestiário] lore", e) }
 
 /*__AJUSTES__*/

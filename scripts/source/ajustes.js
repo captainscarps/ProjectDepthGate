@@ -326,3 +326,29 @@ function __gsStart(S, b) {
 { const TU = Yh.prototype.tryUse; Yh.prototype.tryUse = function () { const S = this.scene; if (S?.__guardSeal) return __gsDeny(S, !1); return TU.apply(this, arguments) } }
 { const UP = Sd.prototype.usePotion; Sd.prototype.usePotion = function () { if (this.__guardSeal) return __gsDeny(this, !0); return UP.apply(this, arguments) } }
 try { const HU = __hbUse2; __hbUse2 = function (S) { if (S?.__guardSeal) return __gsDeny(S, !0); return HU.apply(this, arguments) } } catch (e) { console.warn("[guardiã] hotbar", e) }
+try { window.__codexOpenG = __codexOpen; window.__CODEX_H = __CODEX_HEROES; window.__CODEX_B = __CODEX_BIOMES } catch (e) {}
+try { window.__BKL = __BK_LORE } catch (e) {}
+/* p216.277 — Bestiário: criaturas que estavam sem descrição (página com o espaço vazio) */
+try { const NL = {
+  CURSED_SAPLING: "Brotos que nasceram onde o sangue do Abismo tocou a terra das Ruínas. Pequenos e rápidos, cercam o viajante em bando e mordem os tornozelos com raízes afiadas.",
+  CURSED_ENT: "Uma árvore antiga que a maldição acordou à força. Anda arrastando as raízes e bate com galhos pesados como troncos; a casca grossa aguenta muitos golpes.",
+  CURSED_ELDER: "O mais velho dos troncos corrompidos das Ruínas. Carrega no miolo a seiva negra que alimenta as mudas e protege o bosque doente como se ainda fosse o seu.",
+  SHADOW_DEMON_1: "Criatura feita da sombra que escorre das fendas do Abismo. Some no escuro e reaparece colado ao herói; luz e golpes rápidos a desfazem.",
+  SHADOW_DEMON_2: "Um demônio das sombras que se fartou de almas e cresceu. Mais forte e mais faminto, persegue sem descanso quem tenta fugir dele.",
+  SKELETON_LEGIONARY: "Soldado de uma legião antiga que o Abismo pôs de pé outra vez. Ainda marcha em formação, com gládio e escudo, e protege os companheiros da linha.",
+  SKELETON_SPEARMAN: "Lanceiro esquelético que mantém a distância de uma lança. Avança em estocadas longas e prefere atacar por trás das fileiras de escudos.",
+  SKELETON_SHARPSHOOTER: "Arqueiro de ossos que nunca piscou na vida nem na morte. Fica longe da briga e solta flechas certeiras; vale derrubá-lo primeiro.",
+  PYRO_CULTIST: "Seguidor do culto do fogo que acredita que as chamas do Abismo purificam. Lança bolas de fogo de longe e foge quando o inimigo se aproxima.",
+  PYRO_ZEALOT: "O fanático mais devoto do culto piromante. Entra na briga coberto de brasas e deixa o chão em chamas por onde passa.",
+  PYRO_ASHBLADE: "Espadachim do culto do fogo que tempera a lâmina nas cinzas dos sacrifícios. Ataca de perto com cortes rápidos que queimam.",
+  ANUBIS_WARDEN: "Sentinela de cabeça de chacal que guarda os túmulos do Deserto Esquecido. Pesa a alma de quem entra e castiga os saqueadores com a sua lança.",
+  MANTICORE: "Fera do deserto com corpo de leão, asas de couro e cauda de escorpião. Salta sobre a presa e envenena com o ferrão.",
+  REVIVED_STATUE: "Estátua de pedra do templo solar que voltou a se mover. Lenta, mas quase impossível de quebrar; cada golpe dela faz o chão tremer.",
+  SPY_EYE_PALE: "Um dos olhos do Observador. Aparece sem aviso para vigiar os heróis e foge se não for abatido a tempo, levando o que viu ao seu senhor.",
+  SPY_EYE_CRIMSON: "Olho espião vermelho como sangue, mais resistente que o pálido. Dizem que o que ele vê, o Observador sente.",
+  SPY_EYE_VOID: "O mais raro e mais forte dos olhos espiões, escuro como o vazio entre as estrelas. Poucos heróis conseguiram fechá-lo antes que fugisse.",
+  BONE_GOLEM: "Gigante montado com os ossos de muitos mortos, unido por magia necromântica. Lento e pesado, esmaga quem fica ao seu alcance.",
+  HUNTER_ONCA: "A onça-pintada das matas, rainha da floresta. Ataca de emboscada, com um salto rápido e mordida forte.",
+  HUNTER_URSO: "Urso-pardo grande e teimoso. Fica em pé para assustar e golpeia com as garras quando se sente ameaçado."
+};
+for (const k in NL) __BK_LORE[k] || (__BK_LORE[k] = NL[k]) } catch (e) { console.warn("[bestiário] lore", e) }

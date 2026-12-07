@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.276 · cache ded-web-v6.35.7-selo-guardia)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.277 · cache ded-web-v6.35.8-livros)
+
+P216.277 — BESTIÁRIO SEM TEXTO SOBREPOSTO · CÓDICE COM GRAVURAS NOVAS E TODOS OS HERÓIS
+• Bestiário: a descrição longa (ex.: Boiúna) passava por cima de "Derrotados" e do número da página. Agora a descrição
+  encolhe a letra até caber, a linha de derrotados fica fixa acima do número ("Derrotados: 1 · Campanha 1 · Infinito 0")
+  e o "Onde encontrar" longo (Legionário Esquelético) vira uma linha corrida que não invade o rodapé. Conferido nas 88
+  páginas: nenhum texto passa do rodapé nem encosta em outro. scripts/patch_bestiario_rodape.py.
+• Bestiário: 20 criaturas estavam sem descrição (mudas e árvores amaldiçoadas, demônios das sombras, esqueletos,
+  piromantes, Guardião de Anúbis, Mantícora, Estátua Desperta, olhos espiões, Golem de Ossos, onça, urso). ajustes.js.
+• Códice — biomas: a imagem preenche a moldura sem esticar, com moldura de couro, filete dourado duplo, cravos nos
+  cantos, sombra interna e faixa com o título da região; saíram "Vista topográfica", rosa dos ventos e "50 braças".
+  Floresta de Eldervale usa a gravura do altar da Guardiã (era um mapa de salas); Floresta da Cripta tinha a mesma
+  imagem da Floresta Morta e ganhou versão espelhada e esverdeada (originais em scripts/art-src/codex-maps-orig/).
+• Códice — heróis: os 9 apareciam como "[ Nome ]" porque as folhas dos heróis só carregam sob demanda. O Códice agora
+  carrega a folha do herói da página e mostra o rosto (retrato do HUD) e o herói parado animado.
+  Tipografia do livro toda em Georgia. scripts/patch_codice_visual.py.
 
 P216.276 — GUARDIÃ E OBSERVADOR MAIS RESISTENTES · SELO DA GUARDIÃ
 • A Guardiã transformada (GUARDIAN_FALLEN) e o Observador recebem 35% menos dano (damageTakenMult ×0,65) e quase não
