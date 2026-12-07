@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.261 · cache ded-web-v6.34.2-arai)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.262 · cache ded-web-v6.34.3-arai-corre)
+
+P216.262 — ARAÍ CORRE PARA BAIXO E PARA CIMA
+• A corrida de frente e de costas da Araí tinha saído de perfil (ela corria de lado ao ir para baixo ou para cima).
+  Refeita no PixelLab (animate-pixminimax, 2 gerações): corre de frente para a câmera e de costas, com passadas,
+  braços e rabo de cavalo balançando — scripts/corrida_frente_costas_arai.py põe nas linhas 4 e 5 de
+  shaman-pack-dirs.png (cores, camadas e variantes saem dela). A Araí de Penas já corria certo.
 
 P216.261 — PASSO DA ARAÍ MAIS FLUIDO
 • Andando de frente e de costas, os 8 quadros da Araí não tinham passo regular (pares quase iguais — ela parecia parar
