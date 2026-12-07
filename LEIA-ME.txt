@@ -1,4 +1,20 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.264 · cache ded-web-v6.34.5-feras)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.265 · cache ded-web-v6.34.6-ajustes)
+
+P216.265 — AJUSTES: MAPA QUE NÃO CARREGAVA, ESPELHOS, PAINÉIS, LOJA, AMAZÔNIA
+• Coração da Floresta (e qualquer fase com mapa pintado): se a rede travava, a fase desistia de esperar e abria com o
+  chão de ladrilhos de reserva para sempre. Agora o mapa continua baixando em segundo plano e entra assim que chega
+  (mapas-atrasados.js).
+• Espelhos dos enigmas refletem a luz: onde o feixe bate, a face acende (clarão, estrela de brilho e um reflexo
+  correndo); os outros dão um lampejo de metal polido de vez em quando (level-puzzles.js e glacial-puzzles.js).
+• Relicário Selado ("Examinar"): cartão próprio — selos com a gema na cor de cada um (acesa/apagada), onde estão,
+  DESPERTO/ADORMECIDO e barra de progresso — no lugar da lista de texto que passava por trás do Continuar.
+• Estátua Antiga e outros eventos com escolha: painel novo com botões de verdade, navegáveis por teclado e controle
+  (←/→ e ↑/↓ passam por todos, inclusive Sair; ENTER/A confirma); o selecionado fica dourado com texto escuro.
+• Loja: o item selecionado ganhou faixa âmbar com borda escura e seta — antes era quase invisível no pergaminho.
+• Profundezas Amazônicas: no máximo um poço por sala (eram 8, 4 só numa sala); a trilha até a Aldeia da Mata (reta,
+  com contorno escuro e canto em ângulo reto) ficou com borda ondulada e cantos redondos como as outras
+  (scripts/suavizar_trilha_aldeia.py; originais em scripts/art-src/bqb-trilha-orig/) (bosque-ajustes.js).
+• Painéis e loja: paineis-escolha.js.
 
 P216.264 — FORMA DE URSO DO DRUIDA CONSERTADA · ONÇA E URSO DO CAÇADOR
 • Forma de Urso (Druida): a folha do urso era liberada da memória 4 s depois de abrir a fase (limpeza-assets.js) e, na
