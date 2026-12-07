@@ -1,5 +1,5 @@
 /* ══ Sons ambientes por bioma + música mais baixa (p216.81) ═════════════════════════════════════════════════════════
-   • Música: o volume real da música fica em 35% do que a barra de MÚSICA marca (a barra continua funcionando).
+   • Música: o volume real da música fica em 80% do que a barra de MÚSICA marca (era 35% até a p216.273).
    • Cada bioma tem um FUNDO em laço sem emenda e EVENTOS soltos (pássaros, corvos, pingos, rajadas, rangidos…)
      tocados a cada poucos segundos, com volume e posição no estéreo sorteados — tudo no canal AMBIENTE (barra de
      ambiente nas configurações). Sons do ElevenLabs (scripts/gerar_ambientes_elevenlabs.py →
@@ -7,7 +7,7 @@
    • Onde já existe o fundo real, os bipes sintetizados antigos do ambiente ficam desligados.
    • Menu, seleção de herói, cenas e o prólogo (que tem o próprio som de rio) param o ambiente.            */
 const __AS_DIR = "assets/audio/ambient/bioma/";
-const __AS_MUS = .35;
+const __AS_MUS = .8;   /* p216.274: 35% → 80% (a música ficava baixa demais perto dos efeitos e do ambiente) */
 const __AS_ALIAS = { deep: "catacombs", desert: "ruins", crypt: "graveyard", cripta: "graveyard", bruxa: "graveyard", glacial: "frozen", forest_open: "forest" };
 /* ritmo e volume de cada bioma: [intervalo mínimo s, máximo s, volume do fundo, volume dos eventos] */
 const __AS_MIX = { forest: [3, 8, .8, .55], catacombs: [4, 11, .9, .6], ruins: [5, 12, .8, .5], temple: [4, 10, .85, .55], frozen: [5, 12, .85, .55],

@@ -265,7 +265,7 @@ nextLine(){const S=this,tok=++S.lineTok;S.typer?.remove();if(!S.queue.length){S.
  S.por.setVisible(!isM);S.porH?.setVisible(isM);S.narName.setText(isM?S.heroName:(typeof __GN!=="undefined"?__GN:"A GUARDIÃ"));
  !isM&&S.textures.exists("guardia-p-"+ex)&&S.por.setTexture("guardia-p-"+ex);S.narTx.setText("");S.tweens.add({targets:S.nar,alpha:1,duration:300});let n=0;
  i===8&&(S.gustBoost=1);
- let fin=!1;const done=ok=>{if(fin||tok!==S.lineTok)return;fin=!0;const hl=isM?null:__arcHero(i);hl&&!S.heroDone.has("g"+i)&&(S.heroDone.add("g"+i),S.queue.unshift(hl));i===0&&!S.lineDone.has(15)&&(S.lineDone.add(15),S.queue.splice(hl?1:0,0,15));
+ let fin=!1;const done=ok=>{if(fin||tok!==S.lineTok)return;fin=!0;const hl=isM?null:__arcHero(i);hl&&!S.heroDone.has("g"+i)&&(S.heroDone.add("g"+i),S.queue.unshift(hl));i===0&&!S.lineDone.has(15)&&String(window.__heroCls||"").toUpperCase()!=="WARRIOR"/* p216.274: o Cavaleiro já fala a língua dela */&&(S.lineDone.add(15),S.queue.splice(hl?1:0,0,15));
   if(i===15){window.__hasGuardianMagic=!0;try{localStorage.setItem("depthgate:guardian_magic","1")}catch(e){}try{S.chime?.()}catch(e){}const B=S.boat;if(B&&S.add){const gl=S.w(S.add.image(B.x,B.y-12,"light").setScale(0.1).setBlendMode(j.BlendModes.ADD).setTint(0x7df9ff).setAlpha(0.85).setDepth(4500));S.tweens.add({targets:gl,scale:1.1,alpha:0,duration:1400,ease:"Quad.easeOut",onComplete:()=>gl.destroy()})}}
   S.time.delayedCall(ok?900:Math.max(3e3,t.length*60),()=>tok===S.lineTok&&S.sys.isActive()&&S.nextLine())};
  try{window.__currentSpeaker=isM?String(S.classId||"WARRIOR").toUpperCase():null;window.__dub?window.__dub(t,done):done(!1)}catch(e){done(!1)}
@@ -516,7 +516,7 @@ retStart(){const S=this,M=S.M,L3=__L3,cam=S.cameras.main,R=Math.random;S.mode="l
  const vig=S.add.image(_/2,st/2,"light").setTint(0).setAlpha(0).setScale(6,4);S.ui.addAt([tint,warm],0);S.tweens.add({targets:tint,alpha:{from:0,to:1},duration:1800});
  for(let k=0;k<10;k++){const x=R()*S.W,y=R()*S.H,ray=S.w(S.add.image(x,y,"light").setScale(1.1,6).setRotation(-.6).setBlendMode(j.BlendModes.ADD).setTint(0xffb860).setAlpha(0).setDepth(3950));S.tweens.add({targets:ray,alpha:{from:0,to:.1},duration:5e3+R()*3e3,yoyo:!0,repeat:-1,delay:R()*4e3})}
  try{window.__dubPrefetch?.([__L3(...__RETLANG)].concat(Object.values(__RET).map(a=>__L3(...a))))}catch(e){}
- S.time.delayedCall(1800,()=>S.title("ret"));S.time.delayedCall(3600,()=>{S.mono("lang",L3(...__RETLANG));S.mono("r0",L3(...__RET.r0))})}
+ S.time.delayedCall(1800,()=>S.title("ret"));S.time.delayedCall(3600,()=>{String(window.__heroCls||"").toUpperCase()!=="WARRIOR"&&S.mono("lang",L3(...__RETLANG));S.mono("r0",L3(...__RET.r0))})}
 embark(){const S=this;if(S.mode!=="land")return;S.mono("dock",__L3(...__RET.dock));S.mode="boat";S.sfx("step",.7);S.time.delayedCall(220,()=>S.sfx("step",.7));S.time.delayedCall(420,()=>{S.sfx("splash",.6);S.sfx("bump",.4)});
  S.tweens.add({targets:S.hero,alpha:0,duration:400,onComplete:()=>S.hero.setVisible(!1)});S.hsh.setVisible(!1);S.tweens.add({targets:S.boat,x:S.dock.x,y:S.dock.y,rotation:0,duration:600});S.bhd&&S.time.delayedCall(420,()=>S.boat.setTexture(S.bhd,0).setScale(S.b16?__BSC16:__BSC));
  S.pi=S.near(S.dock.x,S.dock.y);const tn=S.tan(Math.max(0,S.pi));S.bang=Math.atan2(-tn.y,-tn.x);S.bv={x:-tn.x*20,y:-tn.y*20};

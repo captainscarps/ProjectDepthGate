@@ -41,6 +41,8 @@ const natOf=text=>{
   if(hasMagic())return null;
   const N=__DUB.n;if(!N||!N.k)return null;const id=N.k[__dubH(text)],nd=id&&N.d[id];if(!nd)return null;
   const cls=String(window.__currentSpeaker||window.__heroCls||"").toUpperCase(),ks=Object.keys(nd),ck=nd[cls]!=null?cls:ks.length===1?ks[0]:null;
+  /* p216.274: o Cavaleiro (Draven, descendente de Aelric) já fala a língua da Guardiã: nunca usa a voz nativa, sempre a dublagem do idioma do jogo */
+  if(cls==="WARRIOR"||(!cls&&ck==="WARRIOR"))return null;
   return ck?{url:"assets/audio/voice/nat/"+id+"-"+ck+".mp3",dur:nd[ck],id}:null;
 };
 

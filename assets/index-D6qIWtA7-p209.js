@@ -17024,124 +17024,7 @@ window.__gtDiscKey = __gtDiscKey;
 window.__dgQ2 = { GT: __GT, cats: __GT_CATS, hub: __gtHub, level: __gtLevel, pet: __gtPet, follow: __qFollow, hubIntro: (S) => __gSay(S, __GHUB0) };
 /*__QUESTS2__*/
 
-/*__ENDLESSTREES__*//*__VWA__*/
-/* ── Dublagem tocada pelo Web Audio (o mesmo áudio do jogo, já liberado pelo primeiro toque) ──
-   Antes cada fala criava um <audio> novo: no iPhone/Safari isso só toca dentro de um toque do jogador, então
-   falas que abrem sozinhas (Guardiã ao se aproximar, retorno ao Coração da Floresta, páginas que avançam sozinhas)
-   ficavam mudas. Também: se a lista de falas ainda não tinha carregado, a primeira fala saía sem voz.
-   Agora: espera a lista carregar (até 4 s), decodifica o mp3 no Web Audio (com cache) e toca; se não der, usa o <audio>. */
-(function(){
-const BUF=new Map(),ORD=[];
-let manP=null;
-let natP=null;
-if(typeof window!=="undefined")window.__DUB=__DUB;
-__dubInit=function(){
-  if(!natP||__DUB.n===undefined){
-    __DUB.n=null;
-    natP=fetch("assets/audio/voice/voice-native.json").then(r=>r.json()).then(m=>{__DUB.n=m}).catch(()=>{__DUB.n={k:{},d:{}}});
-  }
-  if(!manP||!__DUB.m||!__DUB.m.k||Object.keys(__DUB.m.k).length===0){
-    __DUB.m={k:{},d:{}};
-    manP=fetch("assets/audio/voice/voice-manifest.json").then(r=>r.json()).then(m=>{__DUB.m=m}).catch(()=>{__DUB.m={k:{},d:{}}});
-  }
-  return Promise.all([manP,natP]);
-};
-
-/* Sistema de Idiomas e Comunicação:
-   Cada personagem possui sua língua nativa antes da bênção da Guardiã.
-   Após a intervenção mágica da Guardiã (window.__hasGuardianMagic ou flag no storage),
-   todos passam a falar e compreender o idioma selecionado pelo jogador nas configurações (PT ou EN). */
-const hasMagic=()=>{
-  if(typeof window!=="undefined"&&window.__hasGuardianMagic!==undefined)return !!window.__hasGuardianMagic;
-  try{
-    if(typeof localStorage!=="undefined"){
-      if(localStorage.getItem("depthgate:guardian_magic")==="1")return true;
-      for(let i=0;i<=3;i++){
-        const s=localStorage.getItem("depthgate:story:"+i);
-        if(s&&(s.indexOf('"gIntro":1')!==-1||s.indexOf('"gIntro":true')!==-1))return true;
-      }
-    }
-  }catch(e){}
-  return false;
-};
-const natOf=text=>{
-  if(hasMagic())return null;
-  const N=__DUB.n;if(!N||!N.k)return null;const id=N.k[__dubH(text)],nd=id&&N.d[id];if(!nd)return null;
-  const cls=String(window.__currentSpeaker||window.__heroCls||"").toUpperCase(),ks=Object.keys(nd),ck=nd[cls]!=null?cls:ks.length===1?ks[0]:null;
-  return ck?{url:"assets/audio/voice/nat/"+id+"-"+ck+".mp3",dur:nd[ck],id}:null;
-};
-
-window.__dubDur=function(text){
-  const n=natOf(text);if(n)return n.dur;
-  const id=__DUB.m?.k?.[__dubH(text)],D=id&&__DUB.m.d[id];if(!D)return 0;
-  const L=__dubLang();
-  const cls=String(window.__currentSpeaker||window.__heroCls||"").toUpperCase();
-  if(D.byClass&&D.byClass[L]&&D.byClass[L][cls])return D.byClass[L][cls];
-  return D[L]||D.pt||D.en||0;
-};
-
-const ctxOf=()=>{const E=window.__DED_GAME?.audioEngine;const c=E?.ctx;if(c&&c.state==="suspended")try{c.resume()}catch(e){}return c||null};
-const getBuf=(url,c)=>{if(BUF.has(url))return BUF.get(url);const p=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const q=c.decodeAudioData(b,ok,no);q&&q.then&&q.then(ok,no)}));BUF.set(url,p);ORD.push(url);if(ORD.length>48)BUF.delete(ORD.shift());p.catch(()=>BUF.delete(url));return p};
-const htmlPlay=(url,L,id,onDone)=>{const a=new Audio(url);a.volume=__dubVol();let fin=!1;const F=ok=>{if(fin)return;fin=!0;onDone(ok)};a.onended=()=>F(!0);a.play().catch(()=>F(!1));return a};
-
-__dub=function(text,onEnd){__dubInit();if(__DUB.a){try{__DUB.a.onended=null;__DUB.a.pause()}catch(e){}__DUB.a=null}
- const tok=__DUB.tok,stamp=(__DUB.__s=(__DUB.__s||0)+1);__DUB.cur=text;__DUB.t0=performance.now();
- const go=()=>{if(__DUB.tok!==tok||__DUB.__s!==stamp)return!1;
-  const nat=natOf(text);
-  const id=nat?nat.id:__DUB.m?.k?.[__dubH(text)];
-  const D=nat?{nat:nat.dur}:id&&__DUB.m.d[id];
-  let L=nat?"nat":__dubLang();
-  if(!nat&&D&&!D[L])L=D.pt?"pt":"en";
-  if(!D||!D[L]){__DUB.cur===text&&(__DUB.cur=null);window.__dubOn=!1;__dubDuck(!1);onEnd&&onEnd(!1);return!1}
-
-  const cls=String(window.__currentSpeaker||window.__heroCls||"").toUpperCase();
-  let url=nat?nat.url:"assets/audio/voice/"+L+"/"+id+".mp3";
-  let dur=D[L];
-  if(!nat&&D?.byClass?.[L]?.[cls]){
-    url="assets/audio/voice/"+L+"/"+id+"-"+cls+".mp3";
-    dur=D.byClass[L][cls];
-  }
-
-  const c=ctxOf();__DUB.d=dur;window.__dubOn=!0;__dubDuck(!0);let fin=!1;
-  const H={onended:null,_src:null,_t0:0,_dur:dur,_html:null,_text:text,pause(){fin=!0;try{this._src&&(this._src.onended=null,this._src.stop())}catch(e){}try{this._html&&this._html.pause()}catch(e){}},get currentTime(){return this._html?this._html.currentTime:this._t0&&c?Math.max(0,c.currentTime-this._t0):0},get duration(){return this._html?.duration||this._dur}};
-  const F=ok=>{if(fin)return;fin=!0;__DUB.cur===text&&(__DUB.cur=null);if(__DUB.a===H){__DUB.a=null;window.__dubOn=!1;__dubDuck(!1)}onEnd&&onEnd(ok)};H.onended=()=>F(!0);__DUB.a=H;
-  const fallback=()=>{if(fin||__DUB.a!==H)return;H._html=htmlPlay(url,L,id,ok=>F(ok))};
-  if(!c){fallback();return!0}
-  getBuf(url,c).then(buf=>{if(fin||__DUB.a!==H)return;const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=__dubVol();src.connect(g);g.connect(c.destination);src.onended=()=>F(!0);H._src=src;H._dur=buf.duration;H._t0=c.currentTime||1e-3;src.start()}).catch(fallback);
-  return!0};
- if(Object.keys(__DUB.m?.k||{}).length&&__DUB.n)return go();
- /* lista ainda carregando: espera um pouco em vez de perder a fala */
- let done=!1;const t=setTimeout(()=>{done||(done=!0,go()||0)},4e3);Promise.all([manP,natP]).then(()=>{if(!done){done=!0;clearTimeout(t);go()}}).catch(()=>{if(!done){done=!0;clearTimeout(t);go()}});return!0};
-
-/* voz e texto juntos: quanto do texto já deveria aparecer (0..1) pelo ponto em que a voz está */
-window.__dubProg=function(full){if(!full||__DUB.cur!==full)return null;const H=__DUB.a;if(!H||H._text!==full)return performance.now()-(__DUB.t0||0)<1200?0:null;
- const started=H._html?H._html.currentTime>0:H._t0>0;if(!started)return performance.now()-(__DUB.t0||0)<1200?0:null;const d=H.duration||H._dur||0;if(!d)return null;
- /* voz travada (celular no silencioso, áudio suspenso, aba em segundo plano): o relógio dela não anda — o texto volta a correr sozinho */
- try{if(!H._html&&ctxOf()?.state&&ctxOf().state!=="running")return null;if(H._html&&H._html.paused&&!H._html.ended)return null}catch(e){}
- const ct=H.currentTime,now=performance.now();if(H.__lc!==ct){H.__lc=ct;H.__lt=now}else if(now-(H.__lt||now)>500)return null;
- return Math.min(1,ct/(d*.86)+.03)};
-window.__dubType=function(full,cur,step){const f=window.__dubProg(full);return f==null?Math.min(full.length,cur+step):Math.max(cur,Math.min(full.length,Math.floor(full.length*f)))};
-
-/* baixa e prepara as vozes de uma conversa inteira antes de ela começar */
-window.__dubPrefetch=function(list){try{const run=()=>{const c=ctxOf();if(!c)return;for(const t of list||[]){const nt=natOf(t);if(nt){getBuf(nt.url,c).catch(()=>{});continue}const id=__DUB.m?.k?.[__dubH(t)],D=id&&__DUB.m.d[id];if(!D)continue;let L=__dubLang();if(!D[L])L=D.pt?"pt":"en";if(!D[L])continue;getBuf("assets/audio/voice/"+L+"/"+id+".mp3",c).catch(()=>{})}};
- const P=__dubInit();Object.keys(__DUB.m?.k||{}).length&&__DUB.n?run():Promise.resolve(P).then(run)}catch(e){}};
-__dubHas=function(t){if(natOf(t))return!0;const id=__DUB.m?.k?.[__dubH(t)];return!!(id&&__DUB.m.d[id])};
-window.__dub=__dub;window.__dubHas=__dubHas;window.__dubInit=__dubInit;
-})();
-
-/* O idioma da dublagem respeita a configuração do usuário (Português ou Inglês) */
-__dubLang=function(){
-  try{
-    const s=typeof Kt==="function"?Kt():JSON.parse(localStorage.getItem("dungeon-crawler:settings")||"{}");
-    const l=s.voiceLang||s.language||"pt";
-    return(l==="pt"||l==="pt-BR")?"pt":"en";
-  }catch(e){
-    return"pt";
-  }
-};
-window.__dubLang=__dubLang;
-
-/*__VWA__*/
+/*__ENDLESSTREES__*/
 /*__BOOKUI__*/
 /* ── Menus em livro (kit "Pixel Journal – Book UI Kit", Antahonist) ─────────────────────────────────────────────
    As janelas do jogo (inventário e abas, habilidades, diário, relíquias, lojas…) passam a ser um livro de couro
@@ -24860,7 +24743,7 @@ const __GW_V2 = ["gw-witch"];
 /*__GWV2__*/
 /*__AMBSONS__*/
 /* ══ Sons ambientes por bioma + música mais baixa (p216.81) ═════════════════════════════════════════════════════════
-   • Música: o volume real da música fica em 35% do que a barra de MÚSICA marca (a barra continua funcionando).
+   • Música: o volume real da música fica em 80% do que a barra de MÚSICA marca (era 35% até a p216.273).
    • Cada bioma tem um FUNDO em laço sem emenda e EVENTOS soltos (pássaros, corvos, pingos, rajadas, rangidos…)
      tocados a cada poucos segundos, com volume e posição no estéreo sorteados — tudo no canal AMBIENTE (barra de
      ambiente nas configurações). Sons do ElevenLabs (scripts/gerar_ambientes_elevenlabs.py →
@@ -24868,7 +24751,7 @@ const __GW_V2 = ["gw-witch"];
    • Onde já existe o fundo real, os bipes sintetizados antigos do ambiente ficam desligados.
    • Menu, seleção de herói, cenas e o prólogo (que tem o próprio som de rio) param o ambiente.            */
 const __AS_DIR = "assets/audio/ambient/bioma/";
-const __AS_MUS = .35;
+const __AS_MUS = .8;   /* p216.274: 35% → 80% (a música ficava baixa demais perto dos efeitos e do ambiente) */
 const __AS_ALIAS = { deep: "catacombs", desert: "ruins", crypt: "graveyard", cripta: "graveyard", bruxa: "graveyard", glacial: "frozen", forest_open: "forest" };
 /* ritmo e volume de cada bioma: [intervalo mínimo s, máximo s, volume do fundo, volume dos eventos] */
 const __AS_MIX = { forest: [3, 8, .8, .55], catacombs: [4, 11, .9, .6], ruins: [5, 12, .8, .5], temple: [4, 10, .85, .55], frozen: [5, 12, .85, .55],
@@ -31483,7 +31366,126 @@ try { const RF = bd.prototype.refresh;
    demais. Fica no máximo um por sala (o primeiro da lista); os outros saem junto com a colisão deles. */
 try { for (const r of ki.bosque?.rooms || []) { let n = 0; r.decor = (r.decor || []).filter(d => d.tex !== "nb-decor13" || n++ < 1) } } catch (e) { console.warn("[bosque]", e) }
 /*__BOSQUEAJ__*/
-/*__ARC__*/
+/*__VWA__*/
+/* ── Dublagem tocada pelo Web Audio (o mesmo áudio do jogo, já liberado pelo primeiro toque) ──
+   Antes cada fala criava um <audio> novo: no iPhone/Safari isso só toca dentro de um toque do jogador, então
+   falas que abrem sozinhas (Guardiã ao se aproximar, retorno ao Coração da Floresta, páginas que avançam sozinhas)
+   ficavam mudas. Também: se a lista de falas ainda não tinha carregado, a primeira fala saía sem voz.
+   Agora: espera a lista carregar (até 4 s), decodifica o mp3 no Web Audio (com cache) e toca; se não der, usa o <audio>. */
+(function(){
+const BUF=new Map(),ORD=[];
+let manP=null;
+let natP=null;
+if(typeof window!=="undefined")window.__DUB=__DUB;
+__dubInit=function(){
+  if(!natP||__DUB.n===undefined){
+    __DUB.n=null;
+    natP=fetch("assets/audio/voice/voice-native.json").then(r=>r.json()).then(m=>{__DUB.n=m}).catch(()=>{__DUB.n={k:{},d:{}}});
+  }
+  if(!manP||!__DUB.m||!__DUB.m.k||Object.keys(__DUB.m.k).length===0){
+    __DUB.m={k:{},d:{}};
+    manP=fetch("assets/audio/voice/voice-manifest.json").then(r=>r.json()).then(m=>{__DUB.m=m}).catch(()=>{__DUB.m={k:{},d:{}}});
+  }
+  return Promise.all([manP,natP]);
+};
+
+/* Sistema de Idiomas e Comunicação:
+   Cada personagem possui sua língua nativa antes da bênção da Guardiã.
+   Após a intervenção mágica da Guardiã (window.__hasGuardianMagic ou flag no storage),
+   todos passam a falar e compreender o idioma selecionado pelo jogador nas configurações (PT ou EN). */
+const hasMagic=()=>{
+  if(typeof window!=="undefined"&&window.__hasGuardianMagic!==undefined)return !!window.__hasGuardianMagic;
+  try{
+    if(typeof localStorage!=="undefined"){
+      if(localStorage.getItem("depthgate:guardian_magic")==="1")return true;
+      for(let i=0;i<=3;i++){
+        const s=localStorage.getItem("depthgate:story:"+i);
+        if(s&&(s.indexOf('"gIntro":1')!==-1||s.indexOf('"gIntro":true')!==-1))return true;
+      }
+    }
+  }catch(e){}
+  return false;
+};
+const natOf=text=>{
+  if(hasMagic())return null;
+  const N=__DUB.n;if(!N||!N.k)return null;const id=N.k[__dubH(text)],nd=id&&N.d[id];if(!nd)return null;
+  const cls=String(window.__currentSpeaker||window.__heroCls||"").toUpperCase(),ks=Object.keys(nd),ck=nd[cls]!=null?cls:ks.length===1?ks[0]:null;
+  /* p216.274: o Cavaleiro (Draven, descendente de Aelric) já fala a língua da Guardiã: nunca usa a voz nativa, sempre a dublagem do idioma do jogo */
+  if(cls==="WARRIOR"||(!cls&&ck==="WARRIOR"))return null;
+  return ck?{url:"assets/audio/voice/nat/"+id+"-"+ck+".mp3",dur:nd[ck],id}:null;
+};
+
+window.__dubDur=function(text){
+  const n=natOf(text);if(n)return n.dur;
+  const id=__DUB.m?.k?.[__dubH(text)],D=id&&__DUB.m.d[id];if(!D)return 0;
+  const L=__dubLang();
+  const cls=String(window.__currentSpeaker||window.__heroCls||"").toUpperCase();
+  if(D.byClass&&D.byClass[L]&&D.byClass[L][cls])return D.byClass[L][cls];
+  return D[L]||D.pt||D.en||0;
+};
+
+const ctxOf=()=>{const E=window.__DED_GAME?.audioEngine;const c=E?.ctx;if(c&&c.state==="suspended")try{c.resume()}catch(e){}return c||null};
+const getBuf=(url,c)=>{if(BUF.has(url))return BUF.get(url);const p=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const q=c.decodeAudioData(b,ok,no);q&&q.then&&q.then(ok,no)}));BUF.set(url,p);ORD.push(url);if(ORD.length>48)BUF.delete(ORD.shift());p.catch(()=>BUF.delete(url));return p};
+const htmlPlay=(url,L,id,onDone)=>{const a=new Audio(url);a.volume=__dubVol();let fin=!1;const F=ok=>{if(fin)return;fin=!0;onDone(ok)};a.onended=()=>F(!0);a.play().catch(()=>F(!1));return a};
+
+__dub=function(text,onEnd){__dubInit();if(__DUB.a){try{__DUB.a.onended=null;__DUB.a.pause()}catch(e){}__DUB.a=null}
+ const tok=__DUB.tok,stamp=(__DUB.__s=(__DUB.__s||0)+1);__DUB.cur=text;__DUB.t0=performance.now();
+ const go=()=>{if(__DUB.tok!==tok||__DUB.__s!==stamp)return!1;
+  const nat=natOf(text);
+  const id=nat?nat.id:__DUB.m?.k?.[__dubH(text)];
+  const D=nat?{nat:nat.dur}:id&&__DUB.m.d[id];
+  let L=nat?"nat":__dubLang();
+  if(!nat&&D&&!D[L])L=D.pt?"pt":"en";
+  if(!D||!D[L]){__DUB.cur===text&&(__DUB.cur=null);window.__dubOn=!1;__dubDuck(!1);onEnd&&onEnd(!1);return!1}
+
+  const cls=String(window.__currentSpeaker||window.__heroCls||"").toUpperCase();
+  let url=nat?nat.url:"assets/audio/voice/"+L+"/"+id+".mp3";
+  let dur=D[L];
+  if(!nat&&D?.byClass?.[L]?.[cls]){
+    url="assets/audio/voice/"+L+"/"+id+"-"+cls+".mp3";
+    dur=D.byClass[L][cls];
+  }
+
+  const c=ctxOf();__DUB.d=dur;window.__dubOn=!0;__dubDuck(!0);let fin=!1;
+  const H={onended:null,_src:null,_t0:0,_dur:dur,_html:null,_text:text,pause(){fin=!0;try{this._src&&(this._src.onended=null,this._src.stop())}catch(e){}try{this._html&&this._html.pause()}catch(e){}},get currentTime(){return this._html?this._html.currentTime:this._t0&&c?Math.max(0,c.currentTime-this._t0):0},get duration(){return this._html?.duration||this._dur}};
+  const F=ok=>{if(fin)return;fin=!0;__DUB.cur===text&&(__DUB.cur=null);if(__DUB.a===H){__DUB.a=null;window.__dubOn=!1;__dubDuck(!1)}onEnd&&onEnd(ok)};H.onended=()=>F(!0);__DUB.a=H;
+  const fallback=()=>{if(fin||__DUB.a!==H)return;H._html=htmlPlay(url,L,id,ok=>F(ok))};
+  if(!c){fallback();return!0}
+  getBuf(url,c).then(buf=>{if(fin||__DUB.a!==H)return;const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=__dubVol();src.connect(g);g.connect(c.destination);src.onended=()=>F(!0);H._src=src;H._dur=buf.duration;H._t0=c.currentTime||1e-3;src.start()}).catch(fallback);
+  return!0};
+ if(Object.keys(__DUB.m?.k||{}).length&&__DUB.n)return go();
+ /* lista ainda carregando: espera um pouco em vez de perder a fala */
+ let done=!1;const t=setTimeout(()=>{done||(done=!0,go()||0)},4e3);Promise.all([manP,natP]).then(()=>{if(!done){done=!0;clearTimeout(t);go()}}).catch(()=>{if(!done){done=!0;clearTimeout(t);go()}});return!0};
+
+/* voz e texto juntos: quanto do texto já deveria aparecer (0..1) pelo ponto em que a voz está */
+window.__dubProg=function(full){if(!full||__DUB.cur!==full)return null;const H=__DUB.a;if(!H||H._text!==full)return performance.now()-(__DUB.t0||0)<1200?0:null;
+ const started=H._html?H._html.currentTime>0:H._t0>0;if(!started)return performance.now()-(__DUB.t0||0)<1200?0:null;const d=H.duration||H._dur||0;if(!d)return null;
+ /* voz travada (celular no silencioso, áudio suspenso, aba em segundo plano): o relógio dela não anda — o texto volta a correr sozinho */
+ try{if(!H._html&&ctxOf()?.state&&ctxOf().state!=="running")return null;if(H._html&&H._html.paused&&!H._html.ended)return null}catch(e){}
+ const ct=H.currentTime,now=performance.now();if(H.__lc!==ct){H.__lc=ct;H.__lt=now}else if(now-(H.__lt||now)>500)return null;
+ return Math.min(1,ct/(d*.86)+.03)};
+window.__dubType=function(full,cur,step){const f=window.__dubProg(full);return f==null?Math.min(full.length,cur+step):Math.max(cur,Math.min(full.length,Math.floor(full.length*f)))};
+
+/* baixa e prepara as vozes de uma conversa inteira antes de ela começar */
+window.__dubPrefetch=function(list){try{const run=()=>{const c=ctxOf();if(!c)return;for(const t of list||[]){const nt=natOf(t);if(nt){getBuf(nt.url,c).catch(()=>{});continue}const id=__DUB.m?.k?.[__dubH(t)],D=id&&__DUB.m.d[id];if(!D)continue;let L=__dubLang();if(!D[L])L=D.pt?"pt":"en";if(!D[L])continue;getBuf("assets/audio/voice/"+L+"/"+id+".mp3",c).catch(()=>{})}};
+ const P=__dubInit();Object.keys(__DUB.m?.k||{}).length&&__DUB.n?run():Promise.resolve(P).then(run)}catch(e){}};
+__dubHas=function(t){if(natOf(t))return!0;const id=__DUB.m?.k?.[__dubH(t)];return!!(id&&__DUB.m.d[id])};
+window.__dub=__dub;window.__dubHas=__dubHas;window.__dubInit=__dubInit;
+})();
+
+/* O idioma da dublagem respeita a configuração do usuário (Português ou Inglês) */
+__dubLang=function(){
+  try{
+    const s=typeof Kt==="function"?Kt():JSON.parse(localStorage.getItem("dungeon-crawler:settings")||"{}");
+    const l=s.voiceLang||s.language||"pt";
+    return(l==="pt"||l==="pt-BR")?"pt":"en";
+  }catch(e){
+    return"pt";
+  }
+};
+window.__dubLang=__dubLang;
+
+/*__VWA__*//*__ARC__*/
 /* ── Prólogo do Rio da Floresta (antes da Floresta de Eldervale) ─────────────────────────────────────
    Depois do vídeo de abertura da campanha o herói chega de barco e desce um rio longo no meio da mata:
      1. remando (o herói não aparece, só o barco): lago enevoado → garganta com corredeira → ruínas da ponte
@@ -31751,7 +31753,7 @@ nextLine(){const S=this,tok=++S.lineTok;S.typer?.remove();if(!S.queue.length){S.
  S.por.setVisible(!isM);S.porH?.setVisible(isM);S.narName.setText(isM?S.heroName:(typeof __GN!=="undefined"?__GN:"A GUARDIÃ"));
  !isM&&S.textures.exists("guardia-p-"+ex)&&S.por.setTexture("guardia-p-"+ex);S.narTx.setText("");S.tweens.add({targets:S.nar,alpha:1,duration:300});let n=0;
  i===8&&(S.gustBoost=1);
- let fin=!1;const done=ok=>{if(fin||tok!==S.lineTok)return;fin=!0;const hl=isM?null:__arcHero(i);hl&&!S.heroDone.has("g"+i)&&(S.heroDone.add("g"+i),S.queue.unshift(hl));i===0&&!S.lineDone.has(15)&&(S.lineDone.add(15),S.queue.splice(hl?1:0,0,15));
+ let fin=!1;const done=ok=>{if(fin||tok!==S.lineTok)return;fin=!0;const hl=isM?null:__arcHero(i);hl&&!S.heroDone.has("g"+i)&&(S.heroDone.add("g"+i),S.queue.unshift(hl));i===0&&!S.lineDone.has(15)&&String(window.__heroCls||"").toUpperCase()!=="WARRIOR"/* p216.274: o Cavaleiro já fala a língua dela */&&(S.lineDone.add(15),S.queue.splice(hl?1:0,0,15));
   if(i===15){window.__hasGuardianMagic=!0;try{localStorage.setItem("depthgate:guardian_magic","1")}catch(e){}try{S.chime?.()}catch(e){}const B=S.boat;if(B&&S.add){const gl=S.w(S.add.image(B.x,B.y-12,"light").setScale(0.1).setBlendMode(j.BlendModes.ADD).setTint(0x7df9ff).setAlpha(0.85).setDepth(4500));S.tweens.add({targets:gl,scale:1.1,alpha:0,duration:1400,ease:"Quad.easeOut",onComplete:()=>gl.destroy()})}}
   S.time.delayedCall(ok?900:Math.max(3e3,t.length*60),()=>tok===S.lineTok&&S.sys.isActive()&&S.nextLine())};
  try{window.__currentSpeaker=isM?String(S.classId||"WARRIOR").toUpperCase():null;window.__dub?window.__dub(t,done):done(!1)}catch(e){done(!1)}
@@ -32002,7 +32004,7 @@ retStart(){const S=this,M=S.M,L3=__L3,cam=S.cameras.main,R=Math.random;S.mode="l
  const vig=S.add.image(_/2,st/2,"light").setTint(0).setAlpha(0).setScale(6,4);S.ui.addAt([tint,warm],0);S.tweens.add({targets:tint,alpha:{from:0,to:1},duration:1800});
  for(let k=0;k<10;k++){const x=R()*S.W,y=R()*S.H,ray=S.w(S.add.image(x,y,"light").setScale(1.1,6).setRotation(-.6).setBlendMode(j.BlendModes.ADD).setTint(0xffb860).setAlpha(0).setDepth(3950));S.tweens.add({targets:ray,alpha:{from:0,to:.1},duration:5e3+R()*3e3,yoyo:!0,repeat:-1,delay:R()*4e3})}
  try{window.__dubPrefetch?.([__L3(...__RETLANG)].concat(Object.values(__RET).map(a=>__L3(...a))))}catch(e){}
- S.time.delayedCall(1800,()=>S.title("ret"));S.time.delayedCall(3600,()=>{S.mono("lang",L3(...__RETLANG));S.mono("r0",L3(...__RET.r0))})}
+ S.time.delayedCall(1800,()=>S.title("ret"));S.time.delayedCall(3600,()=>{String(window.__heroCls||"").toUpperCase()!=="WARRIOR"&&S.mono("lang",L3(...__RETLANG));S.mono("r0",L3(...__RET.r0))})}
 embark(){const S=this;if(S.mode!=="land")return;S.mono("dock",__L3(...__RET.dock));S.mode="boat";S.sfx("step",.7);S.time.delayedCall(220,()=>S.sfx("step",.7));S.time.delayedCall(420,()=>{S.sfx("splash",.6);S.sfx("bump",.4)});
  S.tweens.add({targets:S.hero,alpha:0,duration:400,onComplete:()=>S.hero.setVisible(!1)});S.hsh.setVisible(!1);S.tweens.add({targets:S.boat,x:S.dock.x,y:S.dock.y,rotation:0,duration:600});S.bhd&&S.time.delayedCall(420,()=>S.boat.setTexture(S.bhd,0).setScale(S.b16?__BSC16:__BSC));
  S.pi=S.near(S.dock.x,S.dock.y);const tn=S.tan(Math.max(0,S.pi));S.bang=Math.atan2(-tn.y,-tn.x);S.bv={x:-tn.x*20,y:-tn.y*20};
@@ -32270,5 +32272,37 @@ setTimeout(() => { try { const AC0 = __ArcticPrologue.prototype.create; __Arctic
     try { if (__MUSMAP[key] === "musica_prologo") { const tok = e.__fm; let n = 0; const up = () => { if (e.__fm !== tok) return; if (tok?.g) { tok.g.gain.cancelScheduledValues(e.ctx.currentTime); tok.g.gain.setTargetAtTime(1, e.ctx.currentTime, .4); return } ++n < 60 && setTimeout(up, 250) }; setTimeout(up, 300) } } catch (er) {}
     return r } }
 setTimeout(() => { try { const G0 = __ArcticPrologue.prototype.gain; __ArcticPrologue.prototype.gain = function (n, v, tc) { return G0.call(this, n, this.scene.key === "ArcticPrologue" ? v * .6 : v, tc) } } catch (e) {} }, 0);
+
+/* ══ p216.274: chefes mais desafiadores e o Castelo de Valdrak no pico do poder do Observador ═══════════════════
+   Chefe comum (campanha): vida ×1,5 · dano ×1,35 · ataques 13% mais seguidos.
+   Modo infinito: vida ×1,9 · dano ×1,5 · ataques 18% mais seguidos, e ainda +4% de vida e +2,5% de dano por andar
+   (até ×1,8 e ×1,5 a mais).
+   Últimos chefes (Guardiã transformada, Senhor do Castelo, Dragão Ancião, Dragão Pálido, o Observador e qualquer
+   chefe dentro do Castelo de Valdrak): mais ×1,35 de vida, ×1,2 de dano e ataques 10% mais seguidos.
+   Inimigos comuns dentro do Castelo de Valdrak: vida e dano em dobro. */
+const __BOSS_LAST = new Set(["GUARDIAN_FALLEN", "CASTLE_LORD", "DRAGON_ANCIENT", "PALE_DRAGON"]);
+function __bossHarden(S, b, key) {
+  if (!b || b.__hard) return; b.__hard = 1;
+  const endless = S.game.registry.get("mode") === "endless", castle = S.level?.id === "castle";
+  const last = __BOSS_LAST.has(key) || /^(THE_)?OBSERV/.test(String(key)) || castle;
+  let hp = 1.5, dmg = 1.35, cd = .87;
+  if (endless) { const dp = Math.max(0, (+(S.game.registry.get("endless:run")?.depth ?? S.depth) || 1) - 1); hp = 1.9 * Math.min(1.8, 1 + .04 * dp); dmg = 1.5 * Math.min(1.5, 1 + .025 * dp); cd = .82 }
+  if (last) { hp *= 1.35; dmg *= 1.2; cd *= .9 }
+  b.maxHp = Math.round(b.maxHp * hp); b.hp = b.maxHp;
+  b.bossDamageMult = (b.bossDamageMult || 1) * dmg;
+  b.data_ = { ...b.data_, contactDamage: Math.max(1, Math.round((b.data_.contactDamage || 1) * dmg)), attackCooldownMs: Math.round((b.data_.attackCooldownMs || 2000) * cd) };
+  b.attackCooldown = (b.attackCooldown || 0) * cd;
+  try { S.game.events.emit("boss:hp", b.hp, b.maxHp, b.phase || 1) } catch (e) {}
+}
+{ const SB1 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const b = SB1.apply(this, arguments);
+    try { __bossHarden(this, this.boss, key); this.boss2 && __bossHarden(this, this.boss2, key) } catch (e) { console.warn("[chefes] dificuldade", e) }
+    return b } }
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { if (this.level?.id === "castle") { let acc = 0; const U = (t, dms) => { if ((acc += dms) < 250) return; acc = 0;
+        for (const e of this.enemies?.getChildren?.() || []) { if (!e || e.__vk2 || e.dead || !(e.maxHp > 0)) continue; e.__vk2 = 1;
+          e.maxHp = Math.round((e.maxHp || 1) * 2); e.hp = Math.round((e.hp || 1) * 2); e.damage = Math.round((e.damage || 1) * 2 * 10) / 10 } };
+        this.events.on("update", U); this.events.once("shutdown", () => this.events.off("update", U)); U(0, 999) } } catch (e) {}
+    return r } }
+
 
 /*__AJUSTES__*/

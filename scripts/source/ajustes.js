@@ -239,3 +239,35 @@ setTimeout(() => { try { const AC0 = __ArcticPrologue.prototype.create; __Arctic
     try { if (__MUSMAP[key] === "musica_prologo") { const tok = e.__fm; let n = 0; const up = () => { if (e.__fm !== tok) return; if (tok?.g) { tok.g.gain.cancelScheduledValues(e.ctx.currentTime); tok.g.gain.setTargetAtTime(1, e.ctx.currentTime, .4); return } ++n < 60 && setTimeout(up, 250) }; setTimeout(up, 300) } } catch (er) {}
     return r } }
 setTimeout(() => { try { const G0 = __ArcticPrologue.prototype.gain; __ArcticPrologue.prototype.gain = function (n, v, tc) { return G0.call(this, n, this.scene.key === "ArcticPrologue" ? v * .6 : v, tc) } } catch (e) {} }, 0);
+
+/* ══ p216.274: chefes mais desafiadores e o Castelo de Valdrak no pico do poder do Observador ═══════════════════
+   Chefe comum (campanha): vida ×1,5 · dano ×1,35 · ataques 13% mais seguidos.
+   Modo infinito: vida ×1,9 · dano ×1,5 · ataques 18% mais seguidos, e ainda +4% de vida e +2,5% de dano por andar
+   (até ×1,8 e ×1,5 a mais).
+   Últimos chefes (Guardiã transformada, Senhor do Castelo, Dragão Ancião, Dragão Pálido, o Observador e qualquer
+   chefe dentro do Castelo de Valdrak): mais ×1,35 de vida, ×1,2 de dano e ataques 10% mais seguidos.
+   Inimigos comuns dentro do Castelo de Valdrak: vida e dano em dobro. */
+const __BOSS_LAST = new Set(["GUARDIAN_FALLEN", "CASTLE_LORD", "DRAGON_ANCIENT", "PALE_DRAGON"]);
+function __bossHarden(S, b, key) {
+  if (!b || b.__hard) return; b.__hard = 1;
+  const endless = S.game.registry.get("mode") === "endless", castle = S.level?.id === "castle";
+  const last = __BOSS_LAST.has(key) || /^(THE_)?OBSERV/.test(String(key)) || castle;
+  let hp = 1.5, dmg = 1.35, cd = .87;
+  if (endless) { const dp = Math.max(0, (+(S.game.registry.get("endless:run")?.depth ?? S.depth) || 1) - 1); hp = 1.9 * Math.min(1.8, 1 + .04 * dp); dmg = 1.5 * Math.min(1.5, 1 + .025 * dp); cd = .82 }
+  if (last) { hp *= 1.35; dmg *= 1.2; cd *= .9 }
+  b.maxHp = Math.round(b.maxHp * hp); b.hp = b.maxHp;
+  b.bossDamageMult = (b.bossDamageMult || 1) * dmg;
+  b.data_ = { ...b.data_, contactDamage: Math.max(1, Math.round((b.data_.contactDamage || 1) * dmg)), attackCooldownMs: Math.round((b.data_.attackCooldownMs || 2000) * cd) };
+  b.attackCooldown = (b.attackCooldown || 0) * cd;
+  try { S.game.events.emit("boss:hp", b.hp, b.maxHp, b.phase || 1) } catch (e) {}
+}
+{ const SB1 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const b = SB1.apply(this, arguments);
+    try { __bossHarden(this, this.boss, key); this.boss2 && __bossHarden(this, this.boss2, key) } catch (e) { console.warn("[chefes] dificuldade", e) }
+    return b } }
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { if (this.level?.id === "castle") { let acc = 0; const U = (t, dms) => { if ((acc += dms) < 250) return; acc = 0;
+        for (const e of this.enemies?.getChildren?.() || []) { if (!e || e.__vk2 || e.dead || !(e.maxHp > 0)) continue; e.__vk2 = 1;
+          e.maxHp = Math.round((e.maxHp || 1) * 2); e.hp = Math.round((e.hp || 1) * 2); e.damage = Math.round((e.damage || 1) * 2 * 10) / 10 } };
+        this.events.on("update", U); this.events.once("shutdown", () => this.events.off("update", U)); U(0, 999) } } catch (e) {}
+    return r } }
+

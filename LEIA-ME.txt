@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.273 · cache ded-web-v6.35.4-prologo-mix)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.274 · cache ded-web-v6.35.5-chefes-dificeis)
+
+P216.274 — MÚSICA MAIS ALTA, CHEFES MAIS DIFÍCEIS, CASTELO DE VALDRAK 2× E O CAVALEIRO NA LÍNGUA DA GUARDIÃ
+• Música: o canal de música usava 35% do que a barra de MÚSICA marca (ambiente-sons.js, p216.81); agora usa 80%
+  (+7 dB em todas as músicas). A do barco/floresta continua com o ganho extra da p216.273.
+• Chefes (ajustes.js, __bossHarden em Sd.prototype.spawnBoss, por cima da escala que já existia):
+  - campanha: vida ×1,5 · dano ×1,35 (golpes e contato) · ataques 13% mais seguidos;
+  - modo infinito: vida ×1,9 · dano ×1,5 · ataques 18% mais seguidos, e mais +4% de vida e +2,5% de dano por andar
+    (até ×1,8 e ×1,5 a mais), lendo endless:run.depth;
+  - últimos chefes (Guardiã transformada, Senhor do Castelo, Dragão Ancião, Dragão Pálido, o Observador e qualquer
+    chefe dentro do Castelo de Valdrak): mais ×1,35 de vida, ×1,2 de dano e ataques 10% mais seguidos.
+  Vale também para os chefes de missão (Gaspar, Bispo Caído, Espírito da Lâmina, Bruxa, Górgonas do navio).
+• Castelo de Valdrak (fase "castle"): todo inimigo comum entra com vida e dano em dobro (no pico do poder do Observador).
+• O Cavaleiro (Draven, descendente de Aelric) já fala a língua da Guardiã: não usa mais a voz na língua nativa antes da
+  bênção (voice-webaudio.js, natOf) — sempre a dublagem do idioma do jogo, com a mesma voz dele; e saíram, só para ele,
+  a fala da Guardiã sobre a língua no prólogo e o "essa é a minha língua, a magia se foi" na volta pelo rio.
 
 P216.273 — MÚSICA DO BARCO ATÉ O CORAÇÃO DA FLORESTA AUDÍVEL
 • A música calma tocava, mas sumia por baixo dos sons do rio: correnteza (até 0,95), vento e deslize do barco vão no
