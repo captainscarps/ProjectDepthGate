@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.265 · cache ded-web-v6.34.6-ajustes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.266 · cache ded-web-v6.34.7-corrida-skins)
+
+P216.266 — CORRIDA EM TODAS AS DIREÇÕES DE 9 SKINS · PONTA DA TRILHA DA ALDEIA
+• Corrida para baixo, para cima e nas diagonais das 9 skins que só tinham o andar: Berserker sem capacete (samurai),
+  Druida, Caçador, Maga, Necromante e Ladina sem capacete, Ossário, Caçador de Dragão e Saqueador. As folhas
+  <classe>-<skin>-dirs.png ganharam as linhas 4–7 (scripts/gerar_corrida_skins.py, animate-pixminimax, 1 geração
+  por direção, 36 no total + 1 amostra; fontes em scripts/art-src/corrida-skins/). O jogo já usa as linhas 4–7 quando a
+  força do movimento passa de 60% (hero-dirs.js). O script aceita ROWS=0 (amostra de uma direção sem mexer na folha) e
+  escolhe a pose de partida por folha (SRC_COL): a do samurai começava de perfil na coluna 0 e agora parte da coluna 8.
+• Profundezas Amazônicas: a trilha da Aldeia da Mata terminava cortada reta no capim. Agora segue numa curva até a
+  clareira de terra da aldeia e se desfaz nela, com a mesma textura e borda das outras trilhas
+  (scripts/suavizar_trilha_aldeia2.py; originais em scripts/art-src/bqb-trilha2-orig/).
 
 P216.265 — AJUSTES: MAPA QUE NÃO CARREGAVA, ESPELHOS, PAINÉIS, LOJA, AMAZÔNIA
 • Coração da Floresta (e qualquer fase com mapa pintado): se a rede travava, a fase desistia de esperar e abria com o

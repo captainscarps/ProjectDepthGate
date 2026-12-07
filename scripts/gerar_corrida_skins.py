@@ -3,7 +3,8 @@
 (1 geração por direção) a partir da pose parada de cada linha da folha de direções. Folhas <classe>-<skin>-dirs.png com
 4 linhas (0 frente, 1 costas, 2 diagonal de frente, 3 diagonal de costas) ganham as linhas 4–7 (as mesmas, correndo).
 Fontes em scripts/art-src/corrida-skins/<folha>-<linha>.png (9 quadros 128×128). Uso:
-  PIXELLAB_API_KEY=... python3 scripts/gerar_corrida_skins.py mage-vendaval-dirs [outra-dirs …]"""
+  PIXELLAB_API_KEY=... python3 scripts/gerar_corrida_skins.py mage-vendaval-dirs [outra-dirs …]
+Amostra antes de gastar: ROWS=0 gera só a linha 0 (frente) e não mexe na folha até as 4 linhas existirem."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -16,12 +17,16 @@ DIR = {0: ("south", "front view, facing the viewer, running straight toward the 
 def bb(x):
     ys, xs = np.nonzero(x[..., 3] > 40); return xs.mean(), ys.max()
 b0 = balance()["subscription"]["generations"]
+ROWS = [int(r) for r in os.environ.get("ROWS", "0,1,2,3").split(",")]
+# coluna da pose de partida por folha (a do Berserker sem capacete começa de perfil na coluna 0; a 8 está de frente)
+SRC_COL = {"berserker-nh-dirs": 8}
 for nome in sys.argv[1:]:
     p = os.path.join(C, nome + ".png"); a = np.array(Image.open(p).convert("RGBA"))
     if a.shape[0] >= 8 * 128: print(nome, "já tem corrida"); continue
-    out = np.zeros((8 * 128, a.shape[1], 4), np.uint8); out[:4 * 128] = a
+    out = np.zeros((8 * 128, a.shape[1], 4), np.uint8); out[:4 * 128] = a; falta = 0
     for r in range(4):
-        dst = os.path.join(A, f"{nome}-{r}.png"); src = a[r * 128:(r + 1) * 128, 0:128]
+        sc = SRC_COL.get(nome, 0); dst = os.path.join(A, f"{nome}-{r}.png"); src = a[r * 128:(r + 1) * 128, sc * 128:(sc + 1) * 128]
+        if not os.path.exists(dst) and r not in ROWS: falta = 1; continue
         if not os.path.exists(dst):
             d, vv = DIR[r]
             fr = images_of(job(post("/animate-pixminimax", {"first_frame": b64(Image.fromarray(src)), "frame_count": 8, "no_background": True, "drift_threshold": 0,
@@ -36,5 +41,6 @@ for nome in sys.argv[1:]:
             f = s[:, i * 128:(i + 1) * 128]; o = np.zeros_like(f)
             o[max(0, dy):128 + min(0, dy), max(0, dx):128 + min(0, dx)] = f[max(0, -dy):128 + min(0, -dy), max(0, -dx):128 + min(0, -dx)]
             out[(r + 4) * 128:(r + 5) * 128, i * 128:(i + 1) * 128] = o
+    if falta: print(nome, "amostra pronta (folha não alterada)"); continue
     Image.fromarray(out).save(p, optimize=True); print(nome, "ok")
 print("gasto", b0 - balance()["subscription"]["generations"])
