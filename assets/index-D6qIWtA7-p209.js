@@ -32252,6 +32252,15 @@ __MUSMAP.prologo = "musica_prologo";
 setTimeout(() => { try { const AC0 = __ArcticPrologue.prototype.create; __ArcticPrologue.prototype.create = function () { const r = AC0.apply(this, arguments);
     try { const cls = String(this.classId || this.scene.settings.data?.classId || "WARRIOR"), c = cls.toLowerCase();
       window.__heroNeed?.(this, [cls.toUpperCase()]); __mmNeed(this, c); this.load.isLoading() || this.load.start() } catch (e) { console.warn("[prólogo] folhas", e) }
+    /* p216.272: a música do prólogo não chegava a tocar em alguns celulares (o contexto de áudio ficava parado depois dos
+       vídeos, ou a música era trocada). Vigia: retoma o áudio e repete o pedido da música enquanto o prólogo está aberto;
+       no primeiro toque/tecla também retoma o áudio (exigência do iOS). Na volta pelo rio não mexe. */
+    try { if (this.scene.key === "ArcticPrologue") { const E = this.game.audioEngine;
+      const wake = () => { try { const st = E?.ctx?.state; st && st !== "running" && st !== "closed" && E.ctx.resume?.() } catch (e) {} };
+      const ensure = () => { if (!this.sys.isActive() || this.time.paused) return; wake(); try { if (E && !E.__holdMusic && (E.__fm?.name !== "musica_prologo" || (E.__fm && !E.__fm.src && (E.__fmT = (E.__fmT || 0) + 1) > 6))) { E.__fmT = 0; E.__fm?.name === "musica_prologo" && (E.__fm = null); E.music?.("prologo") } } catch (e) {} };
+      this.time.addEvent({ delay: 1500, loop: !0, callback: ensure }); this.time.delayedCall(400, ensure);
+      const tap = () => wake(); window.addEventListener("pointerdown", tap, !0); window.addEventListener("keydown", tap, !0); window.addEventListener("touchend", tap, !0);
+      this.events.once("shutdown", () => { window.removeEventListener("pointerdown", tap, !0); window.removeEventListener("keydown", tap, !0); window.removeEventListener("touchend", tap, !0) }) } } catch (e) {}
     return r } } catch (e) { console.warn("[prólogo] gancho", e) } }, 0);
 
 /*__AJUSTES__*/

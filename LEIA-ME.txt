@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.271 · cache ded-web-v6.35.2-prologo-dirs)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.272 · cache ded-web-v6.35.3-prologo-musica)
+
+P216.272 — MÚSICA DO PRÓLOGO GARANTIDA
+• Em alguns celulares a música do prólogo não tocava mesmo depois da p216.271. Agora o prólogo vigia a música a cada
+  1,5 s: retoma o áudio se ele ficou parado depois dos vídeos e pede a música de novo se ela não está tocando (ou se
+  ficou presa carregando); no primeiro toque/tecla também retoma o áudio (exigência do iOS). Só no prólogo de ida.
+• musica_prologo.mp3 subiu mais um pouco: -13 LUFS (antes -15), por cima dos sons do rio e do remo.
 
 P216.271 — PRÓLOGO: MÚSICA AUDÍVEL E HERÓI ANDANDO EM TODAS AS DIREÇÕES
 • A música calma do prólogo estava a -21 LUFS e sumia por baixo dos sons do rio no celular; subiu para -15 LUFS
