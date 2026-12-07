@@ -4,6 +4,7 @@
   boss_guardia      a Guardiã transformada (GUARDIAN_FALLEN, Castelo de Valdrak)
   boss_chefes       os outros chefes (no lugar de dungeon_boss / dungeon_boss_2)
   boss_chefes_dark  opção mais sombria para os outros chefes
+  abertura          vídeo de abertura (logo): 10 s com começo e fim, sincronizada às cenas; não é laço
   musica_prologo    calma, do prólogo do rio até chegar ao Coração da Floresta (mais baixa: -21 LUFS)
 Bruto em scripts/art-src/musica-chefes/<nome>.mp3 (pula o que já existe); depois o laço: os últimos 2,5 s são
 misturados por cima do começo (sem emenda audível quando a música volta ao início), um corte no início e no fim para
@@ -35,6 +36,13 @@ M = {
                     "chimes. Sparse, calm, hopeful and slightly mysterious, lots of space and silence between phrases so it "
                     "blends with natural forest sounds of birds, wind and water. No drums, no percussion, no choir, no vocals. "
                     "Seamless loop: no intro, no ending, no fade, same gentle mood at start and end.", 150000),
+ "abertura": ("Original short cinematic opening music for the title intro of a dark fantasy action RPG called Depthgate, exactly "
+              "10 seconds, perfectly timed to the picture. 0 to 2.5 s: a band of heroes walks through a dark ancient forest — a "
+              "low heroic horn motif over soft war drums and a rising string ostinato. 2.5 s: a glowing runic portal opens — "
+              "magical shimmer, harp glissando, celesta and choir swell. 5 s: monsters lurk in a torch-lit dungeon — the music "
+              "turns dark and menacing with deep brass, taiko hits and dissonant strings, building fast. 7.5 s: the game logo "
+              "appears — one massive orchestral and choir impact with a powerful final brass chord and big cymbal, then let it "
+              "ring and decay to silence by 10 s. Epic, punchy, no vocals with words, no lyrics.", 10500),
  "boss_guardia": ("Original tragic and furious final-act boss battle music for a dark fantasy RPG: a holy guardian corrupted by "
                   "the seals she swore to protect. 140 BPM, C minor. A haunting wordless female soprano lament soaring over a "
                   "violent hybrid orchestra, a sacred harp and celesta motif twisted into dissonance, massive choir chants, "
@@ -53,7 +61,8 @@ def dec(p):
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     return np.frombuffer(b, np.float32).reshape(-1, 2).copy()
 
-LUFS = {"musica_prologo": -21}
+LUFS = {"musica_prologo": -21, "abertura": -12}
+NOLOOP = {"abertura"}   # trilha com começo e fim (não é laço): só tira o silêncio do começo e normaliza
 def enc(a, p, lufs=-11):
     tmp = p + ".wav.raw"
     a.astype(np.float32).tofile(tmp)
@@ -64,7 +73,10 @@ def enc(a, p, lufs=-11):
 def laco(src, dst):
     a = dec(src)
     # tira silêncio do começo e do fim
-    e = np.abs(a).max(1); nz = np.where(e > 0.01)[0]; a = a[nz[0]:nz[-1] + 1]
+    e = np.abs(a).max(1); nz = np.where(e > 0.01)[0]
+    if os.path.basename(dst)[:-4] in NOLOOP:
+        a = a[nz[0]:]; enc(a, dst, LUFS.get(os.path.basename(dst)[:-4], -11)); return
+    a = a[nz[0]:nz[-1] + 1]
     n = int(XF * SR); head, tail = a[:n], a[-n:]
     t = np.linspace(0, 1, n, dtype=np.float32)[:, None]
     mix = tail * np.cos(t * np.pi / 2) + head * np.sin(t * np.pi / 2)   # potência constante

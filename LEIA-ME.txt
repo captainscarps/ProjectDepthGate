@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.269 · cache ded-web-v6.35.0-musica-prologo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.270 · cache ded-web-v6.35.1-musica-abertura)
+
+P216.270 — MÚSICA DO VÍDEO DE ABERTURA
+• abertura.mp3 (~11 s, ElevenLabs Music, scripts/gerar_musica_chefes.py abertura): pensada para as cenas do vídeo
+  assets/video/intro (heróis na floresta → portal de runas → monstros na masmorra → logo), com o impacto final
+  na entrada do logo e o som se desfazendo depois. Não é laço.
+• Só começa depois do toque/tecla em "CLIQUE OU PRESSIONE QUALQUER TECLA" e some junto com o vídeo, no fim dele ou
+  quando o jogador pula; depois entra a música do menu. Usa o o.music de __playVideos (ajustes.js embrulha a chamada
+  do vídeo "intro").
 
 P216.269 — MÚSICA CALMA DO PRÓLOGO ATÉ O CORAÇÃO DA FLORESTA
 • musica_prologo.mp3 (2min24, ElevenLabs Music, scripts/gerar_musica_chefes.py musica_prologo): harpa, violão de

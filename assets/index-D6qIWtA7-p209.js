@@ -32237,4 +32237,11 @@ __MUSMAP.prologo = "musica_prologo";
       this.time.addEvent({ delay: 400, loop: !0, callback: tick }); this.time.delayedCall(50, tick) } } catch (e) {}
     return r } }
 
+/* ══ p216.270: música do vídeo de abertura (logo) — abertura.mp3, 10 s sincronizados às cenas (heróis → portal →
+   monstros → logo). Só começa depois do toque/tecla em "CLIQUE OU PRESSIONE QUALQUER TECLA" e some junto com o vídeo:
+   no fim dele ou quando o jogador pula (usa o próprio o.music de __playVideos: toca em go(), desce em close()). */
+{ const PV0 = __playVideos; __playVideos = function (list, o = {}) {
+    try { if (Array.isArray(list) && list[0] === "assets/video/intro" && o.gate && !o.music) o = { ...o, music: "assets/audio/music/abertura.mp3", preferMp3: !0, musicLoop: !1, fadeOut: 650 } } catch (e) {}
+    return PV0.call(this, list, o) } }
+
 /*__AJUSTES__*/
