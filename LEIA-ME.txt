@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.260 · cache ded-web-v6.34.1-pecas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.261 · cache ded-web-v6.34.2-arai)
+
+P216.261 — PASSO DA ARAÍ MAIS FLUIDO
+• Andando de frente e de costas, os 8 quadros da Araí não tinham passo regular (pares quase iguais — ela parecia parar
+  — seguidos de saltos; de costas, os dois últimos seguravam a lança de outro jeito). Ficam 5 quadros de passo regular
+  em cada uma dessas linhas (scripts/ajustar_passo_arai.py); o jogo usa n quadros por linha (__HDIRS.shaman.n) e alonga
+  o passo de cada quadro para o ciclo cobrir a mesma distância (sem "trotar"). Diagonais, lados e corrida já estavam
+  regulares. A armadura única (Penas) tem passo regular nas 8 e continua com os 8 quadros (nu).
 
 P216.260 — PEÇAS DOS DESAFIOS COM ARTE NOVA
 • Braseiro, espelhos, pilares das runas (runa da cor de cada pilar), placa de pressão (solta e apertada, com o anel
