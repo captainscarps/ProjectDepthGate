@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.275 · cache ded-web-v6.35.6-chefe-final)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.276 · cache ded-web-v6.35.7-selo-guardia)
+
+P216.276 — GUARDIÃ E OBSERVADOR MAIS RESISTENTES · SELO DA GUARDIÃ
+• A Guardiã transformada (GUARDIAN_FALLEN) e o Observador recebem 35% menos dano (damageTakenMult ×0,65) e quase não
+  recuam com golpes (knockbackResist 0,95). Soma-se à vida/dano da p216.274/275.
+• Selo da Guardiã: ~3 s depois que ela se transforma, um clarão roxo envolve o herói e ela fala (dublada com a voz dela,
+  PT/EN; ES em texto): "Esses poderes que você usa nasceram da minha magia… e eu os tomo de volta. Agora lute só com o
+  seu aço." e "E não procure suas poções. Aqui dentro, nada cura você." A partir daí, até ela cair (ou o herói morrer,
+  ou a cena fechar): habilidades bloqueadas (Yh.prototype.tryUse), poções bloqueadas (Sd.prototype.usePotion e as da
+  Herborista na barra, __hbUse2), com o aviso "Selado pela Guardiã" / "Poções bloqueadas pela Guardiã" e a faixa
+  "HABILIDADES SELADAS · POÇÕES BLOQUEADAS" no topo. Ao vencê-la aparece "O selo se desfez".
+  ajustes.js (__gsStart); falas em scripts/guardia_final_lines.json (gravar_valdrak.py, voz "guardia").
 
 P216.275 — CHEFE FINAL MAIS DIFÍCIL
 • A Guardiã transformada (GUARDIAN_FALLEN, chefe final por enquanto; o Observador também, quando existir) ganha, além

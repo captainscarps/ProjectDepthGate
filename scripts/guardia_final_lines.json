@@ -1,0 +1,29 @@
+{
+ "speakers": {
+  "guardia": {
+   "name": [
+    "GUARDIÃ",
+    "GUARDIAN",
+    "GUARDIANA"
+   ],
+   "voice": "guardia"
+  }
+ },
+ "scenes": {
+  "g_selo": [
+   [
+    "guardia",
+    "Esses poderes que você usa nasceram da minha magia… e eu os tomo de volta. Agora lute só com o seu aço.",
+    "The powers you wield were born of my magic… and I take them back. Now fight with nothing but your steel.",
+    "Esos poderes nacieron de mi magia… y te los arrebato. Ahora lucha solo con tu acero."
+   ],
+   [
+    "guardia",
+    "E não procure suas poções. Aqui dentro, nada cura você.",
+    "And don't reach for your potions. In here, nothing heals you.",
+    "Y no busques tus pociones. Aquí dentro, nada te cura."
+   ]
+  ]
+ },
+ "ui": {}
+}

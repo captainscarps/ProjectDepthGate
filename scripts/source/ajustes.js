@@ -276,3 +276,53 @@ function __bossHarden(S, b, key) {
         this.events.on("update", U); this.events.once("shutdown", () => this.events.off("update", U)); U(0, 999) } } catch (e) {}
     return r } }
 
+
+/* p216.276 — Guardiã transformada e Observador mais resistentes (recebem 35% menos dano, quase não recuam).
+   Na luta contra a Guardiã ela sela as habilidades do herói e bloqueia as poções, e avisa com fala dublada. */
+const __GS_L1 = "Esses poderes que você usa nasceram da minha magia… e eu os tomo de volta. Agora lute só com o seu aço.",
+  __GS_L2 = "E não procure suas poções. Aqui dentro, nada cura você.";
+try {
+  Object.assign(__TR.en, { [__GS_L1]: "The powers you wield were born of my magic… and I take them back. Now fight with nothing but your steel.", [__GS_L2]: "And don't reach for your potions. In here, nothing heals you." });
+  __TR.es && Object.assign(__TR.es, { [__GS_L1]: "Esos poderes nacieron de mi magia… y te los arrebato. Ahora lucha solo con tu acero.", [__GS_L2]: "Y no busques tus pociones. Aquí dentro, nada te cura." });
+} catch (e) {}
+function __gsDeny(S, potion) {
+  const P = S?.player; if (!P || (S.__gsDenT || 0) > S.time.now) return !1; S.__gsDenT = S.time.now + 900;
+  S.effects?.floatText?.(P.x, P.y - 24, potion ? __L3("Poções bloqueadas pela Guardiã", "Potions blocked by the Guardian", "Pociones bloqueadas por la Guardiana") : __L3("Selado pela Guardiã", "Sealed by the Guardian", "Sellado por la Guardiana"), "#b07cff");
+  return !1;
+}
+function __gsBanner(S, on) {
+  try { S.__gsBan?.destroy(); S.__gsBan = null; if (!on) return;
+    const cam = S.cameras.main, z = cam.zoom || 1, t = S.add.text(cam.width / 2, (78 - cam.height / 2) / z + cam.height / 2, __L3("HABILIDADES SELADAS · POÇÕES BLOQUEADAS", "ABILITIES SEALED · POTIONS BLOCKED", "HABILIDADES SELLADAS · POCIONES BLOQUEADAS"),
+      { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "11px", color: "#d9b8ff", stroke: "#12061c", strokeThickness: 4 }).setOrigin(.5).setScrollFactor(0).setDepth(9500).setScale(1.4 / z).setResolution(2);
+    S.tweens.add({ targets: t, alpha: { from: 1, to: .55 }, duration: 900, yoyo: !0, repeat: -1 }); S.__gsBan = t } catch (e) {}
+}
+function __gsEnd(S) { if (!S?.__guardSeal) return; S.__guardSeal = !1; __gsBanner(S, !1);
+  const P = S.player; P && !P.dead && S.effects?.floatText?.(P.x, P.y - 28, __L3("O selo se desfez", "The seal is broken", "El sello se rompió"), "#8ae0b0") }
+function __gsStart(S, b) {
+  if (S.__guardSeal || S.__gsStarted) return; S.__gsStarted = 1; S.__gsGone = 0;
+  const say = (txt, next) => { if (!S.sys?.isActive?.() || b.dead || S.__gsGone) return; try { __say(S, b.x, b.y - 46, txt, "#d9b8ff", 6500, b) } catch (e) {}
+    let done = !1; const go = () => { if (done) return; done = !0; next && next() };
+    try { __dub(txt, go) } catch (e) { go() } setTimeout(go, 9500) };
+  setTimeout(() => {
+    if (!S.sys?.isActive?.() || b.dead || S.__gsGone) return;
+    S.__guardSeal = !0; __gsBanner(S, !0);
+    try { S.effects.burstTinted(S.player.x, S.player.y - 6, 0xa060ff, 22); S.effects.shockwaveRing?.(S.player.x, S.player.y, 26); S.cameras.main.flash(260, 120, 60, 200) } catch (e) {}
+    say(__GS_L1, () => setTimeout(() => say(__GS_L2), 400));
+  });
+  const off = () => __gsEnd(S), onDef = bb => { if (bb === b || bb?.typeKey === "GUARDIAN_FALLEN") off() };
+  S.game.events.on("boss:defeated", onDef);
+  const chk = () => { if (S.__guardSeal && (b.dead || S.player?.dead || S.boss !== b && !S.boss2)) off() };
+  S.events.on("update", chk);
+  S.events.once("shutdown", () => { S.game.events.off("boss:defeated", onDef); S.events.off("update", chk); S.__guardSeal = !1; S.__gsStarted = 0; S.__gsBan = null; S.__gsGone = 1 });
+}
+{ const SB2 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const b = SB2.apply(this, arguments);
+    try { const k = String(key);
+      for (const bb of [this.boss, this.boss2]) if (bb && (k === "GUARDIAN_FALLEN" || /^(THE_)?OBSERV/.test(k)) && !bb.__resist) {
+        bb.__resist = 1; bb.damageTakenMult = (bb.damageTakenMult || 1) * .65; bb.knockbackResist = Math.max(bb.knockbackResist || 0, .95);
+        bb.data_ && (bb.data_ = { ...bb.data_, knockbackResist: Math.max(bb.data_.knockbackResist || 0, .95) }) }
+      if (k === "GUARDIAN_FALLEN" && this.boss) __gsStart(this, this.boss);
+    } catch (e) { console.warn("[guardiã] selo", e) }
+    return b } }
+{ const TU = Yh.prototype.tryUse; Yh.prototype.tryUse = function () { const S = this.scene; if (S?.__guardSeal) return __gsDeny(S, !1); return TU.apply(this, arguments) } }
+{ const UP = Sd.prototype.usePotion; Sd.prototype.usePotion = function () { if (this.__guardSeal) return __gsDeny(this, !0); return UP.apply(this, arguments) } }
+try { const HU = __hbUse2; __hbUse2 = function (S) { if (S?.__guardSeal) return __gsDeny(S, !0); return HU.apply(this, arguments) } } catch (e) { console.warn("[guardiã] hotbar", e) }
