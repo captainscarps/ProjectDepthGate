@@ -32263,4 +32263,12 @@ setTimeout(() => { try { const AC0 = __ArcticPrologue.prototype.create; __Arctic
       this.events.once("shutdown", () => { window.removeEventListener("pointerdown", tap, !0); window.removeEventListener("keydown", tap, !0); window.removeEventListener("touchend", tap, !0) }) } } catch (e) {}
     return r } } catch (e) { console.warn("[prólogo] gancho", e) } }, 0);
 
+/* ══ p216.273: a música calma do começo ficava abafada pelos sons do rio (correnteza até 0,95, vento, deslize do
+   barco no barramento de ambiente, bem mais alto que o da música). A faixa toca com ganho 1,0 (as outras 0,55) e,
+   no prólogo de ida, os sons do rio ficam em 60% — continuam presentes, mas a música aparece. ═════════════════ */
+{ const MP0 = __musPlay; __musPlay = function (e, key) { const r = MP0.apply(this, arguments);
+    try { if (__MUSMAP[key] === "musica_prologo") { const tok = e.__fm; let n = 0; const up = () => { if (e.__fm !== tok) return; if (tok?.g) { tok.g.gain.cancelScheduledValues(e.ctx.currentTime); tok.g.gain.setTargetAtTime(1, e.ctx.currentTime, .4); return } ++n < 60 && setTimeout(up, 250) }; setTimeout(up, 300) } } catch (er) {}
+    return r } }
+setTimeout(() => { try { const G0 = __ArcticPrologue.prototype.gain; __ArcticPrologue.prototype.gain = function (n, v, tc) { return G0.call(this, n, this.scene.key === "ArcticPrologue" ? v * .6 : v, tc) } } catch (e) {} }, 0);
+
 /*__AJUSTES__*/

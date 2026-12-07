@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.272 · cache ded-web-v6.35.3-prologo-musica)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.273 · cache ded-web-v6.35.4-prologo-mix)
+
+P216.273 — MÚSICA DO BARCO ATÉ O CORAÇÃO DA FLORESTA AUDÍVEL
+• A música calma tocava, mas sumia por baixo dos sons do rio: correnteza (até 0,95), vento e deslize do barco vão no
+  barramento de ambiente, bem mais alto que o da música. Agora musica_prologo toca com ganho 1,0 (as outras faixas
+  usam 0,55; embrulho de __musPlay) no prólogo do barco e na Floresta de Eldervale até o Coração, e no prólogo de ida
+  os sons do rio ficam em 60% (__ArcticPrologue.prototype.gain). A volta pelo rio não mudou.
 
 P216.272 — MÚSICA DO PRÓLOGO GARANTIDA
 • Em alguns celulares a música do prólogo não tocava mesmo depois da p216.271. Agora o prólogo vigia a música a cada
