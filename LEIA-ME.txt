@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.263 · cache ded-web-v6.34.4-gaviao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.264 · cache ded-web-v6.34.5-feras)
+
+P216.264 — FORMA DE URSO DO DRUIDA CONSERTADA · ONÇA E URSO DO CAÇADOR
+• Forma de Urso (Druida): a folha do urso era liberada da memória 4 s depois de abrir a fase (limpeza-assets.js) e, na
+  hora de transformar, o Druida virava javali. As formas animais do Druida (urso, javali, lobisomem, tigre, pantera)
+  agora ficam carregadas, e se a do urso faltar ela é recarregada e entra (druida-formas.js).
+• Caçador ganhou duas feras para invocar (cacador-feras.js), feitas de desenhos que já existiam, só com cor nova
+  (scripts/build_onca_urso.py, sem créditos):
+  – Onça-Pintada (nível 5): a Pantera Negra do Druida em pelagem dourada com rosetas, remontada no formato de
+    companheiro → enemies/v2/hunter-onca.png. Rápida, morde forte, 16 s.
+  – Urso-Pardo (nível 10): o Urso Glacial em pelo marrom, sem os espinhos de gelo → enemies/v2/hunter-urso.png.
+    Lento, aguenta muito, patadas pesadas, 18 s.
+  Uma de cada por vez (podem estar junto com o lobo). Ícones: os da Forma de Onça e de Urso.
 
 P216.263 — GAVIÃO-REAL DA ARAÍ · CORRIDA DA MAGA VENDAVAL
 • O Espírito do Gavião-Real da Araí usava a águia do Druida. Agora é um gavião-real cinza e branco com as pontas das

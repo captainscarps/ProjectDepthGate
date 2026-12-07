@@ -29,7 +29,9 @@ function __dfSheet(sc, key) {
   const r = SH.apply(this, arguments);
   try {
     const S = this.scene, V = S.playerVisual;
-    if (V && (i?.id === "ET_BEAR" || i?.form === "urso")) { const k = __dfSheet(S, __DF_URSO); k && V.setSkin?.({ sheet: k }) }
+    if (V && (i?.id === "ET_BEAR" || i?.form === "urso")) { const k = __dfSheet(S, __DF_URSO);
+      if (k) V.setSkin?.({ sheet: k });
+      else if (typeof __hReload === "function") __hReload(S, __DF_URSO, () => { try { const k2 = __dfSheet(S, __DF_URSO); k2 && S.__form && V.setSkin?.({ sheet: k2 }) } catch (e) {} }) }   // p216.264: folha fora da memória → recarrega e troca
     const big = __DF_BIG[V?.animPrefix];
     if (V && big && !V.__dfBig) { V.__dfBig = V.mk2Scale; V.mk2Scale *= big }
     const E0 = S.__endForm;

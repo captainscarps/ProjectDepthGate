@@ -261,6 +261,9 @@ function __hFree(S) {
     // senão a pintura das direções/golpes perdia a fonte; e a folha única da armadura vestida
     for (let q = cur.replace(/-[^-]+$/, ""); q.length > `mk4b-${cls}`.length; q = q.replace(/-[^-]+$/, "")) keep.push(q);
     try { const u = __uniSheet(S.inventory?.equipment, cls); u && keep.push(u) } catch (e) {}
+    // p216.264: formas animais do Druida (urso, javali, lobisomem, tigre, pantera) ficam — liberadas, a Forma de Urso
+    // caía no desenho do javali (a folha do urso não existia mais na hora de transformar)
+    if (cls === "druid") keep.push("mk4b-druid-urso", "mk4b-druid-javali", "mk4b-druid-lobisomem", "mk4b-druid-tigre", "mk4b-druid-pantera");
     let n = 0;
     for (const k of __HDEF.keys()) { if (!k.startsWith(`mk4b-${cls}-`) || !S.textures.exists(k)) continue;
       if (k === `mk4b-${cls}` || keep.some(p => k === p || k.startsWith(p + "-"))) continue;
