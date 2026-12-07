@@ -182,8 +182,9 @@ try { typeof __QLIST !== "undefined" && !__QLIST.some(q => q.id === "navio") && 
    boss_guardia     a Guardiã transformada (GUARDIAN_FALLEN) — começa quando ela aparece no Castelo de Valdrak
    boss_observador  o Observador, chefe final ("observer-boss"; entra sozinho quando o chefe existir em Yt)
    As três são mais fortes (-11 LUFS) que as de exploração e emendam sem corte quando voltam ao início. */
-Object.assign(__MUSMAP, { "boss-ambience": "boss_chefes", "frost-boss-ambience": "boss_chefes", "dragon-boss-ambience": "boss_chefes",
-  "dragon-final-ambience": "boss_chefes", "guardia-boss": "boss_guardia", "observer-boss": "boss_observador", "observador-boss": "boss_observador" });
+/* p216.268: chefes comuns trocados pela versão mais sombria (boss_chefes_dark); boss_chefes fica guardada */
+Object.assign(__MUSMAP, { "boss-ambience": "boss_chefes_dark", "frost-boss-ambience": "boss_chefes_dark", "dragon-boss-ambience": "boss_chefes_dark",
+  "dragon-final-ambience": "boss_chefes_dark", "guardia-boss": "boss_guardia", "observer-boss": "boss_observador", "observador-boss": "boss_observador" });
 try { Yt.GUARDIAN_FALLEN && (Yt.GUARDIAN_FALLEN.music = "guardia-boss"); for (const k of Object.keys(Yt)) if (/^(THE_)?OBSERV/.test(k)) Yt[k].music = "observer-boss" } catch (e) {}
 { const SB0 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const b = SB0.apply(this, arguments);
     try { const m = key === "GUARDIAN_FALLEN" ? "guardia-boss" : /^(THE_)?OBSERV/.test(String(key)) ? "observer-boss" : null; if (m) { Yt[key] && (Yt[key].music = m); this.audioRef?.bossEntrance?.(m) } } catch (e) {}

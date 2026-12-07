@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.267 · cache ded-web-v6.34.8-musica-chefes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.268 · cache ded-web-v6.34.9-chefes-dark)
+
+P216.268 — MÚSICA DOS CHEFES COMUNS MAIS SOMBRIA
+• Os chefes comuns passam a tocar boss_chefes_dark.mp3 (1min34, 132 BPM): coro masculino grave em sílabas de latim,
+  contrabaixo e violoncelo, cordas dissonantes, tambores e tímpanos pesados, baixo industrial, correntes e sino de
+  igreja. Mesmo laço sem emenda e volume (-11 LUFS) das outras (scripts/gerar_musica_chefes.py boss_chefes_dark).
+  A boss_chefes.mp3 da p216.267 fica no repositório, sem uso. Guardiã e Observador não mudaram.
 
 P216.267 — MÚSICAS NOVAS DE LUTA CONTRA CHEFE
 • Três músicas instrumentais novas (ElevenLabs Music, scripts/gerar_musica_chefes.py; brutos em

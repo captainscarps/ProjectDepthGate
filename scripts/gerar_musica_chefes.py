@@ -3,6 +3,7 @@
   boss_observador   o Observador (chefe final)
   boss_guardia      a Guardiã transformada (GUARDIAN_FALLEN, Castelo de Valdrak)
   boss_chefes       os outros chefes (no lugar de dungeon_boss / dungeon_boss_2)
+  boss_chefes_dark  opção mais sombria para os outros chefes
 Bruto em scripts/art-src/musica-chefes/<nome>.mp3 (pula o que já existe); depois o laço: os últimos 2,5 s são
 misturados por cima do começo (sem emenda audível quando a música volta ao início), um corte no início e no fim para
 não ter silêncio, e o volume levado a -11 LUFS (mais forte que as músicas de exploração) → assets/audio/music/<nome>.mp3.
@@ -20,6 +21,12 @@ M = {
                  "taiko and war drums with relentless double-time percussion, aggressive staccato string ostinato, huge low "
                  "brass stabs and horn melody, distorted hybrid synth bass pulses, dark wordless male choir hits, metallic "
                  "anvil and cymbal accents. Heavy, powerful, urgent and impactful, a fight for your life. " + LOOP, 96000),
+ "boss_chefes_dark": ("Original very dark and menacing boss battle music for a gothic dark fantasy dungeon crawler, 132 BPM, C# minor. "
+                      "Ominous low male choir chanting in Latin-like syllables, deep bowed contrabass and cello ostinato, "
+                      "dissonant horror strings and string clusters, slow crushing taiko and giant timpani hits, heavy downtuned "
+                      "industrial sub-bass, rusty metallic scrapes and chains, a cold tolling church bell, occasional demonic brass "
+                      "swells. Gloomy, oppressive, sinister and heavy, like fighting an abomination in a cursed crypt, but still "
+                      "driving and intense for combat. " + LOOP, 96000),
  "boss_guardia": ("Original tragic and furious final-act boss battle music for a dark fantasy RPG: a holy guardian corrupted by "
                   "the seals she swore to protect. 140 BPM, C minor. A haunting wordless female soprano lament soaring over a "
                   "violent hybrid orchestra, a sacred harp and celesta motif twisted into dissonance, massive choir chants, "
