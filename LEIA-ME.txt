@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.274 · cache ded-web-v6.35.5-chefes-dificeis)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.275 · cache ded-web-v6.35.6-chefe-final)
+
+P216.275 — CHEFE FINAL MAIS DIFÍCIL
+• A Guardiã transformada (GUARDIAN_FALLEN, chefe final por enquanto; o Observador também, quando existir) ganha, além
+  do que a p216.274 já dava aos últimos chefes: vida ×1,6, dano ×1,3, ataques 15% mais seguidos e 15% mais velocidade.
+  No Castelo de Valdrak ela fica com cerca de 1.000 de vida (125 na tabela), dano ×3,8 e um ataque a cada ~0,6 s
+  (antes 1 s). ajustes.js, __bossHarden.
 
 P216.274 — MÚSICA MAIS ALTA, CHEFES MAIS DIFÍCEIS, CASTELO DE VALDRAK 2× E O CAVALEIRO NA LÍNGUA DA GUARDIÃ
 • Música: o canal de música usava 35% do que a barra de MÚSICA marca (ambiente-sons.js, p216.81); agora usa 80%

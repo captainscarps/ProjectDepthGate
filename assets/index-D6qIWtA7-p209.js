@@ -32288,10 +32288,15 @@ function __bossHarden(S, b, key) {
   let hp = 1.5, dmg = 1.35, cd = .87;
   if (endless) { const dp = Math.max(0, (+(S.game.registry.get("endless:run")?.depth ?? S.depth) || 1) - 1); hp = 1.9 * Math.min(1.8, 1 + .04 * dp); dmg = 1.5 * Math.min(1.5, 1 + .025 * dp); cd = .82 }
   if (last) { hp *= 1.35; dmg *= 1.2; cd *= .9 }
+  /* p216.275: chefe final (a Guardiã transformada; o Observador quando existir): mais ×1,6 de vida, ×1,3 de dano e
+     ataques 15% mais seguidos, e anda 15% mais rápido */
+  const fin = key === "GUARDIAN_FALLEN" || /^(THE_)?OBSERV/.test(String(key));
+  if (fin) { hp *= 1.6; dmg *= 1.3; cd *= .85 }
   b.maxHp = Math.round(b.maxHp * hp); b.hp = b.maxHp;
   b.bossDamageMult = (b.bossDamageMult || 1) * dmg;
   b.data_ = { ...b.data_, contactDamage: Math.max(1, Math.round((b.data_.contactDamage || 1) * dmg)), attackCooldownMs: Math.round((b.data_.attackCooldownMs || 2000) * cd) };
   b.attackCooldown = (b.attackCooldown || 0) * cd;
+  if (fin && b.data_.speed) b.data_.speed = Math.round(b.data_.speed * 1.15);
   try { S.game.events.emit("boss:hp", b.hp, b.maxHp, b.phase || 1) } catch (e) {}
 }
 { const SB1 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const b = SB1.apply(this, arguments);
