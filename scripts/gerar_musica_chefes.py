@@ -5,7 +5,7 @@
   boss_chefes       os outros chefes (no lugar de dungeon_boss / dungeon_boss_2)
   boss_chefes_dark  opção mais sombria para os outros chefes
   abertura          vídeo de abertura (logo): 10 s com começo e fim, sincronizada às cenas; não é laço
-  musica_prologo    calma, do prólogo do rio até chegar ao Coração da Floresta (mais baixa: -21 LUFS)
+  musica_prologo    calma, do prólogo do rio até chegar ao Coração da Floresta (mais baixa: -15 LUFS)
 Bruto em scripts/art-src/musica-chefes/<nome>.mp3 (pula o que já existe); depois o laço: os últimos 2,5 s são
 misturados por cima do começo (sem emenda audível quando a música volta ao início), um corte no início e no fim para
 não ter silêncio, e o volume levado a -11 LUFS (mais forte que as músicas de exploração) → assets/audio/music/<nome>.mp3.
@@ -61,7 +61,7 @@ def dec(p):
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     return np.frombuffer(b, np.float32).reshape(-1, 2).copy()
 
-LUFS = {"musica_prologo": -21, "abertura": -12}
+LUFS = {"musica_prologo": -15, "abertura": -12}   # p216.271: prólogo subiu de -21 para -15 (sumia no celular por baixo dos sons do rio)
 NOLOOP = {"abertura"}   # trilha com começo e fim (não é laço): só tira o silêncio do começo e normaliza
 def enc(a, p, lufs=-11):
     tmp = p + ".wav.raw"

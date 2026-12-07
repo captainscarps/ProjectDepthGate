@@ -32244,4 +32244,14 @@ __MUSMAP.prologo = "musica_prologo";
     try { if (Array.isArray(list) && list[0] === "assets/video/intro" && o.gate && !o.music) o = { ...o, music: "assets/audio/music/abertura.mp3", preferMp3: !0, musicLoop: !1, fadeOut: 650 } } catch (e) {}
     return PV0.call(this, list, o) } }
 
+/* ══ p216.271: prólogo do rio com as folhas de andar em todas as direções do herói ═════════════════════════════
+   O prólogo já sabia usar <herói>-dirs (andar para cima/baixo/diagonais), mas ninguém pedia essas folhas nele: elas
+   só são baixadas sob demanda pela fase (__heroNeed + __mmNeed). Num jogo novo o prólogo vem antes de qualquer fase,
+   então o herói andava sempre de perfil. Agora o prólogo (e a volta pelo rio) pede as folhas ao abrir. */
+/* o bloco do prólogo vem depois deste no pacote: instala no próximo ciclo, quando a classe já existe */
+setTimeout(() => { try { const AC0 = __ArcticPrologue.prototype.create; __ArcticPrologue.prototype.create = function () { const r = AC0.apply(this, arguments);
+    try { const cls = String(this.classId || this.scene.settings.data?.classId || "WARRIOR"), c = cls.toLowerCase();
+      window.__heroNeed?.(this, [cls.toUpperCase()]); __mmNeed(this, c); this.load.isLoading() || this.load.start() } catch (e) { console.warn("[prólogo] folhas", e) }
+    return r } } catch (e) { console.warn("[prólogo] gancho", e) } }, 0);
+
 /*__AJUSTES__*/

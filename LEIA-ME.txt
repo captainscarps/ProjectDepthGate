@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.270 · cache ded-web-v6.35.1-musica-abertura)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.271 · cache ded-web-v6.35.2-prologo-dirs)
+
+P216.271 — PRÓLOGO: MÚSICA AUDÍVEL E HERÓI ANDANDO EM TODAS AS DIREÇÕES
+• A música calma do prólogo estava a -21 LUFS e sumia por baixo dos sons do rio no celular; subiu para -15 LUFS
+  (mesmo arquivo bruto, só a normalização; scripts/gerar_musica_chefes.py musica_prologo).
+• No prólogo do rio o herói andava sempre de perfil num jogo novo: o prólogo sabia usar <herói>-dirs, mas essas folhas
+  só eram baixadas sob demanda pela fase, e o prólogo vem antes dela. Agora o prólogo (e a volta pelo rio) pede as
+  folhas ao abrir (__heroNeed + __mmNeed; scripts/source/ajustes.js, instalado num setTimeout porque o bloco do
+  prólogo fica depois do bloco de ajustes no pacote). Testado com a Ladina: andar para baixo e para cima com as folhas.
 
 P216.270 — MÚSICA DO VÍDEO DE ABERTURA
 • abertura.mp3 (~11 s, ElevenLabs Music, scripts/gerar_musica_chefes.py abertura): pensada para as cenas do vídeo
