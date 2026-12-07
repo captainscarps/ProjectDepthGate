@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.266 · cache ded-web-v6.34.7-corrida-skins)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.267 · cache ded-web-v6.34.8-musica-chefes)
+
+P216.267 — MÚSICAS NOVAS DE LUTA CONTRA CHEFE
+• Três músicas instrumentais novas (ElevenLabs Music, scripts/gerar_musica_chefes.py; brutos em
+  scripts/art-src/musica-chefes/), feitas para tocar em laço — os últimos 2,5 s se misturam ao começo, sem emenda — e
+  mais fortes que as de exploração (-11 LUFS, antes ~-15):
+  - boss_chefes.mp3 (1min34): todos os chefes comuns, no lugar de dungeon_boss/dungeon_boss_2 e das versões de gelo e
+    de dragão — tambores de guerra, cordas em staccato, metais graves, baixo sintetizado e coro.
+  - boss_guardia.mp3 (1min34): a Guardiã transformada (GUARDIAN_FALLEN), começa quando ela aparece em Valdrak —
+    lamento de soprano sem letra por cima de orquestra violenta, harpa sagrada distorcida, coro.
+  - boss_observador.mp3 (1min44): o Observador, chefe final — órgão de catedral, metais dissonantes, coro apocalíptico,
+    percussão incessante. Chave "observer-boss": o chefe ainda não existe; quando entrar em Yt (OBSERVER…) a música
+    toca sozinha.
+  Ligação em scripts/source/ajustes.js (__MUSMAP e Sd.prototype.spawnBoss). As antigas continuam no repositório.
 
 P216.266 — CORRIDA EM TODAS AS DIREÇÕES DE 9 SKINS · PONTA DA TRILHA DA ALDEIA
 • Corrida para baixo, para cima e nas diagonais das 9 skins que só tinham o andar: Berserker sem capacete (samurai),

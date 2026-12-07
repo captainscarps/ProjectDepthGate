@@ -176,3 +176,15 @@ try { typeof __QLIST !== "undefined" && !__QLIST.some(q => q.id === "navio") && 
       : v === 2 ? ["on", __L3("Volte à Doca do Refúgio e fale com o Capitão Scarps.", "Go back to the Refuge Dock and talk to Captain Scarps.", "Vuelve al Muelle del Refugio y habla con el Capitán Scarps.")]
       : ["on", __L3("Fale com o Capitão Scarps na Doca do Refúgio para voltar ao Corvo do Mar.", "Talk to Captain Scarps at the Refuge Dock to return to the Sea Raven.", "Habla con el Capitán Scarps en el Muelle del Refugio para volver al Cuervo del Mar.")];
   } }) } catch (e) { console.warn("[navio] missão", e) }
+
+/* ══ p216.267: músicas novas de luta contra chefe (ElevenLabs Music, scripts/gerar_musica_chefes.py) ══════════════
+   boss_chefes      todos os chefes comuns (no lugar de dungeon_boss / dungeon_boss_2 e das versões de gelo/dragão)
+   boss_guardia     a Guardiã transformada (GUARDIAN_FALLEN) — começa quando ela aparece no Castelo de Valdrak
+   boss_observador  o Observador, chefe final ("observer-boss"; entra sozinho quando o chefe existir em Yt)
+   As três são mais fortes (-11 LUFS) que as de exploração e emendam sem corte quando voltam ao início. */
+Object.assign(__MUSMAP, { "boss-ambience": "boss_chefes", "frost-boss-ambience": "boss_chefes", "dragon-boss-ambience": "boss_chefes",
+  "dragon-final-ambience": "boss_chefes", "guardia-boss": "boss_guardia", "observer-boss": "boss_observador", "observador-boss": "boss_observador" });
+try { Yt.GUARDIAN_FALLEN && (Yt.GUARDIAN_FALLEN.music = "guardia-boss"); for (const k of Object.keys(Yt)) if (/^(THE_)?OBSERV/.test(k)) Yt[k].music = "observer-boss" } catch (e) {}
+{ const SB0 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const b = SB0.apply(this, arguments);
+    try { const m = key === "GUARDIAN_FALLEN" ? "guardia-boss" : /^(THE_)?OBSERV/.test(String(key)) ? "observer-boss" : null; if (m) { Yt[key] && (Yt[key].music = m); this.audioRef?.bossEntrance?.(m) } } catch (e) {}
+    return b } }

@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Músicas de luta contra chefe (p216.267) — ElevenLabs Music (/v1/music), instrumentais e feitas para tocar em laço.
+  boss_observador   o Observador (chefe final)
+  boss_guardia      a Guardiã transformada (GUARDIAN_FALLEN, Castelo de Valdrak)
+  boss_chefes       os outros chefes (no lugar de dungeon_boss / dungeon_boss_2)
+Bruto em scripts/art-src/musica-chefes/<nome>.mp3 (pula o que já existe); depois o laço: os últimos 2,5 s são
+misturados por cima do começo (sem emenda audível quando a música volta ao início), um corte no início e no fim para
+não ter silêncio, e o volume levado a -11 LUFS (mais forte que as músicas de exploração) → assets/audio/music/<nome>.mp3.
+Chave: ELEVENLABS_API_KEY.  Uso: ELEVENLABS_API_KEY=... python3 scripts/gerar_musica_chefes.py [nome…]"""
+import json, os, subprocess, sys, urllib.request, urllib.error
+import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, "scripts/art-src/musica-chefes"); os.makedirs(RAW, exist_ok=True)
+OUT = os.path.join(ROOT, "assets/audio/music")
+LOOP = ("Seamless loop for a video game boss battle: no intro, no build-up, no fade-in, no fade-out and no ending, "
+        "full intensity from the first second to the last, so the end flows straight back into the start. "
+        "Instrumental only, no lyrics, no spoken words.")
+M = {
+ "boss_chefes": ("Original epic dark fantasy boss battle music for an action RPG dungeon crawler, 150 BPM, D minor. Thunderous "
+                 "taiko and war drums with relentless double-time percussion, aggressive staccato string ostinato, huge low "
+                 "brass stabs and horn melody, distorted hybrid synth bass pulses, dark wordless male choir hits, metallic "
+                 "anvil and cymbal accents. Heavy, powerful, urgent and impactful, a fight for your life. " + LOOP, 96000),
+ "boss_guardia": ("Original tragic and furious final-act boss battle music for a dark fantasy RPG: a holy guardian corrupted by "
+                  "the seals she swore to protect. 140 BPM, C minor. A haunting wordless female soprano lament soaring over a "
+                  "violent hybrid orchestra, a sacred harp and celesta motif twisted into dissonance, massive choir chants, "
+                  "pounding taiko and orchestral drums, furious tremolo strings, roaring low brass and booming sub hits. Epic, "
+                  "sorrowful and overwhelming at the same time. " + LOOP, 96000),
+ "boss_observador": ("Original final boss battle music for a dark fantasy RPG: an ancient cosmic eldritch god, a giant eye that "
+                     "watches from beyond the portals. 160 BPM, E Phrygian. Colossal cathedral pipe organ, dissonant brass "
+                     "clusters, huge apocalyptic choir chanting in an invented language, relentless orchestral and taiko "
+                     "percussion with blast beats, deep sub-bass drops and heartbeat thuds, eerie high violin glissandi and "
+                     "whispers of reversed sounds. Terrifying, monumental, climactic: the hardest fight of the game. " + LOOP, 110000),
+}
+K = os.environ.get("ELEVENLABS_API_KEY")
+SR, XF = 44100, 2.5
+
+def dec(p):
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(b, np.float32).reshape(-1, 2).copy()
+
+def enc(a, p):
+    tmp = p + ".wav.raw"
+    a.astype(np.float32).tofile(tmp)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", tmp,
+                    "-af", "loudnorm=I=-11:TP=-1.0:LRA=9", "-ar", str(SR), "-b:a", "192k", p], check=True)
+    os.remove(tmp)
+
+def laco(src, dst):
+    a = dec(src)
+    # tira silêncio do começo e do fim
+    e = np.abs(a).max(1); nz = np.where(e > 0.01)[0]; a = a[nz[0]:nz[-1] + 1]
+    n = int(XF * SR); head, tail = a[:n], a[-n:]
+    t = np.linspace(0, 1, n, dtype=np.float32)[:, None]
+    mix = tail * np.cos(t * np.pi / 2) + head * np.sin(t * np.pi / 2)   # potência constante
+    out = np.concatenate([mix, a[n:-n]])
+    enc(out, dst)
+
+for k, (p, ms) in M.items():
+    if sys.argv[1:] and k not in sys.argv[1:]: continue
+    raw = os.path.join(RAW, k + ".mp3")
+    if not os.path.exists(raw):
+        if not K: sys.exit("falta ELEVENLABS_API_KEY")
+        req = urllib.request.Request("https://api.elevenlabs.io/v1/music?output_format=mp3_44100_192", method="POST",
+            data=json.dumps({"prompt": p, "music_length_ms": ms, "model_id": "music_v1"}).encode(),
+            headers={"xi-api-key": K, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=900) as r: open(raw, "wb").write(r.read())
+        except urllib.error.HTTPError as e:
+            print(k, "ERRO", e.code, e.read()[:400]); sys.exit(1)
+    laco(raw, os.path.join(OUT, k + ".mp3"))
+    print(k, "ok", os.path.getsize(os.path.join(OUT, k + ".mp3")), flush=True)

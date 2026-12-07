@@ -30313,187 +30313,7 @@ if (typeof hh !== "undefined" && !hh.prototype.__dgCol) {
   }
 }
 /*__DRAGOES__*/
-/*__AJUSTES__*/
-/* ══ p216.168: Fenda Desafio ════════════════════════════════════════════════════════════════════════════════════
-   - Sem portais no meio: o gerador (o mesmo do Abismo) abria o portal de "descer mais fundo" ao limpar a sala de
-     saída. Na Fenda só existe o portal de volta ao Refúgio, e só depois dos 3 chefes (sem teleporte automático:
-     dá tempo de pegar o saque).
-   - Dificuldade pelo herói: além do nível (que o jogo já usava), o equipamento conta — média da raridade das peças
-     equipadas (comum 1 … lendário/relíquia 4). Cada ponto acima de comum soma +22% de vida e +15% de dano nos
-     inimigos e chefes da Fenda. */
-function __riftGear(S) { try { const eq = S.inventory?.equipment || {}, L = Object.values(eq).filter(Boolean); if (!L.length) return 1;
-  return L.reduce((a, it) => a + ({ COMMON: 1, UNCOMMON: 1.5, RARE: 2, EPIC: 3, LEGENDARY: 4, RELIC: 4.5, UNIQUE: 4 }[it.rarity] ?? 1), 0) / L.length } catch (e) { return 1 } }
-function __riftScale(S, n) { if (!S?.isRift || !n || n.__rfS) return; n.__rfS = 1; const g = Math.max(0, __riftGear(S) - 1);
-  n.maxHp = Math.round(n.maxHp * (1 + g * .22)); n.hp = n.maxHp; if (n.damage != null) n.damage = +(n.damage * (1 + g * .15)).toFixed(2); n.bossDamageMult = (n.bossDamageMult ?? 1) * (1 + g * .15) }
-{ const SE = Sd.prototype.spawnEnemy; Sd.prototype.spawnEnemy = function () { const n = SE.apply(this, arguments); try { __riftScale(this, n) } catch (e) {} return n } }
-{ const SB = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function () { const n = SB.apply(this, arguments); try { __riftScale(this, n); __riftScale(this, this.boss2) } catch (e) {} return n } }
-{ const P0 = rh.prototype.spawnEndlessPortal; rh.prototype.spawnEndlessPortal = function (i) { if (this.scene?.isRift) return; return P0.apply(this, arguments) } }
-{ const K0 = __onRiftBossKilled; __onRiftBossKilled = function (S, boss) {
-    // a versão original termina com teleporte automático em 4,5 s: o relógio é interceptado só nessa chamada
-    const tm = S.time, d0 = tm.delayedCall; tm.delayedCall = function (ms, fn, ...a) { if (ms === 4500) return null; return d0.call(this, ms, fn, ...a) };
-    try { K0.apply(this, arguments) } finally { tm.delayedCall = d0 }
-    if ((S.__riftBossesDefeated || 0) >= 3 && !S.__riftExit) { S.__riftExit = 1;
-      const z = S.add.zone(boss.x, boss.y + 12, 4, 4); z.interactLabel = __L3("Retornar ao Refúgio", "Return to the Refuge", "Volver al Refugio");
-      z.interact = () => { if (S.transitioning) return; __goLevel(S, "forest", { hubReturn: !0 }) }; S.dungeon.objects.push(z) } } }
-window.__dbgRift = (S, b) => __onRiftBossKilled(S, b);   // testes (scripts/qa)
 
-/* ══ p216.168: o Curtidor sai do Refúgio (pacote de arte diferente dos outros moradores) ═════════════════════════ */
-try { Fl.prototype.__hunter = function () { this.hunter = null } } catch (e) {}
-/* p216.173: a cena do Refúgio é reaproveitada — marcas de "já montado" precisam zerar a cada entrada (sem isto o
-   Scarps sumia da Doca na segunda visita ao Refúgio na mesma sessão, ex.: voltar do navio pelo menu) */
-{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { this.__tb = 0; this.__tbSpr = null; const r = C0.apply(this, arguments); try {
-    this.inters = (this.inters || []).filter(o => o.id !== "hunter");
-    const tx = __L3("CURTIDOR", "TANNER", "CURTIDOR"); for (const o of this.children.list) if (o.type === "Text" && o.text === tx) o.destroy();
-    for (const o of [...(this.labels || [])]) if (o?.text === tx) { o.destroy?.(); this.labels.splice(this.labels.indexOf(o), 1) }
-  } catch (e) {} return r } }
-
-/* ══ p216.168: missão do lenço/fita só pelo Farias — história de um herói apagado não passa para o próximo ═══
-   O estado das missões fica em depthgate:story:<slot> (Infinito: depthgate:story:e<slot>). O jogo só limpava a chave
-   da campanha ao começar um jogo novo; no Infinito, um herói novo no mesmo espaço herdava as missões do anterior
-   (a "A Primeira Espada" aparecia ativa sem conversar com o Farias). Agora apagar o herói ou criar um novo limpa. */
-function __stWipe(mode, sl) { try { localStorage.removeItem("depthgate:story:" + (mode === "endless" ? "e" : "") + sl) } catch (e) {} }
-{ const K0 = Kr; Kr = function (c = 1, i = "campaign") { __stWipe(i, c); return K0.apply(this, arguments) } }
-{ const E0 = $o.prototype.startEndlessRun; $o.prototype.startEndlessRun = function () { try { __stWipe("endless", this.game.registry.get("save:slot") ?? 1) } catch (e) {} return E0.apply(this, arguments) } }
-
-/* ══ p216.169: o Capitão Scarps na Doca — escapou do navio, que ficou só com as criaturas da fenda ══════════════
-   Ele pede ajuda para retomar o Corvo do Mar (n1_doca + n2_portal, dublados) e vai junto na missão, lutando ao lado do
-   herói (__nvMate em navio.js). Ao fechar a fenda o herói volta ao Refúgio e o Scarps fecha a história na Doca
-   (n8_volta, +500 de ouro). Arte provisória até o PixelLab. Só na campanha: o navio usa o herói e o espaço da
-   campanha. Estado: q_navio (1 = a caminho, 2 = navio salvo, 3 = conversa final feita). */
-function __tbRows(H, scene, skip) {
-  const L = (typeof NV_L !== "undefined" && NV_L?.scenes?.[scene]) || [], cls = String(H.game.registry.get("hub:classId") || H.classDef?.id || "WARRIOR");
-  const nm = (w) => { try { return __L3(...(NV_L.speakers[w]?.name || [w.toUpperCase(), w.toUpperCase(), w.toUpperCase()])) } catch (e) { return w.toUpperCase() } };
-  return L.filter((r, i) => !(skip || []).includes(i)).map(([w, pt, en, es]) => {
-    const t = __L3(pt, en, es);
-    if (w === "hero") return { name: String((typeof __HN !== "undefined" && __HN[cls]) || cls).toUpperCase(), por: "hero-" + cls.toLowerCase(), t };
-    if (w === "guardia") return { name: typeof __GN !== "undefined" ? __GN : "GUARDIÃ", por: "guardia", t };
-    return { name: nm(w), por: w === "scarps" ? "scarps" : "__none", t };
-  });
-}
-function __tbKey(H) { try { return __stKey(H) } catch (e) { return null } }
-function __tbSt(H) { try { const o = JSON.parse(localStorage.getItem(__tbKey(H)) || "{}"); return o.q_navio || 0 } catch (e) { return 0 } }
-function __tbSet(key, v) { try { const o = JSON.parse(localStorage.getItem(key) || "{}"); o.q_navio = v; localStorage.setItem(key, JSON.stringify(o)) } catch (e) {} }
-function __scarpsDock(H) {
-  const M = H.M, R = M?.dockRect; if (!R || H.__tb || !H.fromForest) return; H.__tb = 1;
-  const FO = M.feetOff || 0, X = R[0] + 215, Y = R[1] + 128 - FO - 10;
-  const SC = (t, e = "talk") => ({ name: __L3("CAPITÃO SCARPS", "CAPTAIN SCARPS", "CAPITÁN SCARPS"), por: "scarps", e, t });
-  const put = () => {
-    if (!H.sys.displayList || !H.textures.exists("nv-scarps")) return;
-    const s = H.add.image(X, Y, "nv-scarps").setOrigin(.5, .95).setScale(.35).setDepth(Y - FO);
-    H.tweens.add({ targets: s, scaleY: s.scaleY * 1.015, duration: 900, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
-    H.add.ellipse(X, Y - 2, 20, 5, 0, .3).setDepth(Y - FO - 1);
-    const mk = H.add.text(X, Y - 46, "!", { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "16px", color: "#ffd24a", stroke: "#1a120c", strokeThickness: 4 }).setOrigin(.5).setDepth(9101);
-    H.tweens.add({ targets: mk, y: mk.y - 4, duration: 500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
-    const upd = () => { const st = __tbSt(H); mk.setVisible(H.area === "out" && st <= 2); s.setFlipX(H.playerX < s.x) };
-    H.events.on("update", upd); H.events.once("shutdown", () => H.events.off("update", upd));
-    H.__tbSpr = s;
-    H.inters.push({ area: "out", id: "scarps", x: X, y: Y - 4, r: 28, label: __L3("CAPITÃO SCARPS", "CAPTAIN SCARPS", "CAPITÁN SCARPS"), desc: __L3("Conversar", "Talk", "Hablar"), act: () => {
-      if (H.__hubDlgO) return; const st = __tbSt(H), key = __tbKey(H), cls = String(H.game.registry.get("hub:classId") || "WARRIOR");
-      if (st === 2) { H.__hubDlg(__tbRows(H, "n8_volta"), () => { __tbSet(key, 3); let n = 500; try { n = __pqReward(H, 500) } catch (e) {} H.__say?.(X, Y - 60, __L3(`O CAPITÃO SCARPS TE DEU +${n} DE OURO`, `CAPTAIN SCARPS GAVE YOU +${n} GOLD`, `EL CAPITÁN SCARPS TE DIO +${n} DE ORO`), 3200, "#ffd27a") }); return }
-      if (st >= 3) { H.__hubDlg([SC(__L3("O Corvo está inteiro e a tripulação de volta a bordo. Se o mar te chamar, é só dizer.", "The Raven is whole and the crew is back aboard. If the sea ever calls you, just say the word.", "El Cuervo está entero y la tripulación de vuelta a bordo. Si el mar te llama, solo dilo."), "smile")]); return }
-      const go = () => { __tbSet(key, 1); H.game.registry.set("nv:key", key);
-        const cam = H.cameras.main; cam.fadeOut(500, 0, 0, 0); cam.once("camerafadeoutcomplete", () => { const sl = H.retSlot || H.game.registry.get("save:slot") || 1; H.game.registry.set("save:slot", sl); H.scene.stop("HubUI"); window.__navioNow?.(cls) }) };
-      if (st === 1) { H.__hubDlg([SC(__L3("O Corvo ainda está lá fora, cheio daquelas coisas. Quando estiver pronto, a Guardiã abre a passagem.", "The Raven is still out there, full of those things. When you're ready, the Guardian opens the way.", "El Cuervo sigue allá afuera, lleno de esas cosas. Cuando estés listo, la Guardiana abre el paso."))], go); return }
-      H.__hubDlg([...__tbRows(H, "n1_doca"), ...__tbRows(H, "n2_portal")], go);
-    } });
-  };
-  if (H.textures.exists("nv-scarps") && H.textures.exists("scarps-p-talk")) put();
-  else { H.textures.exists("nv-scarps") || H.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); H.textures.exists("scarps-p-talk") || H.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); H.load.once("complete", put); H.load.start() }
-}
-{ const I0 = Fl.prototype.__inters; Fl.prototype.__inters = function () { const r = I0.apply(this, arguments); try { __scarpsDock(this) } catch (e) { console.warn("[scarps-doca]", e) } return r } }
-/* fim do navio: a fenda fechada, o herói volta ao Refúgio e o Scarps fecha a história na Doca */
-{ const G0 = __nvGorgonEnd; __nvGorgonEnd = function (S) { const done = S.__nvSt?.go?.done; const r = G0.apply(this, arguments);
-    if (!done) { const t0 = { v: 0 }; const u = (tm, dms) => { if (S.__nvSt?.p !== 9 || S.__nvBack) return; t0.v += dms; if (t0.v < 6500) return;
-        S.events.off("update", u); const key = S.game.registry.get("nv:key"); key && __tbSet(key, 2); __nvSave(S); __nvToDock(S, 0) };
-      S.events.on("update", u); S.events.once("shutdown", () => S.events.off("update", u)) }
-    return r } }
-window.__dbgNvEnd = (S) => __nvGorgonEnd(S);   // testes (scripts/qa)
-/* a cena Game é reaproveitada: sem isto, depois do navio qualquer fase seguinte ainda se achava "navio" */
-{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; this.__riftExit = 0;
-    /* p216.174: "Continuar" com o herói no meio do navio volta para o navio, no último ponto de controle */
-    try { const d = this.scene.settings.data; if (d && !d.isNavio && !d.isDorfCave && !d.isRift && !d.endless && d.restore?.navioCp?.on && d.restore.navioCp.p < 9) {
-      Object.assign(d, { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: d.slot || this.game.registry.get("save:slot") || 1 }); this.game.registry.set("mode", "campaign") } } catch (e) {}
-    const r = C0.apply(this, arguments);
-    /* sai do Refúgio descansado: o navio começa com a vida cheia */
-    if (this.isNavio) { const full = () => { try { const P = this.player; if (P?.maxHp && !P.dead) { P.hp = P.maxHp; this.game.events.emit("hud:hp", P.hp, P.maxHp) } } catch (e) {} };
-      full(); this.time.delayedCall(60, full); this.time.delayedCall(600, full) }
-    return r } }
-
-/* ══ p216.170: navio — o herói entra com o nível e o equipamento da campanha (__navioNow passa o save); o salvamento
-   automático dentro do navio só atualiza ouro, inventário e experiência no save da campanha (como nas Cavernas Dorf),
-   sem gravar a fase "navio" como lugar de volta; morrer no navio leva de volta à Doca (o Scarps oferece de novo).
-   Saves já gravados com a fase "navio" voltam para o Coração da Floresta. */
-function __nvSave(S) {
-  try { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (!r.ok || !r.data) return !1;
-    let pl = null; try { pl = Wr(S).player } catch (e) {}
-    if (pl) r.data.player = { ...r.data.player, ...pl };
-    /* p216.174: ponto de controle do navio (some quando a missão termina) */
-    const nst = S.__nvSt; if (nst) { if (nst.p >= 9) delete r.data.navioCp; else if (nst.cp) r.data.navioCp = { p: nst.cp, on: !S.__nvBack, t: Date.now() } }
-    else { const st = S.stats || {}; for (const k of ["level", "xp", "gold"]) if (st[k] != null) r.data.player[k] = st[k]; if (S.inventory?.serialize) r.data.player.inventory = S.inventory.serialize() }
-    localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)); return !0 } catch (e) { return !1 }
-}
-{ const D0 = di; di = function (c) { if (c?.isNavio) return __nvSave(c); return D0.apply(this, arguments) } }
-{ const N0 = Dn; Dn = function () { const r = N0.apply(this, arguments); try { const c = r?.data?.campaign; if (c && (c.levelId === "navio" || c.levelId === "rift")) { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
-function __nvToDock(S, ms) {
-  if (S.__nvBack) return; S.__nvBack = 1;
-  /* caiu no navio: o ponto de controle fica, mas "Continuar" volta para a Doca (o Scarps leva de volta ao ponto) */
-  try { if ((S.__nvSt?.p ?? 9) < 9) { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (r?.ok && r.data?.navioCp) { r.data.navioCp.on = !1; localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)) } } } catch (e) {}
-  S.time.delayedCall(ms, () => { try { S.transitioning = !0; const sl = S.game.registry.get("save:slot") || 1; S.game.registry.set("hub:classId", S.classDef?.id || "WARRIOR"); S.game.registry.set("hub:fromForest", { slot: sl });
-    S.cameras.main.fadeOut(650, 0, 0, 0); S.cameras.main.once("camerafadeoutcomplete", () => { S.scene.stop("UI"); S.scene.start("Hub", { fromForest: !0, slot: sl }) }) } catch (e) { console.warn("[navio] doca", e) } });
-}
-{ const G0 = Sd.prototype.onGameOver; Sd.prototype.onGameOver = function () {
-    if (!this.isNavio) return G0.apply(this, arguments);
-    this.state = "navio_defeat";
-    this.game.events.emit("ui:banner", __L3("VOCÊ CAIU! O SCARPS TE ARRASTA DE VOLTA AO BOTE...", "YOU FELL! SCARPS DRAGS YOU BACK TO THE BOAT...", "¡CAÍSTE! SCARPS TE ARRASTRA DE VUELTA AL BOTE..."), "#e05a4a");
-    __nvToDock(this, 1800) } }
-window.__dbgNvSave = (S) => __nvSave(S);   // testes (scripts/qa)
-
-/* ══ p216.173: cópia de segurança dos heróis da campanha (só neste aparelho, chave "dg-bak:camp", fora da nuvem) ══
-   Cada save "dungeon-crawler:save:cN" atualiza a cópia do herói daquela classe (a de maior nível). Se um herói some
-   dos espaços sem ter sido apagado pela lixeira nem trocado por "Novo jogo" — como aconteceu quando o navio antigo
-   gravou um herói de nível 1 por cima do save —, ao abrir o menu principal ele volta para um espaço vazio. */
-{
-  const SP = Storage.prototype, S0 = SP.setItem, RX = /^dungeon-crawler:save:c(\d)$/, BK = "dg-bak:camp";
-  const getB = () => { try { return JSON.parse(localStorage.getItem(BK) || "{}") || {} } catch (e) { return {} } };
-  const putB = b => { try { S0.call(localStorage, BK, JSON.stringify(b)) } catch (e) {} };
-  SP.setItem = function (k, v) {
-    const r = S0.apply(this, arguments);
-    try { const m = this === window.localStorage && typeof k === "string" && k.match(RX); if (m) { const d = JSON.parse(v), c = d?.player?.classId, lv = +d?.player?.level || 1;
-      if (c) { const b = getB(), e = b[c]; if (!e || lv >= e.lvl) { b[c] = { slot: +m[1], lvl: lv, t: Date.now(), v }; putB(b) } } } } catch (e) {}
-    return r;
-  };
-  const forget = sl => { try { const d = JSON.parse(localStorage.getItem(Wt("campaign", sl)) || "null"), c = d?.player?.classId; if (c) { const b = getB(); delete b[c]; putB(b) } } catch (e) {} };
-  { const K0 = Kr; Kr = function (c = 1, i = "campaign") { i === "campaign" && forget(c); return K0.apply(this, arguments) } }
-  { const N0 = $o.prototype.__startNewGame; if (N0) $o.prototype.__startNewGame = function () { try { forget(this.game.registry.get("save:slot") ?? 1) } catch (e) {} return N0.apply(this, arguments) } }
-  window.__campBakRestore = function () {
-    const out = []; try { const b = getB(), have = new Set(), empty = [];
-      for (let n = 1; n <= 3; n++) { const raw = localStorage.getItem(Wt("campaign", n)); if (!raw) { empty.push(n); continue }
-        try { const d = JSON.parse(raw), c = d?.player?.classId, e = c && b[c];
-          /* mesmo herói, mas com 2+ níveis a menos sem "Novo jogo": foi gravado por cima — volta a cópia */
-          if (e?.v && e.slot === n && (+d.player.level || 1) + 2 <= e.lvl) { S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]) }
-          c && have.add(c) } catch (e) {} }
-      for (const [c, e] of Object.entries(b)) { if (have.has(c) || !e?.v) continue; const n = empty.shift(); if (!n) break;
-        S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]); console.warn(`[DEPTHGATE] herói ${c} (nível ${e.lvl}) tinha sumido dos saves da campanha — recuperado no espaço ${n}`) }
-    } catch (e) {} return out };
-  const C0 = $o.prototype.create;
-  $o.prototype.create = function () { let r0 = []; try { r0 = window.__campBakRestore() } catch (e) {} const r = C0.apply(this, arguments);
-    try { if (r0.length) this.time.delayedCall(600, () => { try { this.showModal?.(__L3("HERÓI RECUPERADO", "HERO RECOVERED", "HÉROE RECUPERADO"), r0.map(([c, n, l]) => __L3(`${__HN?.[c] || c} (nível ${l}) voltou para o espaço ${n} da campanha.`, `${__HN?.[c] || c} (level ${l}) is back in campaign slot ${n}.`, `${__HN?.[c] || c} (nivel ${l}) volvió al espacio ${n} de la campaña.`)).join("\n"), [{ label: "OK", action: () => {} }]) } catch (e) {} }) } catch (e) {}
-    return r }
-}
-/* ══ p216.175: a missão do navio no diário e no painel do canto ═════════════════════════════════════════════════════
-   Dentro do navio ela é a missão "do lugar" (here): o painel mostra o objetivo da etapa, e não outra missão qualquer. */
-try { typeof __QLIST !== "undefined" && !__QLIST.some(q => q.id === "navio") && __QLIST.push({ id: "navio",
-  get title() { return __L3("O Corvo do Mar", "The Sea Raven", "El Cuervo del Mar") },
-  here: (S) => !!(S?.isNavio && S.__nvSt && (S.__nvSt.p | 0) < 9),
-  st: (S) => {
-    if (S?.isNavio && S.__nvSt && (S.__nvSt.p | 0) < 9) return ["on", S.__nvArea || __L3("Retome o Corvo do Mar das criaturas da fenda.", "Take the Sea Raven back from the rift creatures.", "Recupera el Cuervo del Mar de las criaturas de la grieta.")];
-    let v = 0; try { const k = S?.game?.registry?.get?.("nv:key"); v = k ? (JSON.parse(localStorage.getItem(k) || "{}").q_navio || 0) : __tbSt(S) } catch (e) {}
-    return !v ? null : v >= 3 ? ["done", __L3("O Corvo do Mar está livre e o Capitão Scarps voltou ao leme.", "The Sea Raven is free and Captain Scarps is back at the helm.", "El Cuervo del Mar está libre y el Capitán Scarps volvió al timón.")]
-      : v === 2 ? ["on", __L3("Volte à Doca do Refúgio e fale com o Capitão Scarps.", "Go back to the Refuge Dock and talk to Captain Scarps.", "Vuelve al Muelle del Refugio y habla con el Capitán Scarps.")]
-      : ["on", __L3("Fale com o Capitão Scarps na Doca do Refúgio para voltar ao Corvo do Mar.", "Talk to Captain Scarps at the Refuge Dock to return to the Sea Raven.", "Habla con el Capitán Scarps en el Muelle del Refugio para volver al Cuervo del Mar.")];
-  } }) } catch (e) { console.warn("[navio] missão", e) }
-
-/*__AJUSTES__*/
 /*__MBV2__*/
 /* ══ p216.189: inimigos do vulcão com movimento de verdade ═════════════════════════════════════════════════════════
    As folhas mb-* (bruto de magma, perseguidor de brasas, espírito das cinzas, sábio dos cristais, besta meteórica, colosso
@@ -32208,3 +32028,196 @@ try { const RF = bd.prototype.refresh;
    demais. Fica no máximo um por sala (o primeiro da lista); os outros saem junto com a colisão deles. */
 try { for (const r of ki.bosque?.rooms || []) { let n = 0; r.decor = (r.decor || []).filter(d => d.tex !== "nb-decor13" || n++ < 1) } } catch (e) { console.warn("[bosque]", e) }
 /*__BOSQUEAJ__*/
+/*__AJUSTES__*/
+/* ══ p216.168: Fenda Desafio ════════════════════════════════════════════════════════════════════════════════════
+   - Sem portais no meio: o gerador (o mesmo do Abismo) abria o portal de "descer mais fundo" ao limpar a sala de
+     saída. Na Fenda só existe o portal de volta ao Refúgio, e só depois dos 3 chefes (sem teleporte automático:
+     dá tempo de pegar o saque).
+   - Dificuldade pelo herói: além do nível (que o jogo já usava), o equipamento conta — média da raridade das peças
+     equipadas (comum 1 … lendário/relíquia 4). Cada ponto acima de comum soma +22% de vida e +15% de dano nos
+     inimigos e chefes da Fenda. */
+function __riftGear(S) { try { const eq = S.inventory?.equipment || {}, L = Object.values(eq).filter(Boolean); if (!L.length) return 1;
+  return L.reduce((a, it) => a + ({ COMMON: 1, UNCOMMON: 1.5, RARE: 2, EPIC: 3, LEGENDARY: 4, RELIC: 4.5, UNIQUE: 4 }[it.rarity] ?? 1), 0) / L.length } catch (e) { return 1 } }
+function __riftScale(S, n) { if (!S?.isRift || !n || n.__rfS) return; n.__rfS = 1; const g = Math.max(0, __riftGear(S) - 1);
+  n.maxHp = Math.round(n.maxHp * (1 + g * .22)); n.hp = n.maxHp; if (n.damage != null) n.damage = +(n.damage * (1 + g * .15)).toFixed(2); n.bossDamageMult = (n.bossDamageMult ?? 1) * (1 + g * .15) }
+{ const SE = Sd.prototype.spawnEnemy; Sd.prototype.spawnEnemy = function () { const n = SE.apply(this, arguments); try { __riftScale(this, n) } catch (e) {} return n } }
+{ const SB = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function () { const n = SB.apply(this, arguments); try { __riftScale(this, n); __riftScale(this, this.boss2) } catch (e) {} return n } }
+{ const P0 = rh.prototype.spawnEndlessPortal; rh.prototype.spawnEndlessPortal = function (i) { if (this.scene?.isRift) return; return P0.apply(this, arguments) } }
+{ const K0 = __onRiftBossKilled; __onRiftBossKilled = function (S, boss) {
+    // a versão original termina com teleporte automático em 4,5 s: o relógio é interceptado só nessa chamada
+    const tm = S.time, d0 = tm.delayedCall; tm.delayedCall = function (ms, fn, ...a) { if (ms === 4500) return null; return d0.call(this, ms, fn, ...a) };
+    try { K0.apply(this, arguments) } finally { tm.delayedCall = d0 }
+    if ((S.__riftBossesDefeated || 0) >= 3 && !S.__riftExit) { S.__riftExit = 1;
+      const z = S.add.zone(boss.x, boss.y + 12, 4, 4); z.interactLabel = __L3("Retornar ao Refúgio", "Return to the Refuge", "Volver al Refugio");
+      z.interact = () => { if (S.transitioning) return; __goLevel(S, "forest", { hubReturn: !0 }) }; S.dungeon.objects.push(z) } } }
+window.__dbgRift = (S, b) => __onRiftBossKilled(S, b);   // testes (scripts/qa)
+
+/* ══ p216.168: o Curtidor sai do Refúgio (pacote de arte diferente dos outros moradores) ═════════════════════════ */
+try { Fl.prototype.__hunter = function () { this.hunter = null } } catch (e) {}
+/* p216.173: a cena do Refúgio é reaproveitada — marcas de "já montado" precisam zerar a cada entrada (sem isto o
+   Scarps sumia da Doca na segunda visita ao Refúgio na mesma sessão, ex.: voltar do navio pelo menu) */
+{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { this.__tb = 0; this.__tbSpr = null; const r = C0.apply(this, arguments); try {
+    this.inters = (this.inters || []).filter(o => o.id !== "hunter");
+    const tx = __L3("CURTIDOR", "TANNER", "CURTIDOR"); for (const o of this.children.list) if (o.type === "Text" && o.text === tx) o.destroy();
+    for (const o of [...(this.labels || [])]) if (o?.text === tx) { o.destroy?.(); this.labels.splice(this.labels.indexOf(o), 1) }
+  } catch (e) {} return r } }
+
+/* ══ p216.168: missão do lenço/fita só pelo Farias — história de um herói apagado não passa para o próximo ═══
+   O estado das missões fica em depthgate:story:<slot> (Infinito: depthgate:story:e<slot>). O jogo só limpava a chave
+   da campanha ao começar um jogo novo; no Infinito, um herói novo no mesmo espaço herdava as missões do anterior
+   (a "A Primeira Espada" aparecia ativa sem conversar com o Farias). Agora apagar o herói ou criar um novo limpa. */
+function __stWipe(mode, sl) { try { localStorage.removeItem("depthgate:story:" + (mode === "endless" ? "e" : "") + sl) } catch (e) {} }
+{ const K0 = Kr; Kr = function (c = 1, i = "campaign") { __stWipe(i, c); return K0.apply(this, arguments) } }
+{ const E0 = $o.prototype.startEndlessRun; $o.prototype.startEndlessRun = function () { try { __stWipe("endless", this.game.registry.get("save:slot") ?? 1) } catch (e) {} return E0.apply(this, arguments) } }
+
+/* ══ p216.169: o Capitão Scarps na Doca — escapou do navio, que ficou só com as criaturas da fenda ══════════════
+   Ele pede ajuda para retomar o Corvo do Mar (n1_doca + n2_portal, dublados) e vai junto na missão, lutando ao lado do
+   herói (__nvMate em navio.js). Ao fechar a fenda o herói volta ao Refúgio e o Scarps fecha a história na Doca
+   (n8_volta, +500 de ouro). Arte provisória até o PixelLab. Só na campanha: o navio usa o herói e o espaço da
+   campanha. Estado: q_navio (1 = a caminho, 2 = navio salvo, 3 = conversa final feita). */
+function __tbRows(H, scene, skip) {
+  const L = (typeof NV_L !== "undefined" && NV_L?.scenes?.[scene]) || [], cls = String(H.game.registry.get("hub:classId") || H.classDef?.id || "WARRIOR");
+  const nm = (w) => { try { return __L3(...(NV_L.speakers[w]?.name || [w.toUpperCase(), w.toUpperCase(), w.toUpperCase()])) } catch (e) { return w.toUpperCase() } };
+  return L.filter((r, i) => !(skip || []).includes(i)).map(([w, pt, en, es]) => {
+    const t = __L3(pt, en, es);
+    if (w === "hero") return { name: String((typeof __HN !== "undefined" && __HN[cls]) || cls).toUpperCase(), por: "hero-" + cls.toLowerCase(), t };
+    if (w === "guardia") return { name: typeof __GN !== "undefined" ? __GN : "GUARDIÃ", por: "guardia", t };
+    return { name: nm(w), por: w === "scarps" ? "scarps" : "__none", t };
+  });
+}
+function __tbKey(H) { try { return __stKey(H) } catch (e) { return null } }
+function __tbSt(H) { try { const o = JSON.parse(localStorage.getItem(__tbKey(H)) || "{}"); return o.q_navio || 0 } catch (e) { return 0 } }
+function __tbSet(key, v) { try { const o = JSON.parse(localStorage.getItem(key) || "{}"); o.q_navio = v; localStorage.setItem(key, JSON.stringify(o)) } catch (e) {} }
+function __scarpsDock(H) {
+  const M = H.M, R = M?.dockRect; if (!R || H.__tb || !H.fromForest) return; H.__tb = 1;
+  const FO = M.feetOff || 0, X = R[0] + 215, Y = R[1] + 128 - FO - 10;
+  const SC = (t, e = "talk") => ({ name: __L3("CAPITÃO SCARPS", "CAPTAIN SCARPS", "CAPITÁN SCARPS"), por: "scarps", e, t });
+  const put = () => {
+    if (!H.sys.displayList || !H.textures.exists("nv-scarps")) return;
+    const s = H.add.image(X, Y, "nv-scarps").setOrigin(.5, .95).setScale(.35).setDepth(Y - FO);
+    H.tweens.add({ targets: s, scaleY: s.scaleY * 1.015, duration: 900, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+    H.add.ellipse(X, Y - 2, 20, 5, 0, .3).setDepth(Y - FO - 1);
+    const mk = H.add.text(X, Y - 46, "!", { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "16px", color: "#ffd24a", stroke: "#1a120c", strokeThickness: 4 }).setOrigin(.5).setDepth(9101);
+    H.tweens.add({ targets: mk, y: mk.y - 4, duration: 500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+    const upd = () => { const st = __tbSt(H); mk.setVisible(H.area === "out" && st <= 2); s.setFlipX(H.playerX < s.x) };
+    H.events.on("update", upd); H.events.once("shutdown", () => H.events.off("update", upd));
+    H.__tbSpr = s;
+    H.inters.push({ area: "out", id: "scarps", x: X, y: Y - 4, r: 28, label: __L3("CAPITÃO SCARPS", "CAPTAIN SCARPS", "CAPITÁN SCARPS"), desc: __L3("Conversar", "Talk", "Hablar"), act: () => {
+      if (H.__hubDlgO) return; const st = __tbSt(H), key = __tbKey(H), cls = String(H.game.registry.get("hub:classId") || "WARRIOR");
+      if (st === 2) { H.__hubDlg(__tbRows(H, "n8_volta"), () => { __tbSet(key, 3); let n = 500; try { n = __pqReward(H, 500) } catch (e) {} H.__say?.(X, Y - 60, __L3(`O CAPITÃO SCARPS TE DEU +${n} DE OURO`, `CAPTAIN SCARPS GAVE YOU +${n} GOLD`, `EL CAPITÁN SCARPS TE DIO +${n} DE ORO`), 3200, "#ffd27a") }); return }
+      if (st >= 3) { H.__hubDlg([SC(__L3("O Corvo está inteiro e a tripulação de volta a bordo. Se o mar te chamar, é só dizer.", "The Raven is whole and the crew is back aboard. If the sea ever calls you, just say the word.", "El Cuervo está entero y la tripulación de vuelta a bordo. Si el mar te llama, solo dilo."), "smile")]); return }
+      const go = () => { __tbSet(key, 1); H.game.registry.set("nv:key", key);
+        const cam = H.cameras.main; cam.fadeOut(500, 0, 0, 0); cam.once("camerafadeoutcomplete", () => { const sl = H.retSlot || H.game.registry.get("save:slot") || 1; H.game.registry.set("save:slot", sl); H.scene.stop("HubUI"); window.__navioNow?.(cls) }) };
+      if (st === 1) { H.__hubDlg([SC(__L3("O Corvo ainda está lá fora, cheio daquelas coisas. Quando estiver pronto, a Guardiã abre a passagem.", "The Raven is still out there, full of those things. When you're ready, the Guardian opens the way.", "El Cuervo sigue allá afuera, lleno de esas cosas. Cuando estés listo, la Guardiana abre el paso."))], go); return }
+      H.__hubDlg([...__tbRows(H, "n1_doca"), ...__tbRows(H, "n2_portal")], go);
+    } });
+  };
+  if (H.textures.exists("nv-scarps") && H.textures.exists("scarps-p-talk")) put();
+  else { H.textures.exists("nv-scarps") || H.load.image("nv-scarps", "assets/pixel-art/navio/scarps-prov.png"); H.textures.exists("scarps-p-talk") || H.load.image("scarps-p-talk", "assets/pixel-art/navio/scarps-p-talk.png"); H.load.once("complete", put); H.load.start() }
+}
+{ const I0 = Fl.prototype.__inters; Fl.prototype.__inters = function () { const r = I0.apply(this, arguments); try { __scarpsDock(this) } catch (e) { console.warn("[scarps-doca]", e) } return r } }
+/* fim do navio: a fenda fechada, o herói volta ao Refúgio e o Scarps fecha a história na Doca */
+{ const G0 = __nvGorgonEnd; __nvGorgonEnd = function (S) { const done = S.__nvSt?.go?.done; const r = G0.apply(this, arguments);
+    if (!done) { const t0 = { v: 0 }; const u = (tm, dms) => { if (S.__nvSt?.p !== 9 || S.__nvBack) return; t0.v += dms; if (t0.v < 6500) return;
+        S.events.off("update", u); const key = S.game.registry.get("nv:key"); key && __tbSet(key, 2); __nvSave(S); __nvToDock(S, 0) };
+      S.events.on("update", u); S.events.once("shutdown", () => S.events.off("update", u)) }
+    return r } }
+window.__dbgNvEnd = (S) => __nvGorgonEnd(S);   // testes (scripts/qa)
+/* a cena Game é reaproveitada: sem isto, depois do navio qualquer fase seguinte ainda se achava "navio" */
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { this.isNavio = !1; this.__nvBack = 0; this.__riftExit = 0;
+    /* p216.174: "Continuar" com o herói no meio do navio volta para o navio, no último ponto de controle */
+    try { const d = this.scene.settings.data; if (d && !d.isNavio && !d.isDorfCave && !d.isRift && !d.endless && d.restore?.navioCp?.on && d.restore.navioCp.p < 9) {
+      Object.assign(d, { isNavio: !0, originMode: "campaign", endless: !1, depth: 1, slot: d.slot || this.game.registry.get("save:slot") || 1 }); this.game.registry.set("mode", "campaign") } } catch (e) {}
+    const r = C0.apply(this, arguments);
+    /* sai do Refúgio descansado: o navio começa com a vida cheia */
+    if (this.isNavio) { const full = () => { try { const P = this.player; if (P?.maxHp && !P.dead) { P.hp = P.maxHp; this.game.events.emit("hud:hp", P.hp, P.maxHp) } } catch (e) {} };
+      full(); this.time.delayedCall(60, full); this.time.delayedCall(600, full) }
+    return r } }
+
+/* ══ p216.170: navio — o herói entra com o nível e o equipamento da campanha (__navioNow passa o save); o salvamento
+   automático dentro do navio só atualiza ouro, inventário e experiência no save da campanha (como nas Cavernas Dorf),
+   sem gravar a fase "navio" como lugar de volta; morrer no navio leva de volta à Doca (o Scarps oferece de novo).
+   Saves já gravados com a fase "navio" voltam para o Coração da Floresta. */
+function __nvSave(S) {
+  try { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (!r.ok || !r.data) return !1;
+    let pl = null; try { pl = Wr(S).player } catch (e) {}
+    if (pl) r.data.player = { ...r.data.player, ...pl };
+    /* p216.174: ponto de controle do navio (some quando a missão termina) */
+    const nst = S.__nvSt; if (nst) { if (nst.p >= 9) delete r.data.navioCp; else if (nst.cp) r.data.navioCp = { p: nst.cp, on: !S.__nvBack, t: Date.now() } }
+    else { const st = S.stats || {}; for (const k of ["level", "xp", "gold"]) if (st[k] != null) r.data.player[k] = st[k]; if (S.inventory?.serialize) r.data.player.inventory = S.inventory.serialize() }
+    localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)); return !0 } catch (e) { return !1 }
+}
+{ const D0 = di; di = function (c) { if (c?.isNavio) return __nvSave(c); return D0.apply(this, arguments) } }
+{ const N0 = Dn; Dn = function () { const r = N0.apply(this, arguments); try { const c = r?.data?.campaign; if (c && (c.levelId === "navio" || c.levelId === "rift")) { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
+function __nvToDock(S, ms) {
+  if (S.__nvBack) return; S.__nvBack = 1;
+  /* caiu no navio: o ponto de controle fica, mas "Continuar" volta para a Doca (o Scarps leva de volta ao ponto) */
+  try { if ((S.__nvSt?.p ?? 9) < 9) { const sl = S.game.registry.get("save:slot") || 1, r = Dn(sl); if (r?.ok && r.data?.navioCp) { r.data.navioCp.on = !1; localStorage.setItem(Wt("campaign", sl), JSON.stringify(r.data)) } } } catch (e) {}
+  S.time.delayedCall(ms, () => { try { S.transitioning = !0; const sl = S.game.registry.get("save:slot") || 1; S.game.registry.set("hub:classId", S.classDef?.id || "WARRIOR"); S.game.registry.set("hub:fromForest", { slot: sl });
+    S.cameras.main.fadeOut(650, 0, 0, 0); S.cameras.main.once("camerafadeoutcomplete", () => { S.scene.stop("UI"); S.scene.start("Hub", { fromForest: !0, slot: sl }) }) } catch (e) { console.warn("[navio] doca", e) } });
+}
+{ const G0 = Sd.prototype.onGameOver; Sd.prototype.onGameOver = function () {
+    if (!this.isNavio) return G0.apply(this, arguments);
+    this.state = "navio_defeat";
+    this.game.events.emit("ui:banner", __L3("VOCÊ CAIU! O SCARPS TE ARRASTA DE VOLTA AO BOTE...", "YOU FELL! SCARPS DRAGS YOU BACK TO THE BOAT...", "¡CAÍSTE! SCARPS TE ARRASTRA DE VUELTA AL BOTE..."), "#e05a4a");
+    __nvToDock(this, 1800) } }
+window.__dbgNvSave = (S) => __nvSave(S);   // testes (scripts/qa)
+
+/* ══ p216.173: cópia de segurança dos heróis da campanha (só neste aparelho, chave "dg-bak:camp", fora da nuvem) ══
+   Cada save "dungeon-crawler:save:cN" atualiza a cópia do herói daquela classe (a de maior nível). Se um herói some
+   dos espaços sem ter sido apagado pela lixeira nem trocado por "Novo jogo" — como aconteceu quando o navio antigo
+   gravou um herói de nível 1 por cima do save —, ao abrir o menu principal ele volta para um espaço vazio. */
+{
+  const SP = Storage.prototype, S0 = SP.setItem, RX = /^dungeon-crawler:save:c(\d)$/, BK = "dg-bak:camp";
+  const getB = () => { try { return JSON.parse(localStorage.getItem(BK) || "{}") || {} } catch (e) { return {} } };
+  const putB = b => { try { S0.call(localStorage, BK, JSON.stringify(b)) } catch (e) {} };
+  SP.setItem = function (k, v) {
+    const r = S0.apply(this, arguments);
+    try { const m = this === window.localStorage && typeof k === "string" && k.match(RX); if (m) { const d = JSON.parse(v), c = d?.player?.classId, lv = +d?.player?.level || 1;
+      if (c) { const b = getB(), e = b[c]; if (!e || lv >= e.lvl) { b[c] = { slot: +m[1], lvl: lv, t: Date.now(), v }; putB(b) } } } } catch (e) {}
+    return r;
+  };
+  const forget = sl => { try { const d = JSON.parse(localStorage.getItem(Wt("campaign", sl)) || "null"), c = d?.player?.classId; if (c) { const b = getB(); delete b[c]; putB(b) } } catch (e) {} };
+  { const K0 = Kr; Kr = function (c = 1, i = "campaign") { i === "campaign" && forget(c); return K0.apply(this, arguments) } }
+  { const N0 = $o.prototype.__startNewGame; if (N0) $o.prototype.__startNewGame = function () { try { forget(this.game.registry.get("save:slot") ?? 1) } catch (e) {} return N0.apply(this, arguments) } }
+  window.__campBakRestore = function () {
+    const out = []; try { const b = getB(), have = new Set(), empty = [];
+      for (let n = 1; n <= 3; n++) { const raw = localStorage.getItem(Wt("campaign", n)); if (!raw) { empty.push(n); continue }
+        try { const d = JSON.parse(raw), c = d?.player?.classId, e = c && b[c];
+          /* mesmo herói, mas com 2+ níveis a menos sem "Novo jogo": foi gravado por cima — volta a cópia */
+          if (e?.v && e.slot === n && (+d.player.level || 1) + 2 <= e.lvl) { S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]) }
+          c && have.add(c) } catch (e) {} }
+      for (const [c, e] of Object.entries(b)) { if (have.has(c) || !e?.v) continue; const n = empty.shift(); if (!n) break;
+        S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]); console.warn(`[DEPTHGATE] herói ${c} (nível ${e.lvl}) tinha sumido dos saves da campanha — recuperado no espaço ${n}`) }
+    } catch (e) {} return out };
+  const C0 = $o.prototype.create;
+  $o.prototype.create = function () { let r0 = []; try { r0 = window.__campBakRestore() } catch (e) {} const r = C0.apply(this, arguments);
+    try { if (r0.length) this.time.delayedCall(600, () => { try { this.showModal?.(__L3("HERÓI RECUPERADO", "HERO RECOVERED", "HÉROE RECUPERADO"), r0.map(([c, n, l]) => __L3(`${__HN?.[c] || c} (nível ${l}) voltou para o espaço ${n} da campanha.`, `${__HN?.[c] || c} (level ${l}) is back in campaign slot ${n}.`, `${__HN?.[c] || c} (nivel ${l}) volvió al espacio ${n} de la campaña.`)).join("\n"), [{ label: "OK", action: () => {} }]) } catch (e) {} }) } catch (e) {}
+    return r }
+}
+/* ══ p216.175: a missão do navio no diário e no painel do canto ═════════════════════════════════════════════════════
+   Dentro do navio ela é a missão "do lugar" (here): o painel mostra o objetivo da etapa, e não outra missão qualquer. */
+try { typeof __QLIST !== "undefined" && !__QLIST.some(q => q.id === "navio") && __QLIST.push({ id: "navio",
+  get title() { return __L3("O Corvo do Mar", "The Sea Raven", "El Cuervo del Mar") },
+  here: (S) => !!(S?.isNavio && S.__nvSt && (S.__nvSt.p | 0) < 9),
+  st: (S) => {
+    if (S?.isNavio && S.__nvSt && (S.__nvSt.p | 0) < 9) return ["on", S.__nvArea || __L3("Retome o Corvo do Mar das criaturas da fenda.", "Take the Sea Raven back from the rift creatures.", "Recupera el Cuervo del Mar de las criaturas de la grieta.")];
+    let v = 0; try { const k = S?.game?.registry?.get?.("nv:key"); v = k ? (JSON.parse(localStorage.getItem(k) || "{}").q_navio || 0) : __tbSt(S) } catch (e) {}
+    return !v ? null : v >= 3 ? ["done", __L3("O Corvo do Mar está livre e o Capitão Scarps voltou ao leme.", "The Sea Raven is free and Captain Scarps is back at the helm.", "El Cuervo del Mar está libre y el Capitán Scarps volvió al timón.")]
+      : v === 2 ? ["on", __L3("Volte à Doca do Refúgio e fale com o Capitão Scarps.", "Go back to the Refuge Dock and talk to Captain Scarps.", "Vuelve al Muelle del Refugio y habla con el Capitán Scarps.")]
+      : ["on", __L3("Fale com o Capitão Scarps na Doca do Refúgio para voltar ao Corvo do Mar.", "Talk to Captain Scarps at the Refuge Dock to return to the Sea Raven.", "Habla con el Capitán Scarps en el Muelle del Refugio para volver al Cuervo del Mar.")];
+  } }) } catch (e) { console.warn("[navio] missão", e) }
+
+/* ══ p216.267: músicas novas de luta contra chefe (ElevenLabs Music, scripts/gerar_musica_chefes.py) ══════════════
+   boss_chefes      todos os chefes comuns (no lugar de dungeon_boss / dungeon_boss_2 e das versões de gelo/dragão)
+   boss_guardia     a Guardiã transformada (GUARDIAN_FALLEN) — começa quando ela aparece no Castelo de Valdrak
+   boss_observador  o Observador, chefe final ("observer-boss"; entra sozinho quando o chefe existir em Yt)
+   As três são mais fortes (-11 LUFS) que as de exploração e emendam sem corte quando voltam ao início. */
+Object.assign(__MUSMAP, { "boss-ambience": "boss_chefes", "frost-boss-ambience": "boss_chefes", "dragon-boss-ambience": "boss_chefes",
+  "dragon-final-ambience": "boss_chefes", "guardia-boss": "boss_guardia", "observer-boss": "boss_observador", "observador-boss": "boss_observador" });
+try { Yt.GUARDIAN_FALLEN && (Yt.GUARDIAN_FALLEN.music = "guardia-boss"); for (const k of Object.keys(Yt)) if (/^(THE_)?OBSERV/.test(k)) Yt[k].music = "observer-boss" } catch (e) {}
+{ const SB0 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const b = SB0.apply(this, arguments);
+    try { const m = key === "GUARDIAN_FALLEN" ? "guardia-boss" : /^(THE_)?OBSERV/.test(String(key)) ? "observer-boss" : null; if (m) { Yt[key] && (Yt[key].music = m); this.audioRef?.bossEntrance?.(m) } } catch (e) {}
+    return b } }
+
+/*__AJUSTES__*/
