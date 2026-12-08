@@ -30,6 +30,12 @@ function __goreTex(S) {
   blob("gore-s0", 32, 9, 11); blob("gore-s1", 32, 12, 47); blob("gore-s2", 32, 7, 83); blob("gore-s3", 40, 16, 131);
   blob("gore-d0", 8, 3, 5); blob("gore-d1", 8, 4, 29);
   g.clear(); g.fillStyle(0xffffff, 1).fillRect(0, 0, 2, 2); g.generateTexture("gore-px", 2, 2);
+  const jet = (key, seed) => { let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    g.clear(); g.fillStyle(0xffffff, 1); g.fillEllipse(9, 8, 14, 9);
+    for (let x = 14; x < 44; x += 2) { const w = Math.max(1, Math.round(4.5 * (1 - (x - 14) / 32) + rnd() * 1.5)); g.fillRect(x, 8 - (w >> 1) + Math.round((rnd() - .5) * 2), 2, w) }
+    for (let i = 0; i < 9; i++) { const x = 18 + rnd() * 28, y = 8 + (rnd() - .5) * 12, rr = 1 + rnd() * 1.6; g.fillCircle(Math.round(x), Math.round(y), rr) }
+    g.generateTexture(key, 48, 16) };
+  jet("gore-j0", 7); jet("gore-j1", 61); jet("gore-j2", 113);
   // pedaços: carne (tons próprios) e osso
   g.clear(); g.fillStyle(0x5a0606, 1).fillRect(0, 1, 6, 4); g.fillStyle(0x9c1a1a, 1).fillRect(1, 0, 4, 3); g.fillStyle(0xd0484a, 1).fillRect(2, 1, 2, 1); g.generateTexture("gore-c0", 6, 5);
   g.clear(); g.fillStyle(0x4a0505, 1).fillRect(0, 0, 4, 4); g.fillStyle(0x8e1414, 1).fillRect(1, 1, 3, 2); g.fillStyle(0xe6c9a8, 1).fillRect(3, 0, 1, 1); g.generateTexture("gore-c1", 4, 4);
@@ -66,13 +72,19 @@ function __goreHit(S, e, dmg, dir, boss) {
   const h = (e.displayHeight || 24) * .45, sz = boss ? 1.6 : 1;
   let dx = dir?.x || 0, dy = dir?.y || 0; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m; if (!dir) { const a = Math.random() * 6.283; dx = Math.cos(a); dy = Math.sin(a) }
   const solid = mat === "bone" || mat === "stone";
-  const n = Math.min(boss ? 14 : 9, Math.round((lv >= 2 ? 5 : 2) + Math.min(6, (dmg || 5) / 8)));
+  const n = Math.min(boss ? 18 : 14, Math.round((lv >= 2 ? 8 : 3) + Math.min(6, (dmg || 5) / 6)));
   for (let i = 0; i < n; i++) {
     const sp = 40 + Math.random() * 90, a = Math.atan2(dy, dx) + (Math.random() - .5) * 1.4;
     __goreFly(S, e.x + (Math.random() - .5) * 6, e.y, h, Math.cos(a) * sp, Math.sin(a) * sp * .7, "gore-px", pick(),
-      solid ? null : (x, y) => Math.random() < (lv >= 2 ? .7 : .4) && __goreDecal(S, x, y, Math.random() < .5 ? "gore-d0" : "gore-d1", pick(), (.8 + Math.random() * .6) * sz, .85));
+      solid ? null : (x, y) => Math.random() < (lv >= 2 ? .9 : .5) && __goreDecal(S, x, y, Math.random() < .5 ? "gore-d0" : "gore-d1", pick(), (1 + Math.random() * .8) * sz, .88));
   }
-  if (!solid && Math.random() < (lv >= 2 ? .45 : .2)) __goreDecal(S, e.x + dx * 6, e.y + 2 + dy * 4, "gore-s" + (Math.random() * 3 | 0), pick(), (.35 + Math.random() * .25) * sz, .8);
+  if (!solid) {
+    try { S.effects?.burstTinted?.(e.x + dx * 4, e.y - h * .6, pick(), lv >= 2 ? 12 : 6) } catch (er) {}
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (lv >= 2 || Math.random() < .5) { const d = 10 + Math.random() * 12, j = __goreDecal(S, e.x + dx * d, e.y + 2 + dy * d * .7, "gore-j" + (Math.random() * 3 | 0), pick(), (.55 + Math.random() * .35) * sz, .88);
+      j && j.setAngle(ang + (Math.random() - .5) * 30).setOrigin(.18, .5) }
+    if (Math.random() < (lv >= 2 ? .8 : .35)) __goreDecal(S, e.x + dx * 4, e.y + 3 + dy * 3, "gore-s" + (Math.random() * 3 | 0), pick(), (.45 + Math.random() * .35) * sz, .85);
+  }
 }
 function __goreDeath(S, e, boss) {
   const lv = __goreLvl(S); if (!lv || !e || !S.add) return;
@@ -82,10 +94,17 @@ function __goreDeath(S, e, boss) {
   const x = e.x, y = e.y, h = (e.displayHeight || 24) * .45, big = boss ? 2.2 : Math.max(.8, Math.min(1.6, (e.displayHeight || 24) / 26));
   const solid = mat === "bone" || mat === "stone";
   if (!solid) {
-    S.time.delayedCall(180, () => __goreDecal(S, x, y + 3, "gore-s3", pick(), .75 * big, .92, 700));
-    lv >= 2 && S.time.delayedCall(260, () => { __goreDecal(S, x + 9 * big, y + 5, "gore-s" + (Math.random() * 3 | 0), pick(), .45 * big, .85, 500); __goreDecal(S, x - 8 * big, y, "gore-s" + (Math.random() * 3 | 0), pick(), .4 * big, .85, 500) });
+    try { S.effects?.burstTinted?.(x, y - h * .5, C[0], lv >= 2 ? 26 : 12); S.effects?.burstTinted?.(x, y - h * .3, C[2] || C[0], lv >= 2 ? 14 : 6) } catch (er) {}
+    S.time.delayedCall(150, () => __goreDecal(S, x, y + 3, "gore-s3", pick(), (lv >= 2 ? 1.15 : .8) * big, .94, 900));
+    const ns = lv >= 2 ? 5 : 2;
+    for (let i = 0; i < ns; i++) S.time.delayedCall(200 + i * 40, () => { const a = Math.random() * 6.283, d = (10 + Math.random() * 14) * big;
+      __goreDecal(S, x + Math.cos(a) * d, y + 3 + Math.sin(a) * d * .6, "gore-s" + (Math.random() * 3 | 0), pick(), (.45 + Math.random() * .35) * big, .88, 500) });
+    const nj = lv >= 2 ? 4 : 1;
+    for (let i = 0; i < nj; i++) S.time.delayedCall(120 + i * 30, () => { const a = Math.random() * 6.283, d = 12 * big;
+      const j = __goreDecal(S, x + Math.cos(a) * d, y + 3 + Math.sin(a) * d * .6, "gore-j" + (Math.random() * 3 | 0), pick(), (.7 + Math.random() * .4) * big, .9);
+      j && j.setAngle(a * 180 / Math.PI).setOrigin(.18, .5) });
   }
-  const n = (lv >= 2 ? 16 : 7) + (boss ? 14 : 0);
+  const n = (lv >= 2 ? 24 : 9) + (boss ? 16 : 0);
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = 50 + Math.random() * 110;
     __goreFly(S, x, y, h, Math.cos(a) * sp, Math.sin(a) * sp * .7, "gore-px", pick(),
       solid ? null : (px, py) => Math.random() < .6 && __goreDecal(S, px, py, Math.random() < .5 ? "gore-d0" : "gore-d1", pick(), .9 + Math.random() * .7, .85)) }

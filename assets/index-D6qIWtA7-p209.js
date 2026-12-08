@@ -19158,7 +19158,7 @@ function __petSpawn(S) {
           const e = tgt; tgt = null; cd = __petAtkCd(L);
           S.time.delayedCall(170, () => {
             if (!alive(e) || !s.active) return;
-            const raw = (S.stats?.total?.damage || 2) * __petAtkPct(L), dmg = Math.floor(raw) + (Math.random() < raw % 1 ? 1 : 0);
+            const raw = (S.stats?.total?.damage || 2) * __petAtkPct(L) * (window.__petMult?.(S) || 1) /* p216.289: Caçador 3× */, dmg = Math.floor(raw) + (Math.random() < raw % 1 ? 1 : 0);
             fx.burst(e.x, e.y - 6, 0xd8a070, dmg ? 6 : 3);
             if (!dmg) return;
             try { e.takeDamage(dmg, null, 0) } catch (er) {}
@@ -32653,6 +32653,12 @@ function __goreTex(S) {
   blob("gore-s0", 32, 9, 11); blob("gore-s1", 32, 12, 47); blob("gore-s2", 32, 7, 83); blob("gore-s3", 40, 16, 131);
   blob("gore-d0", 8, 3, 5); blob("gore-d1", 8, 4, 29);
   g.clear(); g.fillStyle(0xffffff, 1).fillRect(0, 0, 2, 2); g.generateTexture("gore-px", 2, 2);
+  const jet = (key, seed) => { let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    g.clear(); g.fillStyle(0xffffff, 1); g.fillEllipse(9, 8, 14, 9);
+    for (let x = 14; x < 44; x += 2) { const w = Math.max(1, Math.round(4.5 * (1 - (x - 14) / 32) + rnd() * 1.5)); g.fillRect(x, 8 - (w >> 1) + Math.round((rnd() - .5) * 2), 2, w) }
+    for (let i = 0; i < 9; i++) { const x = 18 + rnd() * 28, y = 8 + (rnd() - .5) * 12, rr = 1 + rnd() * 1.6; g.fillCircle(Math.round(x), Math.round(y), rr) }
+    g.generateTexture(key, 48, 16) };
+  jet("gore-j0", 7); jet("gore-j1", 61); jet("gore-j2", 113);
   // pedaços: carne (tons próprios) e osso
   g.clear(); g.fillStyle(0x5a0606, 1).fillRect(0, 1, 6, 4); g.fillStyle(0x9c1a1a, 1).fillRect(1, 0, 4, 3); g.fillStyle(0xd0484a, 1).fillRect(2, 1, 2, 1); g.generateTexture("gore-c0", 6, 5);
   g.clear(); g.fillStyle(0x4a0505, 1).fillRect(0, 0, 4, 4); g.fillStyle(0x8e1414, 1).fillRect(1, 1, 3, 2); g.fillStyle(0xe6c9a8, 1).fillRect(3, 0, 1, 1); g.generateTexture("gore-c1", 4, 4);
@@ -32689,13 +32695,19 @@ function __goreHit(S, e, dmg, dir, boss) {
   const h = (e.displayHeight || 24) * .45, sz = boss ? 1.6 : 1;
   let dx = dir?.x || 0, dy = dir?.y || 0; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m; if (!dir) { const a = Math.random() * 6.283; dx = Math.cos(a); dy = Math.sin(a) }
   const solid = mat === "bone" || mat === "stone";
-  const n = Math.min(boss ? 14 : 9, Math.round((lv >= 2 ? 5 : 2) + Math.min(6, (dmg || 5) / 8)));
+  const n = Math.min(boss ? 18 : 14, Math.round((lv >= 2 ? 8 : 3) + Math.min(6, (dmg || 5) / 6)));
   for (let i = 0; i < n; i++) {
     const sp = 40 + Math.random() * 90, a = Math.atan2(dy, dx) + (Math.random() - .5) * 1.4;
     __goreFly(S, e.x + (Math.random() - .5) * 6, e.y, h, Math.cos(a) * sp, Math.sin(a) * sp * .7, "gore-px", pick(),
-      solid ? null : (x, y) => Math.random() < (lv >= 2 ? .7 : .4) && __goreDecal(S, x, y, Math.random() < .5 ? "gore-d0" : "gore-d1", pick(), (.8 + Math.random() * .6) * sz, .85));
+      solid ? null : (x, y) => Math.random() < (lv >= 2 ? .9 : .5) && __goreDecal(S, x, y, Math.random() < .5 ? "gore-d0" : "gore-d1", pick(), (1 + Math.random() * .8) * sz, .88));
   }
-  if (!solid && Math.random() < (lv >= 2 ? .45 : .2)) __goreDecal(S, e.x + dx * 6, e.y + 2 + dy * 4, "gore-s" + (Math.random() * 3 | 0), pick(), (.35 + Math.random() * .25) * sz, .8);
+  if (!solid) {
+    try { S.effects?.burstTinted?.(e.x + dx * 4, e.y - h * .6, pick(), lv >= 2 ? 12 : 6) } catch (er) {}
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (lv >= 2 || Math.random() < .5) { const d = 10 + Math.random() * 12, j = __goreDecal(S, e.x + dx * d, e.y + 2 + dy * d * .7, "gore-j" + (Math.random() * 3 | 0), pick(), (.55 + Math.random() * .35) * sz, .88);
+      j && j.setAngle(ang + (Math.random() - .5) * 30).setOrigin(.18, .5) }
+    if (Math.random() < (lv >= 2 ? .8 : .35)) __goreDecal(S, e.x + dx * 4, e.y + 3 + dy * 3, "gore-s" + (Math.random() * 3 | 0), pick(), (.45 + Math.random() * .35) * sz, .85);
+  }
 }
 function __goreDeath(S, e, boss) {
   const lv = __goreLvl(S); if (!lv || !e || !S.add) return;
@@ -32705,10 +32717,17 @@ function __goreDeath(S, e, boss) {
   const x = e.x, y = e.y, h = (e.displayHeight || 24) * .45, big = boss ? 2.2 : Math.max(.8, Math.min(1.6, (e.displayHeight || 24) / 26));
   const solid = mat === "bone" || mat === "stone";
   if (!solid) {
-    S.time.delayedCall(180, () => __goreDecal(S, x, y + 3, "gore-s3", pick(), .75 * big, .92, 700));
-    lv >= 2 && S.time.delayedCall(260, () => { __goreDecal(S, x + 9 * big, y + 5, "gore-s" + (Math.random() * 3 | 0), pick(), .45 * big, .85, 500); __goreDecal(S, x - 8 * big, y, "gore-s" + (Math.random() * 3 | 0), pick(), .4 * big, .85, 500) });
+    try { S.effects?.burstTinted?.(x, y - h * .5, C[0], lv >= 2 ? 26 : 12); S.effects?.burstTinted?.(x, y - h * .3, C[2] || C[0], lv >= 2 ? 14 : 6) } catch (er) {}
+    S.time.delayedCall(150, () => __goreDecal(S, x, y + 3, "gore-s3", pick(), (lv >= 2 ? 1.15 : .8) * big, .94, 900));
+    const ns = lv >= 2 ? 5 : 2;
+    for (let i = 0; i < ns; i++) S.time.delayedCall(200 + i * 40, () => { const a = Math.random() * 6.283, d = (10 + Math.random() * 14) * big;
+      __goreDecal(S, x + Math.cos(a) * d, y + 3 + Math.sin(a) * d * .6, "gore-s" + (Math.random() * 3 | 0), pick(), (.45 + Math.random() * .35) * big, .88, 500) });
+    const nj = lv >= 2 ? 4 : 1;
+    for (let i = 0; i < nj; i++) S.time.delayedCall(120 + i * 30, () => { const a = Math.random() * 6.283, d = 12 * big;
+      const j = __goreDecal(S, x + Math.cos(a) * d, y + 3 + Math.sin(a) * d * .6, "gore-j" + (Math.random() * 3 | 0), pick(), (.7 + Math.random() * .4) * big, .9);
+      j && j.setAngle(a * 180 / Math.PI).setOrigin(.18, .5) });
   }
-  const n = (lv >= 2 ? 16 : 7) + (boss ? 14 : 0);
+  const n = (lv >= 2 ? 24 : 9) + (boss ? 16 : 0);
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = 50 + Math.random() * 110;
     __goreFly(S, x, y, h, Math.cos(a) * sp, Math.sin(a) * sp * .7, "gore-px", pick(),
       solid ? null : (px, py) => Math.random() < .6 && __goreDecal(S, px, py, Math.random() < .5 ? "gore-d0" : "gore-d1", pick(), .9 + Math.random() * .7, .85)) }
@@ -32737,3 +32756,102 @@ function __goreTrail(S) {
     let acc = 0; const U = (t, dt) => { acc += dt; if (acc < 250) return; acc = 0; try { __goreTrail(S) } catch (e) {} };
     S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); S.__goreD = [] }); return r } }
 /*__GORE__*/
+/*__PROFIC__*/
+/* ── p216.289: proficiências por classe e inimigos que acompanham a progressão ─────────────────────────────────────
+   Cada golpe do herói é classificado como CORPO A CORPO, DISTÂNCIA, ÁREA, PET ou HABILIDADE e multiplicado pela
+   proficiência da classe. O dano recebido também depende da classe (armadura do guerreiro, magos frágeis ao físico).
+   - Guerreiro: corpo a corpo forte (+35%), distância fraca (−40%), recebe −25% de dano físico (além da resistência a contato que já tinha) e −15% do resto.
+   - Samurai: corpo a corpo muito forte (+40%), mais crítico (chance 12→18%, multiplicador 1.8→2.1), cada golpe corpo a
+     corpo deixa SANGRAMENTO; distância fraca (−40%); recebe −15% de dano físico.
+   - Arqueiro: distância forte (+35%), corpo a corpo fraco (−45%).
+   - Ladina / Assassino das Sombras: muito dano por segundo (+20%/+25% corpo a corpo, ataque mais rápido) e a esquiva
+     (dash) corta quem estiver no caminho.
+   - Mago / Necromante / Bruxo: dano em área massivo (+50% / +35% / +35%), corpo a corpo fraco (−40%), recebem +30% de
+     dano físico.
+   - Druida: área +30%; na forma humana recebe +25% de dano físico (na forma animal −20%).
+   - Caçador: distância +25% e até +35% a mais quanto mais longe o alvo; com machado +35% em tudo; qualquer pet ou
+     invocação causa 3× mais dano com ele.
+   - Xamã: equilibrado.
+   Inimigos: além da escala pelo nível e equipamento do herói (já existente), cada região mais adiante na campanha deixa
+   os inimigos e chefes mais fortes (vida +7% e dano +5% por etapa). */
+const __PF = {
+  WARRIOR: { melee: 1.35, ranged: .6, aoe: 1, phys: .75, other: .85 },
+  BERSERKER: { melee: 1.4, ranged: .6, aoe: 1, phys: .85, other: .95, bleed: 1 },
+  ARCHER: { melee: .55, ranged: 1.35, aoe: 1, phys: 1, other: 1 },
+  ROGUE: { melee: 1.2, ranged: .8, aoe: 1, phys: 1, other: 1, dash: 1 },
+  SHADOW_ASSASSIN: { melee: 1.25, ranged: .8, aoe: 1, phys: 1, other: 1, dash: 1 },
+  MAGE: { melee: .6, ranged: 1, aoe: 1.5, phys: 1.3, other: 1 },
+  NECROMANCER: { melee: .6, ranged: 1, aoe: 1.35, phys: 1.3, other: 1 },
+  WARLOCK: { melee: .6, ranged: 1, aoe: 1.35, phys: 1.3, other: 1 },
+  DRUID: { melee: 1, ranged: 1, aoe: 1.3, phys: 1.25, other: 1 },
+  HUNTER: { melee: .8, ranged: 1.25, aoe: 1, phys: 1, other: 1, pet: 3 },
+  SHAMAN: { melee: 1, ranged: 1, aoe: 1, phys: 1, other: 1 }
+};
+// ajustes de atributos da classe (uma vez)
+try { const B = pe.BERSERKER?.baseStats; B && !B.__pf && (B.__pf = 1, B.critChance = 18, B.critMult = 2.1);
+  const R = pe.ROGUE?.baseStats; R && !R.__pf && (R.__pf = 1, R.attackSpeed = 1.55);
+  const A = pe.SHADOW_ASSASSIN?.baseStats; A && !A.__pf && (A.__pf = 1, A.attackSpeed = 1.55) } catch (e) {}
+function __pfCls(S) { return S?.classDef?.id || S?.player?.__cls || "WARRIOR" }
+function __pfWeap(S) { try { return String(S.inventory?.equipment?.weapon?.id || S.inventory?.equipment?.weapon?.base || "") } catch (e) { return "" } }
+window.__petMult = (S) => (__PF[__pfCls(S)]?.pet || 1);
+function __pfAbKind(d) {
+  const t = String(d?.type || ""), id = String(d?.id || "");
+  if (d?.radius || /aoe|nova|meteor|quake|storm|rain|zone|field|circle/i.test(t + " " + id)) return "aoe";
+  if (/melee|dash|backstab|slash|strike|whirl|bash|cleave|iai|giri|charge|spin/i.test(t + " " + id)) return "melee";
+  if (/projectile|beam|orb|bolt|arrow|shot/i.test(t + " " + id)) return "ranged";
+  return "ability" }
+// contextos: dentro de uma habilidade, de um projétil, de um dash da ladina
+{ const EX = Yh.prototype.execute; Yh.prototype.execute = function (d) { const S = this.scene, prev = S.__pfCtx; S.__pfCtx = __pfAbKind(d);
+    try { return EX.apply(this, arguments) } finally { S.__pfCtx = prev } } }
+{ const SP = Kh.prototype.spawn; Kh.prototype.spawn = function (o) { const p = SP.apply(this, arguments); try { p && !p.hostile && (p.__pfAb = this.scene.__pfCtx || null) } catch (e) {} return p } }
+{ const IM = Kh.prototype.impact; Kh.prototype.impact = function (t, e) { const S = this.scene, prev = S.__pfProj; S.__pfProj = e; try { return IM.apply(this, arguments) } finally { S.__pfProj = prev } } }
+{ const FO = Kh.prototype.falloffDamage; Kh.prototype.falloffDamage = function (e) { this.scene.__pfProjF = e; return FO.apply(this, arguments) } }   // flecha que atravessa: o apply vem logo depois
+function __pfOut(S, kind, o, pj) {
+  const c = __pfCls(S), P = __PF[c] || __PF.SHAMAN; let m = P[kind] ?? 1;
+  if (c === "HUNTER") {
+    if (/axe|machad/i.test(__pfWeap(S))) m *= 1.35;
+    if (kind === "ranged" && pj) { const e = pj, f = Math.min(1, (e.traveled || 0) / Math.max(60, e.maxDist || 280)); m *= 1 + .35 * f } }
+  if (c === "DRUID" && kind === "melee" && !S.__form) m *= .85;
+  if (c === "BERSERKER" && o.critical) m *= 1.12;
+  return m }
+{ const A0 = Uh.prototype.apply; Uh.prototype.apply = function (o) {
+    try { const S = this.scene, P = S.player, t = o?.target;
+      if (t && P && t !== P && t !== S.player2 && !t.isDowned) {
+        const src = o.source, pj = S.__pfProj || S.__pfProjF; S.__pfProjF = null; let kind = null;
+        if (src === P || src === S.player2) kind = "melee";
+        else if (src && (src instanceof Wh || src.isSummon || src.__pet)) kind = "pet";
+        else if (!src) kind = S.__pfDash ? "melee" : pj ? (pj.__pfAb === "aoe" ? "aoe" : "ranged") : (S.__pfCtx || "aoe");
+        if (kind && o.amount > 0) {
+          const m = __pfOut(S, kind, o, pj); o = { ...o, amount: Math.max(1, Math.round(o.amount * m)) };
+          if (kind === "melee" && __PF[__pfCls(S)]?.bleed && !t.dead) { const amt = o.amount; setTimeout(() => { try { !t.dead && S.statusFx?.apply(t, "BLEED", { duration: 3, power: Math.max(1, Math.round(amt * .55)) }) } catch (e) {} }, 0) }
+        }
+      } else if (t && (t === P || t === S.player2) && o.amount > 0) {
+        const pf = __PF[__pfCls(S)] || __PF.SHAMAN, phys = !!(o.source && (o.source instanceof lh || o.source instanceof hh));
+        let m = phys ? pf.phys : pf.other; if (__pfCls(S) === "DRUID" && S.__form && phys) m = .8;
+        o = { ...o, amount: o.amount * m };
+      }
+    } catch (e) {}
+    return A0.call(this, o) } }
+// Ladina/Assassino: a esquiva corta quem estiver no caminho
+{ const TD = Sd.prototype.tryDash; Sd.prototype.tryDash = function () { const r = TD.apply(this, arguments);
+    try { const S = this; if (!r || !__PF[__pfCls(S)]?.dash) return r;
+      const hit = new Set(); let left = .32; const U = (tt, dt) => { left -= dt / 1000; const P = S.player;
+        if (left <= 0 || !P || P.dead) { S.events.off("update", U); return }
+        for (const e of S.combat?.getTargets?.() || []) { if (hit.has(e) || e.dead) continue; if (Math.hypot(e.x - P.x, e.y - P.y) > 26) continue; hit.add(e);
+          const { amount: a, crit: k } = S.stats.rollDamage(), n = Math.hypot(e.x - P.x, e.y - P.y) || 1;
+          S.__pfDash = 1; try { S.damageSystem.apply({ target: e, amount: Math.round(a * 1.1), critical: k, dir: { x: (e.x - P.x) / n, y: (e.y - P.y) / n } }) } finally { S.__pfDash = 0 }
+          try { S.effects.slash(e.x, e.y, Math.atan2(e.y - P.y, e.x - P.x), 14217983) } catch (er) {} } };
+      S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U)) } catch (e) {}
+    return r } }
+// inimigos mais fortes em cada região mais adiante da campanha (além da escala pelo nível do herói)
+const __PROG = { forest: 0, catacombs: 1, cripta: 1.2, bosque: 1.5, bruxa: 1.5, ruins: 2, temple: 2.2, rio: 2.5, templo: 2.5, glacial: 3, morta: 3.5, vulcao: 4, fortress: 4.5 };
+function __progF(S) { if (!S || S.endlessRun?.() || S.isRift || S.level?.endless) return 0; return __PROG[S.levelId] ?? 0 }
+{ const SE = Sd.prototype.spawnEnemy; Sd.prototype.spawnEnemy = function () { const n = SE.apply(this, arguments);
+    try { const k = __progF(this); if (n && k > 0 && !n.__prog) { n.__prog = 1; n.maxHp = Math.round(n.maxHp * (1 + .07 * k)); n.hp = n.maxHp; n.damage != null && (n.damage *= 1 + .05 * k); n.dmgScale = (n.dmgScale ?? 1) * (1 + .05 * k) } } catch (e) {}
+    return n } }
+{ const SB = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function () { const r = SB.apply(this, arguments);
+    try { const k = __progF(this); if (k > 0) for (const b of [this.boss, this.boss2]) { if (!b || b.__prog) continue; b.__prog = 1;
+      b.maxHp = Math.round(b.maxHp * (1 + .07 * k)); b.hp = b.maxHp; b.bossDamageMult = (b.bossDamageMult ?? 1) * (1 + .05 * k); this.game.events.emit("boss:hp", b.hp, b.maxHp, b.phase || 1) } } catch (e) {}
+    return r } }
+window.__pfDbg = (S) => ({ cls: __pfCls(S), arma: __pfWeap(S), prog: __progF(S), tabela: __PF[__pfCls(S)] });
+/*__PROFIC__*/

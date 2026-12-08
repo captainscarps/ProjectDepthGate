@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.288 · cache ded-web-v6.36.9-sangue)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.289 · cache ded-web-v6.37.0-proficiencias)
+
+P216.289 — PROFICIÊNCIAS POR CLASSE · INIMIGOS POR REGIÃO · MAIS SANGUE
+• scripts/source/proficiencias.js (bloco PROFIC do patch_book_ui): todo dano do herói passa por Uh.apply e é
+  classificado em corpo a corpo (source = herói ou dash), distância (projétil — contexto em Kh.impact/falloffDamage),
+  área (habilidade com raio/aoe, ou dano sem origem fora de projétil), pet (Wh/invocações) e multiplicado pela tabela
+  __PF da classe. Dano recebido: físico (origem inimigo/chefe) × phys, resto × other.
+  Guerreiro corpo +35%, dist. −40%, recebe −25% físico/−15% resto · Samurai corpo +40%, crítico 18%/×2.1 (+12% no
+  crítico), sangramento em todo golpe corpo a corpo · Arqueiro dist. +35%, corpo −45% · Ladina/Assassino corpo +20/25%,
+  ataque 1.55/s, o dash corta inimigos no caminho · Mago área +50%, Necro/Bruxo área +35%, corpo −40%, recebem +30%
+  físico · Druida área +30%, recebe +25% físico na forma humana (−20% na animal) · Caçador dist. +25% e até +35% pela
+  distância, machado +35%, pets/invocações 3× (pets.js usa window.__petMult).
+• Progressão: além da escala pelo nível/equipamento do herói, cada região mais adiante soma vida +7% e dano +5% por
+  etapa (forest 0 … fortress 4,5; Infinito e Fenda ficam de fora; castelo já tinha o próprio reforço).
+• Gore mais forte (gore.js): névoa de sangue no ar a cada golpe, jato alongado no chão na direção do golpe, mais gotas
+  (8–14), poça de morte maior com respingos e jatos em volta.
 
 P216.288 — SANGUE E GORE (COM OPÇÃO NAS CONFIGURAÇÕES)
 • Configurações → GERAL → SANGUE: Desligado / Moderado / Pesado (padrão Pesado; settings.gore = off|moderate|heavy).

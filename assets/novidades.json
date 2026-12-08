@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.289",
+   "data": "08/12/2026",
+   "titulo": "Cada herói luta do seu jeito",
+   "linhas": [
+    "Guerreiro forte de perto e resistente; Samurai com muito crítico e cortes que fazem sangrar.",
+    "Arqueiro e Caçador fortes à distância (o Caçador ainda mais de longe, com machados e com pets 3× mais fortes).",
+    "Ladina rápida, e a esquiva corta quem estiver no caminho; Mago, Necromante e Druida com magias de área fortes, mas frágeis de perto.",
+    "Inimigos ficam mais fortes a cada região mais adiante da campanha.",
+    "Muito mais sangue: respingos, jatos e poças no chão."
+   ]
+  },
+  {
    "v": "p216.288",
    "data": "08/12/2026",
    "titulo": "Sangue nas lutas",

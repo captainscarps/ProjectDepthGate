@@ -243,7 +243,7 @@ function __petSpawn(S) {
           const e = tgt; tgt = null; cd = __petAtkCd(L);
           S.time.delayedCall(170, () => {
             if (!alive(e) || !s.active) return;
-            const raw = (S.stats?.total?.damage || 2) * __petAtkPct(L), dmg = Math.floor(raw) + (Math.random() < raw % 1 ? 1 : 0);
+            const raw = (S.stats?.total?.damage || 2) * __petAtkPct(L) * (window.__petMult?.(S) || 1) /* p216.289: Caçador 3× */, dmg = Math.floor(raw) + (Math.random() < raw % 1 ? 1 : 0);
             fx.burst(e.x, e.y - 6, 0xd8a070, dmg ? 6 : 3);
             if (!dmg) return;
             try { e.takeDamage(dmg, null, 0) } catch (er) {}
