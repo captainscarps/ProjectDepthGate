@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.287 · cache ded-web-v6.36.8-novidades)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.288 · cache ded-web-v6.36.9-sangue)
+
+P216.288 — SANGUE E GORE (COM OPÇÃO NAS CONFIGURAÇÕES)
+• Configurações → GERAL → SANGUE: Desligado / Moderado / Pesado (padrão Pesado; settings.gore = off|moderate|heavy).
+  scripts/patch_gore_config.py (linha, aba, padrão e textos PT/EN/ES).
+• scripts/source/gore.js (bloco GORE do patch_book_ui): ao acertar, respingo na direção do golpe e gotas que viram
+  manchas; ao morrer, poça que se espalha, jato de gotas e (Pesado) pedaços de carne/ossos que voam e ficam no chão;
+  (Pesado) inimigo com menos de 50% de vida deixa rastro. Moderado: menos gotas, sem pedaços/rastro, manchas somem.
+  Material por inimigo: carne (vermelho), ossos (lascas brancas, sem sangue), pedra/elemental (lascas), planta (seiva
+  verde), sombra/demônio (icor escuro), fantasma (nada). Manchas em depth .9 (acima do chão, abaixo de sombras,
+  paredes e personagens), nunca em parede/água; limite de 280 (Pesado) / 110 (Moderado). Texturas geradas no jogo.
 
 P216.287 — AVISO DE VERSÃO NOVA · NOVIDADES NO MENU · PONTO DE SALVAMENTO NO TRONO · CÓDIGO ORGANIZADO
 • Versão nova: o jogo aberto consulta version.json a cada 90 s (e ao voltar para a tela). Se a publicada for outra,
