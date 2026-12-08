@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.291",
+   "data": "08/12/2026",
+   "titulo": "Vórtice Arcano com animação nova",
+   "linhas": [
+    "A Maga conjura com um feixe e um círculo de runas antes do vórtice abrir.",
+    "O redemoinho agora tem núcleo escuro, anel brilhante, braços em espiral, detritos e raios sendo sugados.",
+    "No fim ele implode com onda de choque, estilhaços e tremor de tela.",
+    "Os efeitos ficam no chão e não passam por cima das paredes."
+   ]
+  },
+  {
    "v": "p216.290",
    "data": "08/12/2026",
    "titulo": "Habilidades novas da Maga e do Necromante",

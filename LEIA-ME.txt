@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.290 · cache ded-web-v6.37.1-habilidades-novas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.291 · cache ded-web-v6.37.2-vortice)
+
+P216.291 — VÓRTICE ARCANO: ANIMAÇÃO NOVA
+• scripts/source/habilidades-novas.js (__hnVortex reescrito, texturas de brilho "gx-glow"/"gx-ring" geradas em canvas):
+  1) conjuração 350 ms: feixe da maga até o ponto + círculo de runas; 2) abertura com clarão (halo, brilho, núcleo);
+  3) vórtice 3 s: núcleo escuro pulsante, anel de acreção, braços em espiral (ADD), detritos em espiral, riscos de luz
+  sugados, raios; inimigos atingidos piscam roxo; 4) implosão: núcleo contrai, anel expande, 26 estilhaços, tremor e
+  clarão roxo da câmera. Tudo em depth 1,3–1,4 (chão; paredes cobrem). Dano/recarga sem mudança.
+  window.__vxSpeed (opcional) só desacelera a animação para gravação.
 
 P216.290 — HABILIDADES NOVAS: VÓRTICE ARCANO (MAGA), ERGUER OS MORTOS E GOLEM DE OSSOS (NECROMANTE)
 • scripts/source/habilidades-novas.js (bloco HABNOVAS do patch_book_ui): três habilidades novas, oferecidas como opção

@@ -32899,37 +32899,98 @@ function __hnAim(Y, dist) { const S = Y.scene, P = S.player, a = __aimDir?.last;
 function __hnSpark(S, x, y, col, n, sp = 60, life = 520) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.random() * sp;
   const p = S.add.rectangle(x, y, 2, 2, col).setDepth(y + 30).setBlendMode(1); S.tweens.add({ targets: p, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .7 - 10, alpha: 0, duration: life * (.6 + Math.random() * .6), onComplete: () => p.destroy() }) } }
 
-/* ── VÓRTICE ARCANO ─────────────────────────────────────────────────────────────────────────────────────────────── */
+/* ── VÓRTICE ARCANO (p216.291: animação refeita) ─────────────────────────────────────────────────────────────────
+   1) Conjuração (0,35 s): um feixe arcano sai da maga até o ponto mirado e um círculo de runas se desenha girando.
+   2) Abertura: um rasgo de luz se expande e o vórtice nasce com um clarão.
+   3) Vórtice (3 s): núcleo de vazio escuro com anel de acreção brilhante, quatro braços em espiral com rastro, faixas de
+      luz e detritos sugados em espiral, raios crepitando nas bordas; inimigos presos ficam roxos e são puxados.
+   4) Implosão: o núcleo se contrai num ponto, clarão branco, anel de choque, estilhaços para fora e tremor de tela.
+   O desenho do chão fica abaixo das paredes e dos personagens; só o brilho do núcleo e as partículas ficam por cima. */
+function __hnGlowTex(S) {
+  if (S.textures.exists("gx-glow")) return;
+  const c = S.textures.createCanvas("gx-glow", 64, 64), x = c.getContext(), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); c.refresh();
+  const r = S.textures.createCanvas("gx-ring", 128, 128), y = r.getContext(), h = y.createRadialGradient(64, 64, 34, 64, 64, 64);
+  h.addColorStop(0, "rgba(255,255,255,0)"); h.addColorStop(.55, "rgba(255,255,255,.9)"); h.addColorStop(.7, "rgba(255,255,255,.35)"); h.addColorStop(1, "rgba(255,255,255,0)");
+  y.fillStyle = h; y.fillRect(0, 0, 128, 128); r.refresh();
+}
 function __hnVortex(Y, d) {
-  const S = Y.scene, { x: cx, y: cy } = __hnAim(Y, d.castDist), R = d.radius;
-  const g = S.add.graphics().setDepth(1.3).setBlendMode(1), core = S.add.circle(cx, cy - 4, 8, 0xf2d8ff, .9).setDepth(cy + 1).setBlendMode(1);
-  S.tweens.add({ targets: core, scale: { from: .4, to: 1.4 }, alpha: { from: 1, to: .6 }, duration: 380, yoyo: !0, repeat: -1 });
-  try { S.effects.shockwaveRing(cx, cy, R * .6); S.cameraSys?.shake?.(.003, 120) } catch (e) {}
-  let t = 0, tick = 0, done = !1; const DUR = 3000;
-  const draw = () => { g.clear(); const k = Math.min(1, t / 300), rot = t / 180;
-    g.fillStyle(0x3a0d6a, .28 * k).fillEllipse(cx, cy, R * 2.1 * k, R * 1.3 * k);
-    for (let arm = 0; arm < 4; arm++) for (let s = 0; s < 22; s++) { const q = s / 22, a = arm * Math.PI / 2 + rot + q * 4, r = (6 + q * R) * k;
-      g.fillStyle(arm % 2 ? 0xc89bff : 0x7fc4ff, (1 - q) * .85).fillCircle(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .62, 3.2 * (1 - q) + 1) }
-    g.lineStyle(2, 0xd8b0ff, .5 * k).strokeEllipse(cx, cy, R * 2 * k, R * 1.24 * k) };
-  const U = (tt, dt) => { if (done) return; t += dt; draw();
-    if (Math.random() < .6) { const a = Math.random() * 6.283, r = R * (.8 + Math.random() * .4), p = S.add.rectangle(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .62, 2, 2, Math.random() < .5 ? 0xe0c4ff : 0x9fd8ff).setDepth(cy + 20).setBlendMode(1);
-      S.tweens.add({ targets: p, x: cx, y: cy - 4, alpha: .2, duration: 420, ease: "Quad.easeIn", onComplete: () => p.destroy() }) }
+  const S = Y.scene, P = S.player, { x: cx, y: cy } = __hnAim(Y, d.castDist), R = d.radius, CY = cy - 4;
+  __hnGlowTex(S);
+  const ADD = 1, objs = [], add = (o) => (objs.push(o), o);
+  const floor = add(S.add.graphics().setDepth(1.3));                         // runas e disco no chão
+  const arms = add(S.add.graphics().setDepth(1.35).setBlendMode(ADD));        // braços em espiral (chão)
+  const fx = add(S.add.graphics().setDepth(1.4).setBlendMode(ADD));            // raios e feixe (no chão, abaixo das paredes)
+  const halo = add(S.add.image(cx, cy, "gx-ring").setDepth(1.34).setBlendMode(ADD).setTint(0xb07cff).setAlpha(0).setScale(.2, .12));
+  const glowB = add(S.add.image(cx, cy, "gx-glow").setDepth(1.37).setBlendMode(ADD).setTint(0x8f5cff).setAlpha(0).setScale(.2));
+  const voidC = add(S.add.ellipse(cx, cy, 10, 6, 0x07020f, 0).setDepth(1.36));
+  const core = add(S.add.image(cx, CY, "gx-glow").setDepth(cy + 3).setBlendMode(ADD).setTint(0xf4e6ff).setAlpha(0).setScale(.1));
+  let t = -350, tick = 0, done = !1; const DUR = 3000, DEB = [];
+  const rune = (k, rot) => { floor.clear();
+    floor.fillStyle(0x12041f, .45 * k).fillEllipse(cx, cy, R * 2.2 * k, R * 1.36 * k);
+    floor.lineStyle(2, 0xc49bff, .85 * k).strokeEllipse(cx, cy, R * 2.05 * k, R * 1.27 * k);
+    floor.lineStyle(1, 0x8fd0ff, .6 * k).strokeEllipse(cx, cy, R * 1.55 * k, R * .96 * k);
+    for (let i = 0; i < 12; i++) { const a = rot + i / 12 * 6.283, px = cx + Math.cos(a) * R * .9 * k, py = cy + Math.sin(a) * R * .56 * k;
+      floor.fillStyle(i % 3 ? 0xd8b8ff : 0x9fe0ff, .9 * k).fillRect(px - 2, py - 1, 4, 2); i % 3 || floor.fillRect(px - 1, py - 3, 2, 6) } };
+  const U = (tt, dt) => { if (done) return; dt *= window.__vxSpeed || 1; t += dt; fx.clear();   // __vxSpeed: só para gravar a animação em câmera lenta
+    if (t < 0) {   // 1) conjuração: feixe da maga + runas se desenhando
+      const k = 1 + t / 350; rune(k, t / 300);
+      fx.lineStyle(3, 0xb88cff, .7 * k).lineBetween(P.x, P.y - 12, cx, CY); fx.lineStyle(1, 0xffffff, .9 * k).lineBetween(P.x, P.y - 12, cx, CY);
+      if (Math.random() < .7) { const q = Math.random(); __hnSpark(S, P.x + (cx - P.x) * q, P.y - 12 + (CY - P.y + 12) * q, 0xd8c0ff, 1, 10, 300) }
+      return }
+    if (!U.open) { U.open = 1;   // 2) abertura
+      try { S.effects.shockwaveRing(cx, cy, R * .7); S.cameraSys?.shake?.(.004, 140); S.effects.burstTinted(cx, CY, 0xd0b0ff, 16) } catch (e) {}
+      S.tweens.add({ targets: halo, alpha: .85, scaleX: R * 2.3 / 128, scaleY: R * 1.42 / 128, duration: 320, ease: "Back.easeOut" });
+      S.tweens.add({ targets: glowB, alpha: .75, scale: R * 2.4 / 64, duration: 300 });
+      S.tweens.add({ targets: core, alpha: 1, scale: .42, duration: 260, ease: "Back.easeOut" });
+      S.tweens.add({ targets: voidC, fillAlpha: .92, width: 26, height: 15, duration: 300 });
+      for (let i = 0; i < 9; i++) { const a = Math.random() * 6.283, r = R * (.5 + Math.random() * .5), s = S.add.rectangle(0, 0, 3, 2, Math.random() < .5 ? 0x9a86a8 : 0x5e4a70).setDepth(cy + 1);
+        DEB.push({ s, a, r, w: 2.2 + Math.random() * 1.8 }); add(s) } }
+    const k = Math.min(1, t / 300), rot = t / 230;
+    rune(1, -t / 900);
+    halo.rotation = t / 700; core.setScale(.4 + Math.sin(t / 90) * .06); glowB.setAlpha(.6 + Math.sin(t / 140) * .15);
+    arms.clear();   // 3) braços em espiral com rastro
+    for (let arm = 0; arm < 4; arm++) for (let s = 0; s < 28; s++) { const q = s / 28, a = arm * Math.PI / 2 + rot + q * 4.6, r = (8 + q * R) * k;
+      const col = arm % 2 ? 0xc89bff : 0x7fc4ff, al = (1 - q) * .9;
+      arms.fillStyle(col, al).fillCircle(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .62, 3.6 * (1 - q) + 1);
+      s % 4 === 0 && arms.fillStyle(0xffffff, al * .7).fillCircle(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .62, 1.2) }
+    for (const o of DEB) { o.r = Math.max(4, o.r - dt * .012); o.a += dt * .001 * o.w * (40 / (o.r + 10));   // detritos em espiral
+      o.s.setPosition(cx + Math.cos(o.a) * o.r, cy + Math.sin(o.a) * o.r * .62 - 6).setRotation(o.a * 2).setAlpha(Math.min(1, o.r / 14)) }
+    if (Math.random() < .9) { const a = Math.random() * 6.283, r = R * (.9 + Math.random() * .5), sx = cx + Math.cos(a) * r, sy = cy + Math.sin(a) * r * .62;   // faixas de luz sugadas
+      const st = add(S.add.rectangle(sx, sy - 4, 9, 1.5, Math.random() < .5 ? 0xe6d2ff : 0xa6dcff).setDepth(1.39).setBlendMode(ADD).setRotation(Math.atan2(cy - sy, cx - sx)));
+      S.tweens.add({ targets: st, x: cx, y: CY, scaleX: .3, alpha: .15, duration: 380, ease: "Quad.easeIn", onComplete: () => st.destroy() }) }
+    if (Math.random() < .14) { let a = Math.random() * 6.283, px = cx + Math.cos(a) * R * .95, py = cy + Math.sin(a) * R * .6;   // raios crepitando
+      fx.lineStyle(2, 0xe8d8ff, .95); fx.beginPath(); fx.moveTo(px, py - 4);
+      for (let i = 0; i < 5; i++) { a += (Math.random() - .5) * .5; const r = R * (.95 - i * .16); px = cx + Math.cos(a) * r + (Math.random() - .5) * 6; py = cy + Math.sin(a) * r * .6 + (Math.random() - .5) * 6; fx.lineTo(px, py - 4) }
+      fx.strokePath() }
     if (t >= tick) { tick += 350;
       const { amount: a, crit } = S.stats.rollAbilityDamage(d.damageMult, "magical");
       for (const e of S.combat.getTargets()) { if (e.dead) continue; const dx = cx - e.x, dy = cy - e.y, dist = Math.hypot(dx, dy); if (dist > R + (e.body?.width ?? 16) / 2) continue;
         S.damageSystem.apply({ target: e, amount: a, critical: crit, dir: { x: -dx / (dist || 1), y: -dy / (dist || 1) }, knockbackMult: 0 });
-        if (e !== S.boss && e !== S.boss2 && dist > 6) { const st = Math.min(dist - 4, 9), nx = e.x + dx / dist * st, ny = e.y + dy / dist * st; S.dungeon?.isWallAtWorld?.(nx, ny) || e.setPosition(nx, ny) } } }
+        try { e.setTint?.(0xc8a0ff); S.time.delayedCall(90, () => e.active && (e.clearTint?.(), e.statusTinted && S.statusFx?.refreshTint?.(e))) } catch (er) {}
+        if (e !== S.boss && e !== S.boss2 && dist > 6) { const sp = Math.min(dist - 4, 9), nx = e.x + dx / dist * sp, ny = e.y + dy / dist * sp; S.dungeon?.isWallAtWorld?.(nx, ny) || e.setPosition(nx, ny) } } }
     if (t >= DUR) { done = !0; S.events.off("update", U); implode() } };
-  const implode = () => { try {
-      S.tweens.killTweensOf(core); S.tweens.add({ targets: core, scale: 4, alpha: 0, duration: 260, onComplete: () => core.destroy() });
-      S.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
-      S.effects.shockwaveRing(cx, cy, R * 1.3); S.effects.shockwaveRing(cx, cy, R * .7); S.effects.burstTinted(cx, cy - 4, 0xc89bff, 30); S.effects.burstTinted(cx, cy - 4, 0x7fc4ff, 18);
-      __hnSpark(S, cx, cy - 4, 0xe8d0ff, 40, R * 1.4, 700); S.cameraSys?.shake?.(.009, 260); S.effects.hitStop?.(70); S.audioRef?.play?.("sfx-explosion");
-      const { amount: a, crit } = S.stats.rollAbilityDamage(1.8, "magical");
-      for (const e of S.combat.getTargets()) { if (e.dead) continue; const dx = e.x - cx, dy = e.y - cy, dist = Math.hypot(dx, dy); if (dist > R * 1.25 + (e.body?.width ?? 16) / 2) continue;
-        S.damageSystem.apply({ target: e, amount: a, critical: crit, dir: { x: dx / (dist || 1), y: dy / (dist || 1) }, knockbackMult: 1.4 }) }
-    } catch (e) {} };
-  S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); g.destroy(); core.destroy() });
+  const implode = () => { try {   // 4) implosão
+      fx.clear(); S.tweens.killTweensOf([core, glowB, halo, voidC]);
+      S.tweens.add({ targets: [halo, glowB], scale: .05, alpha: 1, duration: 200, ease: "Quad.easeIn" });
+      S.tweens.add({ targets: voidC, width: 2, height: 1, duration: 200 });
+      S.tweens.add({ targets: core, scale: .15, duration: 200, ease: "Quad.easeIn", onComplete: () => {
+        S.tweens.add({ targets: core, scale: R * 3.6 / 64, alpha: 0, duration: 420, ease: "Quad.easeOut" });
+        const ring = add(S.add.image(cx, cy, "gx-ring").setDepth(cy + 41).setBlendMode(ADD).setTint(0xe8d6ff).setScale(.1, .06));
+        S.tweens.add({ targets: ring, scaleX: R * 3 / 128, scaleY: R * 1.85 / 128, alpha: 0, duration: 520, ease: "Cubic.easeOut" });
+        S.effects.shockwaveRing(cx, cy, R * 1.3); S.effects.burstTinted(cx, CY, 0xc89bff, 34); S.effects.burstTinted(cx, CY, 0x7fc4ff, 20);
+        for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + Math.random() * .2, sh = add(S.add.rectangle(cx, CY, 6, 1.5, i % 2 ? 0xffffff : 0xd8b8ff).setDepth(cy + 42).setBlendMode(ADD).setRotation(a));
+          S.tweens.add({ targets: sh, x: cx + Math.cos(a) * R * (1.1 + Math.random() * .5), y: CY + Math.sin(a) * R * .7 * (1.1 + Math.random() * .5), scaleX: .3, alpha: 0, duration: 480 + Math.random() * 200, ease: "Cubic.easeOut" }) }
+        for (const o of DEB) { const a = o.a; S.tweens.add({ targets: o.s, x: cx + Math.cos(a) * R * 1.3, y: cy + Math.sin(a) * R * .8, alpha: 0, duration: 500 }) }
+        S.cameraSys?.shake?.(.011, 300); S.effects.hitStop?.(80); S.cameras.main.flash(160, 190, 150, 255); S.audioRef?.play?.("sfx-explosion");
+        const { amount: a, crit } = S.stats.rollAbilityDamage(1.8, "magical");
+        for (const e of S.combat.getTargets()) { if (e.dead) continue; const dx = e.x - cx, dy = e.y - cy, dist = Math.hypot(dx, dy); if (dist > R * 1.25 + (e.body?.width ?? 16) / 2) continue;
+          S.damageSystem.apply({ target: e, amount: a, critical: crit, dir: { x: dx / (dist || 1), y: dy / (dist || 1) }, knockbackMult: 1.4 }) }
+        S.tweens.add({ targets: [floor, arms], alpha: 0, duration: 450 });
+        S.time.delayedCall(800, () => objs.forEach(o => o?.destroy?.())) } });
+    } catch (e) { objs.forEach(o => o?.destroy?.()) } };
+  S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); objs.forEach(o => o?.destroy?.()) });
   return !0;
 }
 
