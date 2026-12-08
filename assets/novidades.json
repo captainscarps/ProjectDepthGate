@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.290",
+   "data": "08/12/2026",
+   "titulo": "Habilidades novas da Maga e do Necromante",
+   "linhas": [
+    "Maga (nível 5): Vórtice Arcano — um redemoinho que puxa os inimigos, causa dano e explode no fim.",
+    "Necromante (nível 5): Erguer os Mortos — o inimigo que acabou de morrer volta lutando do seu lado até ser morto.",
+    "Necromante (nível 10): Golem de Ossos — usa um inimigo elite morto para erguer um golem aliado enorme."
+   ]
+  },
+  {
    "v": "p216.289",
    "data": "08/12/2026",
    "titulo": "Cada herói luta do seu jeito",

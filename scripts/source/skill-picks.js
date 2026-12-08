@@ -32,6 +32,7 @@ function __spSt(S) { const k = S?.skillState; if (!k) return null; k.pick = k.pi
 function __spOpts(S, lv) {
   const c = S.classDef.id, o = [...(Ps[c]?.[lv] ?? [])], x = __SPX[c]?.[lv];
   x && o.push(x);
+  try { const y = typeof __HNX !== "undefined" && __HNX[c]?.[lv]; y && o.push(y) } catch (e) {}   // p216.290: habilidades novas (habilidades-novas.js)
   return o.filter(id => Ye[id]);
 }
 function __spName(id) { const d = Ye[id]; try { return St(`abn.${id}`, d?.name ?? id) } catch (e) { return d?.name ?? id } }
