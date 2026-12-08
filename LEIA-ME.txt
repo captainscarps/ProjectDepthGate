@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.284 · cache ded-web-v6.36.5-dano-fisico)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.285 · cache ded-web-v6.36.6-trono-pendente)
+
+P216.285 — TRONO VAZIO APÓS MORRER (SAVE QUE JÁ TINHA TERMINADO A CAMPANHA)
+• A correção da p216.282 só recomeçava o desfecho se a campanha ainda não estivesse concluída. Num save que já tinha
+  terminado o jogo antes (rejogando o castelo), morrer na luta contra a Elyndra e voltar ao último save deixava o
+  Trono vazio de novo. Agora o desfecho fica marcado como pendente (localStorage depthgate:finPend:<slot>) do início
+  até a vitória; com a marca, entrar no Trono recomeça Rei, Elyndra e a escolha mesmo com a campanha concluída.
+  Testado: morte → último save (campaign.completed = true) → Trono → desfecho recomeça. ajustes.js.
 
 P216.284 — ELYNDRA MAIS FRACA CONTRA ARMA FÍSICA
 • A Elyndra transformada recebe +30% de dano físico (golpe/flecha comum), somado aos +15% gerais: um golpe de 100

@@ -32420,7 +32420,7 @@ setTimeout(() => { try { const G = window.__DED_GAME; if (!G || G.__elyB) return
    como limpa). Se a campanha ainda não terminou, ao entrar no Trono o desfecho (Rei, Elyndra e a escolha) recomeça. */
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { const S = this;
-      if (S.levelId === "castle" && S.level?.castle2 && S.level?.floorId === "f0" && !S.level.endless && !S.game.registry.get("campaign:completed")) {
+      if (S.levelId === "castle" && S.level?.castle2 && S.level?.floorId === "f0" && !S.level.endless && (!S.game.registry.get("campaign:completed") || __finPend(S))) {
         const br = S.roomManager?.byId?.get("t-trono");
         if (br && !br.def.boss) {
           const U = () => { if (S.__finaleOn || S.__finRe || !S.player || S.roomManager?.activeRoom !== br) return; S.__finRe = 1; S.events.off("update", U);
@@ -32479,5 +32479,14 @@ setInterval(() => { try { const ui = window.__DED_GAME?.scene?.getScene("UI"), b
 { const TD = hh.prototype.takeDamage; hh.prototype.takeDamage = function (i, t, e = "physical", d) {
     if (this.typeKey === "GUARDIAN_FALLEN" && e === "physical" && typeof i === "number") i = i * 1.3;
     return TD.call(this, i, t, e, d) } }
+
+/* p216.285 — o Trono voltava vazio para quem já tinha terminado a campanha antes no mesmo save (a regra acima exigia
+   campanha não concluída). Agora o desfecho fica marcado como "pendente" do início até a vitória; morrer no meio e
+   voltar ao último save recomeça o desfecho mesmo com a campanha já concluída. */
+function __finKey(S) { return "depthgate:finPend:" + (S?.game?.registry?.get("save:slot") ?? 1) }
+function __finPend(S, v) { try { const k = __finKey(S); if (v === undefined) return localStorage.getItem(k) === "1"; v ? localStorage.setItem(k, "1") : localStorage.removeItem(k) } catch (e) { return !1 } }
+try { const F0 = __finale; __finale = function (S, done) { if (S && !S.__finaleOn && !S.level?.endless) __finPend(S, !0);
+    return F0.call(this, S, function () { try { __finPend(S, !1) } catch (e) {} return done && done.apply(this, arguments) }) } } catch (e) { console.warn("[trono] pendente", e) }
+setTimeout(() => { try { const G = window.__DED_GAME; G && !G.__finPV && (G.__finPV = 1, G.events.on("state:victory", () => { const S = G.scene.getScene("Game"); S?.levelId === "castle" && __finPend(S, !1) })) } catch (e) {} }, 2500);
 
 /*__AJUSTES__*/
