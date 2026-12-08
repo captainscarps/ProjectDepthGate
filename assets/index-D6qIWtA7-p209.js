@@ -14855,7 +14855,7 @@ function __wqCripta(S) {
     if (b?.typeKey !== "CERBERUS_ROT") return;
     S.time.delayedCall(2300, () => {
       if (!S.scene.isActive()) return;
-      __dlg(S, [__WQ.G("Você conseguiu! As portas dos mortos estão se fechando."), __WQ.G("Vou te trazer de volta ao Coração da Floresta.", "smile")], () => { __WQ.f(S, "wqCrDone", !0); S.requestSave?.(10); __wqGo(S, "forest", { hubReturn: !0, fromLevel: "cripta" }) });
+      __dlg(S, [__WQ.G("Você conseguiu! As portas dos mortos estão se fechando."), __WQ.G("Vou te trazer de volta ao Coração da Floresta.", "smile")], () => { __WQ.f(S, "wqCrDone", !0); S.game.events.emit("ui:banner", "MISSÃO CONCLUÍDA: O CÉRBERO DA PODRIDÃO", "#8ae0b0"); S.requestSave?.(10); __wqGo(S, "forest", { hubReturn: !0, fromLevel: "cripta" }) });
     });
   };
   S.game.events.on("boss:defeated", onB); S.events.once("shutdown", () => S.game.events.off("boss:defeated", onB));
@@ -14881,7 +14881,6 @@ function __wqLadyTalk(S) {
         S.stats.recompute();
         const p = S.player; __wqPortalFx(S, p.x, p.y, 0xff7ad8);
         S.game.events.emit("ui:banner", `FRUTA MÁGICA: +${A.CRIT}% CRÍTICO · −${Math.round(A.CDR * 100)}% RECARGA`, "#ffb0e8");
-        S.time.delayedCall(1800, () => S.scene.isActive() && S.game.events.emit("ui:banner", "MISSÃO SECUNDÁRIA CONCLUÍDA: A VELHA DA CABANA", "#8ae0b0"));
         S.time.delayedCall(900, () => S.scene.isActive() && __dlg(S, [A.V("Hihihi… que os mortos te sejam leves. Agora vá, o Cérbero te espera.", "smile")]));
         S.requestSave?.(200);
       });
@@ -14908,6 +14907,7 @@ function __wqBruxa(S) {
     __WQ.f(S, "wqCure", !0); S.stats.recompute();
     S.player && (S.player.hp = Math.min(S.player.maxHp, S.player.hp + Math.round(S.player.maxHp * .3)));
     S.game.events.emit("ui:banner", "O FEITIÇO SE DESFEZ — A FRUTA PERDEU O EFEITO", "#c8ff9a");
+    S.time.delayedCall(2600, () => S.scene.isActive() && S.game.events.emit("ui:banner", "MISSÃO CONCLUÍDA: A VELHA DA CABANA", "#8ae0b0"));
     S.time.delayedCall(2000, () => {
       if (!S.scene.isActive()) return;
       const x = S.player.x + 60, y = S.player.y - 10; __wqPortalFx(S, x, y, 0xffe6a0);
@@ -16138,7 +16138,8 @@ function __qNpc(S, key, x, y, o = {}) {
 function __qGo(S, id, extra) { try { __goLevel(S, id, extra || {}) } catch (e) {} }
 /* ─── Diário de missões ─── */
 const __QLIST = [
-  { id: "bruxa", title: "A Velha da Cabana", st: (S) => !__WQ.f(S, "wqCrQ") ? null : __WQ.f(S, "wqCure") ? ["done", "A bruxa caiu e o feitiço se desfez."] : __WQ.f(S, "wqRev") ? ["on", "Derrote a Bruxa das Sepulturas na porta da casa dela."] : !__WQ.f(S, "wqCrDone") ? ["on", "Derrote o Cérbero da Podridão na Floresta da Cripta."] : __WQ.f(S, "wqEat") ? ["on", "Você comeu a fruta da senhora… algo não parece certo."] : ["done", "A Floresta da Cripta está em paz."] },
+  { id: "cerbero", title: "O Cérbero da Podridão", st: (S) => !__WQ.f(S, "wqCrQ") ? null : __WQ.f(S, "wqCrDone") ? ["done", "O Cérbero caiu e as portas dos mortos se fecharam."] : ["on", "A Guardiã pediu: derrote o Cérbero da Podridão na Floresta da Cripta."] },
+  { id: "bruxa", title: "A Velha da Cabana", st: (S) => !(__WQ.f(S, "wqRev") || __WQ.f(S, "wqCure")) ? null : __WQ.f(S, "wqCure") ? ["done", "A bruxa caiu e o feitiço da fruta se desfez."] : ["on", "A senhora da cabana era uma bruxa e te envenenou com a fruta. Derrote a Bruxa das Sepulturas na porta da casa dela."] },
   { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado no Templo."] : __Q.get(S, "irm") === 1 ? ["on", "Encontre seu irmão no Templo dos Irmãos."] : null },
   { id: "paje", title: "O Último Pajé", st: (S) => { if (__Q.cls(S) !== "SHAMAN") return null; const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
   { id: "bispo", title: "O Bispo e a Freira", st: (S) => { const s = __Q.get(S, "bp"); return !s ? null : s === 9 ? ["done", "O bispo mostrou quem era. A freira está em paz."] : s === 8 ? ["done", "Você confiou no bispo… e pagou o preço."] : ["on", "Fale com o bispo e com a freira no Coração da Floresta."] } },
@@ -17035,7 +17036,7 @@ const __QGIVER_IMG = {
 function __qGiver(q, G) {
   const L = (p, e) => __L3(p, e, p);
   const M = {
-    bruxa: ["qp-velha", L("A Velha da Cabana", "The Old Woman of the Cabin")], paje: ["qp-paje", L("O Pajé", "The Shaman Elder")],
+    bruxa: ["qp-guardia", L("A Guardiã", "The Guardian")], cerbero: ["qp-guardia", L("A Guardiã", "The Guardian")], paje: ["qp-paje", L("O Pajé", "The Shaman Elder")],
     bispo: ["qp-bispo", L("O Bispo", "The Bishop")], lamina: ["qp-guardia", L("A Guardiã", "The Guardian")],
     crianca: ["qp-menino", L("O menino perdido", "The lost boy")], gatos: ["qp-alline", "Alline"],
     aprendiz: ["qp-ferreiro", L("O Ferreiro", "The Blacksmith")], carcereiro: ["qp-carcereiro", L("Durgan, o carcereiro", "Durgan, the jailer")], espada: ["qp-farias", L("Farias, o taverneiro", "Farias, the innkeeper")],

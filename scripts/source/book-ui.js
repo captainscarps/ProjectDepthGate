@@ -18,7 +18,7 @@ const __QGIVER_IMG = {
 function __qGiver(q, G) {
   const L = (p, e) => __L3(p, e, p);
   const M = {
-    bruxa: ["qp-velha", L("A Velha da Cabana", "The Old Woman of the Cabin")], paje: ["qp-paje", L("O Pajé", "The Shaman Elder")],
+    bruxa: ["qp-guardia", L("A Guardiã", "The Guardian")], cerbero: ["qp-guardia", L("A Guardiã", "The Guardian")], paje: ["qp-paje", L("O Pajé", "The Shaman Elder")],
     bispo: ["qp-bispo", L("O Bispo", "The Bishop")], lamina: ["qp-guardia", L("A Guardiã", "The Guardian")],
     crianca: ["qp-menino", L("O menino perdido", "The lost boy")], gatos: ["qp-alline", "Alline"],
     aprendiz: ["qp-ferreiro", L("O Ferreiro", "The Blacksmith")], carcereiro: ["qp-carcereiro", L("Durgan, o carcereiro", "Durgan, the jailer")], espada: ["qp-farias", L("Farias, o taverneiro", "Farias, the innkeeper")],

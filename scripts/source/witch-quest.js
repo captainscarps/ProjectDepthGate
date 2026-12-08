@@ -310,7 +310,7 @@ function __wqCripta(S) {
     if (b?.typeKey !== "CERBERUS_ROT") return;
     S.time.delayedCall(2300, () => {
       if (!S.scene.isActive()) return;
-      __dlg(S, [__WQ.G("Você conseguiu! As portas dos mortos estão se fechando."), __WQ.G("Vou te trazer de volta ao Coração da Floresta.", "smile")], () => { __WQ.f(S, "wqCrDone", !0); S.requestSave?.(10); __wqGo(S, "forest", { hubReturn: !0, fromLevel: "cripta" }) });
+      __dlg(S, [__WQ.G("Você conseguiu! As portas dos mortos estão se fechando."), __WQ.G("Vou te trazer de volta ao Coração da Floresta.", "smile")], () => { __WQ.f(S, "wqCrDone", !0); S.game.events.emit("ui:banner", "MISSÃO CONCLUÍDA: O CÉRBERO DA PODRIDÃO", "#8ae0b0"); S.requestSave?.(10); __wqGo(S, "forest", { hubReturn: !0, fromLevel: "cripta" }) });
     });
   };
   S.game.events.on("boss:defeated", onB); S.events.once("shutdown", () => S.game.events.off("boss:defeated", onB));
@@ -336,7 +336,6 @@ function __wqLadyTalk(S) {
         S.stats.recompute();
         const p = S.player; __wqPortalFx(S, p.x, p.y, 0xff7ad8);
         S.game.events.emit("ui:banner", `FRUTA MÁGICA: +${A.CRIT}% CRÍTICO · −${Math.round(A.CDR * 100)}% RECARGA`, "#ffb0e8");
-        S.time.delayedCall(1800, () => S.scene.isActive() && S.game.events.emit("ui:banner", "MISSÃO SECUNDÁRIA CONCLUÍDA: A VELHA DA CABANA", "#8ae0b0"));
         S.time.delayedCall(900, () => S.scene.isActive() && __dlg(S, [A.V("Hihihi… que os mortos te sejam leves. Agora vá, o Cérbero te espera.", "smile")]));
         S.requestSave?.(200);
       });
@@ -363,6 +362,7 @@ function __wqBruxa(S) {
     __WQ.f(S, "wqCure", !0); S.stats.recompute();
     S.player && (S.player.hp = Math.min(S.player.maxHp, S.player.hp + Math.round(S.player.maxHp * .3)));
     S.game.events.emit("ui:banner", "O FEITIÇO SE DESFEZ — A FRUTA PERDEU O EFEITO", "#c8ff9a");
+    S.time.delayedCall(2600, () => S.scene.isActive() && S.game.events.emit("ui:banner", "MISSÃO CONCLUÍDA: A VELHA DA CABANA", "#8ae0b0"));
     S.time.delayedCall(2000, () => {
       if (!S.scene.isActive()) return;
       const x = S.player.x + 60, y = S.player.y - 10; __wqPortalFx(S, x, y, 0xffe6a0);

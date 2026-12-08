@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.279 · cache ded-web-v6.36.0-gravura-cripta)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.280 · cache ded-web-v6.36.1-missao-cerbero)
+
+P216.280 — MISSÕES DA CRIPTA SEPARADAS: "O CÉRBERO DA PODRIDÃO" E "A VELHA DA CABANA"
+• A missão que a Guardiã dá depois do 1º selo (ir à Floresta da Cripta matar o Cérbero) aparecia no diário como
+  "A Velha da Cabana". Agora é "O Cérbero da Podridão", pedida pela Guardiã; concluída ao matar o Cérbero
+  (faixa "MISSÃO CONCLUÍDA: O CÉRBERO DA PODRIDÃO").
+• "A Velha da Cabana" só vira missão quando a Guardiã descobre o envenenamento da fruta (flag wqRev): "A senhora da
+  cabana era uma bruxa e te envenenou com a fruta. Derrote a Bruxa das Sepulturas…". Concluída ao matar a bruxa
+  (faixa "MISSÃO CONCLUÍDA: A VELHA DA CABANA"). Quem não comeu a fruta nunca recebe essa missão.
+• Saiu o aviso falso "MISSÃO SECUNDÁRIA CONCLUÍDA: A VELHA DA CABANA" que aparecia ao comer a fruta.
+  scripts/patch_missao_cerbero.py (bundle + quests.js, witch-quest.js, book-ui.js; não rodar patch_endless_trees.py).
 
 P216.279 — CÓDICE: GRAVURA NOVA DA FLORESTA DA CRIPTA
 • Floresta da Cripta ganhou gravura própria (antes repetia a da Floresta Morta): túmulos violados entre árvores
