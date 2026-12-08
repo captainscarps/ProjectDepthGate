@@ -1,0 +1,85 @@
+Mudanças que estavam só nas fontes (scripts/source) e NUNCA chegaram ao jogo, porque patch_endless_trees.py não podia ser
+rodado. Em p216.287 as fontes foram igualadas ao jogo publicado (o que roda hoje). Linhas '-' = fonte antiga (não aplicada),
+'+' = como está no jogo. Para aproveitar alguma, aplique a mudança na fonte e rode patch_endless_trees.py.
+
+== witch-quest.js
+-   H(S, text, expr = "talk") { const c = String(S?.classDef?.id || S?.player?.heroClass || window.__heroCls || "WARRIOR").toLowerCase(); return { who: "hero-" + c, expr, name: this.hero(S), text } },
++   H(S, text) { return { name: this.hero(S), text } },
+
+== witch-quest.js
+-     A.H(S, "Você me envenenou!", "aggression"),
++     A.H(S, "Você me envenenou!"),
+
+== witch-quest.js
+-     A.H(S, "Desfaça o feitiço. Agora.", "aggression"),
++     A.H(S, "Desfaça o feitiço. Agora."),
+
+== witch-quest.js
+-       A.H(S, "Uma senhora… na Floresta da Cripta. Ela me deu uma fruta e insistiu que eu comesse.", "talk"),
++       A.H(S, "Uma senhora… na Floresta da Cripta. Ela me deu uma fruta e insistiu que eu comesse."),
+
+== witch-quest.js
+-         __dlg(S, [A.H(S, line, "sadness")], () => {
++         __dlg(S, [A.H(S, line)], () => {
+
+== temple.js
+-   /* p216.126: essas peças (estátuas, colunas, sarcófagos, urnas, ídolo) eram de outro pacote e ficavam maiores que os
+-      heróis (fora de proporção) — saíram do templo. window.__tpPropsOn = 1 traz de volta para comparar. */
+
+
+== quests.js
+-   H(S, text, expr = "talk") { const c = String(S?.classDef?.id || S?.player?.heroClass || window.__heroCls || "WARRIOR").toLowerCase(); return { who: "hero-" + c, expr, name: (__HN[S.classDef?.id] ?? "Herói").toUpperCase(), text } },
++   H(S, text, expr = "talk") { return { name: (__HN[S.classDef?.id] ?? "Herói").toUpperCase(), expr, text } },
+
+== quests.js
+-   { id: "paje", title: "O Último Pajé", st: (S) => { const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
++   { id: "paje", title: "O Último Pajé", st: (S) => { if (__Q.cls(S) !== "SHAMAN") return null; const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
+
+== quests.js
+
++   if (__Q.cls(S) !== "SHAMAN") return;
+
+== quests.js
+-   const s = __Q.get(S, "pj"), ara = __Q.cls(S) === "SHAMAN", P = (t, e = "talk") => __Q.N("paje", "O PAJÉ", t, e);
++   if (__Q.cls(S) !== "SHAMAN") return;
++   const s = __Q.get(S, "pj"), P = (t, e = "talk") => __Q.N("paje", "O PAJÉ", t, e);
+
+== quests.js
+-     const L = ara ? [
++     const L = [
+
+== quests.js
+-     ] : [
+-       P("Hm. Mais um forasteiro tocado pelas Profundezas.", "calm"),
+-       __Q.H(S, "Quem é o senhor?"),
+-       P("Um velho que segura uma porta que não quer ficar fechada. Roubaram as coisas sagradas do meu ritual.", "sadness"),
+-       P("Se as encontrar pelo caminho, traga para mim. Talvez você sirva para alguma coisa.", "aggression"),
+
+
+== quests.js
+-   __dlg(S, [P(ara ? "Tudo aqui. Segure o maracá comigo, kunhã. Cante comigo." : "Tudo aqui… você trouxe mesmo. Afaste-se.", "special")], () => {
++   __dlg(S, [P("Tudo aqui. Segure o maracá comigo, kunhã. Cante comigo.", "special")], () => {
+
+== quests.js
+-       const L = [P("O igapó respira de novo. Leve a bênção da mata: ela vai segurar a sua vida como segurou a minha.", "smile")];
+-       ara && L.push(P("E ouça, kunhã: quem constrói os portais novos usa o mesmo símbolo do castelo. O olho. Cuidado com ele.", "aggression"), __Q.H(S, "O Observador…", "sadness"));
++       const L = [
++         P("O igapó respira de novo. Leve a bênção da mata: ela vai segurar a sua vida como segurou a minha.", "smile"),
++         P("E ouça, kunhã: quem constrói os portais novos usa o mesmo símbolo do castelo. O olho. Cuidado com ele.", "aggression"),
++         __Q.H(S, "O Observador…", "sadness")
++       ];
+
+== quests.js
+-   if (__Q.get(S, "pj") !== 1) return;
++   if (__Q.cls(S) !== "SHAMAN" || __Q.get(S, "pj") !== 1) return;
+
+== quests.js
+-       for (const nm of ["bispo", "freira", "menino", "paje"]) for (const ex of ["talk", "calm", "smile", "sadness", "aggression", "special"]) this.textures.exists(`${nm}-p-${ex}`) || L.image(`${nm}-p-${ex}`, `${D}${nm}-p-${ex}.png`);
++       for (const nm of ["bispo", "freira", "menino", "paje", "elf-1", "elf-2", "elf-3", "peasant-1", "peasant-2", "peasant-3", "peasant-4"]) for (const ex of ["talk", "calm", "smile", "sadness", "aggression", "special"]) this.textures.exists(`${nm}-p-${ex}`) || L.image(`${nm}-p-${ex}`, `${D}${nm}-p-${ex}.png`);
+
+== quests.js
+-         if (__Q.get(S, "pj") || n >= 2) __qPajeHub(S);
++         if ((__Q.get(S, "pj") || n >= 2) && __Q.cls(S) === "SHAMAN") __qPajeHub(S);
+
+== quests.js
+- 

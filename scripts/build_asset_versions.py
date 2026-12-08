@@ -10,6 +10,10 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = {}
+import runpy; runpy.run_path(os.path.join(ROOT, "scripts", "build_versao.py"))   # p216.287: version.json + novidades
+import subprocess, sys as _s   # p216.287: avisa se algum bloco do bundle não bate com a fonte (ver scripts/MAPA-DO-CODIGO.md)
+_v = subprocess.run([_s.executable, os.path.join(ROOT, "scripts", "verificar_fontes.py")], capture_output=True, text=True)
+print(("fontes: " + _v.stdout.strip().splitlines()[0]) if _v.returncode == 0 else ("ATENÇÃO — fontes diferentes do bundle:\n" + _v.stdout), flush=True)
 assets_dir = os.path.join(ROOT, "assets")
 count = 0
 for base, dirs, files in os.walk(assets_dir):

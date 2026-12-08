@@ -83,6 +83,7 @@ function __exPost(L) {
 }
 
 /* 3) biomas novos */
+
 Ls.edesert = { ...Kn, id: "edesert", name: "Deserto Esquecido", tilesetKey: "tiles-ruins",
   palette: { ...Kn.palette, stoneBase: 85, gold: 16766720, goldBright: 16773530, fire: 16752688 },
   lights: { ...Kn.lights, PLAYER: { ...Kn.lights.PLAYER, radius: 200 } }, music: { explore: "ruins-ambience", boss: "boss-ambience" } };
@@ -248,6 +249,7 @@ function __exVolcanoFx(B) {
   _l.prototype.buildWallVisuals = function () {
     const id = this.level?.theme?.id;
     if (id === "ecastelo") { try { if (__excBake(this)) return } catch (e) { console.warn("[ecastelo]", e) } }
+
     const r = BW0.apply(this, arguments);
     if (id === "evulcao") try { __exVolcanoFx(this) } catch (e) {}
     return r;
@@ -262,6 +264,7 @@ function __exVolcanoFx(B) {
       this.textures.exists("exc-atlas") || L.image("exc-atlas", "assets/pixel-art/endless/exc-atlas.png");
       L.json("exc-atlas", "assets/pixel-art/endless/exc-atlas.json");
       for (const n of CFP) this.textures.exists("cf-p-" + n) || L.image("cf-p-" + n, `assets/pixel-art/castle2/cf-p-${n}.png`);
+
       L.setPath(op);
     } catch (e) {}
     return r;

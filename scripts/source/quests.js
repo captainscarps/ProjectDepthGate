@@ -15,7 +15,7 @@ const __Q = {
   hero(S) { return (__HN[S.classDef?.id] ?? "Herói").toUpperCase() },
   G(text, expr = "talk") { return { who: "guardia", expr, name: __GN, text } },
   N(who, name, text, expr = "talk") { return { who, expr, name, text } },
-  H(S, text, expr = "talk") { const c = String(S?.classDef?.id || S?.player?.heroClass || window.__heroCls || "WARRIOR").toLowerCase(); return { who: "hero-" + c, expr, name: (__HN[S.classDef?.id] ?? "Herói").toUpperCase(), text } },
+  H(S, text, expr = "talk") { return { name: (__HN[S.classDef?.id] ?? "Herói").toUpperCase(), expr, text } },
   hubPos(S, dx, dy) { const q = S.dungeon.level.rooms.find((r) => r.hub)?.rect; return q ? [(q.x + q.w / 2) * dt + dx, (q.y + q.h / 2) * dt + dy] : [S.player.x + dx, S.player.y + dy] },
   frag(n) { try { const m = Xe(); m.fragments = (m.fragments || 0) + n; m.totalEarned = (m.totalEarned || 0) + n; tr(m) } catch (e) {} },
 };
@@ -58,7 +58,7 @@ const __QLIST = [
   { id: "cerbero", title: "O Cérbero da Podridão", st: (S) => !__WQ.f(S, "wqCrQ") ? null : __WQ.f(S, "wqCrDone") ? ["done", "O Cérbero caiu e as portas dos mortos se fecharam."] : ["on", "A Guardiã pediu: derrote o Cérbero da Podridão na Floresta da Cripta."] },
   { id: "bruxa", title: "A Velha da Cabana", st: (S) => !(__WQ.f(S, "wqRev") || __WQ.f(S, "wqCure")) ? null : __WQ.f(S, "wqCure") ? ["done", "A bruxa caiu e o feitiço da fruta se desfez."] : ["on", "A senhora da cabana era uma bruxa e te envenenou com a fruta. Derrote a Bruxa das Sepulturas na porta da casa dela."] },
   { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado no Templo."] : __Q.get(S, "irm") === 1 ? ["on", "Encontre seu irmão no Templo dos Irmãos."] : null },
-  { id: "paje", title: "O Último Pajé", st: (S) => { const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
+  { id: "paje", title: "O Último Pajé", st: (S) => { if (__Q.cls(S) !== "SHAMAN") return null; const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
   { id: "bispo", title: "O Bispo e a Freira", st: (S) => { const s = __Q.get(S, "bp"); return !s ? null : s === 9 ? ["done", "O bispo mostrou quem era. A freira está em paz."] : s === 8 ? ["done", "Você confiou no bispo… e pagou o preço."] : ["on", "Fale com o bispo e com a freira no Coração da Floresta."] } },
   { id: "lamina", quiet: 1, title: "A Lâmina Faminta", st: (S) => { const s = __Q.get(S, "mc"); if (!s) return null; const k = __Q.get(S, "mcK"); return s === 3 ? ["done", "A lâmina se curvou à sua vontade."] : s === 4 ? ["done", "A lâmina foi purificada."] : ["on", `Mortes alimentadas: ${k}. ${k >= 80 ? "Ela sussurra… fale com a Guardiã." : "A lâmina cresce a cada morte."}`] } },
   { id: "crianca", title: "A Criança Perdida", st: (S) => { const s = __Q.get(S, "ck"); return !s ? null : s === 3 ? ["done", "O menino voltou para casa."] : s === 2 ? ["on", "O menino caiu… o fantasma dele vaga pelo Coração da Floresta."] : s === 4 ? ["done", "O menino não sobreviveu… o fantasma dele encontrou paz."] : ["on", "Leve o menino em segurança até o fim da masmorra."] } },
@@ -216,6 +216,7 @@ function __qTemplo(S) {
 /* ═════ 2. O Último Pajé ═════ */
 const __PJOBJ = [["maraca", "Maracá Sagrado", "O chocalho que acorda os espíritos."], ["muiraquita", "Muiraquitã", "A pedra verde em forma de sapo, amuleto dos rios."], ["cuia", "Cuia de Ervas", "A cuia onde o pajé misturava as ervas do selo."]];
 function __qPajeHub(S) {
+  if (__Q.cls(S) !== "SHAMAN") return;
   const s = __Q.get(S, "pj"); if (s === 3) return;
   const [x, y] = __Q.hubPos(S, 150, 70);
   const logs = S.textures.exists("paje-logs") ? S.add.image(x, y + 2, "paje-logs", 0).setOrigin(.5, 1).setScale(1).setDepth(y - 2) : null;
@@ -223,18 +224,14 @@ function __qPajeHub(S) {
   npc?.spr.setFrame(16);
 }
 function __qPajeTalk(S, npc) {
-  const s = __Q.get(S, "pj"), ara = __Q.cls(S) === "SHAMAN", P = (t, e = "talk") => __Q.N("paje", "O PAJÉ", t, e);
+  if (__Q.cls(S) !== "SHAMAN") return;
+  const s = __Q.get(S, "pj"), P = (t, e = "talk") => __Q.N("paje", "O PAJÉ", t, e);
   if (!s) {
-    const L = ara ? [
+    const L = [
       P("Kunhã… filha da mata. Eu sentia o seu cheiro de urucum desde o outro lado do portal.", "smile"),
       __Q.H(S, "Avô? O senhor é… um dos pajés do igapó?", "special"),
       P("O último que sobrou. Quando começaram a construir portais novos, o nosso selo velho rachou. Atravessei para segurá-lo."),
       P("Roubaram as três coisas sagradas do ritual. Sem elas, não consigo fechar a rachadura.", "sadness"),
-    ] : [
-      P("Hm. Mais um forasteiro tocado pelas Profundezas.", "calm"),
-      __Q.H(S, "Quem é o senhor?"),
-      P("Um velho que segura uma porta que não quer ficar fechada. Roubaram as coisas sagradas do meu ritual.", "sadness"),
-      P("Se as encontrar pelo caminho, traga para mim. Talvez você sirva para alguma coisa.", "aggression"),
     ];
     __dlg(S, L, () => {
       // espalha os objetos em masmorras ainda não seladas
@@ -248,7 +245,7 @@ function __qPajeTalk(S, npc) {
   const lv = __Q.get(S, "pjL", []) || [], got = lv.filter((l) => __Q.get(S, "pjG_" + l)).length;
   if (got < lv.length) { __dlg(S, [P(`Ainda faltam ${lv.length - got}. A mata espera.`, "calm")]); return }
   // ritual
-  __dlg(S, [P(ara ? "Tudo aqui. Segure o maracá comigo, kunhã. Cante comigo." : "Tudo aqui… você trouxe mesmo. Afaste-se.", "special")], () => {
+  __dlg(S, [P("Tudo aqui. Segure o maracá comigo, kunhã. Cante comigo.", "special")], () => {
     // grava primeiro: o efeito visual nunca pode impedir a conclusão
     __Q.set(S, "pj", 3); S.requestSave?.(10);
     try { S.stats.recompute() } catch (e) {}
@@ -257,8 +254,11 @@ function __qPajeTalk(S, npc) {
     try { S.cameras.main.shake(500, .006) } catch (e) {}
     const fin = () => {
       if (!S.scene.isActive()) return;
-      const L = [P("O igapó respira de novo. Leve a bênção da mata: ela vai segurar a sua vida como segurou a minha.", "smile")];
-      ara && L.push(P("E ouça, kunhã: quem constrói os portais novos usa o mesmo símbolo do castelo. O olho. Cuidado com ele.", "aggression"), __Q.H(S, "O Observador…", "sadness"));
+      const L = [
+        P("O igapó respira de novo. Leve a bênção da mata: ela vai segurar a sua vida como segurou a minha.", "smile"),
+        P("E ouça, kunhã: quem constrói os portais novos usa o mesmo símbolo do castelo. O olho. Cuidado com ele.", "aggression"),
+        __Q.H(S, "O Observador…", "sadness")
+      ];
       __dlg(S, L, () => {
         S.game.events.emit("ui:banner", "BÊNÇÃO DA MATA: +12% DE VIDA MÁXIMA", "#9fe0a8");
         npc && S.tweens.add({ targets: [npc.spr, npc.sh], alpha: 0, duration: 1200, onComplete: () => npc.destroy() });
@@ -268,7 +268,7 @@ function __qPajeTalk(S, npc) {
   });
 }
 function __qPajeLevel(S) {
-  if (__Q.get(S, "pj") !== 1) return;
+  if (__Q.cls(S) !== "SHAMAN" || __Q.get(S, "pj") !== 1) return;
   const lv = __Q.get(S, "pjL", []) || [], idx = lv.indexOf(S.levelId);
   if (idx < 0 || __Q.get(S, "pjG_" + S.levelId)) return;
   const [, name, desc] = __PJOBJ[idx];
@@ -538,7 +538,7 @@ function __qContract(S) {
       const sh = (k, f, w, h) => this.textures.exists(k) || L.spritesheet(k, D + f, { frameWidth: w, frameHeight: h });
       sh("bispo", "bispo.png", 128, 128); sh("freira", "freira.png", 72, 72); sh("menino", "menino.png", 64, 77); sh("paje", "paje.png", 47, 60);
       this.textures.exists("paje-logs") || L.spritesheet("paje-logs", D + "paje-logs.png", { frameWidth: 46, frameHeight: 19 });
-      for (const nm of ["bispo", "freira", "menino", "paje"]) for (const ex of ["talk", "calm", "smile", "sadness", "aggression", "special"]) this.textures.exists(`${nm}-p-${ex}`) || L.image(`${nm}-p-${ex}`, `${D}${nm}-p-${ex}.png`);
+      for (const nm of ["bispo", "freira", "menino", "paje", "elf-1", "elf-2", "elf-3", "peasant-1", "peasant-2", "peasant-3", "peasant-4"]) for (const ex of ["talk", "calm", "smile", "sadness", "aggression", "special"]) this.textures.exists(`${nm}-p-${ex}`) || L.image(`${nm}-p-${ex}`, `${D}${nm}-p-${ex}.png`);
       L.setPath(op);
     } catch (e) {}
     return r;
@@ -558,7 +558,7 @@ function __qContract(S) {
       if (id === "forest") S.time.delayedCall(500, () => {
         if (!S.scene.isActive() || !S.__hubPortals) return;
         const n = __Q.n(S);
-        if (__Q.get(S, "pj") || n >= 2) __qPajeHub(S);
+        if ((__Q.get(S, "pj") || n >= 2) && __Q.cls(S) === "SHAMAN") __qPajeHub(S);
         if (n >= 4) __qBispoHub(S);
         if (n >= 5) __qMercHub(S);
         __qKidGhost(S);
@@ -595,3 +595,4 @@ function __qContract(S) {
   Sd.prototype.create = function () { const r = C0.apply(this, arguments); if (!wired) { wired = !0; this.game.events.on("enemy:died", onKill) } return r };
 }
 window.__dgQ = { Q: __Q, diary: (S) => __qDiary(S), list: __QLIST, paje: __qPajeHub, bispo: __qBispoHub, merc: __qMercHub, ghost: __qKidGhost, kid: __qKidLevel, irm: __qIrmStart, templo: __qTemplo, pjLevel: __qPajeLevel, contract: __qContract, mercGuard: __qMercGuard };
+

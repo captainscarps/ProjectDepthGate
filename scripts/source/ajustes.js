@@ -466,3 +466,132 @@ function __finPend(S, v) { try { const k = __finKey(S); if (v === undefined) ret
 try { const F0 = __finale; __finale = function (S, done) { if (S && !S.__finaleOn && !S.level?.endless) __finPend(S, !0);
     return F0.call(this, S, function () { try { __finPend(S, !1) } catch (e) {} return done && done.apply(this, arguments) }) } } catch (e) { console.warn("[trono] pendente", e) }
 setTimeout(() => { try { const G = window.__DED_GAME; G && !G.__finPV && (G.__finPV = 1, G.events.on("state:victory", () => { const S = G.scene.getScene("Game"); S?.levelId === "castle" && __finPend(S, !1) })) } catch (e) {} }, 2500);
+
+/* p216.287 — aviso de versão nova + botão Novidades no menu.
+   O jogo aberto consulta version.json (gerado por scripts/build_versao.py na publicação) a cada 90 s e quando volta
+   para a tela; se a versão publicada for outra, aparece no topo "Nova versão disponível — toque para atualizar".
+   Atualizar salva (se estiver jogando) e recarrega pedindo a página com ?v=<versão> (fura o cache do servidor). */
+const __DG_VER = (() => { try { return document.querySelector('meta[name="dg-version"]')?.content || "" } catch (e) { return "" } })();
+window.__DG_VER = __DG_VER;
+function __verToast(nv) {
+  if (document.getElementById("dg-upd")) return;
+  const d = document.createElement("div"); d.id = "dg-upd";
+  d.style.cssText = "position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;display:flex;gap:10px;align-items:center;" +
+    "background:linear-gradient(#2a1a10,#160d07);border:2px solid #c9a24a;border-radius:12px;padding:9px 12px 9px 16px;box-shadow:0 6px 24px #000c;" +
+    "font:600 15px Georgia,serif;color:#f3e6c4;max-width:92vw";
+  d.innerHTML = `<span>✦ ${__L3("Nova versão disponível", "New version available", "Nueva versión disponible")} <b style="color:#ffd27a">${nv}</b></span>` +
+    `<button id="dg-upd-ok" style="font:700 14px Georgia,serif;background:#c9a24a;color:#1a0f06;border:0;border-radius:8px;padding:7px 12px;cursor:pointer">${__L3("ATUALIZAR", "UPDATE", "ACTUALIZAR")}</button>` +
+    `<button id="dg-upd-x" style="font:700 14px Georgia,serif;background:transparent;color:#c9b08a;border:0;padding:6px;cursor:pointer">✕</button>`;
+  document.body.appendChild(d);
+  d.querySelector("#dg-upd-x").onclick = () => { d.remove(); __verToast.later = Date.now() };
+  d.querySelector("#dg-upd-ok").onclick = () => {
+    d.querySelector("#dg-upd-ok").textContent = "…";
+    try { const S = window.__DED_GAME?.scene?.getScene("Game"); S?.sys?.isActive?.() && S.state === "playing" && S.requestSave?.(0) } catch (e) {}
+    setTimeout(async () => { try { const R = await navigator.serviceWorker?.getRegistrations?.(); R && R.forEach(r => r.update?.()) } catch (e) {}
+      location.replace(location.pathname + "?v=" + encodeURIComponent(nv)) }, 700);
+  };
+}
+async function __verCheck() {
+  try { if (!__DG_VER || (__verToast.later && Date.now() - __verToast.later < 10 * 60e3)) return;
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+    const j = await r.json(); j?.v && j.v !== __DG_VER && __verToast(j.v) } catch (e) {}
+}
+setTimeout(__verCheck, 8000); setInterval(__verCheck, 90e3);
+try { document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && __verCheck()); window.addEventListener("focus", __verCheck) } catch (e) {}
+
+/* Botão "NOVIDADES" no canto do menu: janela com as 10 últimas atualizações (assets/novidades.json) e o ✕ padrão. */
+function __novOpen(M) {
+  if (M.__novC) return;
+  const W = M.cameras.main.width / (M.cameras.main.zoom || 1), H = M.cameras.main.height / (M.cameras.main.zoom || 1);
+  const C = M.add.container(0, 0).setDepth(6000); M.__novC = C;
+  const kbOn = M.input.keyboard?.enabled; M.input.keyboard && (M.input.keyboard.enabled = !1);
+  const bg = M.add.rectangle(W / 2, H / 2, W * 1.2, H * 1.2, 0x000000, .72).setInteractive(); C.add(bg);
+  const pw = Math.min(460, W - 30), ph = Math.min(300, H - 30), px = (W - pw) / 2, py = (H - ph) / 2;
+  const g = M.add.graphics(); g.fillStyle(0x000000, .45).fillRoundedRect(px + 3, py + 4, pw, ph, 8);
+  g.fillStyle(0x1a110a, .98).fillRoundedRect(px, py, pw, ph, 8); g.lineStyle(2, 0xc9a24a, 1).strokeRoundedRect(px, py, pw, ph, 8);
+  g.lineStyle(1, 0xe8c873, .35).strokeRoundedRect(px + 4, py + 4, pw - 8, ph - 8, 6); C.add(g);
+  const F = M.buttons?.[0]?.t?.style?.fontFamily || "Georgia, serif";   // a fonte do menu (o tema troca as outras depois e muda as alturas)
+  C.add(M.add.text(W / 2, py + 16, __L3("NOVIDADES", "WHAT'S NEW", "NOVEDADES"), { fontFamily: F, fontStyle: "bold", fontSize: "15px", color: "#f3d27a", stroke: "#0a0604", strokeThickness: 3 }).setOrigin(.5).setResolution(2));
+  C.add(M.add.text(W / 2, py + 31, __L3("Últimas atualizações", "Latest updates", "Últimas actualizaciones") + (__DG_VER ? `  ·  ${__L3("você está na", "you are on", "estás en")} ${__DG_VER}` : ""), { fontFamily: F, fontStyle: "italic", fontSize: "8px", color: "#b8a57a" }).setOrigin(.5).setResolution(2));
+  const close = () => { try { window.removeEventListener("keydown", kd, !0); M.input.off("wheel", wh); C.destroy(!0); L.destroy(!0); mk.destroy() } catch (e) {} M.__novC = null; M.input.keyboard && (M.input.keyboard.enabled = kbOn !== !1) };
+  const x = M.add.text(px + pw - 8, py + 8, "✕", { fontFamily: F, fontStyle: "bold", fontSize: "13px", color: "#f3e6c4", backgroundColor: "#5a1a12", padding: { x: 6, y: 3 } }).setOrigin(1, 0).setInteractive({ useHandCursor: !0 }).setResolution(2);
+  x.on("pointerdown", close); C.add(x);
+  const vx = px + 16, vy = py + 44, vw = pw - 32, vh = ph - 56;
+  const L = M.add.container(0, 0).setDepth(6001);   // fora do C: máscara não funciona em container dentro de container
+  const mk = { destroy() {} };   // sem máscara (não recortava com o zoom da câmera): o que sai da área fica oculto em clip()
+  const clip = () => { for (const o of L.list) { const t = (o.__t ?? o.y) + L.y, b = (o.__b ?? (o.y + (o.height || 0))) + L.y; o.setVisible(t >= vy - 1 && b <= vy + vh + 1) } };
+  let y = vy; const load = (d) => {
+    for (const it of (d?.itens || []).slice(0, 10)) {
+      const cur = it.v === __DG_VER;
+      L.add(M.add.text(vx, y, `${it.v}`, { fontFamily: F, fontStyle: "bold", fontSize: "9px", color: cur ? "#9ff0b8" : "#e8c873" }).setResolution(2));
+      L.add(M.add.text(vx + vw, y, it.data || "", { fontFamily: F, fontSize: "8px", color: "#8a7a5a" }).setOrigin(1, 0).setResolution(2));
+      const t = M.add.text(vx + 52, y, it.titulo || "", { fontFamily: F, fontStyle: "bold", fontSize: "9px", color: "#f3e6c4", wordWrap: { width: vw - 110 } }).setResolution(2); L.add(t);
+      y += Math.max(13, t.height + 3);
+      for (const ln of it.linhas || []) { const s = M.add.text(vx + 60, y, "•  " + ln, { fontFamily: F, fontSize: "8px", color: "#cbbd99", wordWrap: { width: vw - 64 }, lineSpacing: 1 }).setResolution(2); L.add(s); y += s.height + 2 }
+      const sep = M.add.graphics(); sep.lineStyle(1, 0xc9a24a, .25).lineBetween(vx, y + 4, vx + vw, y + 4); sep.__t = y + 3; sep.__b = y + 5; L.add(sep); y += 10;
+    }
+    clip();
+    if (y === vy) L.add(M.add.text(vx + vw / 2, vy + 40, __L3("Não foi possível carregar as novidades.", "Could not load updates.", "No se pudieron cargar las novedades."), { fontFamily: F, fontSize: "9px", color: "#cbbd99" }).setOrigin(.5));
+  };
+  let off = 0; const maxOff = () => Math.max(0, y - vy - vh + 6);
+  const scroll = (dy) => { off = Phaser.Math.Clamp(off + dy, 0, maxOff()); L.y = -off; clip() };
+  const wh = (p, o, dx, dy) => scroll(dy * .35); M.input.on("wheel", wh);
+  let dragY = null; bg.on("pointerdown", p => dragY = p.y); M.input.on("pointermove", p => { if (dragY != null && p.isDown && M.__novC) { scroll(dragY - p.y); dragY = p.y } }); M.input.on("pointerup", () => dragY = null);
+  const kd = (e) => { const k = e.key; if (k === "Escape" || k === "Backspace") { e.preventDefault(); e.stopPropagation(); close() } else if (k === "ArrowDown") { scroll(24); e.preventDefault(); e.stopPropagation() } else if (k === "ArrowUp") { scroll(-24); e.preventDefault(); e.stopPropagation() } else if (k === "Enter" || k === " ") { e.preventDefault(); e.stopPropagation() } };
+  window.addEventListener("keydown", kd, !0);
+  fetch("assets/novidades.json?v=" + encodeURIComponent(__DG_VER || Date.now()), { cache: "no-store" }).then(r => r.json()).then(d => M.__novC === C && load(d)).catch(() => M.__novC === C && load(null));
+}
+function __novBtnAdd(M) {
+  if (M.__novBtn?.scene) return;
+  try { const W = M.cameras.main.width / (M.cameras.main.zoom || 1);
+    const ref = M.buttons?.[0]?.t, ff = ref?.style?.fontFamily || "Georgia, serif";
+    const b = M.add.text(W - 12, 12, "✦ " + __L3("NOVIDADES", "WHAT'S NEW", "NOVEDADES"), { fontFamily: ff, fontStyle: "bold", fontSize: "10px", color: "#f3e6c4", stroke: "#0a0806", strokeThickness: 3, backgroundColor: "#00000066", padding: { x: 7, y: 4 } })
+      .setOrigin(1, 0).setDepth(50).setInteractive({ useHandCursor: !0 }).setResolution(2);
+    b.on("pointerover", () => b.setColor("#ffd27a")); b.on("pointerout", () => b.setColor("#f3e6c4")); b.on("pointerdown", (p, lx, ly, ev) => { ev?.stopPropagation?.(); __novOpen(M) });
+    M.__novBtn = b;
+    __DG_VER && M.children.list.forEach(o => o.type === "Text" && o.text === "v2.0 · MODO INFINITO" && o.setText("v2.0 · " + __DG_VER));
+  } catch (e) { console.warn("[novidades]", e) }
+}
+(function __novInstall() { try { const G = window.__DED_GAME, M = G?.scene?.getScene("MainMenu"); if (!M) return setTimeout(__novInstall, 300);
+  const MM = M.constructor; if (!MM.prototype.__novP) { MM.prototype.__novP = 1; const C0 = MM.prototype.create; MM.prototype.create = function () { const r = C0.apply(this, arguments); __novBtnAdd(this); return r } }
+  M.sys.isActive() && M.buttons && __novBtnAdd(M) } catch (e) { setTimeout(__novInstall, 500) } })();
+
+/* p216.287 — ponto de salvamento antes do Trono.
+   O andar do castelo guarda portas, chaves e salas vencidas num registro próprio (ded-castle2:<slot>:<seed>), separado
+   do save. Por isso voltar ao último save trazia o Trono "vencido" mesmo quando o save era de antes. Agora, a cada save
+   no castelo, esse registro é copiado junto (depthgate:castleSnap:<slot>) e volta com ele ao carregar.
+   Pontos de salvamento automáticos: ao entrar na Antecâmara Real (antes do chefe do Trono) e quando o desfecho começa
+   (Rei e Elyndra). Carregar um desses saves põe o herói de volta no mesmo lugar. */
+function __csKey(G) { return "depthgate:castleSnap:" + (G.registry.get("save:slot") ?? 1) }
+setTimeout(function __csInstall() { try { const G = window.__DED_GAME; if (!G) return setTimeout(__csInstall, 400); if (G.__csOn) return; G.__csOn = 1;
+  G.events.on("save:done", () => { try { const S = G.scene.getScene("Game"); if (!S?.sys?.isActive?.() || S.levelId !== "castle" || S.level?.endless) return;
+    const pre = `ded-castle2:${G.registry.get("save:slot") ?? 1}:`, keys = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); k && k.startsWith(pre) && (keys[k] = localStorage.getItem(k)) }
+    const P = S.player, ck = !!S.__ckptNext; S.__ckptNext = 0;
+    localStorage.setItem(__csKey(G), JSON.stringify({ keys, ckpt: ck, x: P?.x, y: P?.y, floor: S.level?.floorId || null, t: Date.now() }));
+    ck && P && S.effects?.floatText?.(P.x, P.y - 30, __L3("Ponto de salvamento", "Checkpoint saved", "Punto de guardado"), "#9ff0b8");
+  } catch (e) {} });
+} catch (e) {} }, 0);
+{ const I0 = Sd.prototype.init; Sd.prototype.init = function (data) {
+    try { this.__ckptPos = null;
+      if (data?.restore && (data.levelId === "castle" || data.restore?.campaign?.levelId === "castle")) { const G = this.game || window.__DED_GAME, j = JSON.parse(localStorage.getItem(__csKey(G)) || "null");
+        if (j?.keys) { const pre = `ded-castle2:${G.registry.get("save:slot") ?? 1}:`;
+          for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); k && k.startsWith(pre) && !(k in j.keys) && localStorage.removeItem(k) }
+          for (const k in j.keys) localStorage.setItem(k, j.keys[k]);
+          Number.isFinite(j.x) && (this.__ckptPos = { x: j.x, y: j.y, floor: j.floor }) } }   // volta ao lugar onde salvou (o andar sempre mandava para a entrada)
+    } catch (e) { console.warn("[castelo] snapshot", e) }
+    return I0 ? I0.apply(this, arguments) : void 0 } }
+{ const C1 = Sd.prototype.create; Sd.prototype.create = function () { const r = C1.apply(this, arguments); const S = this;
+    try {
+      const cp = S.__ckptPos; if (cp && S.levelId === "castle" && (!cp.floor || cp.floor === S.level?.floorId) && S.player && Number.isFinite(cp.x)) {
+        const put = () => { if (!S.sys?.isActive?.() || !S.player) return; S.player.setPosition(cp.x, cp.y); S.player.body?.reset?.(cp.x, cp.y) };
+        put(); setTimeout(put, 250); setTimeout(put, 900) }   // o andar reposiciona o herói logo depois de criar
+      if (S.levelId === "castle" && !S.level?.endless && S.level?.floorId === "f0") {
+        const U = () => { const id = S.roomManager?.activeRoom?.id; if (id === "t-antecamara" && !S.__ckAnte) { S.__ckAnte = 1; S.__ckptNext = 1; S.requestSave?.(300) } };
+        S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
+      }
+    } catch (e) { console.warn("[castelo] checkpoint", e) }
+    return r } }
+try { const F1 = __finale; __finale = function (S, done) { const r = F1.apply(this, arguments);
+    try { if (S && !S.level?.endless && S.levelId === "castle") { S.__ckptNext = 1; const st = S.state; S.state = "playing"; S.requestSave?.(0); S.time.delayedCall(50, () => { S.state === "playing" && st !== "playing" && (S.state = st) }) } } catch (e) {}
+    return r } } catch (e) {}

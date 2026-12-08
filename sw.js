@@ -1,4 +1,4 @@
-const CACHE = "ded-web-v6.36.7-trono-pocoes";
+const CACHE = "ded-web-v6.36.8-novidades";
 /* Imagens, sons e dados ficam num cache que NÃO é apagado a cada versão. Ao ativar uma versão nova,
    o asset-versions.json (gerado por scripts/build_asset_versions.py antes de publicar) é comparado com o
    anterior e só os arquivos que mudaram são apagados (e baixados de novo quando o jogo pedir).
@@ -55,7 +55,7 @@ self.addEventListener("fetch", (e) => {
   // vídeos (e pedidos parciais/range) vão direto à rede: o cache não guarda respostas 206
   if (path.match(/\.(mp4|webm)$/) || req.headers.has("range")) return;
   // sinalização de rede, ranking online e a lista de versões sempre direto da rede
-  if (path.includes("/api/") || path.endsWith("online-config.json") || path.endsWith("asset-versions.json")) return;
+  if (path.includes("/api/") || path.endsWith("online-config.json") || path.endsWith("asset-versions.json") || path.endsWith("version.json")) return;
   const isDynamic = req.mode === "navigate" || path.endsWith("/index.html") || path.endsWith("/sw.js") || path.endsWith(".js") || path.endsWith(".mjs") || path.includes("index-") || path.includes("network-coop") || path.includes("user-auth") || path.includes("abyss-") || path.includes("hall-of-fame");
   if (isDynamic) {
     // Página principal e scripts: sempre da rede (cópia guardada só se estiver offline).

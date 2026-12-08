@@ -1,4 +1,23 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.286 · cache ded-web-v6.36.7-trono-pocoes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.287 · cache ded-web-v6.36.8-novidades)
+
+P216.287 — AVISO DE VERSÃO NOVA · NOVIDADES NO MENU · PONTO DE SALVAMENTO NO TRONO · CÓDIGO ORGANIZADO
+• Versão nova: o jogo aberto consulta version.json a cada 90 s (e ao voltar para a tela). Se a publicada for outra,
+  aparece no topo "Nova versão disponível pXXX — ATUALIZAR": salva (se estiver jogando) e recarrega com ?v=<versão>
+  para furar o cache do servidor. O canto do menu mostra a versão atual ("v2.0 · p216.287").
+• Botão "✦ NOVIDADES" no canto superior direito do menu: janela com as 10 últimas atualizações (assets/novidades.json,
+  texto para o jogador), rolagem por roda/arrastar/setas e o ✕ padrão; ESC fecha.
+• scripts/build_versao.py (chamado pelo build_asset_versions.py) gera version.json e a meta dg-version do index.html a
+  partir do cabeçalho deste LEIA-ME. Versão sem texto em novidades.json ganha entrada automática com o título.
+• Ponto de salvamento: o andar do castelo guarda salas/portas num registro próprio; agora ele é copiado a cada save no
+  castelo (depthgate:castleSnap:<slot>) e volta junto ao carregar — o Trono não aparece mais "vencido" num save de antes.
+  Saves automáticos ao entrar na Antecâmara Real (antes do chefe do Trono) e quando o desfecho começa; carregar põe o
+  herói no lugar onde salvou (antes ia sempre para a entrada do andar). Testado: morte → último save → Antecâmara com
+  o chefe vivo; morte na luta da Elyndra → volta no Trono e o desfecho recomeça.
+• Código: patch_endless_trees.py PODE SER RODADO de novo — troca o bloco no lugar e preserva os blocos aninhados
+  (DORF_CAVES, NAVIO, NEW_NPCS_REGISTRY, QUESTS2); --verificar diz se mudaria algo. Fontes et-*/quests/witch-quest/
+  temple/endless-biomes igualadas ao jogo publicado (o que só estava nas fontes: scripts/fontes-divergentes/).
+  scripts/verificar_fontes.py confere os 98 blocos com fonte (todos iguais) e roda no passo 3 da publicação.
+  Estrutura toda em scripts/MAPA-DO-CODIGO.md.
 
 P216.286 — TRONO VAZIO (DESFECHO COMEÇADO EM VERSÃO ANTIGA) · POÇÕES LIBERADAS NA LUTA DA ELYNDRA
 • A marca "desfecho pendente" da p216.285 só existia para desfechos começados depois dela; quem começou antes (e já
