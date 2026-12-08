@@ -39,7 +39,7 @@ c = c[:a] + r'''    /*cx-visual*/ const mapX = LX + 8, mapY = 68, mapW = PW - 16
     } else {
       L.add(this.add.text(ix + iw / 2, iy + ih / 2, "…", { fontFamily: "Georgia, serif", fontSize: "16px", color: "#8a6a40" }).setOrigin(.5));
       try {
-        this.load.image(mapKey, `assets/images/codex_maps/map_${b.id}.jpg?v=5.73`);
+        this.load.image(mapKey, `assets/images/codex_maps/map_${b.id}.jpg?v=5.74`);
         this.load.once("complete", () => { if (this.sys?.isActive?.() && this.spread === (this.BIOMES_START + idx)) this.render() });
         this.load.start();
       } catch (err) {}

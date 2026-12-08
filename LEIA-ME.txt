@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.278 · cache ded-web-v6.35.9-gravura-eldervale)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.279 · cache ded-web-v6.36.0-gravura-cripta)
+
+P216.279 — CÓDICE: GRAVURA NOVA DA FLORESTA DA CRIPTA
+• Floresta da Cripta ganhou gravura própria (antes repetia a da Floresta Morta): túmulos violados entre árvores
+  retorcidas, cripta de pedra com luz verde, névoa e a sombra do Cérbero da Podridão. 192×108 ampliada ×6
+  (scripts/gerar_gravuras_biomas.py cripta). Gravuras com ?v=5.74.
+• Rafael aprovou manter Eldervale, Castelo, Catacumbas, Ruínas, Templo e Glacial. Faltam redesenhar: Vulcão,
+  Fortaleza dos Dragões, Profundezas Amazônicas, Ilhas & Rios, Floresta Morta e Cabana da Bruxa (descrições já no
+  script). Custo: 192×108 = 10 gerações; 384×216 = 15. Resta 1 geração até o plano renovar.
 
 P216.278 — CÓDICE: GRAVURA NOVA DA FLORESTA DE ELDERVALE
 • Floresta de Eldervale ganhou gravura desenhada do zero (PixelLab generate-image-v2, 384×216, estilo das outras

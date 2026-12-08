@@ -9,6 +9,13 @@ D = os.path.join(ROOT, "scripts/art-src/gravuras-biomas"); os.makedirs(D, exist_
 REF = Image.open(os.path.join(ROOT, "assets/images/codex_maps/map_glacial.jpg")).convert("RGB").resize((256, 144), Image.LANCZOS)
 V = "dark fantasy pixel art landscape illustration, wide cinematic side view, detailed layered background, atmospheric light and fog, rich moody palette, no text, no characters in foreground"
 A = {
+ "cripta": "haunted crypt forest at night: cracked violated graves and leaning tombstones among twisted black trees, open stone crypt entrance glowing sickly green, thick ground fog, cold moonlight, a shadow of a three-headed rotting hound in the mist",
+ "morta": "dead forest: grey barren ash ground, leafless pale dead trees, spectral blue mist with faint floating ghost wisps, a few glowing pale funeral veil flowers, absolute silence, dim overcast light",
+ "bruxa": "witch hut on stilts hidden in a dark swamp forest: crooked wooden shack with glowing emerald windows, hanging herbs and skulls, bubbling cauldron with green smoke, murky water, mysterious twilight",
+ "vulcao": "inside a huge volcano caldera: rivers of glowing magma, black basalt rocks, falling ash and embers, thick smoke, giant petrified pale dragon skeleton on the rocks, red-orange light",
+ "fortress": "dragon fortress forge citadel built on magma rocks: huge stone towers with dragon statues, glowing forges and anvils, molten metal channels, chains and banners, ember sparks, hot orange light",
+ "bosque": "deep dark Amazon rainforest in heavy tropical rain: giant buttress-root trees, dense dark foliage, lianas, a small waterfall, two ancient stone guardian statues of twin satyr sisters with spears, misty green light",
+ "rio": "underground abyss river among small islands: crystal clear turquoise water reflecting strange stars and a floating city in the sky, glowing crystals on rocky shores, small wooden pier, ethereal light",
  "forest": "Eldervale ancient enchanted forest: colossal moss-covered oak trees like pillars, hanging ivy curtains, a hidden clearing with a small ceremonial campfire and stone altar with offerings, morning mist, shafts of soft green-gold light",
 }
 W, H = int(os.environ.get("W", 384)), int(os.environ.get("H", 216))
