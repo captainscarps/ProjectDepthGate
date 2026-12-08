@@ -56,12 +56,13 @@ def H(t):
     return "%08x" % h
 
 def jobs():
-    out = []
+    out = []; MK = json.load(open(MAN, encoding="utf-8"))["k"]   # fala já existente: regrava no mesmo id (mantém o outro idioma)
     for scene, rows in LINES["scenes"].items():
         for row in rows:
             who, pt, en, es = row[:4]
-            v = LINES["speakers"][who]["voice"]; lid = H(pt)
+            v = LINES["speakers"][who]["voice"]; lid = MK.get(H(pt), H(pt))
             for lang, text in (("pt", pt), ("en", en)):
+                if not text: continue
                 if v == "hero":
                     for c in (["WARRIOR"] if scene.startswith("dv_") else CLASSES): out.append(dict(id=lid, lang=lang, text=text, voice=CAST[c], cls=c, keys=(pt, en, es)))
                 else: out.append(dict(id=lid, lang=lang, text=text, voice=(CAST[v[4:]] if v.startswith("cls:") else VOZES[v]), cls=None, keys=(pt, en, es), pitch=PITCH.get(v), who=v))
@@ -73,7 +74,8 @@ def main():
         d = man["d"].get(j["id"], {})
         return (d.get("byClass", {}).get(j["lang"], {}).get(j["cls"]) if j["cls"] else d.get(j["lang"])) and not redo and d.get("vk")
     so = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--so=")), None)   # --so=scarps: só esse personagem
-    todo = [j for j in J if not done(j) and (not so or j.get("who") == so)]
+    lg = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--idioma=")), None)   # --idioma=pt: só esse idioma
+    todo = [j for j in J if not done(j) and (not so or j.get("who") == so) and (not lg or j["lang"] == lg)]
     print(len(todo), "gravações ·", sum(len(R.clean(j["text"])) for j in todo), "caracteres")
     if "--executar" not in sys.argv: return
     key = R.api_key(); ok = fail = 0
@@ -94,7 +96,9 @@ def main():
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", out, "-af", f"asetrate={sr}*{p_},aresample={sr},atempo={1 / p_:.5f}", "-b:a", "96k", tmp], check=True)
             os.replace(tmp, out)
         d = man["d"].setdefault(j["id"], {}); d["vk"] = 1
-        for t in j["keys"]: man["k"][H(t)] = j["id"]
+        for t in j["keys"]:
+            if t: man["k"][H(t)] = j["id"]
+        d["el"] = {"_": 1}
         if j["cls"]:
             d.setdefault("byClass", {}).setdefault(j["lang"], {})[j["cls"]] = dur
             if j["cls"] == "WARRIOR":   # arquivo comum (quando o jogo não sabe o herói)

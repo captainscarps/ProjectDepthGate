@@ -55,7 +55,7 @@ function __olBuild(H) {
     if (O.going) return;
     const k = rnd();
     if (k < .5) { const p = pick(O.R, [O.x, O.y]); if (p) return goTo(p) }
-    if (k < .78) { O.mode = "play"; s.play("olivia-jump", !0); const pet = O.area === "out" ? D : C; face(pet.x); hearts(O.x, O.y - 30 * (O.R.sc / .3)); O.t = 1.1; if (rnd() < .4) try { H.__say(O.x, O.y - 34 * (O.R.sc / .3), O.area === "out" ? L3("Hihi! Pega, Mussarela!", "Hehe! Fetch, Mussarela!", "¡Jiji! ¡Atrapa, Mussarela!") : L3("Vem, Fumaça!", "Come here, Fumaça!", "¡Ven, Fumaça!"), 1600, "#ffe0ec") } catch (e) { } return }
+    if (k < .78) { O.mode = "play"; s.play("olivia-jump", !0); const pet = O.area === "out" ? D : C; face(pet.x); hearts(O.x, O.y - 30 * (O.R.sc / .3)); O.t = 1.1; if (!1) try { H.__say(O.x, O.y - 34 * (O.R.sc / .3), O.area === "out" ? L3("Hihi! Pega, Mussarela!", "Hehe! Fetch, Mussarela!", "¡Jiji! ¡Atrapa, Mussarela!") : L3("Vem, Fumaça!", "Come here, Fumaça!", "¡Ven, Fumaça!"), 1600, "#ffe0ec") } catch (e) { } return }
     O.mode = "idle"; s.play("olivia-idle", !0); O.t = 1.2 + rnd() * 2;
   };
   const swapArea = () => {   // vai até a porta, some, aparece do outro lado

@@ -1,4 +1,22 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.281 · cache ded-web-v6.36.2-cerbero-maior)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.282 · cache ded-web-v6.36.3-desfecho)
+
+P216.282 — DESFECHO DO CASTELO: ESCOLHA, POP-UPS, ELYNDRA, SAVE, VOZES E OLIVIA
+• Tela "O QUE VOCÊ FAZ?": botões mais largos e afastados; o texto do botão encolhe até caber ("ENFRENTAR A GUARDIÃ"
+  vazava). scripts/patch_escolha_final.py.
+• Pop-ups: qualquer tela com fundo escuro por cima (escolha, diálogo, diário, painéis) agora trava o resto até fechar —
+  o pop-up vai para cima de tudo, os outros botões da interface ficam desligados, o herói para e habilidades, poções e
+  atalhos não respondem. Ao fechar, tudo volta. ajustes.js (__mgTick).
+• Elyndra transformada: escala .68 → .82 (≈2× o herói) e a animação de surgimento, que era interrompida e a deixava
+  em 35% do tamanho, agora sempre termina. Som na transformação: assets/audio/sfx/ely-transform.mp3 (selos sendo
+  absorvidos, grito) e ely-burst.mp3 (explosão e rugido quando a forma nova surge). scripts/gerar_sfx_elyndra.py.
+• Barra do chefe: o nome comprido passava por baixo dos números de vida; agora encolhe sempre (antes só com missão em
+  destaque).
+• Morrer na luta final e "Voltar ao último save" deixava a Sala do Trono vazia (o andar guarda a sala como limpa).
+  Se a campanha não terminou, ao entrar no Trono o desfecho recomeça: Rei, Elyndra e a escolha.
+• Vozes: 4 falas do Rei e 24 da Guardiã/Elyndra em português ainda eram da voz antiga (Gemini) e destoavam das
+  regravadas no ElevenLabs. Regravadas com a mesma voz (rei = Fenrir, guardia = Aoede no elenco), no mesmo id.
+  scripts/vozes_unificar_rei_elyndra.json; gravar_valdrak.py ganhou --idioma=pt e regrava no id existente.
+• Olivia só fala quando o herói conversa com ela (saiu a fala solta "Pega, Mussarela!" / "Vem, Fumaça!").
 
 P216.281 — CÉRBERO 20% MAIOR
 • Cérbero da Podridão (Floresta da Cripta) e Cérbero Infernal (Fenda/Infinito): escala .75 → .90. A hitbox cresce junto

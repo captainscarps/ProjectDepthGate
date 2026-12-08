@@ -1,0 +1,185 @@
+{
+ "speakers": {
+  "rei": {
+   "voice": "rei"
+  },
+  "guardia": {
+   "voice": "guardia"
+  }
+ },
+ "scenes": {
+  "unif_rei": [
+   [
+    "rei",
+    "Elyndra, não! Eles vão te consumir como me consumiram!",
+    "",
+    ""
+   ],
+   [
+    "rei",
+    "Abaixe a arma. A fome se foi — olhe nos olhos dela.",
+    "",
+    ""
+   ],
+   [
+    "rei",
+    "Ninguém mais morre por estes portões. Ela vai vigiá-los comigo… como deveria ter sido.",
+    "",
+    ""
+   ],
+   [
+    "rei",
+    "Não ouça nenhum de nós. Sele a prisão de novo — mesmo que eu vá junto.",
+    "",
+    ""
+   ]
+  ],
+  "unif_guardia": [
+   [
+    "guardia",
+    "Cuidado. Esta névoa esconde mais do que túmulos. Siga até o covil do Cérbero e acabe com ele.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Você conseguiu! As portas dos mortos estão se fechando.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Vou te trazer de volta ao Coração da Floresta.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Acabou. O feitiço morreu junto com ela.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Venha, vou te levar de volta para casa.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Espere. Antes que você continue, preciso que faça uma coisa por mim.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Vou abrir um portal e te levar à Floresta da Cripta.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Lá, o Cérbero da Podridão está causando o caos e abrindo portas para os mortos passarem.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Derrote-o. Isso é urgente!",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Espere… estou sentindo que você está mais fraco. Menos resistente.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Deixe-me examinar você.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Isto é um envenenamento mágico. Ele se agarra à sua vida e a consome a cada selo.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Você aceitou algo de algum estranho?",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Na Floresta da Cripta, além dos mortos, só vive uma bruxa. Foi ela que te envenenou.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Vou tentar desfazer o feitiço.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Não… não é o suficiente. Algo prende você a essa bruxa. Enquanto ela viver, o veneno vive.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Vou abrir um portal bem na porta da casa dela. Acabe com isso.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Você se sente bem?",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Que bom. Mas não ignore o que o corpo diz. Se algo mudar, me procure.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "A Floresta da Cripta está em paz… por enquanto. Obrigada.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Agora, sim, podemos voltar aos selos.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "Agora sinto que está melhorando. Acho que podemos continuar.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "A Floresta da Cripta não pode esperar. Vou abrir o portal de novo.",
+    "",
+    ""
+   ],
+   [
+    "guardia",
+    "A bruxa ainda prende você. Vou te levar até a casa dela.",
+    "",
+    ""
+   ]
+  ]
+ },
+ "ui": {}
+}

@@ -356,3 +356,86 @@ for (const k in NL) __BK_LORE[k] || (__BK_LORE[k] = NL[k]) } catch (e) { console
 { const SB3 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) {
     try { if (key === "CERBERUS_ROT" || key === "CERBERUS") { const d = Yt[key]; d && !d.__big && (d.scale = +((d.scale || .75) * 1.2).toFixed(3), d.__big = 1) } } catch (e) {}
     return SB3.apply(this, arguments) } }
+
+/* p216.282 — Elyndra transformada maior (estava do tamanho do herói) e com som na transformação */
+{ const SB4 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) {
+    try { if (key === "GUARDIAN_FALLEN") { const d = Yt[key]; d && (d.scale = .82); __elySfx(this, "ely-burst", 1) } } catch (e) {}
+    const b = SB4.apply(this, arguments);
+    // a animação de surgimento (escala de 35% até 100%) era interrompida e ela ficava minúscula: cresce até o tamanho certo
+    if (key === "GUARDIAN_FALLEN" && b) { const S = this, t0 = performance.now();
+      const U = (tt, dt) => { if (!b.active || b.dead) { S.events.off("update", U); return } const t = Yt.GUARDIAN_FALLEN?.scale || .82;
+        if (performance.now() - t0 < 700) return; if (b.scaleX >= t - .001) { S.events.off("update", U); return }
+        const v = Math.min(t, b.scaleX + t * dt / 450); b.setScale(v); b.alpha < 1 && b.setAlpha(Math.min(1, b.alpha + dt / 400)) };
+      S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U)) }
+    return b } }
+function __elySfx(S, name, g = 1) {
+  try { const A = S?.game?.audioEngine || window.__DED_GAME?.audioEngine; if (!A?.ctx || !A.sfxBus) return;
+    const c = A.ctx; c.state === "suspended" && c.resume?.();
+    (__elySfx.B ||= {})[name] ||= fetch(`assets/audio/sfx/${name}.mp3`).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b));
+    __elySfx.B[name].then(buf => { const s = c.createBufferSource(), gn = c.createGain(); s.buffer = buf; gn.gain.value = g; s.connect(gn); gn.connect(A.sfxBus); s.start() }).catch(() => {});
+  } catch (e) {}
+}
+setTimeout(() => { try { const G = window.__DED_GAME; if (!G || G.__elyB) return; G.__elyB = 1;
+  ["ely-transform", "ely-burst"].forEach(n => __elySfx({ game: G }, n, 0));   // pré-carrega mudo
+  G.events.on("ui:banner", (t) => { if (/CONSOME OS SELOS|DEVOURS THE SEALS|DEVORA LOS SELLOS/.test(String(t))) { const S = G.scene.getScene("Game"); __elySfx(S, "ely-transform", 1) } });
+} catch (e) {} }, 2500);
+
+/* p216.282 — morrer depois do chefe do Trono e voltar ao último save deixava o Trono vazio (o andar guarda a sala
+   como limpa). Se a campanha ainda não terminou, ao entrar no Trono o desfecho (Rei, Elyndra e a escolha) recomeça. */
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { const S = this;
+      if (S.levelId === "castle" && S.level?.castle2 && S.level?.floorId === "f0" && !S.level.endless && !S.game.registry.get("campaign:completed")) {
+        const br = S.roomManager?.byId?.get("t-trono");
+        if (br && !br.def.boss) {
+          const U = () => { if (S.__finaleOn || S.__finRe || !S.player || S.roomManager?.activeRoom !== br) return; S.__finRe = 1; S.events.off("update", U);
+            const c = br.centerPx(); S.__lastBossX = c.x; S.__lastBossY = c.y - 30;
+            S.time.delayedCall(700, () => { if (!S.scene.isActive()) return; try { S.physics?.pause?.() } catch (e) {}
+              __finale(S, () => { S.scene.isActive() && (S.audioRef?.play(Ct.VICTORY), S.game.events.emit("state:victory")) }) }) };
+          S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
+        }
+      } } catch (e) { console.warn("[trono] desfecho", e) }
+    return r } }
+
+/* p216.282 — qualquer tela/pop-up por cima (fundo escuro que cobre a tela) trava o resto do jogo até fechar:
+   herói, habilidades, poções, atalhos e os outros botões da interface não respondem enquanto ela estiver aberta. */
+const __MG = window.__MG = { on: !1, off: [], game: [] };
+function __mgFind(sc) {
+  const cam = sc.cameras?.main; if (!cam) return null; const W = cam.width / (cam.zoom || 1), H = cam.height / (cam.zoom || 1);
+  let best = null;
+  for (const o of sc.children.list) {
+    if (o.type !== "Container" || !o.visible || o.alpha < .05 || (o.depth ?? 0) < 1200) continue;
+    const bg = o.list.find(c => c.type === "Rectangle" && c.input && c.visible && c.displayWidth >= W * .9 && c.displayHeight >= H * .9 && (c.fillAlpha ?? 1) >= .25);
+    if (bg && (!best || o.depth >= best.depth)) best = o;
+  }
+  return best;
+}
+function __mgInside(o, M) { for (let p = o; p; p = p.parentContainer) if (p === M) return !0; return !1 }
+function __mgTick() {
+  const G = window.__DED_GAME; if (!G) return;
+  const ui = ["UI", "HubUI"].map(k => G.scene.getScene(k)).find(s => s?.sys?.isActive?.());
+  const M = ui ? __mgFind(ui) : null;
+  if (M && !__MG.on) {
+    __MG.on = !0; __MG.M = M; window.__modalOpen = !0;
+    // o pop-up vai para cima de tudo e só ele recebe toque/clique
+    let top = 0; for (const o of ui.children.list) o !== M && (top = Math.max(top, o.depth ?? 0)); M.depth <= top && M.setDepth(top + 1);
+    const walk = (o) => { if (o === M) return; o.input && o.input.enabled && !__mgInside(o, M) && (o.input.enabled = !1, __MG.off.push(o)); o.list && o.list.forEach(walk) };
+    ui.children.list.forEach(walk);
+    for (const k of ["Game", "Hub"]) { const s = G.scene.getScene(k); if (s?.sys?.isActive?.() && !s.uiOpen) { s.uiOpen = !0; __MG.game.push(s) } }
+  } else if (__MG.on && (!M || M !== __MG.M) && !(__MG.M && __MG.M.scene && __MG.M.visible)) {
+    __MG.on = !1; __MG.M = null; window.__modalOpen = !1;
+    for (const o of __MG.off) o.input && o.scene && (o.input.enabled = !0); __MG.off = [];
+    const dl = !!ui?.__dlgOpen; for (const s of __MG.game) s.sys?.isActive?.() && !dl && (s.uiOpen = !1); __MG.game = [];   // uma fala aberta logo depois mantém o jogo parado
+  }
+}
+setInterval(__mgTick, 100);
+{ const TU2 = Yh.prototype.tryUse; Yh.prototype.tryUse = function () { if (window.__modalOpen) return !1; return TU2.apply(this, arguments) } }
+{ const UP2 = Sd.prototype.usePotion; Sd.prototype.usePotion = function () { if (window.__modalOpen) return !1; return UP2.apply(this, arguments) } }
+try { const HU2 = __hbUse2; __hbUse2 = function (S) { if (window.__modalOpen) return !1; return HU2.apply(this, arguments) } } catch (e) {}
+try { window.__choiceG = __choice; window.__finaleG = __finale } catch (e) {}
+/* p216.282 — nome comprido do chefe ("ELYNDRA, A DEVORADORA DE SELOS") passava por baixo dos números de vida: o ajuste
+   antigo só rodava com uma missão em destaque no canto. Agora o nome encolhe sempre que encostaria nos números. */
+setInterval(() => { try { const ui = window.__DED_GAME?.scene?.getScene("UI"), bb = ui?.bossBar; if (!bb?.visible) return;
+  const nt = bb.nameText, nm = bb.numTxt; if (!nt?.visible || !nm?.visible || !nm.text) return;
+  const N = nm.getBounds(), T = nt.getBounds(); if (N.y > T.bottom || N.bottom < T.y) return;   // em linhas diferentes: nada a fazer
+  const room = 2 * (N.x - 6 - nt.x); if (room > 30 && T.width > room) nt.setScale(nt.scaleX * room / T.width);
+  bb.emblem && bb.emblem.setPosition(nt.x - nt.displayWidth / 2 - 8, bb.emblem.y) } catch (e) {} }, 250);
