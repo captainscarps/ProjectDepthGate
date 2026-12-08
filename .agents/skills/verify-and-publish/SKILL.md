@@ -30,6 +30,10 @@ Se você alterou arquivos em `scripts/source/` (como `hub-village.js`, `hub-ui.j
   python scripts/update_dorf_source_in_bundles.py
   ```
 
+### 1b. Notas de atualização do menu (OBRIGATÓRIO a cada publicação)
+Adicione a versão nova no **topo** de `assets/novidades.json` (data, título e linhas para o jogador) e rode
+`python3 scripts/build_asset_versions.py`. A etapa 5 da suíte falha se faltar. Detalhes em `AGENTS.md`.
+
 ### 2. Execução da Suíte de Testes Automatizada (QA)
 Execute a suíte de verificação completa:
 ```powershell

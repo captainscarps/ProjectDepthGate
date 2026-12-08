@@ -252,6 +252,28 @@ if (fs.existsSync(srcDir)) {
   logPass('Auditoria de listeners e temporizadores concluída.');
 }
 
+// 5. Notas de atualização do menu (REGRA OBRIGATÓRIA — ver AGENTS.md / CLAUDE.md)
+console.log('\n--- 5. Notas de atualização (botão Novidades do menu) ---');
+try {
+  const leia = fs.readFileSync(path.join(ROOT, 'LEIA-ME.txt'), 'utf8');
+  const m = leia.match(/\(versão (p[\d.]+) · cache ([^)]+)\)/);
+  if (!m) logFail('LEIA-ME.txt sem "(versão pXXX · cache ...)" no cabeçalho.');
+  else {
+    const ver = m[1];
+    const nov = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'novidades.json'), 'utf8'));
+    const it = (nov.itens || []).find(i => i.v === ver);
+    if (!it) logFail(`assets/novidades.json não tem a versão ${ver}. Escreva as notas para o jogador (o que mudou, em linguagem simples).`);
+    else if (!it.titulo || !Array.isArray(it.linhas) || !it.linhas.length || it.linhas.some(l => !String(l).trim()))
+      logFail(`assets/novidades.json: a versão ${ver} está sem título ou sem linhas. Escreva o que mudou para o jogador.`);
+    else if ((nov.itens || [])[0]?.v !== ver) logFail(`assets/novidades.json: a versão ${ver} precisa ser a PRIMEIRA da lista.`);
+    else logPass(`Notas de atualização da ${ver} presentes (${it.linhas.length} linha(s)).`);
+    let vj = null; try { vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')) } catch (e) {}
+    if (!vj || vj.v !== ver) logFail(`version.json (${vj?.v}) diferente da versão do LEIA-ME (${ver}). Rode: python3 scripts/build_asset_versions.py`);
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    if (!html.includes(`<meta name="dg-version" content="${ver}">`)) logFail(`index.html sem <meta name="dg-version" content="${ver}">. Rode: python3 scripts/build_asset_versions.py`);
+  }
+} catch (e) { logFail('Falha ao conferir as notas de atualização: ' + e.message); }
+
 console.log('\n====================================================');
 if (errors === 0) {
   console.log(`[SUCESSO] Todos os testes passaram! (Erros: 0, Alertas: ${warnings})`);
