@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.292",
+   "data": "08/12/2026",
+   "titulo": "Jogar sem HUD e Configurações mais limpas",
+   "linhas": [
+    "Nova opção em Configurações → Geral: MOSTRAR HUD. Desligada, a tela fica limpa para jogar ou gravar vídeos.",
+    "Sem HUD continuam aparecendo os menus, diálogos e os botões de toque; atalhos de teclado funcionam normalmente.",
+    "A aba TOQUE das Configurações só aparece quando você está jogando pela tela de toque."
+   ]
+  },
+  {
    "v": "p216.291",
    "data": "08/12/2026",
    "titulo": "Vórtice Arcano com animação nova",

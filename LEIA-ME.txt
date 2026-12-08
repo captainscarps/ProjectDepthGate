@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.291 · cache ded-web-v6.37.2-vortice)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.292 · cache ded-web-v6.37.3-sem-hud)
+
+P216.292 — OPÇÃO SEM HUD + ABA TOQUE SÓ COM TOQUE
+• scripts/patch_hud_config.py (idempotente): linha "MOSTRAR HUD" (settings.hud, toggle, padrão ligado) na aba GERAL, PT/EN/ES.
+• scripts/source/sem-hud.js (bloco __SEMHUD__ no patch_book_ui.py):
+  - settings.hud === false esconde só na hora de desenhar (prerender/postrender do game), então tudo segue funcionando:
+    cena UI camadas 99–560 (vida, mana, XP, ouro, minimapa, barra de habilidades, missão, selos, barra de chefe, nome
+    da área) + dica do tutorial e aviso de salvo; fica: flash de dano, menus/diálogos (>560) e os botões de toque
+    (objetos criados pelos métodos do Hd + camada 395–420). Refúgio: container fixo 9600 da cena Hub; botões
+    INVENTÁRIO/START da HubUI (9900) só somem fora do toque.
+  - Vn.show/setCat: a aba TOQUE (cats com touchControls) fica oculta e é pulada quando __isTouch() é falso.
 
 P216.291 — VÓRTICE ARCANO: ANIMAÇÃO NOVA
 • scripts/source/habilidades-novas.js (__hnVortex reescrito, texturas de brilho "gx-glow"/"gx-ring" geradas em canvas):
