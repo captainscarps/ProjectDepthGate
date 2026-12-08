@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.283 · cache ded-web-v6.36.4-selo-fases)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.284 · cache ded-web-v6.36.5-dano-fisico)
+
+P216.284 — ELYNDRA MAIS FRACA CONTRA ARMA FÍSICA
+• A Elyndra transformada recebe +30% de dano físico (golpe/flecha comum), somado aos +15% gerais: um golpe de 100
+  tira 150; dano mágico tira 115. ajustes.js (hh.prototype.takeDamage).
 
 P216.283 — LUTA CONTRA ELYNDRA MAIS EQUILIBRADA: SELO AFROUXA A CADA FASE
 • O herói luta sem habilidades, então a Elyndra perdeu a redução de 35% e recebe +15% de dano (damageTakenMult 1,15).

@@ -32475,5 +32475,9 @@ setInterval(() => { try { const ui = window.__DED_GAME?.scene?.getScene("UI"), b
   const N = nm.getBounds(), T = nt.getBounds(); if (N.y > T.bottom || N.bottom < T.y) return;   // em linhas diferentes: nada a fazer
   const room = 2 * (N.x - 6 - nt.x); if (room > 30 && T.width > room) nt.setScale(nt.scaleX * room / T.width);
   bb.emblem && bb.emblem.setPosition(nt.x - nt.displayWidth / 2 - 8, bb.emblem.y) } catch (e) {} }, 250);
+/* p216.284 — Elyndra transformada recebe +30% de dano de arma física (golpes e flechas comuns, sem habilidade) */
+{ const TD = hh.prototype.takeDamage; hh.prototype.takeDamage = function (i, t, e = "physical", d) {
+    if (this.typeKey === "GUARDIAN_FALLEN" && e === "physical" && typeof i === "number") i = i * 1.3;
+    return TD.call(this, i, t, e, d) } }
 
 /*__AJUSTES__*/
