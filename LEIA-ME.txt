@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.277 · cache ded-web-v6.35.8-livros)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.278 · cache ded-web-v6.35.9-gravura-eldervale)
+
+P216.278 — CÓDICE: GRAVURA NOVA DA FLORESTA DE ELDERVALE
+• Floresta de Eldervale ganhou gravura desenhada do zero (PixelLab generate-image-v2, 384×216, estilo das outras
+  gravuras): carvalhos colossais com musgo e hera, clareira oculta com altar de oferendas e fogueira, névoa da manhã.
+  scripts/gerar_gravuras_biomas.py → scripts/art-src/gravuras-biomas/forest-0.png → codex_maps/map_forest.jpg (×3).
+• As gravuras do Códice agora carregam com ?v=5.73 (o celular guardava a imagem antiga) e o recorte mostra mais a
+  parte de baixo da cena (onde ficam os detalhes), em vez do meio.
+• Custo: uma gravura 384×216 consome 15 gerações do PixelLab. Restam 11 no plano.
 
 P216.277 — BESTIÁRIO SEM TEXTO SOBREPOSTO · CÓDICE COM GRAVURAS NOVAS E TODOS OS HERÓIS
 • Bestiário: a descrição longa (ex.: Boiúna) passava por cima de "Derrotados" e do número da página. Agora a descrição

@@ -33,13 +33,13 @@ c = c[:a] + r'''    /*cx-visual*/ const mapX = LX + 8, mapY = 68, mapW = PW - 16
       const src = this.textures.get(mapKey).getSourceImage(), sw = src.width, sh = src.height;
       const k = Math.max(iw / sw, ih / sh), cw = iw / k, ch = ih / k;
       const im = this.add.image(ix, iy, mapKey).setOrigin(0, 0);
-      im.setCrop((sw - cw) / 2, (sh - ch) * 0.45, cw, ch); im.setScale(k);
-      im.x = ix - ((sw - cw) / 2) * k; im.y = iy - ((sh - ch) * 0.45) * k;
+      im.setCrop((sw - cw) / 2, (sh - ch) * 0.7, cw, ch); im.setScale(k);
+      im.x = ix - ((sw - cw) / 2) * k; im.y = iy - ((sh - ch) * 0.7) * k;
       L.add(im);
     } else {
       L.add(this.add.text(ix + iw / 2, iy + ih / 2, "…", { fontFamily: "Georgia, serif", fontSize: "16px", color: "#8a6a40" }).setOrigin(.5));
       try {
-        this.load.image(mapKey, `assets/images/codex_maps/map_${b.id}.jpg?v=5.72`);
+        this.load.image(mapKey, `assets/images/codex_maps/map_${b.id}.jpg?v=5.73`);
         this.load.once("complete", () => { if (this.sys?.isActive?.() && this.spread === (this.BIOMES_START + idx)) this.render() });
         this.load.start();
       } catch (err) {}
