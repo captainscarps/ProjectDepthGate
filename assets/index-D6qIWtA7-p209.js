@@ -32349,7 +32349,7 @@ function __gsStart(S, b) {
 { const TU = Yh.prototype.tryUse; Yh.prototype.tryUse = function () { const S = this.scene; if (S?.__guardSeal) return __gsDeny(S, !1); return TU.apply(this, arguments) } }
 { const UP = Sd.prototype.usePotion; Sd.prototype.usePotion = function () { if (this.__guardSeal) return __gsDeny(this, !0); return UP.apply(this, arguments) } }
 try { const HU = __hbUse2; __hbUse2 = function (S) { if (S?.__guardSeal) return __gsDeny(S, !0); return HU.apply(this, arguments) } } catch (e) { console.warn("[guardiã] hotbar", e) }
-try { window.__codexOpenG = __codexOpen; window.__CODEX_H = __CODEX_HEROES; window.__CODEX_B = __CODEX_BIOMES } catch (e) {}
+try { window.__Yt = Yt; window.__codexOpenG = __codexOpen; window.__CODEX_H = __CODEX_HEROES; window.__CODEX_B = __CODEX_BIOMES } catch (e) {}
 try { window.__BKL = __BK_LORE } catch (e) {}
 /* p216.277 — Bestiário: criaturas que estavam sem descrição (página com o espaço vazio) */
 try { const NL = {
@@ -32375,5 +32375,9 @@ try { const NL = {
   HUNTER_URSO: "Urso-pardo grande e teimoso. Fica em pé para assustar e golpeia com as garras quando se sente ameaçado."
 };
 for (const k in NL) __BK_LORE[k] || (__BK_LORE[k] = NL[k]) } catch (e) { console.warn("[bestiário] lore", e) }
+/* p216.281 — Cérbero (da Podridão e Infernal) 20% maior; a hitbox cresce junto (o corpo físico segue a escala) */
+{ const SB3 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) {
+    try { if (key === "CERBERUS_ROT" || key === "CERBERUS") { const d = Yt[key]; d && !d.__big && (d.scale = +((d.scale || .75) * 1.2).toFixed(3), d.__big = 1) } } catch (e) {}
+    return SB3.apply(this, arguments) } }
 
 /*__AJUSTES__*/

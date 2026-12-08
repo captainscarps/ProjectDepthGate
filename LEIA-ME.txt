@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.280 · cache ded-web-v6.36.1-missao-cerbero)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.281 · cache ded-web-v6.36.2-cerbero-maior)
+
+P216.281 — CÉRBERO 20% MAIOR
+• Cérbero da Podridão (Floresta da Cripta) e Cérbero Infernal (Fenda/Infinito): escala .75 → .90. A hitbox cresce junto
+  (o corpo físico do chefe segue a escala do sprite). ajustes.js, no spawnBoss.
 
 P216.280 — MISSÕES DA CRIPTA SEPARADAS: "O CÉRBERO DA PODRIDÃO" E "A VELHA DA CABANA"
 • A missão que a Guardiã dá depois do 1º selo (ir à Floresta da Cripta matar o Cérbero) aparecia no diário como
