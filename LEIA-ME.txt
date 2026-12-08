@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.282 · cache ded-web-v6.36.3-desfecho)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.283 · cache ded-web-v6.36.4-selo-fases)
+
+P216.283 — LUTA CONTRA ELYNDRA MAIS EQUILIBRADA: SELO AFROUXA A CADA FASE
+• O herói luta sem habilidades, então a Elyndra perdeu a redução de 35% e recebe +15% de dano (damageTakenMult 1,15).
+  O Observador continua com a resistência da p216.276.
+• A cada fase vencida (60% da vida, quando entra na fase 2, e 30%) ela enfraquece: recebe +15% de dano e causa −10%,
+  e o selo afrouxa — habilidades livres por 8 s, com contagem na faixa ("O SELO ENFRAQUECEU · HABILIDADES LIVRES: 8s")
+  e aviso no herói. Ao zerar, ela sela de novo ("A Guardiã sela você de novo"). Poções seguem bloqueadas a luta toda.
+• A faixa do selo descia para baixo da barra do chefe (antes ficava escondida atrás dela) e o selo inicial volta a
+  esperar ~3 s após a transformação, como planejado. ajustes.js (__gsStart).
 
 P216.282 — DESFECHO DO CASTELO: ESCOLHA, POP-UPS, ELYNDRA, SAVE, VOZES E OLIVIA
 • Tela "O QUE VOCÊ FAZ?": botões mais largos e afastados; o texto do botão encolhe até caber ("ENFRENTAR A GUARDIÃ"
