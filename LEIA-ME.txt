@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.285 · cache ded-web-v6.36.6-trono-pendente)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.286 · cache ded-web-v6.36.7-trono-pocoes)
+
+P216.286 — TRONO VAZIO (DESFECHO COMEÇADO EM VERSÃO ANTIGA) · POÇÕES LIBERADAS NA LUTA DA ELYNDRA
+• A marca "desfecho pendente" da p216.285 só existia para desfechos começados depois dela; quem começou antes (e já
+  tinha concluído a campanha) seguia com o Trono vazio. Agora a marca guarda "0" só quando o desfecho termina em
+  vitória; sem marca nenhuma conta como pendente. O gatilho também ficou mais tolerante: vale a sala ativa t-trono ou
+  o herói perto do centro dela, e não exige mais andar/castle2 marcados. Testado sem marca e com campanha concluída.
+  (Efeito colateral: quem terminou a campanha antes desta versão vê o desfecho de novo ao voltar ao Trono uma vez.)
+• Poções liberadas na luta contra a Elyndra (Rafael pediu). Saiu a fala "E não procure suas poções…"; a faixa diz
+  "HABILIDADES SELADAS PELA GUARDIÃ". As habilidades continuam seladas, com as janelas de 8 s por fase.
 
 P216.285 — TRONO VAZIO APÓS MORRER (SAVE QUE JÁ TINHA TERMINADO A CAMPANHA)
 • A correção da p216.282 só recomeçava o desfecho se a campanha ainda não estivesse concluída. Num save que já tinha

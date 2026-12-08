@@ -292,7 +292,7 @@ function __gsDeny(S, potion) {
 }
 function __gsBanner(S, on, txt, col) {
   try { S.__gsBan?.destroy(); S.__gsBan = null; if (!on) return;
-    const cam = S.cameras.main, z = cam.zoom || 1, t = S.add.text(cam.width / 2, (150 - cam.height / 2) / z + cam.height / 2, txt || __L3("HABILIDADES SELADAS · POÇÕES BLOQUEADAS", "ABILITIES SEALED · POTIONS BLOCKED", "HABILIDADES SELLADAS · POCIONES BLOQUEADAS"),
+    const cam = S.cameras.main, z = cam.zoom || 1, t = S.add.text(cam.width / 2, (150 - cam.height / 2) / z + cam.height / 2, txt || __L3("HABILIDADES SELADAS PELA GUARDIÃ", "ABILITIES SEALED BY THE GUARDIAN", "HABILIDADES SELLADAS POR LA GUARDIANA"),
       { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "11px", color: col || "#d9b8ff", stroke: "#12061c", strokeThickness: 4 }).setOrigin(.5).setScrollFactor(0).setDepth(9500).setScale(1.75 / z).setResolution(2);
     S.tweens.add({ targets: t, alpha: { from: 1, to: .55 }, duration: 900, yoyo: !0, repeat: -1 }); S.__gsBan = t } catch (e) {}
 }
@@ -307,7 +307,7 @@ function __gsStart(S, b) {
     if (!S.sys?.isActive?.() || b.dead || S.__gsGone) return;
     S.__guardSeal = !0; S.__gsPot = !0; __gsBanner(S, !0);
     try { S.effects.burstTinted(S.player.x, S.player.y - 6, 0xa060ff, 22); S.effects.shockwaveRing?.(S.player.x, S.player.y, 26); S.cameras.main.flash(260, 120, 60, 200) } catch (e) {}
-    say(__GS_L1, () => setTimeout(() => say(__GS_L2), 400));
+    say(__GS_L1);   // p216.286: poções liberadas — saiu a fala "E não procure suas poções…"
   }, 3200);
   // p216.283: a cada fase vencida ela enfraquece (recebe +15% de dano, causa −10%) e o selo afrouxa — habilidades
   // livres por 8 s com contagem na faixa; depois ela sela de novo. As poções seguem bloqueadas a luta inteira.
@@ -337,8 +337,8 @@ function __gsStart(S, b) {
     } catch (e) { console.warn("[guardiã] selo", e) }
     return b } }
 { const TU = Yh.prototype.tryUse; Yh.prototype.tryUse = function () { const S = this.scene; if (S?.__guardSeal) return __gsDeny(S, !1); return TU.apply(this, arguments) } }
-{ const UP = Sd.prototype.usePotion; Sd.prototype.usePotion = function () { if (this.__gsPot) return __gsDeny(this, !0); return UP.apply(this, arguments) } }
-try { const HU = __hbUse2; __hbUse2 = function (S) { if (S?.__gsPot) return __gsDeny(S, !0); return HU.apply(this, arguments) } } catch (e) { console.warn("[guardiã] hotbar", e) }
+{ const UP = Sd.prototype.usePotion; Sd.prototype.usePotion = function () { if (!1) return __gsDeny(this, !0); return UP.apply(this, arguments) } }
+try { const HU = __hbUse2; __hbUse2 = function (S) { if (!1) return __gsDeny(S, !0); return HU.apply(this, arguments) } } catch (e) { console.warn("[guardiã] hotbar", e) }
 try { window.__Yt = Yt; window.__codexOpenG = __codexOpen; window.__CODEX_H = __CODEX_HEROES; window.__CODEX_B = __CODEX_BIOMES } catch (e) {}
 try { window.__BKL = __BK_LORE } catch (e) {}
 /* p216.277 — Bestiário: criaturas que estavam sem descrição (página com o espaço vazio) */
@@ -397,10 +397,11 @@ setTimeout(() => { try { const G = window.__DED_GAME; if (!G || G.__elyB) return
    como limpa). Se a campanha ainda não terminou, ao entrar no Trono o desfecho (Rei, Elyndra e a escolha) recomeça. */
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { const S = this;
-      if (S.levelId === "castle" && S.level?.castle2 && S.level?.floorId === "f0" && !S.level.endless && (!S.game.registry.get("campaign:completed") || __finPend(S))) {
-        const br = S.roomManager?.byId?.get("t-trono");
+      if (S.levelId === "castle" && !S.level?.endless && (!S.game.registry.get("campaign:completed") || __finPend(S))) {
+        const br = S.roomManager?.byId?.get?.("t-trono") || S.roomManager?.rooms?.find?.(r => r.id === "t-trono");
         if (br && !br.def.boss) {
-          const U = () => { if (S.__finaleOn || S.__finRe || !S.player || S.roomManager?.activeRoom !== br) return; S.__finRe = 1; S.events.off("update", U);
+          const inR = () => { if (S.roomManager?.activeRoom === br) return !0; try { const c = br.centerPx(), P = S.player; return Math.abs(P.x - c.x) < 150 && Math.abs(P.y - c.y) < 130 } catch (e) { return !1 } };
+          const U = () => { if (S.__finaleOn || S.__finRe || !S.player || S.player.dead || !inR()) return; S.__finRe = 1; S.events.off("update", U);
             const c = br.centerPx(); S.__lastBossX = c.x; S.__lastBossY = c.y - 30;
             S.time.delayedCall(700, () => { if (!S.scene.isActive()) return; try { S.physics?.pause?.() } catch (e) {}
               __finale(S, () => { S.scene.isActive() && (S.audioRef?.play(Ct.VICTORY), S.game.events.emit("state:victory")) }) }) };
@@ -461,7 +462,7 @@ setInterval(() => { try { const ui = window.__DED_GAME?.scene?.getScene("UI"), b
    campanha não concluída). Agora o desfecho fica marcado como "pendente" do início até a vitória; morrer no meio e
    voltar ao último save recomeça o desfecho mesmo com a campanha já concluída. */
 function __finKey(S) { return "depthgate:finPend:" + (S?.game?.registry?.get("save:slot") ?? 1) }
-function __finPend(S, v) { try { const k = __finKey(S); if (v === undefined) return localStorage.getItem(k) === "1"; v ? localStorage.setItem(k, "1") : localStorage.removeItem(k) } catch (e) { return !1 } }
+function __finPend(S, v) { try { const k = __finKey(S); if (v === undefined) return localStorage.getItem(k) !== "0"; localStorage.setItem(k, v ? "1" : "0") } catch (e) { return !1 } }   // "0" = desfecho concluído; sem marca = pendente
 try { const F0 = __finale; __finale = function (S, done) { if (S && !S.__finaleOn && !S.level?.endless) __finPend(S, !0);
     return F0.call(this, S, function () { try { __finPend(S, !1) } catch (e) {} return done && done.apply(this, arguments) }) } } catch (e) { console.warn("[trono] pendente", e) }
 setTimeout(() => { try { const G = window.__DED_GAME; G && !G.__finPV && (G.__finPV = 1, G.events.on("state:victory", () => { const S = G.scene.getScene("Game"); S?.levelId === "castle" && __finPend(S, !1) })) } catch (e) {} }, 2500);
