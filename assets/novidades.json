@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.298",
+   "data": "09/12/2026",
+   "titulo": "Correções do Pular prólogo e do START",
+   "linhas": [
+    "Pular prólogo agora desperta o Coração da Floresta: os 3 cristais da floresta são entregues, os espinhos somem e a Guardiã e os portais aparecem (antes o herói ficava preso lá dentro).",
+    "No prólogo do rio, o START do controle abria e fechava a pausa na mesma hora. Agora um toque abre e outro fecha."
+   ]
+  },
+  {
    "v": "p216.297",
    "data": "09/12/2026",
    "titulo": "Salas de horda mais justas",

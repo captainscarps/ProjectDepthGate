@@ -32538,12 +32538,21 @@ const __PROL_ROOMS = new Set(["despertar", "clareira", "bosque"]);   // a músic
 function __prolAtivo(S) {
   try { return !!S?.sys?.isActive?.() && S.level?.id === "forest" && !S.isNavio && S.game.registry.get("mode") !== "endless" && !!S.__prolOn } catch (e) { return !1 }
 }
+/* p216.298: o Coração fica cercado de espinhos até juntar os 3 cristais da floresta — pular o prólogo deixava o herói
+   preso lá dentro sem nada. Pular agora entrega os 3 cristais (o Coração desperta: espinhos somem, Guardiã e portais) */
+function __prolDarCristais(S) {
+  try { if (S.levelId !== "forest" || S.level?.endless || S.game.registry.get("mode") === "endless" || !S.inventory) return;
+    let n = 0; for (let i = 1; i <= 3; i++) { const cid = "forest_crystal_" + i; if (__hasItem(S, cid)) continue; const it = S.lootSystem?.makeItem?.(cid, "LEGENDARY"); it && (S.inventory.items.push(it), n++) }
+    if (!n) return; S.__hubUpd?.(); try { __hubBarrier(S, !1) } catch (e) {}
+    S.game.events.emit("ui:banner", __T("O CORAÇÃO DA FLORESTA DESPERTOU!"), "#8ae0b0"); S.requestSave?.(600) } catch (e) { console.warn("[prólogo] cristais", e) }
+}
 function __prolPorNoCoracao(S, fade) {
   const br = S.roomManager?.byId?.get?.("coracao") || S.roomManager?.rooms?.find?.(r => r.id === "coracao"); if (!br) return;
+  __prolDarCristais(S);
   const put = () => { if (!S.sys?.isActive?.() || !S.player) return; const c = br.centerPx(), x = c.x, y = c.y + 40;
     S.player.setPosition(x, y); S.player.body?.reset?.(x, y); try { S.cameras.main.centerOn(x, y) } catch (e) {} };
   try { S.__prolFim?.() } catch (e) {}
-  if (!fade) { put(); setTimeout(put, 250); setTimeout(put, 900); return }
+  if (!fade) { setTimeout(put, 120); setTimeout(put, 400); setTimeout(put, 1000); return }
   const cam = S.cameras.main; cam.fadeOut(260, 0, 0, 0);
   S.time.delayedCall(280, () => { put(); cam.fadeIn(420, 0, 0, 0) });
 }
@@ -32557,8 +32566,12 @@ function __prolPorNoCoracao(S, fade) {
     return r } }
 // chegou do prólogo do rio pelo "PULAR PRÓLOGO": a Floresta abre já no Coração
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
-    try { const R = this.game.registry; if (R.get("prol:skipHeart") && this.level?.id === "forest") { R.remove("prol:skipHeart"); __prolPorNoCoracao(this, !1) } } catch (e) {}
+    try { const R = this.game.registry, S = this; if (R.get("prol:skipHeart") && S.level?.id === "forest") { R.remove("prol:skipHeart"); S.time.delayedCall(200, () => S.sys.isActive() && __prolPorNoCoracao(S, !1)) } } catch (e) {}
     return r } }
+// p216.298: no prólogo do rio ninguém atualizava o leitor de controle a cada quadro: o START "apertado" valia por dois
+// quadros e a pausa abria e fechava na hora. O prólogo agora atualiza a entrada antes de ler, e um START só vale uma vez.
+setTimeout(() => { try { const UP = __ArcticPrologue.prototype.update; __ArcticPrologue.prototype.update = function () { try { this.game.inputManager?.update?.() } catch (e) {} return UP.apply(this, arguments) };
+    const TG = __ArcticPrologue.prototype.togglePause; __ArcticPrologue.prototype.togglePause = function (on) { const t = performance.now(); if (on === undefined && t - (this.__tgT || 0) < 300) return; this.__tgT = t; return TG.apply(this, arguments) } } catch (e) {} }, 0);
 // prólogo do rio: botão no menu de pausa + navegação por controle/teclado
 setTimeout(() => { try { const AC = __ArcticPrologue.prototype.create; __ArcticPrologue.prototype.create = function () { const r = AC.apply(this, arguments);
     try { const S = this; if (S.scene.key !== "ArcticPrologue" || S.ret || !S.pz) return r;

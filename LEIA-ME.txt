@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.297 · cache ded-web-v6.37.8-horda)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.298 · cache ded-web-v6.37.9-start-coracao)
+
+P216.298 — PULAR PRÓLOGO DESPERTA O CORAÇÃO · START DUPLO NO PRÓLOGO DO RIO
+• prologo-start.js: __prolDarCristais — o Coração fica cercado de espinhos até ter os 3 forest_crystal (__hubLocked /
+  __hubBarrier); pular entrega os cristais, chama S.__hubUpd e __hubBarrier(S,false) antes de levar o herói (antes:
+  preso dentro do Coração cercado, sem Guardiã nem portais). Teste: 3 cristais, sem barreira, Guardiã e portais.
+• Prólogo do rio: ninguém chamava inputManager.update a cada quadro → o START valia em dois quadros e a pausa abria e
+  fechava. __ArcticPrologue.update agora atualiza a entrada antes; togglePause() sem argumento ignora repetição < 300 ms.
+  Teste com controle simulado: 1 START = 1 abertura.
 
 P216.297 — SALAS DE HORDA (SURVIVE) COM MENOS INIMIGOS
 • ajustes.js: __cdActivate reescrito para SURVIVE — duração min(cdDur, 20 + 1,5×prof., máx. 28 s); onda a cada 8 s (antes
