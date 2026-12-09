@@ -379,7 +379,12 @@ for (const k in NL) __BK_LORE[k] || (__BK_LORE[k] = NL[k]) } catch (e) { console
       const U = (tt, dt) => { if (!b.active || b.dead) { S.events.off("update", U); return } const t = Yt.GUARDIAN_FALLEN?.scale || .82;
         if (performance.now() - t0 < 700) return; if (b.scaleX >= t - .001) { S.events.off("update", U); return }
         const v = Math.min(t, b.scaleX + t * dt / 450); b.setScale(v); b.alpha < 1 && b.setAlpha(Math.min(1, b.alpha + dt / 400)) };
-      S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U)) }
+      S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U))
+      // p216.293: rede de segurança — se algo a deixar menor que 70% do tamanho certo (sem animação de escala rodando,
+      // fora da morte), volta ao tamanho certo
+      const G = () => { if (!b.active || b.dead) { S.events.off("update", G); return } const t = Yt.GUARDIAN_FALLEN?.scale || .82;
+        if (Math.abs(b.scaleX) < t * .7 && performance.now() - t0 > 2500 && !S.tweens.getTweensOf(b).some(w => w.isPlaying?.() && w.data?.some?.(d => d.key === "scaleX" || d.key === "scaleY"))) b.setScale(t) };
+      S.events.on("update", G); S.events.once("shutdown", () => S.events.off("update", G)) }
     return b } }
 function __elySfx(S, name, g = 1) {
   try { const A = S?.game?.audioEngine || window.__DED_GAME?.audioEngine; if (!A?.ctx || !A.sfxBus) return;

@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.292 · cache ded-web-v6.37.3-sem-hud)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.293 · cache ded-web-v6.37.4-elyndra-escala)
+
+P216.293 — ELYNDRA MINÚSCULA NA TROCA DE FASE
+• Causa: scripts/source/inimigos-escala.js guarda a "escala-base" (__bs) do monstro na 1ª animação de escala que ele
+  recebe, para tornar relativas as animações absolutas. A Elyndra transformada surge crescendo a partir de 35%, então a
+  base ficava ≈0,29; na fase 2 o "voltar ao tamanho" (data_.scale 0,82) e o crescimento ×1,12 eram multiplicados por
+  0,29 → ela encolhia para ≈0,26.
+• Correção: __bsBase(o) — para GUARDIAN_FALLEN a base é data_.scale (só ela, porque outros chefes podem estar em escala
+  diferente da tabela). ajustes.js: rede de segurança no spawn dela (abaixo de 70% do tamanho certo, sem animação de
+  escala rodando, volta ao tamanho). Teste: fase 2 agora 0,92 (antes 0,26). window.__dbgTab.hh exposto para os testes.
 
 P216.292 — OPÇÃO SEM HUD + ABA TOQUE SÓ COM TOQUE
 • scripts/patch_hud_config.py (idempotente): linha "MOSTRAR HUD" (settings.hud, toggle, padrão ligado) na aba GERAL, PT/EN/ES.
