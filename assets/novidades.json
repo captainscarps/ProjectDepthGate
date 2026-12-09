@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.296",
+   "data": "09/12/2026",
+   "titulo": "Pular prólogo no menu START",
+   "linhas": [
+    "Durante o prólogo (no rio e na Floresta de Eldervale até o fim do Bosque Umbrío), o menu START tem PULAR PRÓLOGO, que leva direto ao Coração da Floresta.",
+    "No menu de pausa do prólogo do rio dá para escolher as opções com o controle ou o teclado.",
+    "O botão START do controle agora só abre e fecha o menu START: não confirma telas, não pula falas nem fecha outros menus.",
+    "A música do prólogo termina ao sair do Bosque Umbrío."
+   ]
+  },
+  {
    "v": "p216.295",
    "data": "09/12/2026",
    "titulo": "Proporções no Refúgio",

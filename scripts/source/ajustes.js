@@ -191,7 +191,7 @@ try { Yt.GUARDIAN_FALLEN && (Yt.GUARDIAN_FALLEN.music = "guardia-boss"); for (co
     return b } }
 
 /* ══ p216.269: música calma do começo (musica_prologo.mp3, -21 LUFS, bem abaixo dos sons da mata) ══════════════════
-   Toca no prólogo do rio e na Floresta de Eldervale até o herói chegar ao Coração da Floresta (sala "coracao") pela
+   Toca no prólogo do rio e na Floresta de Eldervale até o fim do Bosque Umbrío (p216.296; antes até o Coração) na
    primeira vez; a partir daí (marca "musProl" na história do herói) a floresta volta à música de exploração de antes. */
 __MUSMAP.prologo = "musica_prologo";
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
@@ -199,10 +199,16 @@ __MUSMAP.prologo = "musica_prologo";
       const K = (() => { try { return __stKey(this) } catch (e) { return null } })();
       const got = () => { try { return !!JSON.parse(localStorage.getItem(K) || "{}").musProl } catch (e) { return !1 } };
       const mark = () => { try { const o = JSON.parse(localStorage.getItem(K) || "{}"); o.musProl = 1; localStorage.setItem(K, JSON.stringify(o)) } catch (e) {} };
+      // p216.296: a música do prólogo vai só até o fim do Bosque Umbrío (despertar → clareira → bosque); a 1ª sala
+      // depois dele marca o fim do prólogo (antes ia até o Coração da Floresta)
+      const PROL = typeof __PROL_ROOMS !== "undefined" ? __PROL_ROOMS : new Set(["despertar", "clareira", "bosque"]);
+      this.__prolOn = !got();
+      this.__prolFim = () => { K && mark(); this.__prolOn = !1; last = "__fim"; this.audioRef?.playMusic?.("forest") };
       let last = null; const tick = () => { if (!this.sys.isActive() || this.state === "boss") return;
         const id = this.roomManager?.activeRoom?.id ?? null; if (id == null || id === last) return; last = id;
-        if (id === "coracao" && K) mark();
-        this.audioRef?.playMusic?.(id === "coracao" || got() ? "forest" : "prologo") };
+        if (!PROL.has(id) && K) mark();
+        this.__prolOn = PROL.has(id) && !got();
+        this.audioRef?.playMusic?.(this.__prolOn ? "prologo" : "forest") };
       this.time.addEvent({ delay: 400, loop: !0, callback: tick }); this.time.delayedCall(50, tick) } } catch (e) {}
     return r } }
 

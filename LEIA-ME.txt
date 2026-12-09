@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.295 · cache ded-web-v6.37.6-proporcoes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.296 · cache ded-web-v6.37.7-pular-prologo)
+
+P216.296 — PULAR PRÓLOGO NO START · START SÓ ABRE O MENU START · MÚSICA DO PRÓLOGO ATÉ O FIM DO BOSQUE
+• scripts/source/prologo-start.js (bloco __PROLSTART__):
+  - to.prototype.uiPress ignora UI_START: a ponte do controle não converte mais START em Enter fora da fase.
+  - Bd.show (menu START da fase): na Floresta, com S.__prolOn, o item "HALL DA FAMA" vira "PULAR PRÓLOGO" →
+    __prolPorNoCoracao (fade, herói no centro da sala "coracao", __prolFim marca musProl e troca a música).
+  - Prólogo do rio (ArcticPrologue, ida): botão "PULAR PRÓLOGO ▸" no menu de pausa (registry prol:skipHeart → a
+    Floresta abre no Coração) + navegação ↑/↓, A/Enter, B/Esc.
+• scripts/patch_start_menu.py (idempotente, /*__STARTMENU__*/): ação PAUSE na UI só abre/fecha o menu START (não confirma
+  nome, não fecha resultado/história/loja/habilidades/inventário; com Configurações aberto não faz nada).
+• tela-morte.js e patch_gamepad_audit.py: START não confirma a tela de morte nem encerra a história de abertura
+  (patch_gamepad_audit agora ignora o espelho ausente).
+• ajustes.js (música p216.269): "prologo" só nas salas despertar/clareira/bosque; a 1ª sala fora delas marca musProl.
 
 P216.295 — PROPORÇÕES NO REFÚGIO
 • Medição (altura visível em px do mundo, script de teste): fora herói 29, moradores 30–33; Guardiã da visita (dorf-caves

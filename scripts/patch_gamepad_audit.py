@@ -35,7 +35,7 @@ BR = 'window.__DED_GAME?.inputManager?.bridgeActive?.()'
 put('const pad=()=>{const g=navigator.getGamepads?.()?.find?.(p=>p);const a=!!(g&&(g.buttons[0]?.pressed||g.buttons[1]?.pressed));',
     'const pad=()=>{const g=navigator.getGamepads?.()?.find?.(p=>p);const a=!!(g&&(g.buttons[0]?.pressed||g.buttons[1]?.pressed));if(' + BR + '){pv=a;return}')
 put('const pad=()=>{const g=navigator.getGamepads?.()?.find?.(q=>q);const a=!!(g&&(g.buttons[0]?.pressed||g.buttons[1]?.pressed)),b=!!(g&&(g.buttons[9]?.pressed||g.buttons[8]?.pressed));',
-    'const pad=()=>{const g=navigator.getGamepads?.()?.find?.(q=>q);const a=!!(g&&(g.buttons[0]?.pressed||g.buttons[1]?.pressed)),b=!!(g&&(g.buttons[9]?.pressed||g.buttons[8]?.pressed));if(' + BR + '){pv=a;pv2=b;return}')
+    'const pad=()=>{const g=navigator.getGamepads?.()?.find?.(q=>q);const a=!!(g&&(g.buttons[0]?.pressed||g.buttons[1]?.pressed)),b=!!(g&&g.buttons[8]?.pressed);/* p216.296: START só abre o menu START */if(' + BR + '){pv=a;pv2=b;return}')
 # escolha final
 put('window.addEventListener("keydown",key);let gone=!1;const pick=()=>{if(gone)return;gone=!0;window.removeEventListener("keydown",key);',
     'window.addEventListener("keydown",key);' + UP + 'let gone=!1;const pick=()=>{if(gone)return;gone=!0;window.removeEventListener("keydown",key);' + DN)
@@ -53,5 +53,5 @@ put('window.removeEventListener("keydown", onKeyDown);', 'window.removeEventList
 put('"ENTER / CLIQUE PARA CONTINUAR"', '"A / ENTER / CLIQUE PARA CONTINUAR"')
 
 for p in (BUNDLE, MIRROR):
-    open(p, "w", encoding="utf-8").write(s)
+    os.path.isdir(os.path.dirname(p)) and open(p, "w", encoding="utf-8").write(s)
 print("gamepad: telas de teclado e diálogos ajustados")

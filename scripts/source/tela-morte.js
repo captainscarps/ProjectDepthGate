@@ -219,7 +219,7 @@ function __dmScreen(o) {
   btn.addEventListener("click", go);
   const pad = setInterval(() => {
     let p = null; try { p = [...(navigator.getGamepads?.() || [])].find((x) => x && x.connected) } catch (x) {}
-    const a = !!p && !!(p.buttons[0]?.pressed || p.buttons[9]?.pressed);
+    const a = !!p && !!p.buttons[0]?.pressed;   // p216.296: START só abre o menu START
     a && !pv && go(); pv = a;
   }, 50);
 }
