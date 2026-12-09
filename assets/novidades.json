@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.297",
+   "data": "09/12/2026",
+   "titulo": "Salas de horda mais justas",
+   "linhas": [
+    "Nas salas \"Resista à horda\" aparecem bem menos inimigos: ondas menores e mais espaçadas (a cada 8 s, de 1 a 3 inimigos).",
+    "Uma onda nova só chega se houver menos de 5 inimigos vivos na sala, e o tempo para resistir ficou um pouco menor."
+   ]
+  },
+  {
    "v": "p216.296",
    "data": "09/12/2026",
    "titulo": "Pular prólogo no menu START",

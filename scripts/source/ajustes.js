@@ -615,3 +615,17 @@ try { const F1 = __finale; __finale = function (S, done) { const r = F1.apply(th
 try { const R0 = $o.prototype.refreshSubButtons; $o.prototype.refreshSubButtons = function () {
     if (Array.isArray(this.subButtons)) this.subButtons = this.subButtons.filter(b => b?.t?.scene && b.t.active !== !1);
     return R0.apply(this, arguments) } } catch (e) {}
+
+/* p216.297 — sala "Resista à horda" (SURVIVE) com menos inimigos. Antes: 22–32 s, uma onda a cada 6 s de
+   2 + profundidade/3 inimigos, sem limite (até ~20 inimigos somados aos da sala). Agora: 20–28 s, uma onda a cada
+   8 s de 1 + profundidade/4 inimigos (máx. 3) e a onda só vem se houver menos de 5 inimigos vivos. */
+try { const CA0 = __cdActivate; __cdActivate = function (sc, r) {
+    const t = r?.def?.cdObj; if (t !== "SURVIVE" || r.cdDone) return CA0.apply(this, arguments);
+    r.cdProg = 0; const P = sc.__cdP, dp = P?.depth ?? 1, D = Math.min(r.def.cdDur || 25, 20 + Math.min(8, Math.round(dp * 1.5))),
+      n = Math.min(3, 1 + Math.floor(dp / 4)), CAP = 5;
+    r.cdUntil = sc.time.now + D * 1e3; let k = 0;
+    r.cdTimer = sc.time.addEvent({ delay: 1e3, loop: !0, callback: () => { if (r.cdDone || !sc.scene.isActive()) return; k++;
+      const left = Math.ceil((r.cdUntil - sc.time.now) / 1e3);
+      if (left <= 0) return __cdObjDone(sc, r);
+      if (k % 8 === 0 && left > 4) { const vivos = sc.aliveEnemies?.() ?? 0; vivos < CAP && __cdWave(sc, r, Math.min(n, CAP - vivos)) } } }) };
+  window.__dbgTab && (window.__dbgTab.cdA = __cdActivate) } catch (e) { console.warn("[horda]", e) }
