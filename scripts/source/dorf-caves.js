@@ -1930,7 +1930,7 @@ function __dorfGuardianVisit(H, cx, cy, line) {
   try {
     typeof __stAnims === "function" && __stAnims(H);
     if (!H.textures.exists("guardia-sp-idle")) { H.time.delayedCall(900, fallback); return }
-    const sc = 0.62;
+    const sc = 0.44;   // p216.295: mesma altura dos moradores e do herói no Refúgio (0,62 deixava a Guardiã 1,5× maior)
     const g = H.add.sprite(cx, gy, "guardia-sp-idle", 0).setOrigin(0.5, 124 / 128).setScale(sc).setDepth(gy).setAlpha(0).setFlipX(true);
     H.anims.exists("guardia-a-idle") && g.play("guardia-a-idle");
     const sh = H.add.ellipse(gx, gy + 1, 24, 7, 0, 0).setDepth(gy - 1);

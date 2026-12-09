@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.295",
+   "data": "09/12/2026",
+   "titulo": "Proporções no Refúgio",
+   "linhas": [
+    "A Guardiã que aparece no Refúgio ao voltar das Cavernas Dorf agora tem a mesma altura do herói e dos moradores (estava 1,5× maior).",
+    "Rafael, o ferreiro, voltou ao tamanho normal dentro da forja, igual à Alline e aos outros moradores.",
+    "Dentro da forja o herói também fica no mesmo tamanho de fora."
+   ]
+  },
+  {
    "v": "p216.294",
    "data": "09/12/2026",
    "titulo": "Correção: Castelo de Valdrak vazio ao voltar do save",

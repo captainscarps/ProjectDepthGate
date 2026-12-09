@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.294 · cache ded-web-v6.37.5-castelo-save)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.295 · cache ded-web-v6.37.6-proporcoes)
+
+P216.295 — PROPORÇÕES NO REFÚGIO
+• Medição (altura visível em px do mundo, script de teste): fora herói 29, moradores 30–33; Guardiã da visita (dorf-caves
+  __dorfGuardianVisit, escala 0,62) 44; dentro da forja herói 42,7 (rig 0,88) e ferreiro 47,3 (0,292) contra Alline 31,7.
+• dorf-caves.js: Guardiã 0,62 → 0,44 (31 px). hub-village.js: herói fica 0,6 também dentro (antes 0,88) e o ferreiro
+  0,2023 dentro e fora (antes 0,292 dentro). Aplicado no bundle por troca direta de texto (as fontes acompanham).
 
 P216.294 — CASTELO VAZIO AO VOLTAR DO SAVE (3ª ocorrência — causa real)
 • Causa: assets/castle-floors.js guarda o progresso do andar em memória (ST) e só lê o localStorage na 1ª vez. O
