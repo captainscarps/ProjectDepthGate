@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.294",
+   "data": "09/12/2026",
+   "titulo": "Correção: Castelo de Valdrak vazio ao voltar do save",
+   "linhas": [
+    "Ao morrer no castelo e voltar ao último save, o castelo agora volta exatamente como estava no save: chefe do Trono, Rei e Elyndra aparecem de novo.",
+    "Se o chefe do Trono já tinha sido vencido, o desfecho com o Rei e Elyndra recomeça ao entrar em qualquer parte da Sala do Trono.",
+    "Corrigido um erro no menu principal ao trocar de painel."
+   ]
+  },
+  {
    "v": "p216.293",
    "data": "09/12/2026",
    "titulo": "Correção: Elyndra minúscula na luta final",

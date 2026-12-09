@@ -29,6 +29,9 @@
     if (now) return go();
     clearTimeout(saveT); saveT = setTimeout(go, 400);
   }
+  // p216.294: o progresso fica em memória (ST); ao carregar um save do castelo o registro volta do snapshot e a memória
+  // precisa ser relida — senão o andar continuava com as salas vencidas DEPOIS do save (Trono vazio ao voltar)
+  window.__castleStReset = () => { clearTimeout(saveT); ST = null; STK = ""; };
   const isCastle = (s) => !!s?.level?.castle2;
   const floorOf = (s) => DATA?.floors?.[s?.level?.floorId];
 

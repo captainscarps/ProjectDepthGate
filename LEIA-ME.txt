@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.293 · cache ded-web-v6.37.4-elyndra-escala)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.294 · cache ded-web-v6.37.5-castelo-save)
+
+P216.294 — CASTELO VAZIO AO VOLTAR DO SAVE (3ª ocorrência — causa real)
+• Causa: assets/castle-floors.js guarda o progresso do andar em memória (ST) e só lê o localStorage na 1ª vez. O
+  snapshot do p216.287 restaurava o localStorage ao carregar, mas a memória continuava com as salas vencidas DEPOIS do
+  save — e o __castleLevel ainda gravava essa memória velha por cima (persist). Resultado: Trono vencido/vazio.
+  Teste: sem a correção o registro restaurado voltava a ['t-trono']; com ela fica [].
+• castle-floors.js: window.__castleStReset() (zera ST/STK e o save pendente); ajustes.js chama logo após restaurar.
+• Reinício do desfecho: a checagem "está no Trono" usa a sala inteira (def.rect), não só 150 px do centro; o ouvinte
+  de state:victory só marca o desfecho como concluído se ele rodou nesta cena (S.__finaleOn).
+• Menu principal: refreshSubButtons ignora botões de painel já fechado (erro drawImage/glTexture no console).
 
 P216.293 — ELYNDRA MINÚSCULA NA TROCA DE FASE
 • Causa: scripts/source/inimigos-escala.js guarda a "escala-base" (__bs) do monstro na 1ª animação de escala que ele

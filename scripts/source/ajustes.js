@@ -405,7 +405,9 @@ setTimeout(() => { try { const G = window.__DED_GAME; if (!G || G.__elyB) return
       if (S.levelId === "castle" && !S.level?.endless && (!S.game.registry.get("campaign:completed") || __finPend(S))) {
         const br = S.roomManager?.byId?.get?.("t-trono") || S.roomManager?.rooms?.find?.(r => r.id === "t-trono");
         if (br && !br.def.boss) {
-          const inR = () => { if (S.roomManager?.activeRoom === br) return !0; try { const c = br.centerPx(), P = S.player; return Math.abs(P.x - c.x) < 150 && Math.abs(P.y - c.y) < 130 } catch (e) { return !1 } };
+          const inR = () => { if (S.roomManager?.activeRoom === br) return !0; try { const P = S.player, R = br.def?.rect, T = 32;   // p216.294: sala inteira, não só o centro
+              if (R) return P.x > R.x * T + 8 && P.x < (R.x + R.w) * T - 8 && P.y > R.y * T + 8 && P.y < (R.y + R.h) * T - 8;
+              const c = br.centerPx(); return Math.abs(P.x - c.x) < 150 && Math.abs(P.y - c.y) < 130 } catch (e) { return !1 } };
           const U = () => { if (S.__finaleOn || S.__finRe || !S.player || S.player.dead || !inR()) return; S.__finRe = 1; S.events.off("update", U);
             const c = br.centerPx(); S.__lastBossX = c.x; S.__lastBossY = c.y - 30;
             S.time.delayedCall(700, () => { if (!S.scene.isActive()) return; try { S.physics?.pause?.() } catch (e) {}
@@ -470,7 +472,7 @@ function __finKey(S) { return "depthgate:finPend:" + (S?.game?.registry?.get("sa
 function __finPend(S, v) { try { const k = __finKey(S); if (v === undefined) return localStorage.getItem(k) !== "0"; localStorage.setItem(k, v ? "1" : "0") } catch (e) { return !1 } }   // "0" = desfecho concluído; sem marca = pendente
 try { const F0 = __finale; __finale = function (S, done) { if (S && !S.__finaleOn && !S.level?.endless) __finPend(S, !0);
     return F0.call(this, S, function () { try { __finPend(S, !1) } catch (e) {} return done && done.apply(this, arguments) }) } } catch (e) { console.warn("[trono] pendente", e) }
-setTimeout(() => { try { const G = window.__DED_GAME; G && !G.__finPV && (G.__finPV = 1, G.events.on("state:victory", () => { const S = G.scene.getScene("Game"); S?.levelId === "castle" && __finPend(S, !1) })) } catch (e) {} }, 2500);
+setTimeout(() => { try { const G = window.__DED_GAME; G && !G.__finPV && (G.__finPV = 1, G.events.on("state:victory", () => { const S = G.scene.getScene("Game"); S?.levelId === "castle" && S.__finaleOn && __finPend(S, !1) })   /* p216.294: só se o desfecho rodou nesta cena */) } catch (e) {} }, 2500);
 
 /* p216.287 — aviso de versão nova + botão Novidades no menu.
    O jogo aberto consulta version.json (gerado por scripts/build_versao.py na publicação) a cada 90 s e quando volta
@@ -583,6 +585,7 @@ setTimeout(function __csInstall() { try { const G = window.__DED_GAME; if (!G) r
         if (j?.keys) { const pre = `ded-castle2:${G.registry.get("save:slot") ?? 1}:`;
           for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); k && k.startsWith(pre) && !(k in j.keys) && localStorage.removeItem(k) }
           for (const k in j.keys) localStorage.setItem(k, j.keys[k]);
+          try { window.__castleStReset?.() } catch (e) {}   // p216.294: relê o progresso restaurado (estava em memória)
           Number.isFinite(j.x) && (this.__ckptPos = { x: j.x, y: j.y, floor: j.floor }) } }   // volta ao lugar onde salvou (o andar sempre mandava para a entrada)
     } catch (e) { console.warn("[castelo] snapshot", e) }
     return I0 ? I0.apply(this, arguments) : void 0 } }
@@ -600,3 +603,9 @@ setTimeout(function __csInstall() { try { const G = window.__DED_GAME; if (!G) r
 try { const F1 = __finale; __finale = function (S, done) { const r = F1.apply(this, arguments);
     try { if (S && !S.level?.endless && S.levelId === "castle") { S.__ckptNext = 1; const st = S.state; S.state = "playing"; S.requestSave?.(0); S.time.delayedCall(50, () => { S.state === "playing" && st !== "playing" && (S.state = st) }) } } catch (e) {}
     return r } } catch (e) {}
+
+/* p216.294 — menu principal: os botões de um painel já fechado (texto destruído) continuavam na lista e o "refresh"
+   quebrava ao recolorir ("Cannot read properties of null (reading 'drawImage'/'glTexture')"). */
+try { const R0 = $o.prototype.refreshSubButtons; $o.prototype.refreshSubButtons = function () {
+    if (Array.isArray(this.subButtons)) this.subButtons = this.subButtons.filter(b => b?.t?.scene && b.t.active !== !1);
+    return R0.apply(this, arguments) } } catch (e) {}
