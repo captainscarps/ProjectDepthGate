@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.302",
+   "data": "11/12/2026",
+   "titulo": "Save logo depois da escolha do final",
+   "linhas": [
+    "Ao escolher o destino de Valdrak, o jogo salva na hora.",
+    "Se você cair na luta contra Elyndra, voltar ao último save leva direto para a luta, com a vida cheia, sem repetir a conversa e a escolha."
+   ]
+  },
+  {
    "v": "p216.301",
    "data": "11/12/2026",
    "titulo": "Elyndra um pouco mais fácil",

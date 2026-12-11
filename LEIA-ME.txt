@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.301 · cache ded-web-v6.38.2-elyndra)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.302 · cache ded-web-v6.38.3-save-escolha)
+
+P216.302 — ÚLTIMO SAVE DEPOIS DA ESCOLHA DO FINAL
+• ajustes.js: ao escolher o desfecho (selar, libertar ou enfrentar a Guardiã) o jogo salva na hora (ponto de salvamento
+  do castelo, com posição) e guarda a escolha em depthgate:finChoice:<slot> (presa à semente da campanha). Ao voltar ao
+  último save, o desfecho recomeça já na escolha feita: __finSkip pula a conversa do Rei e da Elyndra (__dlg) e a
+  pergunta (__choice). "Enfrentar a Guardiã" entra na luta com a vida cheia. A marca some quando o desfecho termina.
+• __RUN_FLAGS agora também zera __gd*/__guard* (S.__guardFight ficava preso depois de carregar).
+• Reforço: com escolha pendente, o herói é recolocado dentro da Sala do Trono 1,3 / 2,2 / 3,5 s depois de criar a fase
+  (numa rodada de teste o andar o reposicionou no Grande Salão).
+• Teste (/tmp/cz2.py e cz3.py, 5 rodadas): escolher enfrentar → save com a escolha → morrer na luta (forçado e pela
+  Elyndra) → carregar → herói no Trono, vida cheia, começa direto "Você ousa me negar?".
 
 P216.301 — ELYNDRA MAIS FÁCIL (2ª RODADA)
 • elyndra.js (bloco ENDLESSTREES, aplicado no pacote linha por linha, sem rodar patch_endless_trees.py): vida 175→150,

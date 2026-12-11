@@ -588,7 +588,7 @@ setTimeout(function __csInstall() { try { const G = window.__DED_GAME; if (!G) r
 /* p216.299 — a cena da fase é reaproveitada pelo Phaser a cada recomeço: marcas da luta final e do castelo ficavam
    "ligadas" depois de morrer e carregar o save (o desfecho achava que já estava rodando e não recomeçava → Trono vazio).
    Toda vez que a fase (re)começa, essas marcas são zeradas. */
-const __RUN_FLAGS = /^__(fin|gs|ely|ck|dead|bkW|unif|choice|lastBoss|fxBoss|petBoss|bossFeet|elySfx|grow)/;
+const __RUN_FLAGS = /^__(fin|gs|gd|guard|ely|ck|dead|bkW|unif|choice|lastBoss|fxBoss|petBoss|bossFeet|elySfx|grow)/;   // p216.302: + gd/guard (a luta com a Elyndra ficava "em andamento" depois de carregar)
 { const I9 = Sd.prototype.init; Sd.prototype.init = function () {
     try { for (const k of Object.keys(this)) if (__RUN_FLAGS.test(k) && k !== "__ckptPos" && typeof this[k] !== "function") delete this[k] } catch (e) {}
     return I9 ? I9.apply(this, arguments) : void 0 } }
@@ -616,6 +616,35 @@ const __RUN_FLAGS = /^__(fin|gs|ely|ck|dead|bkW|unif|choice|lastBoss|fxBoss|petB
 try { const F1 = __finale; __finale = function (S, done) { const r = F1.apply(this, arguments);
     try { if (S && !S.level?.endless && S.levelId === "castle") { S.__ckptNext = 1; const st = S.state; S.state = "playing"; S.requestSave?.(0); S.time.delayedCall(50, () => { S.state === "playing" && st !== "playing" && (S.state = st) }) } } catch (e) {}
     return r } } catch (e) {}
+/* p216.302 — o último save também fica DEPOIS da escolha do final. Escolheu (selar, libertar ou enfrentar a Guardiã):
+   o jogo salva ali mesmo e guarda a escolha (depthgate:finChoice:<slot>, presa à semente da campanha). Morrer na luta
+   com a Elyndra e voltar ao último save leva direto ao que foi escolhido, sem repetir a conversa do Rei e da Elyndra
+   nem a pergunta. Quem escolhe enfrentar a Guardiã entra na luta com a vida cheia. A marca some quando o desfecho termina. */
+function __fcKey(S) { return "depthgate:finChoice:" + (S?.game?.registry?.get("save:slot") ?? 1) }
+function __fcGet(S) { try { const v = localStorage.getItem(__fcKey(S)) || "", i = v.indexOf("|"); if (i < 0) return null;
+    return v.slice(0, i) === String(S.game.registry.get("campaign:seed") ?? "") ? v.slice(i + 1) : null } catch (e) { return null } }
+function __fcSet(S, c) { try { c ? localStorage.setItem(__fcKey(S), String(S.game.registry.get("campaign:seed") ?? "") + "|" + c) : localStorage.removeItem(__fcKey(S)) } catch (e) {} }
+try { const CH0 = __choice; __choice = function (ui, S, cb) {
+    if (S?.__finSkip) { const c = S.__finSkip; S.__finSkip = 0; S.time.delayedCall(80, () => S.scene.isActive() && cb(c)); return }
+    return CH0.call(this, ui, S, function (c) {
+      try { if (S && !S.level?.endless && S.levelId === "castle") { __fcSet(S, c); c === "fight" && S.player && !S.player.dead && (S.player.hp = S.player.maxHp);
+          S.__ckptNext = 1; const st = S.state; S.state = "playing"; S.requestSave?.(0);
+          S.time.delayedCall(60, () => { S.state === "playing" && st !== "playing" && (S.state = st) }) } } catch (e) { console.warn("[final] save da escolha", e) }
+      return cb.apply(this, arguments) }) } } catch (e) { console.warn("[final] escolha", e) }
+try { const D0 = __dlg; __dlg = function (S, list, done) {
+    if (S?.__finSkip && /estou livre/.test(String(list?.[0]?.text || ""))) { S.time.delayedCall(60, () => S.scene.isActive() && done && done()); return }
+    return D0.apply(this, arguments) } } catch (e) {}
+try { const F2 = __finale; __finale = function (S, done) {
+    try { if (S && !S.__finaleOn && !S.level?.endless && S.levelId === "castle") { const c = __fcGet(S); if (c && __finPend(S)) S.__finSkip = c } } catch (e) {}
+    return F2.call(this, S, function () { try { __fcSet(S, null) } catch (e) {} return done && done.apply(this, arguments) }) } } catch (e) {}
+{ const C2 = Sd.prototype.create; Sd.prototype.create = function () { const r = C2.apply(this, arguments); const S = this;
+    try { if (S.levelId === "castle" && !S.level?.endless && S.level?.floorId === "f0" && __fcGet(S) && __finPend(S)) {
+        /* com a escolha já feita, o herói tem de voltar dentro da Sala do Trono (o andar às vezes o reposiciona depois) */
+        const fix = () => { if (!S.sys?.isActive?.() || !S.player || S.player.dead) return; const br = S.roomManager?.byId?.get?.("t-trono"); if (!br) return;
+          if (S.roomManager.activeRoom === br) return; const cp = S.__ckptPos, c = br.centerPx(), x = Number.isFinite(cp?.x) ? cp.x : c.x, y = Number.isFinite(cp?.y) ? cp.y : c.y + 60;
+          S.player.setPosition(x, y); S.player.body?.reset?.(x, y); try { S.roomManager.enterRoom?.(br) } catch (e) {} };
+        [1300, 2200, 3500].forEach(t => setTimeout(fix, t)) } } catch (e) {}
+    return r } }
 
 /* p216.294 — menu principal: os botões de um painel já fechado (texto destruído) continuavam na lista e o "refresh"
    quebrava ao recolorir ("Cannot read properties of null (reading 'drawImage'/'glTexture')"). */
