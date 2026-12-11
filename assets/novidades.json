@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.300",
+   "data": "11/12/2026",
+   "titulo": "Logo novo, Elyndra mais justa e castelo sem volta",
+   "linhas": [
+    "O menu principal ganhou o logo novo do DEPTHGATE.",
+    "A luta final contra Elyndra ficou mais justa: menos vida, golpes um pouco mais fracos e com mais tempo de aviso, e a segunda fase começa mais tarde e acelera menos.",
+    "O Castelo de Valdrak agora é um ponto sem retorno: ao cair lá dentro, não há mais a opção de voltar à floresta, só ao último save."
+   ]
+  },
+  {
    "v": "p216.299",
    "data": "11/12/2026",
    "titulo": "Save no final e cenário da floresta corrigidos",

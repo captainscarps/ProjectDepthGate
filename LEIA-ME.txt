@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.299 · cache ded-web-v6.38.0-save-trono)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.300 · cache ded-web-v6.38.1-logo-castelo)
+
+P216.300 — LOGO NOVO NO MENU · ELYNDRA MAIS JUSTA · CASTELO SEM VOLTA PARA A FLORESTA
+• assets/ui/dark-epic-dungeons-logo.png trocado pelo logo novo de pedra (1500×495, recortado nas bordas; o menu já
+  encaixa em 270×84, então fica 252×84).
+• elyndra.js (bloco ENDLESSTREES — aplicado direto no pacote, linha por linha, sem rodar patch_endless_trees.py):
+  vida 210→175, contato 4→3, velocidade 82→78, intervalo 850→1000 ms; golpes −1 de dano e aviso +80 ms;
+  Fúria dos Selos 6→5; 2ª fase a 50% da vida (antes 60%) com ×1,35 velocidade / ×0,6 intervalo / ×1,3 dano
+  (antes ×1,55 / ×0,45 / ×1,5).
+• scripts/patch_castelo_sem_volta.py: a tela de derrota no Castelo não oferece mais "VOLTAR À FLORESTA" (o castelo é
+  ponto sem retorno) e retreatToForest() recusa sair do castelo. Teste: derrota no castelo = VOLTAR AO ÚLTIMO SAVE,
+  TENTAR NOVAMENTE e MENU.
 
 P216.299 — TRONO VAZIO AO CARREGAR O SAVE · CENÁRIO PELA METADE NO CORAÇÃO DA FLORESTA
 • ajustes.js: __RUN_FLAGS — a cena Game do Phaser é reaproveitada ao reiniciar, então marcas da partida (__finaleOn,
