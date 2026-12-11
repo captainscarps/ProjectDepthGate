@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.298 · cache ded-web-v6.37.9-start-coracao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.299 · cache ded-web-v6.38.0-save-trono)
+
+P216.299 — TRONO VAZIO AO CARREGAR O SAVE · CENÁRIO PELA METADE NO CORAÇÃO DA FLORESTA
+• ajustes.js: __RUN_FLAGS — a cena Game do Phaser é reaproveitada ao reiniciar, então marcas da partida (__finaleOn,
+  __gs*, __ely*, __lastBoss…) sobreviviam à morte + "carregar último save". Com __finaleOn preso, o gancho do final era
+  pulado e a sala do trono ficava vazia. Sd.prototype.init agora apaga essas marcas a cada início (mantém __ckptPos).
+  Teste /tmp/cz.py: morrer no final → carregar → entrar no trono = Rei e Elyndra de volta, final recomeça.
+• mapas-atrasados.js: __frBaked pulava em silêncio os pedaços do mapa pintado que ainda não tinham chegado (ou foram
+  liberados) quando o primeiro existia → lado do cenário vazio. Agora lista os que faltam, baixa na hora e encaixa cada um
+  no lugar (evento addtexture + conferência a cada 1 s por até 1 min, com setInterval porque o relógio da cena pausa em
+  menus). Teste: 14 de 30 pedaços escondidos na montagem → 30/30 depois.
+• limpeza-assets.js: __texInUse — __texFree nunca libera textura que algum objeto de qualquer cena ainda usa.
 
 P216.298 — PULAR PRÓLOGO DESPERTA O CORAÇÃO · START DUPLO NO PRÓLOGO DO RIO
 • prologo-start.js: __prolDarCristais — o Coração fica cercado de espinhos até ter os 3 forest_crystal (__hubLocked /

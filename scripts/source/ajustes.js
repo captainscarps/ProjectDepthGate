@@ -585,6 +585,13 @@ setTimeout(function __csInstall() { try { const G = window.__DED_GAME; if (!G) r
     ck && P && S.effects?.floatText?.(P.x, P.y - 30, __L3("Ponto de salvamento", "Checkpoint saved", "Punto de guardado"), "#9ff0b8");
   } catch (e) {} });
 } catch (e) {} }, 0);
+/* p216.299 — a cena da fase é reaproveitada pelo Phaser a cada recomeço: marcas da luta final e do castelo ficavam
+   "ligadas" depois de morrer e carregar o save (o desfecho achava que já estava rodando e não recomeçava → Trono vazio).
+   Toda vez que a fase (re)começa, essas marcas são zeradas. */
+const __RUN_FLAGS = /^__(fin|gs|ely|ck|dead|bkW|unif|choice|lastBoss|fxBoss|petBoss|bossFeet|elySfx|grow)/;
+{ const I9 = Sd.prototype.init; Sd.prototype.init = function () {
+    try { for (const k of Object.keys(this)) if (__RUN_FLAGS.test(k) && k !== "__ckptPos" && typeof this[k] !== "function") delete this[k] } catch (e) {}
+    return I9 ? I9.apply(this, arguments) : void 0 } }
 { const I0 = Sd.prototype.init; Sd.prototype.init = function (data) {
     try { this.__ckptPos = null;
       if (data?.restore && (data.levelId === "castle" || data.restore?.campaign?.levelId === "castle")) { const G = this.game || window.__DED_GAME, j = JSON.parse(localStorage.getItem(__csKey(G)) || "null");

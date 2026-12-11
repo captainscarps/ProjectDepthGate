@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.299",
+   "data": "11/12/2026",
+   "titulo": "Save no final e cenário da floresta corrigidos",
+   "linhas": [
+    "Morrer na luta final e carregar o último save não deixa mais a sala do trono vazia: o Rei e a Guardiã voltam e a batalha recomeça.",
+    "O Coração da Floresta não abre mais com metade do cenário faltando: as partes que demoram a carregar entram no lugar assim que chegam."
+   ]
+  },
+  {
    "v": "p216.298",
    "data": "09/12/2026",
    "titulo": "Correções do Pular prólogo e do START",

@@ -130,7 +130,12 @@ try { window.__dbgTab = { ki, Yt, bestiary: f => __bestiaryOpen(f) } } catch (e)
 /* ══ p216.161: ao trocar de cena, solta as folhas de chefes e de heróis que não servem mais ══════════════════════════
    Sem isso a memória só cresce fase após fase. Junto com cada folha saem as animações que a usam; se ela voltar a ser
    necessária, é carregada de novo e as animações refeitas. */
-function __texFree(S, test) { try { const T = S.textures, A = S.anims, gone = T.getTextureKeys().filter(test); if (!gone.length) return 0; const G = new Set(gone);
+/* p216.299: nunca solta uma textura que algum objeto ainda usa em QUALQUER cena (inclusive uma fase dormindo por baixo
+   do Refúgio). O Refúgio soltava os mapas e chefes da fase; ao voltar para a fase sem recarregá-la, o chão do Coração da
+   Floresta e os chefes apareciam vazios. */
+function __texInUse(S) { const U = new Set(); try { const walk = o => { const k = o?.texture?.key; k && U.add(k); o?.list && o.list.forEach(walk) };
+    for (const sc of S.game?.scene?.scenes || []) (sc.children?.list || []).forEach(walk) } catch (e) {} return U }
+function __texFree(S, test) { try { const T = S.textures, A = S.anims, U = __texInUse(S), gone = T.getTextureKeys().filter(k => test(k) && !U.has(k)); if (!gone.length) return 0; const G = new Set(gone);
   for (const a of [...(A.anims?.values?.() || [])]) if (a.frames?.some(f => G.has(f.textureKey))) A.remove(a.key);
   for (const k of gone) T.remove(k); return gone.length } catch (e) { console.warn("[memória]", e); return 0 } }
 { const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;

@@ -15,4 +15,23 @@ try { if (typeof __frBaked === "function") {
           if (!d.cache.json.get(P + "-meta")) { const base = P === "frb" ? "forest-open" : null; base && ld.json(P + "-meta", `assets/pixel-art/${base}/${P}-meta.json`) }
           ld.once("complete", () => { try { d.sys.isActive() && d.textures.exists(P + "-0-0") && F0.call(this, B) } catch (e) { console.warn("[mapa]", e) } });
           ld.start() } } } } catch (e) { console.warn("[mapa atrasado]", e) }
+    /* p216.299: mapa montado PELA METADE — o primeiro pedaço estava lá, mas outros ainda baixando (ou liberados da
+       memória) eram simplesmente pulados e o lado do cenário ficava vazio (Coração da Floresta). Agora cada pedaço
+       que faltou é baixado na hora e entra no lugar certo assim que chega. */
+    try { if (r !== !1 && !B.level?.castle2) {
+      const d = B.scene, P = { forest: "frb", castle: "cab", bosque: "bqb", rio: "rib", morta: "mtb", temple: "dsb", vulcao: "vcb" }[B.level?.id],
+        M = P && d.cache.json.get(P + "-meta");
+      if (M) { const Z = M.chunk, falta = [];
+        for (let y = 0; y < M.rows; y++) for (let x = 0; x < M.cols; x++) { const k = `${P}-${x}-${y}`; d.textures.exists(k) || falta.push([k, x, y]) }
+        if (falta.length) { console.warn("[mapa] pedaços faltando:", falta.length);
+          const U = new Map(window.__LAZY || []), ld = d.load, put = (k, x, y) => { try { d.sys.isActive() && d.textures.exists(k) && !d.children.list.some(o => o.texture?.key === k) && d.add.image(x * Z, y * Z, k).setOrigin(0).setDepth(-2) } catch (e) {} };
+          for (const [k, x, y] of falta) { d.textures.once("addtexture-" + k, () => put(k, x, y)); U.has(k) && ld.image(k, U.get(k)) }
+          ld.once("complete", () => { for (const [k, x, y] of falta) put(k, x, y) });
+          ld.isLoading() || ld.start();
+          /* rede de segurança: confere de novo a cada segundo (até 1 min) e encaixa o que tiver chegado */
+          /* (relógio do navegador, não o da cena: o da cena fica pausado durante falas e menus) */
+          let n = 0; const tm = setInterval(() => { let ok = 0; if (!d.sys.isActive() && d.sys.settings.status !== 5) { clearInterval(tm); return }
+            for (const [k, x, y] of falta) { put(k, x, y); d.children.list.some(o => o.texture?.key === k) && ok++ }
+            if (ok >= falta.length || ++n > 60) clearInterval(tm) }, 1000);
+          d.events.once("shutdown", () => clearInterval(tm)) } } } } catch (e) { console.warn("[mapa parcial]", e) }
     return r } } } catch (e) {}
