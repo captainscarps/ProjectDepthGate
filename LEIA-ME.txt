@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.300 · cache ded-web-v6.38.1-logo-castelo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.301 · cache ded-web-v6.38.2-elyndra)
+
+P216.301 — ELYNDRA MAIS FÁCIL (2ª RODADA)
+• elyndra.js (bloco ENDLESSTREES, aplicado no pacote linha por linha, sem rodar patch_endless_trees.py): vida 175→150,
+  contato 3→2, velocidade 78→76, intervalo 1000→1150 ms; Golpe/Investida 5→4, Onda/Pedras 4→3, Rugido 3;
+  Fúria dos Selos 5→4; 2ª fase a 45% da vida com ×1,25 velocidade / ×0,7 intervalo / ×1,2 dano.
 
 P216.300 — LOGO NOVO NO MENU · ELYNDRA MAIS JUSTA · CASTELO SEM VOLTA PARA A FLORESTA
 • assets/ui/dark-epic-dungeons-logo.png trocado pelo logo novo de pedra (1500×495, recortado nas bordas; o menu já

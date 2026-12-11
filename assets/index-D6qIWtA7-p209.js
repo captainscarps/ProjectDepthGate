@@ -14130,17 +14130,17 @@ const __ELY = {
     if (!D || D.__ely) return;
     D.__ely = 1;
     Object.assign(D, {
-      scale: .68, bodySize: 40, maxHp: 175,   // p216.223: arte nova em 128 px (antes 256) · p216.300: 210 → 175 (luta estava pesada)
-      contactDamage: 3, speed: 78, attackCooldownMs: 1000,
+      scale: .68, bodySize: 40, maxHp: 150,   // p216.223: arte nova em 128 px (antes 256) · p216.300: 210 → 175 · p216.301: → 150
+      contactDamage: 2, speed: 76, attackCooldownMs: 1150,
       attacks: {
-        SLAM: { damage: 5, range: 88, width: 100, telegraphMs: 560, recoverMs: 320, maxDist: 140 },
-        CHARGE: { damage: 5, speed: 500, length: 360, durationMs: 650, telegraphMs: 640, recoverMs: 420, minDist: 110 },
-        SHOCKWAVE: { damage: 4, radius: 150, telegraphMs: 760, recoverMs: 460, maxDist: 210 },
-        ROCKS: { damage: 4, count: 5, spacing: 54, radius: 34, staggerMs: 120, telegraphMs: 760, recoverMs: 460, minDist: 70 },
+        SLAM: { damage: 4, range: 88, width: 100, telegraphMs: 560, recoverMs: 320, maxDist: 140 },
+        CHARGE: { damage: 4, speed: 500, length: 360, durationMs: 650, telegraphMs: 640, recoverMs: 420, minDist: 110 },
+        SHOCKWAVE: { damage: 3, radius: 150, telegraphMs: 760, recoverMs: 460, maxDist: 210 },
+        ROCKS: { damage: 3, count: 5, spacing: 54, radius: 34, staggerMs: 120, telegraphMs: 760, recoverMs: 460, minDist: 70 },
         ROAR: { damage: 3, radius: 170, telegraphMs: 680, recoverMs: 480, knockback: 1.7 },
       },
       attackPools: { 1: ["SLAM", "CHARGE", "SHOCKWAVE", "ROCKS"], 2: ["SLAM", "CHARGE", "SHOCKWAVE", "ROCKS", "ROAR"], 3: ["SLAM", "CHARGE", "SHOCKWAVE", "ROCKS", "ROAR"] },
-      phase2: { hpRatio: .5, speedMult: 1.35, cooldownMult: .6, damageMult: 1.3, radiusMult: 1.25, chargeSpeedMult: 1.2, tint: 16729190 },
+      phase2: { hpRatio: .45, speedMult: 1.25, cooldownMult: .7, damageMult: 1.2, radiusMult: 1.2, chargeSpeedMult: 1.15, tint: 16729190 },
     });
   },
   T(pt, en, es) { try { return __L3(pt, en, es) } catch (e) { return pt } },
@@ -14239,7 +14239,7 @@ __guardFight = function (ui, S, done) {
   __bossSignature = function (b) {
     if (b?.typeKey !== "GUARDIAN_FALLEN") return SIG0(b);
     const S = b.scene, p = S.player, T = S.telegraphs, Pa = __FX.PAL.blood;
-    const dmg = b.scaledDamage(5);
+    const dmg = b.scaledDamage(4);
     b.state_ = "telegraph"; b.currentAttack = "SIGNATURE"; b.setVelocity(0, 0);
     try { S.effects.floatText(b.x, b.y - b.displayHeight * .7, __ELY.T(...__SIGN.blood), "#ff4a6a", 12) } catch (e) {}
     S.audioRef?.play?.("sfx-ancient-dragon-roar");
