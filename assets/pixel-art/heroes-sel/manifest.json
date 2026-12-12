@@ -77,8 +77,8 @@
  "scarps": {
   "size": 256,
   "frames": 9,
-  "foot": 250,
-  "top": 31,
+  "foot": 254,
+  "top": 22,
   "acao": 25
  },
  "shaman": {

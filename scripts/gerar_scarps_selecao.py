@@ -25,7 +25,7 @@ def run():
     pp = os.path.join(D, "scarps-pose.png")
     if not os.path.exists(pp):
         ref = Image.open(os.path.join(K, "ref-front.png")).convert("RGBA"); R = {"image": b64(ref), "size": {"width": 192, "height": 192}}
-        im = images_of(job(post("/generate-image-v2", {"description": f"{SUBJ}, {POSE}, full body filling the whole canvas from head to feet, highly detailed pixel art game character with fine pixels, same design and colours as the reference",
+        im = images_of(job(post("/generate-image-v2", {"description": f"{SUBJ}, {POSE}, full body filling the WHOLE canvas height: the head touches the top edge and the boots touch the bottom edge, large character, highly detailed pixel art game character with fine pixels, same design and colours as the reference",
               "image_size": {"width": 256, "height": 256}, "no_background": True,
               "reference_images": [{**R, "usage_description": "this is the exact character: keep the same face, hair, outfit, colours and anchor"}],
               "style_image": R, "style_options": {"color_palette": True, "outline": True, "detail": True, "shading": True}})))[0]

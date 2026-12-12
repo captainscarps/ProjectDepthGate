@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.312 · cache ded-web-v6.39.3-scarps-retratos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.313 · cache ded-web-v6.39.4-scarps-hd)
+
+P216.313 — CAPITÃO SCARPS EM ALTA RESOLUÇÃO
+• build_scarps_hd.py: folhas berserker-scarps-body/-dirs/-sk.png em quadros de 192 (1,5× os outros heróis), direto da
+  arte de 192 do PixelLab, sem reduzir; altura = Samurai × 0,96 (antes ficava um pouco mais alto).
+• scarps.js: carrega as três folhas com quadros de 192 (saíram de __HA_UNI) e o Qe.update desenha com 2/3 da escala —
+  mesmo tamanho na tela, 1,5× mais nítido. No cartão do espaço salvo (menu) aparece o Samurai.
+• Tela de escolha: pose, respiração e ação refeitas ocupando o quadro inteiro (antes o desenho era pequeno e foi
+  ampliado, ficando pixelado).
+• Continuar corrida do infinito lembra se o espaço é do capitão (depthgate:scarps:inf:<slot>).
 
 P216.312 — RETRATOS DO CAPITÃO SCARPS
 • Arte do Rafael (12 expressões, scripts/art-src/scarps/retratos/original.jpg → r01…r12.png, fundo xadrez removido,

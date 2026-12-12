@@ -1,6 +1,6 @@
 /* ══ Capitão Scarps jogável no modo infinito (p216.311) ═══════════════════════════════════════════════════════════
    • Por baixo é o Samurai (classe BERSERKER: mesmos golpes, Espírito e habilidades) com o visual do capitão: folhas
-     berserker-scarps-body/-dirs/-sk.png (golpes de âncora; scripts/gerar_scarps.py + build_scarps.py) e retrato
+     berserker-scarps-body/-dirs/-sk.png (em alta: quadros de 192, desenhados com 2/3 da escala) (golpes de âncora; scripts/gerar_scarps.py + build_scarps.py) e retrato
      heroes-p/scarps-hud.png e falas heroes-p/scarps-p-<expressão>.png (arte do Rafael). Ligado por registry "hero:scarps" só no modo infinito.
    • Papagaio: voa ao lado do capitão e busca sozinho os montes de ouro do chão por perto (scarps-papagaio.png).
    • +15% de ouro (getBlessingBonus("goldMult")).
@@ -15,9 +15,9 @@ const __scLib = () => { try { return localStorage.getItem(__SC_KEY) === "1" } ca
 const __scOn = S => { try { const R = S?.game?.registry; return !!R && R.get("hero:scarps") === !0 && R.get("mode") === "endless" } catch (e) { return !1 } };
 window.__scarpsLiberar = () => { try { localStorage.setItem(__SC_KEY, "1") } catch (e) {} };
 window.__scarpsOn = __scOn;
-__HA_UNI.push(["berserker", "scarps", 0]);
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
-  this.textures.exists(__SC_SHEET) || L.spritesheet(__SC_SHEET, "assets/pixel-art/characters/berserker-scarps-body.png", { frameWidth: 128, frameHeight: 128 });
+  /* p216.313: folhas em alta (quadros de 192 = 1,5×); o jogo desenha com 2/3 da escala (Qe.update abaixo) */
+  for (const suf of ["", "-dirs", "-sk"]) { const k = __SC_SHEET + suf; this.textures.exists(k) || L.spritesheet(k, `assets/pixel-art/characters/berserker-scarps${suf || "-body"}.png`, { frameWidth: 192, frameHeight: 192 }) }
   this.textures.exists("scarps-papagaio") || L.spritesheet("scarps-papagaio", "assets/pixel-art/characters/scarps-papagaio.png", { frameWidth: 64, frameHeight: 64 });
   this.textures.exists("hero-scarps-hud") || L.image("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png");
   for (const e of __HPE) this.textures.exists(`hero-scarps-p-${e}`) || L.image(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`);
@@ -35,8 +35,12 @@ function __scSheet(sc) {
   return __SC_SHEET;
 }
 {const SK0 = __skinFor; __skinFor = function (scene, skin, classId, eq) {
-  try { if (skin && classId === "BERSERKER" && __scOn(scene)) { const k = __scSheet(scene); if (k) return { ...skin, sheet: k } } } catch (e) {}
+  try { if (skin && classId === "BERSERKER" && __scOn(scene) && scene?.sys?.settings?.key !== "MainMenu") { const k = __scSheet(scene); if (k) return { ...skin, sheet: k } } } catch (e) {}
   return SK0.apply(this, arguments) }}
+{const U0 = Qe.prototype.update; Qe.prototype.update = function () {
+  const r = U0.apply(this, arguments);
+  try { const m = this.mk2; if (m && String(m.texture?.key || "").startsWith(__SC_SHEET) && this.mk2Scale) { const t = this.mk2Scale * 128 / 192; Math.abs(Math.abs(m.scaleY) - t) > 1e-3 && m.setScale(t) } } catch (e) {}
+  return r }}
 {const HR = __hrPor; __hrPor = function (sc, img, key, s0) {
   try { if (/^mk4b-berserker/.test(key || "") && __scOn(sc) && sc.textures.exists("hero-scarps-hud")) { img.setTexture("hero-scarps-hud"); img.setCrop(); img.setOrigin(.5).setDisplaySize(44, 44); return img } } catch (e) {}
   return HR.apply(this, arguments) }}
@@ -121,10 +125,15 @@ const __SC_TXT = {
     this.lockTxt?.setText(__L3("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk ? "\n" + __L3("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
   } } catch (e) {}
   return r }}
+const __SC_SLOT = sl => "depthgate:scarps:inf:" + sl;
+{const L0 = $o.prototype.loadEndlessSlot; $o.prototype.loadEndlessSlot = function (i) {
+  try { this.game.registry.set("hero:scarps", localStorage.getItem(__SC_SLOT(i)) === "1" && __scLib()) } catch (e) {}
+  return L0.apply(this, arguments) }}
 {const G0 = bl.prototype.__confirmGo; bl.prototype.__confirmGo = function (i) {
   const sc = fe[i] === "SCARPS";
   if (sc && !__scLib()) return G0.apply(this, arguments);         // bloqueado: o original recusa
   this.game.registry.set("hero:scarps", sc);
+  try { if (this.game.registry.get("mode") === "endless") { const k = __SC_SLOT(this.game.registry.get("save:slot") ?? 1); sc ? localStorage.setItem(k, "1") : localStorage.removeItem(k) } } catch (e) {}
   if (!sc) return G0.apply(this, arguments);
   fe[i] = "BERSERKER"; const ok0 = this.__ok; this.__ok = () => !0;   // entra como Samurai (mesmo com o Samurai ainda bloqueado)
   try { return G0.apply(this, arguments) } finally { fe[i] = "SCARPS"; this.__ok = ok0 } }}

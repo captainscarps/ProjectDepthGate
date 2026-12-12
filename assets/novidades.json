@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.313",
+   "data": "12/12/2026",
+   "titulo": "Capitão Scarps mais nítido",
+   "linhas": [
+    "O Capitão Scarps agora tem o dobro de detalhes em jogo e na tela de escolha.",
+    "A altura dele foi ajustada para ficar igual à dos outros heróis.",
+    "Continuar uma corrida do infinito mantém o capitão."
+   ]
+  },
+  {
    "v": "p216.312",
    "data": "12/12/2026",
    "titulo": "Novo rosto do Capitão Scarps",
