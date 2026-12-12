@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.309 · cache ded-web-v6.39.0-prologo-rio)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.310 · cache ded-web-v6.39.1-barco-capa)
+
+P216.310 — BARCO COBERTO NO PRÓLOGO (SEM HERÓI)
+• Barco novo (arte do Rafael): barco com cobertura vermelha e rosa dos ventos, sem o herói remando. 16 direções a partir de
+  9 poses do PixelLab (generate-8-rotations-v3 + /rotate; scripts/gerar_barco_capa.py, build_barco_capa.py →
+  assets/pixel-art/barco/barco-capa.png, 9 quadros de 128 em coluna, oeste espelhado).
+• arctic-prologue.js: S.bcapa — 1 quadro por direção; a virada fica contínua girando o resto do ângulo dentro do setor,
+  balanço e subida na água feitos no jogo, lanterna da proa com brilho piscando. No desembarque o barco fica parado
+  como está (sem trocar para o barco-vazio antigo). Os quadros de animação da IA foram descartados (perdiam detalhe).
 
 P216.309 — CENÁRIO DO PRÓLOGO DO RIO RENOVADO
 • build_river_prologue.py: rio ~20% mais largo em todo o trajeto (garganta com no mínimo 86 px de raio); folga de 24 px

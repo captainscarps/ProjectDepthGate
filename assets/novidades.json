@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.310",
+   "data": "12/12/2026",
+   "titulo": "Barco novo no prólogo",
+   "linhas": [
+    "O prólogo agora começa num barco coberto com lona vermelha e lanterna na proa.",
+    "O barco vira suavemente para todas as direções e balança na água."
+   ]
+  },
+  {
    "v": "p216.309",
    "data": "12/12/2026",
    "titulo": "Prólogo do rio renovado",

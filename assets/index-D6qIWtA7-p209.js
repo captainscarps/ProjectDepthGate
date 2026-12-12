@@ -33057,7 +33057,7 @@ const __RPA=["river-flow","river-rapids","river-wind","boat-glide","boat-sfx"];
 const __BARCO=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC=.6;
 /* p216.140: barco em 16 direções (barco16-<classe>.png, quadros de 128: 9 linhas e, ese, se, sse, s, ene, ne, nne, n × 13 quadros;
    0 parado, 1–12 remada; oeste = espelho). Classes com a folha nova: __BARCO16. scripts/gerar_barco16.py + build_barco16.py */
-const __BARCO16=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC16=__BSC*168/128,__B16=[[0,0],[1,0],[2,0],[3,0],[4,0],[3,1],[2,1],[1,1],[0,1],[5,1],[6,1],[7,1],[8,0],[7,0],[6,0],[5,0]];
+const __BARCO16=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC16=__BSC*168/128,__BSCC=.74,__B16=[[0,0],[1,0],[2,0],[3,0],[4,0],[3,1],[2,1],[1,1],[0,1],[5,1],[6,1],[7,1],[8,0],[7,0],[6,0],[5,0]];
 function __barco16Frame(S,B,row,dt){let d=S.bang*180/Math.PI;while(d>180)d-=360;while(d<=-180)d+=360;
  /* setor de 16 direções (22,5°) com folga: só troca quando passa 16° do meio do setor atual */
  const raw=((Math.round(d/22.5)%16)+16)%16;if(S.bsec==null||S.bsec>15)S.bsec=raw;else if(raw!==S.bsec){let off=d-S.bsec*22.5;while(off>180)off-=360;while(off<-180)off+=360;Math.abs(off)>16&&(S.bsec=raw)}
@@ -33069,6 +33069,11 @@ function __barco16Frame(S,B,row,dt){let d=S.bang*180/Math.PI;while(d>180)d-=360;
  const fi=Math.floor(ph);if(f&&S.__bpf!==fi&&fi===3&&(row||sp>.25))S.__stroke=1;S.__bpf=fi;
  /* balanço junto da puxada: o barco "senta" e avança um pouco na metade da remada */
  const pull=f?Math.max(0,Math.sin(ph/12*Math.PI*2)):0,bob=Math.sin(S.bt*2.1)*.008+pull*.018*(row?1:.4);
+ if(S.bcapa){/* barco coberto: 1 quadro por direção; a virada entre setores é suave (gira o resto do ângulo), balança na água e a lanterna da proa pisca */
+  let off=d-S.bsec*22.5;while(off>180)off-=360;while(off<-180)off+=360;const roll=Math.sin(S.bt*1.9)*.022+Math.sin(S.bt*3.1)*.008,rise=Math.sin(S.bt*2.3)*.014+sp*.006*Math.sin(S.bt*6);
+  B.setFrame(r).setFlipX(!!fl).setRotation(off*Math.PI/180*.55+roll).setScale(__BSCC*(1-rise*.4),__BSCC*(1+rise));
+  if(!S.blamp||!S.blamp.active)S.blamp=S.w(S.add.image(B.x,B.y,"light").setBlendMode(j.BlendModes.ADD).setTint(0xffb455).setScale(.15));
+  const a_=S.bang,lx=B.x+Math.cos(a_)*42,ly=B.y+Math.sin(a_)*24-12;S.blamp.setPosition(lx,ly).setDepth(B.depth+1).setAlpha(.28+Math.sin(S.bt*11)*.05+Math.sin(S.bt*23)*.03).setVisible(S.mode==="boat");return}
  B.setFrame(r*13+f).setFlipX(!!fl).setRotation(0).setScale(__BSC16*(1+pull*.006),__BSC16*(1+bob))}
 function __barcoFrame(S,B,row,dt){let d=S.bang*180/Math.PI;while(d>180)d-=360;while(d<=-180)d+=360;
  /* p216.72: setor de 8 direções com folga de 10° (o barco não pisca entre duas direções na fronteira) */
@@ -33123,6 +33128,7 @@ function __arcMirror(S,M){const W=M.w,X=x=>W-x,P2=a=>a&&[X(a[0]),a[1],...a.slice
 class __ArcticPrologue extends j.Scene{constructor(k){super(k||"ArcticPrologue")}
 init(d){this.ret=!!d?.ret;this.onDone=d?.onDone||null;this.choice=d?.choice||null;this.next=d?.next??{key:"Game",data:{levelId:"forest"}};this.classId=d?.classId??this.next.data?.classId??"WARRIOR";this.leaving=!1;if(!this.ret)window.__hasGuardianMagic=!1}
 preload(){this.textures.exists("arc-boat-red")||this.load.image("arc-boat-red","assets/pixel-art/arctic/arc-boat-red.png");this.textures.exists("arc-boat-teal")||this.load.image("arc-boat-teal","assets/pixel-art/arctic/arc-boat-teal.png");this.textures.exists("rp-pier")||this.load.image("rp-pier","assets/pixel-art/river-prologue/rp-pier.png");{const c=String(this.classId||"WARRIOR").toLowerCase();__BARCO.includes(c)&&!this.textures.exists("barco-"+c)&&this.load.spritesheet("barco-"+c,"assets/pixel-art/barco/barco-"+c+".png",{frameWidth:168,frameHeight:168});__BARCO16.includes(c)&&!this.textures.exists("barco16-"+c)&&this.load.spritesheet("barco16-"+c,"assets/pixel-art/barco/barco16-"+c+".png",{frameWidth:128,frameHeight:128});this.textures.exists("barco-vazio")||this.load.image("barco-vazio","assets/pixel-art/barco/barco-vazio.png")}
+ /* p216.310: barco coberto, sem herói (barco-capa.png: 9 direções de 128 em coluna, oeste = espelho) */this.textures.exists("barco-capa")||this.load.spritesheet("barco-capa","assets/pixel-art/barco/barco-capa.png",{frameWidth:128,frameHeight:128});
  this.textures.exists("rf-props")||this.load.atlas("rf-props","assets/pixel-art/ruins-forest/rf-props.png","assets/pixel-art/ruins-forest/rf-props.json");
  this.textures.exists("fr-bridge")||this.load.image("fr-bridge","assets/pixel-art/forest-open/fr-bridge.png");
  this.textures.exists("rp2-props")||this.load.atlas("rp2-props","assets/pixel-art/river-prologue/rp2-props.png","assets/pixel-art/river-prologue/rp2-props.json");
@@ -33169,7 +33175,7 @@ create(){const S=this,M0=S.cache.json.get("rp-meta"),M=S.ret?__arcMirror(S,M0):M
  for(const[mi,[mx,my,rx,ry]]of(M.mist||[]).entries())for(let k=0;k<(mi?7:16);k++){const m=w(S.add.ellipse(mx+(R()-.5)*rx*1.3,my+(R()-.5)*ry*1.3,rx*(.5+R()*.5),ry*(.35+R()*.3),0xdfeee8,0).setDepth(3900));S.tweens.add({targets:m,alpha:{from:mi?.02:.05,to:mi?.09:.17},x:"+="+(30+R()*50),duration:6e3+R()*5e3,yoyo:!0,repeat:-1,delay:R()*4e3})}
  for(let k=0;k<16;k++){const x=R()*S.W,y=R()*S.H,ray=w(S.add.image(x,y,"light").setScale(.9,5).setRotation(.55).setBlendMode(j.BlendModes.ADD).setTint(0xfff3c8).setAlpha(0).setDepth(3950));S.tweens.add({targets:ray,alpha:{from:0,to:.07},duration:4e3+R()*3e3,yoyo:!0,repeat:-1,delay:R()*5e3})}
  /* barco */
- S.mode="boat";const P0=M.start;{const cl=String(S.classId||"WARRIOR").toLowerCase(),b16="barco16-"+cl,bc=S.textures.exists(b16)?b16:"barco-"+cl;S.b16=bc===b16;S.bhd=S.textures.exists(bc)?bc:null;S.boat=w((S.bhd?S.add.sprite(P0[0],P0[1],S.bhd,0).setOrigin(.5,S.b16?.61:.62).setScale(S.b16?__BSC16:__BSC):S.add.image(P0[0],P0[1],"arc-boat-red").setScale(.5)).setDepth(P0[1]))}S.bv={x:0,y:0};S.wakeT=0;S.bt=0;
+ S.mode="boat";const P0=M.start;{const cl=String(S.classId||"WARRIOR").toLowerCase(),cp=S.textures.exists("barco-capa"),b16=cp?"barco-capa":"barco16-"+cl,bc=S.textures.exists(b16)?b16:"barco-"+cl;S.b16=bc===b16;S.bcapa=cp;S.bhd=S.textures.exists(bc)?bc:null;S.boat=w((S.bhd?S.add.sprite(P0[0],P0[1],S.bhd,0).setOrigin(.5,S.bcapa?.5:S.b16?.61:.62).setScale(S.bcapa?__BSCC:S.b16?__BSC16:__BSC):S.add.image(P0[0],P0[1],"arc-boat-red").setScale(.5)).setDepth(P0[1]))}S.bv={x:0,y:0};S.wakeT=0;S.bt=0;
  const p1=S.P[3]||[P0[0]+10,P0[1]-10];S.bang=Math.atan2(p1[1]-P0[1],p1[0]-P0[0]);
  /* herói (aparece ao desembarcar) */
  const cls=String(S.classId||"WARRIOR").toLowerCase(),key=[`mk4b-${cls}-t0`,`mk4b-${cls}`].find(k=>S.textures.exists(k));S.lay=S.cache.json.get(`mk4b-${cls}-layout`);S.hkey=key;
@@ -33330,7 +33336,7 @@ updateAnimals(dt){const S=this;if(!S.animals?.length)return;const R=Math.random,
   if(C.kind==="duck"&&a.st==="idle"&&R()<dt*.15)S.ring(a.x,a.y,10);if(C.kind==="fish"&&a.st==="idle"&&R()<dt*.1&&v.contains(a.x,a.y))S.ring(a.x,a.y,5)}}
 doAct(){const S=this,a=S.curAct;if(!a)return;if(a.kind==="land"){S.disembark();return}if(a.kind==="embark"){S.embark();return}if(a.kind==="poi"){a.p.done=!0;S.ret?S.mono(a.p.line===5?"wreck":"statue",__L3(...__RET[a.p.line===5?"wreck":"statue"])):S.say(a.p.line,!0);S.game.audioEngine?.sfx?.("sfx-ui-tab");S.burst(a.p.x,a.p.y-20)}}
 burst(x,y){const S=this;for(let k=0;k<10;k++){const c=S.w(S.add.circle(x,y,1.5,0xd8ff9a,.9).setDepth(5e3));S.tweens.add({targets:c,x:x+(Math.random()-.5)*50,y:y-20-Math.random()*30,alpha:0,duration:700,onComplete:()=>c.destroy()})}}
-disembark(){const S=this;if(S.mode!=="boat")return;S.mode="land";S.bv={x:0,y:0};S.bhd&&S.boat.setTexture("barco-vazio").setScale(__BSC).setFlipX(!1).setRotation(0);S.tweens.add({targets:S.boat,x:S.dock.x+34,y:S.dock.y+6,rotation:S.bhd?0:.25,duration:500});
+disembark(){const S=this;if(S.mode!=="boat")return;S.mode="land";S.bv={x:0,y:0};S.bhd&&!S.bcapa&&S.boat.setTexture("barco-vazio").setScale(__BSC).setFlipX(!1).setRotation(0);S.bcapa&&S.blamp?.setVisible(!1);S.tweens.add({targets:S.boat,x:S.dock.x+34,y:S.dock.y+6,rotation:S.bhd?0:.25,duration:500});
  S.sfx("splash",.8);S.sfx("bump",.6);S.time.delayedCall(250,()=>S.sfx("step",.7));S.time.delayedCall(480,()=>S.sfx("step",.7));
  const Lp=S.M.land,hx=Lp[0],hy=Lp[1];S.hx=hx;S.hy=hy;S.hero&&S.hero.setPosition(hx,hy).setVisible(!0).setAlpha(0).setDepth(hy+1);S.hero&&S.tweens.add({targets:S.hero,alpha:1,duration:400});S.hsh.setPosition(hx,hy).setVisible(!0);
  S.hero&&S.anims.exists(S.hkey+"-idle")&&S.hero.play(S.hkey+"-idle");S.cameras.main.startFollow(S.hero||S.boat,!0,.08,.08);S.cameras.main.setFollowOffset(0,0);S.time.delayedCall(700,()=>S.say(4));S.time.delayedCall(900,()=>S.title("dock"))}
@@ -33489,7 +33495,7 @@ updateLife(dt,t,G){const S=this,R=Math.random,v=S.cameras.main.worldView,tw=t/1e
 /* ── caminho de volta ── */
 retStart(){const S=this,M=S.M,L3=__L3,cam=S.cameras.main,R=Math.random;S.mode="land";S.bv={x:0,y:0};
  /* barco amarrado no píer; herói chega pela trilha da floresta */
- S.boat.setPosition(S.dock.x+30,S.dock.y+8).setRotation(S.bhd?0:.25).setDepth(S.dock.y+8);S.bhd&&S.boat.setTexture("barco-vazio").setScale(__BSC);
+ S.boat.setPosition(S.dock.x+30,S.dock.y+8).setRotation(S.bhd?0:.25).setDepth(S.dock.y+8);S.bhd&&(S.bcapa?S.boat.setFrame(8).setFlipX(!1).setScale(__BSCC):S.boat.setTexture("barco-vazio").setScale(__BSC));
  let hx=M.exit[0],hy=M.exit[1];for(let k=0;k<60;k++){const t=k/60,x=M.exit[0]+(M.land[0]-M.exit[0])*t*.5,y=M.exit[1]+(M.land[1]-M.exit[1])*t*.5;if(S.walkOk(x,y)){hx=x;hy=y;if(k>6)break}}
  S.hx=hx;S.hy=hy;S.hero&&(S.hero.setPosition(hx,hy).setVisible(!0).setDepth(hy+1),S.anims.exists(S.hkey+"-idle")&&S.hero.play(S.hkey+"-idle"));S.hsh.setPosition(hx,hy).setVisible(!0);
  cam.startFollow(S.hero||S.boat,!0,.08,.08);cam.setFollowOffset(0,0);cam.centerOn(hx,hy);
@@ -33500,7 +33506,7 @@ retStart(){const S=this,M=S.M,L3=__L3,cam=S.cameras.main,R=Math.random;S.mode="l
  try{window.__dubPrefetch?.([__L3(...__RETLANG)].concat(Object.values(__RET).map(a=>__L3(...a))))}catch(e){}
  S.time.delayedCall(1800,()=>S.title("ret"));S.time.delayedCall(3600,()=>{String(window.__heroCls||"").toUpperCase()!=="WARRIOR"&&S.mono("lang",L3(...__RETLANG));S.mono("r0",L3(...__RET.r0))})}
 embark(){const S=this;if(S.mode!=="land")return;S.mono("dock",__L3(...__RET.dock));S.mode="boat";S.sfx("step",.7);S.time.delayedCall(220,()=>S.sfx("step",.7));S.time.delayedCall(420,()=>{S.sfx("splash",.6);S.sfx("bump",.4)});
- S.tweens.add({targets:S.hero,alpha:0,duration:400,onComplete:()=>S.hero.setVisible(!1)});S.hsh.setVisible(!1);S.tweens.add({targets:S.boat,x:S.dock.x,y:S.dock.y,rotation:0,duration:600});S.bhd&&S.time.delayedCall(420,()=>S.boat.setTexture(S.bhd,0).setScale(S.b16?__BSC16:__BSC));
+ S.tweens.add({targets:S.hero,alpha:0,duration:400,onComplete:()=>S.hero.setVisible(!1)});S.hsh.setVisible(!1);S.tweens.add({targets:S.boat,x:S.dock.x,y:S.dock.y,rotation:0,duration:600});S.bhd&&S.time.delayedCall(420,()=>S.boat.setTexture(S.bhd,0).setScale(S.bcapa?__BSCC:S.b16?__BSC16:__BSC));
  S.pi=S.near(S.dock.x,S.dock.y);const tn=S.tan(Math.max(0,S.pi));S.bang=Math.atan2(-tn.y,-tn.x);S.bv={x:-tn.x*20,y:-tn.y*20};
  S.cameras.main.startFollow(S.boat,!0,.05,.05);S.time.delayedCall(4200,()=>S.mono("river",__L3(...__RET.river)))}
 retRiver(B){const S=this,M=S.M,L3=__L3;
