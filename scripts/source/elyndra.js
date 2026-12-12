@@ -16,14 +16,14 @@ const __ELY = {
       scale: .68, bodySize: 40, maxHp: 150,   // p216.223: arte nova em 128 px (antes 256) · p216.300: 210 → 175 · p216.301: → 150
       contactDamage: 2, speed: 76, attackCooldownMs: 1150,
       attacks: {
-        SLAM: { damage: 4, range: 88, width: 100, telegraphMs: 560, recoverMs: 320, maxDist: 140 },
-        CHARGE: { damage: 4, speed: 500, length: 360, durationMs: 650, telegraphMs: 640, recoverMs: 420, minDist: 110 },
-        SHOCKWAVE: { damage: 3, radius: 150, telegraphMs: 760, recoverMs: 460, maxDist: 210 },
-        ROCKS: { damage: 3, count: 5, spacing: 54, radius: 34, staggerMs: 120, telegraphMs: 760, recoverMs: 460, minDist: 70 },
-        ROAR: { damage: 3, radius: 170, telegraphMs: 680, recoverMs: 480, knockback: 1.7 },
+        SLAM: { damage: 4, range: 88, width: 100, telegraphMs: 560, recoverMs: 670, maxDist: 140 },   // p216.306: recuperações +350 ms = brecha para o corpo a corpo
+        CHARGE: { damage: 4, speed: 500, length: 360, durationMs: 650, telegraphMs: 640, recoverMs: 770, minDist: 110 },
+        SHOCKWAVE: { damage: 3, radius: 120, telegraphMs: 860, recoverMs: 810, maxDist: 210 },   // p216.306: raio 150 → 120 (dá para sair com dois passos)
+        ROCKS: { damage: 3, count: 5, spacing: 54, radius: 34, staggerMs: 120, telegraphMs: 760, recoverMs: 810, minDist: 70 },
+        ROAR: { damage: 3, radius: 135, telegraphMs: 780, recoverMs: 830, knockback: 1.7 },   // p216.306: raio 170 → 135 (só na 2ª fase)
       },
       attackPools: { 1: ["SLAM", "CHARGE", "SHOCKWAVE", "ROCKS"], 2: ["SLAM", "CHARGE", "SHOCKWAVE", "ROCKS", "ROAR"], 3: ["SLAM", "CHARGE", "SHOCKWAVE", "ROCKS", "ROAR"] },
-      phase2: { hpRatio: .45, speedMult: 1.25, cooldownMult: .7, damageMult: 1.2, radiusMult: 1.2, chargeSpeedMult: 1.15, tint: 16729190 },
+      phase2: { hpRatio: .45, speedMult: 1.25, cooldownMult: .7, damageMult: 1.2, radiusMult: 1.1, chargeSpeedMult: 1.15, tint: 16729190 },
     });
   },
   T(pt, en, es) { try { return __L3(pt, en, es) } catch (e) { return pt } },

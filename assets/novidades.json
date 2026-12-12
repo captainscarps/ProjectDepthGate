@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.306",
+   "data": "12/12/2026",
+   "titulo": "Luta final mais justa",
+   "linhas": [
+    "Elyndra transformada bate bem menos forte: os reforços de dificuldade não se acumulam mais em cima dela, e a vida dela ficou menor.",
+    "Depois de cada ataque ela demora mais para se recompor, abrindo uma brecha para golpear, e a Onda e o Rugido alcançam menos longe.",
+    "Guerreiro, Samurai, Ladina e Druida em forma animal levam 20% menos dano de Elyndra e do Observador."
+   ]
+  },
+  {
    "v": "p216.305",
    "data": "12/12/2026",
    "titulo": "Orc Guerreiro e Ancião Corrompido de frente",

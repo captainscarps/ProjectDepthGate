@@ -263,7 +263,10 @@ function __bossHarden(S, b, key) {
   if (last) { hp *= 1.35; dmg *= 1.2; cd *= .9 }
   /* p216.275: chefe final (a Guardiã transformada; o Observador quando existir): mais ×1,6 de vida, ×1,3 de dano e
      ataques 15% mais seguidos, e anda 15% mais rápido */
-  const fin = key === "GUARDIAN_FALLEN" || /^(THE_)?OBSERV/.test(String(key));
+  /* p216.306: a Elyndra sai do "chefe final" (×1,3 de dano, ataques 15% mais seguidos, +15% de velocidade): os números
+     dela já são próprios (elyndra.js) e, empilhados, viravam golpes de 8–10 a cada ~0,5 s. Continua com chefe de campanha
+     e "últimos chefes" (×1,62 de dano no total, ~0,9 s entre ataques). O Observador segue como antes. */
+  const fin = /^(THE_)?OBSERV/.test(String(key));
   if (fin) { hp *= 1.6; dmg *= 1.3; cd *= .85 }
   b.maxHp = Math.round(b.maxHp * hp); b.hp = b.maxHp;
   b.bossDamageMult = (b.bossDamageMult || 1) * dmg;
@@ -344,6 +347,24 @@ function __gsStart(S, b) {
     return b } }
 { const TU = Yh.prototype.tryUse; Yh.prototype.tryUse = function () { const S = this.scene; if (S?.__guardSeal) return __gsDeny(S, !1); return TU.apply(this, arguments) } }
 { const UP = Sd.prototype.usePotion; Sd.prototype.usePotion = function () { if (!1) return __gsDeny(this, !0); return UP.apply(this, arguments) } }
+/* p216.306 — teto da Elyndra: as camadas de dificuldade se multiplicam (escala pelo nível/equipamento do herói até ×1,9,
+   balanço de campanha ×1,08, chefe de campanha ×1,35, últimos chefes ×1,2) e chegavam a ×3,3 de dano e ~900 de vida —
+   um golpe de 4 virava 13. Depois de todas elas, a Elyndra fica com no máximo ×1,5 de dano (golpe ≈ 6, ≈ 7 na 2ª fase)
+   e no máximo 520 de vida. (Roda no quadro seguinte, quando todas as camadas já foram aplicadas.) */
+{ const SB3 = Sd.prototype.spawnBoss; Sd.prototype.spawnBoss = function (key) { const r = SB3.apply(this, arguments);
+    try { if (String(key) === "GUARDIAN_FALLEN") { const S = this, b = this.boss;
+        const cap = () => { if (!b || b.dead || b.__elyCap) return; b.__elyCap = 1;
+          b.bossDamageMult = Math.min(b.bossDamageMult ?? 1, 1.5);
+          if (b.maxHp > 520) { const f = b.hp / b.maxHp; b.maxHp = 520; b.hp = Math.max(1, Math.round(520 * f)); S.game.events.emit("boss:hp", b.hp, b.maxHp, b.phase || 1) } };
+        S.time.delayedCall(1, cap); S.time.delayedCall(400, () => { b && (b.__elyCap = 0); cap() }) } } catch (e) { console.warn("[elyndra] teto", e) }
+    return r } }
+/* p216.306 — heróis de corpo a corpo levam 20% menos dano enquanto lutam com a Elyndra ou o Observador (os ataques em área
+   em volta dela pegavam sempre quem estava colado nela): Guerreiro, Samurai, Ladina e o Druida em forma animal. */
+{ const TD = oh.prototype.takeDamage; oh.prototype.takeDamage = function (i) {
+    try { const S = this.scene, b = S?.boss, k = String(b?.typeKey || ""), c = this.__cls || S?.classDef?.id;
+      if (i > 0 && b && !b.dead && (k === "GUARDIAN_FALLEN" || /^(THE_)?OBSERV/.test(k)) &&
+        (c === "WARRIOR" || c === "BERSERKER" || c === "ROGUE" || (c === "DRUID" && S.__form))) arguments[0] = i * .8 } catch (e) {}
+    return TD.apply(this, arguments) } }
 try { const HU = __hbUse2; __hbUse2 = function (S) { if (!1) return __gsDeny(S, !0); return HU.apply(this, arguments) } } catch (e) { console.warn("[guardiã] hotbar", e) }
 try { window.__Yt = Yt; window.__codexOpenG = __codexOpen; window.__CODEX_H = __CODEX_HEROES; window.__CODEX_B = __CODEX_BIOMES } catch (e) {}
 try { window.__BKL = __BK_LORE } catch (e) {}
