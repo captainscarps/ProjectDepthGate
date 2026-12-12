@@ -33586,6 +33586,7 @@ function __scSheet(sc) {
 /* ── nome, ouro a mais e papagaio na fase ── */
 {const C0 = Sd.prototype.create; Sd.prototype.create = function () {
   const on = __scOn(this); __HN.BERSERKER = on ? "Capitão Scarps" : __SC_NAME0;
+  try { for (const lg in Rs) { const o = Rs[lg]; o.__scCls0 ??= o["class.BERSERKER"]; o["class.BERSERKER"] = on ? "Berserker" : o.__scCls0 } } catch (e) {}
   const r = C0.apply(this, arguments);
   try { this.__scP = null; if (on) this.time.delayedCall(300, () => __scParrot(this)) } catch (e) {}
   return r }}
@@ -33641,7 +33642,7 @@ function __scWin(S) {
 }
 /* ── tela de escolha do infinito ── */
 const __SC_TXT = {
-  "class.SCARPS": ["Capitão Scarps", "Captain Scarps", "Capitán Scarps"],
+  "class.SCARPS": ["Berserker", "Berserker", "Berserker"],          // p216.314: a classe dele aparece como Berserker
   "tag.SCARPS": ["O mar é dele — e todo o ouro que brilha nele também.", "The sea is his — and so is every coin that shines in it.", "El mar es suyo — y todo el oro que brilla en él también."],
   "desc.SCARPS": ["Golpes de âncora|Papagaio que recolhe o ouro|+15% de ouro", "Anchor strikes|Parrot that collects gold|+15% gold", "Golpes de ancla|Loro que recoge el oro|+15% de oro"],
 };
@@ -33649,6 +33650,7 @@ const __SC_TXT = {
 {const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : K0.apply(this, arguments) }}
 {const C0 = bl.prototype.create; bl.prototype.create = function () {
   const en = this.game.registry.get("mode") === "endless";
+  try { __HN.BERSERKER = __SC_NAME0; for (const lg in Rs) { const o = Rs[lg]; o.__scCls0 != null && (o["class.BERSERKER"] = o.__scCls0) } } catch (e) {}
   if (en && !fe.includes("SCARPS")) { fe.push("SCARPS"); pe.SCARPS = { ...pe.BERSERKER, id: "SCARPS", name: "Capitão Scarps", texture: "player-berserker" }; __HN.SCARPS = "Capitão Scarps"; __clsCol.SCARPS = "#e8b04a" }
   this.events.once("shutdown", () => { const i = fe.indexOf("SCARPS"); i >= 0 && fe.splice(i, 1); delete pe.SCARPS });
   return C0.apply(this, arguments) }}

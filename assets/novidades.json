@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.314",
+   "data": "12/12/2026",
+   "titulo": "Capitão Scarps, o Berserker",
+   "linhas": [
+    "A classe do Capitão Scarps agora aparece como Berserker."
+   ]
+  },
+  {
    "v": "p216.313",
    "data": "12/12/2026",
    "titulo": "Capitão Scarps mais nítido",

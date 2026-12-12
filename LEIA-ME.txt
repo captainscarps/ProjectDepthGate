@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.313 · cache ded-web-v6.39.4-scarps-hd)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.314 · cache ded-web-v6.39.5-scarps-berserker)
+
+P216.314 — CAPITÃO SCARPS É BERSERKER
+• scarps.js: a classe do capitão aparece como "Berserker" (lista e painel da tela de escolha; no jogo, class.BERSERKER
+  vira "Berserker" só enquanto o capitão está ativo e volta a "Samurai" ao abrir a tela de escolha). A jogabilidade
+  continua a do Samurai.
 
 P216.313 — CAPITÃO SCARPS EM ALTA RESOLUÇÃO
 • build_scarps_hd.py: folhas berserker-scarps-body/-dirs/-sk.png em quadros de 192 (1,5× os outros heróis), direto da
