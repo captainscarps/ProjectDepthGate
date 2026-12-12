@@ -1,4 +1,25 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.306 · cache ded-web-v6.38.7-elyndra-justa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.307 · cache ded-web-v6.38.8-conquistas)
+
+P216.307 — CONQUISTAS
+• scripts/source/conquistas.js (bloco __CONQUISTAS__): 21 conquistas, guardadas para o jogador inteiro (todos os
+  saves) em localStorage depthgate:ach; contadores que somam entre saves em depthgate:ach:st (heróis que terminaram a
+  campanha, poções usadas, descidas no Infinito). Códigos ACH_… iguais aos que irão para a Steam
+  (window.__achSteam(id) é chamado a cada desbloqueio).
+  Campanha: ACH_CAMPAIGN Além do Portão · ACH_END_SEAL O Ciclo Continua (oculta) · ACH_END_BREAK Coroa Sem Correntes
+  (oculta) · ACH_END_FIGHT Devoradora de Selos (oculta) · ACH_HARD Forjado na Escuridão · ACH_NINE_FATES Nove Destinos
+  (soma entre saves) · ACH_ALL_HEROES A Companhia Completa.
+  Missões: ACH_SIDEQUESTS Nenhuma Ponta Solta (todas as do Diário que valem para o herói) · ACH_CATS Patas a Salvo ·
+  ACH_KID_ALIVE O Menino Voltou para Casa (oculta, ck=3) · ACH_BROKK O Veio Mais Puro · ACH_FIRST_BLADE A Primeira
+  Espada · ACH_NUN Fé na Escuridão (oculta, bp=9) · ACH_SHIP Mar Revolto (navio do Capitão Scarps).
+  Coleção: ACH_RELICS Guardião de Relíquias · ACH_PUZZLES Mente Afiada (Relicário aberto nas 8 fases + Cidadela
+  Glacial) · ACH_FISH Mestre Pescador · ACH_POTIONS Provador de Alquimia (comum, Vida Plus, Invulnerabilidade, Fúria,
+  Arcana). Herói: ACH_LEVEL15 Veterano · ACH_LEGENDARY Lenda Encarnada (todos os espaços com lendário/relíquia/único;
+  a mão secundária só conta se estiver ocupada). Infinito: ACH_ENDLESS300 Abismo Sem Fim (só descidas novas de cada run).
+• Aviso na tela ao desbloquear (topo, 4,5 s, em fila) e lista em CONQUISTAS no menu principal
+  (scripts/patch_conquistas_menu.py), com ocultas como "Conquista oculta", progresso das poções e das descidas,
+  e data de cada desbloqueio. Fecha com Esc/Enter/Voltar ou B/A do controle.
+• Conferência a cada 2 s na cena ativa (missões pelo próprio Diário). Saves antigos já concluídos ganham as
+  conquistas que dá para reconhecer (o final escolhido só fica registrado de agora em diante).
 
 P216.306 — LUTA FINAL JUSTA PARA O CORPO A CORPO
 • Medido no jogo (Guerreiro, /tmp/cz4.py): as camadas de dificuldade se multiplicavam — escala pelo nível/equipamento
