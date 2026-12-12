@@ -1,0 +1,78 @@
+{
+  "name": "depthgate-desktop",
+  "productName": "DEPTHGATE",
+  "version": "2.0.0",
+  "description": "DEPTHGATE — RPG de masmorras dark fantasy",
+  "author": "Scarpille Games",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "sync": "node sync-game.cjs",
+    "start": "node sync-game.cjs && electron .",
+    "dist": "node sync-game.cjs && electron-builder --win nsis --x64",
+    "dist:dir": "node sync-game.cjs && electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^43.4.1",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.scarpillegames.depthgate",
+    "productName": "DEPTHGATE",
+    "copyright": "© 2026 Scarpille Games",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "signal.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "game",
+        "to": "game",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "DEPTHGATE"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DEPTHGATE",
+      "menuCategory": "Scarpille Games",
+      "uninstallDisplayName": "DEPTHGATE",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "language": "1046",
+      "installerLanguages": [
+        "pt_BR",
+        "en_US"
+      ],
+      "artifactName": "DEPTHGATE-Setup-${version}.exe"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# Gera o instalador do DEPTHGATE para Windows (DEPTHGATE-Setup-x.y.z.exe) num Windows de verdade do GitHub.
+# Como usar: aba "Actions" do repositório → "Instalador Windows" → "Run workflow". Quando terminar (~10 min), baixe o
+# arquivo em "Artifacts" no fim da página da execução. Também roda sozinho quando uma tag "v*" é enviada (ex.: v2.0.0).
+name: Instalador Windows
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependências
+        working-directory: desktop
+        run: npm ci
+      - name: Gerar instalador
+        working-directory: desktop
+        run: npm run dist
+        # Quando houver certificado de assinatura, configure aqui (veja desktop/LEIA-ME-DESKTOP.md):
+        # env:
+        #   CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+        #   CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DEPTHGATE-Instalador-Windows
+          path: desktop/release/*.exe
+          retention-days: 30
