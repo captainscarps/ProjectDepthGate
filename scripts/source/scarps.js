@@ -1,0 +1,125 @@
+/* ══ Capitão Scarps jogável no modo infinito (p216.311) ═══════════════════════════════════════════════════════════
+   • Por baixo é o Samurai (classe BERSERKER: mesmos golpes, Espírito e habilidades) com o visual do capitão: folhas
+     berserker-scarps-body/-dirs/-sk.png (golpes de âncora; scripts/gerar_scarps.py + build_scarps.py) e retrato
+     heroes-p/scarps-hud.png. Ligado por registry "hero:scarps" só no modo infinito.
+   • Papagaio: voa ao lado do capitão e busca sozinho os montes de ouro do chão por perto (scarps-papagaio.png).
+   • +15% de ouro (getBlessingBonus("goldMult")).
+   • Desbloqueio: terminar a missão do Corvo do Mar na campanha de primeira, sem morrer (navio e fenda). Morrer na
+     missão marca o espaço de campanha (depthgate:scarps:falhou:<slot>); uma campanha nova no espaço limpa a marca.
+     Liberado fica em depthgate:scarps (vale para todos os espaços). Teste: window.__scarpsLiberar().
+   • Tela de escolha do infinito: 10º herói da lista ("SCARPS", só enquanto a tela está aberta), com a mensagem de
+     herói exclusivo do modo infinito; ao escolher, entra como BERSERKER com "hero:scarps". */
+const __SC_KEY = "depthgate:scarps", __SC_FAIL = sl => "depthgate:scarps:falhou:" + sl, __SC_SHEET = "mk4b-berserker-scarps";
+const __scLib = () => { try { return localStorage.getItem(__SC_KEY) === "1" } catch (e) { return !1 } };
+const __scOn = S => { try { const R = S?.game?.registry; return !!R && R.get("hero:scarps") === !0 && R.get("mode") === "endless" } catch (e) { return !1 } };
+window.__scarpsLiberar = () => { try { localStorage.setItem(__SC_KEY, "1") } catch (e) {} };
+window.__scarpsOn = __scOn;
+__HA_UNI.push(["berserker", "scarps", 0]);
+{const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
+  this.textures.exists(__SC_SHEET) || L.spritesheet(__SC_SHEET, "assets/pixel-art/characters/berserker-scarps-body.png", { frameWidth: 128, frameHeight: 128 });
+  this.textures.exists("scarps-papagaio") || L.spritesheet("scarps-papagaio", "assets/pixel-art/characters/scarps-papagaio.png", { frameWidth: 64, frameHeight: 64 });
+  this.textures.exists("hero-scarps-hud") || L.image("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png");
+  for (const e of __HPE) this.textures.exists(`hero-scarps-p-${e}`) || L.image(`hero-scarps-p-${e}`, "assets/pixel-art/heroes-p/scarps-p-talk.png");
+  L.setPath(op) } catch (e) {} return r }}
+/* ── visual: a folha do capitão no lugar da do Samurai (como as armaduras únicas da forja) ── */
+function __scSheet(sc) {
+  if (!sc.textures.exists(__SC_SHEET)) return null;
+  try { sc.textures.get(__SC_SHEET).setFilter(j.Textures.FilterMode.NEAREST) } catch (e) {}
+  const base = "mk4b-berserker-t0-";
+  for (const A0 of sc.anims.anims?.getArray?.() ?? []) {
+    if (!A0.key.startsWith(base)) continue;
+    const nk = __SC_SHEET + "-" + A0.key.slice(base.length);
+    sc.anims.exists(nk) || sc.anims.create({ key: nk, frames: A0.frames.map(f => ({ key: __SC_SHEET, frame: f.frame.name })), frameRate: A0.frameRate, repeat: A0.repeat });
+  }
+  return __SC_SHEET;
+}
+{const SK0 = __skinFor; __skinFor = function (scene, skin, classId, eq) {
+  try { if (skin && classId === "BERSERKER" && __scOn(scene)) { const k = __scSheet(scene); if (k) return { ...skin, sheet: k } } } catch (e) {}
+  return SK0.apply(this, arguments) }}
+{const HR = __hrPor; __hrPor = function (sc, img, key, s0) {
+  try { if (/^mk4b-berserker/.test(key || "") && __scOn(sc) && sc.textures.exists("hero-scarps-hud")) { img.setTexture("hero-scarps-hud"); img.setCrop(); img.setOrigin(.5).setDisplaySize(44, 44); return img } } catch (e) {}
+  return HR.apply(this, arguments) }}
+/* ── nome, ouro a mais e papagaio na fase ── */
+const __SC_NAME0 = __HN.BERSERKER;
+{const C0 = Sd.prototype.create; Sd.prototype.create = function () {
+  const on = __scOn(this); __HN.BERSERKER = on ? "Capitão Scarps" : __SC_NAME0;
+  const r = C0.apply(this, arguments);
+  try { this.__scP = null; if (on) this.time.delayedCall(300, () => __scParrot(this)) } catch (e) {}
+  return r }}
+{const G0 = Sd.prototype.getBlessingBonus; Sd.prototype.getBlessingBonus = function (k) {
+  const v = G0.apply(this, arguments); return k === "goldMult" && __scOn(this) ? (v || 0) + .15 : v }}
+function __scParrot(S) {
+  if (!S.player || !S.textures.exists("scarps-papagaio")) return;
+  const an = "scarps-papagaio-voa";
+  S.anims.exists(an) || S.anims.create({ key: an, frames: S.anims.generateFrameNumbers("scarps-papagaio", { start: 0, end: Math.max(0, S.textures.get("scarps-papagaio").frameTotal - 2) }), frameRate: 14, repeat: -1 });
+  const p = S.add.sprite(S.player.x - 26, S.player.y - 44, "scarps-papagaio", 0).setScale(.42).setDepth(9000).play(an);
+  const sh = S.add.ellipse(p.x, S.player.y + 2, 14, 5, 0, .28).setDepth(1);
+  const st = S.__scP = { p, sh, t: 0, tgt: null, look: 0, carry: 0 };
+  const U = (time, dms) => {
+    try {
+      const P = S.player; if (!P || !p.active) return; const dt = Math.min(.05, dms / 1000); st.t += dt;
+      if (st.tgt && (!st.tgt.active || !st.tgt.scene || (S.groundItems || []).indexOf(st.tgt) < 0)) st.tgt = null;
+      st.look -= dt;
+      if (!st.tgt && st.look <= 0) {                           // procura ouro no chão perto do capitão
+        st.look = .25; let best = null, bd = 230 * 230;
+        for (const g of S.groundItems || []) { if (!g?.payload?.gold || g.__scTaken) continue; const d = (g.x - P.x) ** 2 + (g.y - P.y) ** 2; if (d < bd) { bd = d; best = g } }
+        if (best) { st.tgt = best; best.__scTaken = 1 }
+      }
+      let tx, ty, sp;
+      if (st.tgt) { tx = st.tgt.x; ty = st.tgt.y - 10; sp = 290 }
+      else { const side = P.flipX ? 1 : -1; tx = P.x + side * 24 + Math.sin(st.t * 1.3) * 6; ty = P.y - 46 + Math.sin(st.t * 2.6) * 4; sp = 0 }
+      const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+      if (sp) { const m = Math.min(d, sp * dt); p.x += dx / (d || 1) * m; p.y += dy / (d || 1) * m;
+        if (d < 8) { const g = st.tgt; st.tgt = null; try { S.pickup(g) } catch (e) { g.__scTaken = 0 }
+          S.tweens.add({ targets: p, scaleY: .62, duration: 90, yoyo: !0 }) } }
+      else { const k = Math.min(1, dt * 5); p.x += dx * k; p.y += dy * k }
+      Math.abs(dx) > 1.5 && p.setFlipX(dx < 0);
+      p.setDepth(Math.max(P.depth, p.y) + 40); sh.setPosition(p.x, (st.tgt ? p.y + 26 : P.y + 2)).setDepth(Math.min(P.depth, p.y) - 1);
+    } catch (e) {}
+  };
+  S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); try { p.destroy(); sh.destroy() } catch (e) {} });
+}
+/* ── desbloqueio: missão do Corvo do Mar de primeira, sem morrer ── */
+{const O0 = Sd.prototype.onGameOver; Sd.prototype.onGameOver = function () {
+  try { if ((this.isNavio || this.isRift) && !__scLib()) localStorage.setItem(__SC_FAIL(this.game.registry.get("save:slot") || 1), "1") } catch (e) {}
+  return O0.apply(this, arguments) }}
+{const R0 = __cReset; __cReset = function (g, sl) { try { localStorage.removeItem(__SC_FAIL(sl)) } catch (e) {} return R0.apply(this, arguments) }}
+{const U0 = Sd.prototype.update; Sd.prototype.update = function () {
+  const r = U0.apply(this, arguments);
+  try { if (this.isNavio && !this.__scChk && (this.__nvSt?.p | 0) >= 9) { this.__scChk = 1; __scWin(this) } } catch (e) {}
+  return r }}
+function __scWin(S) {
+  if (__scLib()) return;
+  const sl = S.game.registry.get("save:slot") || 1;
+  if (localStorage.getItem(__SC_FAIL(sl)) === "1") return;
+  window.__scarpsLiberar();
+  S.time.delayedCall(2600, () => { try {
+    S.game.events.emit("ui:banner", __L3("CAPITÃO SCARPS LIBERADO NO MODO INFINITO!", "CAPTAIN SCARPS UNLOCKED IN ENDLESS MODE!", "¡CAPITÁN SCARPS DESBLOQUEADO EN EL MODO INFINITO!"), "#ffd27a") } catch (e) {} });
+}
+/* ── tela de escolha do infinito ── */
+const __SC_TXT = {
+  "class.SCARPS": ["Capitão Scarps", "Captain Scarps", "Capitán Scarps"],
+  "tag.SCARPS": ["O mar é dele — e todo o ouro que brilha nele também.", "The sea is his — and so is every coin that shines in it.", "El mar es suyo — y todo el oro que brilla en él también."],
+  "desc.SCARPS": ["Golpes de âncora|Papagaio que recolhe o ouro|+15% de ouro", "Anchor strikes|Parrot that collects gold|+15% gold", "Golpes de ancla|Loro que recoge el oro|+15% de oro"],
+};
+{const L = { pt: 0, en: 1, es: 2 }; for (const lg in Rs) for (const k in __SC_TXT) Rs[lg][k] = __SC_TXT[k][L[lg] ?? 1]}
+{const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : K0.apply(this, arguments) }}
+{const C0 = bl.prototype.create; bl.prototype.create = function () {
+  const en = this.game.registry.get("mode") === "endless";
+  if (en && !fe.includes("SCARPS")) { fe.push("SCARPS"); pe.SCARPS = { ...pe.BERSERKER, id: "SCARPS", name: "Capitão Scarps", texture: "player-berserker" }; __HN.SCARPS = "Capitão Scarps"; __clsCol.SCARPS = "#e8b04a" }
+  this.events.once("shutdown", () => { const i = fe.indexOf("SCARPS"); i >= 0 && fe.splice(i, 1); delete pe.SCARPS });
+  return C0.apply(this, arguments) }}
+{const R0 = bl.prototype.refreshDetails; bl.prototype.refreshDetails = function () {
+  const r = R0.apply(this, arguments);
+  try { if (fe[this.selected] === "SCARPS") {
+    const lk = !__scLib();
+    this.lockTxt?.setText(__L3("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk ? "\n" + __L3("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
+  } } catch (e) {}
+  return r }}
+{const G0 = bl.prototype.__confirmGo; bl.prototype.__confirmGo = function (i) {
+  const sc = fe[i] === "SCARPS";
+  if (sc && !__scLib()) return G0.apply(this, arguments);         // bloqueado: o original recusa
+  this.game.registry.set("hero:scarps", sc);
+  if (!sc) return G0.apply(this, arguments);
+  fe[i] = "BERSERKER"; const ok0 = this.__ok; this.__ok = () => !0;   // entra como Samurai (mesmo com o Samurai ainda bloqueado)
+  try { return G0.apply(this, arguments) } finally { fe[i] = "SCARPS"; this.__ok = ok0 } }}

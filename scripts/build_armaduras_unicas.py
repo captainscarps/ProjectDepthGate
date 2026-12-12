@@ -39,6 +39,7 @@ ARM = {
     "pantera": ("druid", {"atk": "attack", "cast": "cast"}, None),                     # p216.67: Forma de Pantera Negra (Druida)
     "rubro": ("archer", {"atk": "attack", "cast": "cast"}, None),
     "kyudo": ("archer", {"atk": "attack", "cast": "cast"}, None),                      # p216.139: Hakama do Kyūdō (Arqueiro)                      # p216.66: Armadura da Lua Rubra (Arqueiro)                       # p216.64: Manto do Caçador do Norte (Caçador)
+    "scarps": ("berserker", {"atk": "attack", "cast": "cast"}, None),                  # p216.311: Capitão Scarps (infinito), golpes de âncora
     "urso": ("druid", {"atk": "attack", "cast": "cast"}, None),                        # p216.63: Forma de Urso Pardo (Druida) — habilidades usam o rugido
 }
 DECAPE = {"nh-warrior"}                            # (o preto da armadura do Caçador de Dragão confundia o filtro de capa)
@@ -168,6 +169,8 @@ for nm, (cls, skrows, gtest) in ARM.items():
         dx, dy = round(64 - mid), FOOT - fy.max()
         for kk, f in enumerate(fr):
             prev = prep(f, prev); dirs.alpha_composite(place(solid(prev) if nm in FLOAT else prev, dx, dy), (kk * S, r * S))
+    if not two and len(seqs) == 4:                                     # p216.311: só caminhada nas direções → a corrida repete a caminhada
+        d8 = Image.new("RGBA", (S * 9, S * 8)); d8.paste(dirs, (0, 0)); d8.paste(dirs, (0, S * 4)); dirs = d8
     save(dirs, f"{out}-dirs", gtest)
     # ── golpes e habilidades: nas linhas da folha sk do herói ──
     rows = meta["sk"]["rows"]

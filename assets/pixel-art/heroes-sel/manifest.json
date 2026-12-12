@@ -74,6 +74,13 @@
   "top": 34,
   "acao": 25
  },
+ "scarps": {
+  "size": 256,
+  "frames": 9,
+  "foot": 250,
+  "top": 31,
+  "acao": 25
+ },
  "shaman": {
   "size": 256,
   "frames": 9,

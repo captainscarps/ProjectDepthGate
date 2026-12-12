@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.311",
+   "data": "12/12/2026",
+   "titulo": "Capitão Scarps jogável!",
+   "linhas": [
+    "O Capitão Scarps agora é um herói exclusivo do modo infinito.",
+    "Para liberar: complete a missão do Corvo do Mar na campanha de primeira, sem morrer.",
+    "Ele luta com golpes de âncora, ganha 15% a mais de ouro e tem um papagaio que recolhe o ouro para ele."
+   ]
+  },
+  {
    "v": "p216.310",
    "data": "12/12/2026",
    "titulo": "Barco novo no prólogo",

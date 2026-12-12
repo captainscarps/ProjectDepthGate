@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.310 · cache ded-web-v6.39.1-barco-capa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.311 · cache ded-web-v6.39.2-capitao-scarps)
+
+P216.311 — CAPITÃO SCARPS JOGÁVEL NO MODO INFINITO
+• scarps.js (bloco /*__SCARPS__*/): por baixo é o Samurai (BERSERKER: golpes, Espírito, habilidades), com o visual do
+  capitão ligado por registry "hero:scarps" só no infinito — folhas berserker-scarps-body/-dirs/-sk.png (golpes de
+  âncora; gerar_scarps.py = transfer-outfit-v2 sobre as animações do Samurai + build_armaduras_unicas.py scarps; nas
+  direções só a caminhada, a corrida repete), retrato heroes-p/scarps-hud.png, nome "Capitão Scarps".
+• Papagaio (characters/scarps-papagaio.png, 9 quadros de 64): voa ao lado e busca sozinho o ouro do chão a até 230 px.
+• +15% de ouro: getBlessingBonus("goldMult") + 0,15.
+• Desbloqueio: terminar a missão do Corvo do Mar (p=9) sem ter morrido no navio/fenda naquele espaço de campanha
+  (depthgate:scarps:falhou:<slot>, limpo por __cReset numa campanha nova); liberado em depthgate:scarps.
+  Teste: window.__scarpsLiberar().
+• Tela de escolha do infinito: 10º herói ("SCARPS" só enquanto a tela está aberta), arte heroes-sel/scarps(-acao).png
+  (gerar_scarps_selecao.py; pose, respiração e ação de apoiar a âncora no ombro e rir), mensagem "★ HERÓI
+  EXCLUSIVO DO MODO INFINITO ★" e, bloqueado, o requisito.
 
 P216.310 — BARCO COBERTO NO PRÓLOGO (SEM HERÓI)
 • Barco novo (arte do Rafael): barco com cobertura vermelha e rosa dos ventos, sem o herói remando. 16 direções a partir de
