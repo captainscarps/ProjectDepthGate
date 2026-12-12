@@ -1,7 +1,7 @@
 /* ══ Capitão Scarps jogável no modo infinito (p216.311) ═══════════════════════════════════════════════════════════
    • Por baixo é o Samurai (classe BERSERKER: mesmos golpes, Espírito e habilidades) com o visual do capitão: folhas
      berserker-scarps-body/-dirs/-sk.png (golpes de âncora; scripts/gerar_scarps.py + build_scarps.py) e retrato
-     heroes-p/scarps-hud.png. Ligado por registry "hero:scarps" só no modo infinito.
+     heroes-p/scarps-hud.png e falas heroes-p/scarps-p-<expressão>.png (arte do Rafael). Ligado por registry "hero:scarps" só no modo infinito.
    • Papagaio: voa ao lado do capitão e busca sozinho os montes de ouro do chão por perto (scarps-papagaio.png).
    • +15% de ouro (getBlessingBonus("goldMult")).
    • Desbloqueio: terminar a missão do Corvo do Mar na campanha de primeira, sem morrer (navio e fenda). Morrer na
@@ -10,6 +10,7 @@
    • Tela de escolha do infinito: 10º herói da lista ("SCARPS", só enquanto a tela está aberta), com a mensagem de
      herói exclusivo do modo infinito; ao escolher, entra como BERSERKER com "hero:scarps". */
 const __SC_KEY = "depthgate:scarps", __SC_FAIL = sl => "depthgate:scarps:falhou:" + sl, __SC_SHEET = "mk4b-berserker-scarps";
+const __SC_NAME0 = __HN.BERSERKER;
 const __scLib = () => { try { return localStorage.getItem(__SC_KEY) === "1" } catch (e) { return !1 } };
 const __scOn = S => { try { const R = S?.game?.registry; return !!R && R.get("hero:scarps") === !0 && R.get("mode") === "endless" } catch (e) { return !1 } };
 window.__scarpsLiberar = () => { try { localStorage.setItem(__SC_KEY, "1") } catch (e) {} };
@@ -19,7 +20,7 @@ __HA_UNI.push(["berserker", "scarps", 0]);
   this.textures.exists(__SC_SHEET) || L.spritesheet(__SC_SHEET, "assets/pixel-art/characters/berserker-scarps-body.png", { frameWidth: 128, frameHeight: 128 });
   this.textures.exists("scarps-papagaio") || L.spritesheet("scarps-papagaio", "assets/pixel-art/characters/scarps-papagaio.png", { frameWidth: 64, frameHeight: 64 });
   this.textures.exists("hero-scarps-hud") || L.image("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png");
-  for (const e of __HPE) this.textures.exists(`hero-scarps-p-${e}`) || L.image(`hero-scarps-p-${e}`, "assets/pixel-art/heroes-p/scarps-p-talk.png");
+  for (const e of __HPE) this.textures.exists(`hero-scarps-p-${e}`) || L.image(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`);
   L.setPath(op) } catch (e) {} return r }}
 /* ── visual: a folha do capitão no lugar da do Samurai (como as armaduras únicas da forja) ── */
 function __scSheet(sc) {
@@ -39,8 +40,12 @@ function __scSheet(sc) {
 {const HR = __hrPor; __hrPor = function (sc, img, key, s0) {
   try { if (/^mk4b-berserker/.test(key || "") && __scOn(sc) && sc.textures.exists("hero-scarps-hud")) { img.setTexture("hero-scarps-hud"); img.setCrop(); img.setOrigin(.5).setDisplaySize(44, 44); return img } } catch (e) {}
   return HR.apply(this, arguments) }}
+/* p216.312: falas do herói com os retratos do capitão (calm, talk, smile, sadness, aggression, special) */
+{const D0 = __dlg; __dlg = function (S, list, done) {
+  try { if (__scOn(S)) list = (list || []).map(e => { if (!e) return e; const w = String(e.who || "").toLowerCase(), nm = String(e.name || "").toUpperCase().trim();
+    return (w === "hero-berserker" || (!w && (e.isHero || nm === "HERÓI" || nm === "HEROI" || nm === "HERO" || nm === String(__SC_NAME0).toUpperCase() || nm === "CAPITÃO SCARPS"))) ? { ...e, who: "hero-scarps" } : e }) } catch (e) {}
+  return D0.call(this, S, list, done) }}
 /* ── nome, ouro a mais e papagaio na fase ── */
-const __SC_NAME0 = __HN.BERSERKER;
 {const C0 = Sd.prototype.create; Sd.prototype.create = function () {
   const on = __scOn(this); __HN.BERSERKER = on ? "Capitão Scarps" : __SC_NAME0;
   const r = C0.apply(this, arguments);

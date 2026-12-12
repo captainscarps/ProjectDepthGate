@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.311 · cache ded-web-v6.39.2-capitao-scarps)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.312 · cache ded-web-v6.39.3-scarps-retratos)
+
+P216.312 — RETRATOS DO CAPITÃO SCARPS
+• Arte do Rafael (12 expressões, scripts/art-src/scarps/retratos/original.jpg → r01…r12.png, fundo xadrez removido,
+  reduzidos a 128): heroes-p/scarps-p-calm (r01), -talk (r02), -smile (r10), -sadness (r11), -aggression (r03),
+  -special (r12); avatar do HUD heroes-p/scarps-hud.png (r01 em círculo). As outras expressões (pensativo, orgulhoso,
+  surpreso, grito, meio sorriso, sério) ficam guardadas em art-src.
+• scarps.js: falas do herói com o capitão ativo usam os retratos dele (who "hero-scarps").
+• O Scarps da missão do navio (navio/scarps-p-talk.png) também ganhou o retrato novo.
 
 P216.311 — CAPITÃO SCARPS JOGÁVEL NO MODO INFINITO
 • scarps.js (bloco /*__SCARPS__*/): por baixo é o Samurai (BERSERKER: golpes, Espírito, habilidades), com o visual do
