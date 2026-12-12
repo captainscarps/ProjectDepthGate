@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.304 · cache ded-web-v6.38.5-tamanhos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.305 · cache ded-web-v6.38.6-de-frente)
+
+P216.305 — ORC GUERREIRO E ANCIÃO CORROMPIDO NÃO ANDAM MAIS DE COSTAS
+• O pedido era a direção, não o tamanho: os tamanhos de Orc Guerreiro, Árvore e Ancião voltam aos da p216.303
+  (inimigos-novos.js __MK_OLD: orc-warrior 83, cursed-ent1 75, cursed-ent3 125). O Servo Erguido fica maior (p216.304).
+• assets/pixel-art/enemies/v2/mk3e-orc-warrior.png, mk3e-orc-warrior-ama.png e mk3e-cursed-ent3.png: cada quadro de
+  128 px espelhado. A arte-fonte já olhava para a direita e o build espelhou por engano, então eles olhavam para a
+  esquerda e o jogo (que supõe desenho para a direita) os fazia andar e golpear de costas.
+  build_inimigos_novos.py: os dois entram em SRC_RIGHT (para um build novo não repetir o erro).
+• Teste: Orc Guerreiro e Orc da Mata à direita do herói e o Ancião à esquerda, correndo e golpeando — todos de frente.
 
 P216.304 — ANCIÃO CORROMPIDO, ORC GUERREIRO E SERVO ERGUIDO NO TAMANHO CERTO
 • Medido no jogo (pixels opacos × escala; herói ≈ 49 px):

@@ -6,14 +6,14 @@
    da folha antiga (__MK_OLD); o corpo físico continua o mesmo (o jogo divide o corpo pela mesma escala).
    Só os inimigos da campanha mudam; as fases de plataforma (travessias) continuam com as folhas antigas. */
 const __MK_OLD = { "mk3e-goblin": 57, "mk3e-goblin-archer": 57, "mk3e-goblin-assassin": 57, "mk3e-frost-goblin": 57, "mk3e-frost-goblin-archer": 57,
-  "mk3e-orc": 56, "mk3e-orc-warrior": 70,   /* p216.304: 83 → 70 (ficava ~1,3× o herói; agora ≈ 1,05×) */ "mk3e-orc-brute": 59, "mk3e-fire-elemental": 73, "mk3e-ice-elemental": 65, "mk3e-harpy": 52, "mk3e-cyclops": 61,
+  "mk3e-orc": 56, "mk3e-orc-warrior": 83, "mk3e-orc-brute": 59, "mk3e-fire-elemental": 73, "mk3e-ice-elemental": 65, "mk3e-harpy": 52, "mk3e-cyclops": 61,
   "mk3e-troll": 46,
   // p216.194: neve — urso, yeti e dragão jovem do gelo eram minúsculos (33–37 px); ficam do porte certo
   "mk3e-frost-wolf": 55, "mk3e-yeti": 43, "mk3e-frost-demon": 56, "mk3e-wyrmling-frost": 53,
   // p216.207: Fortaleza dos Dragões — dragões jovens do porte do jovem do gelo, draco bem maior, sacerdote e cavaleiro do porte de um orc
   "mk3e-wyrmling": 53, "mk3e-wyrmling-shadow": 53, "mk3e-drake": 62, "mk3e-dragon-priest": 74, "mk3e-dragon-knight": 69,
   // p216.208: Floresta Morta — a muda pequena, a árvore do porte de um orc grande e o ancião bem maior (antes o ancião era menor que a muda)
-  "mk3e-cursed-ent2": 49, "mk3e-cursed-ent1": 56,   /* p216.304: 75 → 56 (aparecia com 89 px, maior que o Ancião); agora ≈ 66 px, porte de um Orc Bruto */ "mk3e-cursed-ent3": 61,   /* p216.304: 125 → 61 — o Ancião Corrompido aparecia com 160 px (3× o herói); agora ≈ 78 px (1,6×), ainda o maior do bosque */
+  "mk3e-cursed-ent2": 49, "mk3e-cursed-ent1": 75, "mk3e-cursed-ent3": 125,
   // p216.212: Mímico — antes minúsculo, agora do porte de um goblin
   "enemy-mimic": 87,
   // p216.213: Deserto Esquecido — antes pequenos (Anúbis 35 px na tela, Mantícora 23, Estátua 29); agora Anúbis e Cultista do porte

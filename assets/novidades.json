@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.305",
+   "data": "12/12/2026",
+   "titulo": "Orc Guerreiro e Ancião Corrompido de frente",
+   "linhas": [
+    "O Orc Guerreiro (e o Orc Guerreiro da Mata) e o Ancião Corrompido não andam nem atacam mais de costas: agora encaram o herói.",
+    "O Ancião Corrompido e o Orc Guerreiro voltaram ao tamanho de antes."
+   ]
+  },
+  {
    "v": "p216.304",
    "data": "12/12/2026",
    "titulo": "Inimigos no tamanho certo",

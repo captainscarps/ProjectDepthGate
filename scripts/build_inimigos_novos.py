@@ -25,7 +25,8 @@ ALL = ["mk3e-goblin", "mk3e-goblin-archer", "mk3e-goblin-assassin", "mk3e-frost-
        "mk3e-demon", "mk3e-demon-caster", "enemy-shadow-demon1", "enemy-shadow-demon2",   # p216.225: demônios
        "mk3e-ghost", "hunter-hound", "nf-pyro-ashblade", "nf-pyro-zealot"]   # p216.227: últimos inimigos comuns
 # p216.231: arte-fonte destes já olhava para a DIREITA (o PixelLab ignorou "facing left"): não espelhar, senão andam de costas
-SRC_RIGHT = {"mk3e-skeleton-warrior", "mk3e-cyclops", "mk3e-dragon-priest"}
+SRC_RIGHT = {"mk3e-skeleton-warrior", "mk3e-cyclops", "mk3e-dragon-priest",
+             "mk3e-orc-warrior", "mk3e-cursed-ent3"}   # p216.304: estes dois também (andavam e golpeavam de costas); o PNG já foi desvirado
 FLY = {"mk3e-harpy", "enemy-necro-shade", "mk3e-ghost"}   # flutuam: o sobe e desce do desenho fica
 os.makedirs(O, exist_ok=True)
 def fr(k, a):
