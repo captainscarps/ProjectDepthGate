@@ -33549,6 +33549,25 @@ const __scLib = () => { try { return localStorage.getItem(__SC_KEY) === "1" } ca
 const __scOn = S => { try { const R = S?.game?.registry; return !!R && R.get("hero:scarps") === !0 && R.get("mode") === "endless" } catch (e) { return !1 } };
 window.__scarpsLiberar = () => { try { localStorage.setItem(__SC_KEY, "1") } catch (e) {} };
 window.__scarpsOn = __scOn;
+/* p216.316: quem já tinha terminado a missão do navio antes desta regra existir (em qualquer espaço de campanha, com
+   qualquer herói) ganha o capitão: conquista "Mar Revolto" (depthgate:ach) ou qualquer registro do jogo com a missão
+   concluída (q_navio ≥ 2 ou navioCp.p ≥ 9). O desbloqueio fica em depthgate:scarps, fora dos saves — começar outra
+   campanha, trocar de herói ou apagar um espaço não tira. */
+function __scRetro() {
+  if (__scLib()) return !0;
+  try {
+    const A = JSON.parse(localStorage.getItem("depthgate:ach") || "{}") || {};
+    if (A.ACH_SHIP) { window.__scarpsLiberar(); return !0 }
+    for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith("depthgate:")) continue;
+      const v = localStorage.getItem(k); if (!v || v.length > 3e6 || !/q_navio|navioCp/.test(v)) continue;
+      try { const o = JSON.parse(v), q = +(o?.q_navio ?? o?.story?.q_navio ?? 0), cp = +(o?.navioCp?.p ?? 0);
+        if (q >= 2 || cp >= 9) { window.__scarpsLiberar(); return !0 } } catch (e) {}
+    }
+  } catch (e) {}
+  return !1;
+}
+try { __scRetro() } catch (e) {}
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
   /* p216.313: folhas em alta (quadros de 192 = 1,5×); o jogo desenha com 2/3 da escala (Qe.update abaixo) */
   for (const suf of ["", "-dirs", "-sk"]) { const k = __SC_SHEET + suf; this.textures.exists(k) || L.spritesheet(k, `assets/pixel-art/characters/berserker-scarps${suf || "-body"}.png`, { frameWidth: 192, frameHeight: 192 }) }
@@ -33650,6 +33669,7 @@ const __SC_TXT = {
 {const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : K0.apply(this, arguments) }}
 {const C0 = bl.prototype.create; bl.prototype.create = function () {
   const en = this.game.registry.get("mode") === "endless";
+  try { __scRetro() } catch (e) {}
   try { __HN.BERSERKER = __SC_NAME0; for (const lg in Rs) { const o = Rs[lg]; o.__scCls0 != null && (o["class.BERSERKER"] = o.__scCls0) } } catch (e) {}
   if (en && !fe.includes("SCARPS")) { const di = fe.indexOf("DAN"); di >= 0 ? fe.splice(di, 0, "SCARPS") : fe.push("SCARPS"); pe.SCARPS = { ...pe.BERSERKER, id: "SCARPS", name: "Capitão Scarps", texture: "player-berserker" }; __HN.SCARPS = "Capitão Scarps"; __clsCol.SCARPS = "#e8b04a" }
   this.events.once("shutdown", () => { const i = fe.indexOf("SCARPS"); i >= 0 && fe.splice(i, 1); delete pe.SCARPS });

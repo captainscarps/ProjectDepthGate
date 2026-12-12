@@ -10,7 +10,7 @@ from pixellab_api import post, job, images_of, b64
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "scripts/art-src/selecao-hd"); K = os.path.join(ROOT, "scripts/art-src/scarps")
-SUBJ = ("Captain Scarps, a big muscular pirate captain with long wavy dark brown hair and a thick beard, open white shirt, brown leather vest, "
+SUBJ = ("Captain Scarps, a big muscular pirate captain with long wavy dark brown hair, a black eye patch over his right eye and a thick beard, open white shirt, brown leather vest, "
         "red sash, long ragged brown coat, tall boots, carrying exactly one heavy black iron ship anchor")
 POSE = "heroic presentation pose facing the viewer, the heavy iron anchor held in front of him with both hands, its tip resting on the ground, confident grin"
 

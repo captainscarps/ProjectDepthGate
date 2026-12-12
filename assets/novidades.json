@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.316",
+   "data": "12/12/2026",
+   "titulo": "Capitão Scarps liberado para quem já fez a missão",
+   "linhas": [
+    "Quem já concluiu a missão do Corvo do Mar, em qualquer save, agora tem o Capitão Scarps liberado no modo infinito.",
+    "A liberação fica guardada mesmo começando outra campanha ou trocando de herói.",
+    "O capitão aparece de tapa-olho na tela de escolha."
+   ]
+  },
+  {
    "v": "p216.315",
    "data": "12/12/2026",
    "titulo": "Novo herói: Dan, o Tinkerer",

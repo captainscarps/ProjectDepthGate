@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.315 · cache ded-web-v6.40.0-dan-tinkerer)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.316 · cache ded-web-v6.40.1-scarps-tapa-olho)
+
+P216.316 — CAPITÃO SCARPS: LIBERAÇÃO RETROATIVA E TAPA-OLHO
+• scarps.js __scRetro(): quem já terminou a missão do navio em qualquer espaço/herói (conquista ACH_SHIP ou qualquer
+  registro depthgate:* com q_navio ≥ 2 ou navioCp.p ≥ 9) ganha o capitão; roda ao carregar e ao abrir a tela de
+  escolha. O desbloqueio (depthgate:scarps) é global: nova campanha, outro herói ou apagar espaço não tiram.
+• Tela de escolha: pose com tapa-olho (edit-images-v2 sobre a pose) e respiração/ação refeitas a partir dela.
 
 P216.315 — DAN, O TINKERER (HERÓI DO MODO INFINITO)
 • dan.js (bloco /*__DAN__*/, depois do /*__SCARPS__*/): 11º herói da tela de escolha do infinito, já liberado, classe
