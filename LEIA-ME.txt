@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.316 · cache ded-web-v6.40.1-scarps-tapa-olho)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.317 · cache ded-web-v6.40.2-herois-unicos)
+
+P216.317 — SCARPS E DAN COM IDENTIDADE PRÓPRIA; ANDAR E CORRER MAIS FLUIDOS
+• herois-unicos.js (bloco /*__HEROISUNICOS__*/): com o Scarps ou o Dan nada do Samurai aparece — recurso próprio
+  (Scarps: Fúria, tipo "fury" do jogo: enche batendo/apanhando, ≥50 dá +20% de dano; Dan: Vapor, se recupera 12/s),
+  nomes, descrições e ícones das habilidades (Scarps: Âncora Pesada, Grito de Abordagem, Casco Firme, Arrastão,
+  Redemoinho de Corrente, Fúria do Capitão — ícones ui/icon-scarps-*.png, gerar_scarps_icones.py) e a árvore do
+  Infinito com os dois ramos e os 24 nós (e as ativas da árvore) com nome, texto e ícone de cada um. __HU.apply troca
+  antes e depois do create da partida/Refúgio e volta ao Samurai nos outros.
+• scarps.js: golpes do capitão com efeitos de âncora (arco de ferro, poeira), sem katana nem pétalas.
+• Cartão do espaço salvo do Infinito mostra o Dan / o capitão (folha em alta a 2/3 da escala).
+• Andar/correr: Scarps com direções novas (dirs2 andar e correr nas 4 direções, transfer-outfit) e o perfil usando o
+  ciclo de 12 quadros um sim um não (antes pulava quadros); Dan com caminhada/corrida de perfil novas (12 quadros),
+  todos os quadros no mesmo lugar (antes cada um era recentrado e tremia) e as direções sem a 9ª coluna vazia
+  que piscava.
 
 P216.316 — CAPITÃO SCARPS: LIBERAÇÃO RETROATIVA E TAPA-OLHO
 • scarps.js __scRetro(): quem já terminou a missão do navio em qualquer espaço/herói (conquista ACH_SHIP ou qualquer

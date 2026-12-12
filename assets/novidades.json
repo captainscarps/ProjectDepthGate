@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.317",
+   "data": "12/12/2026",
+   "titulo": "Scarps e Dan com habilidades próprias",
+   "linhas": [
+    "O Capitão Scarps agora usa Fúria e tem golpes de âncora com nomes, ícones e árvore de habilidades próprios.",
+    "O Dan usa Vapor e tem a própria árvore de habilidades de engenheiro.",
+    "Andar e correr dos dois ficaram mais fluidos, e o save do Infinito mostra o herói certo."
+   ]
+  },
+  {
    "v": "p216.316",
    "data": "12/12/2026",
    "titulo": "Capitão Scarps liberado para quem já fez a missão",

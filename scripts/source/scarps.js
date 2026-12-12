@@ -151,6 +151,23 @@ const __SC_SLOT = sl => "depthgate:scarps:inf:" + sl;
 {const L0 = $o.prototype.loadEndlessSlot; $o.prototype.loadEndlessSlot = function (i) {
   try { this.game.registry.set("hero:scarps", localStorage.getItem(__SC_SLOT(i)) === "1" && __scLib()) } catch (e) {}
   return L0.apply(this, arguments) }}
+/* golpes com a âncora: sem os efeitos de katana e pétalas do Samurai */
+{const X0 = Yh.prototype.execute; Yh.prototype.execute = function (d) {
+  const S = this.scene;
+  try { if (__scOn(S) && S?.player && d && /^(IAIJUTSU|KIAI|MIKIRI|KAZE_GIRI|TSUMUJI|KAISHAKU)$/.test(d.id) && !d.__sf) {
+    const r = X0.call(this, { ...d, __sf: 1 }), P = S.player, f = this.facingDir(), x = P.x + f.x * 26, y = P.y - 12 + f.y * 10;
+    const dust = (cx, cy, n, cols) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, p = S.add.rectangle(cx, cy, 3, 3, cols[i % cols.length]).setDepth(cy + 80);
+      S.tweens.add({ targets: p, x: cx + Math.cos(a) * (16 + Math.random() * 30), y: cy + Math.sin(a) * (8 + Math.random() * 14) - 6, alpha: 0, duration: 420 + Math.random() * 300, onComplete: () => p.destroy() }) } };
+    const arc = (cx, cy, a0, len, col) => { const g = S.add.graphics().setDepth(cy + 90), o = { t: 0 };
+      S.tweens.add({ targets: o, t: 1, duration: 260, onUpdate: () => { g.clear(); g.lineStyle(6, col, 1 - o.t).beginPath(); g.arc(cx, cy, len, a0 - 1, a0 - 1 + 2 * Math.min(1, o.t * 2.4)); g.strokePath();
+        g.lineStyle(2, 0xd8d8d8, (1 - o.t) * .8).beginPath(); g.arc(cx, cy, len - 5, a0 - .9, a0 - 1 + 2 * Math.min(1, o.t * 2.4)); g.strokePath() }, onComplete: () => g.destroy() }) };
+    const ang = Math.atan2(f.y, f.x);
+    if (d.id === "IAIJUTSU" || d.id === "KAISHAKU") { arc(P.x, P.y - 12, ang, 44, 0x4a4a52); dust(x, y + 10, 14, [0x8a7a64, 0x5a5048, 0xc8b89a]); S.cameraSys?.shake?.(.005, 120) }
+    else if (d.id === "TSUMUJI") { arc(P.x, P.y - 10, ang, 56, 0x4a4a52); arc(P.x, P.y - 10, ang + 3.14, 56, 0x6a6a72); dust(P.x, P.y, 24, [0x8a7a64, 0x5a5048]) }
+    else if (d.id === "KAZE_GIRI") { S.time.delayedCall(160, () => P.active && dust(P.x, P.y, 18, [0xffb060, 0x8a7a64, 0xffffff])) }
+    else { S.effects?.shockwaveRing?.(P.x, P.y, d.id === "KIAI" ? 64 : 36); dust(P.x, P.y - 20, 12, d.id === "KIAI" ? [0xe04a3a, 0xffb060] : [0xc8a060, 0x8a6a40]) }
+    return r } } catch (e) {}
+  return X0.apply(this, arguments) }}
 {const G0 = bl.prototype.__confirmGo; bl.prototype.__confirmGo = function (i) {
   const sc = fe[i] === "SCARPS";
   if (sc && !__scLib()) return G0.apply(this, arguments);         // bloqueado: o original recusa

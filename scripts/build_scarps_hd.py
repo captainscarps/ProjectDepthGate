@@ -68,8 +68,9 @@ def place(f, dx, dy):
 p0 = prep(ref, None); px_, py_ = bbox(p0)
 DX, DY = round(OX - px_.mean()), FOOT - py_.max()
 I, W, R, A, C, H, D = (frames(n) for n in ("idle", "walk", "run", "attack", "cast", "hurt", "death"))
-pick = {"idle": [I[1], I[3], I[5], I[7]], "idlevar": [I[2], I[6]], "walk": [W[1], W[2], W[3], W[5], W[6], W[7]],
-        "run": [R[3], R[4], R[5], R[6], R[7], R[8]], "windupA": A[2], "windup": A[3], "hitA": A[4], "hit": A[5], "recovery": A[7],
+EV = lambda X: [X[2], X[4], X[6], X[8], X[10], X[12]] if len(X) >= 13 else [X[1], X[2], X[3], X[5], X[6], X[7]]   # p216.317: ciclo de 12 → um sim um não (como o Samurai)
+pick = {"idle": [I[1], I[3], I[5], I[7]], "idlevar": [I[2], I[6]], "walk": EV(W),
+        "run": EV(R), "windupA": A[2], "windup": A[3], "hitA": A[4], "hit": A[5], "recovery": A[7],
         "guardStart": A[2], "guard": A[2], "hurt": H[3], "hurtB": H[4], "stunA": H[3], "stunB": H[4], "dashA": R[4], "dash": R[5],
         "castA": C[3], "cast": C[5], "castC": C[7], "deathA": D[4], "deathB": D[7], "deathC": D[8], "upA": I[1], "upB": I[1]}
 n = max(max(v) if isinstance(v, list) else v for v in MAP.values()) + 1
@@ -82,15 +83,17 @@ for key, idx in MAP.items():
 body.save(os.path.join(OUT, "berserker-scarps-body.png"), optimize=True)
 # direções: frente, costas, diagonal de frente, diagonal de costas (andando); a corrida (linhas 4–7) repete
 dirs = Image.new("RGBA", (S * 9, S * 8))
+DIRS2 = os.path.exists(os.path.join(SRC, "scarps-dirs2-ne-run.png"))   # p216.317: andar e correr próprios
 for r, d in enumerate(("south", "north", "se", "ne")):
-    fr = frames(f"dirs-{d}")[:9]; prev = None
+  for row, kind in ((r, "walk"), (r + 4, "run")):
+    fr = frames(f"dirs2-{d}-{kind}" if DIRS2 else f"dirs-{d}")[:9]; prev = None
     f0 = prep(fr[0], None); fx, fy = bbox(f0)
     top = fy.min(); band = fx[(fy >= top + (fy.max() - top) * .25) & (fy <= top + (fy.max() - top) * .55)]; band.sort()
     mid = (band[len(band) // 10] + band[-len(band) // 10 - 1]) / 2
     dx, dy = round(S / 2 - mid), FOOT - fy.max()
     for kk, f in enumerate(fr):
         prev = prep(f, prev); c = place(prev, dx, dy)
-        dirs.alpha_composite(c, (kk * S, r * S)); dirs.alpha_composite(c, (kk * S, (r + 4) * S))
+        dirs.alpha_composite(c, (kk * S, row * S))
 dirs.save(os.path.join(OUT, "berserker-scarps-dirs.png"), optimize=True)
 rows = meta["sk"]["rows"]; skrows = {"atk": "attack", "cast": "cast"}
 sk = Image.new("RGBA", (S * 8, S * len(rows)))

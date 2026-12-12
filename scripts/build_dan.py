@@ -44,11 +44,20 @@ def scaled(fr, k):
     return clean(fr.resize((max(1, round(fr.width * k)), max(1, round(fr.height * k))), Image.LANCZOS, reducing_gap=None))
 
 
+def offset(f, cx, foot):
+    """deslocamento que põe o meio do tronco (faixa de 25–55% da altura) em cx e o pé em foot"""
+    xs, ys = bbox(f); top, bot = ys.min(), ys.max()
+    band = np.sort(xs[(ys >= top + (bot - top) * .25) & (ys <= top + (bot - top) * .55)])
+    mid = (band[len(band) // 10] + band[-len(band) // 10 - 1]) / 2 if len(band) > 10 else xs.mean()
+    return round(cx - mid), foot - bot
+
+
+def put(f, dx, dy):
+    c = Image.new("RGBA", (S, S)); c.alpha_composite(f, (max(0, dx), max(0, dy)), (max(0, -dx), max(0, -dy))); return c
+
+
 def place(f, cx, foot):
-    """cola f com o meio das pernas em cx e o pé em foot"""
-    xs, ys = bbox(f); bot = ys.max(); band = xs[ys > bot - (ys.max() - ys.min()) * .3]; mid = np.median(band) if len(band) else xs.mean()
-    c = Image.new("RGBA", (S, S)); dx, dy = round(cx - mid), foot - bot
-    c.alpha_composite(f, (max(0, dx), max(0, dy)), (max(0, -dx), max(0, -dy))); return c
+    return put(f, *offset(f, cx, foot))
 
 
 hero0 = Image.open(os.path.join(OUT, "berserker-pack-t0-body.png")).convert("RGBA").crop((0, 0, 128, 128))
@@ -61,9 +70,10 @@ def hero_sheets(tag, anims, H):
         xs, ys = bbox(clean(fr0)); return H / (ys.max() - ys.min())
     base_k = k_of(anims["idle"][0])
     I, Wk, R, A, C, Hu, D = (anims[n] for n in ("idle", "walk", "run", "attack", "cast", "hurt", "death"))
-    P = lambda f: place(scaled(f, base_k), CX, FOOT)
-    pick = {"idle": [I[1], I[3], I[5], I[7]], "idlevar": [I[2], I[6]], "walk": [Wk[1], Wk[2], Wk[3], Wk[5], Wk[6], Wk[7]],
-            "run": [R[2], R[3], R[4], R[6], R[7], R[8]], "windupA": A[1], "windup": A[2], "hitA": A[4], "hit": A[5], "recovery": A[7],
+    o0 = offset(scaled(I[0], base_k), CX, FOOT)
+    P = lambda f: put(scaled(f, base_k), *o0)             # p216.317: o mesmo lugar para todos os quadros (antes cada um era recentrado e tremia)
+    EV = lambda X: [X[2], X[4], X[6], X[8], X[10], X[12]] if len(X) >= 13 else [X[1], X[2], X[3], X[5], X[6], X[7]]   # ciclo de 12 → um sim um não
+    pick = {"idle": [I[1], I[3], I[5], I[7]], "idlevar": [I[2], I[6]], "walk": EV(Wk), "run": EV(R), "windupA": A[1], "windup": A[2], "hitA": A[4], "hit": A[5], "recovery": A[7],
             "guardStart": A[1], "guard": A[1], "hurt": Hu[2], "hurtB": Hu[3], "stunA": Hu[2], "stunB": Hu[3], "dashA": R[3], "dash": R[4],
             "castA": C[2], "cast": C[4], "castC": C[6], "deathA": D[3], "deathB": D[6], "deathC": D[8], "upA": I[0], "upB": I[0]}
     n = max(max(v) if isinstance(v, list) else v for v in MAP.values()) + 1
@@ -76,7 +86,9 @@ def hero_sheets(tag, anims, H):
     for r, d in enumerate(("south", "north", "se", "ne")):
         for row, kind in ((r, "walk"), (r + 4, "run")):
             fr = anims["dirs"][d][kind][:9]; kk = k_of(fr[0]) if tag == "dan" else base_k
-            for j, f in enumerate(fr): dirs.alpha_composite(place(scaled(f, kk), S / 2, FOOT), (j * S, row * S))
+            if len(fr) == 8: fr = [fr[0]] + fr                     # p216.317: 8 quadros da IA = o ciclo inteiro (antes a 9ª coluna ficava vazia e piscava)
+            od = offset(scaled(fr[0], kk), S / 2, FOOT)
+            for j, f in enumerate(fr): dirs.alpha_composite(put(scaled(f, kk), *od), (j * S, row * S))
     dirs.save(os.path.join(OUT, f"berserker-{tag}-dirs.png"), optimize=True)
     rows = meta["sk"]["rows"]; sk = Image.new("RGBA", (S * 8, S * len(rows)))
     for key, r in rows.items():

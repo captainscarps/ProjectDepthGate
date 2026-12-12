@@ -22,6 +22,8 @@ ANIMS = {"idle": (FRONT, "the captain stands facing right in three-quarter view"
 for d, ref, h in [("south", FRONT, "front view, walking toward the viewer"), ("se", FRONT, "three-quarter front view, walking down-right"),
                   ("north", BACK, "back view, walking away from the viewer"), ("ne", BACK, "three-quarter back view, walking up-right away from the viewer")]:
     ANIMS[f"dirs-{d}"] = (ref, h)
+    for m in ("walk", "run"):                                           # p216.317: dirs2 (andar e correr) como o Samurai
+        ANIMS[f"dirs2-{d}-{m}"] = (ref, h.replace("walking", "running") if m == "run" else h)
 EXTRA = ("keep exactly the same pose, motion and body position of each frame; change the character into the pirate captain of the reference "
          "(hair, beard, white shirt, leather vest, red sash, long brown coat, boots) and replace the katana with the heavy black iron ship anchor "
          "of the reference, held the same way the sword was held; no helmet, no armor, no mask")

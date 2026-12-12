@@ -48,8 +48,8 @@ def rot():
 
 A = {  # nome: (imagem inicial, direção, descrição, quadros)
     "idle": ("side", "east", "standing idle, breathing slowly, beard and cape gently swaying", 8),
-    "walk": ("side", "east", "walking forward at a steady pace, a full walk cycle in place", 8),
-    "run": ("side", "east", "running forward, a full run cycle in place, cape flowing", 8),
+    "walk": ("side", "east", "walking forward at a steady pace, one complete smooth walk cycle in place", 12),
+    "run": ("side", "east", "running forward, one complete smooth run cycle in place, cape flowing", 12),
     "attack": ("side", "east", "swings the big steel wrench in a powerful overhead arc and strikes forward, then recovers", 8),
     "cast": ("side", "east", "kneels and quickly hammers on a device on the ground with the wrench, sparks flying, then stands up", 8),
     "hurt": ("side", "east", "recoils backwards from a hit, then recovers", 8),
