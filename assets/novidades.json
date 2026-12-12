@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.308",
+   "data": "12/12/2026",
+   "titulo": "Mais duas conquistas",
+   "linhas": [
+    "Coração de Pedra: sobreviva até o perigo 5 nas Cavernas Dorf.",
+    "Feito Sob Encomenda: compre uma arma ou armadura única do ferreiro."
+   ]
+  },
+  {
    "v": "p216.307",
    "data": "12/12/2026",
    "titulo": "Conquistas!",

@@ -33332,7 +33332,7 @@ try { const CA0 = __cdActivate; __cdActivate = function (sc, r) {
 /*__AJUSTES__*/
 /*__CONQUISTAS__*/
 /* ══ Conquistas (p216.307) ══
-   21 conquistas, guardadas no navegador para o jogador inteiro (vale para todos os saves): depthgate:ach.
+   23 conquistas (p216.308: + Coração de Pedra e Feito Sob Encomenda), guardadas no navegador para o jogador inteiro (vale para todos os saves): depthgate:ach.
    Contadores que somam entre saves (heróis que terminaram a campanha, poções usadas, descidas no Infinito):
    depthgate:ach:st. Os códigos (ACH_…) são os mesmos que serão cadastrados na Steam; quando o jogo rodar no app
    de computador, window.__achSteam(id) é chamado a cada conquista.
@@ -33362,8 +33362,10 @@ const __ACH = [
   { id: "ACH_PUZZLES", g: "x", n: ["Mente Afiada", "Sharp Mind"], d: ["Resolva todos os quebra-cabeças.", "Solve every puzzle."] },
   { id: "ACH_FISH", g: "x", n: ["Mestre Pescador", "Master Angler"], d: ["Pesque todos os tipos de peixe.", "Catch every kind of fish."] },
   { id: "ACH_POTIONS", g: "x", n: ["Provador de Alquimia", "Alchemy Taster"], d: ["Use cada tipo de poção pelo menos uma vez.", "Use every kind of potion at least once."] },
+  { id: "ACH_CAVE_DANGER5", g: "x", n: ["Coração de Pedra", "Heart of Stone"], d: ["Sobreviva até o perigo 5 nas Cavernas Dorf.", "Survive until danger 5 in the Dorf Caves."] },
   { id: "ACH_LEVEL15", g: "p", n: ["Veterano", "Veteran"], d: ["Chegue ao nível 15.", "Reach level 15."] },
   { id: "ACH_LEGENDARY", g: "p", n: ["Lenda Encarnada", "Living Legend"], d: ["Equipe itens lendários em todos os espaços de equipamento.", "Equip legendary items in every equipment slot."] },
+  { id: "ACH_FORGE_UNIQUE", g: "p", n: ["Feito Sob Encomenda", "Made to Order"], d: ["Compre uma arma ou armadura única do ferreiro.", "Buy a unique weapon or armor from the blacksmith."] },
   { id: "ACH_ENDLESS300", g: "e", n: ["Abismo Sem Fim", "Endless Abyss"], d: ["Desça 300 andares no Modo Infinito, somando todas as partidas.", "Descend 300 floors in Endless Mode, across all runs."] },
 ];
 const __ACH_POT = ["c", "p", "v", "d", "a"];   // comum, Vida Plus, Invulnerabilidade, Fúria, Arcana
@@ -33435,6 +33437,13 @@ function __achHero(S) {
       const req = Object.keys(E).filter(k => k !== "offhand");
       req.length && req.every(k => top(E[k])) && (!E.offhand || top(E.offhand)) && __achUnlock("ACH_LEGENDARY") } } catch (e) {}
 }
+/* p216.308: peça única do ferreiro (armaduras da forja, Arsenal, Encomendas…) na mochila ou equipada — o Martelo
+   Rúnico do Brokk não conta (é recompensa de missão, não compra) · perigo 5 das Cavernas Dorf com o herói vivo */
+function __achForge(S) {
+  try { const I = S.inventory; if (!I) return; const all = [...Object.values(I.equipment || {}), ...(I.items || [])].filter(Boolean);
+    all.some(it => it.id !== "unique_forge_brokk" && (typeof Xt !== "undefined" && Xt[it.id]?.uniqueForge)) && __achUnlock("ACH_FORGE_UNIQUE") } catch (e) {}
+  try { (S.__dorfDanger | 0) >= 4 && S.player && !S.player.dead && __achUnlock("ACH_CAVE_DANGER5") } catch (e) {}
+}
 function __achCampaign(S) {
   try { if (!S.game.registry.get("campaign:completed")) return; __achUnlock("ACH_CAMPAIGN");
     const sl = __achSlot(S), end = localStorage.getItem("depthgate:ach:end:" + sl);
@@ -33465,6 +33474,7 @@ setInterval(() => {
       if (S.game.registry.get("mode") === "endless" || S.level?.endless) S.scene.key === "Game" && __achEndless(S);
       else if (__achCamp(S) || S.scene.key === "Hub") { __achQuests(S); __achCampaign(S) }
       S.scene.key === "Game" && __achHero(S);
+      __achForge(S);
       __achWorld(S);
     } else __achWorld({ game: g });
   } catch (e) {}

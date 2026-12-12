@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.307 · cache ded-web-v6.38.8-conquistas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.308 · cache ded-web-v6.38.9-conquistas2)
+
+P216.308 — DUAS CONQUISTAS NOVAS (23 NO TOTAL)
+• conquistas.js: ACH_CAVE_DANGER5 "Coração de Pedra" / Heart of Stone — sobreviver até o PERIGO 5 nas Cavernas Dorf
+  (S.__dorfDanger ≥ 4 com o herói vivo). ACH_FORGE_UNIQUE "Feito Sob Encomenda" / Made to Order — ter na mochila ou
+  equipada uma peça única do ferreiro (Xt[id].uniqueForge: armaduras da forja, Arsenal, Encomendas…); o Martelo Rúnico
+  do Brokk não conta (é recompensa de missão).
 
 P216.307 — CONQUISTAS
 • scripts/source/conquistas.js (bloco __CONQUISTAS__): 21 conquistas, guardadas para o jogador inteiro (todos os
