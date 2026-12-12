@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.309",
+   "data": "12/12/2026",
+   "titulo": "Prólogo do rio renovado",
+   "linhas": [
+    "O rio do prólogo ficou mais largo e a água ganhou cor, reflexos e espuma nas margens.",
+    "Nova Ponte dos Dois Reinos em ruínas, nas margens — o barco passa livre.",
+    "Garganta de pedra, píer de madeira, barco naufragado e um portal antigo na entrada de Eldervale.",
+    "Mais névoa no Lago das Brumas."
+   ]
+  },
+  {
    "v": "p216.308",
    "data": "12/12/2026",
    "titulo": "Mais duas conquistas",

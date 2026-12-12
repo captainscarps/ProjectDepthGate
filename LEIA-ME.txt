@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.308 · cache ded-web-v6.38.9-conquistas2)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.309 · cache ded-web-v6.39.0-prologo-rio)
+
+P216.309 — CENÁRIO DO PRÓLOGO DO RIO RENOVADO
+• build_river_prologue.py: rio ~20% mais largo em todo o trajeto (garganta com no mínimo 86 px de raio); folga de 24 px
+  livre de margem em todos os pontos do trajeto do barco. Água nova: rasa turquesa na beira, funda azul-petróleo no meio,
+  sombra das copas, brilhos, marolas, seixos no raso e espuma nas margens. Garganta com paredão de pedra e pedregulhos.
+• Ponte dos Dois Reinos mudou para o trecho norte-sul do rio: duas cabeceiras baixas de pedra em terra firme (PixelLab,
+  dx-rp-ponte), nada dentro d'água; o tabuleiro assado e os pilares antigos saíram. Pedras da corredeira: dx-rp-pedras.
+• Naufrágio (dx-rp-naufragio), portal rúnico na saída para Eldervale (dx-rp-portal) e píer de madeira novo
+  (river-prologue/rp-pier.png, no lugar das tábuas fr-bridge). Névoa mais densa no Lago das Brumas.
 
 P216.308 — DUAS CONQUISTAS NOVAS (23 NO TOTAL)
 • conquistas.js: ACH_CAVE_DANGER5 "Coração de Pedra" / Heart of Stone — sobreviver até o PERIGO 5 nas Cavernas Dorf

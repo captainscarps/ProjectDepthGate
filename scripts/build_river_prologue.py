@@ -178,7 +178,7 @@ RIVER = [(560, 1650, 80), (760, 1610, 82), (960, 1650, 80), (1150, 1640, 68), (1
 cr = catmull([(x, y) for x, y, _ in RIVER], 14)
 rr = np.interp(np.linspace(0, len(RIVER) - 1, len(cr)), np.arange(len(RIVER)), [r for *_, r in RIVER])
 for (cx, cy), r in zip(cr, rr):
-    r = r + 8 * math.sin(cx / 53 + cy / 71)
+    r = max(r * 1.2, 86) + 8 * math.sin(cx / 53 + cy / 71)
     blob(cx, cy, r, r * .92)
 blob(1650, 560, 400, 250)                     # segundo lago
 blob(1560, 640, 220, 130)
@@ -266,21 +266,45 @@ wb = blur(W_M.astype(float), 3)
 bank = smooth(wb, .05, .45) - smooth(wb, .45, .55)
 img = img * (1 - np.clip(bank, 0, 1)[..., None] * .45) + np.array([62, 58, 44]) * np.clip(bank, 0, 1)[..., None] * .45
 rim = smooth(blur(W_M.astype(float), 1.5), .3, .5) - smooth(blur(W_M.astype(float), 1.5), .5, .7)
-# água: verde-azulada da mata, mais escura no fundo, reflexos e marolas
-wcol = np.array([66, 112, 104.]) * (1 - deep[..., None]) + np.array([34, 66, 70.]) * deep[..., None]
+# água: rasa turquesa na beira, funda azul-petróleo no meio, sombra das copas, brilhos do céu, correnteza
+shal = 1 - smooth(blur(W_M.astype(float), 9), .5, .9)
+wcol = (np.array([104, 168, 146.]) * (1 - deep[..., None]) + np.array([18, 46, 62.]) * deep[..., None])
+wcol = wcol * (1 - shal[..., None] * .25) + np.array([128, 178, 140.]) * shal[..., None] * .25
 wcol = wcol * (1 + vnoise(90, .05) + vnoise(30, .025))[..., None]
-streak = np.clip(np.sin((xx * .35 + yy) / 7.0) * 3 - 2.55, 0, 1) * smooth(vnoise(80, 1.0), .25, .7)
-wcol += (streak * 22)[..., None] * np.array([.8, 1, 1])
+forest = (~(L_M | W_M)).astype(float)
+cs = np.roll(np.roll(blur(forest, 6), 16, axis=0), 9, axis=1)          # sombra das árvores da margem caindo na água
+cs = smooth(cs, .25, .7) * (.55 + vnoise(25, .25))
+wcol = wcol * (1 - np.clip(cs, 0, 1)[..., None] * .38)
+glint = smooth(vnoise(46, 1.0) * .6 + vnoise(140, 1.0) * .4, .62, .9) * (1 - np.clip(cs, 0, 1)) * (.35 + deep * .65)
+wcol += (glint * 48)[..., None] * np.array([.75, .95, 1])
+streak = np.clip(np.sin((xx * .35 + yy) / 6.0) * 3 - 2.45, 0, 1) * smooth(vnoise(60, 1.0), .2, .7)
+wcol += (streak * 18 * (1 - np.clip(cs, 0, 1)))[..., None] * np.array([.8, 1, 1])
 wm = smooth(blur(W_M.astype(float), 1.2), .45, .55)
 img = img * (1 - wm[..., None]) + wcol * wm[..., None]
-img += (np.clip(rim, 0, 1) * 26)[..., None] * np.array([.9, 1, .9])
-# corredeira da garganta: água mais clara e espuma onde o rio estreita
+img += (np.clip(rim, 0, 1) * 60)[..., None] * np.array([.9, 1, .9])
+# corredeira da garganta: água mais clara e espuma
 fast = np.zeros((H, W))
 for p_, r_ in zip(RPATH, _rw):
     if r_ < 60:
-        _blob(fast, p_[0], p_[1], 58, 58)
+        _blob(fast, p_[0], p_[1], 82, 82)
 fast = fast * wm
-img = img * (1 - fast[..., None] * .18) + np.array([120, 170, 160.]) * fast[..., None] * .18
+img = img * (1 - fast[..., None] * .3) + np.array([150, 196, 186.]) * fast[..., None] * .3
+# garganta: margem vira paredão de pedra cinza com estratos
+gz = np.zeros((H, W))
+for p_, r_ in zip(RPATH, _rw):
+    if r_ < 70:
+        _blob(gz, p_[0], p_[1], 190, 190)
+gz = smooth(gz, .2, .5)
+band = smooth(blur(W_M.astype(float), 34) + vnoise(12, .06), .04, .3) * (1 - wm)
+rk = band * gz
+strata = (np.sin(yy / 4.5 + vnoise(30, 3.0)) * .5 + .5) * .25 + vnoise(9, .25) + vnoise(3, .12)
+rcol = np.array([104, 108, 100.]) * (.75 + strata)[..., None]
+dw_ = np.clip(blur(W_M.astype(float), 34) / .3, 0, 1)
+crack = smooth(np.abs(np.sin(xx / 7.0 + vnoise(20, 4.0) + yy / 40.0)), .0, .18)
+rcol = rcol * (1.25 - dw_[..., None] * .75) * (.72 + crack[..., None] * .28)      # topo claro, face escura descendo até a água
+mossr = smooth(vnoise(14, 1.0), .6, .85)
+rcol = rcol * (1 - mossr[..., None] * .5) + np.array([70, 104, 58.]) * mossr[..., None] * .5
+img = img * (1 - rk[..., None] * .92) + rcol * rk[..., None] * .92
 # prainha de areia molhada na beira do primeiro lago
 sand = np.zeros((H, W))
 for cx, cy, rx, ry in ((560, 1440, 120, 60), (180, 1600, 80, 70), (760, 1810, 120, 50)):
@@ -295,6 +319,26 @@ for _ in range(320):                                                # marolas
     if W_M[y, x] and deep[y, x] > .2:
         w = int(rng.integers(8, 20))
         bd.arc((x, y, x + w, y + 5), 200, 340, fill=(150, 196, 186, 120), width=1)
+for _ in range(16000):                                              # pedregulhos no paredão da garganta
+    x, y = int(rng.integers(4, W - 4)), int(rng.integers(4, H - 4))
+    if rk[y, x] > .25 and rng.random() < .8:
+        r_ = int(rng.integers(3, 9)); c_ = int(rng.integers(86, 128))
+        bd.ellipse((x - r_, y - r_ * .7 + 2, x + r_, y + r_ * .7 + 2), fill=(24, 30, 28, 130))
+        bd.ellipse((x - r_, y - r_ * .7, x + r_, y + r_ * .7), fill=(c_, c_ + 4, c_ - 4, 255), outline=(52, 56, 50, 255))
+        bd.arc((x - r_ + 2, y - r_ * .7 + 1, x + r_ - 2, y + r_ * .5), 190, 300, fill=(min(255, c_ + 50), min(255, c_ + 54), c_ + 40, 255))
+        if rng.random() < .4:
+            bd.ellipse((x - r_ + 1, y - r_ * .7, x + 1, y - 1), fill=(78, 108, 60, 200))
+for _ in range(26000):                                             # seixos no fundo raso + espuma na beira
+    x, y = int(rng.integers(2, W - 2)), int(rng.integers(2, H - 2))
+    if not W_M[y, x]:
+        continue
+    if shal[y, x] > .5 and fast[y, x] < .3 and rng.random() < .55:
+        c_ = [(150, 168, 140), (96, 118, 104), (176, 180, 150), (70, 92, 86)][int(rng.integers(4))]
+        rw_ = int(rng.integers(1, 4))
+        bd.ellipse((x - rw_, y - 1, x + rw_, y + 1), fill=c_ + (int(rng.integers(70, 140)),))
+    elif shal[y, x] > .82 and rng.random() < .5:
+        w = int(rng.integers(4, 11))
+        bd.arc((x, y, x + w, y + 3), 190, 350, fill=(226, 242, 236, int(rng.integers(90, 170))), width=1)
 for p_, r_ in zip(RPATH, _rw):                                     # espuma da corredeira
     if r_ >= 60:
         continue
@@ -355,7 +399,33 @@ def shadow(im, x, y, w, a=70):
     im.alpha_composite(t, (int(x - w - 10 + w * .3), int(y - w // 4 - 5)))
 
 
-openm = L_M | W_M
+openm = L_M | W_M | (rk > .35)
+# cabeceiras da ponte (p216.309): calculadas aqui para a mata não nascer na frente delas
+_kb = int(np.argmin([(p[0] - 818) ** 2 + (p[1] - 800) ** 2 for p in RPATH]))
+_tb = RPATH[min(len(RPATH) - 1, _kb + 2)] - RPATH[max(0, _kb - 2)]
+_tb = _tb / (np.hypot(*_tb) + 1e-9)
+_nb, _cb = np.array([-_tb[1], _tb[0]]), RPATH[_kb]
+
+
+def _span_b(sgn):
+    for d_ in range(0, 260):
+        x, y = _cb + _nb * d_ * sgn
+        if not W_M[int(y), int(x)]:
+            return d_
+    return 260
+
+
+# a ponte atravessa na horizontal: as duas cabeceiras na mesma linha, cada uma encostada na sua margem
+_yb = int(_cb[1]) + 6
+_xl = int(_cb[0])
+while _xl > 0 and W_M[_yb, _xl]:
+    _xl -= 1
+_xr = int(_cb[0])
+while _xr < W - 1 and W_M[_yb, _xr]:
+    _xr += 1
+BRIDGE_ENDS = [(_xl - 40, _yb, False), (_xr + 40, _yb, True)]
+for bx_, by_, _f in BRIDGE_ENDS:
+    openm |= ((xx - bx_) ** 2 / 62 ** 2 + (yy - by_ - 4) ** 2 / 34 ** 2) < 1
 openblur = blur(openm.astype(float), 18)
 II = np.pad(openm.astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
 
@@ -438,7 +508,7 @@ for k, x, y in PROPS:
         keep.append([k, x, y])
 PROPS = keep
 STATUE, DOCK, LAND, EXIT = (2660, 1160), (2478, 1382), (2490, 1322), (3740, 958)
-BRIDGE = (1100, 1010)
+BRIDGE = (818, 800)
 PROPS = [p for p in PROPS if all((p[1] - x) ** 2 + (p[2] - y) ** 2 > 70 ** 2 for x, y in (STATUE, DOCK, LAND))]
 
 # ───────── objetos de cena com profundidade (ponte em ruínas, pedras no rio, troncos caídos) ─────────
@@ -466,52 +536,23 @@ def span(sgn):
 
 
 lo_, hi_ = -span(-1), span(1)
-for off in (lo_ + 14, hi_ - 14):                                      # pilares colados nas margens: o rio fica livre
-    x, y = c0 + nrm * off
-    DECO.append(["rp-pillar", int(x), int(y) + 6, .74, bool(off > 0)])
 STUBS = []
-for edge_, sgn in ((lo_, -1), (hi_, 1)):                             # tabuleiro partido saindo de cada margem
-    q0 = c0 + nrm * (edge_ + sgn * 22)
-    STUBS.append(tuple(q0))
-    q1 = c0 + nrm * (edge_ - sgn * 16)
-    pts = []
-    for (qa, side) in ((q0, 1), (q1, 1), (q1, -1), (q0, -1)):
-        pts.append(tuple(qa + tg * 15 * side))
-    jag = [tuple(q1 + tg * k + nrm * float(rng.integers(-4, 5))) for k in (10, 4, -3, -10)]
-    poly = [pts[0], pts[1]] + jag + [pts[2], pts[3]]
-    bd.polygon([(x + 2, y + 3) for x, y in poly], fill=(20, 40, 40, 120))
-    bd.polygon(poly, fill=(128, 122, 108, 255), outline=(78, 74, 64, 255))
-    for k in range(-12, 13, 6):
-        a_, b_ = q0 + tg * k, q1 + tg * k
-        bd.line((tuple(a_), tuple(b_)), fill=(104, 100, 88, 255))
-    for _ in range(14):
-        m_ = q0 + (q1 - q0) * rng.random() + tg * rng.uniform(-13, 13)
-        bd.point(tuple(m_), fill=(84, 120, 66, 255))
-for off in (-118, 118, -150, 150):
-    x, y = c0 + nrm * off
-    ix, iy = int(min(W - 1, max(0, x))), int(min(H - 1, max(0, y)))
-    if not W_M[iy, ix]:
-        DECO.append(["dx-ruin1-1" if off < 0 else "dx-ruin2-1", int(x), int(y) + 20, .62, off > 0])
-        break
-for off in (118, 150, 180):
-    x, y = c0 + nrm * off
-    ix, iy = int(min(W - 1, max(0, x))), int(min(H - 1, max(0, y)))
-    if not W_M[iy, ix]:
-        DECO.append(["dx-ruin2-1", int(x), int(y) + 20, .62, True])
-        break
+# p216.309: ponte baixa, só as duas cabeceiras em terra firme (nada dentro d'água, o canal do barco fica livre)
+for bx_, by_, fl_ in BRIDGE_ENDS:
+    DECO.append(["dx-rp-ponte", int(bx_), int(by_) + 22, .72, fl_])
 # garganta: pedras grandes dentro e nas bordas da corredeira (sempre sobra passagem no meio)
 for k_, (p_, r_) in enumerate(zip(RPATH, _rw)):
     if r_ < 56 and k_ % 7 == 0:
         tg, c = nearest_tan(*p_)
         side = 1 if (k_ // 9) % 2 else -1
-        x, y = c + np.array([-tg[1], tg[0]]) * side * (r_ * .9)
-        DECO.append([["dx-rock1-1", "dx-rock2-1", "dx-rock3-1"][k_ % 3], int(x), int(y) + 12, .55, bool(k_ % 2)])
+        x, y = c + np.array([-tg[1], tg[0]]) * side * 74
+        DECO.append(["dx-rp-pedras", int(x), int(y) + 12, .5, bool(k_ % 2)])
         for _ in range(5):                                          # espuma batendo na pedra
             ox_, oy_ = rng.integers(-16, 17), rng.integers(4, 12)
             bd.arc((int(x + ox_ - 8), int(y + oy_ - 2), int(x + ox_ + 8), int(y + oy_ + 3)), 180, 360, fill=(235, 246, 240, 200), width=1)
 # grande rocha-ruína na curva da garganta, na margem
 for cand in ((1600, 1420), (1620, 1340), (1580, 1500)):
-    if not openm[cand[1], cand[0]] and cover(cand[0], cand[1], 118, 128) < .15:
+    if not (L_M | W_M)[cand[1], cand[0]]:
         DECO.append(["rf-Ruin_orange3", cand[0], cand[1], 1.0, False])
         break
 # troncos caídos e tocos na beira (no chão de mata que encosta na água)
@@ -621,6 +662,8 @@ def shore_spot(px, py):
 
 
 WRECK = shore_spot(2340, 1250)
+DECO.append(["dx-rp-naufragio", int(WRECK[0]), int(WRECK[1]) + 18, .62, False])
+DECO.append(["dx-rp-portal", EXIT[0] - 70, EXIT[1] + 38, .62, False])
 PROPS = [p for p in PROPS if all((p[1] - x) ** 2 + (p[2] - y) ** 2 > 70 ** 2 for x, y in (STATUE, tuple(WRECK), DOCK))]
 path = [[int(p_[0]), int(p_[1]), int(round(s_))] for p_, s_ in zip(RPATH[::2], seg[::2])]
 flow = [int(round(28 + max(0, 72 - r_) * 2.0)) for r_ in _rw[::2]]
