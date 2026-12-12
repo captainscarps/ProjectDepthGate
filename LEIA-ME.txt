@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.303 · cache ded-web-v6.38.4-npc-bolsa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.304 · cache ded-web-v6.38.5-tamanhos)
+
+P216.304 — ANCIÃO CORROMPIDO, ORC GUERREIRO E SERVO ERGUIDO NO TAMANHO CERTO
+• Medido no jogo (pixels opacos × escala; herói ≈ 49 px):
+  Ancião Corrompido 160 → 78 px · Árvore Amaldiçoada 89 → 68 px (era maior que o Ancião) · Muda 41 px (igual) ·
+  Orc Guerreiro 62 → 52 px (e o da Mata 52 px) · Servo Erguido 36 → 44 px (o lacaio do Necromante usa a mesma ficha,
+  × 0,9 = ≈ 40 px).
+• inimigos-novos.js (__MK_OLD): mk3e-orc-warrior 83→70, mk3e-cursed-ent1 75→56, mk3e-cursed-ent3 125→61.
+  esqueletos.js (__SK_OLD): necro-servant 58→71.
 
 P216.303 — TEXTO DA BOLSA DA HERBORISTA · NPCS DO REFÚGIO NA ALTURA DO HERÓI
 • book-ui.js (aba POÇÕES no livro): "◆ NO SLOT 2" ia para a linha do nome e ficava por cima de "POÇÃO DE

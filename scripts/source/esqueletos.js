@@ -7,7 +7,7 @@
    da folha antiga (__SK_OLD); o corpo físico continua o mesmo (o jogo divide o corpo pela mesma escala).
    As fases de plataforma (travessias) continuam com as folhas antigas. */
 const __SK_OLD = { "mk3e-skeleton": 56, "mk3e-skeleton-archer": 58, "mk3e-skeleton-mage": 56, "mk3e-skeleton-warrior": 62, "mk3e-ice-skeleton": 62,
-  "nf-skeleton-legion": 58, "nf-skeleton-sharp": 64, "nf-skeleton-spear": 82, "necro-servant": 58 };   // altura do desenho antigo (quadro 0)
+  "nf-skeleton-legion": 58, "nf-skeleton-sharp": 64, "nf-skeleton-spear": 82, "necro-servant": 71 };   /* p216.304: 58 → 71 — o Servo Erguido (lacaio do Necromante) ficava com 36 px (≈ 3/4 do herói); agora ≈ 44 px */   // altura do desenho antigo (quadro 0)
 const __SK_H = { "mk3e-skeleton": 96, "mk3e-skeleton-archer": 116, "mk3e-skeleton-mage": 104.5, "mk3e-skeleton-warrior": 110, "mk3e-ice-skeleton": 98, "nf-skeleton-legion": 112, "nf-skeleton-sharp": 111, "nf-skeleton-spear": 99.5, "necro-servant": 115 };   // altura (px) do desenho parado, saída de build_esqueletos.py
 {
   const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);

@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.304",
+   "data": "12/12/2026",
+   "titulo": "Inimigos no tamanho certo",
+   "linhas": [
+    "O Ancião Corrompido não é mais um gigante três vezes maior que o herói, e a Árvore Amaldiçoada ficou menor que ele.",
+    "O Orc Guerreiro agora tem quase a altura do herói.",
+    "O Servo Erguido, que também é a invocação do Necromante, ficou um pouco maior."
+   ]
+  },
+  {
    "v": "p216.303",
    "data": "12/12/2026",
    "titulo": "Bolsa da Herborista arrumada e moradores no tamanho certo",
