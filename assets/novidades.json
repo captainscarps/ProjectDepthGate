@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.315",
+   "data": "12/12/2026",
+   "titulo": "Novo herói: Dan, o Tinkerer",
+   "linhas": [
+    "Dan, o Tinkerer, chegou ao modo infinito: luta com ferramentas e armas que ele mesmo constrói.",
+    "Nível 5: monta até duas torretas. Nível 10: um constructo luta ao lado dele. Nível 15: o exoesqueleto!",
+    "Na mochila ele desmonta armas e armaduras em sucata para o exoesqueleto — e forja sem precisar do martelo."
+   ]
+  },
+  {
    "v": "p216.314",
    "data": "12/12/2026",
    "titulo": "Capitão Scarps, o Berserker",

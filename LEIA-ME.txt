@@ -1,4 +1,23 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.314 · cache ded-web-v6.39.5-scarps-berserker)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.315 · cache ded-web-v6.40.0-dan-tinkerer)
+
+P216.315 — DAN, O TINKERER (HERÓI DO MODO INFINITO)
+• dan.js (bloco /*__DAN__*/, depois do /*__SCARPS__*/): 11º herói da tela de escolha do infinito, já liberado, classe
+  "Tinkerer", recurso mostrado como Vapor. Por baixo usa a base do Samurai (BERSERKER) com registry "hero:dan".
+• Arte (arte do Rafael, careca e de barba preta — gerar_dan.py, gerar_dan_extras.py, gerar_dan_icones.py,
+  dan_costas.py, build_dan.py): folhas em alta berserker-dan-body/-dirs/-sk.png (quadros de 192, 2/3 da escala),
+  andar/correr nas 4 direções (de costas o movimento é feito no build: a IA sempre virava o Dan de frente),
+  exoesqueleto berserker-danexo-*, torreta (dan-torreta.png), constructo (dan-constructo.png), ícones
+  ui/icon-dan-*.png, retratos heroes-p/dan-*.png e tela de escolha heroes-sel/dan(-acao).png.
+• Habilidades nas vagas do Samurai (nome/ícone/efeito trocados só com o Dan): Chave Certeira (IAIJUTSU), Torreta
+  Gatling (KIAI) e Torreta Canhão (MIKIRI) — até 2, vida de herói nível 5, ficam até serem quebradas (inimigos
+  encostando tiram vida); Constructo (KAZE_GIRI) — luta até 15 s e desmonta; Onda de Vapor (TSUMUJI); Exoesqueleto
+  (KAISHAKU) — gasta 6 de sucata, 20 s com a folha do exo (só socos), +80% dano e +6 defesa. O exo entra pelo
+  tryUse (as técnicas pesadas passam por outro caminho) e recarrega a folha se a memória liberou (__hReload).
+• Sucata (depthgate:dan:sucata:<slot>): DESCARTAR vira DESMONTAR (+1/2/3/5/8 pela raridade) para equipamentos.
+• Armas: 8 ferramentas e armas construídas (classRequirement TINKERER); com o Dan as armas que caem viram dele e ele
+  só equipa essas; forja sem Martelo de Forjador (__hasHammer/__hammerUse).
+• scarps.js: nome/classe do Samurai só voltam se estavam como do capitão (não apagam os do Dan); SCARPS entra antes
+  do DAN na lista. Com 11 heróis a lista fica mais compacta (24 px).
 
 P216.314 — CAPITÃO SCARPS É BERSERKER
 • scarps.js: a classe do capitão aparece como "Berserker" (lista e painel da tela de escolha; no jogo, class.BERSERKER

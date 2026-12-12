@@ -39,6 +39,13 @@
   "top": 14,
   "acao": 25
  },
+ "dan": {
+  "size": 256,
+  "frames": 9,
+  "foot": 243,
+  "top": 8,
+  "acao": 25
+ },
  "druid": {
   "size": 256,
   "frames": 9,
