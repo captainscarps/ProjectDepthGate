@@ -424,12 +424,14 @@ if (typeof __potDraw === "function") {
         o.nm.setPosition(RX + 36, y + 4).setFontSize("9px");
         o.ds.setPosition(RX + 36, y + 17).setWordWrapWidth(RW - 44).setFontSize("8px");
         o.ct.setPosition(RX + RW - 6, y + 4).setFontSize("9px");
-        o.eq.setFontSize("8px").setPosition(RX + RW - 6 - o.ct.width - 8, y + 5);    // "◆ no slot 2" ao lado do "na bolsa", não por cima da descrição
+        // p216.303: "◆ no slot 2" vai para o canto de baixo, embaixo do "na bolsa" — ao lado ele batia no nome comprido
+        o.eq.setFontSize("8px").setOrigin(1, 0).setPosition(RX + RW - 6, y + RH - 14);
+        o.ds.setWordWrapWidth(RW - 44 - (o.eq.text ? o.eq.width + 10 : 0));
         const z = C.__potC.list.find((q) => q.type === "Zone" && q.__potN === n) || (() => { const zs = C.__potC.list.filter((q) => q.type === "Zone"); zs[n] && (zs[n].__potN = n); return zs[n] })();
         z && (z.setPosition(RX, y), z.setSize(RW, RH), z.input?.hitArea?.setTo?.(0, 0, RW, RH));
         // nome comprido não pode passar por baixo do "na bolsa"
-        const room = RW - 44 - o.ct.width - 8 - (o.eq.text ? o.eq.width + 8 : 0);
-        o.nm.width > room && o.nm.setFontSize("8px");
+        const room = RW - 44 - o.ct.width - 8;
+        o.nm.width > room && o.nm.setFontSize("8px"); o.nm.width > room && o.nm.setFontSize("7px");
       });
       C.__potT.setPosition(RX + RW / 2, B.y + B.h - 22).setOrigin(.5, 1).setWordWrapWidth(RW).setAlign("center");
     } catch (e) {}

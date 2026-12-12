@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.303",
+   "data": "12/12/2026",
+   "titulo": "Bolsa da Herborista arrumada e moradores no tamanho certo",
+   "linhas": [
+    "Na aba de poções, o aviso \"no slot 2\" não fica mais por cima do nome das poções de nome comprido.",
+    "No Refúgio, ferreiro, Farias, Maria, Alline, o Capitão Scarps, o vendedor e os moradores agora têm a mesma altura do herói."
+   ]
+  },
+  {
    "v": "p216.302",
    "data": "11/12/2026",
    "titulo": "Save logo depois da escolha do final",

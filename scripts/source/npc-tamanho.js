@@ -25,3 +25,19 @@ function __npcFit(scene, spr, key, sitting, k = 1) {
     try { for (const o of this.children.list) { const k = o.texture?.key; if (o.type === "Sprite" && __NPC_H[k] && o.originY === 1) __npcFit(this, o, k, k === "paje", .72) } } catch (e) {}
     return r } }
 window.__npcDbg = (S, k, x, y) => __qNpc(S, k, x, y, { scale: 1 });   // testes (scripts/qa)
+/* p216.303 — Refúgio: todos os ADULTOS na altura do herói. A conta antiga (46 px × 0,72 ≈ 33 px) deixava ferreiro,
+   Farias, Maria, Alline, Capitão Scarps e os moradores ~12% mais altos que o herói (29 px visíveis no Refúgio), e o
+   Vendedor da barraca ficava menor (24 px). Agora a altura visível de cada adulto = 28 px (um tico abaixo do herói, como
+   nas fases); crianças e bichos continuam como estão. Confere a cada 0,5 s porque alguns entram depois (Scarps, moradores). */
+const __HUB_ADULT_H = 28;
+const __hubAdult = k => /^(ferreiro|farias|maria|alline|nv-scarps|merchant-npc|elf-1|herborista|ivone|gaspar|paje|bispo|freira|carcereiro)$/.test(k) ||
+  (/^vkv-/.test(k) && !/menino|menina|crian|kid|child/.test(k));
+const __hubSc = {};
+function __hubFitAdults(S) {
+  try { for (const o of S.children.list) { const k = o.texture?.key; if ((o.type !== "Sprite" && o.type !== "Image") || !k || !__hubAdult(k)) continue;
+      let s = __hubSc[k]; if (s == null) { const vh = __npcVisH(S, k); s = __hubSc[k] = vh ? __HUB_ADULT_H / vh : 0 } if (!s) continue;
+      Math.abs(Math.abs(o.scaleY) - s) > .002 && o.setScale(Math.sign(o.scaleX || 1) * s, s) } } catch (e) {} }
+/* roda a cada quadro (barato): o jogo volta a escala original do ferreiro ao trocar de área, e o Scarps é recriado */
+{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { const r = C0.apply(this, arguments); const S = this;
+    try { const f = () => __hubFitAdults(S); f(); S.events.on("postupdate", f); S.events.once("shutdown", () => S.events.off("postupdate", f)) } catch (e) {}
+    return r } }

@@ -17443,12 +17443,14 @@ if (typeof __potDraw === "function") {
         o.nm.setPosition(RX + 36, y + 4).setFontSize("9px");
         o.ds.setPosition(RX + 36, y + 17).setWordWrapWidth(RW - 44).setFontSize("8px");
         o.ct.setPosition(RX + RW - 6, y + 4).setFontSize("9px");
-        o.eq.setFontSize("8px").setPosition(RX + RW - 6 - o.ct.width - 8, y + 5);    // "◆ no slot 2" ao lado do "na bolsa", não por cima da descrição
+        // p216.303: "◆ no slot 2" vai para o canto de baixo, embaixo do "na bolsa" — ao lado ele batia no nome comprido
+        o.eq.setFontSize("8px").setOrigin(1, 0).setPosition(RX + RW - 6, y + RH - 14);
+        o.ds.setWordWrapWidth(RW - 44 - (o.eq.text ? o.eq.width + 10 : 0));
         const z = C.__potC.list.find((q) => q.type === "Zone" && q.__potN === n) || (() => { const zs = C.__potC.list.filter((q) => q.type === "Zone"); zs[n] && (zs[n].__potN = n); return zs[n] })();
         z && (z.setPosition(RX, y), z.setSize(RW, RH), z.input?.hitArea?.setTo?.(0, 0, RW, RH));
         // nome comprido não pode passar por baixo do "na bolsa"
-        const room = RW - 44 - o.ct.width - 8 - (o.eq.text ? o.eq.width + 8 : 0);
-        o.nm.width > room && o.nm.setFontSize("8px");
+        const room = RW - 44 - o.ct.width - 8;
+        o.nm.width > room && o.nm.setFontSize("8px"); o.nm.width > room && o.nm.setFontSize("7px");
       });
       C.__potT.setPosition(RX + RW / 2, B.y + B.h - 22).setOrigin(.5, 1).setWordWrapWidth(RW).setAlign("center");
     } catch (e) {}
@@ -30447,6 +30449,22 @@ function __npcFit(scene, spr, key, sitting, k = 1) {
     try { for (const o of this.children.list) { const k = o.texture?.key; if (o.type === "Sprite" && __NPC_H[k] && o.originY === 1) __npcFit(this, o, k, k === "paje", .72) } } catch (e) {}
     return r } }
 window.__npcDbg = (S, k, x, y) => __qNpc(S, k, x, y, { scale: 1 });   // testes (scripts/qa)
+/* p216.303 — Refúgio: todos os ADULTOS na altura do herói. A conta antiga (46 px × 0,72 ≈ 33 px) deixava ferreiro,
+   Farias, Maria, Alline, Capitão Scarps e os moradores ~12% mais altos que o herói (29 px visíveis no Refúgio), e o
+   Vendedor da barraca ficava menor (24 px). Agora a altura visível de cada adulto = 28 px (um tico abaixo do herói, como
+   nas fases); crianças e bichos continuam como estão. Confere a cada 0,5 s porque alguns entram depois (Scarps, moradores). */
+const __HUB_ADULT_H = 28;
+const __hubAdult = k => /^(ferreiro|farias|maria|alline|nv-scarps|merchant-npc|elf-1|herborista|ivone|gaspar|paje|bispo|freira|carcereiro)$/.test(k) ||
+  (/^vkv-/.test(k) && !/menino|menina|crian|kid|child/.test(k));
+const __hubSc = {};
+function __hubFitAdults(S) {
+  try { for (const o of S.children.list) { const k = o.texture?.key; if ((o.type !== "Sprite" && o.type !== "Image") || !k || !__hubAdult(k)) continue;
+      let s = __hubSc[k]; if (s == null) { const vh = __npcVisH(S, k); s = __hubSc[k] = vh ? __HUB_ADULT_H / vh : 0 } if (!s) continue;
+      Math.abs(Math.abs(o.scaleY) - s) > .002 && o.setScale(Math.sign(o.scaleX || 1) * s, s) } } catch (e) {} }
+/* roda a cada quadro (barato): o jogo volta a escala original do ferreiro ao trocar de área, e o Scarps é recriado */
+{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { const r = C0.apply(this, arguments); const S = this;
+    try { const f = () => __hubFitAdults(S); f(); S.events.on("postupdate", f); S.events.once("shutdown", () => S.events.off("postupdate", f)) } catch (e) {}
+    return r } }
 /*__NPCTAM__*/
 /*__VDPATIO__*/
 /* gerado por scripts/montar_valdrak_patio.py — posição da pintura do Pátio, do olho e das peças sólidas pintadas */

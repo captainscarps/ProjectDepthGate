@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.302 · cache ded-web-v6.38.3-save-escolha)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.303 · cache ded-web-v6.38.4-npc-bolsa)
+
+P216.303 — TEXTO DA BOLSA DA HERBORISTA · NPCS DO REFÚGIO NA ALTURA DO HERÓI
+• book-ui.js (aba POÇÕES no livro): "◆ NO SLOT 2" ia para a linha do nome e ficava por cima de "POÇÃO DE
+  INVULNERABILIDADE". Agora fica no canto de baixo à direita do cartão, a descrição quebra antes dele e o nome comprido
+  encolhe até 7 px se precisar.
+• npc-tamanho.js: no Refúgio todos os adultos ficam com 28 px visíveis (herói ≈ 29 px). Antes: ferreiro, Farias,
+  Maria, Alline, Capitão Scarps e moradores ~33 px; o Vendedor da barraca 24 px. Crianças (Olivia, menino) e bichos não
+  mudam. Ajuste a cada quadro (o jogo volta a escala do ferreiro ao trocar de área; o Scarps é recriado).
+• Medição: /tmp/npc.py mede a altura dos pixels opacos de cada sprite × escala, no Refúgio.
 
 P216.302 — ÚLTIMO SAVE DEPOIS DA ESCOLHA DO FINAL
 • ajustes.js: ao escolher o desfecho (selar, libertar ou enfrentar a Guardiã) o jogo salva na hora (ponto de salvamento
