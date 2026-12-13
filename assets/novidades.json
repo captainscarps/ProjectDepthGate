@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.319",
+   "data": "12/12/2026",
+   "titulo": "Dan andando de verdade",
+   "linhas": [
+    "O Dan ganhou animações novas de andar e correr em todas as direções: frente, costas, diagonais e de lado.",
+    "O Dan e o Capitão Scarps estão mais nítidos no jogo.",
+    "Na tela de escolha, o Dan agora tem o tamanho de um anão perto dos outros heróis."
+   ]
+  },
+  {
    "v": "p216.318",
    "data": "12/12/2026",
    "titulo": "Capitão Scarps e Dan: heróis 100% próprios",

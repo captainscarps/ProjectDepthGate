@@ -1,7 +1,7 @@
 /* ══ Heróis do Modo Infinito: Capitão Scarps e Dan (p216.318) ═══════════════════════════════════════════════════
    Dois heróis com classe própria — "SCARPS" (o capitão; a classe aparece como Berserker) e "DAN" (Tinkerer). Cada um
    tem a definição dele (pe.SCARPS / pe.DAN: atributos, recurso, habilidades), folhas próprias (characters/
-   scarps-pack-*.png e dan-pack-*.png, quadros de 192, com o pacote <herói>-pack.json), habilidades com ids próprios
+   scarps-pack-*.png e dan-pack-*.png, quadros de 128 reduzidos das matrizes em alta, com o pacote <herói>-pack.json), habilidades com ids próprios
    (SC_* / DN_*), armas só deles e a árvore do Infinito deles (herois-infinito-arvores.js). Nada passa pela classe de
    outro herói.
    • Scarps: Fúria (enche batendo e apanhando); papagaio que busca o ouro; +15% de ouro. Liberado ao terminar a missão
@@ -92,7 +92,7 @@ const __HI_SH = {
 try { for (const c of ["scarps", "dan"]) __HCLS.includes(c) || __HCLS.push(c) } catch (e) {}
 try { __HDIRS.scarps = { t: [], n: [8, 8, 8, 8, 8, 8, 8, 8], c: 9 }; __HDIRS.dan = { t: [], n: [8, 8, 8, 8, 8, 8, 8, 8], c: 9 } } catch (e) {}
 for (const c of ["scarps", "dan"]) for (let t = 0; t <= 4; t++) vs[`${c}:t${t}`] = { id: `${c}:t${t}`, name: Rl[t], classId: c, tier: t, sheet: `mk4b-${c}-t0`, layoutKey: `mk4b-${c}-layout` };
-for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/characters/${f}.png`, cfg: { frameWidth: 192, frameHeight: 192 } });
+for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/characters/${f}.png`, cfg: { frameWidth: 128, frameHeight: 128 } });
 {const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
   for (const c of ["scarps", "dan"]) this.cache.json.exists(`mk4b-${c}-layout`) || L.json(`mk4b-${c}-layout`, `assets/pixel-art/characters/${c}-pack.json`);
   const img = (k, f) => this.textures.exists(k) || L.image(k, f);
@@ -243,7 +243,7 @@ const __dnSteam = (S, x, y, n = 14, R = 40) => { for (let i = 0; i < n; i++) { c
   S.tweens.add({ targets: c, x: x + Math.cos(a) * R * (.5 + Math.random()), y: y + Math.sin(a) * R * .6 * (.5 + Math.random()) - 10, scale: 2.2, alpha: 0, duration: 600 + Math.random() * 400, onComplete: () => c.destroy() }) } };
 const __dnHpBar = (g, x, y, w, f) => { g.clear(); g.fillStyle(0x000000, .7).fillRect(x - w / 2 - 1, y - 1, w + 2, 5); g.fillStyle(f > .5 ? 0x5ad05a : f > .25 ? 0xe0c040 : 0xe04a3a, 1).fillRect(x - w / 2, y, Math.max(0, w * f), 3) };
 const __dnLvl5Hp = () => { const c = pe.DAN; return Math.round(c.baseStats.maxHp + c.levelBonus.maxHp * 4) };
-const __dnScale = (S) => { const m = S.playerVisual?.mk2; return m ? Math.abs(m.scaleY) * 1.5 : .48 };
+const __dnScale = (S) => { const m = S.playerVisual?.mk2; return m ? Math.abs(m.scaleY) : .488 };
 const __dnNear = (S, x, y, R) => { let best = null, bd = R * R; try { for (const n of S.combat.getTargets()) { const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = n } } } catch (e) {} return best };
 const __dnHurt = (S, o, dt) => { o.hitT = (o.hitT || 0) - dt; if (o.hitT > 0) return; let hit = 0; try { for (const n of S.combat.getTargets()) if ((n.x - o.x) ** 2 + (n.y - o.y) ** 2 < 26 * 26) hit = Math.max(hit, n.damage || 1) } catch (e) {}
   if (hit) { o.hp -= hit * (o.dmgK ?? 1); o.hitT = .8; o.spr.setTint(0xff9090); S.time.delayedCall(80, () => o.spr.active && o.spr.clearTint()) } };

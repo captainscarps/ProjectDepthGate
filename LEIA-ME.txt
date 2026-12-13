@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.318 · cache ded-web-v6.40.3-herois-proprios)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.319 · cache ded-web-v6.40.4-dan-andar)
+
+P216.319 — DAN ANDANDO EM TODAS AS DIREÇÕES, NITIDEZ DOS DOIS E DAN DO TAMANHO CERTO NA ESCOLHA
+• Dan: andar e correr novos de frente, costas, diagonais e perfil (gerar_dan_andar.py: PixelLab animate-with-skeleton-v3,
+  esqueleto estimado na pose de cada direção — as costas continuam de costas; 8 quadros cada, ~3 gerações cada).
+  Perfil nos quadros 39–46 (andar) e 47–54 (correr) da folha; o exoesqueleto tem os mesmos índices.
+• Nitidez: as folhas do jogo voltaram a quadros de 128 (o jogo desenha ~1:1 na tela). As de 192 eram reduzidas na
+  placa de vídeo ponto a ponto e perdiam metade dos pixels. Matrizes em alta em scripts/art-src/hd/;
+  build_herois_128.py reduz com filtro de qualidade, centraliza o herói no quadro (o Dan estava 13 px para o lado e
+  pulava ao virar) e grava scarps-pack.json / dan-pack.json.
+• Tela de escolha: o Dan com 80% da altura dos outros (anão; build_dan.py → selecao-hd, build_selecao_herois.py).
 
 P216.318 — SCARPS E DAN COMO CLASSES PRÓPRIAS (NADA LIGADO A OUTRO HERÓI)
 • herois-infinito.js (/*__HEROISINF__*/) + herois-infinito-arvores.js (/*__HEROISINFARV__*/) substituem scarps.js,

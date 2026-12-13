@@ -17,8 +17,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "scripts/art-src/dan"); OUT = os.path.join(ROOT, "assets/pixel-art/characters")
 UI = os.path.join(ROOT, "assets/pixel-art/ui"); HP = os.path.join(ROOT, "assets/pixel-art/heroes-p")
 K = 1.5; S = 192
+HDO = os.path.join(ROOT, "scripts/art-src/hd")   # p216.319: matrizes em alta; o jogo usa build_herois_128.py
 meta = json.load(open(os.path.join(OUT, "dan-pack.json")))
-FOOT, MAP = meta["footY"], meta["map"]
+FOOT, MAP = 177, {**meta["map"], "walk": list(range(6, 12)), "run": list(range(12, 18))}        # pé no quadro de 192 (o pacote do jogo é de 128)
 E8 = [2, 3, 4, 5, 6, 7, 8, 8]
 FN = {"dan": "dan-pack", "danexo": "dan-exo"}
 
@@ -81,7 +82,7 @@ def hero_sheets(tag, anims, H):
     for key, idx in MAP.items():
         src = pick[key]; idx = idx if isinstance(idx, list) else [idx]; src = src if isinstance(src, list) else [src] * len(idx)
         for i, fr in zip(idx, src): body.alpha_composite(P(fr), (i * S, 0))
-    body.save(os.path.join(OUT, f"{FN[tag]}-body.png"), optimize=True)
+    body.save(os.path.join(HDO, f"{FN[tag]}-body.png"), optimize=True)
     dirs = Image.new("RGBA", (S * 9, S * 8))
     for r, d in enumerate(("south", "north", "se", "ne")):
         for row, kind in ((r, "walk"), (r + 4, "run")):
@@ -89,12 +90,12 @@ def hero_sheets(tag, anims, H):
             if len(fr) == 8: fr = [fr[0]] + fr                     # p216.317: 8 quadros da IA = o ciclo inteiro (antes a 9ª coluna ficava vazia e piscava)
             od = offset(scaled(fr[0], kk), S / 2, FOOT)
             for j, f in enumerate(fr): dirs.alpha_composite(put(scaled(f, kk), *od), (j * S, row * S))
-    dirs.save(os.path.join(OUT, f"{FN[tag]}-dirs.png"), optimize=True)
+    dirs.save(os.path.join(HDO, f"{FN[tag]}-dirs.png"), optimize=True)
     rows = meta["sk"]["rows"]; sk = Image.new("RGBA", (S * 8, S * len(rows)))
     for key, r in rows.items():
         fr = A if key in ("atk", "draw", "spin", "slam") else C
         for j, i in enumerate(E8): sk.alpha_composite(P(fr[min(i, len(fr) - 1)]), (j * S, r * S))
-    sk.save(os.path.join(OUT, f"{FN[tag]}-sk.png"), optimize=True)
+    sk.save(os.path.join(HDO, f"{FN[tag]}-sk.png"), optimize=True)
     print(tag, "escala", round(base_k, 3))
 
 
@@ -128,5 +129,11 @@ m = Image.new("L", (64, 64), 0); ImageDraw.Draw(m).ellipse((0, 0, 63, 63), fill=
 o.save(os.path.join(HP, "dan-hud.png"))
 # ── tela de escolha ──
 SH = os.path.join(ROOT, "scripts/art-src/selecao-hd")
-shutil.copy(os.path.join(SRC, "sel-idle.png"), os.path.join(SH, "dan-idle.png")); shutil.copy(os.path.join(SRC, "sel-acao.png"), os.path.join(SH, "dan-acao.png"))
+def sel_anao(src, dst, K=.8):     # p216.319: anão — 80% da altura dos outros na tela de escolha (pé no mesmo lugar)
+    im = Image.open(src).convert("RGBA"); fh = im.height; o = Image.new("RGBA", im.size)
+    for i in range(im.width // fh):
+        fr = im.crop((i * fh, 0, i * fh + fh, fh)); a = np.array(fr)[..., 3] > 0; foot = np.nonzero(a.any(1))[0].max() if a.any() else fh - 1
+        sm = fr.resize((round(fh * K), round(fh * K)), Image.LANCZOS); o.paste(sm, (i * fh + round(fh / 2 * (1 - K)), round(foot * (1 - K))), sm)
+    o.save(dst)
+sel_anao(os.path.join(SRC, "sel-idle.png"), os.path.join(SH, "dan-idle.png")); sel_anao(os.path.join(SRC, "sel-acao.png"), os.path.join(SH, "dan-acao.png"))
 print("ok")

@@ -15,8 +15,9 @@ SRC = os.path.join(ROOT, "scripts/art-src/armaduras"); OUT = os.path.join(ROOT, 
 F, K = 192, 1.5                     # quadro de entrada · quadro de saída (192) = 1,5 × o quadro do jogo (128)
 S = round(128 * K); ALT = .96
 E8 = [2, 3, 4, 5, 6, 7, 8, 8]
+HDO = os.path.join(ROOT, "scripts/art-src/hd")   # p216.319: matrizes em alta; o jogo usa build_herois_128.py
 meta = json.load(open(os.path.join(OUT, "scarps-pack.json")))
-FOOT, MAP = meta["footY"], meta["map"]
+FOOT, MAP = 177, {**meta["map"], "walk": list(range(6, 12)), "run": list(range(12, 18))}        # pé no quadro de 192 (o pacote do jogo é de 128)
 ALT_PX, CX_PX = 142.6, 88.9         # altura do capitão no quadro de 192 e centro do corpo (fixos)
 
 
@@ -79,7 +80,7 @@ for key, idx in MAP.items():
     src = src if isinstance(src, list) else [src] * len(idx)
     for i, fr in zip(idx, src):
         prev = prep(fr, prev); body.alpha_composite(place(prev, DX, DY), (i * S, 0))
-body.save(os.path.join(OUT, "scarps-pack-body.png"), optimize=True)
+body.save(os.path.join(HDO, "scarps-pack-body.png"), optimize=True)
 # direções: frente, costas, diagonal de frente, diagonal de costas (andando); a corrida (linhas 4–7) repete
 dirs = Image.new("RGBA", (S * 9, S * 8))
 DIRS2 = os.path.exists(os.path.join(SRC, "scarps-dirs2-ne-run.png"))   # p216.317: andar e correr próprios
@@ -93,7 +94,7 @@ for r, d in enumerate(("south", "north", "se", "ne")):
     for kk, f in enumerate(fr):
         prev = prep(f, prev); c = place(prev, dx, dy)
         dirs.alpha_composite(c, (kk * S, row * S))
-dirs.save(os.path.join(OUT, "scarps-pack-dirs.png"), optimize=True)
+dirs.save(os.path.join(HDO, "scarps-pack-dirs.png"), optimize=True)
 rows = meta["sk"]["rows"]; skrows = {"atk": "attack", "cast": "cast"}
 sk = Image.new("RGBA", (S * 8, S * len(rows)))
 for key, r in rows.items():
@@ -101,5 +102,5 @@ for key, r in rows.items():
     fr = frames(src); prev = p0
     for kk, i in enumerate(E8):
         prev = prep(fr[min(i, len(fr) - 1)], prev); sk.alpha_composite(place(prev, DX, DY), (kk * S, r * S))
-sk.save(os.path.join(OUT, "scarps-pack-sk.png"), optimize=True)
+sk.save(os.path.join(HDO, "scarps-pack-sk.png"), optimize=True)
 print("scarps HD: quadro", S, "escala da arte", round(k, 3), "pé", FOOT, "dx,dy", DX, DY)
