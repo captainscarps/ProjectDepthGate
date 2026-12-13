@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.330",
+   "data": "13/12/2026",
+   "titulo": "Controle no jogo inteiro",
+   "linhas": [
+    "As dicas de botões seguem o que você está usando: com controle aparecem os botões do controle (Xbox, PlayStation ou Nintendo); com teclado e mouse, as teclas. Trocar de um para o outro atualiza na hora.",
+    "A tela de fim de run mostra o botão certo do seu controle (ou ENTER no teclado).",
+    "LB/RB (L1/R1) trocam as abas também no Hall da Fama e nas lojas; o Refúgio mostra a dica de botões em todo painel.",
+    "Corrigido: apertar START durante a escolha de habilidade deixava o controle sem resposta.",
+    "Corrigido: HABILIDADES na pausa abria a aba de poções; rótulos da mochila apareciam em outras abas."
+   ]
+  },
+  {
    "v": "p216.329",
    "data": "13/12/2026",
    "titulo": "Lojas com ícones maiores",

@@ -130,6 +130,7 @@ function __lojaAbrir(S, C) {
   L.list = () => { const a = rawList(); return L.cat === "all" || !cats.length ? a : a.filter(e => e.cat === L.cat) };
   L.cur = () => L.list()[L.sel] || null;
   L.setTab = t => { if (L.tab === t) return; L.tab = t; L.sel = 0; L.top = 0; L.q = 1; L.ask = null; L.cat = "all"; mkCats(); L.draw(); S.game.audioEngine?.sfx?.("sfx-ui-tab") };
+  L.tabStep = d => { const ids = tabs.filter(t => t.id !== "x").map(t => t.id); if (ids.length < 2) return; const i = ids.indexOf(L.tab); L.setTab(ids[((i + d) % ids.length + ids.length) % ids.length]); L.focus("grid", 0); L.draw() };
   L.setQ = v => { const e = L.cur(); if (!e) return; L.q = Math.max(1, Math.min(e.q || 1, v)); L.ask = null; L.draw() };
   L.say = (s, col = "#8ae0b0") => { msg.setText(s).setColor(col).setVisible(!!s); S.tweens.killTweensOf(msg); msg.setAlpha(1); s && S.tweens.add({ targets: msg, alpha: 0, delay: 1800, duration: 400, onComplete: () => msg.setVisible(!1) }) };
   L.ok = () => {
@@ -166,12 +167,19 @@ function __lojaAbrir(S, C) {
   L.enter = () => { const it = zoneItems()[L.zone]?.[L.zi]; if (!it) return; if (L.zone === "grid") { L.focus("det", 99); return L.draw() } it.emit("pointerdown", { x: it.x, y: it.y }, 0, 0, { stopPropagation() {} }) };
   /* no Refúgio: o foco do controle/teclado é o __fn do próprio Refúgio, com ud/lr chamando a navegação daqui */
   const syncFn = () => { if (!HUB || !L.open) return; const all = [], Z = zoneItems(); for (const k of ["tabs", "cats", "grid", "det"]) all.push(...Z[k]);
-    const cur = Z[L.zone]?.[L.zi]; S.__fn = { o, items: all, sel: Math.max(0, all.indexOf(cur)), close: xB, lr: d => L.nav(d, 0), ud: d => L.nav(0, d) };
+    const cur = Z[L.zone]?.[L.zi]; S.__fn = { o, items: all, sel: Math.max(0, all.indexOf(cur)), close: xB, lr: d => L.nav(d, 0), ud: d => L.nav(0, d), tab: d => L.tabStep(d) };
     if (!S.__fnHl?.active || S.__fnHl.parentContainer !== o) { S.__fnHl = S.add.graphics().setScrollFactor(0); o.add(S.__fnHl) } else o.bringToTop(S.__fnHl);
     S.__padPv = { a: !0, x: !0, s: !0, u: !0, d: !0, l: !0, r: !0 }; S.__fnDraw?.() };
   L.key = k => { if (!L.open) return !1;
     if (k === "ArrowUp") L.nav(0, -1); else if (k === "ArrowDown") L.nav(0, 1); else if (k === "ArrowLeft") L.nav(-1, 0); else if (k === "ArrowRight") L.nav(1, 0);
-    else if (k === "Enter") L.enter(); else if (k === "Escape") L.close(); else return !1; return !0 };
+    else if (k === "Enter") L.enter(); else if (k === "Escape") L.close(); else if (k === "q" || k === "Q") L.tabStep(-1); else if (k === "e" || k === "E") L.tabStep(1); else return !1; return !0 };
+  /* dica de botões (segue o aparelho: controle, teclado ou toque) */
+  const hint = T(PX + W0 / 2, PY + H0 + 2, "", 8, "#c8b48a", { fontStyle: "normal" }).setOrigin(.5, 0);
+  const hintTxt = () => { try { return __navH(`✥ ${__ljL("navegar", "navigate", "navegar")}   ${__padL(0)} ${__ljL("escolher", "choose", "elegir")}   ${__padL(1)} ${__ljL("fechar", "close", "cerrar")}${tabs.length > 1 ? `   ${__padL(4)}/${__padL(5)} ${__ljL("abas", "tabs", "pestañas")}` : ""}`,
+      `↑↓←→ ${__ljL("navegar", "navigate", "navegar")}   ENTER ${__ljL("escolher", "choose", "elegir")}   ESC ${__ljL("fechar", "close", "cerrar")}${tabs.length > 1 ? `   Q/E ${__ljL("abas", "tabs", "pestañas")}` : ""}`,
+      __ljL("Toque num item para ver; toque no botão para comprar", "Tap an item to view; tap the button to buy", "Toca un objeto para verlo; toca el botón para comprar")) } catch (e) { return "" } };
+  hint.setText(hintTxt());
+  if (!HUB) { const kq = () => L.open && L.tabStep(-1), ke = () => L.open && L.tabStep(1); S.input.keyboard?.on("keydown-Q", kq); S.input.keyboard?.on("keydown-E", ke); o.once("destroy", () => { S.input.keyboard?.off("keydown-Q", kq); S.input.keyboard?.off("keydown-E", ke) }) }
   L.draw = () => {
     if (!L.open) return;
     const all = L.list(), n = all.length; L.sel = Math.max(0, Math.min(L.sel, n - 1));

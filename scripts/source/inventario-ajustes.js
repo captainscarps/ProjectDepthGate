@@ -10,7 +10,7 @@ const __iaShield = c => { try { return !!Ee(c, { type: "shield", slot: "offhand"
     if (c) { let ok = !0; try { ok = !!Ee(c, { type: "armor", slot: "armor", id: "leather_armor" }) } catch (e) {} ok || H.add("armor") }
     for (const o of this.equipUi || []) { if (o.slotName !== "offhand" && o.slotName !== "armor") continue; const hide = H.has(o.slotName);
       o.__x0 ??= o.pos.x; o.pos.x = hide ? -9999 : o.__x0;
-      o.lab?.setVisible(!hide); hide ? o.zone?.disableInteractive?.() : o.zone?.setInteractive?.() } } catch (e) {}
+      hide && o.lab?.setVisible(!1); hide ? o.zone?.disableInteractive?.() : o.__x0 !== o.pos.x || o.zone?.setInteractive?.() } } catch (e) {}   /* p216.330: não força o rótulo visível (aparecia nas outras abas) */
   const r = R0.apply(this, arguments);
   try { if (H.size) for (const o of this.equipUi || []) if (H.has(o.slotName)) { o.icon?.setVisible(!1); o.lab?.setVisible(!1) } } catch (e) {}
   return r }}

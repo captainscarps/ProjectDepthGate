@@ -7,7 +7,7 @@
  const G = () => window.__DED_GAME;
  const domOv = () => !!document.getElementById("depthgate-cinematic-overlay") || [...document.body.children].some(e => e.tagName === "DIV" && e.id !== "game" && +getComputedStyle(e).zIndex >= 9999 && e.offsetWidth > 200 && +getComputedStyle(e).opacity > .05);
  const OVER = ["BestiaryBook", "CollectiblesBook", "CodexBook", "ValdrakAntiga", "SkillTreeScene", "HallOfFame"];
- const uiBusy = u => { try { return !!(u && (u.nameEntry || u.__dlgOpen || u.pauseMenu?.open || u.inventoryUI?.open || u.shopUI?.open || u.skillTree?.open || u.settingsPanel?.open || u.storyPanel?.visible || u.blessingPanel?.visible || u.eventPanel?.visible || u.result?.isVisible?.() || u.__portalChoiceUI?.open || u.__pactsUI?.open || u.__hallOfFameUI?.open || u.__hiInv?.open)) } catch (e) { return !0 } };
+ const uiBusy = u => { try { return !!(u && (u.nameEntry || u.__dlgOpen || u.pauseMenu?.open || u.inventoryUI?.open || u.shopUI?.open || u.skillTree?.open || u.settingsPanel?.open || u.storyPanel?.visible || u.blessingPanel?.visible || u.eventPanel?.visible || u.result?.isVisible?.() || u.__portalChoiceUI?.open || u.__pactsUI?.open || u.__hallOfFameUI?.open || u.__hiInv?.open || u.__etp?.open || u.shopUI?.__lj?.open || u.__vortexUI?.open || [...(u.children?.list || [])].some(o => o.active && o.visible && (o.depth ?? 0) >= 9000 && o.list?.length > 3)))   /* p216.330: escolha de habilidade e loja nova também seguram a fase */ } catch (e) { return !0 } };
  const otherScene = g => g.scene.getScenes(true).some(s => OVER.includes(s.sys.settings.key));
  const log = m => { try { console.warn("[resgate] " + m) } catch (e) {} };
  const freeGame = (g, why) => {

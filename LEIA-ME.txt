@@ -1,4 +1,21 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.329 · cache ded-web-v6.41.4-loja-icones)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.330 · cache ded-web-v6.41.5-controle-total)
+
+P216.330 — CONTROLE NO JOGO INTEIRO: LEGENDAS DO APARELHO, LB/RB NAS ABAS E TRAVAS CORRIGIDAS
+• scripts/source/controle-total.js (bloco /*__CONTROLETOTAL__*/):
+  - legendas: todo Text.setText passa por __ctFix — dica escrita para teclado vira botão do controle (ENTER→A,
+    ESC→B, Q/E→LB/RB, [E]→[A], Ⓐ/Ⓑ, "Enter / A / toque"…) e vice-versa; PlayStation/Nintendo pelos __padL. "ENTER"
+    só vira botão em texto com cara de dica (setas, ·, /, ESC) — "ENTER PORTAL?" fica. __navH guarda as 3 versões.
+    Ao trocar de aparelho (input:device) as dicas na tela são reescritas. Mouse (clique ou movimento) = teclado.
+  - telas HTML: fim de run (#dm-btn mostra A/✕/ENTER; #dm-hint) e intro (avançar/pular) seguem o aparelho.
+  - LB/RB: Refúgio lê LB/RB (e Q/E) e chama __fn.tab; Hall da Fama do menu (SOLO/ONLINE/DESAFIO) e do Refúgio
+    (MINHAS RUNS/AMIGOS); loja nova (Comprar/Vender) com LB/RB, Q/E e dica própria.
+  - Refúgio: dica de botões embaixo de todo painel; menu principal: a dica sobe por cima dos painéis.
+  - pausa/mochila não abrem por baixo da escolha de habilidade, evento, portal, pacto ou loja.
+  - HABILIDADES da pausa abre a aba HABILIDADES (o atalho fixo apontava para POÇÕES).
+  - vigia da seleção de heróis (__prologueOn / entrada desligada sem nada na frente → devolve o controle).
+• resgate-controle.js: o "START solta a fase presa" não solta mais com a escolha de habilidade aberta (o controle
+  ficava sem resposta na escolha até usar o mouse) nem com a loja nova.
+• inventario-ajustes.js: os rótulos Armadura/Escudo não aparecem mais nas outras abas da mochila.
 
 P216.329 — LOJA NOVA: ÍCONES MAIORES
 • loja-nova.js: grade 6×3 com cartas de 62 (antes 7×3 de 52) e ícones até 44 px, como na referência; preço maior
