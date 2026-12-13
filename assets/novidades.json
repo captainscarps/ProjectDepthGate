@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.327",
+   "data": "13/12/2026",
+   "titulo": "Capitão Scarps: fúria sem armadura",
+   "linhas": [
+    "O Capitão Scarps ganhou arte nova em alta resolução, com tapa-olho e animações mais fluidas em todas as direções.",
+    "Ele não usa armadura: em troca causa 25% a mais de dano, cada abate cura 4% da vida e dá Fúria, e a Fúria enche mais rápido.",
+    "Habilidades novas em área: Barril de Pólvora (explode e deixa fogo no chão), Abordagem (salto que atordoa), Redemoinho de Âncora (2 s girando) e Salva do Navio (5 balas de canhão).",
+    "Saves antigos do capitão trocam Grito, Casco e Redemoinho de Corrente pelas habilidades novas."
+   ]
+  },
+  {
    "v": "p216.326",
    "data": "13/12/2026",
    "titulo": "Dan: máquinas feitas de sucata",

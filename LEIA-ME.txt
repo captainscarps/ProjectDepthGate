@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.326 · cache ded-web-v6.41.1-dan-sucata)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.327 · cache ded-web-v6.41.2-scarps-mar)
+
+P216.327 — CAPITÃO SCARPS: ATAQUES FORTES EM ÁREA, SEM ARMADURA E ARTE NOVA EM ALTA
+• Arte do capitão refeita no PixelLab (gerar_scarps2.py → scripts/art-src/scarps2; build_scarps2.py monta as matrizes
+  de 192 em art-src/hd; depois build_herois_128.py e build_skins_herois.py). Tapa-olho, contorno nítido; andar e correr
+  de 8 quadros (perfil 39–54, frente/costas/diagonais na folha dirs); linhas sk novas: ataque, arremesso, golpe, giro,
+  salto (impacto), bloqueio e grito. Golpes por cima da cabeça gerados em quadro de 256 (a âncora não sai do quadro).
+• herois-infinito.js: habilidades novas SC_BARRIL (barril em arco, explosão + fogo 3 s), SC_ABORDAGEM (salto + âncora
+  no chão, atordoa 1,2 s), SC_REDEMOINHO (2 s girando, 8 golpes) e SC_SALVA (5 balas de canhão na área marcada).
+  Ps.SCARPS: 1 Âncora/Barril · 5 Abordagem/Arrastão · 10 Redemoinho/Fúria · 15 Salva. Grito, Casco e Redemoinho de
+  Corrente saem; saves do Infinito trocam os ids. Efeitos: characters/scarps-fx-{barril,bala,ancora}.png
+  (gerar_scarps_fx.py); ícones novos em gerar_scarps_icones.py.
+• Passivas: Sem Armadura (Ee recusa armadura; a vestida vai para a mochila; espaço escondido na mochila; dano ×1,25;
+  defesa base 0), Sede de Sangue (abate cura 4% e dá 10 de Fúria) e Fúria de Pirata (+30% de Fúria ganha) — em
+  herois-infinito-arvores.js. Nó sd_grito passa a depender da Abordagem.
 
 P216.326 — DAN: MÁQUINAS PAGAS COM SUCATA E CARTAS COM AS IMAGENS CERTAS
 • herois-infinito.js: torretas (gatling e canhão) gastam 2 de sucata, constructo 3, exoesqueleto 7 (campo "scrap" em

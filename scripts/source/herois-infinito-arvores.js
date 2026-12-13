@@ -14,10 +14,10 @@ const __hiFury = S => S?.resource?.type === "fury" && (S.resource.current ?? 0) 
       __ETN("sd_casco", "p", 2, null, -1, 1, ["sd_rum"], "icon-scarps-casco", L("Casco Grosso", "Thick Hull", "Casco Grueso"), L("Com a Fúria em 50 ou mais, dano recebido −10 / 20%", "With Fury at 50 or more, damage taken −10 / 20%", "Con la Furia en 50 o más, daño recibido −10 / 20%")),
       __ETN("sd_mare", "p", 2, null, 1, 1, ["sd_rum"], "icon-scarps-mare", L("Pernas de Maré", "Sea Legs", "Piernas de Marea"), L("+6 / 12% de velocidade", "+6 / 12% speed", "+6 / 12% de velocidad")),
       __ETN("sd_bloq", "a", 2, null, -1.5, 2, ["sd_casco"], "icon-scarps-casco", L("Bloqueio de Âncora", "Anchor Block", "Bloqueo de Ancla"), L("Janela de 0,45 s: o golpe recebido é anulado e devolvido com uma pancada de âncora (+20 de Fúria); recarga 8 s (II: 6 s)", "0.45 s window: the incoming blow is negated and answered with an anchor smack (+20 Fury); cooldown 8 s (II: 6 s)", "Ventana de 0,45 s: el golpe recibido se anula y se devuelve con un golpe de ancla (+20 de Furia); recarga 8 s (II: 6 s)"), { ab: "SC_ET_BLOQUEIO" }),
-      __ETN("sd_grito", "p", 1, null, 1.5, 2, ["sd_mare", "ab:SC_GRITO"], "icon-scarps-grito", L("Grito Curativo", "Healing Roar", "Grito Curativo"), L("O Grito de Abordagem cura 15% da vida", "Boarding Roar heals 15% life", "El Grito de Abordaje cura un 15% de vida")),
+      __ETN("sd_grito", "p", 1, null, 1.5, 2, ["sd_mare", "ab:SC_ABORDAGEM"], "icon-scarps-grito", L("Grito de Vitória", "Victory Roar", "Grito de Victoria"), L("A Abordagem cura 15% da vida", "Boarding Leap heals 15% life", "El Abordaje cura un 15% de vida")),
       __ETN("sd_ferro", "p", 1, null, -1, 3, ["sd_bloq"], "icon-scarps-ancora", L("Pancada Atordoante", "Stunning Smack", "Golpe Aturdidor"), L("O contra-ataque do Bloqueio atordoa por 1,2 s", "The Block counter stuns for 1.2 s", "El contraataque del Bloqueo aturde 1,2 s")),
       __ETN("sd_lastro", "p", 2, null, 1, 3, ["sd_grito"], "icon-scarps-lastro", L("Lastro", "Ballast", "Lastre"), L("Dano de projéteis recebido −20 / 40%", "Projectile damage taken −20 / 40%", "Daño de proyectiles recibido −20 / 40%")),
-      __ETN("sd_tripul", "p", 1, null, 0, 4, ["sd_ferro", "sd_lastro"], "icon-scarps-papagaio", L("Tripulação Fiel", "Loyal Crew", "Tripulación Fiel"), L("Cada bloqueio e cada Grito de Abordagem dão um escudo de 10% da vida por 5 s", "Each block and each Boarding Roar grant a 10% life shield for 5 s", "Cada bloqueo y cada Grito de Abordaje dan un escudo del 10% de la vida durante 5 s")),
+      __ETN("sd_tripul", "p", 1, null, 0, 4, ["sd_ferro", "sd_lastro"], "icon-scarps-papagaio", L("Tripulação Fiel", "Loyal Crew", "Tripulación Fiel"), L("Cada bloqueio e cada Abordagem dão um escudo de 10% da vida por 5 s", "Each block and each Boarding Leap grant a 10% life shield for 5 s", "Cada bloqueo y cada Abordaje dan un escudo del 10% de la vida durante 5 s")),
       __ETN("sd_nauf", "top", 1, null, -1, 5, ["any:sd_ferro|sd_lastro"], "icon-scarps-leme", L("Não Afundo", "I Don't Sink", "No Me Hundo"), L("Uma vez por andar, um golpe mortal deixa você com 30% da vida e 2 s invulnerável", "Once per floor, a lethal blow leaves you at 30% life and 2 s invulnerable", "Una vez por piso, un golpe mortal te deja con el 30% de vida y 2 s invulnerable")),
       __ETN("sd_cferro", "top", 1, null, 1, 5, ["any:sd_ferro|sd_lastro"], "icon-scarps-casco", L("Casco de Ferro", "Iron Hull", "Casco de Hierro"), L("Ganha a ativa Casco de Ferro: −60% de dano por 4 s, e quem bate em você leva o troco", "Gain the Iron Hull active: −60% damage for 4 s, and attackers get hit back", "Obtienes la activa Casco de Hierro: −60% de daño durante 4 s, y quien te golpea recibe el golpe de vuelta"), { ab: "SC_ET_CASCO" }),
       __ETN("sd_n1", "nm", 5, null, -1, 6, [], "icon-scarps-lastro", L("Pele Curtida no Sal", "Salt-Cured Skin", "Piel Curtida en Sal"), L("Dano recebido ×0,88 por grau", "Damage taken ×0.88 per grade", "Daño recibido ×0,88 por grado")),
@@ -125,7 +125,7 @@ Object.assign(__ETAB, {
 /* depois das habilidades da classe */
 function __hiAfterCast(S, Y, d) {
   const P = S.player, id = d.id;
-  if (id === "SC_GRITO") { __hiR(S, "sd_grito") && P.heal(Math.max(1, Math.round(P.maxHp * .15))); __hiR(S, "sd_tripul") && __etShield(S, "tripul", P.maxHp * .1, 5, 0xe8b04a) }
+  if (id === "SC_ABORDAGEM") { __hiR(S, "sd_grito") && P.heal(Math.max(1, Math.round(P.maxHp * .15))); __hiR(S, "sd_tripul") && __etShield(S, "tripul", P.maxHp * .1, 5, 0xe8b04a) }
   if (id === "SC_ARRASTAO" && __hiR(S, "sa_arr")) S.time.delayedCall((d.durationMs ?? 170) + 60, () => { if (!P.active) return; S.effects.shockwaveRing(P.x, P.y, 60);
     for (const e of __etTargets(S)) if (Math.hypot(e.x - P.x, e.y - P.y) < 90) { __etPullTo(S, e, P.x, P.y, 420); __etStun(S, e, .5) } });
 }
@@ -145,7 +145,8 @@ function __hiAfterCast(S, Y, d) {
   if (!basic) m *= 1 + .12 * (__hiR(S, "sa_peso") + __hiR(S, "ta_torque"));
   if (__hiFury(S)) m *= 1 + .1 * __hiR(S, "sa_furia");
   m *= Math.pow(1.12, __hiR(S, "sa_n1") + __hiR(S, "ta_n1"));
-  if (S.__hiExoOn) m *= 1.2;                              // exoesqueleto: 20% mais forte que o herói
+  if (S.__hiExoOn) m *= 1.2;
+  if (c === "SCARPS") m *= 1.25;                          // Sem Armadura: o capitão só ataca                              // exoesqueleto: 20% mais forte que o herói
   if (o.critical) m *= Math.pow(1.15, __hiR(S, "sa_n2") + __hiR(S, "ta_n2"));
   if (m !== 1 && typeof o.amount === "number") o = { ...o, amount: Math.max(1, Math.round(o.amount * m)) };
   const r = A0.call(this, o);
@@ -158,6 +159,10 @@ function __hiAfterCast(S, Y, d) {
     }
     if ((t.dead || (t.hp ?? 1) <= 0) && !t.__hiK) { t.__hiK = 1; const P = S.player;
       const rum = __hiR(S, "sd_rum"); rum && P && P.heal(Math.max(1, Math.round(P.maxHp * .02 * rum)));
+      if (c === "SCARPS" && P && !P.dead) {               // Sede de Sangue: abate cura 4% e dá 10 de Fúria
+        P.heal(Math.max(1, Math.round(P.maxHp * .04))); S.resource?.gain?.(10);
+        for (let k = 0; k < 5; k++) { const q = S.add.rectangle(t.x + (Math.random() - .5) * 14, t.y - 14, 3, 3, k % 2 ? 0xc8202a : 0xff5a5a).setDepth(9e3);
+          S.tweens.add({ targets: q, x: P.x + (Math.random() - .5) * 10, y: P.y - 20, alpha: .2, duration: 380 + k * 50, ease: "Quad.easeIn", onComplete: () => q.destroy() }) } }
       if (c === "DAN" && __hiR(S, "ta_recicla") && Math.random() < .15) { const tot = __dnScrap(__dnScrap() + 1); S.effects.floatText(t.x, t.y - 30, __hiL(`+1 SUCATA (${tot})`, `+1 SCRAP (${tot})`, `+1 CHATARRA (${tot})`), "#c8b080", 8) } }
   } catch (e) {} finally { S.__hiIn = 0 }
   return r }}
@@ -201,5 +206,10 @@ function __hiAfterCast(S, Y, d) {
   const r = U0.apply(this, arguments);
   try { const m = this.classDef?.id === "DAN" && __hiR(this, "td_manut"), P = this.player;
     if (m && P && !P.dead && (this.__dnT || []).some(t => t.alive)) { this.__hiMa = (this.__hiMa || 0) + P.maxHp * .004 * m * Math.min(.05, (dms || 16) / 1e3); if (this.__hiMa >= 1) { const n = Math.floor(this.__hiMa); this.__hiMa -= n; P.heal(n) } } } catch (e) {}
+  return r }}
+/* Fúria de Pirata (+30% de Fúria ganha) e Sem Armadura (a armadura vestida vai para a mochila) */
+{const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments), S = this;
+  try { if (S.classDef?.id === "SCARPS") { const R0 = S.resource; if (R0?.gain && !R0.__scF) { R0.__scF = 1; const g0 = R0.gain; R0.gain = function (n) { return g0.call(this, R0.type === "fury" && n > 0 ? n * 1.3 : n) } }
+    S.time.delayedCall(60, () => { try { const I = S.inventory; I?.equipment?.armor && I.unequip("armor") } catch (e) {} }) } } catch (e) {}
   return r }}
 window.__hiDbg = { fe, pe, Ps, ET: __ET, Ye, SPX: __SPX, Wt };   // testes (QA)

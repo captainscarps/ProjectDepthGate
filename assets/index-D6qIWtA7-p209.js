@@ -33005,10 +33005,10 @@ const __hiInGame = S => !!S?.player && !!S?.classDef;
 
 /* ── classes ── */
 pe.SCARPS = { id: "SCARPS", name: "Capitão Scarps", texture: "mk4b-scarps", tagline: "O mar é dele — e todo o ouro que brilha nele também.",
-  desc: ["Golpes de âncora", "Papagaio que recolhe o ouro", "+15% de ouro"], attackType: "melee",
-  baseStats: { maxHp: 8, damage: 3, magicDamage: 0, defense: 1, speed: 160, critChance: 12, critMult: 1.9, attackSpeed: .95 },
-  levelBonus: { maxHp: 1.9, damage: .7, defense: .25, speed: 0, critChance: .4, magicDamage: 0, maxResource: 0 },
-  resource: { type: "fury", name: "Fúria", max: 100, regen: -5, color: 0xc8402a }, abilities: ["SC_ANCORA", "SC_GRITO", "SC_ARRASTAO"] };
+  desc: ["Sem armadura: +25% de dano", "Abates curam e dão Fúria", "+15% de ouro e papagaio"], attackType: "melee",
+  baseStats: { maxHp: 8, damage: 3, magicDamage: 0, defense: 0, speed: 160, critChance: 12, critMult: 1.9, attackSpeed: .95 },
+  levelBonus: { maxHp: 1.9, damage: .75, defense: .05, speed: 0, critChance: .4, magicDamage: 0, maxResource: 0 },
+  resource: { type: "fury", name: "Fúria", max: 100, regen: -5, color: 0xc8402a }, abilities: ["SC_ANCORA", "SC_BARRIL", "SC_ARRASTAO"] };
 pe.DAN = { id: "DAN", name: "Dan", texture: "mk4b-dan", tagline: "Se quebrou, ele conserta. Se não quebrou, ele melhora.",
   desc: ["Ferramentas e armas construídas", "Torretas, constructo e exoesqueleto", "Desmonta equipamento em sucata"], attackType: "melee",
   baseStats: { maxHp: 7, damage: 3, magicDamage: 1, defense: 2, speed: 150, critChance: 8, critMult: 1.7, attackSpeed: 1 },
@@ -33020,7 +33020,7 @@ try { __MELEE_CLS.add("SCARPS"); __MELEE_CLS.add("DAN") } catch (e) {}
 for (const [k, v] of Object.entries({
   "class.SCARPS": ["Berserker", "Berserker", "Berserker"], "class.DAN": ["Tinkerer", "Tinkerer", "Tinkerer"],
   "tag.SCARPS": ["O mar é dele — e todo o ouro que brilha nele também.", "The sea is his — and so is every coin that shines in it.", "El mar es suyo — y todo el oro que brilla en él también."],
-  "desc.SCARPS": ["Golpes de âncora|Papagaio que recolhe o ouro|+15% de ouro", "Anchor strikes|Parrot that collects gold|+15% gold", "Golpes de ancla|Loro que recoge el oro|+15% de oro"],
+  "desc.SCARPS": ["Sem armadura: +25% de dano|Abates curam e dão Fúria|+15% de ouro e papagaio", "No armor: +25% damage|Kills heal and give Fury|+15% gold and parrot", "Sin armadura: +25% de daño|Las bajas curan y dan Furia|+15% de oro y loro"],
   "tag.DAN": ["Se quebrou, ele conserta. Se não quebrou, ele melhora.", "If it's broken, he fixes it. If it isn't, he improves it.", "Si se rompió, lo arregla. Si no, lo mejora."],
   "desc.DAN": ["Ferramentas e armas construídas|Torretas, constructo e exoesqueleto|Desmonta equipamento em sucata", "Tools and built weapons|Turrets, construct and exoskeleton|Dismantles gear into scrap", "Herramientas y armas construidas|Torretas, constructo y exoesqueleto|Desmonta equipo en chatarra"],
   "res.steam": ["Vapor", "Steam", "Vapor"],
@@ -33039,6 +33039,14 @@ const __HI_AB = {
     ["Arrastão", "Dragnet", "Arrastre"], ["Avança arrastando a âncora pelo chão e acerta todos no caminho.", "Charges forward dragging the anchor along the ground, hitting everyone in the way.", "Avanza arrastrando el ancla por el suelo y golpea a todos en el camino."]],
   SC_CORRENTE: [{ type: "aoe-self", damageType: "physical", cost: 20, cooldown: 7, damageMult: 1.9, radius: 84, dashImpulse: 0, icon: "icon-scarps-corrente", sound: "sfx-warrior-whirlwind" },
     ["Redemoinho de Corrente", "Chain Whirlpool", "Remolino de Cadena"], ["Gira a âncora presa na corrente e acerta todos ao redor.", "Spins the anchor on its chain, hitting everyone around.", "Gira el ancla en su cadena y golpea a todos alrededor."]],
+  SC_BARRIL: [{ type: "sc-barril", damageType: "physical", cost: 20, cooldown: 6, damageMult: 2.6, icon: "icon-scarps-barril", sound: "sfx-warrior-heavy-strike" },
+    ["Barril de Pólvora", "Powder Keg", "Barril de Pólvora"], ["Arremessa um barril de pólvora que explode em área grande e deixa fogo no chão por 3 s.", "Hurls a powder keg that explodes in a wide area and leaves fire on the ground for 3 s.", "Lanza un barril de pólvora que explota en un área grande y deja fuego en el suelo durante 3 s."]],
+  SC_ABORDAGEM: [{ type: "sc-abordagem", damageType: "physical", cost: 25, cooldown: 7, damageMult: 3, icon: "icon-scarps-abordagem", sound: "sfx-warrior-heavy-strike" },
+    ["Abordagem", "Boarding Leap", "Abordaje"], ["Salta sobre os inimigos à frente e crava a âncora no chão: dano em área e atordoa por 1,2 s.", "Leaps onto the enemies ahead and slams the anchor into the ground: area damage and a 1.2 s stun.", "Salta sobre los enemigos de delante y clava el ancla en el suelo: daño en área y aturde 1,2 s."]],
+  SC_REDEMOINHO: [{ type: "sc-redemoinho", damageType: "physical", cost: 30, cooldown: 8, damageMult: .9, icon: "icon-scarps-redemoinho", sound: "sfx-warrior-whirlwind" },
+    ["Redemoinho de Âncora", "Anchor Maelstrom", "Remolino de Ancla"], ["Gira a âncora na corrente por 2 s, andando: acerta tudo em volta 8 vezes.", "Whirls the anchor on its chain for 2 s while moving: hits everything around 8 times.", "Gira el ancla en su cadena durante 2 s mientras camina: golpea todo alrededor 8 veces."]],
+  SC_SALVA: [{ type: "sc-salva", damageType: "physical", cost: 40, cooldown: 14, damageMult: 2.4, icon: "icon-scarps-salva", sound: "sfx-warrior-whirlwind" },
+    ["Salva do Navio", "Ship's Broadside", "Andanada del Barco"], ["Sinaliza para o navio: 5 balas de canhão caem, uma depois da outra, na área marcada à frente.", "Signals the ship: 5 cannonballs crash down, one after another, on the marked area ahead.", "Hace señas al barco: 5 balas de cañón caen, una tras otra, en el área marcada delante."]],
   SC_FURIA: [{ type: "execute", damageType: "physical", cost: 45, cooldown: 10, damageMult: 1.7, executeMult: 4, threshold: .35, arc: { range: 70, angle: 130 }, icon: "icon-scarps-furia", sound: "sfx-warrior-heavy-strike" },
     ["Fúria do Capitão", "Captain's Fury", "Furia del Capitán"], ["Uma pancada de âncora devastadora; inimigos com pouca vida sofrem dano ×4.", "A devastating anchor blow; enemies at low life take ×4 damage.", "Un golpe de ancla devastador; enemigos con poca vida reciben daño ×4."]],
   DN_CHAVE: [{ type: "melee-heavy", damageType: "physical", cost: 15, cooldown: 5, damageMult: 2.8, rangeBonus: 20, widthBonus: 8, arc: { range: 84, angle: 70 }, knockbackMult: 1.4, icon: "icon-dan-ab-golpe", sound: "sfx-warrior-heavy-strike" },
@@ -33060,11 +33068,11 @@ for (const [id, [o, n, d]] of Object.entries(__HI_AB)) {
   Ye[id] = { id, ...o, get name() { return __hiL(...n) }, get desc() { return __hiL(...d) } };
   try { _s["abn." + id] = n[1]; Io["abn." + id] = n[2]; _s["abd." + id] = d[1]; Io["abd." + id] = d[2] } catch (e) {}
 }
-Ps.SCARPS = { 1: ["SC_ANCORA"], 5: ["SC_GRITO", "SC_CASCO"], 10: ["SC_ARRASTAO", "SC_CORRENTE"], 15: ["SC_FURIA"] };
+Ps.SCARPS = { 1: ["SC_ANCORA", "SC_BARRIL"], 5: ["SC_ABORDAGEM", "SC_ARRASTAO"], 10: ["SC_REDEMOINHO", "SC_FURIA"], 15: ["SC_SALVA"] };
 Ps.DAN = { 1: ["DN_CHAVE", "DN_BOMBA"], 5: ["DN_GATLING", "DN_CANHAO"], 10: ["DN_CONSTRUCTO", "DN_VAPOR"], 15: ["DN_EXO"] };
 try {   // linhas da folha "sk" de cada um (golpes animados)
-  __SKH_MAP.SCARPS = { SC_ANCORA: "golpe", SC_FURIA: "impacto", SC_ARRASTAO: "golpe", SC_CORRENTE: "giro", SC_GRITO: "grito", SC_CASCO: "bloqueio",
-    SC_ET_BLOQUEIO: "bloqueio", SC_ET_IDA: "golpe", SC_ET_FUNDO: "impacto", SC_ET_CASCO: "bloqueio", _t: { buff: "grito", "melee-heavy": "golpe", "aoe-self": "giro", execute: "impacto" } };
+  __SKH_MAP.SCARPS = { SC_ANCORA: "golpe", SC_FURIA: "golpe", SC_ARRASTAO: "atk", SC_BARRIL: "cast", SC_ABORDAGEM: "impacto", SC_REDEMOINHO: "giro", SC_SALVA: "grito",
+    SC_CORRENTE: "giro", SC_GRITO: "grito", SC_CASCO: "bloqueio", SC_ET_BLOQUEIO: "bloqueio", SC_ET_IDA: "cast", SC_ET_FUNDO: "golpe", SC_ET_CASCO: "bloqueio", _t: { buff: "grito", "melee-heavy": "golpe", "aoe-self": "giro", execute: "impacto" } };
   __SKH_MAP.DAN = { DN_CHAVE: "golpe", DN_BOMBA: "cast", DN_VAPOR: "giro", DN_GATLING: "cast", DN_CANHAO: "cast", DN_CONSTRUCTO: "cast", DN_EXO: "grito",
     DN_ET_BUMER: "golpe", DN_ET_ESCUDO: "bloqueio", DN_ET_SISMO: "impacto", DN_ET_BUNKER: "grito", _t: { "melee-heavy": "golpe", "aoe-self": "giro" } };
 } catch (e) {}
@@ -33089,7 +33097,8 @@ for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { 
   this.textures.exists("dan-constructo") || L.spritesheet("dan-constructo", "assets/pixel-art/characters/dan-constructo.png", { frameWidth: 192, frameHeight: 192 });
   img("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png"); img("hero-dan-hud", "assets/pixel-art/heroes-p/dan-hud.png");
   for (const e of __HPE) { img(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`); img(`hero-dan-p-${e}`, "assets/pixel-art/heroes-p/dan-p-talk.png") }
-  for (const ic of ["ancora", "grito", "casco", "arrastao", "corrente", "furia", "rum", "w-ancora", "w-cutelo", "w-gancho", "w-arpao", "w-dupla", "w-machado", "w-ouro", "w-acorrentada", "papagaio", "canhao", "leme", "mare", "lastro"]) img("icon-scarps-" + ic, `assets/pixel-art/ui/icon-scarps-${ic}.png`);
+  for (const k of ["barril", "bala", "ancora"]) img("scarps-fx-" + k, `assets/pixel-art/characters/scarps-fx-${k}.png`);
+  for (const ic of ["barril", "salva", "abordagem", "redemoinho", "semarmadura", "sede", "furia2", "ancora", "grito", "casco", "arrastao", "corrente", "furia", "rum", "w-ancora", "w-cutelo", "w-gancho", "w-arpao", "w-dupla", "w-machado", "w-ouro", "w-acorrentada", "papagaio", "canhao", "leme", "mare", "lastro"]) img("icon-scarps-" + ic, `assets/pixel-art/ui/icon-scarps-${ic}.png`);
   for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo", "ab-bomba"]) img("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);
   L.setPath(op) } catch (e) {} return r }}
 /* ── skins (p216.323): só as cores da roupa (build_skins_herois.py); escolha na tela do Infinito, guardada por herói ── */
@@ -33168,6 +33177,7 @@ vi.SCARPS = "sc_ancora"; vi.DAN = "tool_wrench";
   try { const c = this.scene?.classDef?.id; if (__hiMine(c) && Xt[i]?.type === "weapon" && Xt[i].classRequirement !== c) i = __hiWeap(c, t) } catch (e) {}
   return B0.call(this, i, t, sd) }}
 {const E0 = Ee; Ee = function (c, i) {
+  if (c === "SCARPS" && i?.type === "armor") return !1;        // p216.327: o capitão luta sem armadura (passiva Sem Armadura)
   if (__hiMine(c) && i?.type === "weapon") return i.classRequirement === c;
   if (i?.classRequirement && __hiMine(i.classRequirement)) return i.classRequirement === c;
   return E0.apply(this, arguments) }}
@@ -33392,6 +33402,109 @@ function __dnExo(S) {
 const __hiNoScrap = (S, sc, need) => { const P = S.player; S.effects?.floatText?.(P.x, P.y - 30, __hiL(`SUCATA INSUFICIENTE (${sc}/${need})`, `NOT ENOUGH SCRAP (${sc}/${need})`, `CHATARRA INSUFICIENTE (${sc}/${need})`), "#e08a5a", 9); S.audioRef?.play?.("sfx-event-refuse") };
 const __hiExoCost = S => Math.max(1, __HI_EXO - (__hiR(S, "td_bunker2") ? 2 : 0));
 
+/* ══ Capitão Scarps (p216.327): ataques fortes em área — Barril de Pólvora, Abordagem, Redemoinho de Âncora, Salva do
+   Navio. Passivas da classe: Sem Armadura (não veste armadura, +25% de dano), Sede de Sangue (abate cura 4% e dá 10 de
+   Fúria) e Fúria de Pirata (+30% de Fúria ganha) — as duas últimas e o dano ficam em herois-infinito-arvores.js. ══ */
+const __scFace = S => S.abilities?.facingDir?.() || { x: 1, y: 0 };
+const __scSfx = (S, k, v = .7) => { try { S.cache.audio.exists(k) && S.audioRef?.play?.(k, { volume: v }) } catch (e) {} };
+function __scAlvo(S, maxD, def) {   // inimigo mais perto à frente (ou um ponto à frente)
+  const P = S.player, f = __scFace(S); let best = null, bd = maxD * maxD;
+  for (const e of __etTargets(S)) { const dx = e.x - P.x, dy = e.y - P.y, d = dx * dx + dy * dy; if (d > bd || dx * f.x + dy * f.y < -12) continue; bd = d; best = e }
+  return best ? { x: best.x, y: best.y, e: best } : { x: P.x + f.x * def, y: P.y + f.y * def * .7 };
+}
+function __scPo(S, x, y, n, cols, sp = 40, up = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = sp * (.4 + Math.random() * .6), z = 2 + Math.random() * 3;
+  const p = S.add.rectangle(x, y, z, z, cols[i % cols.length]).setDepth(y + 80);
+  S.tweens.add({ targets: p, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .5 - up * Math.random(), alpha: 0, angle: 180, duration: 380 + Math.random() * 380, ease: "Quad.easeOut", onComplete: () => p.destroy() }) } }
+function __scFumaca(S, x, y, n, r) { for (let i = 0; i < n; i++) { const c = S.add.circle(x + (Math.random() - .5) * r, y - Math.random() * 8, 4 + Math.random() * 5, [0x5a5048, 0x3a3430, 0x7a7068][i % 3], .7).setDepth(y + 70);
+  S.tweens.add({ targets: c, y: c.y - 18 - Math.random() * 20, scale: 2.2, alpha: 0, duration: 700 + Math.random() * 500, ease: "Sine.easeOut", onComplete: () => c.destroy() }) } }
+function __scRachas(S, x, y, r, n = 7) {   // rachaduras no chão
+  const g = S.add.graphics().setDepth(3); g.lineStyle(2, 0x1a1410, .85);
+  for (let k = 0; k < n; k++) { let a = k / n * 6.283 + Math.random() * .5, px = x, py = y; g.beginPath(); g.moveTo(px, py);
+    for (let s = 0; s < 3; s++) { a += (Math.random() - .5) * .8; const l = r / 3 * (.7 + Math.random() * .6); px += Math.cos(a) * l; py += Math.sin(a) * l * .55; g.lineTo(px, py) } g.strokePath() }
+  g.fillStyle(0x1a1410, .35).fillEllipse(x, y, r * .7, r * .32);
+  S.tweens.add({ targets: g, alpha: 0, delay: 1200, duration: 900, onComplete: () => g.destroy() });
+}
+/* Barril de Pólvora: voa em arco, explode e deixa fogo no chão */
+function __scBarril(S, d) {
+  const P = S.player, t = __scAlvo(S, 180, 120), f = __scFace(S);
+  S.time.delayedCall(170, () => { if (!P.active) return;
+    const x0 = P.x + f.x * 12, gy0 = P.y + 2, b = S.add.image(x0, gy0 - 30, "scarps-fx-barril").setOrigin(.5).setScale(.85).setDepth(9000);
+    const sh = S.add.ellipse(x0, gy0, 16, 6, 0, .32).setDepth(2), o = { t: 0 }, L = Math.hypot(t.x - x0, t.y - gy0), dur = Math.max(300, Math.min(560, L * 3)), h = 34 + L * .22;
+    S.tweens.add({ targets: o, t: 1, duration: dur, onUpdate: () => { const k = o.t, x = x0 + (t.x - x0) * k, gy = gy0 + (t.y - gy0) * k;
+        b.setPosition(x, gy - 30 * (1 - k) - Math.sin(Math.PI * k) * h - 8).setAngle(k * 520 * Math.sign(f.x || 1)); sh.setPosition(x, gy).setScale(.6 + .5 * k);
+        Math.random() < .5 && __scPo(S, b.x + 3, b.y - 14, 1, [0xffd27a, 0xff8a3a], 8, 4) },
+      onComplete: () => { b.destroy(); sh.destroy(); const x = t.x, y = t.y;
+        __etBoom(S, x, y - 4, 80, d.damageMult ?? 2.6, 0xff8a3a, { ctx: "sc:barril", kb: 1.5 });
+        __scSfx(S, "sfx-explosion", .6); S.cameraSys?.shake?.(.008, 170);
+        __scPo(S, x, y - 8, 14, [0x6a4a2a, 0x8a6a3a, 0x4a3420], 70, 30); __scPo(S, x, y - 10, 16, [0xffd27a, 0xff6a2a, 0xffffff], 54, 20); __scFumaca(S, x, y, 9, 50); __scRachas(S, x, y, 46, 6);
+        __etZone(S, { x, y, r: 58, dur: 3, every: .5, depth: 3,
+          draw: (z, fd) => { const g = z.g.clear(), tm = S.time.now;
+            g.fillStyle(0x3a1408, .32 * fd).fillEllipse(z.x, z.y, z.r * 2, z.r);
+            for (let k = 0; k < 9; k++) { const a = k * .7 + tm / 900, rr = z.r * (.25 + (k % 3) * .25), fx = z.x + Math.cos(a) * rr, fy = z.y + Math.sin(a) * rr * .5, p = .6 + Math.sin(tm / 90 + k) * .4;
+              g.fillStyle(0xff6a1a, .55 * fd * p).fillEllipse(fx, fy - 4, 9, 12 * p); g.fillStyle(0xffd27a, .75 * fd * p).fillEllipse(fx, fy - 3, 4, 7 * p) }
+            Math.random() < .35 && __scPo(S, z.x + (Math.random() - .5) * z.r * 1.4, z.y + (Math.random() - .5) * z.r * .6, 1, [0xffb04a, 0xff6a1a], 6, 18) },
+          tick: z => { for (const e of __etTargets(S)) Math.hypot(e.x - z.x, (e.y - z.y) * 1.6) < z.r + 8 && __etHit(S, e, .35, { ctx: "sc:fogo", status: { key: "BURN", duration: 2 }, kb: 0 }) } }) } });
+  });
+}
+/* Abordagem: salto até os inimigos e âncora cravada no chão (área + atordoa) */
+function __scAbordagem(S, d) {
+  const P = S.player, t = __scAlvo(S, 170, 110), dx = t.x - P.x, dy = t.y - P.y, L = Math.hypot(dx, dy) || 1, dist = Math.max(0, Math.min(150, L - (t.e ? 16 : 0))), ms = 400;
+  __scPo(S, P.x, P.y + 2, 12, [0x8a7a64, 0x5a5048, 0xc8b89a], 30, 6);
+  if (dist > 8) { P.dashDir = { x: dx / L, y: dy / L }; P.dashTimer = ms / 1e3; P.dashSpeed = dist / (ms / 1e3) }
+  P.invuln = Math.max(P.invuln || 0, .55);
+  const sh = S.add.ellipse(P.x, P.y + 2, 22, 8, 0, .35).setDepth(2), tk = () => P.active && sh.setPosition(P.x, P.y + 2).setScale(.7 + .3 * Math.abs(Math.cos((S.time.now - t0) / ms * Math.PI))), t0 = S.time.now;
+  S.events.on("update", tk);
+  S.time.delayedCall(ms, () => { S.events.off("update", tk); sh.destroy(); if (!P.active) return; const f = __scFace(S), x = P.x + f.x * 16, y = P.y + 4;
+    __etBoom(S, x, y, 84, d.damageMult ?? 3, 0x8a7a64, { ctx: "sc:abordagem", stun: 1.2, kb: 1.4, text: __hiL("ABORDAGEM!", "BOARDING!", "¡ABORDAJE!") });
+    __scSfx(S, "sfx-boss-slam", .55); S.cameraSys?.shake?.(.011, 200); __scRachas(S, x, y, 70, 8);
+    __scPo(S, x, y, 26, [0x8a7a64, 0x5a5048, 0xc8b89a, 0x3a3430], 80, 26); __scFumaca(S, x, y, 7, 70);
+    const g = S.add.graphics().setDepth(y + 60), o = { r: 10, a: .9 };
+    S.tweens.add({ targets: o, r: 96, a: 0, duration: 420, ease: "Cubic.easeOut", onUpdate: () => g.clear().lineStyle(5, 0xc8b89a, o.a).strokeEllipse(x, y, o.r * 2, o.r).lineStyle(2, 0xffffff, o.a * .6).strokeEllipse(x, y, o.r * 1.7, o.r * .85), onComplete: () => g.destroy() });
+  });
+}
+/* Redemoinho de Âncora: 2 s girando a âncora na corrente, andando; 8 golpes em volta */
+function __scRedemoinho(S, d) {
+  const P = S.player, V = S.playerVisual, dur = 2000, t0 = S.time.now, R = 80; S.__scSpinEnd?.();
+  const an = S.add.image(P.x, P.y, "scarps-fx-ancora").setScale(.7), g = S.add.graphics(); let hits = 0, last = 0;
+  const end = () => { S.events.off("update", tk); an.destroy(); g.destroy(); S.__scSpinEnd = null };
+  const pos = (a, cx, cy) => [cx + Math.cos(a) * R * .8, cy + Math.sin(a) * R * .42];
+  const tk = () => { const k = S.time.now - t0; if (k >= dur || !P.active || P.dead) return end();
+    const a = k / 1e3 * 6.283 * 2.4 * (P.flipX ? -1 : 1), cx = P.x, cy = P.y - 8, [ax, ay] = pos(a, cx, cy), fd = Math.min(1, (dur - k) / 250, k / 120);
+    an.setPosition(ax, ay - 4).setRotation(a + 1.57).setDepth(ay + 40).setAlpha(fd);
+    g.clear().setDepth(cy + 30);
+    for (let j = 1; j <= 10; j++) { const [x1, y1] = pos(a - j * .14 * Math.sign(a || 1), cx, cy), [x2, y2] = pos(a - (j - 1) * .14 * Math.sign(a || 1), cx, cy);
+      g.lineStyle(7 - j * .55, j < 4 ? 0xe8e8f0 : 0x9a9aa6, (.55 - j * .05) * fd).lineBetween(x1, y1 - 4, x2, y2 - 4) }
+    g.fillStyle(0x6a6a72, .9 * fd); for (let c = 1; c <= 6; c++) g.fillCircle(cx + (ax - cx) * c / 7, cy - 6 + (ay - 4 - cy + 6) * c / 7, 1.6);
+    g.lineStyle(2, 0xc8b89a, .18 * fd).strokeEllipse(cx, cy + 10, R * 1.7, R * .8);
+    const Lr = V?.mk2Layout; if (V && Lr?.sk?.rows?.giro != null && (!V.__skA || V.__skA.e >= V.__skA.d - .05)) V.__skA = { row: Lr.sk.rows.giro, e: 0, d: .5 };
+    if (k - last > 70) { last = k; __scPo(S, P.x, P.y + 4, 2, [0x8a7a64, 0x5a5048], 26, 2) }
+    if (hits < 8 && k >= (hits + 1) * 240) { hits++;
+      for (const e of __etTargets(S)) if (Math.hypot(e.x - cx, (e.y - cy) * 1.5) < R + 12) { __etHit(S, e, d.damageMult ?? .9, { ctx: "sc:redemoinho", kb: .7 }); __scPo(S, e.x, e.y - 10, 4, [0xffffff, 0xd8d8d8, 0xffb060], 18, 6) }
+      hits % 2 && __scSfx(S, "sfx-warrior-whirlwind", .35) } };
+  S.events.on("update", tk); S.__scSpinEnd = end;
+}
+/* Salva do Navio: marca a área e 5 balas de canhão caem uma depois da outra */
+function __scSalva(S, d) {
+  const P = S.player, t = __scAlvo(S, 240, 140), cx = t.x, cy = t.y, R = 72;
+  const mk = S.add.graphics().setDepth(4), t0 = S.time.now, TOT = 450 + 5 * 280 + 300;
+  const tk = () => { const k = S.time.now - t0; if (k > TOT) return; const p = .6 + Math.sin(k / 90) * .3, fd = Math.min(1, (TOT - k) / 300, k / 150);
+    mk.clear().fillStyle(0x8a1a10, .12 * fd).fillEllipse(cx, cy, R * 2, R).lineStyle(2, 0xe04a3a, p * fd).strokeEllipse(cx, cy, R * 2, R);
+    for (let q = 0; q < 12; q++) { const a = q / 12 * 6.283 + k / 700; mk.lineStyle(3, 0xffb060, .7 * fd).lineBetween(cx + Math.cos(a) * R, cy + Math.sin(a) * R * .5, cx + Math.cos(a + .2) * R, cy + Math.sin(a + .2) * R * .5) } };
+  S.events.on("update", tk); S.time.delayedCall(TOT + 20, () => { S.events.off("update", tk); mk.destroy() });
+  try { S.effects.floatText(P.x, P.y - 52, __hiL("FOGO!", "FIRE!", "¡FUEGO!"), "#ffb060", 12) } catch (e) {}
+  const alvos = __etTargets(S).filter(e => Math.hypot(e.x - cx, (e.y - cy) * 2) < R + 10);
+  for (let i = 0; i < 5; i++) S.time.delayedCall(450 + i * 280, () => {
+    const e = alvos[i % Math.max(1, alvos.length)], ok = e && e.active && !e.dead && i < alvos.length + 1;
+    const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * R * .8, x = ok ? e.x : cx + Math.cos(a) * rr, y = ok ? e.y : cy + Math.sin(a) * rr * .5, F = 360;
+    const ring = S.add.ellipse(x, y, 4, 2, 0, .45).setDepth(3), ball = S.add.image(x + 40, y - 300, "scarps-fx-bala").setScale(1.05).setDepth(9100);
+    S.tweens.add({ targets: ring, width: 34, height: 13, duration: F, ease: "Quad.easeIn" });
+    S.tweens.add({ targets: ball, x, y: y - 6, scale: .72, duration: F, ease: "Quad.easeIn", onComplete: () => { ball.destroy(); ring.destroy();
+      __etBoom(S, x, y - 4, 50, d.damageMult ?? 2.4, 0xff8a3a, { ctx: "sc:salva", kb: 1.3 });
+      __scSfx(S, "sfx-explosion", .45); S.cameraSys?.shake?.(.007, 140); __scRachas(S, x, y, 34, 5);
+      __scPo(S, x, y - 6, 14, [0xffd27a, 0xff6a2a, 0x3a3430, 0xffffff], 50, 22); __scFumaca(S, x, y, 6, 30) } });
+  });
+}
+
 /* ── uso das habilidades deles ── */
 {const T0 = Yh.prototype.tryUse; Yh.prototype.tryUse = function (i) {
   const t = this.slots?.[i], d = t?.def, S = this.scene;
@@ -33416,6 +33529,8 @@ const __hiExoCost = S => Math.max(1, __HI_EXO - (__hiR(S, "td_bunker2") ? 2 : 0)
   if (d?.type === "dn-bomba") { S?.player && (S.playerVisual?.playCast?.(0xffd27a, 220), __dnBomb(S)); return }
   if (d?.type === "dn-constructo") { S?.player && (S.playerVisual?.playCast?.(0xffd27a, 300), __dnConstruct(S)); return }
   if (d?.type === "dn-exo") return;
+  const SCX = { "sc-barril": __scBarril, "sc-abordagem": __scAbordagem, "sc-redemoinho": __scRedemoinho, "sc-salva": __scSalva }[d?.type];
+  if (SCX) { try { S?.player && SCX(S, d) } catch (e) { console.warn("[scarps]", e) } return }
   return X0.apply(this, arguments) }}
 /* efeitos de âncora, vapor e faíscas (depois do golpe do jogo) */
 function __hiAfterUse(S, Y, d) {
@@ -33560,7 +33675,7 @@ function __hiSkinUI(B) {
 
 /* ══ Saves das versões p216.311–317: o herói estava na vaga de outro — passa para a classe dele ══ */
 const __HI_MIG = {
-  SCARPS: { flag: "depthgate:scarps:inf:", ab: { IAIJUTSU: "SC_ANCORA", KIAI: "SC_GRITO", MIKIRI: "SC_CASCO", KAZE_GIRI: "SC_ARRASTAO", TSUMUJI: "SC_CORRENTE", KAISHAKU: "SC_FURIA", ET_TSUBAME: "SC_ET_IDA", ET_PARRY: "SC_ET_BLOQUEIO", ET_QUAKE: "SC_ET_FUNDO", ET_IRON_WALL: "SC_ET_CASCO" } },
+  SCARPS: { flag: "depthgate:scarps:inf:", ab: { IAIJUTSU: "SC_ANCORA", KIAI: "SC_BARRIL", MIKIRI: "SC_ABORDAGEM", KAZE_GIRI: "SC_ARRASTAO", TSUMUJI: "SC_REDEMOINHO", KAISHAKU: "SC_FURIA", ET_TSUBAME: "SC_ET_IDA", ET_PARRY: "SC_ET_BLOQUEIO", ET_QUAKE: "SC_ET_FUNDO", ET_IRON_WALL: "SC_ET_CASCO" } },
   DAN: { flag: "depthgate:dan:inf:", ab: { IAIJUTSU: "DN_CHAVE", KIAI: "DN_GATLING", MIKIRI: "DN_CANHAO", KAZE_GIRI: "DN_CONSTRUCTO", TSUMUJI: "DN_VAPOR", KAISHAKU: "DN_EXO", ET_TSUBAME: "DN_ET_BUMER", ET_PARRY: "DN_ET_ESCUDO", ET_QUAKE: "DN_ET_SISMO", ET_IRON_WALL: "DN_ET_BUNKER" } },
 };
 function __hiMigrate() {
@@ -33581,6 +33696,12 @@ function __hiMigrate() {
   }
 }
 try { __hiMigrate() } catch (e) {}
+/* p216.327: habilidades novas do capitão — Grito, Casco e Redemoinho de Corrente dos saves viram Barril, Abordagem e Redemoinho */
+try { const MAPA = { SC_GRITO: "SC_BARRIL", SC_CASCO: "SC_ABORDAGEM", SC_CORRENTE: "SC_REDEMOINHO" };
+  for (const sl of ke) { const k = Wt("endless", sl), raw = localStorage.getItem(k); if (!raw || !/SC_(GRITO|CASCO|CORRENTE)/.test(raw)) continue;
+    try { const o = JSON.parse(raw); if (o?.player?.classId !== "SCARPS") continue;
+      const walk = x => { if (!x || typeof x !== "object") return; for (const q in x) typeof x[q] === "string" ? (MAPA[x[q]] && (x[q] = MAPA[x[q]])) : walk(x[q]) };
+      walk(o); localStorage.setItem(k, JSON.stringify(o)) } catch (e) {} } } catch (e) {}
 /* cartão do espaço salvo: o jogo calcula o pé num quadro de 128; as folhas deles são de 192 */
 {const S0 = $o.prototype.showSaveSelect; $o.prototype.showSaveSelect = function () {
   const r = S0.apply(this, arguments);
@@ -33605,10 +33726,10 @@ const __hiFury = S => S?.resource?.type === "fury" && (S.resource.current ?? 0) 
       __ETN("sd_casco", "p", 2, null, -1, 1, ["sd_rum"], "icon-scarps-casco", L("Casco Grosso", "Thick Hull", "Casco Grueso"), L("Com a Fúria em 50 ou mais, dano recebido −10 / 20%", "With Fury at 50 or more, damage taken −10 / 20%", "Con la Furia en 50 o más, daño recibido −10 / 20%")),
       __ETN("sd_mare", "p", 2, null, 1, 1, ["sd_rum"], "icon-scarps-mare", L("Pernas de Maré", "Sea Legs", "Piernas de Marea"), L("+6 / 12% de velocidade", "+6 / 12% speed", "+6 / 12% de velocidad")),
       __ETN("sd_bloq", "a", 2, null, -1.5, 2, ["sd_casco"], "icon-scarps-casco", L("Bloqueio de Âncora", "Anchor Block", "Bloqueo de Ancla"), L("Janela de 0,45 s: o golpe recebido é anulado e devolvido com uma pancada de âncora (+20 de Fúria); recarga 8 s (II: 6 s)", "0.45 s window: the incoming blow is negated and answered with an anchor smack (+20 Fury); cooldown 8 s (II: 6 s)", "Ventana de 0,45 s: el golpe recibido se anula y se devuelve con un golpe de ancla (+20 de Furia); recarga 8 s (II: 6 s)"), { ab: "SC_ET_BLOQUEIO" }),
-      __ETN("sd_grito", "p", 1, null, 1.5, 2, ["sd_mare", "ab:SC_GRITO"], "icon-scarps-grito", L("Grito Curativo", "Healing Roar", "Grito Curativo"), L("O Grito de Abordagem cura 15% da vida", "Boarding Roar heals 15% life", "El Grito de Abordaje cura un 15% de vida")),
+      __ETN("sd_grito", "p", 1, null, 1.5, 2, ["sd_mare", "ab:SC_ABORDAGEM"], "icon-scarps-grito", L("Grito de Vitória", "Victory Roar", "Grito de Victoria"), L("A Abordagem cura 15% da vida", "Boarding Leap heals 15% life", "El Abordaje cura un 15% de vida")),
       __ETN("sd_ferro", "p", 1, null, -1, 3, ["sd_bloq"], "icon-scarps-ancora", L("Pancada Atordoante", "Stunning Smack", "Golpe Aturdidor"), L("O contra-ataque do Bloqueio atordoa por 1,2 s", "The Block counter stuns for 1.2 s", "El contraataque del Bloqueo aturde 1,2 s")),
       __ETN("sd_lastro", "p", 2, null, 1, 3, ["sd_grito"], "icon-scarps-lastro", L("Lastro", "Ballast", "Lastre"), L("Dano de projéteis recebido −20 / 40%", "Projectile damage taken −20 / 40%", "Daño de proyectiles recibido −20 / 40%")),
-      __ETN("sd_tripul", "p", 1, null, 0, 4, ["sd_ferro", "sd_lastro"], "icon-scarps-papagaio", L("Tripulação Fiel", "Loyal Crew", "Tripulación Fiel"), L("Cada bloqueio e cada Grito de Abordagem dão um escudo de 10% da vida por 5 s", "Each block and each Boarding Roar grant a 10% life shield for 5 s", "Cada bloqueo y cada Grito de Abordaje dan un escudo del 10% de la vida durante 5 s")),
+      __ETN("sd_tripul", "p", 1, null, 0, 4, ["sd_ferro", "sd_lastro"], "icon-scarps-papagaio", L("Tripulação Fiel", "Loyal Crew", "Tripulación Fiel"), L("Cada bloqueio e cada Abordagem dão um escudo de 10% da vida por 5 s", "Each block and each Boarding Leap grant a 10% life shield for 5 s", "Cada bloqueo y cada Abordaje dan un escudo del 10% de la vida durante 5 s")),
       __ETN("sd_nauf", "top", 1, null, -1, 5, ["any:sd_ferro|sd_lastro"], "icon-scarps-leme", L("Não Afundo", "I Don't Sink", "No Me Hundo"), L("Uma vez por andar, um golpe mortal deixa você com 30% da vida e 2 s invulnerável", "Once per floor, a lethal blow leaves you at 30% life and 2 s invulnerable", "Una vez por piso, un golpe mortal te deja con el 30% de vida y 2 s invulnerable")),
       __ETN("sd_cferro", "top", 1, null, 1, 5, ["any:sd_ferro|sd_lastro"], "icon-scarps-casco", L("Casco de Ferro", "Iron Hull", "Casco de Hierro"), L("Ganha a ativa Casco de Ferro: −60% de dano por 4 s, e quem bate em você leva o troco", "Gain the Iron Hull active: −60% damage for 4 s, and attackers get hit back", "Obtienes la activa Casco de Hierro: −60% de daño durante 4 s, y quien te golpea recibe el golpe de vuelta"), { ab: "SC_ET_CASCO" }),
       __ETN("sd_n1", "nm", 5, null, -1, 6, [], "icon-scarps-lastro", L("Pele Curtida no Sal", "Salt-Cured Skin", "Piel Curtida en Sal"), L("Dano recebido ×0,88 por grau", "Damage taken ×0.88 per grade", "Daño recibido ×0,88 por grado")),
@@ -33716,7 +33837,7 @@ Object.assign(__ETAB, {
 /* depois das habilidades da classe */
 function __hiAfterCast(S, Y, d) {
   const P = S.player, id = d.id;
-  if (id === "SC_GRITO") { __hiR(S, "sd_grito") && P.heal(Math.max(1, Math.round(P.maxHp * .15))); __hiR(S, "sd_tripul") && __etShield(S, "tripul", P.maxHp * .1, 5, 0xe8b04a) }
+  if (id === "SC_ABORDAGEM") { __hiR(S, "sd_grito") && P.heal(Math.max(1, Math.round(P.maxHp * .15))); __hiR(S, "sd_tripul") && __etShield(S, "tripul", P.maxHp * .1, 5, 0xe8b04a) }
   if (id === "SC_ARRASTAO" && __hiR(S, "sa_arr")) S.time.delayedCall((d.durationMs ?? 170) + 60, () => { if (!P.active) return; S.effects.shockwaveRing(P.x, P.y, 60);
     for (const e of __etTargets(S)) if (Math.hypot(e.x - P.x, e.y - P.y) < 90) { __etPullTo(S, e, P.x, P.y, 420); __etStun(S, e, .5) } });
 }
@@ -33736,7 +33857,8 @@ function __hiAfterCast(S, Y, d) {
   if (!basic) m *= 1 + .12 * (__hiR(S, "sa_peso") + __hiR(S, "ta_torque"));
   if (__hiFury(S)) m *= 1 + .1 * __hiR(S, "sa_furia");
   m *= Math.pow(1.12, __hiR(S, "sa_n1") + __hiR(S, "ta_n1"));
-  if (S.__hiExoOn) m *= 1.2;                              // exoesqueleto: 20% mais forte que o herói
+  if (S.__hiExoOn) m *= 1.2;
+  if (c === "SCARPS") m *= 1.25;                          // Sem Armadura: o capitão só ataca                              // exoesqueleto: 20% mais forte que o herói
   if (o.critical) m *= Math.pow(1.15, __hiR(S, "sa_n2") + __hiR(S, "ta_n2"));
   if (m !== 1 && typeof o.amount === "number") o = { ...o, amount: Math.max(1, Math.round(o.amount * m)) };
   const r = A0.call(this, o);
@@ -33749,6 +33871,10 @@ function __hiAfterCast(S, Y, d) {
     }
     if ((t.dead || (t.hp ?? 1) <= 0) && !t.__hiK) { t.__hiK = 1; const P = S.player;
       const rum = __hiR(S, "sd_rum"); rum && P && P.heal(Math.max(1, Math.round(P.maxHp * .02 * rum)));
+      if (c === "SCARPS" && P && !P.dead) {               // Sede de Sangue: abate cura 4% e dá 10 de Fúria
+        P.heal(Math.max(1, Math.round(P.maxHp * .04))); S.resource?.gain?.(10);
+        for (let k = 0; k < 5; k++) { const q = S.add.rectangle(t.x + (Math.random() - .5) * 14, t.y - 14, 3, 3, k % 2 ? 0xc8202a : 0xff5a5a).setDepth(9e3);
+          S.tweens.add({ targets: q, x: P.x + (Math.random() - .5) * 10, y: P.y - 20, alpha: .2, duration: 380 + k * 50, ease: "Quad.easeIn", onComplete: () => q.destroy() }) } }
       if (c === "DAN" && __hiR(S, "ta_recicla") && Math.random() < .15) { const tot = __dnScrap(__dnScrap() + 1); S.effects.floatText(t.x, t.y - 30, __hiL(`+1 SUCATA (${tot})`, `+1 SCRAP (${tot})`, `+1 CHATARRA (${tot})`), "#c8b080", 8) } }
   } catch (e) {} finally { S.__hiIn = 0 }
   return r }}
@@ -33793,6 +33919,11 @@ function __hiAfterCast(S, Y, d) {
   try { const m = this.classDef?.id === "DAN" && __hiR(this, "td_manut"), P = this.player;
     if (m && P && !P.dead && (this.__dnT || []).some(t => t.alive)) { this.__hiMa = (this.__hiMa || 0) + P.maxHp * .004 * m * Math.min(.05, (dms || 16) / 1e3); if (this.__hiMa >= 1) { const n = Math.floor(this.__hiMa); this.__hiMa -= n; P.heal(n) } } } catch (e) {}
   return r }}
+/* Fúria de Pirata (+30% de Fúria ganha) e Sem Armadura (a armadura vestida vai para a mochila) */
+{const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments), S = this;
+  try { if (S.classDef?.id === "SCARPS") { const R0 = S.resource; if (R0?.gain && !R0.__scF) { R0.__scF = 1; const g0 = R0.gain; R0.gain = function (n) { return g0.call(this, R0.type === "fury" && n > 0 ? n * 1.3 : n) } }
+    S.time.delayedCall(60, () => { try { const I = S.inventory; I?.equipment?.armor && I.unequip("armor") } catch (e) {} }) } } catch (e) {}
+  return r }}
 window.__hiDbg = { fe, pe, Ps, ET: __ET, Ye, SPX: __SPX, Wt };   // testes (QA)
 /*__HEROISINFARV__*/
 /*__INVAJUSTES__*/
@@ -33802,13 +33933,15 @@ window.__hiDbg = { fe, pe, Ps, ET: __ET, Ye, SPX: __SPX, Wt };   // testes (QA)
      de lado. Heróis sem folha de direções continuam como estavam. */
 const __iaShield = c => { try { return !!Ee(c, { type: "shield", slot: "offhand", id: "wooden_shield" }) } catch (e) { return !0 } };
 {const R0 = Cd.prototype.refresh; Cd.prototype.refresh = function () {
-  let hide = !1;
-  try { const S = this.gs?.(), c = S?.classDef?.id; hide = !!c && !__iaShield(c);
-    for (const o of this.equipUi || []) { if (o.slotName !== "offhand") continue;
+  let H = new Set;   // espaços que a classe não usa: escudo (quem não usa escudo) e armadura (Capitão Scarps, p216.327)
+  try { const S = this.gs?.(), c = S?.classDef?.id;
+    if (c && !__iaShield(c)) H.add("offhand");
+    if (c) { let ok = !0; try { ok = !!Ee(c, { type: "armor", slot: "armor", id: "leather_armor" }) } catch (e) {} ok || H.add("armor") }
+    for (const o of this.equipUi || []) { if (o.slotName !== "offhand" && o.slotName !== "armor") continue; const hide = H.has(o.slotName);
       o.__x0 ??= o.pos.x; o.pos.x = hide ? -9999 : o.__x0;
       o.lab?.setVisible(!hide); hide ? o.zone?.disableInteractive?.() : o.zone?.setInteractive?.() } } catch (e) {}
   const r = R0.apply(this, arguments);
-  try { if (hide) for (const o of this.equipUi || []) if (o.slotName === "offhand") { o.icon?.setVisible(!1); o.lab?.setVisible(!1) } } catch (e) {}
+  try { if (H.size) for (const o of this.equipUi || []) if (H.has(o.slotName)) { o.icon?.setVisible(!1); o.lab?.setVisible(!1) } } catch (e) {}
   return r }}
 /* de frente na mochila: a regra das direções (hero-dirs.js) desenha o quadro parado da linha 0 quando __hd está marcado */
 {const E0 = Cd.prototype.ensurePreview; Cd.prototype.ensurePreview = function () {

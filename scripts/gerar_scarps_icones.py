@@ -21,7 +21,12 @@ I = {"ancora": "a heavy black iron ship anchor striking down with an orange impa
      "w-ouro": "a golden treasure anchor encrusted with red gems", "w-acorrentada": "an iron anchor attached to a long heavy chain",
      "papagaio": "a green and red pirate parrot head", "canhao": "a black ship cannon firing a cannonball with smoke",
      "leme": "a wooden ship steering wheel", "mare": "a dark blue ocean whirlpool wave",
-     "lastro": "a heavy canvas ballast sandbag tied with rope"}
+     "lastro": "a heavy canvas ballast sandbag tied with rope",
+     # p216.327: habilidades e passivas novas
+     "barril": "a wooden gunpowder barrel with a lit fuse exploding in orange fire", "salva": "three black cannonballs falling from the sky onto a red target mark",
+     "abordagem": "a pirate leaping down with an iron anchor smashing the ground, cracks and dust", "redemoinho": "an iron anchor whirling in a fast spinning circle with motion trails",
+     "semarmadura": "a torn open white pirate shirt over a muscular tattooed chest with a red sash", "sede": "a red blood drop with a small pirate skull inside",
+     "furia2": "a roaring bearded pirate face with a black eye patch, red rage aura"}
 def one(k):
     p = os.path.join(D, k + ".png")
     if os.path.exists(p): return k + " já existe"

@@ -96,7 +96,7 @@ def layout(tag, walk=None, run=None):
 # ── Capitão Scarps (folhas de 192 como estão) ──
 sb = Image.open(os.path.join(HD, "scarps-pack-body.png")).convert("RGBA")
 build("scarps-pack", frames(sb), grid(Image.open(os.path.join(HD, "scarps-pack-dirs.png")).convert("RGBA")), grid(Image.open(os.path.join(HD, "scarps-pack-sk.png")).convert("RGBA")))
-layout("scarps")
+layout("scarps", walk=list(range(39, 47)), run=list(range(47, 55)))
 
 # ── Dan: andar/correr novos ──
 db = frames(Image.open(os.path.join(HD, "dan-pack-body.png")).convert("RGBA"))

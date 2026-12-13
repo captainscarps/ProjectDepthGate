@@ -4,13 +4,15 @@
      de lado. Heróis sem folha de direções continuam como estavam. */
 const __iaShield = c => { try { return !!Ee(c, { type: "shield", slot: "offhand", id: "wooden_shield" }) } catch (e) { return !0 } };
 {const R0 = Cd.prototype.refresh; Cd.prototype.refresh = function () {
-  let hide = !1;
-  try { const S = this.gs?.(), c = S?.classDef?.id; hide = !!c && !__iaShield(c);
-    for (const o of this.equipUi || []) { if (o.slotName !== "offhand") continue;
+  let H = new Set;   // espaços que a classe não usa: escudo (quem não usa escudo) e armadura (Capitão Scarps, p216.327)
+  try { const S = this.gs?.(), c = S?.classDef?.id;
+    if (c && !__iaShield(c)) H.add("offhand");
+    if (c) { let ok = !0; try { ok = !!Ee(c, { type: "armor", slot: "armor", id: "leather_armor" }) } catch (e) {} ok || H.add("armor") }
+    for (const o of this.equipUi || []) { if (o.slotName !== "offhand" && o.slotName !== "armor") continue; const hide = H.has(o.slotName);
       o.__x0 ??= o.pos.x; o.pos.x = hide ? -9999 : o.__x0;
       o.lab?.setVisible(!hide); hide ? o.zone?.disableInteractive?.() : o.zone?.setInteractive?.() } } catch (e) {}
   const r = R0.apply(this, arguments);
-  try { if (hide) for (const o of this.equipUi || []) if (o.slotName === "offhand") { o.icon?.setVisible(!1); o.lab?.setVisible(!1) } } catch (e) {}
+  try { if (H.size) for (const o of this.equipUi || []) if (H.has(o.slotName)) { o.icon?.setVisible(!1); o.lab?.setVisible(!1) } } catch (e) {}
   return r }}
 /* de frente na mochila: a regra das direções (hero-dirs.js) desenha o quadro parado da linha 0 quando __hd está marcado */
 {const E0 = Cd.prototype.ensurePreview; Cd.prototype.ensurePreview = function () {
