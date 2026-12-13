@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.322",
+   "data": "12/12/2026",
+   "titulo": "Correções: armas e paredes",
+   "linhas": [
+    "Corrigido: a arma inicial do Dan (e do Capitão Scarps) se multiplicava ao vender, e a arma nova saía da mão sozinha.",
+    "Os personagens não entram mais por cima das paredes laterais.",
+    "Tirada a linha clara sem função na borda do topo das paredes."
+   ]
+  },
+  {
    "v": "p216.321",
    "data": "12/12/2026",
    "titulo": "Oficina do Dan e ajustes de interface",

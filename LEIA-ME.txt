@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.321 · cache ded-web-v6.40.6-sem-emoji)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.322 · cache ded-web-v6.40.7-paredes-armas)
+
+P216.322 — ARMA DO DAN/SCARPS NÃO SE MULTIPLICA; PAREDES SEM LINHA E POR CIMA DOS PERSONAGENS
+• herois-infinito.js: cada arma do Scarps e do Dan ganhou o golpe dela em oe (e vi.SCARPS/vi.DAN). Sem isso fi()
+  (ensureStartingWeapon) achava a arma "sem golpe", tirava da mão, guardava na mochila e criava outra Chave Inglesa —
+  a arma inicial se multiplicava e a arma nova saía da mão sozinha.
+• inventario-ajustes.js: topo das paredes laterais (quadros com chão à esquerda/direita) na profundidade 9000, por
+  cima dos personagens — o desenho (mais largo que o corpo) não entra mais na parede.
+• scripts/limpar_walltop.py: os quadros 1–15 das folhas tiles/walltop-*.png repetem o quadro 0 (sem a borda
+  pontilhada clara).
 
 P216.321 — SEM EMOJI, HERÓI DE FRENTE NA MOCHILA/SAVE, SEM VAGA DE ESCUDO À TOA, TEXTO DO ITEM E OFICINA DO DAN
 • sem-emoji.js (/*__SEMEMOJI__*/): todo texto do Phaser passa por __semEmoji antes de desenhar — ▶◀ viram ►◄, ✔/✅ ✓,

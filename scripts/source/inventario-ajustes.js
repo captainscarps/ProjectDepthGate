@@ -29,3 +29,12 @@ function __iaFront(sc, sp, tries = 0) {
   try { const walk = L => { for (const o of L || []) { o.list && walk(o.list); o.type === "Sprite" && /^mk4b-/.test(o.texture?.key || "") && __iaFront(this, o) } };
     walk(this.subPanel?.list) } catch (e) {}
   return r }}
+/* ══ Paredes (p216.322) ══════════════════════════════════════════════════════════════════════════════════════════════
+   O topo das paredes laterais (com chão à esquerda ou à direita) fica por cima dos personagens: o desenho do herói ou
+   do inimigo, mais largo que o corpo, não entra mais "por cima" da parede. A borda pontilhada do topo das paredes
+   (linha clara sem função) foi tirada das folhas walltop-*.png (scripts/limpar_walltop.py). */
+function __iaWallTops(S) {
+  try { for (const o of S.children.list) { if (o.type !== "Image" || !/^walltop-/.test(o.texture?.key || "")) continue;
+    const f = +o.frame?.name; if (f & 10) o.setDepth(9e3) } } catch (e) {}
+}
+{const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { __iaWallTops(this); this.time.delayedCall(50, () => __iaWallTops(this)) } catch (e) {} return r }}

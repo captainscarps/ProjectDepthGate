@@ -155,6 +155,16 @@ const __HI_POOL = { SCARPS: [["sc_ancora", "sc_cutelo", "sc_gancho", "sc_arpao"]
   DAN: [["tool_wrench", "tool_rivet", "tool_pipe", "tool_spanner"], ["built_gauntlet", "built_saw", "built_piston", "built_shock"]] };
 const __hiWeap = (c, rar) => { const P = __HI_POOL[c], hi = bt[rar] && bt.RARE && bt[rar].order >= bt.RARE.order, pool = hi && Math.random() < .6 ? P[1] : P[0]; return pool[Math.floor(Math.random() * pool.length)] };
 xh.SCARPS = "sc_ancora"; xh.DAN = "tool_wrench";
+/* p216.322: golpe de cada arma (a arma vem desenhada no herói). Sem isto o jogo achava a arma "sem golpe", tirava da
+   mão, guardava na mochila e dava outra arma inicial — a Chave Inglesa se multiplicava e a arma nova saía da mão. */
+for (const [id, w] of Object.entries(__HI_W)) {
+  const sc = w[0] === "SCARPS", heavy = (w[5].damage || 0) >= 6;
+  oe[id] = { texture: null, grip: { x: 8, y: 3, originX: .15, originY: .5 }, baseAngle: -20,
+    anim: sc ? { windupMs: heavy ? 260 : 210, hitMs: 100, recoveryMs: heavy ? 190 : 160 } : { windupMs: heavy ? 210 : 170, hitMs: 90, recoveryMs: 150 },
+    poses: { windup: { weaponAngle: -130, armAngle: -70, bodyLean: -3 }, hit: { weaponAngle: 80, armAngle: 55, bodyLean: 4 }, recovery: { weaponAngle: -20, armAngle: 0, bodyLean: 0 } },
+    hitbox: sc ? { rangeBonus: 8 + (w[5].attackRangeAdd ? 6 : 0), widthBonus: 14 } : { rangeBonus: 4, widthBonus: 10 }, effect: "heavy", sound: "sfx-weapon-axe", delivery: "melee" };
+}
+vi.SCARPS = "sc_ancora"; vi.DAN = "tool_wrench";
 {const B0 = Bh.prototype.makeItem; Bh.prototype.makeItem = function (i, t, sd) {
   try { const c = this.scene?.classDef?.id; if (__hiMine(c) && Xt[i]?.type === "weapon" && Xt[i].classRequirement !== c) i = __hiWeap(c, t) } catch (e) {}
   return B0.call(this, i, t, sd) }}
