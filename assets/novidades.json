@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.333",
+   "data": "13/12/2026",
+   "titulo": "Cidade das Engrenagens com acabamento",
+   "linhas": [
+    "O herói ficou maior em relação ao cenário da Cidade das Engrenagens.",
+    "Ruas e pátios novos com a mesma pedra das cenas, sem emendas tortas; trilhos e vagões do mesmo tamanho em todo o caminho.",
+    "Sem bordas brancas nas árvores, prédios e objetos.",
+    "Agora dá para passar por dentro do arco da praça e do portão da fábrica, e o herói fica atrás de postes, prédios e árvores quando passa por trás deles.",
+    "Colisão revista em todo o cenário, junto com a escala nova."
+   ]
+  },
+  {
    "v": "p216.332",
    "data": "13/12/2026",
    "titulo": "Novo portal: Cidade das Engrenagens",

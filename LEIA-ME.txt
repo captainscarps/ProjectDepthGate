@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.332 · cache ded-web-v6.41.7-engrenagens)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.333 · cache ded-web-v6.41.8-engrenagens2)
+
+P216.333 — CIDADE DAS ENGRENAGENS REFEITA (ACABAMENTO, ESCALA, PASSAR POR TRÁS)
+• Escala 0,625 (1 bloco = 51,2 px da arte, cena = 30×20 blocos): o herói fica maior em relação ao cenário. Mundo 85×60.
+• Chão das áreas montadas por retalhos do chão das próprias cenas (engrenagem_quilt.py: image quilting com corte de menor
+  erro; só janelas limpas da praça e do pátio, sem degraus/sombras) — mesma pedra, mesmo tamanho. Grama idem.
+• Trilho e vagões recortados da cena da fábrica (mesmo tamanho, mesma altura); a linha segue para o leste e some no mato.
+  Sem curvas soltas.
+• Recortes das folhas sem franja branca (engrenagem_cut.py: erosão de 1 px, borda clara trocada pela cor de dentro,
+  buracos de fundo dentro das peças removidos).
+• Peças "da frente" (egf-*, meta.front, profundidade = base): arco da praça, portão da fábrica (com o vão vazado), postes,
+  chafariz, barraca, tenda, prédios, árvores e objetos das áreas montadas — o herói passa por trás e por dentro dos arcos.
+  Recorte das cenas com GrabCut + vãos e reforços manuais (FRENTE_CENA).
+• Colisão: as paredes das cenas viram máscara em px e depois blocos (metade coberta = parede); vão do arco = 2 blocos,
+  portão = 3; os objetos montados têm pé sólido calculado pelo tamanho do desenho; portas achadas na grade.
+• Rua: estrada com a largura do portão, largo no meio e afunilando até o vão do arco; arbustos e árvores nas costuras.
 
 P216.332 — CIDADE DAS ENGRENAGENS (CENÁRIO STEAMPUNK, 11º PORTAL DO REFÚGIO)
 • Arte do Rafael (scripts/art-src/engrenagem: três cenas e três folhas). scripts/build_engrenagem_map.py monta o mapa

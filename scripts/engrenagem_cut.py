@@ -20,9 +20,9 @@ def _prep(k):
     border = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])
     mask = (~(np.isin(lab, border) & (bg > 0))).astype(np.uint8)
     # buracos de fundo presos dentro das peças (entre canos, sob a máquina): brancos grandes também saem
-    nb, lb, sb, _ = cv2.connectedComponentsWithStats(((bg > 0) & (mask > 0)).astype(np.uint8), connectivity=4)
+    nb, lb, sb, _ = cv2.connectedComponentsWithStats(((d < 34) & (sat < 16) & (mask > 0)).astype(np.uint8), connectivity=4)
     for j in range(1, nb):
-        if sb[j, 4] >= 50: mask[lb == j] = 0
+        if sb[j, 4] >= 60: mask[lb == j] = 0
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     n2, lab2, st, _ = cv2.connectedComponentsWithStats(mask, 8)
     boxes = [(int(x), int(y), int(w), int(h), i) for i, (x, y, w, h, ar) in enumerate(st) if i > 0 and ar >= 120]
@@ -33,5 +33,17 @@ def peca(k, i, so_componente=False, box=None):
     if box is None: x, y, w, h, li = boxes[i]
     else: x, y, w, h = box; li = None
     m = (lab[y:y + h, x:x + w] == li) if (so_componente and li) else (mask[y:y + h, x:x + w] > 0)
-    out = np.dstack([rgb[y:y + h, x:x + w], (m * 255).astype(np.uint8)])
+    m = m.astype(np.uint8)
+    if k in ("A", "B"): m = cv2.erode(m, np.ones((3, 3), np.uint8))           # tira a franja branca do recorte
+    c = rgb[y:y + h, x:x + w].copy()
+    # cor das bordas sem branco: os pixels de borda (mais claros que o vizinho de dentro) recebem a cor de dentro
+    inner = cv2.erode(m, np.ones((3, 3), np.uint8)); edge = (m > 0) & (inner == 0)
+    if edge.any():
+        filled = cv2.inpaint(c, ((inner == 0)).astype(np.uint8), 2, cv2.INPAINT_TELEA)
+        lum = c.astype(int).sum(-1); fl = filled.astype(int).sum(-1)
+        rep = edge & (lum > fl + 60)
+        c[rep] = filled[rep]
+    # fundo transparente com a cor do vizinho (sem branco vazando ao redimensionar)
+    c = np.where(m[..., None] > 0, c, cv2.inpaint(c, (m == 0).astype(np.uint8), 3, cv2.INPAINT_TELEA))
+    out = np.dstack([c, (m * 255).astype(np.uint8)])
     return Image.fromarray(out, "RGBA")

@@ -1,6 +1,6 @@
-/* ══ p216.332: Cidade das Engrenagens — cenário Steampunk (11º portal do Refúgio) ════════════════════════════════════
+/* ══ p216.333: Cidade das Engrenagens — cenário Steampunk (11º portal do Refúgio) ════════════════════════════════════
    O mapa é pintado (scripts/build_engrenagem_map.py → assets/pixel-art/engrenagem/egb-<x>-<y>.png, pedaços de 512 px
-   desenhados com escala 0,75: a arte das cenas aparece na resolução original). A fase em si (salas, paredes, portas,
+   desenhados com escala 0,625; o que fica em pé vem em peças egf-* desenhadas por cima do herói pela altura). A fase em si (salas, paredes, portas,
    chefe) entra no bundle por scripts/patch_engrenagem.py. Aqui:
    • carrega os pedaços só quando a fase é a das Engrenagens e os desenha no lugar do chão de blocos;
    • a porta grande da fábrica leva ao Salão da Fornalha (e o portão do salão traz de volta, fora da luta com o chefe);
@@ -13,7 +13,8 @@ const __egOn = S => (S.level?.id ?? S.dungeon?.level?.id) === __EG.id && !S.isEn
     if (lv === __EG.id && !D.endless) { const L = this.load, op = L.path; L.setPath("");
       for (const k of ["eg-thorn-h", "eg-thorn-v"]) this.textures.exists(k) || L.image(k, `assets/pixel-art/engrenagem/${k}.png`);
       const addChunks = () => { const M = this.cache.json.get(__EG.meta); if (!M) return;
-        for (const [x, y] of M.have) { const k = `egb-${x}-${y}`; this.textures.exists(k) || L.image(k, `assets/pixel-art/engrenagem/${k}.png`) } };
+        for (const [x, y] of M.have) { const k = `egb-${x}-${y}`; this.textures.exists(k) || L.image(k, `assets/pixel-art/engrenagem/${k}.png`) }
+        for (const k of new Set(M.front.map(f => f[2]))) this.textures.exists(k) || L.image(k, `assets/pixel-art/engrenagem/${k}.png`) };
       if (this.cache.json.exists(__EG.meta)) addChunks();
       else { L.once("filecomplete-json-" + __EG.meta, addChunks); L.json(__EG.meta, "assets/pixel-art/engrenagem/egb-meta.json") }
       L.setPath(op) } } catch (e) { console.warn("[engrenagem]", e) }
@@ -25,6 +26,8 @@ function __egBaked(B) {
   B.groundLayer?.setVisible?.(!1); d.cameras.main.setBackgroundColor(M.bg);
   const Z = M.chunk * M.scale;
   for (const [x, y] of M.have) d.textures.exists(`egb-${x}-${y}`) && d.add.image(x * Z, y * Z, `egb-${x}-${y}`).setOrigin(0).setScale(M.scale).setDepth(-2);
+  // o que fica em pé (arcos, portões, postes, árvores, prédios): por cima do herói quando ele passa por trás
+  for (const [x, y, k] of M.front) d.textures.exists(k) && d.add.image(x, y, k).setOrigin(.5, 1).setScale(M.scale).setDepth(y);
   try { __egFx(d, M) } catch (e) { console.warn("[engrenagem fx]", e) }
   return !0;
 }
@@ -81,14 +84,14 @@ function __egGo(S, inside) {
 {const C0 = Sd.prototype.create; Sd.prototype.create = function (...a) { const r = C0.apply(this, a);
   try { if (__egOn(this) && this.cache.json.get(__EG.meta)) {
     const S = this, M = S.cache.json.get(__EG.meta);
-    __egArea(S, S.player.x < 37 * 32);
+    __egArea(S, S.player.x < 32 * 32);
     const hint = S.add.text(M.door[0], M.door[1] - 58, "", { fontFamily: "'Courier New', monospace", fontSize: "8px", fontStyle: "bold", color: "#ffd98a", stroke: "#1a0e06", strokeThickness: 3, align: "center" }).setOrigin(.5, 1).setDepth(9e3).setAlpha(0);
     hint.setText(__L3("FÁBRICA — entre pela porta", "FACTORY — go through the door", "FÁBRICA — entra por la puerta"));
     const U = () => { const P = S.player; if (!P?.active || P.dead || S.__egBusy || S.uiOpen) return;
       const dx = P.x - M.door[0], dy = P.y - M.door[1];
       hint.setAlpha(!S.__egIn && Math.abs(dx) < 70 && dy > -10 && dy < 110 ? 1 : 0);
       if (!S.__egIn && Math.abs(dx) < 30 && dy < 12 && dy > -30) __egGo(S, !0);
-      else if (S.__egIn && Math.abs(P.x - M.inside[0]) < 52 && P.y > M.inside[1] + 22) {
+      else if (S.__egIn && Math.abs(P.x - M.inside[0]) < 52 && P.y > M.inside[1] + 40) {
         const b = S.boss; if (b && b.active && !b.dead) return;            // durante a luta com o chefe não dá para sair
         __egGo(S, !1) } };
     S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
