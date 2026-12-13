@@ -58,6 +58,38 @@ SOL = {
          (26, 17, 30, 20), (31, 17, 33, 20), (14, 19, 14, 20), (20, 19, 20, 20)]],
 }
 
+# ───────────── colisão fina (p216.336): traçada em cima da arte de cada cena, em px da cena ─────────────
+# ANDA: retângulos andáveis (x0, y0, x1, y1); BLOQ: obstáculos — ("r", x0, y0, x1, y1) ou ("e", cx, cy, rx, ry), sempre
+# a BASE do objeto (onde ele toca o chão), porque o corpo do herói é um quadrado de 18 px nos pés.
+ANDA = {
+ "city": [(795, 0, 898, 262), (690, 250, 1240, 742), (280, 388, 700, 742), (1235, 520, 1440, 742), (187, 742, 430, 840),
+          (205, 838, 305, 1024), (765, 738, 875, 885), (760, 880, 830, 1024), (1142, 728, 1206, 1000), (995, 796, 1215, 886)],
+ "ext": [(130, 548, 1536, 768), (768, 505, 1536, 548), (850, 488, 940, 520), (667, 760, 793, 1024)],
+ "int": [(90, 185, 1460, 892)],
+}
+BLOQ = {
+ "city": [("e", 852, 550, 140, 92), ("r", 1000, 318, 1186, 412), ("r", 660, 365, 700, 428), ("r", 530, 585, 576, 652),
+          ("r", 1088, 585, 1132, 648), ("r", 545, 300, 640, 386), ("r", 447, 382, 507, 422), ("r", 1180, 290, 1242, 372),
+          ("r", 1120, 240, 1340, 272), ("r", 1200, 560, 1412, 688), ("r", 1172, 645, 1238, 720), ("r", 1405, 610, 1458, 674),
+          ("r", 1342, 700, 1398, 742), ("r", 880, 728, 1142, 796), ("r", 1206, 728, 1440, 796), ("r", 925, 695, 990, 735),
+          ("r", 993, 668, 1050, 742), ("r", 488, 660, 742, 742), ("r", 100, 512, 432, 756), ("r", 415, 600, 470, 712),
+          ("r", 1235, 495, 1536, 542), ("r", 320, 784, 432, 846), ("r", 178, 830, 207, 950), ("r", 303, 830, 335, 950),
+          ("r", 995, 796, 1062, 856), ("r", 1130, 735, 1142, 796), ("r", 1206, 735, 1218, 796), ("r", 1130, 886, 1142, 1000), ("r", 1206, 886, 1218, 1000), ("r", 868, 725, 910, 885),
+          ("r", 230, 360, 285, 420), ("r", 640, 240, 700, 262), ("r", 438, 520, 500, 600), ("r", 965, 256, 1010, 300)],
+ "ext": [("r", 0, 505, 130, 900), ("r", 100, 556, 432, 768), ("r", 440, 606, 582, 708), ("r", 562, 636, 632, 708),
+         ("r", 452, 500, 672, 602), ("r", 716, 640, 772, 716), ("r", 1193, 598, 1492, 642), ("r", 1038, 505, 1110, 562),
+         ("r", 1160, 662, 1536, 800), ("r", 380, 760, 460, 830), ("r", 600, 740, 667, 1024), ("r", 793, 740, 870, 1024),
+         ("r", 0, 0, 1536, 488), ("r", 0, 488, 850, 505), ("r", 940, 488, 1536, 505)],
+ "int": [("r", 90, 90, 400, 365), ("r", 423, 183, 517, 277), ("r", 556, 150, 992, 385), ("r", 527, 428, 1066, 545),
+         ("r", 90, 378, 392, 642), ("r", 85, 555, 148, 684), ("r", 78, 652, 382, 712), ("r", 92, 655, 142, 905),
+         ("r", 196, 705, 404, 866), ("r", 126, 745, 186, 834), ("r", 598, 818, 644, 892), ("r", 876, 818, 924, 892),
+         ("r", 1192, 468, 1362, 658), ("r", 1128, 652, 1448, 716), ("r", 1408, 655, 1448, 875), ("r", 1150, 575, 1186, 716),
+         ("r", 1383, 528, 1442, 648), ("r", 1336, 702, 1415, 895), ("r", 1088, 745, 1288, 884), ("r", 1012, 178, 1268, 368),
+         ("r", 1282, 148, 1445, 288), ("r", 1398, 85, 1462, 645), ("r", 1118, 416, 1448, 478), ("r", 1124, 416, 1186, 515),
+         ("r", 300, 140, 390, 365), ("r", 990, 180, 1015, 250), ("r", 1262, 180, 1290, 300)],
+}
+
+
 # peças "da frente" recortadas das cenas (retângulo em px da cena, linha da base em px): o herói passa por trás
 FRENTE_CENA = {
  "city": [((740, 36, 1010, 250), 238, [(795, 152, 898, 250)], [(742, 95, 790, 240), (902, 95, 950, 240)]),
@@ -73,6 +105,9 @@ FRENTE_CENA = {
 def cena_img(k):
     im = Image.open(os.path.join(A, CENAS[k][0])).convert("RGBA")
     if k == "ext": im = abrir_fabrica(im)
+    if k == "city":                                                   # abertura no guarda-corpo, em cima da escada do píer
+        im = im.copy(); rampa = im.crop((1142, 820, 1206, 890))
+        im.paste(rampa, (1142, 730)); im.paste(rampa.crop((0, 0, 64, 20)), (1142, 800))
     return im
 
 
@@ -123,6 +158,7 @@ class Mapa:
         s.can = Image.new("RGBA", (W, H), (10, 8, 10, 255))
         s.g = np.ones((ROWS, COLS), np.uint8)
         s.front = []            # (x_px, base_px, img, nome)
+        s.foot = []             # bases sólidas dos objetos montados (x0, y0, x1, y1) px do mundo
         s.tex = {}
 
     def frente(s, img, x, base, nome):
@@ -136,6 +172,7 @@ class Mapa:
         else: s.can.alpha_composite(im, (int(x - im.width / 2), int(y - im.height)))
         if pe:
             fw, fh = im.width * pe[0], max(K * .6, im.height * pe[1])
+            s.foot.append((x - fw / 2, y - fh, x + fw / 2, y - 2))
             c0, c1 = int((x - fw / 2) / K + .25), int((x + fw / 2) / K - .25)
             r0, r1 = int((y - fh) / K + .3), int((y - 1) / K)
             s.g[max(0, r0):r1 + 1, max(0, c0):c1 + 1] = 1
@@ -249,8 +286,8 @@ def montar_rua(M):
     # estrada com a largura do portão da fábrica (176 px) e do vão do arco da praça; largo no meio
     for yy in range(Hp):
         t = yy / Hp
-        cx = 730 if yy < 230 else (770 if yy < 560 else 770 - (yy - 560) / (Hp - 560) * 14)
-        hw = 95 if yy < Hp - 160 else 95 - (yy - (Hp - 160)) / 160 * 27      # afunila até a calçada da praça (689–824)
+        cx = 730 if yy < 230 else (770 if yy < 560 else 770 + (yy - 560) / (Hp - 560) * 76)
+        hw = 95 if yy < Hp - 160 else 95 - (yy - (Hp - 160)) / 160 * 44      # afunila até o vão do arco da praça (795–898)
         mk[yy, int(cx - hw):int(cx + hw)] = 1
     cv2.ellipse(mk, (770, 395), (560, 165), 0, 0, 360, 1, -1)
     cob = casar(chao("cob", Wp, Hp, 21), REF_COB()); gra = (chao("gra", Wp, Hp, 22) * .88).astype(np.uint8)
@@ -262,7 +299,7 @@ def montar_rua(M):
     cob[Hp - 260:] = (cob[Hp - 260:] * (1 - wm) + arco * wm).astype(np.uint8)
     M.can.paste(Image.fromarray(juntar(cob, gra, mk, 23)), (X0, Y0))
     walk = cv2.resize(mk.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) > .55
-    M.g[y0:y0 + h, x0:x0 + w] = 1 - walk
+    M.g[y0:y0 + h, x0:x0 + w] = 1 - walk; M.mk_rua = mk
     fenda(M.can, 1 - M.g, *FENDAS[0])
     L = lambda c, r: (X0 + c * K, Y0 + r * K)
     # casas e oficinas viradas para o largo (bases na beirada do largo)
@@ -291,10 +328,11 @@ def montar_trilhos(M):
                 ref_cena("ext", [(1180, 470, 1536, 590), (1180, 650, 1536, 690)]), .9); gra = (chao("gra", Wp, Hp, 32) * .88).astype(np.uint8)
     M.can.paste(Image.fromarray(juntar(cob, gra, mk, 33)), (X0, Y0))
     walk = cv2.resize(mk.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) > .55
-    M.g[y0:y0 + h, x0:x0 + w] = 1 - walk
+    M.g[y0:y0 + h, x0:x0 + w] = 1 - walk; M.mk_tri = mk
     # linha de trilho que vem do pátio da fábrica (mesma altura) até a plataforma de carga
     tr = trilho(Wp); M.can.alpha_composite(tr, (X0, Y0 + 590))          # segue para o leste, some no mato
     M.can.alpha_composite(vagoes(), (X0 + 300, Y0 + 548))
+    M.foot.append((X0 + 300, Y0 + 596, X0 + 574, Y0 + 650))                # vagões em cima do trilho
     fenda(M.can, 1 - M.g, *FENDAS[3])
     L = lambda c, r: (X0 + c * K, Y0 + r * K)
     M.objeto("B", 5, *L(14.3, 5.6), sc=1.35, pe=(.86, .4))             # galpão
@@ -454,6 +492,51 @@ def portas(g):
     return D
 
 
+CEL = 8 / SC                                    # célula fina: 8 px do jogo = 12,8 px da arte
+
+
+def colisao(M):
+    """andável em px da arte para o mundo todo → (g grosso 32 px, células finas 8 px, retângulos sólidos em px do jogo)"""
+    Wm = np.zeros((H, W), np.uint8)
+    for k, (_, X, Y) in CENAS.items():
+        ox, oy = px(X), px(Y); loc = np.zeros((1024, 1536), np.uint8)
+        for x0, y0, x1, y1 in ANDA[k]: loc[int(y0):int(y1), int(x0):int(x1)] = 1
+        for o in BLOQ[k]:
+            if o[0] == "r": loc[int(o[2]):int(o[4]), int(o[1]):int(o[3])] = 0
+            else: cv2.ellipse(loc, (int(o[1]), int(o[2])), (int(o[3]), int(o[4])), 0, 0, 360, 0, -1)
+        Wm[oy:oy + 1024, ox:ox + 1536] = np.maximum(Wm[oy:oy + 1024, ox:ox + 1536], loc)
+    for (x0, y0, w, h), mk in ((RUA, M.mk_rua), (TRI, M.mk_tri)):
+        X0, Y0 = px(x0), px(y0); m = cv2.dilate(mk.astype(np.uint8), np.ones((70, 70), np.uint8))      # beirada de grama de ~35 px
+        Wm[Y0:Y0 + m.shape[0], X0:X0 + m.shape[1]] = np.maximum(Wm[Y0:Y0 + m.shape[0], X0:X0 + m.shape[1]], m)
+    for x0, y0, x1, y1 in M.foot: Wm[max(0, int(y0)):int(y1), max(0, int(x0)):int(x1)] = 0
+    # árvores, arbustos e pedras das áreas montadas: tronco/base sólido
+    for x, base, im, nome in M.front:
+        if nome.startswith("c"): continue
+        a = np.asarray(im)[..., 3] > 0; ys, xs = np.nonzero(a)
+        if not len(ys): continue
+        bw = (xs.max() - xs.min()) * .55; bh = max(16, im.height * .2)
+        Wm[max(0, int(base - bh)):int(base), max(0, int(x - bw / 2)):int(x + bw / 2)] = 0
+    nx, ny = int(round(W / CEL)), int(round(H / CEL))
+    cel = (cv2.resize(Wm.astype(np.float32), (nx, ny), interpolation=cv2.INTER_AREA) < .55).astype(np.uint8)
+    g = cel[:ROWS * 4, :COLS * 4].reshape(ROWS, 4, COLS, 4).min(axis=(1, 3)).astype(np.uint8)
+    rest = cel.copy()
+    for r in range(ROWS):
+        for c in range(COLS):
+            if g[r, c]: rest[r * 4:r * 4 + 4, c * 4:c * 4 + 4] = 0
+    rects, used = [], np.zeros_like(rest)
+    for r in range(rest.shape[0]):
+        c = 0
+        while c < rest.shape[1]:
+            if rest[r, c] and not used[r, c]:
+                c0 = c
+                while c < rest.shape[1] and rest[r, c] and not used[r, c]: c += 1
+                r1 = r + 1
+                while r1 < rest.shape[0] and rest[r1, c0:c].all() and not used[r1, c0:c].any(): r1 += 1
+                used[r:r1, c0:c] = 1; rects.append([c0 * 8, r * 8, (c - c0) * 8, (r1 - r) * 8])
+            else: c += 1
+    return g, cel, rects, Wm
+
+
 def main():
     M = Mapa()
     mundo_cenas(M)
@@ -463,14 +546,14 @@ def main():
     # caminhos atravessando as costuras sem linha reta (o calçamento da cena continua dentro da área montada)
     # praça → rua: a cor da estrada vai virando a da calçada da cena (sombreada pelas árvores) até a costura,
     # e as pedras da cena sobem um pouco por cima, com borda irregular
-    a = np.asarray(M.can.convert("RGB")).astype(np.float32); y, xa, xb = px(40), px(35) + 640, px(35) + 990
-    ref = a[y + 2:y + 34, px(35) + 700:px(35) + 930].reshape(-1, 3)
+    a = np.asarray(M.can.convert("RGB")).astype(np.float32); y, xa, xb = px(40), px(35) + 720, px(35) + 990
+    ref = a[y + 2:y + 34, px(35) + 800:px(35) + 895].reshape(-1, 3)
     D = 320; reg = a[y - D:y, xa:xb]; flat = reg.reshape(-1, 3)
     m0, s0 = flat.mean(0), flat.std(0) + 1e-3; tgt = (reg - m0) / s0 * ref.std(0) + ref.mean(0)
     wgt = (np.linspace(0, 1, D) ** 1.6)[:, None, None]
     a[y - D:y, xa:xb] = reg * (1 - wgt) + tgt * wgt
     # a cena tem uma linha escura na borda de cima: no caminho, troca as primeiras linhas por pedras de logo abaixo
-    pa, pb = px(35) + 684, px(35) + 812
+    pa, pb = px(35) + 797, px(35) + 896
     a[y:y + 14, pa:pb] = a[y + 22:y + 36, pa:pb]
     # as pedras da cena sobem por cima da estrada, com borda de cima irregular em pedra inteira (sem pontilhado)
     D2 = 70; src = a[y + 14:y + 14 + D2, pa:pb][::-1]; wd = pb - pa; rs = np.random.RandomState(7)
@@ -495,7 +578,7 @@ def main():
     M.can = Image.fromarray(a.clip(0, 255).astype(np.uint8))
     M.can = M.can.convert("RGBA"); tr = trilho(px(20)); M.can.alpha_composite(tr, (px(65), px(5) + 590))  # o trilho por cima da ponte
     emenda_suave(M)
-    mata(M, px(40), px(35), px(65), [(px(35) + 700, px(35) + 930)], 41)
+    mata(M, px(40), px(35), px(65), [(px(35) + 760, px(35) + 935)], 41)
     mata(M, px(25), px(35), px(65), [(px(35) + 630, px(35) + 830)], 42)
     mata(M, px(65), px(5), px(5) + 440, [], 43, horizontal=False); mata(M, px(65), px(5) + 720, px(30), [], 44, horizontal=False)
     borda(M, RUA, 6); borda(M, TRI, 12)
@@ -528,12 +611,12 @@ def main():
         x, y = cen[i] * 4 * SC
         if all((x - q[0]) ** 2 + (y - q[1]) ** 2 > 45 ** 2 for q in glow): glow.append([round(x), round(y), round(min(3., st[i, 4] / 10), 1)])
     fd = [[[round(x * 32), round(y * 32)] for x, y in pts] for pts, _, _ in FENDAS]
-    g = M.g
+    g, cel, solid, Wm = colisao(M)
     # porta da fábrica (px do mundo) e chegada dentro do salão
     door = [round((35 * K + 893) * SC), round((5 * K + 500) * SC)]
     inside = [round((0 * K + 768) * SC), round((5 * K + 790) * SC)]
     json.dump({"chunk": CH, "scale": SC, "cols": nc, "rows": nr, "have": have, "front": front, "glow": glow, "rifts": fd, "bg": 0x0a080a,
-               "areas": {"int": [0, 5, 30, 20], "out": [35, 5, 50, 55]}, "door": door, "inside": inside}, open(os.path.join(OUT, "egb-meta.json"), "w"))
+               "areas": {"int": [0, 5, 30, 20], "out": [35, 5, 50, 55]}, "door": door, "inside": inside, "solid": solid}, open(os.path.join(OUT, "egb-meta.json"), "w"))
     rooms = []
     for rid, nome, rect, ex in SALAS:
         Rr = {"id": rid, "name": nome, "rect": dict(zip("xywh", rect)), "ambient": .16, "walls": runs(g, rect),
@@ -543,25 +626,26 @@ def main():
             if k in ex: Rr[k] = ex[k]
         x0, y0, w0, h0 = rect
         for e in Rr["enemies"] + Rr["decor"]:
-            ok = lambda c, r: not g[r, c] and not g[r + 1, c] and not g[r - 1, c] and not g[r, c - 1] and not g[r, c + 1]
+            ok = lambda c, r: not cel[r * 4 - 2:r * 4 + 6, c * 4 - 2:c * 4 + 6].any()
             if not ok(e["col"], e["row"]):
                 best = min((abs(c - e["col"]) + abs(r - e["row"]), c, r) for r in range(y0 + 1, y0 + h0 - 1) for c in range(x0 + 1, x0 + w0 - 1) if ok(c, r))
                 e["col"], e["row"] = best[1], best[2]
         rooms.append(Rr)
-    sp = {"col": 57, "row": 57}
-    assert not g[sp["row"], sp["col"]], "começo em parede"
+    sp = {"col": 57, "row": 56}
+    assert not cel[sp["row"] * 4 + 1:sp["row"] * 4 + 3, sp["col"] * 4 + 1:sp["col"] * 4 + 3].any(), "começo em parede"
     lv = {"world": {"cols": COLS, "rows": ROWS}, "rooms": rooms, "corridors": [], "doors": portas(g), "spawn": sp}
     json.dump(lv, open(os.path.join(ROOT, "scripts", "engrenagem_level.json"), "w"), ensure_ascii=False)
     np.save(os.path.join(A, "grade.npy"), g)
     v = can.copy(); d = ImageDraw.Draw(v, "RGBA")
-    for r in range(ROWS):
-        for c in range(COLS):
-            if g[r, c]: d.rectangle((c * K, r * K, (c + 1) * K - 1, (r + 1) * K - 1), (255, 0, 60, 70))
+    for r in range(cel.shape[0]):
+        for c in range(cel.shape[1]):
+            if cel[r, c]: d.rectangle((c * CEL, r * CEL, (c + 1) * CEL - 1, (r + 1) * CEL - 1), (255, 0, 60, 90) if not g[r // 4, c // 4] else (255, 0, 60, 45))
     for dd in lv["doors"]:
         c, r = dd["col"], dd["row"]; ww, hh = (2, 1) if dd["orientation"] == "h" else (1, 2)
         d.rectangle((c * K, r * K, (c + ww) * K, (r + hh) * K), outline=(0, 255, 255, 255), width=4)
     v.resize((W // 2, H // 2)).save(os.path.join(A, "grade.png"))
-    print("pedaços", len(have), "frente", len(front), "texturas", len(usados), "luzes", len(glow), "portas", len(lv["doors"]))
+    np.save(os.path.join(A, "celulas.npy"), cel); v.save(os.path.join(A, "grade-cheia.png"))
+    print("sólidos finos", len(solid)); print("pedaços", len(have), "frente", len(front), "texturas", len(usados), "luzes", len(glow), "portas", len(lv["doors"]))
 
 
 if __name__ == "__main__":

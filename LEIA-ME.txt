@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.335 · cache ded-web-v6.42.0-missao-dan)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.336 · cache ded-web-v6.42.1-colisao-engrenagens)
+
+P216.336 — CIDADE DAS ENGRENAGENS: COLISÃO REFEITA PELA ARTE
+• A colisão antiga era por bloco de 32 px (metade coberta = parede), grossa demais para a pintura: o herói
+  atravessava chafariz, postes, barris, cais e guarda-corpos, e travava em chão livre.
+• build_engrenagem_map.py: ANDA/BLOQ traçados à mão sobre cada cena (base de cada objeto, onde toca o chão; o corpo do
+  herói é 18 px nos pés). Máscara em px → células de 8 px do jogo (celulas.npy). Blocos de 32 px só onde está tudo
+  fechado; o resto vira retângulos finos (meta.solid) que engrenagem.js põe no grupo de sólidos (herói e inimigos).
+  Árvores e objetos montados com a base sólida; vagões sólidos; corredor da fábrica para os trilhos acima dos vagões.
+• Rua chega centrada no vão do arco da praça; guarda-corpo aberto em cima da escada do píer.
+• Teste: caminhada aleatória a partir de 14 pontos livres, 0 vezes dentro de parede; todas as áreas ligadas.
 
 P216.335 — MISSÃO DO ENGENHEIRO (DAN) E GOLEM DE FERRO
 • Golem de Ferro com o modelo do Rafael (scripts/art-src/golem-ferro/modelo.png → build_golem_ferro.py): folha 8×6 de

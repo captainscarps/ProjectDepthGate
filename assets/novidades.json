@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.336",
+   "data": "13/12/2026",
+   "titulo": "Cidade das Engrenagens: colisão corrigida",
+   "linhas": [
+    "A colisão da Cidade das Engrenagens foi refeita seguindo o desenho do cenário.",
+    "O herói não atravessa mais chafariz, postes, barris, barracas, casas, cais e guarda-corpos, e não trava em chão livre.",
+    "Os inimigos respeitam os mesmos limites."
+   ]
+  },
+  {
    "v": "p216.335",
    "data": "13/12/2026",
    "titulo": "Missão: salve o engenheiro Dan",

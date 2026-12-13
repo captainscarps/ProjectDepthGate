@@ -85,6 +85,10 @@ function __egGo(S, inside) {
   try { if (__egOn(this) && this.cache.json.get(__EG.meta)) {
     const S = this, M = S.cache.json.get(__EG.meta);
     __egArea(S, S.player.x < 32 * 32);
+    // colisão fina (p216.336): a base de cada objeto da pintura em retângulos de 8 px (os blocos de 32 px só cobrem o
+    // que está todo fechado); entram no grupo de sólidos que herói e inimigos já respeitam
+    const G = S.dungeon?.solids;
+    if (G) for (const [x, y, w, h] of M.solid || []) { const z = S.add.zone(x + w / 2, y + h / 2, w, h); S.physics.add.existing(z, !0); G.add(z) }
     const hint = S.add.text(M.door[0], M.door[1] - 58, "", { fontFamily: "'Courier New', monospace", fontSize: "8px", fontStyle: "bold", color: "#ffd98a", stroke: "#1a0e06", strokeThickness: 3, align: "center" }).setOrigin(.5, 1).setDepth(9e3).setAlpha(0);
     hint.setText(__L3("FÁBRICA — entre pela porta", "FACTORY — go through the door", "FÁBRICA — entra por la puerta"));
     const U = () => { const P = S.player; if (!P?.active || P.dead || S.__egBusy || S.uiOpen) return;
