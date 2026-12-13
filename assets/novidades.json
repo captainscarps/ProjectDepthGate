@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.329",
+   "data": "13/12/2026",
+   "titulo": "Lojas com ícones maiores",
+   "linhas": [
+    "Os itens das lojas aparecem maiores, em cartas mais largas, com o preço mais fácil de ler.",
+    "Ícones das abas, das categorias e do painel de detalhes também cresceram."
+   ]
+  },
+  {
    "v": "p216.328",
    "data": "13/12/2026",
    "titulo": "Lojas novas",

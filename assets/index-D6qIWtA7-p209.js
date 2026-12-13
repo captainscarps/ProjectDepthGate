@@ -34618,7 +34618,7 @@ function __lojaAbrir(S, C) {
   const MX0 = PX + W0 - (HUB ? 262 : 196), NT = 1 + (C.sell ? 1 : 0) + (C.tabs || []).length, TW = Math.min(108, Math.floor((MX0 - PX - 20) / NT) - 4);
   const mkTab = (id, lbl, ic, fn) => { const i = tabs.length, x = PX + 16 + i * (TW + 4), y = PY - 2;
     const on = IM(x, y, "lj-aba-on").setOrigin(0).setDisplaySize(TW, 26), off = IM(x, y, "lj-aba-off").setOrigin(0).setDisplaySize(TW, 26);
-    const im = IM(x + 16, y + 13, ic).setDisplaySize(15, 15), t = T(x + 27, y + 13, lbl, TW < 100 ? 10 : 11, "#3b2416").setOrigin(0, .5); try { __fit(t, TW - 32) } catch (e) {}
+    const im = IM(x + 17, y + 13, ic).setDisplaySize(19, 19), t = T(x + 30, y + 13, lbl, TW < 100 ? 10 : 11, "#3b2416").setOrigin(0, .5); try { __fit(t, TW - 35) } catch (e) {}
     const z = add(S.add.zone(x, y, TW, 26).setOrigin(0).setInteractive({ useHandCursor: !0 }));
     z.on("pointerdown", () => fn()); tabs.push({ id, on, off, t, z }); return z };
   mkTab("buy", C.buyLabel || __ljL("Comprar", "Buy", "Comprar"), "lj-i-comprar", () => L.setTab("buy"));
@@ -34626,7 +34626,7 @@ function __lojaAbrir(S, C) {
   for (const e of C.tabs || []) mkTab("x", e.label, e.ic, () => { L.close(); e.fn() });
   /* o botão START do Refúgio fica no canto de cima à direita: dinheiro e ✕ ficam antes dele */
   IM(MX0, PY - 1, "lj-pilula").setOrigin(0).setDisplaySize(140, 26);
-  const mIc = IM(MX0 + 20, PY + 12, "lj-i-moeda").setDisplaySize(16, 16), mTx = T(MX0 + 128, PY + 5, "", 13, "#f6e7c8").setOrigin(1, 0);
+  const mIc = IM(MX0 + 20, PY + 12, "lj-i-moeda").setDisplaySize(20, 20), mTx = T(MX0 + 128, PY + 5, "", 13, "#f6e7c8").setOrigin(1, 0);
   const xB = T(MX0 + 160, PY + 12, "✕", 14, "#e8c872", { backgroundColor: "#2b1810", padding: { x: 7, y: 3 } }).setOrigin(.5).setInteractive({ useHandCursor: !0 });
   xB.on("pointerdown", () => L.close()); xB.on("pointerover", () => xB.setColor("#ffffff")); xB.on("pointerout", () => xB.setColor("#e8c872"));
   // ── lateral: título e categorias ──
@@ -34644,7 +34644,7 @@ function __lojaAbrir(S, C) {
     const RH = Math.min(26, Math.floor((PY + 226 - CY0) / Math.max(1, cats.length)));
     catUi = cats.map((c, i) => { const y = CY0 + i * RH;
       const rib = IM(SX - 4, y, "lj-fita").setOrigin(0).setDisplaySize(SW + 8, RH - 2), ln = add(S.add.rectangle(SX + 6, y + RH - 1, SW - 12, 1, 0x8a6a3a, .5).setOrigin(0));
-      const im = IM(SX + 14, y + (RH - 2) / 2, c.ic).setDisplaySize(16, 16), t = T(SX + 28, y + (RH - 2) / 2, c.label, RH < 22 ? 10 : 11, "#e8dcc0").setOrigin(0, .5);
+      const im = IM(SX + 15, y + (RH - 2) / 2, c.ic).setDisplaySize(20, 20), t = T(SX + 30, y + (RH - 2) / 2, c.label, RH < 22 ? 10 : 11, "#e8dcc0").setOrigin(0, .5);
       const z = add(S.add.zone(SX - 4, y, SW + 8, RH - 2).setOrigin(0).setInteractive({ useHandCursor: !0 }));
       z.on("pointerdown", () => { L.cat = c.id; L.sel = 0; L.top = 0; L.focus("cats", i); L.draw() });
       return { c, rib, ln, im, t, z } });
@@ -34652,13 +34652,13 @@ function __lojaAbrir(S, C) {
   };
   add(S.add.rectangle(PX + 160, PY + 30, 1, 192, 0x8a6a3a, .6).setOrigin(0));
   // ── grade ──
-  const GX = PX + 170, GY = PY + 30, CS = 52, GP = 6, COLS = 7, ROWS = 3;
+  const GX = PX + 170, GY = PY + 30, CS = 62, GP = 5, COLS = 6, ROWS = 3, ICM = 44;   // p216.329: cartas e ícones maiores, como na referência
   const empty = T(GX + (COLS * (CS + GP)) / 2, GY + 80, "", 11, "#c8b48a", { fontStyle: "italic" }).setOrigin(.5);
   const cells = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const x = GX + c * (CS + GP), y = GY + r * (CS + GP), k = cells.length;
     const cd = IM(x + CS / 2, y + CS / 2, "lj-carta").setDisplaySize(CS, CS), cs = IM(x + CS / 2, y + CS / 2, "lj-carta-sel").setDisplaySize(CS * 1.13, CS * 1.11);
-    const ic = IM(x + CS / 2, y + CS / 2 - 6, "lj-i-tudo"), pi = IM(x + 13, y + CS - 9, "lj-i-moeda").setDisplaySize(9, 9);
-    const pt = T(x + 19, y + CS - 15, "", 8, "#3b2416"), bd = T(x + CS - 4, y + 3, "", 7, "#2f5a2a").setOrigin(1, 0);
+    const ic = IM(x + CS / 2, y + CS / 2 - 6, "lj-i-tudo"), pi = IM(x + 14, y + CS - 10, "lj-i-moeda").setDisplaySize(11, 11);
+    const pt = T(x + 21, y + CS - 16, "", 9, "#3b2416"), bd = T(x + CS - 4, y + 3, "", 7, "#2f5a2a").setOrigin(1, 0);
     const z = add(S.add.zone(x, y, CS, CS).setOrigin(0).setInteractive({ useHandCursor: !0 }));
     z.on("pointerdown", () => { const n = L.top * COLS + k; if (n >= L.list().length) return; const pad = S.__fnByPad; L.sel = n; L.q = 1; L.ask = null; L.focus(pad ? "det" : "grid", pad ? 99 : k); L.draw() });
     z.on("pointerover", () => cd.setAlpha(.86)); z.on("pointerout", () => cd.setAlpha(1));
@@ -34667,7 +34667,7 @@ function __lojaAbrir(S, C) {
   // ── detalhes ──
   const DX = PX + 18, DY = PY + 232, DW = W0 - 36, DH = 92;
   NS(DX, DY, "lj-detalhe", DW, DH, 26);
-  const dBox = IM(DX + 46, DY + DH / 2, "lj-carta").setDisplaySize(66, 66);
+  const dBox = IM(DX + 46, DY + DH / 2, "lj-carta").setDisplaySize(72, 72);
   const dIc = IM(DX + 46, DY + DH / 2 - 1, "lj-i-tudo"), dNm = T(DX + 90, DY + 10, "", 13), dTp = T(DX + 366, DY + 12, "", 9, "#5a4030", { fontStyle: "normal" }).setOrigin(1, 0);
   add(S.add.rectangle(DX + 90, DY + 28, 278, 1, 0x8a6a3a, .7).setOrigin(0));
   const dDs = T(DX + 90, DY + 32, "", 9, "#4a3020", { fontStyle: "normal", wordWrap: { width: 276 }, lineSpacing: 1 });
@@ -34737,15 +34737,15 @@ function __lojaAbrir(S, C) {
     const sr = Math.floor(L.sel / COLS); if (sr < L.top) L.top = sr; if (sr >= L.top + ROWS) L.top = sr - ROWS + 1; L.top = Math.max(0, Math.min(L.top, Math.max(0, Math.ceil(n / COLS) - ROWS)));
     if (L.zone === "grid") L.zi = L.sel - L.top * COLS;
     for (const t of tabs) { const on = t.id === L.tab; t.on.setVisible(on); t.off.setVisible(!on); t.t.setColor(on ? "#3b2416" : "#e8dcc0") }
-    const m = C.money?.() || { n: 0 }; mTx.setText(String(m.n)); m.ic && mIc.setTexture(m.ic); mIc.setDisplaySize(16, 16).setTint(m.tint ?? 0xffffff);
+    const m = C.money?.() || { n: 0 }; mTx.setText(String(m.n)); m.ic && mIc.setTexture(m.ic); mIc.setDisplaySize(20, 20).setTint(m.tint ?? 0xffffff);
     catUi.forEach(u => { const on = u.c.id === L.cat; u.rib.setVisible(on); u.ln.setVisible(!on); u.t.setColor(on ? "#3b2416" : "#e8dcc0") });
     cells.forEach((c, k) => { const i = L.top * COLS + k, e = all[i];
       for (const x of [c.cd, c.ic, c.pi, c.pt, c.bd]) x.setVisible(!!e); c.cs.setVisible(!!e && i === L.sel); c.z.input && (c.z.input.enabled = !!e);
       if (!e) return;
-      c.ic.setTexture(S.textures.exists(e.ic) ? e.ic : "lj-i-tudo", e.fr); const sc = Math.min(30 / c.ic.width, 30 / c.ic.height); c.ic.setScale(e.ics ? e.ics : sc);
+      c.ic.setTexture(S.textures.exists(e.ic) ? e.ic : "lj-i-tudo", e.fr); const sc = Math.min(ICM / c.ic.width, ICM / c.ic.height); c.ic.setScale(e.ics ? e.ics * ICM / 30 : sc);
       e.tint != null ? c.ic.setTint(e.tint) : c.ic.clearTint(); c.ic.setAlpha(e.lock ? .45 : 1);
-      const hasP = e.price != null && e.price !== ""; c.pi.setVisible(hasP).setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(9, 9).setTint(e.pict ?? m.tint ?? 0xffffff);
-      c.pt.setText(hasP ? String(e.price) : (e.tag || "")).setColor(e.dim ? "#a0402a" : "#3b2416").setFontSize(hasP ? 8 : 7).setX(hasP ? c.pi.x + 6 : c.cd.x - 23); try { __fit(c.pt, hasP ? 34 : 46) } catch (er) {}
+      const hasP = e.price != null && e.price !== ""; c.pi.setVisible(hasP).setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(11, 11).setTint(e.pict ?? m.tint ?? 0xffffff);
+      c.pt.setText(hasP ? String(e.price) : (e.tag || "")).setColor(e.dim ? "#a0402a" : "#3b2416").setFontSize(hasP ? 9 : 8).setX(hasP ? c.pi.x + 7 : c.cd.x - 27); try { __fit(c.pt, hasP ? 40 : 54) } catch (er) {}
       c.bd.setText(e.badge || "").setColor(e.badgeCol || "#2f5a2a") });
     empty.setText(n ? "" : L.tab === "sell" ? __ljL("Nada para vender.", "Nothing to sell.", "Nada que vender.") : __ljL("Nada por aqui.", "Nothing here.", "Nada por aquí."));
     sbT.clear(); sbH.clear(); const rowsN = Math.ceil(n / COLS);
@@ -34754,7 +34754,7 @@ function __lojaAbrir(S, C) {
     const e = L.cur();
     for (const x of [dBox, dIc, dNm, dTp, dDs, dSt, dCmp, qLb, qBg, qTx, mB, pB, tLb, tIc, tTx, bBg, bIc, bTx, bZ]) x.setVisible(!!e);
     if (e) {
-      dIc.setTexture(S.textures.exists(e.ic) ? e.ic : "lj-i-tudo", e.fr); dIc.setScale(Math.min(46 / dIc.width, 46 / dIc.height)); e.tint != null ? dIc.setTint(e.tint) : dIc.clearTint(); dIc.setAlpha(e.lock ? .5 : 1);
+      dIc.setTexture(S.textures.exists(e.ic) ? e.ic : "lj-i-tudo", e.fr); dIc.setScale(Math.min(56 / dIc.width, 56 / dIc.height)); e.tint != null ? dIc.setTint(e.tint) : dIc.clearTint(); dIc.setAlpha(e.lock ? .5 : 1);
       dNm.setText(e.name || "").setColor(e.col || "#3b2416"); try { __fit(dNm, 270 - Math.min(140, dTp.width)) } catch (er) {}
       dTp.setText(e.type || ""); dDs.setText(e.desc || "");
       const s = (e.stats || []).slice(0, 3); dSt.setText(s.map(q => `${q[0]} ${q[1]}${q[2] ? " " + q[2] : ""}`.trim()).join("   ")); dCmp.setText(""); try { __fit(dSt, 276) } catch (er) {}

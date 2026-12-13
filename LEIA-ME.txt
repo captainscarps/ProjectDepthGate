@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.328 · cache ded-web-v6.41.3-loja-nova)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.329 · cache ded-web-v6.41.4-loja-icones)
+
+P216.329 — LOJA NOVA: ÍCONES MAIORES
+• loja-nova.js: grade 6×3 com cartas de 62 (antes 7×3 de 52) e ícones até 44 px, como na referência; preço maior
+  embaixo; ícones das abas (19), das categorias (20), do dinheiro (20) e do painel de detalhes (56) maiores.
 
 P216.328 — LOJA NOVA: MERCADOR, VENDEDOR + PETS, HERBORISTA E FORJA NO MESMO PAINEL
 • scripts/source/loja-nova.js (bloco /*__LOJANOVA__*/): __lojaAbrir(cena, config) desenha a loja no estilo da referência
