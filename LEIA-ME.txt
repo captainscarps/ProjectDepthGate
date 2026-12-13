@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.320 · cache ded-web-v6.40.5-dan-bomba)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.321 · cache ded-web-v6.40.6-sem-emoji)
+
+P216.321 — SEM EMOJI, HERÓI DE FRENTE NA MOCHILA/SAVE, SEM VAGA DE ESCUDO À TOA, TEXTO DO ITEM E OFICINA DO DAN
+• sem-emoji.js (/*__SEMEMOJI__*/): todo texto do Phaser passa por __semEmoji antes de desenhar — ▶◀ viram ►◄, ✔/✅ ✓,
+  ✖/❌ ×, ⚠ !, ☠ †, 🔒 sozinho —; os demais emojis saem. Conquistas (conquistas.js) com ícones desenhados
+  ui/icon-trofeu.png e icon-cadeado.png (gerar_icones_ui.py, PixelLab).
+• inventario-ajustes.js (/*__INVAJUSTES__*/): a vaga de escudo some para quem não usa escudo (Ee; só o Guerreiro usa);
+  o herói aparece de frente na mochila (__hd linha 0) e no cartão do save (quadro 0 da folha de direções).
+• Dica do item: o título "EQUIPADO: …" em duas linhas empurra a comparação (antes pulava 12 px fixos e os textos se
+  sobrepunham) — correção direta no bundle (__invTip).
+• Dan: DESCARTAR vira DESMONTAR para equipamento e abre a Oficina: montar uma arma dele ou uma armadura (mesma
+  raridade), só sucata (vai para o contador, mostrado no título da mochila) ou descartar. Teclado/controle: ↑↓ e Enter.
 
 P216.320 — DAN: BOMBA DE ENGRENAGEM (HABILIDADE DE NÍVEL 1)
 • herois-infinito.js: DN_BOMBA (tipo "dn-bomba", 15 de Vapor, recarga 3 s) entra como opção do nível 1 do Dan, ao lado

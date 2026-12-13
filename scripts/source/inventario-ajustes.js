@@ -1,0 +1,31 @@
+/* ══ Inventário e cartões de save (p216.321) ═══════════════════════════════════════════════════════════════════════
+   • Vaga de escudo some para quem não usa escudo (só o Guerreiro usa; Ee() decide — vale para todos os heróis).
+   • O herói aparece de frente na mochila e no cartão do espaço salvo (quadro parado da folha de direções), em vez de
+     de lado. Heróis sem folha de direções continuam como estavam. */
+const __iaShield = c => { try { return !!Ee(c, { type: "shield", slot: "offhand", id: "wooden_shield" }) } catch (e) { return !0 } };
+{const R0 = Cd.prototype.refresh; Cd.prototype.refresh = function () {
+  let hide = !1;
+  try { const S = this.gs?.(), c = S?.classDef?.id; hide = !!c && !__iaShield(c);
+    for (const o of this.equipUi || []) { if (o.slotName !== "offhand") continue;
+      o.__x0 ??= o.pos.x; o.pos.x = hide ? -9999 : o.__x0;
+      o.lab?.setVisible(!hide); hide ? o.zone?.disableInteractive?.() : o.zone?.setInteractive?.() } } catch (e) {}
+  const r = R0.apply(this, arguments);
+  try { if (hide) for (const o of this.equipUi || []) if (o.slotName === "offhand") { o.icon?.setVisible(!1); o.lab?.setVisible(!1) } } catch (e) {}
+  return r }}
+/* de frente na mochila: a regra das direções (hero-dirs.js) desenha o quadro parado da linha 0 quando __hd está marcado */
+{const E0 = Cd.prototype.ensurePreview; Cd.prototype.ensurePreview = function () {
+  const r = E0.apply(this, arguments);
+  try { const V = this.preview; V && !V.__hd && (V.__hd = { row: 0, sg: 1 }) } catch (e) {}
+  return r }}
+/* de frente no cartão do save */
+function __iaFront(sc, sp, tries = 0) {
+  try { if (!sp?.active) return; const k = String(sp.texture?.key || ""); if (!/^mk4b-/.test(k) || /-dirs$/.test(k)) return;
+    const d = __hdFall(sc.textures, k, "-dirs");
+    if (!d) { tries < 12 && sc.time.delayedCall(250, () => __iaFront(sc, sp, tries + 1)); return }
+    sp.anims.stop(); sp.setTexture(d, 0) } catch (e) {}
+}
+{const S0 = $o.prototype.showSaveSelect; $o.prototype.showSaveSelect = function () {
+  const r = S0.apply(this, arguments);
+  try { const walk = L => { for (const o of L || []) { o.list && walk(o.list); o.type === "Sprite" && /^mk4b-/.test(o.texture?.key || "") && __iaFront(this, o) } };
+    walk(this.subPanel?.list) } catch (e) {}
+  return r }}

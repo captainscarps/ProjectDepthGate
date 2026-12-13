@@ -62,7 +62,7 @@ function __achNext() {
         background:radial-gradient(circle,#5a3c12,#1a1006);border:1px solid #e9c46a;box-shadow:0 0 14px #e9c46a66}
       .ach-k{font-size:11px;letter-spacing:.14em;color:#e9c46a} .ach-n{font-size:17px;font-weight:bold;margin:1px 0} .ach-d{font-size:12px;color:#c8b896}` ; document.head.appendChild(st) }
     const el = document.createElement("div"); el.className = "ach-toast";
-    el.innerHTML = `<div class="ach-ic">🏆</div><div><div class="ach-k">${__achT(["CONQUISTA DESBLOQUEADA", "ACHIEVEMENT UNLOCKED"])}</div><div class="ach-n"></div><div class="ach-d"></div></div>`;
+    el.innerHTML = `<div class="ach-ic"><img src="assets/pixel-art/ui/icon-trofeu.png" alt="" style="width:24px;height:24px;image-rendering:pixelated"></div><div><div class="ach-k">${__achT(["CONQUISTA DESBLOQUEADA", "ACHIEVEMENT UNLOCKED"])}</div><div class="ach-n"></div><div class="ach-d"></div></div>`;
     el.querySelector(".ach-n").textContent = __achT(def.n); el.querySelector(".ach-d").textContent = __achT(def.d);
     document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
     try { window.__DED_GAME?.audioEngine?.sfx?.("sfx-level-up") } catch (e) {}
@@ -163,7 +163,7 @@ window.__achOpen = function () {
     if (!got && a.id === "ACH_ENDLESS300") extra = ` · ${Math.min(300, st.desc | 0)}/300`;
     if (!got && a.id === "ACH_POTIONS") extra = ` · ${st.pots.length}/${__ACH_POT.length}`;
     rows += `<div style="display:flex;gap:12px;align-items:center;padding:8px 10px;margin:4px 0;border-radius:8px;background:${got ? "#2a1e0e" : "#141010"};border:1px solid ${got ? "#c9a24a" : "#3a2e24"};opacity:${got ? 1 : .72}">
-      <div style="width:34px;height:34px;flex:0 0 34px;border-radius:7px;display:grid;place-items:center;font-size:19px;background:${got ? "radial-gradient(circle,#5a3c12,#1a1006)" : "#0b0908"};border:1px solid ${got ? "#e9c46a" : "#2a221c"};filter:${got ? "none" : "grayscale(1)"}">${hid ? "🔒" : "🏆"}</div>
+      <div style="width:34px;height:34px;flex:0 0 34px;border-radius:7px;display:grid;place-items:center;font-size:19px;background:${got ? "radial-gradient(circle,#5a3c12,#1a1006)" : "#0b0908"};border:1px solid ${got ? "#e9c46a" : "#2a221c"};filter:${got ? "none" : "grayscale(1)"}">${hid ? '<img src="assets/pixel-art/ui/icon-cadeado.png" alt="" style="width:22px;height:22px;image-rendering:pixelated">' : '<img src="assets/pixel-art/ui/icon-trofeu.png" alt="" style="width:24px;height:24px;image-rendering:pixelated">'}</div>
       <div style="flex:1"><div style="font-size:15px;color:${got ? "#f6e7c4" : "#b9ab90"}">${hid ? __achT(["Conquista oculta", "Hidden achievement"]) : __achT(a.n)}</div>
       <div style="font-size:12px;color:#9e9078">${hid ? __achT(["Continue jogando para descobrir.", "Keep playing to find out."]) : __achT(a.d) + extra}</div></div>
       ${got ? `<div style="font-size:11px;color:#c9a24a">${new Date(A[a.id]).toLocaleDateString()}</div>` : ""}</div>`;

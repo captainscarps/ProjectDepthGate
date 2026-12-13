@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.321",
+   "data": "12/12/2026",
+   "titulo": "Oficina do Dan e ajustes de interface",
+   "linhas": [
+    "Dan: desmontar agora abre a Oficina — escolha montar uma arma, montar uma armadura ou guardar só a sucata. O contador de sucata aparece na mochila.",
+    "Os heróis aparecem de frente na mochila e no cartão do save.",
+    "A vaga de escudo some para os heróis que não usam escudo.",
+    "Os textos de comparação dos itens não ficam mais um em cima do outro.",
+    "O jogo não usa mais emojis: setas, marcas e ícones foram trocados por sinais e desenhos próprios."
+   ]
+  },
+  {
    "v": "p216.320",
    "data": "12/12/2026",
    "titulo": "Dan: Bomba de Engrenagem",

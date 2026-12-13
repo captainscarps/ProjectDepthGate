@@ -151,7 +151,7 @@ function __hiAfterCast(S, Y, d) {
   S.__hiIn = 1;
   try {
     if (basic && t.active && !t.dead) {
-      if (__hiR(S, "sa_gancho")) { t.__hiMk = (t.__hiMk | 0) + 1; if (t.__hiMk >= 3) { t.__hiMk = 0; S.statusFx?.apply(t, "BLEED", { duration: 4, power: 1 }); S.effects.floatText(t.x, t.y - 26, "⚓", "#e04a3a", 11) } }
+      if (__hiR(S, "sa_gancho")) { t.__hiMk = (t.__hiMk | 0) + 1; if (t.__hiMk >= 3) { t.__hiMk = 0; S.statusFx?.apply(t, "BLEED", { duration: 4, power: 1 }); S.effects.floatText(t.x, t.y - 26, "!", "#e04a3a", 12) } }
       if (__hiR(S, "ta_faisca") && Math.random() < .2) { let n = null, bd = 120 * 120; for (const e of __etTargets(S)) { if (e === t) continue; const d = (e.x - t.x) ** 2 + (e.y - t.y) ** 2; d < bd && (bd = d, n = e) } n && __hiZap(S, t.x, t.y - 12, n, .7, 1) }
       if (__hiR(S, "sa_canhao") && (S.__hiCb = (S.__hiCb | 0) + 1) % 5 === 0) S.time.delayedCall(60, () => __etBoom(S, t.x, t.y - 4, 56, 1.8, 0xff8a3a, { ctx: "hi:canhao" }));
     }

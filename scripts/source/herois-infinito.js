@@ -444,21 +444,66 @@ for (const K of [Fl, $o]) {const C0 = K.prototype.create; K.prototype.create = f
   try { const c = this.classDef?.id; if (c === "SCARPS") this.time.delayedCall(300, () => __scParrot(this));
     if (__hiMine(c)) __hiAnims(this, `mk4b-${__HI.low[c]}-t0`, __HI.low[c]) } catch (e) {}
   return r }}
-/* ── sucata: DESCARTAR vira DESMONTAR para armas e armaduras (Dan) ── */
+/* ── Dan: DESMONTAR (p216.321) ──────────────────────────────────────────────────────────────────────────────────────
+   Com uma arma ou peça de equipamento selecionada na mochila, o botão DESCARTAR vira DESMONTAR e abre as opções:
+   montar uma ARMA dele (mesma raridade), montar uma ARMADURA (mesma raridade), virar SÓ SUCATA (vai para o contador)
+   ou só DESCARTAR. O contador de sucata fica no título da mochila. Teclado/controle: ↑↓ escolhe, Enter confirma. */
 const __DN_GEAR = new Set(["weapon", "armor", "helmet", "boots", "shield", "offhand", "accessory", "ring", "amulet"]);
-const __dnScrapOf = (it) => ({ COMMON: 1, UNCOMMON: 2, RARE: 3, EPIC: 5, LEGENDARY: 8 })[it?.rarity] ?? 1;
+const __dnScrapOf = (it) => ({ COMMON: 1, UNCOMMON: 2, RARE: 3, EPIC: 5, LEGENDARY: 8, RELIC: 10, UNIQUE: 8 })[it?.rarity] ?? 1;
+const __dnGearSel = C => { try { const it = C.selectedItem?.(); return __isDN(C.gs?.()) && C.selected?.source === "inv" && it && __DN_GEAR.has(it.type) ? it : null } catch (e) { return null } };
+function __dnOficina(C, it) {
+  const U = C.ui, G = C.gs(), n = __dnScrapOf(it) + (__hiR(G, "ta_recicla") ? 1 : 0), W0 = typeof _ === "number" ? _ : 640, H0 = typeof st === "number" ? st : 360;
+  __dnOfClose(C);
+  const cx = W0 / 2, cy = H0 / 2, box = U.add.container(0, 0).setDepth(5e3), bg = U.add.graphics();
+  bg.fillStyle(0x000000, .55).fillRect(0, 0, W0, H0).fillStyle(0x1c120a, .97).fillRoundedRect(cx - 150, cy - 96, 300, 192, 8).lineStyle(2, 0xc9a24a, 1).strokeRoundedRect(cx - 150, cy - 96, 300, 192, 8);
+  const z = U.add.zone(0, 0, W0, H0).setOrigin(0).setInteractive(); box.add([bg, z]);
+  const T = (y, t, sz, col) => { const o = U.add.text(cx, y, t, { fontFamily: "'Courier New', monospace", fontStyle: "bold", fontSize: sz, color: col, align: "center", wordWrap: { width: 270 } }).setOrigin(.5, 0); box.add(o); return o };
+  T(cy - 86, __hiL("OFICINA DO DAN", "DAN'S WORKSHOP", "TALLER DE DAN"), "13px", "#ffd27a");
+  T(cy - 68, `${__hiL("Desmontar", "Dismantle", "Desmontar")}: ${(typeof _t === "function" ? _t(it) : it.name)}`, "9px", "#e8dcc0");
+  T(cy - 54, `${__hiL("SUCATA", "SCRAP", "CHATARRA")}: ${__dnScrap()}`, "9px", "#c8b080");
+  const rar = St(`rar.${it.rarity}`, bt[it.rarity]?.name ?? it.rarity);
+  const ops = [
+    [__hiL(`MONTAR UMA ARMA (${rar})`, `BUILD A WEAPON (${rar})`, `MONTAR UN ARMA (${rar})`), () => __dnRebuild(C, it, "weapon")],
+    [__hiL(`MONTAR UMA ARMADURA (${rar})`, `BUILD AN ARMOR (${rar})`, `MONTAR UNA ARMADURA (${rar})`), () => __dnRebuild(C, it, "armor")],
+    [__hiL(`SÓ SUCATA (+${n})`, `JUST SCRAP (+${n})`, `SOLO CHATARRA (+${n})`), () => { G.inventory.remove(it); const tot = __dnScrap(__dnScrap() + n); __dnMsg(G, __hiL(`+${n} SUCATA (${tot})`, `+${n} SCRAP (${tot})`, `+${n} CHATARRA (${tot})`)) }],
+    [__hiL("DESCARTAR", "DISCARD", "DESCARTAR"), () => { __dnOfClose(C); C.__dnDrop = 1; try { C.doDrop() } finally { C.__dnDrop = 0 } return !0 }],
+    [__hiL("CANCELAR", "CANCEL", "CANCELAR"), () => {}],
+  ];
+  const btn = ops.map(([t, fn], k) => { const o = U.add.text(cx, cy - 32 + k * 24, t, { fontFamily: "'Courier New', monospace", fontStyle: "bold", fontSize: "10px", color: "#f2e2c4", backgroundColor: "#4a2a14", padding: { x: 10, y: 4 } }).setOrigin(.5, 0).setInteractive({ useHandCursor: !0 });
+    o.on("pointerover", () => { C.__dnOf.sel = k; paint() }); o.on("pointerdown", () => run(k)); box.add(o); return o });
+  const paint = () => btn.forEach((o, k) => o.setBackgroundColor(k === C.__dnOf.sel ? "#8a3a1a" : "#4a2a14").setColor(k === C.__dnOf.sel ? "#ffffff" : "#f2e2c4"));
+  const run = k => { const keep = ops[k][1](); if (keep) return; __dnOfClose(C); C.selected = null; C.refresh() };
+  C.__dnOf = { box, sel: 0, run, paint, n: ops.length }; box.setDepth(1e5); paint();
+}
+function __dnOfClose(C) { const o = C.__dnOf; if (!o) return; C.__dnOf = null; try { o.box.destroy() } catch (e) {} }
+function __dnMsg(G, t) { try { G.effects?.floatText?.(G.player.x, G.player.y - 30, t, "#c8b080", 9); G.audioRef?.play?.("sfx-ui-tab") } catch (e) {} }
+function __dnRebuild(C, it, kind) {
+  const G = C.gs(), L = G.lootSystem, rar = it.rarity && bt[it.rarity] ? it.rarity : "COMMON";
+  const id = kind === "weapon" ? __hiWeap("DAN", rar) : "armor";
+  G.inventory.remove(it);
+  let ni = null; try { ni = L.makeItem(id, rar) } catch (e) {}
+  if (!ni || G.inventory.add(ni) === !1) { __dnMsg(G, __hiL("NÃO DEU PARA MONTAR", "COULD NOT BUILD", "NO SE PUDO MONTAR")); try { G.inventory.add(it) } catch (e) {} return }
+  __dnMsg(G, __hiL("MONTADO: ", "BUILT: ", "MONTADO: ") + (typeof _t === "function" ? _t(ni) : ni.name));
+}
 {const D0 = Cd.prototype.doDrop; Cd.prototype.doDrop = function () {
-  try { const it = this.selectedItem?.(), G = this.gs?.();
-    if (__isDN(G) && it && __DN_GEAR.has(it.type) && this.selected?.source === "inv" && G?.player) {
-      G.inventory.remove(it); const n = __dnScrapOf(it) + (__hiR(G, "ta_recicla") ? 1 : 0), tot = __dnScrap(__dnScrap() + n);
-      try { G.effects?.floatText?.(G.player.x, G.player.y - 30, __hiL(`+${n} SUCATA (${tot})`, `+${n} SCRAP (${tot})`, `+${n} CHATARRA (${tot})`), "#c8b080", 9); G.audioRef?.play?.("sfx-ui-tab") } catch (e) {}
-      this.selected = null; this.refresh(); return } } catch (e) {}
+  try { const it = !this.__dnDrop && __dnGearSel(this); if (it) { __dnOficina(this, it); return } } catch (e) { console.warn("[dan] oficina", e) }
   return D0.apply(this, arguments) }}
 {const T0 = Cd.prototype.refreshTooltip; Cd.prototype.refreshTooltip = function () {
   const r = T0.apply(this, arguments);
-  try { const it = this.selectedItem?.(), b = this.dropBtn; if (b?.setText) { const dm = __isDN(this.gs?.()) && it && __DN_GEAR.has(it.type);
-    const t = dm ? __hiL(`DESMONTAR (+${__dnScrapOf(it)})`, `DISMANTLE (+${__dnScrapOf(it)})`, `DESMONTAR (+${__dnScrapOf(it)})`) : W("inv.discard"); b.text !== t && b.setText(t) } } catch (e) {}
+  try { const b = this.dropBtn; if (b?.setText) { const t = __dnGearSel(this) ? __hiL("DESMONTAR", "DISMANTLE", "DESMONTAR") : W("inv.discard"); b.text !== t && b.setText(t) } } catch (e) {}
   return r }}
+{const R0 = Cd.prototype.refresh; Cd.prototype.refresh = function () {
+  const r = R0.apply(this, arguments);
+  try { if (__isDN(this.gs?.()) && this.invTitle) { const t = this.invTitle.text.replace(/ · .*$/, "") + ` · ${__hiL("SUCATA", "SCRAP", "CHATARRA")} ${__dnScrap()}`; this.invTitle.text !== t && this.invTitle.setText(t) } } catch (e) {}
+  return r }}
+{const K0 = Cd.prototype.handleKey; Cd.prototype.handleKey = function (k) {
+  const o = this.__dnOf; if (!o) return K0.apply(this, arguments);
+  if (k === "ArrowUp" || k === "ArrowLeft") { o.sel = (o.sel + o.n - 1) % o.n; o.paint() }
+  else if (k === "ArrowDown" || k === "ArrowRight") { o.sel = (o.sel + 1) % o.n; o.paint() }
+  else if (k === "Enter" || k === " " || k === "Space") o.run(o.sel);
+  else if (k === "Escape" || k === "Backspace") __dnOfClose(this);
+  return !0 }}
+{const C0 = Cd.prototype.close; C0 && (Cd.prototype.close = function () { __dnOfClose(this); return C0.apply(this, arguments) })}
 
 /* ══ Tela de escolha do Infinito: os dois entram no fim da lista ══ */
 {const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : c === "DAN" ? !0 : K0.apply(this, arguments) }}
