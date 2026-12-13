@@ -33531,28 +33531,183 @@ window.__retJourneyNow=(cls="WARRIOR",choice="seal")=>__retJourney({game:window.
 
 try{wt.scene.add("ArcticPrologue",__ArcticPrologue,!1)}catch(e){}
 /*§*//*__ARC__*/
-/*__SCARPS__*/
-/* ══ Capitão Scarps jogável no modo infinito (p216.311) ═══════════════════════════════════════════════════════════
-   • Por baixo é o Samurai (classe BERSERKER: mesmos golpes, Espírito e habilidades) com o visual do capitão: folhas
-     berserker-scarps-body/-dirs/-sk.png (em alta: quadros de 192, desenhados com 2/3 da escala) (golpes de âncora; scripts/gerar_scarps.py + build_scarps.py) e retrato
-     heroes-p/scarps-hud.png e falas heroes-p/scarps-p-<expressão>.png (arte do Rafael). Ligado por registry "hero:scarps" só no modo infinito.
-   • Papagaio: voa ao lado do capitão e busca sozinho os montes de ouro do chão por perto (scarps-papagaio.png).
-   • +15% de ouro (getBlessingBonus("goldMult")).
-   • Desbloqueio: terminar a missão do Corvo do Mar na campanha de primeira, sem morrer (navio e fenda). Morrer na
-     missão marca o espaço de campanha (depthgate:scarps:falhou:<slot>); uma campanha nova no espaço limpa a marca.
-     Liberado fica em depthgate:scarps (vale para todos os espaços). Teste: window.__scarpsLiberar().
-   • Tela de escolha do infinito: 10º herói da lista ("SCARPS", só enquanto a tela está aberta), com a mensagem de
-     herói exclusivo do modo infinito; ao escolher, entra como BERSERKER com "hero:scarps". */
-const __SC_KEY = "depthgate:scarps", __SC_FAIL = sl => "depthgate:scarps:falhou:" + sl, __SC_SHEET = "mk4b-berserker-scarps";
-const __SC_NAME0 = __HN.BERSERKER;
+/*__HEROISINF__*/
+/* ══ Heróis do Modo Infinito: Capitão Scarps e Dan (p216.318) ═══════════════════════════════════════════════════
+   Dois heróis com classe própria — "SCARPS" (o capitão; a classe aparece como Berserker) e "DAN" (Tinkerer). Cada um
+   tem a definição dele (pe.SCARPS / pe.DAN: atributos, recurso, habilidades), folhas próprias (characters/
+   scarps-pack-*.png e dan-pack-*.png, quadros de 192, com o pacote <herói>-pack.json), habilidades com ids próprios
+   (SC_* / DN_*), armas só deles e a árvore do Infinito deles (herois-infinito-arvores.js). Nada passa pela classe de
+   outro herói.
+   • Scarps: Fúria (enche batendo e apanhando); papagaio que busca o ouro; +15% de ouro. Liberado ao terminar a missão
+     do Corvo do Mar de primeira, sem morrer (depthgate:scarps, vale para todos os espaços; quem já tinha terminado a
+     missão em qualquer save ganha na hora). Teste: window.__scarpsLiberar().
+   • Dan: Vapor (se recupera sozinho); torretas (até 2), constructo (15 s), onda de vapor, exoesqueleto (gasta sucata);
+     DESMONTAR na mochila vira sucata; forja sem martelo. Já liberado.
+   • Saves das versões p216.311–317 (que usavam a vaga de outro herói) são convertidos na primeira abertura. */
+const __HI = { C: ["SCARPS", "DAN"], low: { SCARPS: "scarps", DAN: "dan" } };
+const __hiL = (a, b, c) => { try { return __L3(a, b, c ?? a) } catch (e) { return a } };
+const __hiLG = { pt: 0, en: 1, es: 2 };
+const __hiTx = (k, arr) => { for (const lg in Rs) Rs[lg][k] = arr[__hiLG[lg] ?? 1] };
+const __hiCid = S => { try { return S?.classDef?.id || (S?.game || window.__DED_GAME)?.registry?.get("hub:classId") || null } catch (e) { return null } };
+const __hiMine = c => c === "SCARPS" || c === "DAN";
+const __isSC = S => __hiCid(S) === "SCARPS", __isDN = S => __hiCid(S) === "DAN";
+const __hiInGame = S => !!S?.player && !!S?.classDef;
+
+/* ── classes ── */
+pe.SCARPS = { id: "SCARPS", name: "Capitão Scarps", texture: "mk4b-scarps", tagline: "O mar é dele — e todo o ouro que brilha nele também.",
+  desc: ["Golpes de âncora", "Papagaio que recolhe o ouro", "+15% de ouro"], attackType: "melee",
+  baseStats: { maxHp: 8, damage: 3, magicDamage: 0, defense: 1, speed: 160, critChance: 12, critMult: 1.9, attackSpeed: .95 },
+  levelBonus: { maxHp: 1.9, damage: .7, defense: .25, speed: 0, critChance: .4, magicDamage: 0, maxResource: 0 },
+  resource: { type: "fury", name: "Fúria", max: 100, regen: -5, color: 0xc8402a }, abilities: ["SC_ANCORA", "SC_GRITO", "SC_ARRASTAO"] };
+pe.DAN = { id: "DAN", name: "Dan", texture: "mk4b-dan", tagline: "Se quebrou, ele conserta. Se não quebrou, ele melhora.",
+  desc: ["Ferramentas e armas construídas", "Torretas, constructo e exoesqueleto", "Desmonta equipamento em sucata"], attackType: "melee",
+  baseStats: { maxHp: 7, damage: 3, magicDamage: 1, defense: 2, speed: 150, critChance: 8, critMult: 1.7, attackSpeed: 1 },
+  levelBonus: { maxHp: 1.7, damage: .6, defense: .3, speed: 0, critChance: .3, magicDamage: .2, maxResource: 4 },
+  resource: { type: "steam", name: "Vapor", max: 100, regen: 12, color: 0xd8d0c0 }, abilities: ["DN_CHAVE", "DN_GATLING", "DN_CONSTRUCTO"] };
+__HN.SCARPS = "Capitão Scarps"; __HN.DAN = "Dan"; __clsCol.SCARPS = "#e8b04a"; __clsCol.DAN = "#e0a050";
+try { __PF.SCARPS = { melee: 1.4, ranged: .6, aoe: 1.1, phys: .85, other: .95, bleed: 1 }; __PF.DAN = { melee: 1.2, ranged: .8, aoe: 1.15, phys: .9, other: 1, pet: 2 } } catch (e) {}
+try { __MELEE_CLS.add("SCARPS"); __MELEE_CLS.add("DAN") } catch (e) {}
+for (const [k, v] of Object.entries({
+  "class.SCARPS": ["Berserker", "Berserker", "Berserker"], "class.DAN": ["Tinkerer", "Tinkerer", "Tinkerer"],
+  "tag.SCARPS": ["O mar é dele — e todo o ouro que brilha nele também.", "The sea is his — and so is every coin that shines in it.", "El mar es suyo — y todo el oro que brilla en él también."],
+  "desc.SCARPS": ["Golpes de âncora|Papagaio que recolhe o ouro|+15% de ouro", "Anchor strikes|Parrot that collects gold|+15% gold", "Golpes de ancla|Loro que recoge el oro|+15% de oro"],
+  "tag.DAN": ["Se quebrou, ele conserta. Se não quebrou, ele melhora.", "If it's broken, he fixes it. If it isn't, he improves it.", "Si se rompió, lo arregla. Si no, lo mejora."],
+  "desc.DAN": ["Ferramentas e armas construídas|Torretas, constructo e exoesqueleto|Desmonta equipamento em sucata", "Tools and built weapons|Turrets, construct and exoskeleton|Dismantles gear into scrap", "Herramientas y armas construidas|Torretas, constructo y exoesqueleto|Desmonta equipo en chatarra"],
+  "res.steam": ["Vapor", "Steam", "Vapor"],
+})) __hiTx(k, v);
+
+/* ── habilidades (ids próprios; tipos do jogo ou do próprio herói: dn-torreta, dn-constructo, dn-exo) ── */
+const __HI_EXO = 6;
+const __HI_AB = {
+  SC_ANCORA: [{ type: "melee-heavy", damageType: "physical", cost: 20, cooldown: 6, damageMult: 3.2, rangeBonus: 28, widthBonus: 12, arc: { range: 96, angle: 80 }, knockbackMult: 2, icon: "icon-scarps-ancora", sound: "sfx-warrior-heavy-strike" },
+    ["Âncora Pesada", "Heavy Anchor", "Ancla Pesada"], ["Desce a âncora com tudo: dano alto e empurra os inimigos para longe.", "Brings the anchor down hard: high damage and knocks enemies far back.", "Baja el ancla con todo: daño alto y empuja lejos a los enemigos."]],
+  SC_GRITO: [{ type: "buff", cost: 0, cooldown: 14, duration: 5, buffs: [{ stat: "critChance", amount: 20 }, { stat: "defense", amount: 4 }], tint: 0xe04a3a, icon: "icon-scarps-grito", sound: "sfx-warrior-whirlwind" },
+    ["Grito de Abordagem", "Boarding Roar", "Grito de Abordaje"], ["+20% de crítico e +4 de defesa por 5 s; recupera 25 de Fúria.", "+20% crit and +4 defense for 5 s; restores 25 Fury.", "+20% de crítico y +4 de defensa durante 5 s; recupera 25 de Furia."]],
+  SC_CASCO: [{ type: "buff", cost: 0, cooldown: 14, duration: 3, buff: { stat: "defense", amount: 10 }, tint: 0x8a8a9a, icon: "icon-scarps-casco", sound: "sfx-warrior-iron-skin" },
+    ["Casco Firme", "Steady Hull", "Casco Firme"], ["+10 de defesa por 3 s e ganha 15 de Fúria.", "+10 defense for 3 s and gains 15 Fury.", "+10 de defensa durante 3 s y gana 15 de Furia."]],
+  SC_ARRASTAO: [{ type: "shadow-strike", damageType: "physical", cost: 25, cooldown: 7, damageMult: 2.2, distance: 150, durationMs: 170, width: 36, tint: 0x8a7a64, icon: "icon-scarps-arrastao", sound: "sfx-rogue-shadow-step" },
+    ["Arrastão", "Dragnet", "Arrastre"], ["Avança arrastando a âncora pelo chão e acerta todos no caminho.", "Charges forward dragging the anchor along the ground, hitting everyone in the way.", "Avanza arrastrando el ancla por el suelo y golpea a todos en el camino."]],
+  SC_CORRENTE: [{ type: "aoe-self", damageType: "physical", cost: 20, cooldown: 7, damageMult: 1.9, radius: 84, dashImpulse: 0, icon: "icon-scarps-corrente", sound: "sfx-warrior-whirlwind" },
+    ["Redemoinho de Corrente", "Chain Whirlpool", "Remolino de Cadena"], ["Gira a âncora presa na corrente e acerta todos ao redor.", "Spins the anchor on its chain, hitting everyone around.", "Gira el ancla en su cadena y golpea a todos alrededor."]],
+  SC_FURIA: [{ type: "execute", damageType: "physical", cost: 45, cooldown: 10, damageMult: 1.7, executeMult: 4, threshold: .35, arc: { range: 70, angle: 130 }, icon: "icon-scarps-furia", sound: "sfx-warrior-heavy-strike" },
+    ["Fúria do Capitão", "Captain's Fury", "Furia del Capitán"], ["Uma pancada de âncora devastadora; inimigos com pouca vida sofrem dano ×4.", "A devastating anchor blow; enemies at low life take ×4 damage.", "Un golpe de ancla devastador; enemigos con poca vida reciben daño ×4."]],
+  DN_CHAVE: [{ type: "melee-heavy", damageType: "physical", cost: 15, cooldown: 5, damageMult: 2.8, rangeBonus: 20, widthBonus: 8, arc: { range: 84, angle: 70 }, knockbackMult: 1.4, icon: "icon-dan-ab-golpe", sound: "sfx-warrior-heavy-strike" },
+    ["Chave Certeira", "True Wrench", "Llave Certera"], ["Um golpe pesado de chave que amassa armadura e osso.", "A heavy wrench blow that dents armor and bone.", "Un golpe pesado de llave que abolla armadura y hueso."]],
+  DN_GATLING: [{ type: "dn-torreta", kind: "gatling", cost: 20, cooldown: 14, icon: "icon-dan-ab-torreta", sound: "sfx-warrior-iron-skin" },
+    ["Torreta Gatling", "Gatling Turret", "Torreta Gatling"], ["Monta uma torreta que metralha os inimigos por perto. Até 2 torretas; ficam até serem quebradas.", "Builds a turret that guns down nearby enemies. Up to 2 turrets; they stay until destroyed.", "Monta una torreta que ametralla a los enemigos cercanos. Hasta 2; duran hasta ser destruidas."]],
+  DN_CANHAO: [{ type: "dn-torreta", kind: "canhao", cost: 20, cooldown: 14, icon: "icon-dan-ab-canhao", sound: "sfx-warrior-iron-skin" },
+    ["Torreta Canhão", "Cannon Turret", "Torreta Cañón"], ["Monta uma torreta de canhão: tiros lentos que explodem em área. Até 2 torretas; ficam até serem quebradas.", "Builds a cannon turret: slow shots that explode in an area. Up to 2 turrets; they stay until destroyed.", "Monta una torreta cañón: disparos lentos que explotan en área. Hasta 2; duran hasta ser destruidas."]],
+  DN_CONSTRUCTO: [{ type: "dn-constructo", cost: 25, cooldown: 20, icon: "icon-dan-ab-constructo", sound: "sfx-warrior-iron-skin" },
+    ["Constructo", "Construct", "Constructo"], ["Monta um constructo de latão que luta ao seu lado por até 15 s e depois se desmonta.", "Builds a brass construct that fights at your side for up to 15 s, then falls apart.", "Monta un constructo de latón que lucha a tu lado hasta 15 s y luego se desmonta."]],
+  DN_VAPOR: [{ type: "aoe-self", damageType: "physical", cost: 20, cooldown: 8, damageMult: 1.5, radius: 92, dashImpulse: 0, novaColor: 0xf0f0f0, icon: "icon-dan-ab-vapor", sound: "sfx-rogue-smoke" },
+    ["Onda de Vapor", "Steam Burst", "Onda de Vapor"], ["Solta uma rajada de vapor escaldante em volta, empurrando e ferindo todos.", "Releases a scalding steam burst around you, pushing and hurting everyone.", "Suelta una ráfaga de vapor hirviente alrededor, empujando e hiriendo a todos."]],
+  DN_EXO: [{ type: "dn-exo", cost: 30, cooldown: 35, icon: "icon-dan-ab-exo", sound: "sfx-warrior-iron-skin" },
+    ["Exoesqueleto", "Exoskeleton", "Exoesqueleto"], [`Gasta ${__HI_EXO} de sucata: entra no exoesqueleto por 20 s — só socos, muito mais dano e defesa. Sucata vem de desmontar armas e armaduras na mochila.`, `Spends ${__HI_EXO} scrap: pilots the exoskeleton for 20 s — punches only, much more damage and defense. Scrap comes from dismantling weapons and armor in the backpack.`, `Gasta ${__HI_EXO} de chatarra: pilota el exoesqueleto 20 s — solo puñetazos, mucho más daño y defensa. La chatarra sale de desmontar armas y armaduras en la mochila.`]],
+};
+for (const [id, [o, n, d]] of Object.entries(__HI_AB)) {
+  Ye[id] = { id, ...o, get name() { return __hiL(...n) }, get desc() { return __hiL(...d) } };
+  try { _s["abn." + id] = n[1]; Io["abn." + id] = n[2]; _s["abd." + id] = d[1]; Io["abd." + id] = d[2] } catch (e) {}
+}
+Ps.SCARPS = { 1: ["SC_ANCORA"], 5: ["SC_GRITO", "SC_CASCO"], 10: ["SC_ARRASTAO", "SC_CORRENTE"], 15: ["SC_FURIA"] };
+Ps.DAN = { 1: ["DN_CHAVE"], 5: ["DN_GATLING", "DN_CANHAO"], 10: ["DN_CONSTRUCTO", "DN_VAPOR"], 15: ["DN_EXO"] };
+try {   // linhas da folha "sk" de cada um (golpes animados)
+  __SKH_MAP.SCARPS = { SC_ANCORA: "golpe", SC_FURIA: "impacto", SC_ARRASTAO: "golpe", SC_CORRENTE: "giro", SC_GRITO: "grito", SC_CASCO: "bloqueio",
+    SC_ET_BLOQUEIO: "bloqueio", SC_ET_IDA: "golpe", SC_ET_FUNDO: "impacto", SC_ET_CASCO: "bloqueio", _t: { buff: "grito", "melee-heavy": "golpe", "aoe-self": "giro", execute: "impacto" } };
+  __SKH_MAP.DAN = { DN_CHAVE: "golpe", DN_VAPOR: "giro", DN_GATLING: "cast", DN_CANHAO: "cast", DN_CONSTRUCTO: "cast", DN_EXO: "grito",
+    DN_ET_BUMER: "golpe", DN_ET_ESCUDO: "bloqueio", DN_ET_SISMO: "impacto", DN_ET_BUNKER: "grito", _t: { "melee-heavy": "golpe", "aoe-self": "giro" } };
+} catch (e) {}
+
+/* ── folhas (carregadas só quando a classe está em uso, como as dos outros heróis) ── */
+const __HI_SH = {
+  SCARPS: [["mk4b-scarps", "scarps-pack-body"], ["mk4b-scarps-t0", "scarps-pack-body"], ["mk4b-scarps-t0-dirs", "scarps-pack-dirs"], ["mk4b-scarps-t0-sk", "scarps-pack-sk"]],
+  DAN: [["mk4b-dan", "dan-pack-body"], ["mk4b-dan-t0", "dan-pack-body"], ["mk4b-dan-t0-dirs", "dan-pack-dirs"], ["mk4b-dan-t0-sk", "dan-pack-sk"],
+    ["mk4b-dan-exo", "dan-exo-body"], ["mk4b-dan-exo-dirs", "dan-exo-dirs"], ["mk4b-dan-exo-sk", "dan-exo-sk"]],
+};
+try { for (const c of ["scarps", "dan"]) __HCLS.includes(c) || __HCLS.push(c) } catch (e) {}
+try { __HDIRS.scarps = { t: [], n: [8, 8, 8, 8, 8, 8, 8, 8], c: 9 }; __HDIRS.dan = { t: [], n: [8, 8, 8, 8, 8, 8, 8, 8], c: 9 } } catch (e) {}
+for (const c of ["scarps", "dan"]) for (let t = 0; t <= 4; t++) vs[`${c}:t${t}`] = { id: `${c}:t${t}`, name: Rl[t], classId: c, tier: t, sheet: `mk4b-${c}-t0`, layoutKey: `mk4b-${c}-layout` };
+for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/characters/${f}.png`, cfg: { frameWidth: 192, frameHeight: 192 } });
+{const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
+  for (const c of ["scarps", "dan"]) this.cache.json.exists(`mk4b-${c}-layout`) || L.json(`mk4b-${c}-layout`, `assets/pixel-art/characters/${c}-pack.json`);
+  const img = (k, f) => this.textures.exists(k) || L.image(k, f);
+  this.textures.exists("scarps-papagaio") || L.spritesheet("scarps-papagaio", "assets/pixel-art/characters/scarps-papagaio.png", { frameWidth: 64, frameHeight: 64 });
+  this.textures.exists("dan-torreta") || L.spritesheet("dan-torreta", "assets/pixel-art/characters/dan-torreta.png", { frameWidth: 128, frameHeight: 128 });
+  this.textures.exists("dan-constructo") || L.spritesheet("dan-constructo", "assets/pixel-art/characters/dan-constructo.png", { frameWidth: 192, frameHeight: 192 });
+  img("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png"); img("hero-dan-hud", "assets/pixel-art/heroes-p/dan-hud.png");
+  for (const e of __HPE) { img(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`); img(`hero-dan-p-${e}`, "assets/pixel-art/heroes-p/dan-p-talk.png") }
+  for (const ic of ["ancora", "grito", "casco", "arrastao", "corrente", "furia", "rum", "w-ancora", "w-cutelo", "w-gancho", "w-arpao", "w-dupla", "w-machado", "w-ouro", "w-acorrentada", "papagaio", "canhao", "leme", "mare", "lastro"]) img("icon-scarps-" + ic, `assets/pixel-art/ui/icon-scarps-${ic}.png`);
+  for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo"]) img("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);
+  L.setPath(op) } catch (e) {} return r }}
+/* animações de uma folha deles (o mapa vem do pacote do herói) */
+function __hiAnims(sc, key, cls) {
+  const J = sc.cache.json.get(`mk4b-${cls}-layout`); if (!J?.map || !sc.textures.exists(key)) return null;
+  for (const a of ["idle", "idlevar", "walk", "run"]) { const A = sc.anims.get(`${key}-${a}`); A && !A.frames?.length && sc.anims.remove(`${key}-${a}`) }   // criada antes da folha chegar (vazia)
+  try { sc.textures.get(key).setFilter(j.Textures.FilterMode.NEAREST) } catch (e) {}
+  for (const [a, n, s, r] of [["idle", J.map.idle, 4, -1], ["idlevar", J.map.idlevar, 3, 0], ["walk", J.map.walk, 11, -1], ["run", J.map.run, 15, -1]])
+    !n || sc.anims.exists(`${key}-${a}`) || sc.anims.create({ key: `${key}-${a}`, frames: n.map(l => ({ key, frame: l })), frameRate: s, repeat: r });
+  return key;
+}
+/* sem pintura de armadura nem enfeites de capacete: o desenho deles é um só (o exoesqueleto troca a folha) */
+{const SK0 = __skinFor; __skinFor = function (scene, skin, classId, eq) {
+  if (!__hiMine(classId)) return SK0.apply(this, arguments);
+  const c = __HI.low[classId], ex = classId === "DAN" && scene?.__hiExoOn ? "mk4b-dan-exo" : null;
+  return { ...(skin || {}), sheet: ex || `mk4b-${c}-t0` } }}
+try { const A0 = __adorn; __adorn = function (V) { try { if (__hiMine(V?.classDef?.id ?? V?.scene?.classDef?.id)) return } catch (e) {} return A0.apply(this, arguments) } } catch (e) {}
+{const HR = __hrPor; __hrPor = function (sc, img, key, s0) {
+  const m = /^mk4b-(scarps|dan)(-|$)/.exec(key || "");
+  if (m && sc.textures.exists(`hero-${m[1]}-hud`)) { img.setTexture(`hero-${m[1]}-hud`); img.setCrop(); img.setOrigin(.5).setDisplaySize(44, 44); return img }
+  return HR.apply(this, arguments) }}
+
+/* ── armas só deles ── */
+const __HI_W = {
+  sc_ancora: ["SCARPS", "Âncora de Ferro", "Iron Anchor", "Ancla de Hierro", "icon-scarps-w-ancora", { damage: 4 }, .95, "A âncora de sempre: pesa, mas resolve."],
+  sc_cutelo: ["SCARPS", "Cutelo de Abordagem", "Boarding Cutlass", "Alfanje de Abordaje", "icon-scarps-w-cutelo", { damage: 3, critChance: 6 }, 1.15, "Leve e rápido, feito para o convés apertado."],
+  sc_gancho: ["SCARPS", "Gancho de Bordo", "Boarding Hook", "Gancho de Abordaje", "icon-scarps-w-gancho", { damage: 4, critChance: 4 }, 1.05, "Puxa o inimigo para perto — e não devolve."],
+  sc_arpao: ["SCARPS", "Arpão de Baleeiro", "Whaler's Harpoon", "Arpón Ballenero", "icon-scarps-w-arpao", { damage: 5, attackRangeAdd: 14 }, .95, "Alcança mais longe que qualquer espada."],
+  sc_dupla: ["SCARPS", "Âncora Dupla", "Double Anchor", "Ancla Doble", "icon-scarps-w-dupla", { damage: 7 }, .8, "Duas unhas de ferro: o dobro do estrago."],
+  sc_machado: ["SCARPS", "Machado de Abordagem", "Boarding Axe", "Hacha de Abordaje", "icon-scarps-w-machado", { damage: 6, critChance: 5 }, .9, "Corta corda, mastro e armadura."],
+  sc_ouro: ["SCARPS", "Âncora do Tesouro", "Treasure Anchor", "Ancla del Tesoro", "icon-scarps-w-ouro", { damage: 6, critChance: 8 }, .9, "Ouro e rubis — e ainda pesa como ferro."],
+  sc_acorrentada: ["SCARPS", "Âncora Acorrentada", "Chained Anchor", "Ancla Encadenada", "icon-scarps-w-acorrentada", { damage: 8, attackRangeAdd: 20 }, .8, "Gira na corrente e chega onde ninguém espera."],
+  tool_wrench: ["DAN", "Chave Inglesa", "Adjustable Wrench", "Llave Inglesa", "icon-dan-chave", { damage: 3 }, 1, "A ferramenta de sempre: aperta porca, desaperta crânio."],
+  tool_rivet: ["DAN", "Martelo de Rebites", "Riveting Hammer", "Martillo de Remaches", "icon-dan-martelo", { damage: 4, critChance: 4 }, .92, "Bate forte e bate certo."],
+  tool_pipe: ["DAN", "Chave de Cano", "Pipe Wrench", "Llave de Tubo", "icon-dan-cano", { damage: 5 }, .86, "Pesada, vermelha e teimosa como o dono."],
+  tool_spanner: ["DAN", "Chave de Boca Dupla", "Double Spanner", "Llave de Doble Boca", "icon-dan-boca", { damage: 3, critChance: 6 }, 1.15, "Leve e rápida: duas bocas, duas chances."],
+  built_gauntlet: ["DAN", "Manopla Hidráulica", "Hydraulic Gauntlet", "Guantelete Hidráulico", "icon-dan-manopla", { damage: 5, defense: 2 }, 1, "Pistões no punho: cada soco é uma prensa."],
+  built_saw: ["DAN", "Serra a Vapor", "Steam Saw", "Sierra a Vapor", "icon-dan-serra", { damage: 6, critChance: 4 }, .95, "Dentes giram, vapor chia, inimigos correm."],
+  built_piston: ["DAN", "Martelo a Pistão", "Piston Hammer", "Martillo de Pistón", "icon-dan-pistao", { damage: 8 }, .8, "Um golpe, um terremoto pequeno."],
+  built_shock: ["DAN", "Chave Elétrica", "Shock Wrench", "Llave Eléctrica", "icon-dan-eletrica", { damage: 4, magicDamage: 3 }, 1.05, "Faíscas azuis em cada aperto."],
+};
+for (const [id, [c, pt, en, es, ic, st, as, desc]] of Object.entries(__HI_W)) {
+  Xt[id] = { name: pt, type: "weapon", slot: "weapon", icon: ic, weaponCategory: c, classRequirement: c, stats: st, attackSpeed: as, value: 12 + (st.damage || 0) * 4, desc };
+  try { _s["item." + id] = en; Io["item." + id] = es } catch (e) {}
+}
+const __HI_POOL = { SCARPS: [["sc_ancora", "sc_cutelo", "sc_gancho", "sc_arpao"], ["sc_dupla", "sc_machado", "sc_ouro", "sc_acorrentada"]],
+  DAN: [["tool_wrench", "tool_rivet", "tool_pipe", "tool_spanner"], ["built_gauntlet", "built_saw", "built_piston", "built_shock"]] };
+const __hiWeap = (c, rar) => { const P = __HI_POOL[c], hi = bt[rar] && bt.RARE && bt[rar].order >= bt.RARE.order, pool = hi && Math.random() < .6 ? P[1] : P[0]; return pool[Math.floor(Math.random() * pool.length)] };
+xh.SCARPS = "sc_ancora"; xh.DAN = "tool_wrench";
+{const B0 = Bh.prototype.makeItem; Bh.prototype.makeItem = function (i, t, sd) {
+  try { const c = this.scene?.classDef?.id; if (__hiMine(c) && Xt[i]?.type === "weapon" && Xt[i].classRequirement !== c) i = __hiWeap(c, t) } catch (e) {}
+  return B0.call(this, i, t, sd) }}
+{const E0 = Ee; Ee = function (c, i) {
+  if (__hiMine(c) && i?.type === "weapon") return i.classRequirement === c;
+  if (i?.classRequirement && __hiMine(i.classRequirement)) return i.classRequirement === c;
+  return E0.apply(this, arguments) }}
+/* forja sem martelo (Dan) */
+{const H0 = __hasHammer; __hasHammer = function (S) { return __isDN(S) || H0.apply(this, arguments) }}
+{const U0 = window.__hammerUse; U0 && (window.__hammerUse = function (S) { return __isDN(S) ? !0 : U0.apply(this, arguments) })}
+
+/* ── falas do herói com os retratos dele ── */
+{const D0 = __dlg; __dlg = function (S, list, done) {
+  try { const c = __hiCid(S); if (__hiMine(c)) { const me = "hero-" + __HI.low[c], nm0 = String(__HN[c]).toUpperCase();
+    list = (list || []).map(e => { if (!e) return e; const w = String(e.who || "").toLowerCase(), nm = String(e.name || "").toUpperCase().trim();
+      return (!w && (e.isHero || nm === "HERÓI" || nm === "HEROI" || nm === "HERO" || nm === nm0)) ? { ...e, who: me } : e }) } } catch (e) {}
+  return D0.call(this, S, list, done) }}
+
+/* ══ Capitão Scarps: desbloqueio, papagaio e ouro ══ */
+const __SC_KEY = "depthgate:scarps", __SC_FAIL = sl => "depthgate:scarps:falhou:" + sl;
 const __scLib = () => { try { return localStorage.getItem(__SC_KEY) === "1" } catch (e) { return !1 } };
-const __scOn = S => { try { const R = S?.game?.registry; return !!R && R.get("hero:scarps") === !0 && R.get("mode") === "endless" } catch (e) { return !1 } };
 window.__scarpsLiberar = () => { try { localStorage.setItem(__SC_KEY, "1") } catch (e) {} };
-window.__scarpsOn = __scOn;
-/* p216.316: quem já tinha terminado a missão do navio antes desta regra existir (em qualquer espaço de campanha, com
-   qualquer herói) ganha o capitão: conquista "Mar Revolto" (depthgate:ach) ou qualquer registro do jogo com a missão
-   concluída (q_navio ≥ 2 ou navioCp.p ≥ 9). O desbloqueio fica em depthgate:scarps, fora dos saves — começar outra
-   campanha, trocar de herói ou apagar um espaço não tira. */
+/* quem já tinha terminado a missão do navio (qualquer espaço, qualquer herói) ganha o capitão */
 function __scRetro() {
   if (__scLib()) return !0;
   try {
@@ -33568,56 +33723,26 @@ function __scRetro() {
   return !1;
 }
 try { __scRetro() } catch (e) {}
-{const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
-  /* p216.313: folhas em alta (quadros de 192 = 1,5×); o jogo desenha com 2/3 da escala (Qe.update abaixo) */
-  for (const suf of ["", "-dirs", "-sk"]) { const k = __SC_SHEET + suf; this.textures.exists(k) || L.spritesheet(k, `assets/pixel-art/characters/berserker-scarps${suf || "-body"}.png`, { frameWidth: 192, frameHeight: 192 }) }
-  this.textures.exists("scarps-papagaio") || L.spritesheet("scarps-papagaio", "assets/pixel-art/characters/scarps-papagaio.png", { frameWidth: 64, frameHeight: 64 });
-  this.textures.exists("hero-scarps-hud") || L.image("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png");
-  for (const e of __HPE) this.textures.exists(`hero-scarps-p-${e}`) || L.image(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`);
-  L.setPath(op) } catch (e) {} return r }}
-/* ── visual: a folha do capitão no lugar da do Samurai (como as armaduras únicas da forja) ── */
-function __scSheet(sc) {
-  if (!sc.textures.exists(__SC_SHEET)) return null;
-  try { sc.textures.get(__SC_SHEET).setFilter(j.Textures.FilterMode.NEAREST) } catch (e) {}
-  const base = "mk4b-berserker-t0-";
-  for (const A0 of sc.anims.anims?.getArray?.() ?? []) {
-    if (!A0.key.startsWith(base)) continue;
-    const nk = __SC_SHEET + "-" + A0.key.slice(base.length);
-    sc.anims.exists(nk) || sc.anims.create({ key: nk, frames: A0.frames.map(f => ({ key: __SC_SHEET, frame: f.frame.name })), frameRate: A0.frameRate, repeat: A0.repeat });
-  }
-  return __SC_SHEET;
+{const O0 = Sd.prototype.onGameOver; Sd.prototype.onGameOver = function () {
+  try { if ((this.isNavio || this.isRift) && !__scLib()) localStorage.setItem(__SC_FAIL(this.game.registry.get("save:slot") || 1), "1") } catch (e) {}
+  return O0.apply(this, arguments) }}
+{const R0 = __cReset; __cReset = function (g, sl) { try { localStorage.removeItem(__SC_FAIL(sl)) } catch (e) {} return R0.apply(this, arguments) }}
+function __scWin(S) {
+  if (__scLib()) return;
+  const sl = S.game.registry.get("save:slot") || 1;
+  if (localStorage.getItem(__SC_FAIL(sl)) === "1") return;
+  window.__scarpsLiberar();
+  S.time.delayedCall(2600, () => { try { S.game.events.emit("ui:banner", __hiL("CAPITÃO SCARPS LIBERADO NO MODO INFINITO!", "CAPTAIN SCARPS UNLOCKED IN ENDLESS MODE!", "¡CAPITÁN SCARPS DESBLOQUEADO EN EL MODO INFINITO!"), "#ffd27a") } catch (e) {} });
 }
-{const SK0 = __skinFor; __skinFor = function (scene, skin, classId, eq) {
-  try { if (skin && classId === "BERSERKER" && __scOn(scene) && scene?.sys?.settings?.key !== "MainMenu") { const k = __scSheet(scene); if (k) return { ...skin, sheet: k } } } catch (e) {}
-  return SK0.apply(this, arguments) }}
-{const U0 = Qe.prototype.update; Qe.prototype.update = function () {
-  const r = U0.apply(this, arguments);
-  try { const m = this.mk2; if (m && String(m.texture?.key || "").startsWith(__SC_SHEET) && this.mk2Scale) { const t = this.mk2Scale * 128 / 192; Math.abs(Math.abs(m.scaleY) - t) > 1e-3 && m.setScale(t) } } catch (e) {}
-  return r }}
-{const HR = __hrPor; __hrPor = function (sc, img, key, s0) {
-  try { if (/^mk4b-berserker/.test(key || "") && __scOn(sc) && sc.textures.exists("hero-scarps-hud")) { img.setTexture("hero-scarps-hud"); img.setCrop(); img.setOrigin(.5).setDisplaySize(44, 44); return img } } catch (e) {}
-  return HR.apply(this, arguments) }}
-/* p216.312: falas do herói com os retratos do capitão (calm, talk, smile, sadness, aggression, special) */
-{const D0 = __dlg; __dlg = function (S, list, done) {
-  try { if (__scOn(S)) list = (list || []).map(e => { if (!e) return e; const w = String(e.who || "").toLowerCase(), nm = String(e.name || "").toUpperCase().trim();
-    return (w === "hero-berserker" || (!w && (e.isHero || nm === "HERÓI" || nm === "HEROI" || nm === "HERO" || nm === String(__SC_NAME0).toUpperCase() || nm === "CAPITÃO SCARPS"))) ? { ...e, who: "hero-scarps" } : e }) } catch (e) {}
-  return D0.call(this, S, list, done) }}
-/* ── nome, ouro a mais e papagaio na fase ── */
-{const C0 = Sd.prototype.create; Sd.prototype.create = function () {
-  const on = __scOn(this); if (on) __HN.BERSERKER = "Capitão Scarps"; else if (__HN.BERSERKER === "Capitão Scarps") __HN.BERSERKER = __SC_NAME0;
-  try { for (const lg in Rs) { const o = Rs[lg]; o.__scCls0 ??= o["class.BERSERKER"]; if (on) o["class.BERSERKER"] = "Berserker"; else if (o["class.BERSERKER"] === "Berserker") o["class.BERSERKER"] = o.__scCls0 } } catch (e) {}
-  const r = C0.apply(this, arguments);
-  try { this.__scP = null; if (on) this.time.delayedCall(300, () => __scParrot(this)) } catch (e) {}
-  return r }}
 {const G0 = Sd.prototype.getBlessingBonus; Sd.prototype.getBlessingBonus = function (k) {
-  const v = G0.apply(this, arguments); return k === "goldMult" && __scOn(this) ? (v || 0) + .15 : v }}
+  const v = G0.apply(this, arguments); return k === "goldMult" && this.classDef?.id === "SCARPS" ? (v || 0) + .15 : v }}
 function __scParrot(S) {
   if (!S.player || !S.textures.exists("scarps-papagaio")) return;
   const an = "scarps-papagaio-voa";
   S.anims.exists(an) || S.anims.create({ key: an, frames: S.anims.generateFrameNumbers("scarps-papagaio", { start: 0, end: Math.max(0, S.textures.get("scarps-papagaio").frameTotal - 2) }), frameRate: 14, repeat: -1 });
   const p = S.add.sprite(S.player.x - 26, S.player.y - 44, "scarps-papagaio", 0).setScale(.42).setDepth(9000).play(an);
   const sh = S.add.ellipse(p.x, S.player.y + 2, 14, 5, 0, .28).setDepth(1);
-  const st = S.__scP = { p, sh, t: 0, tgt: null, look: 0, carry: 0 };
+  const st = S.__scP = { p, sh, t: 0, tgt: null, look: 0 };
   const U = (time, dms) => {
     try {
       const P = S.player; if (!P || !p.active) return; const dt = Math.min(.05, dms / 1000); st.t += dt;
@@ -33642,241 +33767,79 @@ function __scParrot(S) {
   };
   S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); try { p.destroy(); sh.destroy() } catch (e) {} });
 }
-/* ── desbloqueio: missão do Corvo do Mar de primeira, sem morrer ── */
-{const O0 = Sd.prototype.onGameOver; Sd.prototype.onGameOver = function () {
-  try { if ((this.isNavio || this.isRift) && !__scLib()) localStorage.setItem(__SC_FAIL(this.game.registry.get("save:slot") || 1), "1") } catch (e) {}
-  return O0.apply(this, arguments) }}
-{const R0 = __cReset; __cReset = function (g, sl) { try { localStorage.removeItem(__SC_FAIL(sl)) } catch (e) {} return R0.apply(this, arguments) }}
-{const U0 = Sd.prototype.update; Sd.prototype.update = function () {
-  const r = U0.apply(this, arguments);
-  try { if (this.isNavio && !this.__scChk && (this.__nvSt?.p | 0) >= 9) { this.__scChk = 1; __scWin(this) } } catch (e) {}
-  return r }}
-function __scWin(S) {
-  if (__scLib()) return;
-  const sl = S.game.registry.get("save:slot") || 1;
-  if (localStorage.getItem(__SC_FAIL(sl)) === "1") return;
-  window.__scarpsLiberar();
-  S.time.delayedCall(2600, () => { try {
-    S.game.events.emit("ui:banner", __L3("CAPITÃO SCARPS LIBERADO NO MODO INFINITO!", "CAPTAIN SCARPS UNLOCKED IN ENDLESS MODE!", "¡CAPITÁN SCARPS DESBLOQUEADO EN EL MODO INFINITO!"), "#ffd27a") } catch (e) {} });
-}
-/* ── tela de escolha do infinito ── */
-const __SC_TXT = {
-  "class.SCARPS": ["Berserker", "Berserker", "Berserker"],          // p216.314: a classe dele aparece como Berserker
-  "tag.SCARPS": ["O mar é dele — e todo o ouro que brilha nele também.", "The sea is his — and so is every coin that shines in it.", "El mar es suyo — y todo el oro que brilla en él también."],
-  "desc.SCARPS": ["Golpes de âncora|Papagaio que recolhe o ouro|+15% de ouro", "Anchor strikes|Parrot that collects gold|+15% gold", "Golpes de ancla|Loro que recoge el oro|+15% de oro"],
-};
-{const L = { pt: 0, en: 1, es: 2 }; for (const lg in Rs) for (const k in __SC_TXT) Rs[lg][k] = __SC_TXT[k][L[lg] ?? 1]}
-{const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : K0.apply(this, arguments) }}
-{const C0 = bl.prototype.create; bl.prototype.create = function () {
-  const en = this.game.registry.get("mode") === "endless";
-  try { __scRetro() } catch (e) {}
-  try { __HN.BERSERKER = __SC_NAME0; for (const lg in Rs) { const o = Rs[lg]; o.__scCls0 != null && (o["class.BERSERKER"] = o.__scCls0) } } catch (e) {}
-  if (en && !fe.includes("SCARPS")) { const di = fe.indexOf("DAN"); di >= 0 ? fe.splice(di, 0, "SCARPS") : fe.push("SCARPS"); pe.SCARPS = { ...pe.BERSERKER, id: "SCARPS", name: "Capitão Scarps", texture: "player-berserker" }; __HN.SCARPS = "Capitão Scarps"; __clsCol.SCARPS = "#e8b04a" }
-  this.events.once("shutdown", () => { const i = fe.indexOf("SCARPS"); i >= 0 && fe.splice(i, 1); delete pe.SCARPS });
-  return C0.apply(this, arguments) }}
-{const R0 = bl.prototype.refreshDetails; bl.prototype.refreshDetails = function () {
-  const r = R0.apply(this, arguments);
-  try { if (fe[this.selected] === "SCARPS") {
-    const lk = !__scLib();
-    this.lockTxt?.setText(__L3("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk ? "\n" + __L3("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
-  } } catch (e) {}
-  return r }}
-const __SC_SLOT = sl => "depthgate:scarps:inf:" + sl;
-{const L0 = $o.prototype.loadEndlessSlot; $o.prototype.loadEndlessSlot = function (i) {
-  try { this.game.registry.set("hero:scarps", localStorage.getItem(__SC_SLOT(i)) === "1" && __scLib()) } catch (e) {}
-  return L0.apply(this, arguments) }}
-/* golpes com a âncora: sem os efeitos de katana e pétalas do Samurai */
-{const X0 = Yh.prototype.execute; Yh.prototype.execute = function (d) {
-  const S = this.scene;
-  try { if (__scOn(S) && S?.player && d && /^(IAIJUTSU|KIAI|MIKIRI|KAZE_GIRI|TSUMUJI|KAISHAKU)$/.test(d.id) && !d.__sf) {
-    const r = X0.call(this, { ...d, __sf: 1 }), P = S.player, f = this.facingDir(), x = P.x + f.x * 26, y = P.y - 12 + f.y * 10;
-    const dust = (cx, cy, n, cols) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, p = S.add.rectangle(cx, cy, 3, 3, cols[i % cols.length]).setDepth(cy + 80);
-      S.tweens.add({ targets: p, x: cx + Math.cos(a) * (16 + Math.random() * 30), y: cy + Math.sin(a) * (8 + Math.random() * 14) - 6, alpha: 0, duration: 420 + Math.random() * 300, onComplete: () => p.destroy() }) } };
-    const arc = (cx, cy, a0, len, col) => { const g = S.add.graphics().setDepth(cy + 90), o = { t: 0 };
-      S.tweens.add({ targets: o, t: 1, duration: 260, onUpdate: () => { g.clear(); g.lineStyle(6, col, 1 - o.t).beginPath(); g.arc(cx, cy, len, a0 - 1, a0 - 1 + 2 * Math.min(1, o.t * 2.4)); g.strokePath();
-        g.lineStyle(2, 0xd8d8d8, (1 - o.t) * .8).beginPath(); g.arc(cx, cy, len - 5, a0 - .9, a0 - 1 + 2 * Math.min(1, o.t * 2.4)); g.strokePath() }, onComplete: () => g.destroy() }) };
-    const ang = Math.atan2(f.y, f.x);
-    if (d.id === "IAIJUTSU" || d.id === "KAISHAKU") { arc(P.x, P.y - 12, ang, 44, 0x4a4a52); dust(x, y + 10, 14, [0x8a7a64, 0x5a5048, 0xc8b89a]); S.cameraSys?.shake?.(.005, 120) }
-    else if (d.id === "TSUMUJI") { arc(P.x, P.y - 10, ang, 56, 0x4a4a52); arc(P.x, P.y - 10, ang + 3.14, 56, 0x6a6a72); dust(P.x, P.y, 24, [0x8a7a64, 0x5a5048]) }
-    else if (d.id === "KAZE_GIRI") { S.time.delayedCall(160, () => P.active && dust(P.x, P.y, 18, [0xffb060, 0x8a7a64, 0xffffff])) }
-    else { S.effects?.shockwaveRing?.(P.x, P.y, d.id === "KIAI" ? 64 : 36); dust(P.x, P.y - 20, 12, d.id === "KIAI" ? [0xe04a3a, 0xffb060] : [0xc8a060, 0x8a6a40]) }
-    return r } } catch (e) {}
-  return X0.apply(this, arguments) }}
-{const G0 = bl.prototype.__confirmGo; bl.prototype.__confirmGo = function (i) {
-  const sc = fe[i] === "SCARPS";
-  if (sc && !__scLib()) return G0.apply(this, arguments);         // bloqueado: o original recusa
-  this.game.registry.set("hero:scarps", sc);
-  try { if (this.game.registry.get("mode") === "endless") { const k = __SC_SLOT(this.game.registry.get("save:slot") ?? 1); sc ? localStorage.setItem(k, "1") : localStorage.removeItem(k) } } catch (e) {}
-  if (!sc) return G0.apply(this, arguments);
-  fe[i] = "BERSERKER"; const ok0 = this.__ok; this.__ok = () => !0;   // entra como Samurai (mesmo com o Samurai ainda bloqueado)
-  try { return G0.apply(this, arguments) } finally { fe[i] = "SCARPS"; this.__ok = ok0 } }}
-/*__SCARPS__*/
-/*__DAN__*/
-/* ══ Dan, o Tinkerer — herói do modo infinito (p216.315) ══════════════════════════════════════════════════════════
-   • Por baixo usa a base do Samurai (classe BERSERKER: golpe corpo a corpo, recurso, vagas de habilidade) com o visual
-     do Dan (anão careca de barba preta, chave inglesa) — folhas em alta berserker-dan-body/-dirs/-sk.png (quadros de 192,
-     desenhados com 2/3 da escala). Ligado por registry "hero:dan" só no infinito; já liberado.
-   • Habilidades (as mesmas vagas do Samurai, com nome, ícone e efeito do Dan enquanto ele está em jogo):
-       Nv 1  Chave Certeira (IAIJUTSU) — golpe pesado de chave
-       Nv 5  Torreta Gatling (KIAI) / Torreta Canhão (MIKIRI) — monta torretas (no máximo 2) que ficam até serem
-             quebradas; a vida delas é a vida de um herói de nível 5
-       Nv 10 Constructo (KAZE_GIRI) — um companheiro do tamanho do Dan que luta até 15 s e desmonta
-             Onda de Vapor (TSUMUJI) — rajada de vapor em volta
-       Nv 15 Exoesqueleto (KAISHAKU) — gasta sucata; o Dan entra no exoesqueleto por 20 s (só socos, muito mais forte)
-   • Sucata: na mochila, o botão DESCARTAR vira DESMONTAR para armas e armaduras (sucata pela raridade).
-   • Armas: só ferramentas e armas construídas (classRequirement "TINKERER"); com o Dan, as armas que caem viram armas
-     dele. Ele não precisa do Martelo de Forjador para fusões (e não gasta usos).
-   Teste: window.__danOn. */
-const __DN_SHEETS = ["mk4b-berserker-dan", "mk4b-berserker-danexo"], __DN_EXO = 6;
-const __dnOn = S => { try { const R = (S?.game || window.__DED_GAME)?.registry; return !!R && R.get("hero:dan") === !0 && R.get("mode") === "endless" } catch (e) { return !1 } };
-const __DN_SL = sl => "depthgate:dan:inf:" + sl, __DN_SC = () => "depthgate:dan:sucata:" + ((window.__DED_GAME?.registry?.get("save:slot")) ?? 1);
+
+/* ══ Dan: sucata, torretas, constructo e exoesqueleto ══ */
+const __DN_SC = () => "depthgate:dan:sucata:" + ((window.__DED_GAME?.registry?.get("save:slot")) ?? 1);
 const __dnScrap = (v) => { try { const k = __DN_SC(); if (v != null) localStorage.setItem(k, String(Math.max(0, v | 0))); return parseInt(localStorage.getItem(k) || "0", 10) || 0 } catch (e) { return 0 } };
-const __dnL = (a, b, c) => { try { return __L3(a, b, c) } catch (e) { return a } };
-window.__danOn = !1;
-/* ── armas do Dan ── */
-const __DN_W = {
-  tool_wrench: ["Chave Inglesa", "Adjustable Wrench", "Llave Inglesa", "chave", { damage: 3 }, 1, "A ferramenta de sempre: aperta porca, desaperta crânio."],
-  tool_rivet: ["Martelo de Rebites", "Riveting Hammer", "Martillo de Remaches", "martelo", { damage: 4, critChance: 4 }, .92, "Bate forte e bate certo."],
-  tool_pipe: ["Chave de Cano", "Pipe Wrench", "Llave de Tubo", "cano", { damage: 5 }, .86, "Pesada, vermelha e teimosa como o dono."],
-  tool_spanner: ["Chave de Boca Dupla", "Double Spanner", "Llave de Doble Boca", "boca", { damage: 3, critChance: 6 }, 1.15, "Leve e rápida: duas bocas, duas chances."],
-  built_gauntlet: ["Manopla Hidráulica", "Hydraulic Gauntlet", "Guantelete Hidráulico", "manopla", { damage: 5, defense: 2 }, 1, "Pistões no punho: cada soco é uma prensa."],
-  built_saw: ["Serra a Vapor", "Steam Saw", "Sierra a Vapor", "serra", { damage: 6, critChance: 4 }, .95, "Dentes giram, vapor chia, inimigos correm."],
-  built_piston: ["Martelo a Pistão", "Piston Hammer", "Martillo de Pistón", "pistao", { damage: 8 }, .8, "Um golpe, um terremoto pequeno."],
-  built_shock: ["Chave Elétrica", "Shock Wrench", "Llave Eléctrica", "eletrica", { damage: 4, magicDamage: 3 }, 1.05, "Faíscas azuis em cada aperto."],
-};
-for (const [id, [pt, en, es, ic, st, as, desc]] of Object.entries(__DN_W)) {
-  Xt[id] = { name: pt, type: "weapon", slot: "weapon", icon: "icon-dan-" + ic, weaponCategory: "TINKERER", classRequirement: "TINKERER", stats: st, attackSpeed: as, value: 12 + (st.damage || 0) * 4, desc };
-  try { _s["item." + id] = en; Io["item." + id] = es } catch (e) {}
-}
-const __DN_TOOLS = ["tool_wrench", "tool_rivet", "tool_pipe", "tool_spanner"], __DN_BUILT = ["built_gauntlet", "built_saw", "built_piston", "built_shock"];
-{const B0 = Bh.prototype.makeItem; Bh.prototype.makeItem = function (i, t, sd) {
-  try { if (window.__danOn && Xt[i]?.type === "weapon" && Xt[i].classRequirement !== "TINKERER") {
-    const hi = bt[t] && bt.RARE && bt[t].order >= bt.RARE.order, pool = hi && Math.random() < .6 ? __DN_BUILT : __DN_TOOLS; i = pool[Math.floor(Math.random() * pool.length)] } } catch (e) {}
-  return B0.call(this, i, t, sd) }}
-{const E0 = Ee; Ee = function (c, i) {
-  try { if (i?.classRequirement === "TINKERER") return !!window.__danOn; if (window.__danOn && i?.type === "weapon") return !1 } catch (e) {}
-  return E0.apply(this, arguments) }}
-/* forja sem martelo */
-{const H0 = __hasHammer; __hasHammer = function (S) { return window.__danOn || H0.apply(this, arguments) }}
-{const U0 = window.__hammerUse; U0 && (window.__hammerUse = function (S) { return window.__danOn ? !0 : U0.apply(this, arguments) })}
-/* ── folhas, retratos e ícones ── */
-{const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
-  for (const b of __DN_SHEETS) for (const suf of ["", "-dirs", "-sk"]) { const k = b + suf, f = b.replace("mk4b-", ""); this.textures.exists(k) || L.spritesheet(k, `assets/pixel-art/characters/${f}${suf || "-body"}.png`, { frameWidth: 192, frameHeight: 192 }) }
-  this.textures.exists("dan-torreta") || L.spritesheet("dan-torreta", "assets/pixel-art/characters/dan-torreta.png", { frameWidth: 128, frameHeight: 128 });
-  this.textures.exists("dan-constructo") || L.spritesheet("dan-constructo", "assets/pixel-art/characters/dan-constructo.png", { frameWidth: 192, frameHeight: 192 });
-  this.textures.exists("hero-dan-hud") || L.image("hero-dan-hud", "assets/pixel-art/heroes-p/dan-hud.png");
-  for (const e of __HPE) this.textures.exists(`hero-dan-p-${e}`) || L.image(`hero-dan-p-${e}`, "assets/pixel-art/heroes-p/dan-p-talk.png");
-  for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo"]) this.textures.exists("icon-dan-" + ic) || L.image("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);
-  L.setPath(op) } catch (e) {} return r }}
-function __dnSheet(sc, key) {
-  if (!sc.textures.exists(key)) return null;
-  try { sc.textures.get(key).setFilter(j.Textures.FilterMode.NEAREST) } catch (e) {}
-  const base = "mk4b-berserker-t0-";
-  for (const A0 of sc.anims.anims?.getArray?.() ?? []) {
-    if (!A0.key.startsWith(base)) continue;
-    const nk = key + "-" + A0.key.slice(base.length);
-    sc.anims.exists(nk) || sc.anims.create({ key: nk, frames: A0.frames.map(f => ({ key, frame: f.frame.name })), frameRate: A0.frameRate, repeat: A0.repeat });
-  }
-  return key;
-}
-{const SK0 = __skinFor; __skinFor = function (scene, skin, classId, eq) {
-  try { if (skin && classId === "BERSERKER" && __dnOn(scene) && scene?.sys?.settings?.key !== "MainMenu") { const k = __dnSheet(scene, __DN_SHEETS[0]); if (k) return { ...skin, sheet: k } } } catch (e) {}
-  return SK0.apply(this, arguments) }}
-{const U0 = Qe.prototype.update; Qe.prototype.update = function () {
-  const r = U0.apply(this, arguments);
-  try { const m = this.mk2, k = String(m?.texture?.key || ""); if (m && this.mk2Scale && __DN_SHEETS.some(b => k.startsWith(b))) { const t = this.mk2Scale * 128 / 192; Math.abs(Math.abs(m.scaleY) - t) > 1e-3 && m.setScale(t) } } catch (e) {}
-  return r }}
-{const HR = __hrPor; __hrPor = function (sc, img, key, s0) {
-  try { if (/^mk4b-berserker/.test(key || "") && __dnOn(sc) && sc.textures.exists("hero-dan-hud")) { img.setTexture("hero-dan-hud"); img.setCrop(); img.setOrigin(.5).setDisplaySize(44, 44); return img } } catch (e) {}
-  return HR.apply(this, arguments) }}
-{const D0 = __dlg; __dlg = function (S, list, done) {
-  try { if (__dnOn(S)) list = (list || []).map(e => { if (!e) return e; const w = String(e.who || "").toLowerCase(), nm = String(e.name || "").toUpperCase().trim();
-    return (w === "hero-berserker" || (!w && (e.isHero || nm === "HERÓI" || nm === "HEROI" || nm === "HERO" || nm === "DAN"))) ? { ...e, who: "hero-dan" } : e }) } catch (e) {}
-  return D0.call(this, S, list, done) }}
-/* ── habilidades: nomes e ícones do Dan enquanto ele joga (volta ao Samurai nos outros) ── */
-const __DN_AB = {
-  IAIJUTSU: { n: ["Chave Certeira", "True Wrench", "Llave Certera"], d: ["Um golpe pesado de chave que amassa armadura e osso.", "A heavy wrench blow that dents armor and bone.", "Un golpe pesado de llave que abolla armadura y hueso."], icon: "icon-dan-ab-golpe" },
-  KIAI: { n: ["Torreta Gatling", "Gatling Turret", "Torreta Gatling"], d: ["Monta uma torreta que metralha os inimigos por perto. Até 2 torretas; ficam até serem quebradas.", "Builds a turret that guns down nearby enemies. Up to 2 turrets; they stay until destroyed.", "Monta una torreta que ametralla a los enemigos cercanos. Hasta 2; duran hasta ser destruidas."], icon: "icon-dan-ab-torreta", cost: 20, cooldown: 14 },
-  MIKIRI: { n: ["Torreta Canhão", "Cannon Turret", "Torreta Cañón"], d: ["Monta uma torreta de canhão: tiros lentos que explodem em área. Até 2 torretas; ficam até serem quebradas.", "Builds a cannon turret: slow shots that explode in an area. Up to 2 turrets; they stay until destroyed.", "Monta una torreta cañón: disparos lentos que explotan en área. Hasta 2; duran hasta ser destruidas."], icon: "icon-dan-ab-canhao", cost: 20, cooldown: 14 },
-  KAZE_GIRI: { n: ["Constructo", "Construct", "Constructo"], d: ["Monta um constructo de latão que luta ao seu lado por até 15 s e depois se desmonta.", "Builds a brass construct that fights at your side for up to 15 s, then falls apart.", "Monta un constructo de latón que lucha a tu lado hasta 15 s y luego se desmonta."], icon: "icon-dan-ab-constructo", cost: 25, cooldown: 20 },
-  TSUMUJI: { n: ["Onda de Vapor", "Steam Burst", "Onda de Vapor"], d: ["Solta uma rajada de vapor escaldante em volta, empurrando e ferindo todos.", "Releases a scalding steam burst around you, pushing and hurting everyone.", "Suelta una ráfaga de vapor hirviente alrededor, empujando e hiriendo a todos."], icon: "icon-dan-ab-vapor" },
-  KAISHAKU: { n: ["Exoesqueleto", "Exoskeleton", "Exoesqueleto"], d: [`Gasta ${__DN_EXO} de sucata: entra no exoesqueleto por 20 s — só socos, muito mais dano e defesa. Sucata vem de desmontar armas e armaduras na mochila.`, `Spends ${__DN_EXO} scrap: pilots the exoskeleton for 20 s — punches only, much more damage and defense. Scrap comes from dismantling weapons and armor in the backpack.`, `Gasta ${__DN_EXO} de chatarra: pilota el exoesqueleto 20 s — solo puñetazos, mucho más daño y defensa. La chatarra sale de desmontar armas y armaduras en la mochila.`], icon: "icon-dan-ab-exo", cost: 30, cooldown: 35 },
-};
-const __DN_AB0 = {};
-for (const id in __DN_AB) { const d = Ye[id]; if (!d) continue; __DN_AB0[id] = { name: d.name, desc: d.desc, icon: d.icon, cost: d.cost, cooldown: d.cooldown, en: [_s?.["abn." + id], _s?.["abd." + id]], es: [Io?.["abn." + id], Io?.["abd." + id]] } }
-function __dnAbSet(on) {
-  for (const id in __DN_AB) { const d = Ye[id], o = __DN_AB0[id], a = __DN_AB[id]; if (!d || !o) continue;
-    if (on) { Object.assign(d, { name: a.n[0], desc: a.d[0], icon: a.icon }); a.cost != null && (d.cost = a.cost); a.cooldown != null && (d.cooldown = a.cooldown);
-      try { _s["abn." + id] = a.n[1]; _s["abd." + id] = a.d[1]; Io["abn." + id] = a.n[2]; Io["abd." + id] = a.d[2] } catch (e) {} }
-    else { Object.assign(d, { name: o.name, desc: o.desc, icon: o.icon, cost: o.cost, cooldown: o.cooldown });
-      try { _s["abn." + id] = o.en[0]; _s["abd." + id] = o.en[1]; Io["abn." + id] = o.es[0]; Io["abd." + id] = o.es[1] } catch (e) {} } }
-}
-const __DN_NAME0 = __HN.BERSERKER;
-function __dnApply(on) {
-  window.__danOn = !!on; __dnAbSet(on);
-  try { if (on) __HN.BERSERKER = "Dan"; else if (__HN.BERSERKER === "Dan") __HN.BERSERKER = __DN_NAME0 } catch (e) {}
-  try { for (const lg in Rs) { const o = Rs[lg]; o.__dnCls0 ??= o["class.BERSERKER"]; if (on) o["class.BERSERKER"] = "Tinkerer"; else if (o["class.BERSERKER"] === "Tinkerer") o["class.BERSERKER"] = o.__dnCls0 } } catch (e) {}
-}
-{const C0 = Sd.prototype.create; Sd.prototype.create = function () {
-  const on = __dnOn(this); __dnApply(on);
-  this.__dnT = []; this.__dnC = null; this.__dnExo = null;
-  return C0.apply(this, arguments) }}
-{const C0 = Fl.prototype.create; Fl.prototype.create = function () { try { __dnApply(__dnOn(this)) } catch (e) {} return C0.apply(this, arguments) }}
-/* ── efeitos ── */
 const __dnSparks = (S, x, y, n = 10, cols = [0xffd27a, 0xff9a3a, 0xffffff]) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, p = S.add.rectangle(x, y, 2, 2, cols[i % cols.length]).setDepth(y + 80);
   S.tweens.add({ targets: p, x: x + Math.cos(a) * (14 + Math.random() * 26), y: y + Math.sin(a) * (10 + Math.random() * 16) - 8, alpha: 0, duration: 380 + Math.random() * 300, onComplete: () => p.destroy() }) } };
 const __dnSteam = (S, x, y, n = 14, R = 40) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, c = S.add.circle(x, y, 4 + Math.random() * 5, 0xf2f2f2, .7).setDepth(y + 80);
   S.tweens.add({ targets: c, x: x + Math.cos(a) * R * (.5 + Math.random()), y: y + Math.sin(a) * R * .6 * (.5 + Math.random()) - 10, scale: 2.2, alpha: 0, duration: 600 + Math.random() * 400, onComplete: () => c.destroy() }) } };
-const __dnBar = (S) => S.add.graphics().setDepth(9500);
 const __dnHpBar = (g, x, y, w, f) => { g.clear(); g.fillStyle(0x000000, .7).fillRect(x - w / 2 - 1, y - 1, w + 2, 5); g.fillStyle(f > .5 ? 0x5ad05a : f > .25 ? 0xe0c040 : 0xe04a3a, 1).fillRect(x - w / 2, y, Math.max(0, w * f), 3) };
-const __dnLvl5Hp = (S) => { const c = S.classDef || pe.BERSERKER; return Math.round((c.baseStats?.maxHp ?? 7) + (c.levelBonus?.maxHp ?? 1.7) * 4) };
-const __dnScale = (S) => { const m = S.playerVisual?.mk2; return m ? Math.abs(m.scaleY) : .33 };
+const __dnLvl5Hp = () => { const c = pe.DAN; return Math.round(c.baseStats.maxHp + c.levelBonus.maxHp * 4) };
+const __dnScale = (S) => { const m = S.playerVisual?.mk2; return m ? Math.abs(m.scaleY) * 1.5 : .48 };
 const __dnNear = (S, x, y, R) => { let best = null, bd = R * R; try { for (const n of S.combat.getTargets()) { const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = n } } } catch (e) {} return best };
 const __dnHurt = (S, o, dt) => { o.hitT = (o.hitT || 0) - dt; if (o.hitT > 0) return; let hit = 0; try { for (const n of S.combat.getTargets()) if ((n.x - o.x) ** 2 + (n.y - o.y) ** 2 < 26 * 26) hit = Math.max(hit, n.damage || 1) } catch (e) {}
-  if (hit) { o.hp -= hit; o.hitT = .8; o.spr.setTint(0xff9090); S.time.delayedCall(80, () => o.spr.active && o.spr.clearTint()) } };
-/* torretas */
+  if (hit) { o.hp -= hit * (o.dmgK ?? 1); o.hitT = .8; o.spr.setTint(0xff9090); S.time.delayedCall(80, () => o.spr.active && o.spr.clearTint()) } };
 function __dnTurret(S, kind) {
   const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, x = P.x + f.x * 30, y = P.y + f.y * 20 + 6;
+  const max = __hiR(S, "td_tres") ? 3 : 2;
   S.__dnT = (S.__dnT || []).filter(t => t.alive);
-  while (S.__dnT.length >= 2) __dnTurretDie(S, S.__dnT.shift());
+  while (S.__dnT.length >= max) __dnTurretDie(S, S.__dnT.shift());
   const an = "dan-torreta-fogo"; S.anims.exists(an) || S.anims.create({ key: an, frames: S.anims.generateFrameNumbers("dan-torreta", { start: 1, end: 8 }), frameRate: 24, repeat: 0 });
-  const sc = __dnScale(S) * .95 * (kind === "canhao" ? 1.1 : 1);
+  const sc = __dnScale(S) * .95 * (kind === "canhao" ? 1.1 : 1) * 128 / 192;
   const spr = S.add.sprite(x, y, "dan-torreta", 0).setOrigin(.5, .9).setScale(0).setDepth(y);
   kind === "canhao" && spr.setTint(0xffc89a);
   S.tweens.add({ targets: spr, scale: sc, duration: 380, ease: "Back.easeOut" }); __dnSparks(S, x, y - 6, 18); __dnSteam(S, x, y, 8, 26);
-  const mx = __dnLvl5Hp(S), t = { spr, x, y, hp: mx, max: mx, kind, alive: !0, cd: .6, bar: __dnBar(S) };
+  const mx = Math.round(__dnLvl5Hp() * (1 + .25 * __hiR(S, "td_reforco")) * (__hiR(S, "td_fortim") ? 2 : 1)), t = { spr, x, y, hp: mx, max: mx, kind, alive: !0, cd: .6, zap: 3, bar: S.add.graphics().setDepth(9500) };
   S.__dnT.push(t);
-  try { S.effects.floatText(x, y - 40, __dnL(kind === "canhao" ? "TORRETA CANHÃO" : "TORRETA GATLING", kind === "canhao" ? "CANNON TURRET" : "GATLING TURRET", kind === "canhao" ? "TORRETA CAÑÓN" : "TORRETA GATLING"), "#ffd27a", 9) } catch (e) {}
+  try { S.effects.floatText(x, y - 40, kind === "canhao" ? __hiL("TORRETA CANHÃO", "CANNON TURRET", "TORRETA CAÑÓN") : __hiL("TORRETA GATLING", "GATLING TURRET", "TORRETA GATLING"), "#ffd27a", 9) } catch (e) {}
+  return t;
 }
 function __dnTurretDie(S, t) {
   if (!t || !t.alive) return; t.alive = !1; t.bar.destroy();
   __dnSparks(S, t.x, t.y - 10, 26, [0xffd27a, 0x888888, 0xff6a3a]); __dnSteam(S, t.x, t.y - 4, 12, 34);
+  if (__hiR(S, "td_fortim") && S.player?.active) try { __etBoom(S, t.x, t.y - 8, 70, 2.2, 0xff8a3a, { ctx: "hi:fortim" }) } catch (e) {}
   S.tweens.add({ targets: t.spr, alpha: 0, scaleY: t.spr.scaleY * .3, duration: 300, onComplete: () => t.spr.destroy() });
 }
 function __dnTurretTick(S, t, dt) {
   if (!t.alive) return;
+  t.dmgK = S.time.now < (S.__hiBunkerU ?? 0) ? .5 : 1;
   __dnHurt(S, t, dt); if (t.hp <= 0) return __dnTurretDie(S, t);
   __dnHpBar(t.bar, t.x, t.y - t.spr.displayHeight * .95 - 6, 26, t.hp / t.max);
+  if (__hiR(S, "ta_tesla")) { t.zap -= dt; if (t.zap <= 0) { t.zap = 3; const e = __dnNear(S, t.x, t.y - 20, 200); e && __hiZap(S, t.x, t.y - 28, e, 1.1, 2) } }
   t.cd -= dt; if (t.cd > 0) return;
   const can = t.kind === "canhao", e = __dnNear(S, t.x, t.y - 20, can ? 260 : 230); if (!e) { t.cd = .2; return }
   t.cd = can ? 1.6 : .42;
   const dx = e.x - t.x, dy = (e.y - 10) - (t.y - 24), L = Math.hypot(dx, dy) || 1, dir = { x: dx / L, y: dy / L };
   t.spr.setFlipX(dx < 0); t.spr.play("dan-torreta-fogo", !0);
   try {
-    const st = S.stats, base = Math.max(1, st?.total?.damage ?? 2), mult = can ? 1.6 : .45, a = st.rollAbilityDamage ? st.rollAbilityDamage(mult, "physical") : { amount: Math.round(base * mult), crit: !1 };
+    const mult = (can ? 1.6 : .45) * Math.pow(1.2, __hiR(S, "td_n2")), a = S.stats.rollAbilityDamage(mult, "physical");
     S.projectiles.spawn({ x: t.x + dir.x * 22, y: t.y - 24 + dir.y * 10, dir, texture: "proj-bolt", speed: can ? 300 : 520, maxDist: can ? 280 : 250, tint: can ? 0xff7a3a : 0xffd27a,
-      explosion: can ? { radius: 46 } : null, pierce: 0, noFalloff: !0, damage: Math.max(1, a.amount), critical: a.crit, damageType: "physical", status: null });
+      explosion: can ? { radius: 46 * (__hiR(S, "ta_canhao") ? 1.5 : 1) } : null, pierce: 0, noFalloff: !0, damage: Math.max(1, a.amount), critical: a.crit, damageType: "physical", status: null });
   } catch (err) {}
 }
-/* constructo */
+/* faísca elétrica que pula de um inimigo para outros */
+function __hiZap(S, x, y, e, mult, jumps) {
+  const hit = new Set; let fx = x, fy = y, cur = e;
+  for (let k = 0; k <= jumps && cur; k++) { hit.add(cur);
+    const g = S.add.graphics().setDepth(cur.y + 90); g.lineStyle(2, 0x9ad8ff, 1).beginPath(); g.moveTo(fx, fy);
+    for (let s = 1; s <= 4; s++) g.lineTo(fx + (cur.x - fx) * s / 4 + (s < 4 ? (Math.random() - .5) * 10 : 0), fy + (cur.y - 12 - fy) * s / 4 + (s < 4 ? (Math.random() - .5) * 10 : 0));
+    g.strokePath(); S.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
+    try { __etHit(S, cur, mult, { ctx: "hi:zap", type: "magical", kb: .2 }) } catch (err) {}
+    fx = cur.x; fy = cur.y - 12; let nx = null, bd = 110 * 110;
+    try { for (const n of S.combat.getTargets()) { if (hit.has(n)) continue; const d = (n.x - fx) ** 2 + (n.y - fy) ** 2; if (d < bd) { bd = d; nx = n } } } catch (err) {}
+    cur = nx }
+}
 function __dnConstruct(S) {
   if (S.__dnC?.alive) __dnConstructDie(S, S.__dnC);
-  const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, x = P.x + f.x * 34, y = P.y + 4;
+  const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, x = P.x + f.x * 34, y = P.y + 4, tb = __hiR(S, "ta_turbo");
   for (const [k, a, b, r] of [["dan-constructo-anda", 0, 8, -1], ["dan-constructo-soca", 9, 17, 0]]) S.anims.exists(k) || S.anims.create({ key: k, frames: S.anims.generateFrameNumbers("dan-constructo", { start: a, end: b }), frameRate: k.endsWith("soca") ? 18 : 10, repeat: r });
-  const sc = __dnScale(S) * .72, spr = S.add.sprite(x, y, "dan-constructo", 0).setOrigin(.5, .97).setScale(sc, 0).setDepth(y);
+  const sc = __dnScale(S) * .72 * 128 / 192, spr = S.add.sprite(x, y, "dan-constructo", 0).setOrigin(.5, .97).setScale(sc, 0).setDepth(y);
   S.tweens.add({ targets: spr, scaleY: sc, duration: 420, ease: "Back.easeOut" }); __dnSparks(S, x, y - 20, 28); __dnSteam(S, x, y - 6, 12, 36);
-  const mx = Math.round(__dnLvl5Hp(S) * .8), c = S.__dnC = { spr, x, y, hp: mx, max: mx, alive: !0, cd: .4, until: S.time.now + 15000, bar: __dnBar(S), tgt: null };
-  try { S.effects.floatText(x, y - 50, __dnL("CONSTRUCTO", "CONSTRUCT", "CONSTRUCTO"), "#ffd27a", 9) } catch (e) {}
+  const mx = Math.round(__dnLvl5Hp() * .8 * (1 + .25 * __hiR(S, "td_reforco")));
+  S.__dnC = { spr, x, y, hp: mx, max: mx, alive: !0, cd: .4, until: S.time.now + (tb ? 22000 : 15000), mult: tb ? 1.7 : 1.3, bar: S.add.graphics().setDepth(9500), tgt: null };
+  try { S.effects.floatText(x, y - 50, __hiL("CONSTRUCTO", "CONSTRUCT", "CONSTRUCTO"), "#ffd27a", 9) } catch (e) {}
 }
 function __dnConstructDie(S, c) {
   if (!c || !c.alive) return; c.alive = !1; c.bar.destroy();
@@ -33888,6 +33851,7 @@ function __dnConstructDie(S, c) {
 function __dnConstructTick(S, c, dt) {
   if (!c.alive) return;
   if (S.time.now >= c.until) return __dnConstructDie(S, c);
+  c.dmgK = S.time.now < (S.__hiBunkerU ?? 0) ? .5 : 1;
   __dnHurt(S, c, dt); if (c.hp <= 0) return __dnConstructDie(S, c);
   const P = S.player; if (!c.tgt || !c.tgt.active || c.tgt.dead) c.tgt = __dnNear(S, c.x, c.y, 200);
   let tx = P.x - 30, ty = P.y + 6; if (c.tgt) { tx = c.tgt.x - Math.sign(c.tgt.x - c.x || 1) * 22; ty = c.tgt.y }
@@ -33899,244 +33863,356 @@ function __dnConstructTick(S, c, dt) {
   c.cd -= dt;
   if (c.tgt && c.cd <= 0 && Math.hypot(c.tgt.x - c.x, c.tgt.y - c.y) < 40) {
     c.cd = .9; c.spr.play("dan-constructo-soca", !0); const e = c.tgt;
-    S.time.delayedCall(220, () => { try { if (!e.active || e.dead || !c.alive) return; const st = S.stats, a = st.rollAbilityDamage ? st.rollAbilityDamage(1.3, "physical") : { amount: 2, crit: !1 };
+    S.time.delayedCall(220, () => { try { if (!e.active || e.dead || !c.alive) return; const a = S.stats.rollAbilityDamage(c.mult, "physical");
       const L = Math.hypot(e.x - c.x, e.y - c.y) || 1; S.damageSystem.apply({ target: e, amount: Math.max(1, a.amount), critical: a.crit, type: "physical", dir: { x: (e.x - c.x) / L, y: (e.y - c.y) / L }, knockbackMult: 1.4, status: null }); __dnSparks(S, e.x, e.y - 14, 8) } catch (err) {} });
   }
   c.spr.setPosition(c.x, c.y).setDepth(c.y);
   __dnHpBar(c.bar, c.x, c.y - c.spr.displayHeight - 4, 30, c.hp / c.max);
 }
-/* exoesqueleto */
-function __dnExo(S, d) {
+function __dnExo(S) {
   const v = S.playerVisual, P = S.player, st = S.stats;
-  if (!v || !__dnSheet(S, __DN_SHEETS[1])) return !1;
+  if (!v || !__hiAnims(S, "mk4b-dan-exo", "dan")) return !1;
   S.__dnExoEnd?.();
-  const base = v.animPrefix, tot = st.total, dur = 20;
+  const tot = st.total, dur = 20 + (__hiR(S, "td_bunker2") ? 10 : 0);
   const mark = () => { const b = st.buffs?.[st.buffs.length - 1]; b && (b.__dnExo = !0) };
-  try { st.addBuff("damage", Math.max(2, Math.round((tot?.damage ?? 2) * .8)), dur); mark(); st.addBuff("defense", 6, dur); mark() } catch (e) { window.__dnErr = String(e) }
-  v.setSkin?.({ sheet: __DN_SHEETS[1] });
+  try { st.addBuff("damage", Math.max(2, Math.round((tot?.damage ?? 2) * .8)), dur); mark(); st.addBuff("defense", 6, dur); mark() } catch (e) {}
+  S.__hiExoOn = !0; v.setSkin?.({ sheet: "mk4b-dan-exo" });
   __dnSteam(S, P.x, P.y - 10, 26, 60); __dnSparks(S, P.x, P.y - 30, 30); S.effects?.shockwaveRing?.(P.x, P.y, 46);
-  try { S.cameraSys?.shake?.(.006, 200); S.effects.floatText(P.x, P.y - 70, __dnL("EXOESQUELETO!", "EXOSKELETON!", "¡EXOESQUELETO!"), "#ffd27a", 11) } catch (e) {}
+  try { S.cameraSys?.shake?.(.006, 200); S.effects.floatText(P.x, P.y - 70, __hiL("EXOESQUELETO!", "EXOSKELETON!", "¡EXOESQUELETO!"), "#ffd27a", 11) } catch (e) {}
   const until = S.time.now + dur * 1e3, tk = () => { S.time.now >= until && S.__dnExoEnd?.() };
   S.events.on("update", tk);
-  S.__dnExoEnd = () => { S.events.off("update", tk); S.__dnExoEnd = null; st.buffs && (st.buffs = st.buffs.filter(b => !b.__dnExo)); st.recompute?.();
-    base && v.setSkin?.({ sheet: base }); P.active && (__dnSteam(S, P.x, P.y - 10, 16, 40), __dnSparks(S, P.x, P.y - 20, 14)) };
+  S.__dnExoEnd = () => { S.events.off("update", tk); S.__dnExoEnd = null; S.__hiExoOn = !1; st.buffs && (st.buffs = st.buffs.filter(b => !b.__dnExo)); st.recompute?.();
+    v.setSkin?.({ sheet: "mk4b-dan-t0" }); P.active && (__dnSteam(S, P.x, P.y - 10, 16, 40), __dnSparks(S, P.x, P.y - 20, 14)) };
   return !0;
 }
-{const X0 = Yh.prototype.execute; Yh.prototype.execute = function (d) {
-  const S = this.scene;
-  try {
-    if (window.__danOn && S?.player && d && __DN_AB[d.id]) {
-      const P = S.player, f = this.facingDir();
-      if (d.id === "KIAI" || d.id === "MIKIRI") { S.playerVisual?.playCast?.(0xffd27a, 300); __dnTurret(S, d.id === "MIKIRI" ? "canhao" : "gatling"); return }
-      if (d.id === "KAZE_GIRI") { __dnConstruct(S); return }
-      if (d.id === "KAISHAKU") {
-        const sc = __dnScrap();
-        if (sc < __DN_EXO) { S.resource?.gain?.(d.cost); const sl = this.slots?.find(q => q.def === d); sl && (sl.cooldown = 0, sl.readyAnnounced = !0);
-          S.effects?.floatText?.(P.x, P.y - 30, __dnL(`SUCATA INSUFICIENTE (${sc}/${__DN_EXO})`, `NOT ENOUGH SCRAP (${sc}/${__DN_EXO})`, `CHATARRA INSUFICIENTE (${sc}/${__DN_EXO})`), "#e08a5a", 9); return }
-        if (__dnExo(S, d)) __dnScrap(sc - __DN_EXO); return }
-      if (d.id === "TSUMUJI") { const r = X0.call(this, { ...d, __sf: 1, novaColor: 0xf0f0f0 }); __dnSteam(S, P.x, P.y - 8, 30, (d.radius || 92) * .9); return r }
-      if (d.id === "IAIJUTSU") { const r = X0.call(this, { ...d, __sf: 1 }); __dnSparks(S, P.x + f.x * 30, P.y - 14 + f.y * 12, 16); return r }
-    }
-  } catch (e) { window.__dnErr = String(e?.stack || e); console.warn("[dan]", e) }
-  return X0.apply(this, arguments) }}
-/* o exoesqueleto entra direto (as técnicas pesadas passam por outro caminho com animação de golpe) */
+const __hiNoScrap = (S, sc, need) => { const P = S.player; S.effects?.floatText?.(P.x, P.y - 30, __hiL(`SUCATA INSUFICIENTE (${sc}/${need})`, `NOT ENOUGH SCRAP (${sc}/${need})`, `CHATARRA INSUFICIENTE (${sc}/${need})`), "#e08a5a", 9); S.audioRef?.play?.("sfx-event-refuse") };
+const __hiExoCost = S => Math.max(1, __HI_EXO - (__hiR(S, "td_bunker2") ? 2 : 0));
+
+/* ── uso das habilidades deles ── */
 {const T0 = Yh.prototype.tryUse; Yh.prototype.tryUse = function (i) {
   const t = this.slots?.[i], d = t?.def, S = this.scene;
-  try { if (window.__danOn && d?.id === "KAISHAKU" && S?.player && !S.player.dead) {
-    if (t.cooldown > 0) return !1;
-    const P = S.player, sc = __dnScrap();
-    if (sc < __DN_EXO) { S.effects?.floatText?.(P.x, P.y - 30, __dnL(`SUCATA INSUFICIENTE (${sc}/${__DN_EXO})`, `NOT ENOUGH SCRAP (${sc}/${__DN_EXO})`, `CHATARRA INSUFICIENTE (${sc}/${__DN_EXO})`), "#e08a5a", 9); S.audioRef?.play?.("sfx-event-refuse"); return !1 }
-    if (!S.resource.canAfford(d.cost)) { S.effects?.floatText?.(P.x, P.y - 20, W("g.noResource"), "#5a8ae0"); return !1 }
-    const go = () => __dnExo(S, d);
-    if (S.textures.exists(__DN_SHEETS[1])) { if (!go()) return !1 }
-    else { try { __hReload(S, __DN_SHEETS[1], () => { try { go() } catch (e) {} }) } catch (e) { return !1 } }   // a memória libera a folha do exo quando não está em uso
-    S.resource.spend(d.cost); __dnScrap(sc - __DN_EXO);
-    t.cooldown = d.cooldown * (1 - (S.stats?.total?.cooldownReduction ?? 0)); t.readyAnnounced = !1; return !0 } } catch (e) { window.__dnErr = String(e?.stack || e) }
-  return T0.apply(this, arguments) }}
+  if (!d || !__hiMine(S?.classDef?.id)) return T0.apply(this, arguments);
+  /* o exoesqueleto entra direto (gasta sucata; a folha pode ter sido liberada da memória) */
+  if (d.type === "dn-exo") { try {
+    if (t.cooldown > 0 || !S.player || S.player.dead) return !1;
+    const sc = __dnScrap(), need = __hiExoCost(S);
+    if (sc < need) { __hiNoScrap(S, sc, need); return !1 }
+    if (!S.resource.canAfford(d.cost)) { S.effects?.floatText?.(S.player.x, S.player.y - 20, W("g.noResource"), "#5a8ae0"); return !1 }
+    const go = () => __dnExo(S);
+    if (S.textures.exists("mk4b-dan-exo")) { if (!go()) return !1 } else __hReload(S, "mk4b-dan-exo", () => { try { go() } catch (e) {} });
+    S.resource.spend(d.cost); __dnScrap(sc - need);
+    t.cooldown = d.cooldown * (1 - (S.stats?.total?.cooldownReduction ?? 0)); t.readyAnnounced = !1; return !0 } catch (e) { console.warn("[heróis] exo", e); return !1 } }
+  const r = T0.apply(this, arguments);
+  if (r) try { __hiAfterUse(S, this, d) } catch (e) { console.warn("[heróis]", e) }
+  return r }}
+{const X0 = Yh.prototype.execute; Yh.prototype.execute = function (d) {
+  const S = this.scene;
+  if (d?.type === "dn-torreta") { if (S?.player) { S.playerVisual?.playCast?.(0xffd27a, 300); const t = __dnTurret(S, d.kind); __hiR(S, "td_reparo") && (S.player.heal(Math.max(1, Math.round(S.player.maxHp * .1))), __dnSteam(S, S.player.x, S.player.y - 10, 8, 24)); t && __hiR(S, "td_n2") } return }
+  if (d?.type === "dn-constructo") { S?.player && (S.playerVisual?.playCast?.(0xffd27a, 300), __dnConstruct(S)); return }
+  if (d?.type === "dn-exo") return;
+  return X0.apply(this, arguments) }}
+/* efeitos de âncora, vapor e faíscas (depois do golpe do jogo) */
+function __hiAfterUse(S, Y, d) {
+  const P = S.player; if (!P) return; const f = Y.facingDir(), id = d.id;
+  const dust = (cx, cy, n, cols) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, p = S.add.rectangle(cx, cy, 3, 3, cols[i % cols.length]).setDepth(cy + 80);
+    S.tweens.add({ targets: p, x: cx + Math.cos(a) * (16 + Math.random() * 30), y: cy + Math.sin(a) * (8 + Math.random() * 14) - 6, alpha: 0, duration: 420 + Math.random() * 300, onComplete: () => p.destroy() }) } };
+  const arc = (cx, cy, a0, len, col, dl = 0) => S.time.delayedCall(dl, () => { const g = S.add.graphics().setDepth(cy + 90), o = { t: 0 };
+    S.tweens.add({ targets: o, t: 1, duration: 260, onUpdate: () => { g.clear(); g.lineStyle(6, col, 1 - o.t).beginPath(); g.arc(cx, cy, len, a0 - 1, a0 - 1 + 2 * Math.min(1, o.t * 2.4)); g.strokePath();
+      g.lineStyle(2, 0xd8d8d8, (1 - o.t) * .8).beginPath(); g.arc(cx, cy, len - 5, a0 - .9, a0 - 1 + 2 * Math.min(1, o.t * 2.4)); g.strokePath() }, onComplete: () => g.destroy() }) });
+  const ang = Math.atan2(f.y, f.x), fx = P.x + f.x * 26, fy = P.y - 12 + f.y * 10;
+  if (id === "SC_ANCORA" || id === "SC_FURIA") { arc(P.x, P.y - 12, ang, 44, 0x4a4a52, 160); S.time.delayedCall(200, () => { dust(fx, fy + 10, 14, [0x8a7a64, 0x5a5048, 0xc8b89a]); S.cameraSys?.shake?.(.005, 120) }) }
+  else if (id === "SC_CORRENTE") { arc(P.x, P.y - 10, ang, 56, 0x4a4a52); arc(P.x, P.y - 10, ang + 3.14, 56, 0x6a6a72, 80); dust(P.x, P.y, 24, [0x8a7a64, 0x5a5048]) }
+  else if (id === "SC_ARRASTAO") { for (let k = 0; k < 5; k++) S.time.delayedCall(k * 35, () => P.active && dust(P.x, P.y + 8, 5, [0xffb060, 0x8a7a64, 0xffffff])) }
+  else if (id === "SC_GRITO") { S.resource?.gain?.(25); S.effects?.shockwaveRing?.(P.x, P.y, 64); dust(P.x, P.y - 20, 12, [0xe04a3a, 0xffb060]) }
+  else if (id === "SC_CASCO") { S.resource?.gain?.(15); S.effects?.shockwaveRing?.(P.x, P.y, 36); dust(P.x, P.y - 20, 10, [0xc8a060, 0x8a6a40]) }
+  else if (id === "DN_CHAVE") S.time.delayedCall(180, () => P.active && __dnSparks(S, fx, fy, 16));
+  else if (id === "DN_VAPOR") __dnSteam(S, P.x, P.y - 8, 30, 84);
+  try { __hiAfterCast(S, Y, d) } catch (e) {}
+}
 {const U0 = Sd.prototype.update; Sd.prototype.update = function (time, dms) {
   const r = U0.apply(this, arguments);
-  try { if (window.__danOn && (this.__dnT?.length || this.__dnC)) { const dt = Math.min(.05, (dms || 16) / 1000);
+  try { if (this.classDef?.id === "DAN" && (this.__dnT?.length || this.__dnC)) { const dt = Math.min(.05, (dms || 16) / 1000);
     if (this.player?.dead) { for (const t of this.__dnT) __dnTurretDie(this, t); this.__dnC && __dnConstructDie(this, this.__dnC) }
     for (const t of this.__dnT) __dnTurretTick(this, t, dt); this.__dnT = this.__dnT.filter(t => t.alive);
     if (this.__dnC) { __dnConstructTick(this, this.__dnC, dt); this.__dnC.alive || (this.__dnC = null) } } } catch (e) {}
   return r }}
-/* ── sucata: DESCARTAR vira DESMONTAR para armas e armaduras ── */
+/* a missão do navio conta para o desbloqueio com qualquer herói (não só com o capitão) */
+{const U0 = Sd.prototype.update; Sd.prototype.update = function () {
+  const r = U0.apply(this, arguments);
+  try { if (this.isNavio && !this.__scChk && (this.__nvSt?.p | 0) >= 9) { this.__scChk = 1; __scWin(this) } } catch (e) {}
+  return r }}
+/* antes de montar o herói: as animações dele com a folha já carregada (a tela de escolha pode ter criado vazias) */
+function __hiFix(sc) { try { for (const c of ["scarps", "dan"]) for (const k of [`mk4b-${c}`, `mk4b-${c}-t0`]) __hiAnims(sc, k, c) } catch (e) {} }
+for (const K of [Fl, $o]) {const C0 = K.prototype.create; K.prototype.create = function () { __hiFix(this); return C0.apply(this, arguments) }}
+{const C0 = Sd.prototype.create; Sd.prototype.create = function () {
+  __hiFix(this);
+  this.__dnT = []; this.__dnC = null; this.__hiExoOn = !1; this.__scP = null;
+  const r = C0.apply(this, arguments);
+  try { const c = this.classDef?.id; if (c === "SCARPS") this.time.delayedCall(300, () => __scParrot(this));
+    if (__hiMine(c)) __hiAnims(this, `mk4b-${__HI.low[c]}-t0`, __HI.low[c]) } catch (e) {}
+  return r }}
+/* ── sucata: DESCARTAR vira DESMONTAR para armas e armaduras (Dan) ── */
 const __DN_GEAR = new Set(["weapon", "armor", "helmet", "boots", "shield", "offhand", "accessory", "ring", "amulet"]);
 const __dnScrapOf = (it) => ({ COMMON: 1, UNCOMMON: 2, RARE: 3, EPIC: 5, LEGENDARY: 8 })[it?.rarity] ?? 1;
 {const D0 = Cd.prototype.doDrop; Cd.prototype.doDrop = function () {
   try { const it = this.selectedItem?.(), G = this.gs?.();
-    if (window.__danOn && it && __DN_GEAR.has(it.type) && this.selected?.source === "inv" && G?.player) {
-      G.inventory.remove(it); const n = __dnScrapOf(it), tot = __dnScrap(__dnScrap() + n);
-      try { G.effects?.floatText?.(G.player.x, G.player.y - 30, __dnL(`+${n} SUCATA (${tot})`, `+${n} SCRAP (${tot})`, `+${n} CHATARRA (${tot})`), "#c8b080", 9); G.audioRef?.play?.("sfx-ui-tab") } catch (e) {}
+    if (__isDN(G) && it && __DN_GEAR.has(it.type) && this.selected?.source === "inv" && G?.player) {
+      G.inventory.remove(it); const n = __dnScrapOf(it) + (__hiR(G, "ta_recicla") ? 1 : 0), tot = __dnScrap(__dnScrap() + n);
+      try { G.effects?.floatText?.(G.player.x, G.player.y - 30, __hiL(`+${n} SUCATA (${tot})`, `+${n} SCRAP (${tot})`, `+${n} CHATARRA (${tot})`), "#c8b080", 9); G.audioRef?.play?.("sfx-ui-tab") } catch (e) {}
       this.selected = null; this.refresh(); return } } catch (e) {}
   return D0.apply(this, arguments) }}
 {const T0 = Cd.prototype.refreshTooltip; Cd.prototype.refreshTooltip = function () {
   const r = T0.apply(this, arguments);
-  try { const it = this.selectedItem?.(), b = this.dropBtn; if (b?.setText) { const dm = window.__danOn && it && __DN_GEAR.has(it.type);
-    const t = dm ? __dnL(`DESMONTAR (+${__dnScrapOf(it)})`, `DISMANTLE (+${__dnScrapOf(it)})`, `DESMONTAR (+${__dnScrapOf(it)})`) : W("inv.discard"); b.text !== t && b.setText(t) } } catch (e) {}
+  try { const it = this.selectedItem?.(), b = this.dropBtn; if (b?.setText) { const dm = __isDN(this.gs?.()) && it && __DN_GEAR.has(it.type);
+    const t = dm ? __hiL(`DESMONTAR (+${__dnScrapOf(it)})`, `DISMANTLE (+${__dnScrapOf(it)})`, `DESMONTAR (+${__dnScrapOf(it)})`) : W("inv.discard"); b.text !== t && b.setText(t) } } catch (e) {}
   return r }}
-/* ── tela de escolha do infinito: o Dan entra na lista ── */
-const __DN_TXT = {
-  "class.DAN": ["Tinkerer", "Tinkerer", "Tinkerer"],
-  "tag.DAN": ["Se quebrou, ele conserta. Se não quebrou, ele melhora.", "If it's broken, he fixes it. If it isn't, he improves it.", "Si se rompió, lo arregla. Si no, lo mejora."],
-  "desc.DAN": ["Ferramentas e armas construídas|Torretas, constructo e exoesqueleto|Desmonta equipamento em sucata", "Tools and built weapons|Turrets, construct and exoskeleton|Dismantles gear into scrap", "Herramientas y armas construidas|Torretas, constructo y exoesqueleto|Desmonta equipo en chatarra"],
-};
-{const L = { pt: 0, en: 1, es: 2 }; for (const lg in Rs) for (const k in __DN_TXT) Rs[lg][k] = __DN_TXT[k][L[lg] ?? 1]}
-{const K0 = Ki; Ki = function (c) { return c === "DAN" ? !0 : K0.apply(this, arguments) }}
+
+/* ══ Tela de escolha do Infinito: os dois entram no fim da lista ══ */
+{const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : c === "DAN" ? !0 : K0.apply(this, arguments) }}
 {const C0 = bl.prototype.create; bl.prototype.create = function () {
-  const en = this.game.registry.get("mode") === "endless"; __dnApply(!1);
-  if (en && !fe.includes("DAN")) { fe.push("DAN"); pe.DAN = { ...pe.BERSERKER, id: "DAN", name: "Dan", texture: "player-berserker", abilities: ["IAIJUTSU", "KIAI", "KAZE_GIRI"],
-    resource: { ...(pe.BERSERKER.resource || {}), name: "Vapor" }, baseStats: { ...pe.BERSERKER.baseStats } }; __HN.DAN = "Dan"; __clsCol.DAN = "#e0a050" }
-  this.events.once("shutdown", () => { const i = fe.indexOf("DAN"); i >= 0 && fe.splice(i, 1); delete pe.DAN });
+  const en = this.game.registry.get("mode") === "endless";
+  try { __scRetro() } catch (e) {}
+  if (en) for (const c of __HI.C) fe.includes(c) || fe.push(c);
+  this.events.once("shutdown", () => { for (const c of __HI.C) { const i = fe.indexOf(c); i >= 0 && fe.splice(i, 1) } });
   const r = C0.apply(this, arguments);
   try { if (this.items?.length > 10) { this.items.forEach((it, k) => { const y = 50 + k * 24; it.y = y; it.t.setY(y + 11); it.z.setY(y - 2); it.z.setSize?.(174, 24) }); this.redraw?.() } } catch (e) {}
   return r }}
 {const R0 = bl.prototype.refreshDetails; bl.prototype.refreshDetails = function () {
-  const dn = fe[this.selected] === "DAN";
-  if (dn) __dnAbSet(!0);
-  let r; try { r = R0.apply(this, arguments) } finally { dn && __dnAbSet(!1) }
-  try { if (dn) { this.lockTxt?.setText(__dnL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★")).setColor("#ffd27a");
-    this.resTxt?.setText((W("class.DAN") + "  ·  " + __dnL("RECURSO: VAPOR", "RESOURCE: STEAM", "RECURSO: VAPOR")).toUpperCase()) } } catch (e) {}
+  const r = R0.apply(this, arguments);
+  try { const c = fe[this.selected]; if (__hiMine(c)) {
+    const lk = c === "SCARPS" && !__scLib();
+    this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
+  } } catch (e) {}
   return r }}
-{const G0 = bl.prototype.__confirmGo; bl.prototype.__confirmGo = function (i) {
-  const dn = fe[i] === "DAN";
-  this.game.registry.set("hero:dan", dn);
-  try { if (this.game.registry.get("mode") === "endless") { const k = __DN_SL(this.game.registry.get("save:slot") ?? 1); dn ? localStorage.setItem(k, "1") : localStorage.removeItem(k) } } catch (e) {}
-  if (!dn) return G0.apply(this, arguments);
-  fe[i] = "BERSERKER"; const ok0 = this.__ok; this.__ok = () => !0;
-  try { return G0.apply(this, arguments) } finally { fe[i] = "DAN"; this.__ok = ok0 } }}
-{const L0 = $o.prototype.loadEndlessSlot; $o.prototype.loadEndlessSlot = function (i) {
-  try { this.game.registry.set("hero:dan", localStorage.getItem(__DN_SL(i)) === "1") } catch (e) {}
-  return L0.apply(this, arguments) }}
-/*__DAN__*/
-/*__HEROISUNICOS__*/
-/* ══ Heróis únicos do Infinito: identidade própria do Capitão Scarps e do Dan (p216.317) ═══════════════════════════
-   Os dois rodam por baixo nas vagas da classe BERSERKER, mas nada do Samurai aparece com eles: cada um tem o próprio
-   recurso (Scarps: Fúria — enche batendo e apanhando, ≥ 50 dá +20% de dano; Dan: Vapor — se recupera sozinho), os
-   próprios nomes, descrições e ícones de habilidades (inclusive as ativas da árvore) e a própria árvore do Infinito
-   (os dois ramos e os 24 nós com nome, texto e ícone deles). Tudo é trocado na hora em que a partida (ou o Refúgio,
-   ou a tela de escolha) abre com o herói, e volta ao Samurai nos outros. */
-const __HU = {};
-{
-  const L = (a, b, c) => [a, b, c ?? a];
-  __HU.scarps = {
-    name: "Capitão Scarps", cls: "Berserker",
-    res: { type: "fury", name: "Fúria", max: 100, regen: -5, color: 0xc8402a },
-    resTxt: ["Fúria", "Fury", "Furia"],
-    ab: {
-      IAIJUTSU: { n: L("Âncora Pesada", "Heavy Anchor", "Ancla Pesada"), d: L("Golpe pesado com a âncora: dano alto e faz sangrar por 3 s.", "A heavy anchor blow: high damage and bleeding for 3 s.", "Golpe pesado con el ancla: daño alto y sangrado durante 3 s."), ic: "icon-scarps-ancora" },
-      KIAI: { n: L("Grito de Abordagem", "Boarding Roar", "Grito de Abordaje"), d: L("+20% de crítico e +4 de defesa por 5 s e recupera 25 de Fúria.", "+20% crit and +4 defense for 5 s, and restores 25 Fury.", "+20% de crítico y +4 de defensa durante 5 s y recupera 25 de Furia."), ic: "icon-scarps-grito" },
-      MIKIRI: { n: L("Casco Firme", "Steady Hull", "Casco Firme"), d: L("+10 de defesa por 3 s e o próximo golpe vira contra-ataque.", "+10 defense for 3 s and your next blow becomes a counter.", "+10 de defensa durante 3 s y tu próximo golpe es un contraataque."), ic: "icon-scarps-casco" },
-      KAZE_GIRI: { n: L("Arrastão", "Dragnet", "Arrastre"), d: L("Avança arrastando a âncora e acerta todos no caminho.", "Charges forward dragging the anchor, hitting everyone in the way.", "Avanza arrastrando el ancla y golpea a todos en el camino."), ic: "icon-scarps-arrastao" },
-      TSUMUJI: { n: L("Redemoinho de Corrente", "Chain Whirlpool", "Remolino de Cadena"), d: L("Gira a âncora presa na corrente e acerta todos ao redor.", "Spins the anchor on its chain, hitting everyone around.", "Gira el ancla en su cadena y golpea a todos alrededor."), ic: "icon-scarps-corrente" },
-      KAISHAKU: { n: L("Fúria do Capitão", "Captain's Fury", "Furia del Capitán"), d: L("Seis golpes de âncora num instante; inimigos com pouca vida sofrem dano ×4.", "Six anchor blows in an instant; enemies at low life take ×4 damage.", "Seis golpes de ancla en un instante; enemigos con poca vida reciben daño ×4."), ic: "icon-scarps-furia" },
-    },
-    tree: {
-      d: { n: L("Caminho do Convés", "Way of the Deck", "Camino de la Cubierta"), s: L("Bloquear e resistir; aguentar a tempestade e devolver o golpe.", "Block and endure; weather the storm and strike back.", "Bloquear y resistir; aguantar la tormenta y devolver el golpe.") },
-      a: { n: L("Tempestade de Ferro", "Iron Storm", "Tormenta de Hierro"), s: L("A âncora no centro, com armas pesadas e golpes de abordagem nos lados.", "The anchor at the center, with heavy weapons and boarding blows on the sides.", "El ancla en el centro, con armas pesadas y golpes de abordaje a los lados.") },
-      nodes: {
-        bd_resp: [L("Fôlego de Marujo", "Sailor's Breath", "Aliento de Marinero"), L("Parado ou bloqueando, regenera 0,5 / 1 / 1,5% da vida por segundo", "Standing still or blocking, regenerates 0.5 / 1 / 1.5% life per second", "Quieto o bloqueando, regenera 0,5 / 1 / 1,5% de vida por segundo"), "icon-scarps-rum"],
-        bd_kam: [L("Pé no Convés", "Sea Legs", "Pie en Cubierta"), L("+15 / 30% de defesa nos 2 s depois de atacar", "+15 / 30% defense for 2 s after attacking", "+15 / 30% de defensa durante 2 s tras atacar"), "icon-scarps-casco"],
-        bd_pes: [L("Passo de Gávea", "Crow's Nest Step", "Paso de Gavia"), L("O dash fica invulnerável por mais 0,15 / 0,3 s", "Dash stays invulnerable for 0.15 / 0.3 s longer", "El dash es invulnerable 0,15 / 0,3 s más")],
-        bd_apa: [L("Bloqueio de Âncora", "Anchor Block", "Bloqueo de Ancla"), L("Janela de 0,4 s: o golpe recebido é anulado e devolvido com a âncora; recarga 8 s (II: 6 s)", "0.4 s window: the incoming blow is negated and answered with the anchor; cooldown 8 s (II: 6 s)", "Ventana de 0,4 s: el golpe recibido se anula y se devuelve con el ancla; recarga 8 s (II: 6 s)")],
-        bd_kiai: [L("Grito Inabalável", "Unshaken Roar", "Grito Inquebrantable"), L("O Grito de Abordagem remove lentidão e atordoamento", "Boarding Roar removes slows and stuns", "El Grito de Abordaje elimina la lentitud y el aturdimiento"), "icon-scarps-grito"],
-        bd_apap: [L("Bloqueio Perfeito", "Perfect Block", "Bloqueo Perfecto"), L("O contra-ataque do Bloqueio é uma Âncora Pesada sem gastar recarga", "The Block counter is a free Heavy Anchor that costs no cooldown", "El contraataque del Bloqueo es un Ancla Pesada que no gasta recarga"), "icon-scarps-ancora"],
-        bd_disc: [L("Disciplina de Bordo", "Ship's Discipline", "Disciplina de a Bordo"), L("O Grito de Abordagem também dá um escudo de 10 / 20% da vida", "Boarding Roar also grants a shield of 10 / 20% life", "El Grito de Abordaje también da un escudo del 10 / 20% de la vida")],
-        bd_mente: [L("Mar Calmo", "Calm Sea", "Mar en Calma"), L("Cada bloqueio cura 5% e renova o escudo do Grito", "Each block heals 5% and renews the Roar shield", "Cada bloqueo cura un 5% y renueva el escudo del Grito")],
-        bd_jur: [L("Juramento Pirata", "Pirate's Oath", "Juramento Pirata"), L("Abaixo de 30% de vida, dano recebido −50% por 5 s (uma vez por sala)", "Below 30% life, damage taken −50% for 5 s (once per room)", "Por debajo del 30% de vida, daño recibido −50% durante 5 s (una vez por sala)")],
-        bd_mon: [L("Casco de Ferro", "Iron Hull", "Casco de Hierro"), L("Ganha a ativa Casco de Ferro: −60% de dano por 4 s, e quem bate em você queima", "Gain the Iron Hull active: −60% damage for 4 s, and attackers burn", "Obtienes la activa Casco de Hierro: −60% de daño durante 4 s, y quien te golpea arde")],
-        bd_n1: [L("Pele de Sal", "Salt Skin", "Piel de Sal"), L("Dano recebido ×0,85 por grau", "Damage taken ×0.85 per grade", "Daño recibido ×0,85 por grado")],
-        bd_n2: [L("Fôlego Profundo", "Deep Breath", "Aliento Profundo"), L("A cura do Fôlego de Marujo ×1,5 por grau", "Sailor's Breath healing ×1.5 per grade", "La curación del Aliento de Marinero ×1,5 por grado"), "icon-scarps-rum"],
-        ba_afi: [L("Ponta Afiada", "Sharpened Fluke", "Punta Afilada"), L("+5 / 10 / 15% de crítico", "+5 / 10 / 15% critical chance", "+5 / 10 / 15% de crítico"), "icon-scarps-ancora"],
-        ba_peso: [L("Peso da Âncora", "Anchor Weight", "Peso del Ancla"), L("Golpes pesados (habilidades de impacto) +15 / 30 / 45% de dano", "Heavy blows (impact abilities) +15 / 30 / 45% damage", "Golpes pesados (habilidades de impacto) +15 / 30 / 45% de daño")],
-        ba_tsu: [L("Ida e Volta", "Swing and Return", "Ida y Vuelta"), L("A âncora vai e volta na corrente; recarga 7 s", "The anchor swings out and back on its chain; cooldown 7 s", "El ancla va y vuelve en la cadena; recarga 7 s"), "icon-scarps-corrente"],
-        ba_terr: [L("Âncora ao Fundo", "Drop Anchor", "Ancla al Fondo"), L("Crava a âncora no chão: área de 3 m, derruba; recarga 10 s", "Slams the anchor into the ground: 3 m area, knocks down; cooldown 10 s", "Clava el ancla en el suelo: área de 3 m, derriba; recarga 10 s"), "icon-scarps-ancora"],
-        ba_marca: [L("Marca do Gancho", "Hook Mark", "Marca del Gancho"), L("Golpes marcam; 3 marcas causam sangramento por 4 s", "Hits mark; 3 marks cause bleeding for 4 s", "Los golpes marcan; 3 marcas causan sangrado durante 4 s")],
-        ba_mil: [L("Mil Ganchos", "Thousand Hooks", "Mil Ganchos"), L("A volta da âncora consome as marcas: +40% de dano por marca", "The anchor's return consumes marks: +40% damage per mark", "La vuelta del ancla consume las marcas: +40% de daño por marca")],
-        ba_saku: [L("Fundo em Brasa", "Burning Seabed", "Fondo en Brasas"), L("A Âncora ao Fundo racha o chão e deixa lava por 4 s", "Drop Anchor cracks the ground and leaves lava for 4 s", "Ancla al Fondo agrieta el suelo y deja lava durante 4 s")],
-        ba_kaze: [L("Arrastão Duplo", "Double Dragnet", "Arrastre Doble"), L("O Arrastão acerta duas vezes", "Dragnet hits twice", "El Arrastre golpea dos veces"), "icon-scarps-arrastao"],
-        ba_iai: [L("Âncora Relâmpago", "Lightning Anchor", "Ancla Relámpago"), L("A Âncora Pesada atravessa e marca todos que toca", "Heavy Anchor pierces and marks everyone it touches", "El Ancla Pesada atraviesa y marca a todos los que toca"), "icon-scarps-ancora"],
-        ba_batto: [L("Primeira Abordagem", "First Boarding", "Primer Abordaje"), L("O primeiro golpe em cada sala é crítico ×3", "The first hit in each room is a ×3 critical", "El primer golpe en cada sala es crítico ×3"), "icon-scarps-furia"],
-        ba_n1: [L("Fio do Gancho", "Hook's Edge", "Filo del Gancho"), L("Dano crítico ×1,35 por grau", "Critical damage ×1.35 per grade", "Daño crítico ×1,35 por grado"), "icon-scarps-furia"],
-        ba_n2: [L("Grito de Guerra", "War Roar", "Grito de Guerra"), L("Durante o Grito de Abordagem, dano ×1,2 por grau", "During Boarding Roar, damage ×1.2 per grade", "Durante el Grito de Abordaje, daño ×1,2 por grado"), "icon-scarps-grito"],
-      },
-    },
-  };
-  __HU.dan = {
-    name: "Dan", cls: "Tinkerer",
-    res: { type: "steam", name: "Vapor", max: 100, regen: 12, color: 0xd8d0c0 },
-    resTxt: ["Vapor", "Steam", "Vapor"],
-    ab: {},   // as habilidades do Dan vêm de dan.js (__DN_AB)
-    tree: {
-      d: { n: L("Oficina de Campo", "Field Workshop", "Taller de Campo"), s: L("Proteções, reparos e torretas: segurar a linha enquanto a máquina trabalha.", "Shields, repairs and turrets: hold the line while the machine works.", "Protecciones, reparaciones y torretas: aguantar mientras la máquina trabaja.") },
-      a: { n: L("Engenharia Pesada", "Heavy Engineering", "Ingeniería Pesada"), s: L("Ferramentas pesadas no centro, com máquinas de impacto nos lados.", "Heavy tools at the center, with impact machines on the sides.", "Herramientas pesadas en el centro, con máquinas de impacto a los lados.") },
-      nodes: {
-        bd_resp: [L("Manutenção", "Maintenance", "Mantenimiento"), L("Parado ou bloqueando, ele se conserta: regenera 0,5 / 1 / 1,5% da vida por segundo", "Standing still or blocking, he patches himself up: regenerates 0.5 / 1 / 1.5% life per second", "Quieto o bloqueando, se repara: regenera 0,5 / 1 / 1,5% de vida por segundo"), "icon-dan-chave"],
-        bd_kam: [L("Postura de Bancada", "Workbench Stance", "Postura de Banco"), L("+15 / 30% de defesa nos 2 s depois de atacar", "+15 / 30% defense for 2 s after attacking", "+15 / 30% de defensa durante 2 s tras atacar"), "icon-dan-manopla"],
-        bd_pes: [L("Botas a Vapor", "Steam Boots", "Botas a Vapor"), L("O dash fica invulnerável por mais 0,15 / 0,3 s", "Dash stays invulnerable for 0.15 / 0.3 s longer", "El dash es invulnerable 0,15 / 0,3 s más"), "icon-dan-ab-vapor"],
-        bd_apa: [L("Escudo de Sucata", "Scrap Shield", "Escudo de Chatarra"), L("Janela de 0,4 s: o golpe recebido é anulado e devolvido com a chave; recarga 8 s (II: 6 s)", "0.4 s window: the incoming blow is negated and answered with the wrench; cooldown 8 s (II: 6 s)", "Ventana de 0,4 s: el golpe recibido se anula y se devuelve con la llave; recarga 8 s (II: 6 s)")],
-        bd_kiai: [L("Torreta Estável", "Steady Turret", "Torreta Estable"), L("Montar a Torreta Gatling remove lentidão e atordoamento", "Building the Gatling Turret removes slows and stuns", "Montar la Torreta Gatling elimina la lentitud y el aturdimiento"), "icon-dan-ab-torreta"],
-        bd_apap: [L("Contragolpe Mecânico", "Mechanical Riposte", "Contragolpe Mecánico"), L("O contra-ataque do Escudo de Sucata é uma Chave Certeira sem gastar recarga", "The Scrap Shield counter is a free True Wrench that costs no cooldown", "El contraataque del Escudo de Chatarra es una Llave Certera que no gasta recarga"), "icon-dan-ab-golpe"],
-        bd_disc: [L("Chapa de Proteção", "Armor Plating", "Placa de Protección"), L("Montar a Torreta Gatling também dá um escudo de 10 / 20% da vida", "Building the Gatling Turret also grants a shield of 10 / 20% life", "Montar la Torreta Gatling también da un escudo del 10 / 20% de la vida")],
-        bd_mente: [L("Engrenagem Calma", "Calm Gears", "Engranaje Sereno"), L("Cada bloqueio cura 5% e renova o escudo da torreta", "Each block heals 5% and renews the turret shield", "Cada bloqueo cura un 5% y renueva el escudo de la torreta")],
-        bd_jur: [L("Válvula de Emergência", "Emergency Valve", "Válvula de Emergencia"), L("Abaixo de 30% de vida, dano recebido −50% por 5 s (uma vez por sala)", "Below 30% life, damage taken −50% for 5 s (once per room)", "Por debajo del 30% de vida, daño recibido −50% durante 5 s (una vez por sala)")],
-        bd_mon: [L("Blindagem Rebitada", "Riveted Armor", "Blindaje Remachado"), L("Ganha a ativa Blindagem Rebitada: −60% de dano por 4 s, e quem bate em você é queimado pelo vapor", "Gain the Riveted Armor active: −60% damage for 4 s, and attackers are scalded by steam", "Obtienes la activa Blindaje Remachado: −60% de daño durante 4 s, y quien te golpea se quema con el vapor")],
-        bd_n1: [L("Couro Curtido", "Tanned Leather", "Cuero Curtido"), L("Dano recebido ×0,85 por grau", "Damage taken ×0.85 per grade", "Daño recibido ×0,85 por grado")],
-        bd_n2: [L("Lubrificação", "Lubrication", "Lubricación"), L("A cura da Manutenção ×1,5 por grau", "Maintenance healing ×1.5 per grade", "La curación del Mantenimiento ×1,5 por grado"), "icon-dan-chave"],
-        ba_afi: [L("Calibragem", "Calibration", "Calibración"), L("+5 / 10 / 15% de crítico", "+5 / 10 / 15% critical chance", "+5 / 10 / 15% de crítico"), "icon-dan-boca"],
-        ba_peso: [L("Torque Máximo", "Maximum Torque", "Torque Máximo"), L("Golpes pesados (habilidades de impacto) +15 / 30 / 45% de dano", "Heavy blows (impact abilities) +15 / 30 / 45% damage", "Golpes pesados (habilidades de impacto) +15 / 30 / 45% de daño"), "icon-dan-pistao"],
-        ba_tsu: [L("Chave Bumerangue", "Boomerang Wrench", "Llave Bumerán"), L("Arremessa a chave, que vai e volta; recarga 7 s", "Throws the wrench out and back; cooldown 7 s", "Lanza la llave, que va y vuelve; recarga 7 s"), "icon-dan-chave"],
-        ba_terr: [L("Martelo Sísmico", "Seismic Hammer", "Martillo Sísmico"), L("Golpe no chão: área de 3 m, derruba; recarga 10 s", "Ground slam: 3 m area, knocks down; cooldown 10 s", "Golpe al suelo: área de 3 m, derriba; recarga 10 s"), "icon-dan-martelo"],
-        ba_marca: [L("Parafuso Marcador", "Marking Bolt", "Tornillo Marcador"), L("Golpes cravam parafusos; 3 parafusos causam sangramento por 4 s", "Hits drive in bolts; 3 bolts cause bleeding for 4 s", "Los golpes clavan tornillos; 3 tornillos causan sangrado durante 4 s")],
-        ba_mil: [L("Desmontagem", "Dismantle", "Desmontaje"), L("A volta da Chave Bumerangue arranca os parafusos: +40% de dano por parafuso", "The Boomerang Wrench's return rips out the bolts: +40% damage per bolt", "La vuelta de la Llave Bumerán arranca los tornillos: +40% de daño por tornillo")],
-        ba_saku: [L("Caldeira Rompida", "Burst Boiler", "Caldera Rota"), L("O Martelo Sísmico rompe uma caldeira e deixa metal derretido no chão por 4 s", "Seismic Hammer bursts a boiler and leaves molten metal on the ground for 4 s", "El Martillo Sísmico revienta una caldera y deja metal fundido en el suelo durante 4 s")],
-        ba_kaze: [L("Constructo Turbinado", "Turbo Construct", "Constructo Turbo"), L("Montar o Constructo solta uma rajada cortante à sua frente", "Building the Construct releases a cutting blast ahead of you", "Montar el Constructo suelta una ráfaga cortante delante de ti"), "icon-dan-ab-constructo"],
-        ba_iai: [L("Chave Perfurante", "Piercing Wrench", "Llave Perforante"), L("A Chave Certeira atravessa e marca todos que toca", "True Wrench pierces and marks everyone it touches", "La Llave Certera atraviesa y marca a todos los que toca"), "icon-dan-ab-golpe"],
-        ba_batto: [L("Primeiro Aperto", "First Turn", "Primer Apriete"), L("O primeiro golpe em cada sala é crítico ×3", "The first hit in each room is a ×3 critical", "El primer golpe en cada sala es crítico ×3"), "icon-dan-eletrica"],
-        ba_n1: [L("Precisão de Relojoeiro", "Watchmaker's Precision", "Precisión de Relojero"), L("Dano crítico ×1,35 por grau", "Critical damage ×1.35 per grade", "Daño crítico ×1,35 por grado"), "icon-dan-eletrica"],
-        ba_n2: [L("Fogo de Cobertura", "Covering Fire", "Fuego de Cobertura"), L("Logo depois de montar a Torreta Gatling, dano ×1,2 por grau", "Right after building the Gatling Turret, damage ×1.2 per grade", "Justo después de montar la Torreta Gatling, daño ×1,2 por grado"), "icon-dan-ab-torreta"],
-      },
-    },
-  };
-  /* originais do Samurai (para voltar) */
-  const T = __ET.BERSERKER, O = { res: pe.BERSERKER.resource, tree: { d: { n: T.d.n, s: T.d.s }, a: { n: T.a.n, s: T.a.s } }, nodes: {}, ab: {} };
-  for (const side of ["d", "a"]) for (const n of T[side].nodes) O.nodes[n.id] = { n: n.n, d: n.d, ic: n.ic };
-  for (const id of ["IAIJUTSU", "KIAI", "MIKIRI", "KAZE_GIRI", "TSUMUJI", "KAISHAKU"]) { const d = Ye[id]; d && (O.ab[id] = { name: d.name, desc: d.desc, icon: d.icon, en: [_s["abn." + id], _s["abd." + id]], es: [Io["abn." + id], Io["abd." + id]] }) }
-  const ETAB = {};   // habilidades ativas da árvore: id → nó
-  try { for (const [id, nid] of __ETABD) ETAB[nid] = id } catch (e) {}
-  __HU.cur = null;
-  __HU.apply = function (who) {
-    __HU.cur = who || null;
-    const P = who ? __HU[who] : null, lg = { pt: 0, en: 1, es: 2 };
-    pe.BERSERKER.resource = P ? { ...P.res } : O.res;
-    try { if (P) for (const k in Rs) Rs[k]["res." + P.res.type] = P.resTxt[lg[k] ?? 1] } catch (e) {}
-    for (const side of ["d", "a"]) { const src = P ? P.tree[side] : O.tree[side]; T[side].n = src.n; T[side].s = src.s }
-    for (const side of ["d", "a"]) for (const n of T[side].nodes) { const o = O.nodes[n.id], p = P?.tree.nodes[n.id];
-      n.n = p ? p[0] : o.n; n.d = p ? p[1] : o.d; n.ic = p?.[2] || o.ic;
-      const ab = ETAB[n.id]; if (ab) { try { _s["abn." + ab] = n.n[1]; Io["abn." + ab] = n.n[2]; _s["abd." + ab] = n.d[1]; Io["abd." + ab] = n.d[2]; const d = Ye[ab]; d && p?.[2] && (d.icon = p[2]); d && !p && o.ic && (d.icon = o.ic) } catch (e) {} } }
-    for (const id in O.ab) { const d = Ye[id], o = O.ab[id], a = P?.ab?.[id]; if (!d) continue;
-      if (a) { d.name = a.n[0]; d.desc = a.d[0]; d.icon = a.ic; try { _s["abn." + id] = a.n[1]; _s["abd." + id] = a.d[1]; Io["abn." + id] = a.n[2]; Io["abd." + id] = a.d[2] } catch (e) {} }
-      else if (who !== "dan") { d.name = o.name; d.desc = o.desc; d.icon = o.icon; try { _s["abn." + id] = o.en[0]; _s["abd." + id] = o.en[1]; Io["abn." + id] = o.es[0]; Io["abd." + id] = o.es[1] } catch (e) {} } }
-  };
-  const who = S => { try { return window.__danOn || __dnOn(S) ? "dan" : __scOn(S) ? "scarps" : null } catch (e) { return null } };
-  /* antes do create (o recurso nasce no create) e depois (dan.js/scarps.js ajustam nomes no create deles) */
-  for (const K of [Sd, Fl]) {const C0 = K.prototype.create; K.prototype.create = function () { const w = who(this); try { __HU.apply(w) } catch (e) {}
-    const r = C0.apply(this, arguments); try { __HU.apply(w) } catch (e) {} return r }}
-  {const C0 = bl.prototype.create; bl.prototype.create = function () { try { __HU.apply(null) } catch (e) {} return C0.apply(this, arguments) }}
-  {const R0 = bl.prototype.refreshDetails; bl.prototype.refreshDetails = function () {
-    const c = fe[this.selected], w = c === "SCARPS" ? "scarps" : c === "DAN" ? "dan" : null;
-    if (w) { __HU.apply(w); w === "dan" && __dnAbSet(!0) }
-    try { const r = R0.apply(this, arguments);
-      try { if (w) this.resTxt?.setText((__HU[w].cls + "  ·  " + __L3("RECURSO", "RESOURCE", "RECURSO") + ": " + __L3(...__HU[w].resTxt)).toUpperCase()) } catch (e) {}
-      return r } finally { if (w) { w === "dan" && __dnAbSet(!1); __HU.apply(null) } } }}
+
+/* ══ Saves das versões p216.311–317: o herói estava na vaga de outro — passa para a classe dele ══ */
+const __HI_MIG = {
+  SCARPS: { flag: "depthgate:scarps:inf:", ab: { IAIJUTSU: "SC_ANCORA", KIAI: "SC_GRITO", MIKIRI: "SC_CASCO", KAZE_GIRI: "SC_ARRASTAO", TSUMUJI: "SC_CORRENTE", KAISHAKU: "SC_FURIA", ET_TSUBAME: "SC_ET_IDA", ET_PARRY: "SC_ET_BLOQUEIO", ET_QUAKE: "SC_ET_FUNDO", ET_IRON_WALL: "SC_ET_CASCO" } },
+  DAN: { flag: "depthgate:dan:inf:", ab: { IAIJUTSU: "DN_CHAVE", KIAI: "DN_GATLING", MIKIRI: "DN_CANHAO", KAZE_GIRI: "DN_CONSTRUCTO", TSUMUJI: "DN_VAPOR", KAISHAKU: "DN_EXO", ET_TSUBAME: "DN_ET_BUMER", ET_PARRY: "DN_ET_ESCUDO", ET_QUAKE: "DN_ET_SISMO", ET_IRON_WALL: "DN_ET_BUNKER" } },
+};
+function __hiMigrate() {
+  for (const sl of ke) for (const [C, M] of Object.entries(__HI_MIG)) {
+    try { if (localStorage.getItem(M.flag + sl) !== "1") continue;
+      const k = Wt("endless", sl), raw = localStorage.getItem(k);
+      if (raw) { const o = JSON.parse(raw);
+        if (o?.player?.classId && !__hiMine(o.player.classId)) {
+          o.player.classId = C;
+          const walk = (x) => { if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) typeof x[i] === "string" ? (M.ab[x[i]] && (x[i] = M.ab[x[i]])) : walk(x[i]); return }
+            if (!x || typeof x !== "object") return;
+            if (typeof x.id === "string" && Xt[x.id]?.type === "weapon" && Xt[x.id].classRequirement !== C) x.id = __HI_POOL[C][0][0];
+            for (const q in x) { if (q === "et" && x[q] && typeof x[q] === "object" && x[q].r) { x[q].r = {}; continue }
+              typeof x[q] === "string" ? (M.ab[x[q]] && (x[q] = M.ab[x[q]])) : walk(x[q]) } };
+          walk(o.player); o.run && walk(o.run);
+          localStorage.setItem(k, JSON.stringify(o)) } }
+      localStorage.removeItem(M.flag + sl) } catch (e) { console.warn("[heróis] conversão", e) }
+  }
 }
-/* cartão do espaço salvo do Infinito: o Dan e o capitão aparecem com o desenho deles (folhas em alta: 2/3 da escala) */
-{const S0 = $o.prototype.showSaveSelect; $o.prototype.showSaveSelect = function (i, t) {
+try { __hiMigrate() } catch (e) {}
+/* cartão do espaço salvo: o jogo calcula o pé num quadro de 128; as folhas deles são de 192 */
+{const S0 = $o.prototype.showSaveSelect; $o.prototype.showSaveSelect = function () {
   const r = S0.apply(this, arguments);
-  try { if (i !== "endless") return r; const P = this.subPanel, cards = (this.subButtons || []).filter(b => b.card);
-    cards.forEach((b, idx) => { const sl = ke[idx], key = localStorage.getItem("depthgate:dan:inf:" + sl) === "1" ? "mk4b-berserker-dan" : localStorage.getItem("depthgate:scarps:inf:" + sl) === "1" ? "mk4b-berserker-scarps" : null;
-      if (!key || !P) return; const c = b.card, sp = P.list.find(o => o.type === "Sprite" && Math.abs(o.x - (c.x + c.w / 2)) < 3 && /^mk4b-berserker/.test(o.texture?.key || "")); if (!sp) return;
-      const sc = sp.scaleX, go = () => { if (!sp.active || !this.textures.exists(key)) return; __dnSheet(this, key); sp.setTexture(key, 0).setScale(sc * 128 / 192); this.anims.exists(key + "-idle") ? sp.play(key + "-idle") : sp.anims.stop() };
-      this.textures.exists(key) ? go() : __hReload(this, key, go) }) } catch (e) {}
+  try { const walk = L => { for (const o of L || []) { o.list && walk(o.list); const m = /^mk4b-(scarps|dan)/.exec(o.texture?.key || ""); if (o.type === "Sprite" && m) { const J = this.cache.json.get(`mk4b-${m[1]}-layout`); J && o.setOrigin(.5, J.footY / J.frameH) } } };
+    walk(this.subPanel?.list); walk(this.children?.list) } catch (e) {}
   return r }}
-/*__HEROISUNICOS__*/
+/*__HEROISINF__*/
+/*__HEROISINFARV__*/
+/* ══ Árvores do Infinito do Capitão Scarps e do Dan (p216.318) ═════════════════════════════════════════════════════
+   Árvores próprias (__ET.SCARPS / __ET.DAN), nós com ids próprios (sd_/sa_ do capitão, td_/ta_ do Dan) e mecânicas
+   próprias, ligadas aqui: atributos, dano causado, dano recebido, abates, a cada quadro e depois de cada habilidade.
+   Ativas novas: SC_ET_IDA, SC_ET_BLOQUEIO, SC_ET_FUNDO, SC_ET_CASCO / DN_ET_BUMER, DN_ET_ESCUDO, DN_ET_SISMO,
+   DN_ET_BUNKER (são as escolhas extras por nível: 1, 5, 10 e 15). As passivas (p, top, nm) entram nas escolhas de
+   Pesadelo depois do nível 15, como as dos outros heróis. */
+function __hiR(S, id) { try { return R(S, id) } catch (e) { return 0 } }
+const __hiFury = S => S?.resource?.type === "fury" && (S.resource.current ?? 0) >= 50;
+{
+  const L = (a, b, c) => [a, b, c];
+  __ET.SCARPS = {
+    d: { n: L("Caminho do Convés", "Way of the Deck", "Camino de la Cubierta"), sh: "CV", s: L("Aguentar a tempestade: bloquear com a âncora, beber o rum e não afundar.", "Weather the storm: block with the anchor, drink the rum and never sink.", "Aguantar la tormenta: bloquear con el ancla, beber el ron y no hundirse."), nodes: [
+      __ETN("sd_rum", "p", 3, null, 0, 0, [], "icon-scarps-rum", L("Gole de Rum", "Swig of Rum", "Trago de Ron"), L("Cada abate cura 2 / 4 / 6% da vida", "Each kill heals 2 / 4 / 6% life", "Cada baja cura un 2 / 4 / 6% de vida")),
+      __ETN("sd_casco", "p", 2, null, -1, 1, ["sd_rum"], "icon-scarps-casco", L("Casco Grosso", "Thick Hull", "Casco Grueso"), L("Com a Fúria em 50 ou mais, dano recebido −10 / 20%", "With Fury at 50 or more, damage taken −10 / 20%", "Con la Furia en 50 o más, daño recibido −10 / 20%")),
+      __ETN("sd_mare", "p", 2, null, 1, 1, ["sd_rum"], "icon-scarps-mare", L("Pernas de Maré", "Sea Legs", "Piernas de Marea"), L("+6 / 12% de velocidade", "+6 / 12% speed", "+6 / 12% de velocidad")),
+      __ETN("sd_bloq", "a", 2, null, -1.5, 2, ["sd_casco"], "icon-scarps-casco", L("Bloqueio de Âncora", "Anchor Block", "Bloqueo de Ancla"), L("Janela de 0,45 s: o golpe recebido é anulado e devolvido com uma pancada de âncora (+20 de Fúria); recarga 8 s (II: 6 s)", "0.45 s window: the incoming blow is negated and answered with an anchor smack (+20 Fury); cooldown 8 s (II: 6 s)", "Ventana de 0,45 s: el golpe recibido se anula y se devuelve con un golpe de ancla (+20 de Furia); recarga 8 s (II: 6 s)"), { ab: "SC_ET_BLOQUEIO" }),
+      __ETN("sd_grito", "p", 1, null, 1.5, 2, ["sd_mare", "ab:SC_GRITO"], "icon-scarps-grito", L("Grito Curativo", "Healing Roar", "Grito Curativo"), L("O Grito de Abordagem cura 15% da vida", "Boarding Roar heals 15% life", "El Grito de Abordaje cura un 15% de vida")),
+      __ETN("sd_ferro", "p", 1, null, -1, 3, ["sd_bloq"], "icon-scarps-ancora", L("Pancada Atordoante", "Stunning Smack", "Golpe Aturdidor"), L("O contra-ataque do Bloqueio atordoa por 1,2 s", "The Block counter stuns for 1.2 s", "El contraataque del Bloqueo aturde 1,2 s")),
+      __ETN("sd_lastro", "p", 2, null, 1, 3, ["sd_grito"], "icon-scarps-lastro", L("Lastro", "Ballast", "Lastre"), L("Dano de projéteis recebido −20 / 40%", "Projectile damage taken −20 / 40%", "Daño de proyectiles recibido −20 / 40%")),
+      __ETN("sd_tripul", "p", 1, null, 0, 4, ["sd_ferro", "sd_lastro"], "icon-scarps-papagaio", L("Tripulação Fiel", "Loyal Crew", "Tripulación Fiel"), L("Cada bloqueio e cada Grito de Abordagem dão um escudo de 10% da vida por 5 s", "Each block and each Boarding Roar grant a 10% life shield for 5 s", "Cada bloqueo y cada Grito de Abordaje dan un escudo del 10% de la vida durante 5 s")),
+      __ETN("sd_nauf", "top", 1, null, -1, 5, ["any:sd_ferro|sd_lastro"], "icon-scarps-leme", L("Não Afundo", "I Don't Sink", "No Me Hundo"), L("Uma vez por andar, um golpe mortal deixa você com 30% da vida e 2 s invulnerável", "Once per floor, a lethal blow leaves you at 30% life and 2 s invulnerable", "Una vez por piso, un golpe mortal te deja con el 30% de vida y 2 s invulnerable")),
+      __ETN("sd_cferro", "top", 1, null, 1, 5, ["any:sd_ferro|sd_lastro"], "icon-scarps-casco", L("Casco de Ferro", "Iron Hull", "Casco de Hierro"), L("Ganha a ativa Casco de Ferro: −60% de dano por 4 s, e quem bate em você leva o troco", "Gain the Iron Hull active: −60% damage for 4 s, and attackers get hit back", "Obtienes la activa Casco de Hierro: −60% de daño durante 4 s, y quien te golpea recibe el golpe de vuelta"), { ab: "SC_ET_CASCO" }),
+      __ETN("sd_n1", "nm", 5, null, -1, 6, [], "icon-scarps-lastro", L("Pele Curtida no Sal", "Salt-Cured Skin", "Piel Curtida en Sal"), L("Dano recebido ×0,88 por grau", "Damage taken ×0.88 per grade", "Daño recibido ×0,88 por grado")),
+      __ETN("sd_n2", "nm", 5, null, 1, 6, [], "icon-scarps-rum", L("Barril de Rum", "Rum Barrel", "Barril de Ron"), L("Vida máxima ×1,08 por grau", "Max life ×1.08 per grade", "Vida máxima ×1,08 por grado"))] },
+    a: { n: L("Tempestade de Ferro", "Iron Storm", "Tormenta de Hierro"), sh: "TF", s: L("A âncora como arma: arremessar, cravar no chão e abrir caminho a canhão.", "The anchor as a weapon: throw it, slam it down and blast a way through.", "El ancla como arma: lanzarla, clavarla en el suelo y abrir paso a cañonazos."), nodes: [
+      __ETN("sa_afi", "p", 3, null, -2, 0, [], "icon-scarps-w-gancho", L("Ponta Afiada", "Sharp Fluke", "Punta Afilada"), L("+4 / 8 / 12% de crítico", "+4 / 8 / 12% critical chance", "+4 / 8 / 12% de crítico")),
+      __ETN("sa_peso", "p", 3, null, 0, 0, [], "icon-scarps-ancora", L("Peso de Ferro", "Iron Weight", "Peso de Hierro"), L("Habilidades +12 / 24 / 36% de dano", "Abilities +12 / 24 / 36% damage", "Habilidades +12 / 24 / 36% de daño")),
+      __ETN("sa_ida", "a", 1, null, -1, 1, ["sa_afi"], "icon-scarps-corrente", L("Ida e Volta", "Swing and Return", "Ida y Vuelta"), L("Arremessa a âncora na corrente: acerta na ida e na volta; recarga 7 s", "Hurls the anchor on its chain: hits going out and coming back; cooldown 7 s", "Lanza el ancla en su cadena: golpea a la ida y a la vuelta; recarga 7 s"), { ab: "SC_ET_IDA" }),
+      __ETN("sa_fundo", "a", 1, null, 1, 1, ["sa_peso"], "icon-scarps-ancora", L("Âncora ao Fundo", "Drop Anchor", "Ancla al Fondo"), L("Crava a âncora no chão à frente: área de 3 m, atordoa por 1 s; recarga 10 s", "Slams the anchor into the ground ahead: 3 m area, stuns for 1 s; cooldown 10 s", "Clava el ancla en el suelo delante: área de 3 m, aturde 1 s; recarga 10 s"), { ab: "SC_ET_FUNDO" }),
+      __ETN("sa_gancho", "p", 1, null, -2, 2, ["sa_afi"], "icon-scarps-w-gancho", L("Gancho", "Hook", "Gancho"), L("Golpes básicos fisgam; o 3º fisgado no mesmo inimigo o faz sangrar por 4 s", "Basic hits hook; the 3rd hook on the same enemy makes it bleed for 4 s", "Los golpes básicos enganchan; el 3.º gancho en el mismo enemigo lo hace sangrar 4 s")),
+      __ETN("sa_saque", "p", 1, null, 0, 2, ["sa_ida", "sa_gancho"], "icon-scarps-corrente", L("Puxar a Presa", "Reel In", "Recoger la Presa"), L("A volta da Ida e Volta puxa os inimigos atingidos até você", "Swing and Return's way back drags the enemies hit to you", "La vuelta de Ida y Vuelta arrastra hasta ti a los enemigos golpeados")),
+      __ETN("sa_mare", "top", 1, null, 2, 2, ["sa_fundo"], "icon-scarps-mare", L("Maré Alta", "High Tide", "Marea Alta"), L("A Âncora ao Fundo abre um redemoinho por 3 s que puxa e fere", "Drop Anchor opens a whirlpool for 3 s that pulls and hurts", "Ancla al Fondo abre un remolino durante 3 s que atrae y hiere")),
+      __ETN("sa_arr", "p", 1, null, -1, 3, ["sa_ida", "ab:SC_ARRASTAO"], "icon-scarps-arrastao", L("Rede de Arrasto", "Trawl Net", "Red de Arrastre"), L("No fim do Arrastão, os inimigos perto são puxados e atordoados por 0,5 s", "At the end of Dragnet, nearby enemies are pulled in and stunned for 0.5 s", "Al final del Arrastre, los enemigos cercanos son atraídos y aturdidos 0,5 s")),
+      __ETN("sa_furia", "p", 2, null, 1, 3, ["sa_saque"], "icon-scarps-furia", L("Sangue Pirata", "Pirate Blood", "Sangre Pirata"), L("Com a Fúria em 50 ou mais, +10 / 20% de dano", "With Fury at 50 or more, +10 / 20% damage", "Con la Furia en 50 o más, +10 / 20% de daño")),
+      __ETN("sa_canhao", "top", 1, null, 2, 4, ["sa_furia"], "icon-scarps-canhao", L("Bala de Canhão", "Cannonball", "Bala de Cañón"), L("A cada 5 golpes básicos, uma bala de canhão explode no alvo", "Every 5 basic hits, a cannonball explodes on the target", "Cada 5 golpes básicos, una bala de cañón explota en el objetivo")),
+      __ETN("sa_n1", "nm", 5, null, -1, 6, [], "icon-scarps-furia", L("Fúria dos Sete Mares", "Fury of the Seven Seas", "Furia de los Siete Mares"), L("Dano ×1,12 por grau", "Damage ×1.12 per grade", "Daño ×1,12 por grado")),
+      __ETN("sa_n2", "nm", 5, null, 1, 6, [], "icon-scarps-w-ouro", L("Golpe de Mestre", "Master Blow", "Golpe Maestro"), L("Dano crítico ×1,15 por grau", "Critical damage ×1.15 per grade", "Daño crítico ×1,15 por grado"))] },
+  };
+  __ET.DAN = {
+    d: { n: L("Oficina de Campo", "Field Workshop", "Taller de Campo"), sh: "OC", s: L("Proteções, reparos e torretas: segurar a linha enquanto a máquina trabalha.", "Shields, repairs and turrets: hold the line while the machine works.", "Protecciones, reparaciones y torretas: aguantar mientras la máquina trabaja."), nodes: [
+      __ETN("td_manut", "p", 3, null, 0, 0, [], "icon-dan-chave", L("Manutenção", "Maintenance", "Mantenimiento"), L("Com uma torreta de pé, regenera 0,4 / 0,8 / 1,2% da vida por segundo", "With a turret standing, regenerates 0.4 / 0.8 / 1.2% life per second", "Con una torreta en pie, regenera 0,4 / 0,8 / 1,2% de vida por segundo")),
+      __ETN("td_chapa", "p", 2, null, -1, 1, ["td_manut"], "icon-dan-manopla", L("Chapa Rebitada", "Riveted Plate", "Placa Remachada"), L("+2 / 4 de defesa", "+2 / 4 defense", "+2 / 4 de defensa")),
+      __ETN("td_reforco", "p", 2, null, 1, 1, ["td_manut"], "icon-dan-ab-torreta", L("Estrutura Reforçada", "Reinforced Frame", "Estructura Reforzada"), L("Torretas e constructo com +25 / 50% de vida", "Turrets and construct get +25 / 50% life", "Torretas y constructo con +25 / 50% de vida")),
+      __ETN("td_escudo", "a", 2, null, -1.5, 2, ["td_chapa"], "icon-dan-manopla", L("Escudo de Sucata", "Scrap Shield", "Escudo de Chatarra"), L("Monta um escudo de 20% da vida por 6 s; recarga 14 s (II: 10 s)", "Builds a shield of 20% life for 6 s; cooldown 14 s (II: 10 s)", "Monta un escudo del 20% de la vida durante 6 s; recarga 14 s (II: 10 s)"), { ab: "DN_ET_ESCUDO" }),
+      __ETN("td_reparo", "p", 1, null, 1.5, 2, ["td_reforco", "ab:DN_GATLING"], "icon-dan-ab-torreta", L("Reparo Rápido", "Quick Repair", "Reparación Rápida"), L("Montar uma torreta cura 10% da sua vida", "Building a turret heals 10% of your life", "Montar una torreta cura un 10% de tu vida")),
+      __ETN("td_valv", "p", 1, null, -1, 3, ["td_escudo"], "icon-dan-ab-vapor", L("Válvula de Escape", "Relief Valve", "Válvula de Escape"), L("Abaixo de 40% de vida, levar um golpe solta vapor que empurra e fere (a cada 10 s)", "Below 40% life, taking a hit vents steam that pushes and hurts (every 10 s)", "Por debajo del 40% de vida, recibir un golpe suelta vapor que empuja y hiere (cada 10 s)")),
+      __ETN("td_tres", "p", 1, null, 1, 3, ["td_reparo"], "icon-dan-ab-canhao", L("Linha de Montagem", "Assembly Line", "Línea de Montaje"), L("Até 3 torretas ao mesmo tempo", "Up to 3 turrets at once", "Hasta 3 torretas a la vez")),
+      __ETN("td_blind", "p", 1, null, 0, 4, ["td_valv", "td_tres"], "icon-dan-martelo", L("Solda de Campo", "Field Welding", "Soldadura de Campo"), L("O Escudo de Sucata também conserta 30% da vida das torretas e do constructo", "Scrap Shield also repairs 30% of the turrets' and construct's life", "El Escudo de Chatarra también repara un 30% de la vida de las torretas y del constructo")),
+      __ETN("td_fortim", "top", 1, null, -1, 5, ["any:td_valv|td_tres"], "icon-dan-ab-torreta", L("Fortim", "Blockhouse", "Fortín"), L("Torretas com o dobro da vida; ao quebrar, explodem", "Turrets have double life; when destroyed, they explode", "Torretas con el doble de vida; al romperse, explotan")),
+      __ETN("td_bunker", "top", 1, null, 1, 5, ["any:td_valv|td_tres"], "icon-dan-ab-exo", L("Bunker a Vapor", "Steam Bunker", "Búnker a Vapor"), L("Ganha a ativa Bunker a Vapor: por 4 s você, as torretas e o constructo levam −50% de dano, e o vapor empurra quem chega perto", "Gain the Steam Bunker active: for 4 s you, the turrets and the construct take −50% damage, and steam pushes back whoever comes close", "Obtienes la activa Búnker a Vapor: durante 4 s tú, las torretas y el constructo reciben −50% de daño, y el vapor empuja a quien se acerca"), { ab: "DN_ET_BUNKER" }),
+      __ETN("td_n1", "nm", 5, null, -1, 6, [], "icon-dan-manopla", L("Couro de Avental", "Apron Leather", "Cuero de Delantal"), L("Dano recebido ×0,88 por grau", "Damage taken ×0.88 per grade", "Daño recibido ×0,88 por grado")),
+      __ETN("td_n2", "nm", 5, null, 1, 6, [], "icon-dan-ab-torreta", L("Munição Pesada", "Heavy Ammo", "Munición Pesada"), L("Dano das torretas ×1,2 por grau", "Turret damage ×1.2 per grade", "Daño de las torretas ×1,2 por grado"))] },
+    a: { n: L("Engenharia Pesada", "Heavy Engineering", "Ingeniería Pesada"), sh: "EP", s: L("Ferramentas pesadas no centro, com eletricidade e máquinas de impacto nos lados.", "Heavy tools at the center, with electricity and impact machines on the sides.", "Herramientas pesadas en el centro, con electricidad y máquinas de impacto a los lados."), nodes: [
+      __ETN("ta_calib", "p", 3, null, -2, 0, [], "icon-dan-boca", L("Calibragem", "Calibration", "Calibración"), L("+4 / 8 / 12% de crítico", "+4 / 8 / 12% critical chance", "+4 / 8 / 12% de crítico")),
+      __ETN("ta_torque", "p", 3, null, 0, 0, [], "icon-dan-pistao", L("Torque Máximo", "Maximum Torque", "Torque Máximo"), L("Habilidades +12 / 24 / 36% de dano", "Abilities +12 / 24 / 36% damage", "Habilidades +12 / 24 / 36% de daño")),
+      __ETN("ta_bumer", "a", 1, null, -1, 1, ["ta_calib"], "icon-dan-chave", L("Chave Bumerangue", "Boomerang Wrench", "Llave Bumerán"), L("Arremessa a chave, que acerta na ida e na volta; recarga 7 s", "Throws the wrench, hitting going out and coming back; cooldown 7 s", "Lanza la llave, que golpea a la ida y a la vuelta; recarga 7 s"), { ab: "DN_ET_BUMER" }),
+      __ETN("ta_sismo", "a", 1, null, 1, 1, ["ta_torque"], "icon-dan-martelo", L("Martelo Sísmico", "Seismic Hammer", "Martillo Sísmico"), L("Golpe no chão à frente: área de 3 m, atordoa por 1 s; recarga 10 s", "Ground slam ahead: 3 m area, stuns for 1 s; cooldown 10 s", "Golpe al suelo delante: área de 3 m, aturde 1 s; recarga 10 s"), { ab: "DN_ET_SISMO" }),
+      __ETN("ta_faisca", "p", 1, null, -2, 2, ["ta_calib"], "icon-dan-eletrica", L("Faísca", "Spark", "Chispa"), L("Golpes básicos têm 20% de chance de soltar uma faísca que pula para outro inimigo", "Basic hits have a 20% chance to release a spark that jumps to another enemy", "Los golpes básicos tienen un 20% de probabilidad de soltar una chispa que salta a otro enemigo")),
+      __ETN("ta_caldeira", "p", 1, null, 0, 2, ["ta_sismo", "ta_faisca"], "icon-dan-ab-vapor", L("Caldeira Rompida", "Burst Boiler", "Caldera Rota"), L("O Martelo Sísmico deixa metal derretido no chão por 4 s", "Seismic Hammer leaves molten metal on the ground for 4 s", "El Martillo Sísmico deja metal fundido en el suelo durante 4 s")),
+      __ETN("ta_canhao", "p", 1, null, 2, 2, ["ta_sismo", "ab:DN_CANHAO"], "icon-dan-ab-canhao", L("Pólvora Extra", "Extra Powder", "Pólvora Extra"), L("A explosão da Torreta Canhão fica 50% maior", "The Cannon Turret's blast is 50% bigger", "La explosión de la Torreta Cañón es un 50% mayor")),
+      __ETN("ta_turbo", "p", 1, null, -1, 3, ["ta_bumer", "ab:DN_CONSTRUCTO"], "icon-dan-ab-constructo", L("Constructo Turbinado", "Turbo Construct", "Constructo Turbo"), L("O Constructo dura 22 s e soca mais forte", "The Construct lasts 22 s and punches harder", "El Constructo dura 22 s y golpea más fuerte")),
+      __ETN("ta_tesla", "top", 1, null, 1, 4, ["any:ta_caldeira|ta_canhao"], "icon-dan-eletrica", L("Bobina Tesla", "Tesla Coil", "Bobina Tesla"), L("As torretas também soltam um raio que pula entre 3 inimigos a cada 3 s", "Turrets also fire a bolt that jumps between 3 enemies every 3 s", "Las torretas también sueltan un rayo que salta entre 3 enemigos cada 3 s")),
+      __ETN("ta_recicla", "top", 1, null, -1, 4, ["ta_turbo"], "icon-dan-serra", L("Reciclagem", "Recycling", "Reciclaje"), L("Abates têm 15% de chance de dar 1 sucata, e desmontar dá +1", "Kills have a 15% chance to give 1 scrap, and dismantling gives +1", "Las bajas tienen un 15% de probabilidad de dar 1 chatarra, y desmontar da +1")),
+      __ETN("ta_n1", "nm", 5, null, -1, 6, [], "icon-dan-pistao", L("Pressão Máxima", "Full Pressure", "Presión Máxima"), L("Dano ×1,12 por grau", "Damage ×1.12 per grade", "Daño ×1,12 por grado")),
+      __ETN("ta_n2", "nm", 5, null, 1, 6, [], "icon-dan-eletrica", L("Precisão de Relojoeiro", "Watchmaker's Precision", "Precisión de Relojero"), L("Dano crítico ×1,15 por grau", "Critical damage ×1.15 per grade", "Daño crítico ×1,15 por grado"))] },
+  };
+  for (const c of ["SCARPS", "DAN"]) for (const k of ["d", "a"]) for (const n of __ET[c][k].nodes) __ETIDX[n.id] = { n, c, k };
+  /* ativas da árvore (também nas escolhas por nível) */
+  const AB = [
+    ["SC_ET_IDA", "sa_ida", { type: "et", cost: 15, cd: 7, icon: "icon-scarps-corrente", sound: "sfx-warrior-heavy-strike", tint: 0x8a8a9a, aim: !0 }],
+    ["SC_ET_BLOQUEIO", "sd_bloq", { type: "et", cost: 0, cd: 8, cd2: 6, icon: "icon-scarps-casco", sound: "sfx-warrior-iron-skin", tint: 0xd8d8d8 }],
+    ["SC_ET_FUNDO", "sa_fundo", { type: "et", cost: 25, cd: 10, icon: "icon-scarps-ancora", sound: "sfx-warrior-heavy-strike", tint: 0x8a7a64 }],
+    ["SC_ET_CASCO", "sd_cferro", { type: "et", cost: 20, cd: 16, icon: "icon-scarps-casco", sound: "sfx-warrior-iron-skin", tint: 0x6a6a72 }],
+    ["DN_ET_BUMER", "ta_bumer", { type: "et", cost: 15, cd: 7, icon: "icon-dan-chave", sound: "sfx-rogue-shadow-step", tint: 0xd8a64a, aim: !0 }],
+    ["DN_ET_ESCUDO", "td_escudo", { type: "et", cost: 20, cd: 14, cd2: 10, icon: "icon-dan-manopla", sound: "sfx-warrior-iron-skin", tint: 0xc8b080 }],
+    ["DN_ET_SISMO", "ta_sismo", { type: "et", cost: 25, cd: 10, icon: "icon-dan-martelo", sound: "sfx-warrior-heavy-strike", tint: 0xff8a3a }],
+    ["DN_ET_BUNKER", "td_bunker", { type: "et", cost: 30, cd: 18, icon: "icon-dan-ab-exo", sound: "sfx-rogue-smoke", tint: 0xf0f0f0 }],
+  ];
+  for (const [id, nid, o] of AB) { const n = __ETIDX[nid].n, { cd, cd2, ...rest } = o;
+    const d = { id, ...rest, etNode: nid, get name() { return n.n[0] }, get desc() { return n.d[0] } };
+    Object.defineProperty(d, "cooldown", { get() { const S = __etGS(); return cd2 && S && __etRaw(S, nid) >= 2 ? cd2 : cd }, enumerable: !0 }); Ye[id] = d;
+    try { _s[`abn.${id}`] = n.n[1]; Io[`abn.${id}`] = n.n[2]; _s[`abd.${id}`] = n.d[1]; Io[`abd.${id}`] = n.d[2] } catch (e) {}
+    try { __ETABD.push([id, nid, o]); __SP_ETNODE[id] = nid } catch (e) {} }
+  try { __SPX.SCARPS = { 1: "SC_ET_IDA", 5: "SC_ET_BLOQUEIO", 10: "SC_ET_FUNDO", 15: "SC_ET_CASCO" }; __SPX.DAN = { 1: "DN_ET_BUMER", 5: "DN_ET_ESCUDO", 10: "DN_ET_SISMO", 15: "DN_ET_BUNKER" } } catch (e) {}
+}
+/* arremesso que vai e volta (âncora do capitão, chave do Dan) */
+function __hiThrow(S, tex, col, mult, o = {}) {
+  const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, len = o.len ?? 170, x0 = P.x, y0 = P.y - 12;
+  const im = S.add.image(x0, y0, tex).setScale(o.sc ?? 1.6).setDepth(y0 + 100);
+  const g = o.chain ? S.add.graphics().setDepth(y0 + 99) : null;
+  const pass = (set, m, back) => { for (const e of __etTargets(S)) { if (set.has(e) || Math.hypot(e.x - im.x, e.y - 8 - im.y) > 26) continue; set.add(e);
+    __etHit(S, e, m, { ctx: "hi:throw", kb: back ? .2 : 1 }); S.effects.burstTinted(e.x, e.y - 8, col, 6); back && o.onBack?.(e) } };
+  const h1 = new Set, h2 = new Set, st = { t: 0 };
+  S.tweens.add({ targets: st, t: 1, duration: 300, ease: "Quad.easeOut", onUpdate: () => { im.setPosition(x0 + f.x * len * st.t, y0 + f.y * len * st.t).setAngle(im.angle + 24); pass(h1, mult, !1);
+      g && g.clear().lineStyle(2, 0x6a6a72, 1).lineBetween(P.x, P.y - 12, im.x, im.y) },
+    onComplete: () => S.tweens.add({ targets: st, t: 0, duration: 320, ease: "Quad.easeIn", onUpdate: () => { const px = P.x, py = P.y - 12;
+        im.setPosition(px + (im.x - px) * .0 + f.x * len * st.t, py + f.y * len * st.t).setAngle(im.angle - 24); pass(h2, mult * .75, !0);
+        g && g.clear().lineStyle(2, 0x6a6a72, 1).lineBetween(px, py, im.x, im.y) },
+      onComplete: () => { im.destroy(); g?.destroy() } }) });
+}
+function __hiSlam(S, col, mult, o = {}) {
+  const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, x = P.x + f.x * 40, y = P.y + f.y * 24;
+  S.time.delayedCall(200, () => { if (!P.active) return;
+    __etBoom(S, x, y, 90, mult, col, { ctx: "hi:slam", stun: 1, text: o.text });
+    for (let k = 0; k < 14; k++) { const a = Math.random() * 6.283, p = S.add.rectangle(x, y, 3, 3, [0x8a7a64, 0x5a5048, col][k % 3]).setDepth(y + 80);
+      S.tweens.add({ targets: p, x: x + Math.cos(a) * 60, y: y + Math.sin(a) * 30 - 8, alpha: 0, duration: 500, onComplete: () => p.destroy() }) }
+    o.after?.(x, y) });
+}
+Object.assign(__ETAB, {
+  SC_ET_IDA(Y, d, S) { __hiThrow(S, "icon-scarps-ancora", 0x8a8a9a, 1.6, { chain: !0, onBack: e => __hiR(S, "sa_saque") && __etPullTo(S, e, S.player.x, S.player.y, 520) }) },
+  SC_ET_BLOQUEIO(Y, d, S) { const P = S.player; S.__hiBlk = { until: S.time.now + 450 }; __etFlash(S, P.x, P.y - 8, 0xd8d8d8, 34); S.effects.shockwaveRing(P.x, P.y, 22); __etTxt(S, __hiL("BLOQUEIO", "BLOCK", "BLOQUEO"), "#e0e0e0", 11) },
+  SC_ET_FUNDO(Y, d, S) { __hiSlam(S, 0x8a7a64, 2.4, { text: __hiL("ÂNCORA AO FUNDO!", "DROP ANCHOR!", "¡ANCLA AL FONDO!"), after: (x, y) => __hiR(S, "sa_mare") && __etZone(S, { x, y, r: 80, dur: 3, every: .4, depth: 3,
+    draw: (z, f) => { const g = z.g.clear(), a0 = S.time.now / 260; g.fillStyle(0x1a4a7a, .22 * f).fillCircle(z.x, z.y, z.r); for (let k = 0; k < 3; k++) { g.lineStyle(2, 0x6ab0e0, .7 * f).beginPath(); g.arc(z.x, z.y, z.r * (.35 + k * .22), a0 + k * 2, a0 + k * 2 + 3.6); g.strokePath() } },
+    tick: z => { for (const e of __etTargets(S)) if (Math.hypot(e.x - z.x, e.y - z.y) < z.r + 10) { __etPullTo(S, e, z.x, z.y, 160); __etHit(S, e, .35, { ctx: "hi:mare", kb: 0 }) } } }) }) },
+  SC_ET_CASCO(Y, d, S) { const P = S.player; S.__hiHullU = S.time.now + 4e3; __etFlash(S, P.x, P.y - 8, 0x6a6a72, 46); S.effects.shockwaveRing(P.x, P.y, 34); __etTxt(S, __hiL("CASCO DE FERRO", "IRON HULL", "CASCO DE HIERRO"), "#c8c8d0", 11) },
+  DN_ET_BUMER(Y, d, S) { __hiThrow(S, "icon-dan-chave", 0xd8a64a, 1.5, { sc: 1.4 }) },
+  DN_ET_ESCUDO(Y, d, S) { const P = S.player; __etShield(S, "sucata", P.maxHp * .2, 6, 0xc8b080); __etTxt(S, __hiL("ESCUDO DE SUCATA", "SCRAP SHIELD", "ESCUDO DE CHATARRA"), "#e0d0a0", 11);
+    if (__hiR(S, "td_blind")) { for (const t of S.__dnT || []) t.alive && (t.hp = Math.min(t.max, t.hp + t.max * .3), __dnSparks(S, t.x, t.y - 16, 8)); const c = S.__dnC; c?.alive && (c.hp = Math.min(c.max, c.hp + c.max * .3)) } },
+  DN_ET_SISMO(Y, d, S) { __hiSlam(S, 0xff8a3a, 2.4, { text: __hiL("MARTELO SÍSMICO!", "SEISMIC HAMMER!", "¡MARTILLO SÍSMICO!"), after: (x, y) => __hiR(S, "ta_caldeira") && __etZone(S, { x, y, r: 70, dur: 4, every: .5, depth: 3,
+    draw: (z, f) => { const g = z.g.clear(), p = .8 + Math.sin(S.time.now / 120) * .2; g.fillStyle(0xff6a1a, .25 * f * p).fillCircle(z.x, z.y, z.r); g.lineStyle(2, 0xffc04a, .7 * f).strokeCircle(z.x, z.y, z.r * p) },
+    tick: z => { for (const e of __etTargets(S)) Math.hypot(e.x - z.x, e.y - z.y) < z.r + 8 && __etHit(S, e, .4, { ctx: "hi:caldeira", status: { key: "BURN", duration: 2 }, kb: 0 }) } }) }) },
+  DN_ET_BUNKER(Y, d, S) { const P = S.player; S.__hiBunkerU = S.time.now + 4e3; __dnSteam(S, P.x, P.y - 8, 30, 70); __etTxt(S, __hiL("BUNKER A VAPOR", "STEAM BUNKER", "BÚNKER A VAPOR"), "#f0f0f0", 11);
+    for (let k = 1; k <= 8; k++) S.time.delayedCall(k * 500, () => { if (!P.active) return; __dnSteam(S, P.x, P.y - 6, 6, 50); for (const e of __etTargets(S)) Math.hypot(e.x - P.x, e.y - P.y) < 60 && __etPullTo(S, e, P.x * 2 - e.x, P.y * 2 - e.y, 380) }) },
+});
+/* depois das habilidades da classe */
+function __hiAfterCast(S, Y, d) {
+  const P = S.player, id = d.id;
+  if (id === "SC_GRITO") { __hiR(S, "sd_grito") && P.heal(Math.max(1, Math.round(P.maxHp * .15))); __hiR(S, "sd_tripul") && __etShield(S, "tripul", P.maxHp * .1, 5, 0xe8b04a) }
+  if (id === "SC_ARRASTAO" && __hiR(S, "sa_arr")) S.time.delayedCall((d.durationMs ?? 170) + 60, () => { if (!P.active) return; S.effects.shockwaveRing(P.x, P.y, 60);
+    for (const e of __etTargets(S)) if (Math.hypot(e.x - P.x, e.y - P.y) < 90) { __etPullTo(S, e, P.x, P.y, 420); __etStun(S, e, .5) } });
+}
+/* ── atributos ── */
+{const RC0 = Eh.prototype.recompute; Eh.prototype.recompute = function () { const r = RC0.apply(this, arguments), S = this.scene;
+  try { if (!__hiMine(S?.classDef?.id)) return r; const i = this.total;
+    i.critChance = (i.critChance ?? 0) + 4 * (__hiR(S, "sa_afi") + __hiR(S, "ta_calib"));
+    i.defense = (i.defense ?? 0) + 2 * __hiR(S, "td_chapa");
+    const sp = __hiR(S, "sd_mare"); sp && (i.speed = Math.round(i.speed * (1 + .06 * sp)));
+    const hp = __hiR(S, "sd_n2"); if (hp) { i.maxHp = Math.round(i.maxHp * Math.pow(1.08, hp)); const e = S.player; e && (e.maxHp = i.maxHp, e.hp = Math.min(e.hp, e.maxHp), S.game.events.emit("hud:hp", e.hp, e.maxHp)) }
+  } catch (e) {} return r }}
+/* ── dano causado ── */
+{const A0 = Uh.prototype.apply; Uh.prototype.apply = function (o) {
+  const S = this.scene, t = o?.target;
+  if (!t || !__hiMine(S?.classDef?.id) || t === S.player || t.isMinion || t === S.player2 || S.__hiIn) return A0.apply(this, arguments);
+  const basic = !!S.__etBasic, c = S.classDef.id; let m = 1;
+  if (!basic) m *= 1 + .12 * (__hiR(S, "sa_peso") + __hiR(S, "ta_torque"));
+  if (__hiFury(S)) m *= 1 + .1 * __hiR(S, "sa_furia");
+  m *= Math.pow(1.12, __hiR(S, "sa_n1") + __hiR(S, "ta_n1"));
+  if (o.critical) m *= Math.pow(1.15, __hiR(S, "sa_n2") + __hiR(S, "ta_n2"));
+  if (m !== 1 && typeof o.amount === "number") o = { ...o, amount: Math.max(1, Math.round(o.amount * m)) };
+  const r = A0.call(this, o);
+  S.__hiIn = 1;
+  try {
+    if (basic && t.active && !t.dead) {
+      if (__hiR(S, "sa_gancho")) { t.__hiMk = (t.__hiMk | 0) + 1; if (t.__hiMk >= 3) { t.__hiMk = 0; S.statusFx?.apply(t, "BLEED", { duration: 4, power: 1 }); S.effects.floatText(t.x, t.y - 26, "⚓", "#e04a3a", 11) } }
+      if (__hiR(S, "ta_faisca") && Math.random() < .2) { let n = null, bd = 120 * 120; for (const e of __etTargets(S)) { if (e === t) continue; const d = (e.x - t.x) ** 2 + (e.y - t.y) ** 2; d < bd && (bd = d, n = e) } n && __hiZap(S, t.x, t.y - 12, n, .7, 1) }
+      if (__hiR(S, "sa_canhao") && (S.__hiCb = (S.__hiCb | 0) + 1) % 5 === 0) S.time.delayedCall(60, () => __etBoom(S, t.x, t.y - 4, 56, 1.8, 0xff8a3a, { ctx: "hi:canhao" }));
+    }
+    if ((t.dead || (t.hp ?? 1) <= 0) && !t.__hiK) { t.__hiK = 1; const P = S.player;
+      const rum = __hiR(S, "sd_rum"); rum && P && P.heal(Math.max(1, Math.round(P.maxHp * .02 * rum)));
+      if (c === "DAN" && __hiR(S, "ta_recicla") && Math.random() < .15) { const tot = __dnScrap(__dnScrap() + 1); S.effects.floatText(t.x, t.y - 30, __hiL(`+1 SUCATA (${tot})`, `+1 SCRAP (${tot})`, `+1 CHATARRA (${tot})`), "#c8b080", 8) } }
+  } catch (e) {} finally { S.__hiIn = 0 }
+  return r }}
+/* ── dano recebido ── */
+{const T0 = oh.prototype.takeDamage; oh.prototype.takeDamage = function (i, t) {
+  const S = this.scene;
+  if (this !== S?.player || !__hiMine(S.classDef?.id) || this.dead || this.invuln > 0) return T0.apply(this, arguments);
+  const now = S.time.now, P = this;
+  if (S.__hiBlk && now < S.__hiBlk.until) {     // Bloqueio de Âncora
+    S.__hiBlk = null; const e = __etNearest(S, P, 140);
+    S.effects.floatText(P.x, P.y - 30, __hiL("BLOQUEADO!", "BLOCKED!", "¡BLOQUEADO!"), "#ffffff", 13); __etFlash(S, P.x, P.y - 8, 0xffffff, 46); S.cameraSys?.shake?.(.006, 120);
+    e && __etHit(S, e, 2.2, { ctx: "hi:bloq", kb: 1.6, stun: __hiR(S, "sd_ferro") ? 1.2 : 0 }); S.resource?.gain?.(20);
+    __hiR(S, "sd_tripul") && __etShield(S, "tripul", P.maxHp * .1, 5, 0xe8b04a);
+    P.invuln = Math.max(P.invuln, .25); return !1 }
+  if (typeof i === "number") {
+    let m = Math.pow(.88, __hiR(S, "sd_n1") + __hiR(S, "td_n1"));
+    __hiFury(S) && (m *= 1 - .1 * __hiR(S, "sd_casco"));
+    S.__etSrcProj && (m *= 1 - .2 * __hiR(S, "sd_lastro"));
+    if (now < (S.__hiBunkerU ?? 0)) m *= .5;
+    if (now < (S.__hiHullU ?? 0)) { m *= .4; const e = __etNearest(S, P, 60); e && !(e.__hiTh > now) && (e.__hiTh = now + 400, __etHit(S, e, .8, { ctx: "hi:casco", kb: 1.2 })) }
+    m !== 1 && (i = Math.max(1, Math.round(i * m)));
+  }
+  const r = T0.call(this, i, t);
+  try { if (__hiR(S, "td_valv") && P.hp < P.maxHp * .4 && now > (S.__hiValvU ?? 0)) { S.__hiValvU = now + 1e4; __dnSteam(S, P.x, P.y - 8, 26, 80); S.effects.shockwaveRing(P.x, P.y, 70);
+    for (const e of __etTargets(S)) if (Math.hypot(e.x - P.x, e.y - P.y) < 90) { __etPullTo(S, e, P.x * 2 - e.x, P.y * 2 - e.y, 560); __etHit(S, e, 1, { ctx: "hi:valv", kb: 0 }) } } } catch (e) {}
+  return r }}
+/* Não Afundo (uma vez por andar) */
+{const D0 = oh.prototype.die; oh.prototype.die = function () {
+  const S = this.scene;
+  try { if (this === S?.player && S.classDef?.id === "SCARPS" && __hiR(S, "sd_nauf") && !S.__hiNauf) { S.__hiNauf = 1;
+    this.dead = !1; this.hp = Math.max(1, Math.round(this.maxHp * .3)); this.invuln = 2; S.game.events.emit("hud:hp", this.hp, this.maxHp);
+    S.effects.floatText(this.x, this.y - 34, __hiL("NÃO AFUNDO!", "I DON'T SINK!", "¡NO ME HUNDO!"), "#ffd27a", 13); __etFlash(S, this.x, this.y - 8, 0xffd27a, 60); return } } catch (e) {}
+  return D0.apply(this, arguments) }}
+/* Manutenção (regenera com torreta de pé) */
+{const U0 = Sd.prototype.update; Sd.prototype.update = function (time, dms) {
+  const r = U0.apply(this, arguments);
+  try { const m = this.classDef?.id === "DAN" && __hiR(this, "td_manut"), P = this.player;
+    if (m && P && !P.dead && (this.__dnT || []).some(t => t.alive)) { this.__hiMa = (this.__hiMa || 0) + P.maxHp * .004 * m * Math.min(.05, (dms || 16) / 1e3); if (this.__hiMa >= 1) { const n = Math.floor(this.__hiMa); this.__hiMa -= n; P.heal(n) } } } catch (e) {}
+  return r }}
+window.__hiDbg = { fe, pe, Ps, ET: __ET, Ye, SPX: __SPX, Wt };   // testes (QA)
+/*__HEROISINFARV__*/

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Dan, o Tinkerer (p216.315): monta as folhas do jogo a partir de scripts/art-src/dan (gerar_dan*.py, dan_costas.py).
-• berserker-dan-body/-dirs/-sk.png — o Dan em quadros de 192 (como o Scarps: o jogo desenha com 2/3 da escala), no
-  mapa de quadros do Samurai (berserker-pack.json), pé no mesmo lugar; anão: 88% da altura do Samurai.
-• berserker-danexo-body/-dirs/-sk.png — o exoesqueleto no mesmo esquema (parado/andando/socando; frente e costas usam
+• dan-pack-body/-dirs/-sk.png — o Dan em quadros de 192 (como o Scarps: o jogo desenha com 2/3 da escala), no
+  mapa de quadros do pacote dele (dan-pack.json), pé fixo; anão: 88% da altura de referência.
+• dan-exo-body/-dirs/-sk.png — o exoesqueleto no mesmo esquema (parado/andando/socando; frente e costas usam
   o perfil), 1,35× a altura do Dan.
 • dan-torreta.png (quadros de 128: 0 parada, 1–8 atirando), dan-constructo.png (quadros de 192: 0–8 andando,
   9–17 socando), ícones 24×24 em ui/icon-dan-*.png, retratos heroes-p/dan-*.png e a tela de escolha
@@ -17,9 +17,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "scripts/art-src/dan"); OUT = os.path.join(ROOT, "assets/pixel-art/characters")
 UI = os.path.join(ROOT, "assets/pixel-art/ui"); HP = os.path.join(ROOT, "assets/pixel-art/heroes-p")
 K = 1.5; S = 192
-meta = json.load(open(os.path.join(OUT, "berserker-pack.json")))
-FOOT, MAP = round(meta["footY"] * K), meta["map"]
+meta = json.load(open(os.path.join(OUT, "dan-pack.json")))
+FOOT, MAP = meta["footY"], meta["map"]
 E8 = [2, 3, 4, 5, 6, 7, 8, 8]
+FN = {"dan": "dan-pack", "danexo": "dan-exo"}
 
 
 def strip(name):
@@ -60,8 +61,7 @@ def place(f, cx, foot):
     return put(f, *offset(f, cx, foot))
 
 
-hero0 = Image.open(os.path.join(OUT, "berserker-pack-t0-body.png")).convert("RGBA").crop((0, 0, 128, 128))
-hx, hy = bbox(hero0); SAM_H, CX = (hy.max() - hy.min()) * K, np.median(hx[hy > hy.max() - 30]) * K
+REF_H, CX = 148.5, 78.8          # altura de referência no quadro de 192 e centro do pé (fixos)
 
 
 def hero_sheets(tag, anims, H):
@@ -81,7 +81,7 @@ def hero_sheets(tag, anims, H):
     for key, idx in MAP.items():
         src = pick[key]; idx = idx if isinstance(idx, list) else [idx]; src = src if isinstance(src, list) else [src] * len(idx)
         for i, fr in zip(idx, src): body.alpha_composite(P(fr), (i * S, 0))
-    body.save(os.path.join(OUT, f"berserker-{tag}-body.png"), optimize=True)
+    body.save(os.path.join(OUT, f"{FN[tag]}-body.png"), optimize=True)
     dirs = Image.new("RGBA", (S * 9, S * 8))
     for r, d in enumerate(("south", "north", "se", "ne")):
         for row, kind in ((r, "walk"), (r + 4, "run")):
@@ -89,19 +89,19 @@ def hero_sheets(tag, anims, H):
             if len(fr) == 8: fr = [fr[0]] + fr                     # p216.317: 8 quadros da IA = o ciclo inteiro (antes a 9ª coluna ficava vazia e piscava)
             od = offset(scaled(fr[0], kk), S / 2, FOOT)
             for j, f in enumerate(fr): dirs.alpha_composite(put(scaled(f, kk), *od), (j * S, row * S))
-    dirs.save(os.path.join(OUT, f"berserker-{tag}-dirs.png"), optimize=True)
+    dirs.save(os.path.join(OUT, f"{FN[tag]}-dirs.png"), optimize=True)
     rows = meta["sk"]["rows"]; sk = Image.new("RGBA", (S * 8, S * len(rows)))
     for key, r in rows.items():
         fr = A if key in ("atk", "draw", "spin", "slam") else C
         for j, i in enumerate(E8): sk.alpha_composite(P(fr[min(i, len(fr) - 1)]), (j * S, r * S))
-    sk.save(os.path.join(OUT, f"berserker-{tag}-sk.png"), optimize=True)
+    sk.save(os.path.join(OUT, f"{FN[tag]}-sk.png"), optimize=True)
     print(tag, "escala", round(base_k, 3))
 
 
 # ── Dan ──
 dan = {n: strip(n) for n in ("idle", "walk", "run", "attack", "cast", "hurt", "death")}
 dan["dirs"] = {d: {k: strip(f"dirs-{d}-{k}") for k in ("walk", "run")} for d in ("south", "north", "se", "ne")}
-DAN_H = SAM_H * .88
+DAN_H = REF_H * .88
 hero_sheets("dan", dan, DAN_H)
 # ── exoesqueleto ──
 ep, ea, es = strip("exo-parado"), strip("exo-anda"), strip("exo-soca")

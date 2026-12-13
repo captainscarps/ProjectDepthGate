@@ -1,4 +1,22 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.317 · cache ded-web-v6.40.2-herois-unicos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.318 · cache ded-web-v6.40.3-herois-proprios)
+
+P216.318 — SCARPS E DAN COMO CLASSES PRÓPRIAS (NADA LIGADO A OUTRO HERÓI)
+• herois-infinito.js (/*__HEROISINF__*/) + herois-infinito-arvores.js (/*__HEROISINFARV__*/) substituem scarps.js,
+  dan.js e herois-unicos.js (apagados). Classes novas "SCARPS" (aparece como Berserker) e "DAN" (Tinkerer) em pe,
+  com atributos, recurso (Fúria / Vapor), habilidades SC_* / DN_* (Ps por nível + extras SC_ET_* / DN_ET_* em __SPX),
+  armas só deles (sc_* com ícones novos icon-scarps-w-*; tool_*/built_* do Dan agora com classRequirement "DAN"),
+  arma inicial (xh), proficiência (__PF), linhas da folha sk (__SKH_MAP) e retrato do HUD/falas.
+• Folhas renomeadas: characters/scarps-pack-{body,dirs,sk}.png, dan-pack-*.png, dan-exo-*.png + scarps-pack.json e
+  dan-pack.json (quadros de 192, escala no próprio json; sem o ajuste de escala por código). Carregadas só quando a
+  classe está em uso (__HDEF/__HCLS), direções em __HDIRS, sem pintura de armadura nem enfeites (__skinFor/__adorn).
+• Árvores próprias __ET.SCARPS ("Caminho do Convés" / "Tempestade de Ferro") e __ET.DAN ("Oficina de Campo" /
+  "Engenharia Pesada"), nós sd_/sa_/td_/ta_ com mecânicas próprias (atributos, dano causado/recebido, abates, a cada
+  quadro, Não Afundo) e 8 ativas novas (Ida e Volta, Bloqueio de Âncora, Âncora ao Fundo, Casco de Ferro, Chave
+  Bumerangue, Escudo de Sucata, Martelo Sísmico, Bunker a Vapor).
+• Saves do Infinito de p216.311–317 (classe BERSERKER + marca depthgate:scarps:inf / dan:inf) convertidos na abertura:
+  classe, habilidades, arma e pontos da árvore (devolvidos).
+• build_scarps_hd.py / build_dan.py gravam os nomes novos e leem o pacote do próprio herói; scarps saiu de
+  build_armaduras_unicas.py.
 
 P216.317 — SCARPS E DAN COM IDENTIDADE PRÓPRIA; ANDAR E CORRER MAIS FLUIDOS
 • herois-unicos.js (bloco /*__HEROISUNICOS__*/): com o Scarps ou o Dan nada do Samurai aparece — recurso próprio

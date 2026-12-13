@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Capitão Scarps em alta (p216.313): as folhas do jogo em quadros de 192×192 (1,5× a resolução dos outros heróis),
-no mesmo mapa e no mesmo lugar do Samurai — o jogo desenha com 2/3 da escala (scarps.js), então ele fica do mesmo
-tamanho na tela, só que bem mais nítido. Também um pouco mais baixo que antes (ALT = altura do Samurai × 0,96).
+no mapa de quadros do pacote dele (scarps-pack.json, escala 2/3 no próprio json), bem mais nítido que os de 128.
 Entrada: scripts/art-src/armaduras/scarps-<anim>.png (quadros 192, gerar_scarps.py).
-Saída: assets/pixel-art/characters/berserker-scarps-body.png (39 quadros), -dirs.png (8 linhas × 9; a corrida repete
-a caminhada) e -sk.png (as linhas da folha "sk" do Samurai).
+Saída: assets/pixel-art/characters/scarps-pack-body.png (39 quadros), scarps-pack-dirs.png (8 linhas × 9) e
+scarps-pack-sk.png (linhas atk, cast, golpe, giro, impacto, bloqueio, grito).
 Uso: python3 scripts/build_scarps_hd.py"""
 import json, os
 import numpy as np
@@ -16,8 +15,9 @@ SRC = os.path.join(ROOT, "scripts/art-src/armaduras"); OUT = os.path.join(ROOT, 
 F, K = 192, 1.5                     # quadro de entrada · quadro de saída (192) = 1,5 × o quadro do jogo (128)
 S = round(128 * K); ALT = .96
 E8 = [2, 3, 4, 5, 6, 7, 8, 8]
-meta = json.load(open(os.path.join(OUT, "berserker-pack.json")))
-FOOT, MAP = round(meta["footY"] * K), meta["map"]
+meta = json.load(open(os.path.join(OUT, "scarps-pack.json")))
+FOOT, MAP = meta["footY"], meta["map"]
+ALT_PX, CX_PX = 142.6, 88.9         # altura do capitão no quadro de 192 e centro do corpo (fixos)
 
 
 def frames(key):
@@ -48,8 +48,7 @@ def mean_col(im):
     return a[..., :3][m].mean(axis=0) if m.any() else np.zeros(3)
 
 
-hero0 = Image.open(os.path.join(OUT, "berserker-pack-t0-body.png")).convert("RGBA").crop((0, 0, 128, 128))
-hx, hy = bbox(hero0); HH, OX = (hy.max() - hy.min()) * K * ALT, hx.mean() * K
+HH, OX = ALT_PX, CX_PX
 ref = frames("idle")[0]; rx, ry = bbox(clean(ref))
 k = HH / (ry.max() - ry.min())                                   # escala da arte de 192 para o tamanho no quadro de saída
 base = mean_col(resize(ref, k))
@@ -68,7 +67,7 @@ def place(f, dx, dy):
 p0 = prep(ref, None); px_, py_ = bbox(p0)
 DX, DY = round(OX - px_.mean()), FOOT - py_.max()
 I, W, R, A, C, H, D = (frames(n) for n in ("idle", "walk", "run", "attack", "cast", "hurt", "death"))
-EV = lambda X: [X[2], X[4], X[6], X[8], X[10], X[12]] if len(X) >= 13 else [X[1], X[2], X[3], X[5], X[6], X[7]]   # p216.317: ciclo de 12 → um sim um não (como o Samurai)
+EV = lambda X: [X[2], X[4], X[6], X[8], X[10], X[12]] if len(X) >= 13 else [X[1], X[2], X[3], X[5], X[6], X[7]]   # p216.317: ciclo de 12 → um sim um não
 pick = {"idle": [I[1], I[3], I[5], I[7]], "idlevar": [I[2], I[6]], "walk": EV(W),
         "run": EV(R), "windupA": A[2], "windup": A[3], "hitA": A[4], "hit": A[5], "recovery": A[7],
         "guardStart": A[2], "guard": A[2], "hurt": H[3], "hurtB": H[4], "stunA": H[3], "stunB": H[4], "dashA": R[4], "dash": R[5],
@@ -80,7 +79,7 @@ for key, idx in MAP.items():
     src = src if isinstance(src, list) else [src] * len(idx)
     for i, fr in zip(idx, src):
         prev = prep(fr, prev); body.alpha_composite(place(prev, DX, DY), (i * S, 0))
-body.save(os.path.join(OUT, "berserker-scarps-body.png"), optimize=True)
+body.save(os.path.join(OUT, "scarps-pack-body.png"), optimize=True)
 # direções: frente, costas, diagonal de frente, diagonal de costas (andando); a corrida (linhas 4–7) repete
 dirs = Image.new("RGBA", (S * 9, S * 8))
 DIRS2 = os.path.exists(os.path.join(SRC, "scarps-dirs2-ne-run.png"))   # p216.317: andar e correr próprios
@@ -94,7 +93,7 @@ for r, d in enumerate(("south", "north", "se", "ne")):
     for kk, f in enumerate(fr):
         prev = prep(f, prev); c = place(prev, dx, dy)
         dirs.alpha_composite(c, (kk * S, row * S))
-dirs.save(os.path.join(OUT, "berserker-scarps-dirs.png"), optimize=True)
+dirs.save(os.path.join(OUT, "scarps-pack-dirs.png"), optimize=True)
 rows = meta["sk"]["rows"]; skrows = {"atk": "attack", "cast": "cast"}
 sk = Image.new("RGBA", (S * 8, S * len(rows)))
 for key, r in rows.items():
@@ -102,5 +101,5 @@ for key, r in rows.items():
     fr = frames(src); prev = p0
     for kk, i in enumerate(E8):
         prev = prep(fr[min(i, len(fr) - 1)], prev); sk.alpha_composite(place(prev, DX, DY), (kk * S, r * S))
-sk.save(os.path.join(OUT, "berserker-scarps-sk.png"), optimize=True)
+sk.save(os.path.join(OUT, "scarps-pack-sk.png"), optimize=True)
 print("scarps HD: quadro", S, "escala da arte", round(k, 3), "pé", FOOT, "dx,dy", DX, DY)

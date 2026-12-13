@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.318",
+   "data": "12/12/2026",
+   "titulo": "Capitão Scarps e Dan: heróis 100% próprios",
+   "linhas": [
+    "O Capitão Scarps e o Dan agora são classes próprias — nada deles vem de outro herói.",
+    "Habilidades, árvore do Infinito e mecânicas novas para cada um, como Ida e Volta, Bloqueio de Âncora, Não Afundo, Chave Bumerangue, Bunker a Vapor e Bobina Tesla.",
+    "O capitão ganhou armas próprias: âncoras, cutelo, gancho, arpão e machado de abordagem.",
+    "Saves do Infinito com os dois são convertidos sozinhos; os pontos da árvore antiga voltam para você."
+   ]
+  },
+  {
    "v": "p216.317",
    "data": "12/12/2026",
    "titulo": "Scarps e Dan com habilidades próprias",

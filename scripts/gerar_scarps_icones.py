@@ -1,4 +1,4 @@
-"""Ícones das habilidades do Capitão Scarps (p216.317) — PixelLab generate-image-v2 32×32 (24×24 no jogo).
+"""Ícones das habilidades, da árvore e das armas do Capitão Scarps (p216.317–318) — PixelLab generate-image-v2 32×32 (24×24 no jogo).
 Saída: scripts/art-src/scarps/icones/<nome>.png → assets/pixel-art/ui/icon-scarps-<nome>.png (build no fim).
 Uso: python3 scripts/gerar_scarps_icones.py"""
 import os, sys
@@ -13,7 +13,15 @@ ST = ", single game ability icon, pixel art, dark outline, pirate theme, transpa
 I = {"ancora": "a heavy black iron ship anchor striking down with an orange impact burst", "grito": "a roaring pirate skull with a red bandana and sound waves",
      "casco": "a round wooden ship hull shield reinforced with iron bands", "arrastao": "an iron anchor dragged forward leaving a trail of sparks",
      "corrente": "an iron anchor spinning on a chain in a circle", "furia": "a red flaming anchor with crossed cutlasses",
-     "rum": "a bottle of red rum with a burning fury flame"}
+     "rum": "a bottle of red rum with a burning fury flame",
+     # p216.318: armas do capitão e ícones da árvore dele
+     "w-ancora": "a small black iron ship anchor weapon", "w-cutelo": "a curved pirate cutlass sword with brass guard",
+     "w-gancho": "a sharp iron boarding hook on a short wooden handle", "w-arpao": "a whaling harpoon with barbed iron tip and rope",
+     "w-dupla": "a double headed iron anchor with two flukes, heavy weapon", "w-machado": "a pirate boarding axe with a curved blade",
+     "w-ouro": "a golden treasure anchor encrusted with red gems", "w-acorrentada": "an iron anchor attached to a long heavy chain",
+     "papagaio": "a green and red pirate parrot head", "canhao": "a black ship cannon firing a cannonball with smoke",
+     "leme": "a wooden ship steering wheel", "mare": "a dark blue ocean whirlpool wave",
+     "lastro": "a heavy canvas ballast sandbag tied with rope"}
 def one(k):
     p = os.path.join(D, k + ".png")
     if os.path.exists(p): return k + " já existe"

@@ -1,0 +1,482 @@
+/* ══ Heróis do Modo Infinito: Capitão Scarps e Dan (p216.318) ═══════════════════════════════════════════════════
+   Dois heróis com classe própria — "SCARPS" (o capitão; a classe aparece como Berserker) e "DAN" (Tinkerer). Cada um
+   tem a definição dele (pe.SCARPS / pe.DAN: atributos, recurso, habilidades), folhas próprias (characters/
+   scarps-pack-*.png e dan-pack-*.png, quadros de 192, com o pacote <herói>-pack.json), habilidades com ids próprios
+   (SC_* / DN_*), armas só deles e a árvore do Infinito deles (herois-infinito-arvores.js). Nada passa pela classe de
+   outro herói.
+   • Scarps: Fúria (enche batendo e apanhando); papagaio que busca o ouro; +15% de ouro. Liberado ao terminar a missão
+     do Corvo do Mar de primeira, sem morrer (depthgate:scarps, vale para todos os espaços; quem já tinha terminado a
+     missão em qualquer save ganha na hora). Teste: window.__scarpsLiberar().
+   • Dan: Vapor (se recupera sozinho); torretas (até 2), constructo (15 s), onda de vapor, exoesqueleto (gasta sucata);
+     DESMONTAR na mochila vira sucata; forja sem martelo. Já liberado.
+   • Saves das versões p216.311–317 (que usavam a vaga de outro herói) são convertidos na primeira abertura. */
+const __HI = { C: ["SCARPS", "DAN"], low: { SCARPS: "scarps", DAN: "dan" } };
+const __hiL = (a, b, c) => { try { return __L3(a, b, c ?? a) } catch (e) { return a } };
+const __hiLG = { pt: 0, en: 1, es: 2 };
+const __hiTx = (k, arr) => { for (const lg in Rs) Rs[lg][k] = arr[__hiLG[lg] ?? 1] };
+const __hiCid = S => { try { return S?.classDef?.id || (S?.game || window.__DED_GAME)?.registry?.get("hub:classId") || null } catch (e) { return null } };
+const __hiMine = c => c === "SCARPS" || c === "DAN";
+const __isSC = S => __hiCid(S) === "SCARPS", __isDN = S => __hiCid(S) === "DAN";
+const __hiInGame = S => !!S?.player && !!S?.classDef;
+
+/* ── classes ── */
+pe.SCARPS = { id: "SCARPS", name: "Capitão Scarps", texture: "mk4b-scarps", tagline: "O mar é dele — e todo o ouro que brilha nele também.",
+  desc: ["Golpes de âncora", "Papagaio que recolhe o ouro", "+15% de ouro"], attackType: "melee",
+  baseStats: { maxHp: 8, damage: 3, magicDamage: 0, defense: 1, speed: 160, critChance: 12, critMult: 1.9, attackSpeed: .95 },
+  levelBonus: { maxHp: 1.9, damage: .7, defense: .25, speed: 0, critChance: .4, magicDamage: 0, maxResource: 0 },
+  resource: { type: "fury", name: "Fúria", max: 100, regen: -5, color: 0xc8402a }, abilities: ["SC_ANCORA", "SC_GRITO", "SC_ARRASTAO"] };
+pe.DAN = { id: "DAN", name: "Dan", texture: "mk4b-dan", tagline: "Se quebrou, ele conserta. Se não quebrou, ele melhora.",
+  desc: ["Ferramentas e armas construídas", "Torretas, constructo e exoesqueleto", "Desmonta equipamento em sucata"], attackType: "melee",
+  baseStats: { maxHp: 7, damage: 3, magicDamage: 1, defense: 2, speed: 150, critChance: 8, critMult: 1.7, attackSpeed: 1 },
+  levelBonus: { maxHp: 1.7, damage: .6, defense: .3, speed: 0, critChance: .3, magicDamage: .2, maxResource: 4 },
+  resource: { type: "steam", name: "Vapor", max: 100, regen: 12, color: 0xd8d0c0 }, abilities: ["DN_CHAVE", "DN_GATLING", "DN_CONSTRUCTO"] };
+__HN.SCARPS = "Capitão Scarps"; __HN.DAN = "Dan"; __clsCol.SCARPS = "#e8b04a"; __clsCol.DAN = "#e0a050";
+try { __PF.SCARPS = { melee: 1.4, ranged: .6, aoe: 1.1, phys: .85, other: .95, bleed: 1 }; __PF.DAN = { melee: 1.2, ranged: .8, aoe: 1.15, phys: .9, other: 1, pet: 2 } } catch (e) {}
+try { __MELEE_CLS.add("SCARPS"); __MELEE_CLS.add("DAN") } catch (e) {}
+for (const [k, v] of Object.entries({
+  "class.SCARPS": ["Berserker", "Berserker", "Berserker"], "class.DAN": ["Tinkerer", "Tinkerer", "Tinkerer"],
+  "tag.SCARPS": ["O mar é dele — e todo o ouro que brilha nele também.", "The sea is his — and so is every coin that shines in it.", "El mar es suyo — y todo el oro que brilla en él también."],
+  "desc.SCARPS": ["Golpes de âncora|Papagaio que recolhe o ouro|+15% de ouro", "Anchor strikes|Parrot that collects gold|+15% gold", "Golpes de ancla|Loro que recoge el oro|+15% de oro"],
+  "tag.DAN": ["Se quebrou, ele conserta. Se não quebrou, ele melhora.", "If it's broken, he fixes it. If it isn't, he improves it.", "Si se rompió, lo arregla. Si no, lo mejora."],
+  "desc.DAN": ["Ferramentas e armas construídas|Torretas, constructo e exoesqueleto|Desmonta equipamento em sucata", "Tools and built weapons|Turrets, construct and exoskeleton|Dismantles gear into scrap", "Herramientas y armas construidas|Torretas, constructo y exoesqueleto|Desmonta equipo en chatarra"],
+  "res.steam": ["Vapor", "Steam", "Vapor"],
+})) __hiTx(k, v);
+
+/* ── habilidades (ids próprios; tipos do jogo ou do próprio herói: dn-torreta, dn-constructo, dn-exo) ── */
+const __HI_EXO = 6;
+const __HI_AB = {
+  SC_ANCORA: [{ type: "melee-heavy", damageType: "physical", cost: 20, cooldown: 6, damageMult: 3.2, rangeBonus: 28, widthBonus: 12, arc: { range: 96, angle: 80 }, knockbackMult: 2, icon: "icon-scarps-ancora", sound: "sfx-warrior-heavy-strike" },
+    ["Âncora Pesada", "Heavy Anchor", "Ancla Pesada"], ["Desce a âncora com tudo: dano alto e empurra os inimigos para longe.", "Brings the anchor down hard: high damage and knocks enemies far back.", "Baja el ancla con todo: daño alto y empuja lejos a los enemigos."]],
+  SC_GRITO: [{ type: "buff", cost: 0, cooldown: 14, duration: 5, buffs: [{ stat: "critChance", amount: 20 }, { stat: "defense", amount: 4 }], tint: 0xe04a3a, icon: "icon-scarps-grito", sound: "sfx-warrior-whirlwind" },
+    ["Grito de Abordagem", "Boarding Roar", "Grito de Abordaje"], ["+20% de crítico e +4 de defesa por 5 s; recupera 25 de Fúria.", "+20% crit and +4 defense for 5 s; restores 25 Fury.", "+20% de crítico y +4 de defensa durante 5 s; recupera 25 de Furia."]],
+  SC_CASCO: [{ type: "buff", cost: 0, cooldown: 14, duration: 3, buff: { stat: "defense", amount: 10 }, tint: 0x8a8a9a, icon: "icon-scarps-casco", sound: "sfx-warrior-iron-skin" },
+    ["Casco Firme", "Steady Hull", "Casco Firme"], ["+10 de defesa por 3 s e ganha 15 de Fúria.", "+10 defense for 3 s and gains 15 Fury.", "+10 de defensa durante 3 s y gana 15 de Furia."]],
+  SC_ARRASTAO: [{ type: "shadow-strike", damageType: "physical", cost: 25, cooldown: 7, damageMult: 2.2, distance: 150, durationMs: 170, width: 36, tint: 0x8a7a64, icon: "icon-scarps-arrastao", sound: "sfx-rogue-shadow-step" },
+    ["Arrastão", "Dragnet", "Arrastre"], ["Avança arrastando a âncora pelo chão e acerta todos no caminho.", "Charges forward dragging the anchor along the ground, hitting everyone in the way.", "Avanza arrastrando el ancla por el suelo y golpea a todos en el camino."]],
+  SC_CORRENTE: [{ type: "aoe-self", damageType: "physical", cost: 20, cooldown: 7, damageMult: 1.9, radius: 84, dashImpulse: 0, icon: "icon-scarps-corrente", sound: "sfx-warrior-whirlwind" },
+    ["Redemoinho de Corrente", "Chain Whirlpool", "Remolino de Cadena"], ["Gira a âncora presa na corrente e acerta todos ao redor.", "Spins the anchor on its chain, hitting everyone around.", "Gira el ancla en su cadena y golpea a todos alrededor."]],
+  SC_FURIA: [{ type: "execute", damageType: "physical", cost: 45, cooldown: 10, damageMult: 1.7, executeMult: 4, threshold: .35, arc: { range: 70, angle: 130 }, icon: "icon-scarps-furia", sound: "sfx-warrior-heavy-strike" },
+    ["Fúria do Capitão", "Captain's Fury", "Furia del Capitán"], ["Uma pancada de âncora devastadora; inimigos com pouca vida sofrem dano ×4.", "A devastating anchor blow; enemies at low life take ×4 damage.", "Un golpe de ancla devastador; enemigos con poca vida reciben daño ×4."]],
+  DN_CHAVE: [{ type: "melee-heavy", damageType: "physical", cost: 15, cooldown: 5, damageMult: 2.8, rangeBonus: 20, widthBonus: 8, arc: { range: 84, angle: 70 }, knockbackMult: 1.4, icon: "icon-dan-ab-golpe", sound: "sfx-warrior-heavy-strike" },
+    ["Chave Certeira", "True Wrench", "Llave Certera"], ["Um golpe pesado de chave que amassa armadura e osso.", "A heavy wrench blow that dents armor and bone.", "Un golpe pesado de llave que abolla armadura y hueso."]],
+  DN_GATLING: [{ type: "dn-torreta", kind: "gatling", cost: 20, cooldown: 14, icon: "icon-dan-ab-torreta", sound: "sfx-warrior-iron-skin" },
+    ["Torreta Gatling", "Gatling Turret", "Torreta Gatling"], ["Monta uma torreta que metralha os inimigos por perto. Até 2 torretas; ficam até serem quebradas.", "Builds a turret that guns down nearby enemies. Up to 2 turrets; they stay until destroyed.", "Monta una torreta que ametralla a los enemigos cercanos. Hasta 2; duran hasta ser destruidas."]],
+  DN_CANHAO: [{ type: "dn-torreta", kind: "canhao", cost: 20, cooldown: 14, icon: "icon-dan-ab-canhao", sound: "sfx-warrior-iron-skin" },
+    ["Torreta Canhão", "Cannon Turret", "Torreta Cañón"], ["Monta uma torreta de canhão: tiros lentos que explodem em área. Até 2 torretas; ficam até serem quebradas.", "Builds a cannon turret: slow shots that explode in an area. Up to 2 turrets; they stay until destroyed.", "Monta una torreta cañón: disparos lentos que explotan en área. Hasta 2; duran hasta ser destruidas."]],
+  DN_CONSTRUCTO: [{ type: "dn-constructo", cost: 25, cooldown: 20, icon: "icon-dan-ab-constructo", sound: "sfx-warrior-iron-skin" },
+    ["Constructo", "Construct", "Constructo"], ["Monta um constructo de latão que luta ao seu lado por até 15 s e depois se desmonta.", "Builds a brass construct that fights at your side for up to 15 s, then falls apart.", "Monta un constructo de latón que lucha a tu lado hasta 15 s y luego se desmonta."]],
+  DN_VAPOR: [{ type: "aoe-self", damageType: "physical", cost: 20, cooldown: 8, damageMult: 1.5, radius: 92, dashImpulse: 0, novaColor: 0xf0f0f0, icon: "icon-dan-ab-vapor", sound: "sfx-rogue-smoke" },
+    ["Onda de Vapor", "Steam Burst", "Onda de Vapor"], ["Solta uma rajada de vapor escaldante em volta, empurrando e ferindo todos.", "Releases a scalding steam burst around you, pushing and hurting everyone.", "Suelta una ráfaga de vapor hirviente alrededor, empujando e hiriendo a todos."]],
+  DN_EXO: [{ type: "dn-exo", cost: 30, cooldown: 35, icon: "icon-dan-ab-exo", sound: "sfx-warrior-iron-skin" },
+    ["Exoesqueleto", "Exoskeleton", "Exoesqueleto"], [`Gasta ${__HI_EXO} de sucata: entra no exoesqueleto por 20 s — só socos, muito mais dano e defesa. Sucata vem de desmontar armas e armaduras na mochila.`, `Spends ${__HI_EXO} scrap: pilots the exoskeleton for 20 s — punches only, much more damage and defense. Scrap comes from dismantling weapons and armor in the backpack.`, `Gasta ${__HI_EXO} de chatarra: pilota el exoesqueleto 20 s — solo puñetazos, mucho más daño y defensa. La chatarra sale de desmontar armas y armaduras en la mochila.`]],
+};
+for (const [id, [o, n, d]] of Object.entries(__HI_AB)) {
+  Ye[id] = { id, ...o, get name() { return __hiL(...n) }, get desc() { return __hiL(...d) } };
+  try { _s["abn." + id] = n[1]; Io["abn." + id] = n[2]; _s["abd." + id] = d[1]; Io["abd." + id] = d[2] } catch (e) {}
+}
+Ps.SCARPS = { 1: ["SC_ANCORA"], 5: ["SC_GRITO", "SC_CASCO"], 10: ["SC_ARRASTAO", "SC_CORRENTE"], 15: ["SC_FURIA"] };
+Ps.DAN = { 1: ["DN_CHAVE"], 5: ["DN_GATLING", "DN_CANHAO"], 10: ["DN_CONSTRUCTO", "DN_VAPOR"], 15: ["DN_EXO"] };
+try {   // linhas da folha "sk" de cada um (golpes animados)
+  __SKH_MAP.SCARPS = { SC_ANCORA: "golpe", SC_FURIA: "impacto", SC_ARRASTAO: "golpe", SC_CORRENTE: "giro", SC_GRITO: "grito", SC_CASCO: "bloqueio",
+    SC_ET_BLOQUEIO: "bloqueio", SC_ET_IDA: "golpe", SC_ET_FUNDO: "impacto", SC_ET_CASCO: "bloqueio", _t: { buff: "grito", "melee-heavy": "golpe", "aoe-self": "giro", execute: "impacto" } };
+  __SKH_MAP.DAN = { DN_CHAVE: "golpe", DN_VAPOR: "giro", DN_GATLING: "cast", DN_CANHAO: "cast", DN_CONSTRUCTO: "cast", DN_EXO: "grito",
+    DN_ET_BUMER: "golpe", DN_ET_ESCUDO: "bloqueio", DN_ET_SISMO: "impacto", DN_ET_BUNKER: "grito", _t: { "melee-heavy": "golpe", "aoe-self": "giro" } };
+} catch (e) {}
+
+/* ── folhas (carregadas só quando a classe está em uso, como as dos outros heróis) ── */
+const __HI_SH = {
+  SCARPS: [["mk4b-scarps", "scarps-pack-body"], ["mk4b-scarps-t0", "scarps-pack-body"], ["mk4b-scarps-t0-dirs", "scarps-pack-dirs"], ["mk4b-scarps-t0-sk", "scarps-pack-sk"]],
+  DAN: [["mk4b-dan", "dan-pack-body"], ["mk4b-dan-t0", "dan-pack-body"], ["mk4b-dan-t0-dirs", "dan-pack-dirs"], ["mk4b-dan-t0-sk", "dan-pack-sk"],
+    ["mk4b-dan-exo", "dan-exo-body"], ["mk4b-dan-exo-dirs", "dan-exo-dirs"], ["mk4b-dan-exo-sk", "dan-exo-sk"]],
+};
+try { for (const c of ["scarps", "dan"]) __HCLS.includes(c) || __HCLS.push(c) } catch (e) {}
+try { __HDIRS.scarps = { t: [], n: [8, 8, 8, 8, 8, 8, 8, 8], c: 9 }; __HDIRS.dan = { t: [], n: [8, 8, 8, 8, 8, 8, 8, 8], c: 9 } } catch (e) {}
+for (const c of ["scarps", "dan"]) for (let t = 0; t <= 4; t++) vs[`${c}:t${t}`] = { id: `${c}:t${t}`, name: Rl[t], classId: c, tier: t, sheet: `mk4b-${c}-t0`, layoutKey: `mk4b-${c}-layout` };
+for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/characters/${f}.png`, cfg: { frameWidth: 192, frameHeight: 192 } });
+{const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
+  for (const c of ["scarps", "dan"]) this.cache.json.exists(`mk4b-${c}-layout`) || L.json(`mk4b-${c}-layout`, `assets/pixel-art/characters/${c}-pack.json`);
+  const img = (k, f) => this.textures.exists(k) || L.image(k, f);
+  this.textures.exists("scarps-papagaio") || L.spritesheet("scarps-papagaio", "assets/pixel-art/characters/scarps-papagaio.png", { frameWidth: 64, frameHeight: 64 });
+  this.textures.exists("dan-torreta") || L.spritesheet("dan-torreta", "assets/pixel-art/characters/dan-torreta.png", { frameWidth: 128, frameHeight: 128 });
+  this.textures.exists("dan-constructo") || L.spritesheet("dan-constructo", "assets/pixel-art/characters/dan-constructo.png", { frameWidth: 192, frameHeight: 192 });
+  img("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png"); img("hero-dan-hud", "assets/pixel-art/heroes-p/dan-hud.png");
+  for (const e of __HPE) { img(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`); img(`hero-dan-p-${e}`, "assets/pixel-art/heroes-p/dan-p-talk.png") }
+  for (const ic of ["ancora", "grito", "casco", "arrastao", "corrente", "furia", "rum", "w-ancora", "w-cutelo", "w-gancho", "w-arpao", "w-dupla", "w-machado", "w-ouro", "w-acorrentada", "papagaio", "canhao", "leme", "mare", "lastro"]) img("icon-scarps-" + ic, `assets/pixel-art/ui/icon-scarps-${ic}.png`);
+  for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo"]) img("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);
+  L.setPath(op) } catch (e) {} return r }}
+/* animações de uma folha deles (o mapa vem do pacote do herói) */
+function __hiAnims(sc, key, cls) {
+  const J = sc.cache.json.get(`mk4b-${cls}-layout`); if (!J?.map || !sc.textures.exists(key)) return null;
+  for (const a of ["idle", "idlevar", "walk", "run"]) { const A = sc.anims.get(`${key}-${a}`); A && !A.frames?.length && sc.anims.remove(`${key}-${a}`) }   // criada antes da folha chegar (vazia)
+  try { sc.textures.get(key).setFilter(j.Textures.FilterMode.NEAREST) } catch (e) {}
+  for (const [a, n, s, r] of [["idle", J.map.idle, 4, -1], ["idlevar", J.map.idlevar, 3, 0], ["walk", J.map.walk, 11, -1], ["run", J.map.run, 15, -1]])
+    !n || sc.anims.exists(`${key}-${a}`) || sc.anims.create({ key: `${key}-${a}`, frames: n.map(l => ({ key, frame: l })), frameRate: s, repeat: r });
+  return key;
+}
+/* sem pintura de armadura nem enfeites de capacete: o desenho deles é um só (o exoesqueleto troca a folha) */
+{const SK0 = __skinFor; __skinFor = function (scene, skin, classId, eq) {
+  if (!__hiMine(classId)) return SK0.apply(this, arguments);
+  const c = __HI.low[classId], ex = classId === "DAN" && scene?.__hiExoOn ? "mk4b-dan-exo" : null;
+  return { ...(skin || {}), sheet: ex || `mk4b-${c}-t0` } }}
+try { const A0 = __adorn; __adorn = function (V) { try { if (__hiMine(V?.classDef?.id ?? V?.scene?.classDef?.id)) return } catch (e) {} return A0.apply(this, arguments) } } catch (e) {}
+{const HR = __hrPor; __hrPor = function (sc, img, key, s0) {
+  const m = /^mk4b-(scarps|dan)(-|$)/.exec(key || "");
+  if (m && sc.textures.exists(`hero-${m[1]}-hud`)) { img.setTexture(`hero-${m[1]}-hud`); img.setCrop(); img.setOrigin(.5).setDisplaySize(44, 44); return img }
+  return HR.apply(this, arguments) }}
+
+/* ── armas só deles ── */
+const __HI_W = {
+  sc_ancora: ["SCARPS", "Âncora de Ferro", "Iron Anchor", "Ancla de Hierro", "icon-scarps-w-ancora", { damage: 4 }, .95, "A âncora de sempre: pesa, mas resolve."],
+  sc_cutelo: ["SCARPS", "Cutelo de Abordagem", "Boarding Cutlass", "Alfanje de Abordaje", "icon-scarps-w-cutelo", { damage: 3, critChance: 6 }, 1.15, "Leve e rápido, feito para o convés apertado."],
+  sc_gancho: ["SCARPS", "Gancho de Bordo", "Boarding Hook", "Gancho de Abordaje", "icon-scarps-w-gancho", { damage: 4, critChance: 4 }, 1.05, "Puxa o inimigo para perto — e não devolve."],
+  sc_arpao: ["SCARPS", "Arpão de Baleeiro", "Whaler's Harpoon", "Arpón Ballenero", "icon-scarps-w-arpao", { damage: 5, attackRangeAdd: 14 }, .95, "Alcança mais longe que qualquer espada."],
+  sc_dupla: ["SCARPS", "Âncora Dupla", "Double Anchor", "Ancla Doble", "icon-scarps-w-dupla", { damage: 7 }, .8, "Duas unhas de ferro: o dobro do estrago."],
+  sc_machado: ["SCARPS", "Machado de Abordagem", "Boarding Axe", "Hacha de Abordaje", "icon-scarps-w-machado", { damage: 6, critChance: 5 }, .9, "Corta corda, mastro e armadura."],
+  sc_ouro: ["SCARPS", "Âncora do Tesouro", "Treasure Anchor", "Ancla del Tesoro", "icon-scarps-w-ouro", { damage: 6, critChance: 8 }, .9, "Ouro e rubis — e ainda pesa como ferro."],
+  sc_acorrentada: ["SCARPS", "Âncora Acorrentada", "Chained Anchor", "Ancla Encadenada", "icon-scarps-w-acorrentada", { damage: 8, attackRangeAdd: 20 }, .8, "Gira na corrente e chega onde ninguém espera."],
+  tool_wrench: ["DAN", "Chave Inglesa", "Adjustable Wrench", "Llave Inglesa", "icon-dan-chave", { damage: 3 }, 1, "A ferramenta de sempre: aperta porca, desaperta crânio."],
+  tool_rivet: ["DAN", "Martelo de Rebites", "Riveting Hammer", "Martillo de Remaches", "icon-dan-martelo", { damage: 4, critChance: 4 }, .92, "Bate forte e bate certo."],
+  tool_pipe: ["DAN", "Chave de Cano", "Pipe Wrench", "Llave de Tubo", "icon-dan-cano", { damage: 5 }, .86, "Pesada, vermelha e teimosa como o dono."],
+  tool_spanner: ["DAN", "Chave de Boca Dupla", "Double Spanner", "Llave de Doble Boca", "icon-dan-boca", { damage: 3, critChance: 6 }, 1.15, "Leve e rápida: duas bocas, duas chances."],
+  built_gauntlet: ["DAN", "Manopla Hidráulica", "Hydraulic Gauntlet", "Guantelete Hidráulico", "icon-dan-manopla", { damage: 5, defense: 2 }, 1, "Pistões no punho: cada soco é uma prensa."],
+  built_saw: ["DAN", "Serra a Vapor", "Steam Saw", "Sierra a Vapor", "icon-dan-serra", { damage: 6, critChance: 4 }, .95, "Dentes giram, vapor chia, inimigos correm."],
+  built_piston: ["DAN", "Martelo a Pistão", "Piston Hammer", "Martillo de Pistón", "icon-dan-pistao", { damage: 8 }, .8, "Um golpe, um terremoto pequeno."],
+  built_shock: ["DAN", "Chave Elétrica", "Shock Wrench", "Llave Eléctrica", "icon-dan-eletrica", { damage: 4, magicDamage: 3 }, 1.05, "Faíscas azuis em cada aperto."],
+};
+for (const [id, [c, pt, en, es, ic, st, as, desc]] of Object.entries(__HI_W)) {
+  Xt[id] = { name: pt, type: "weapon", slot: "weapon", icon: ic, weaponCategory: c, classRequirement: c, stats: st, attackSpeed: as, value: 12 + (st.damage || 0) * 4, desc };
+  try { _s["item." + id] = en; Io["item." + id] = es } catch (e) {}
+}
+const __HI_POOL = { SCARPS: [["sc_ancora", "sc_cutelo", "sc_gancho", "sc_arpao"], ["sc_dupla", "sc_machado", "sc_ouro", "sc_acorrentada"]],
+  DAN: [["tool_wrench", "tool_rivet", "tool_pipe", "tool_spanner"], ["built_gauntlet", "built_saw", "built_piston", "built_shock"]] };
+const __hiWeap = (c, rar) => { const P = __HI_POOL[c], hi = bt[rar] && bt.RARE && bt[rar].order >= bt.RARE.order, pool = hi && Math.random() < .6 ? P[1] : P[0]; return pool[Math.floor(Math.random() * pool.length)] };
+xh.SCARPS = "sc_ancora"; xh.DAN = "tool_wrench";
+{const B0 = Bh.prototype.makeItem; Bh.prototype.makeItem = function (i, t, sd) {
+  try { const c = this.scene?.classDef?.id; if (__hiMine(c) && Xt[i]?.type === "weapon" && Xt[i].classRequirement !== c) i = __hiWeap(c, t) } catch (e) {}
+  return B0.call(this, i, t, sd) }}
+{const E0 = Ee; Ee = function (c, i) {
+  if (__hiMine(c) && i?.type === "weapon") return i.classRequirement === c;
+  if (i?.classRequirement && __hiMine(i.classRequirement)) return i.classRequirement === c;
+  return E0.apply(this, arguments) }}
+/* forja sem martelo (Dan) */
+{const H0 = __hasHammer; __hasHammer = function (S) { return __isDN(S) || H0.apply(this, arguments) }}
+{const U0 = window.__hammerUse; U0 && (window.__hammerUse = function (S) { return __isDN(S) ? !0 : U0.apply(this, arguments) })}
+
+/* ── falas do herói com os retratos dele ── */
+{const D0 = __dlg; __dlg = function (S, list, done) {
+  try { const c = __hiCid(S); if (__hiMine(c)) { const me = "hero-" + __HI.low[c], nm0 = String(__HN[c]).toUpperCase();
+    list = (list || []).map(e => { if (!e) return e; const w = String(e.who || "").toLowerCase(), nm = String(e.name || "").toUpperCase().trim();
+      return (!w && (e.isHero || nm === "HERÓI" || nm === "HEROI" || nm === "HERO" || nm === nm0)) ? { ...e, who: me } : e }) } } catch (e) {}
+  return D0.call(this, S, list, done) }}
+
+/* ══ Capitão Scarps: desbloqueio, papagaio e ouro ══ */
+const __SC_KEY = "depthgate:scarps", __SC_FAIL = sl => "depthgate:scarps:falhou:" + sl;
+const __scLib = () => { try { return localStorage.getItem(__SC_KEY) === "1" } catch (e) { return !1 } };
+window.__scarpsLiberar = () => { try { localStorage.setItem(__SC_KEY, "1") } catch (e) {} };
+/* quem já tinha terminado a missão do navio (qualquer espaço, qualquer herói) ganha o capitão */
+function __scRetro() {
+  if (__scLib()) return !0;
+  try {
+    const A = JSON.parse(localStorage.getItem("depthgate:ach") || "{}") || {};
+    if (A.ACH_SHIP) { window.__scarpsLiberar(); return !0 }
+    for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith("depthgate:")) continue;
+      const v = localStorage.getItem(k); if (!v || v.length > 3e6 || !/q_navio|navioCp/.test(v)) continue;
+      try { const o = JSON.parse(v), q = +(o?.q_navio ?? o?.story?.q_navio ?? 0), cp = +(o?.navioCp?.p ?? 0);
+        if (q >= 2 || cp >= 9) { window.__scarpsLiberar(); return !0 } } catch (e) {}
+    }
+  } catch (e) {}
+  return !1;
+}
+try { __scRetro() } catch (e) {}
+{const O0 = Sd.prototype.onGameOver; Sd.prototype.onGameOver = function () {
+  try { if ((this.isNavio || this.isRift) && !__scLib()) localStorage.setItem(__SC_FAIL(this.game.registry.get("save:slot") || 1), "1") } catch (e) {}
+  return O0.apply(this, arguments) }}
+{const R0 = __cReset; __cReset = function (g, sl) { try { localStorage.removeItem(__SC_FAIL(sl)) } catch (e) {} return R0.apply(this, arguments) }}
+function __scWin(S) {
+  if (__scLib()) return;
+  const sl = S.game.registry.get("save:slot") || 1;
+  if (localStorage.getItem(__SC_FAIL(sl)) === "1") return;
+  window.__scarpsLiberar();
+  S.time.delayedCall(2600, () => { try { S.game.events.emit("ui:banner", __hiL("CAPITÃO SCARPS LIBERADO NO MODO INFINITO!", "CAPTAIN SCARPS UNLOCKED IN ENDLESS MODE!", "¡CAPITÁN SCARPS DESBLOQUEADO EN EL MODO INFINITO!"), "#ffd27a") } catch (e) {} });
+}
+{const G0 = Sd.prototype.getBlessingBonus; Sd.prototype.getBlessingBonus = function (k) {
+  const v = G0.apply(this, arguments); return k === "goldMult" && this.classDef?.id === "SCARPS" ? (v || 0) + .15 : v }}
+function __scParrot(S) {
+  if (!S.player || !S.textures.exists("scarps-papagaio")) return;
+  const an = "scarps-papagaio-voa";
+  S.anims.exists(an) || S.anims.create({ key: an, frames: S.anims.generateFrameNumbers("scarps-papagaio", { start: 0, end: Math.max(0, S.textures.get("scarps-papagaio").frameTotal - 2) }), frameRate: 14, repeat: -1 });
+  const p = S.add.sprite(S.player.x - 26, S.player.y - 44, "scarps-papagaio", 0).setScale(.42).setDepth(9000).play(an);
+  const sh = S.add.ellipse(p.x, S.player.y + 2, 14, 5, 0, .28).setDepth(1);
+  const st = S.__scP = { p, sh, t: 0, tgt: null, look: 0 };
+  const U = (time, dms) => {
+    try {
+      const P = S.player; if (!P || !p.active) return; const dt = Math.min(.05, dms / 1000); st.t += dt;
+      if (st.tgt && (!st.tgt.active || !st.tgt.scene || (S.groundItems || []).indexOf(st.tgt) < 0)) st.tgt = null;
+      st.look -= dt;
+      if (!st.tgt && st.look <= 0) {                           // procura ouro no chão perto do capitão
+        st.look = .25; let best = null, bd = 230 * 230;
+        for (const g of S.groundItems || []) { if (!g?.payload?.gold || g.__scTaken) continue; const d = (g.x - P.x) ** 2 + (g.y - P.y) ** 2; if (d < bd) { bd = d; best = g } }
+        if (best) { st.tgt = best; best.__scTaken = 1 }
+      }
+      let tx, ty, sp;
+      if (st.tgt) { tx = st.tgt.x; ty = st.tgt.y - 10; sp = 290 }
+      else { const side = P.flipX ? 1 : -1; tx = P.x + side * 24 + Math.sin(st.t * 1.3) * 6; ty = P.y - 46 + Math.sin(st.t * 2.6) * 4; sp = 0 }
+      const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+      if (sp) { const m = Math.min(d, sp * dt); p.x += dx / (d || 1) * m; p.y += dy / (d || 1) * m;
+        if (d < 8) { const g = st.tgt; st.tgt = null; try { S.pickup(g) } catch (e) { g.__scTaken = 0 }
+          S.tweens.add({ targets: p, scaleY: .62, duration: 90, yoyo: !0 }) } }
+      else { const k = Math.min(1, dt * 5); p.x += dx * k; p.y += dy * k }
+      Math.abs(dx) > 1.5 && p.setFlipX(dx < 0);
+      p.setDepth(Math.max(P.depth, p.y) + 40); sh.setPosition(p.x, (st.tgt ? p.y + 26 : P.y + 2)).setDepth(Math.min(P.depth, p.y) - 1);
+    } catch (e) {}
+  };
+  S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); try { p.destroy(); sh.destroy() } catch (e) {} });
+}
+
+/* ══ Dan: sucata, torretas, constructo e exoesqueleto ══ */
+const __DN_SC = () => "depthgate:dan:sucata:" + ((window.__DED_GAME?.registry?.get("save:slot")) ?? 1);
+const __dnScrap = (v) => { try { const k = __DN_SC(); if (v != null) localStorage.setItem(k, String(Math.max(0, v | 0))); return parseInt(localStorage.getItem(k) || "0", 10) || 0 } catch (e) { return 0 } };
+const __dnSparks = (S, x, y, n = 10, cols = [0xffd27a, 0xff9a3a, 0xffffff]) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, p = S.add.rectangle(x, y, 2, 2, cols[i % cols.length]).setDepth(y + 80);
+  S.tweens.add({ targets: p, x: x + Math.cos(a) * (14 + Math.random() * 26), y: y + Math.sin(a) * (10 + Math.random() * 16) - 8, alpha: 0, duration: 380 + Math.random() * 300, onComplete: () => p.destroy() }) } };
+const __dnSteam = (S, x, y, n = 14, R = 40) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, c = S.add.circle(x, y, 4 + Math.random() * 5, 0xf2f2f2, .7).setDepth(y + 80);
+  S.tweens.add({ targets: c, x: x + Math.cos(a) * R * (.5 + Math.random()), y: y + Math.sin(a) * R * .6 * (.5 + Math.random()) - 10, scale: 2.2, alpha: 0, duration: 600 + Math.random() * 400, onComplete: () => c.destroy() }) } };
+const __dnHpBar = (g, x, y, w, f) => { g.clear(); g.fillStyle(0x000000, .7).fillRect(x - w / 2 - 1, y - 1, w + 2, 5); g.fillStyle(f > .5 ? 0x5ad05a : f > .25 ? 0xe0c040 : 0xe04a3a, 1).fillRect(x - w / 2, y, Math.max(0, w * f), 3) };
+const __dnLvl5Hp = () => { const c = pe.DAN; return Math.round(c.baseStats.maxHp + c.levelBonus.maxHp * 4) };
+const __dnScale = (S) => { const m = S.playerVisual?.mk2; return m ? Math.abs(m.scaleY) * 1.5 : .48 };
+const __dnNear = (S, x, y, R) => { let best = null, bd = R * R; try { for (const n of S.combat.getTargets()) { const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = n } } } catch (e) {} return best };
+const __dnHurt = (S, o, dt) => { o.hitT = (o.hitT || 0) - dt; if (o.hitT > 0) return; let hit = 0; try { for (const n of S.combat.getTargets()) if ((n.x - o.x) ** 2 + (n.y - o.y) ** 2 < 26 * 26) hit = Math.max(hit, n.damage || 1) } catch (e) {}
+  if (hit) { o.hp -= hit * (o.dmgK ?? 1); o.hitT = .8; o.spr.setTint(0xff9090); S.time.delayedCall(80, () => o.spr.active && o.spr.clearTint()) } };
+function __dnTurret(S, kind) {
+  const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, x = P.x + f.x * 30, y = P.y + f.y * 20 + 6;
+  const max = __hiR(S, "td_tres") ? 3 : 2;
+  S.__dnT = (S.__dnT || []).filter(t => t.alive);
+  while (S.__dnT.length >= max) __dnTurretDie(S, S.__dnT.shift());
+  const an = "dan-torreta-fogo"; S.anims.exists(an) || S.anims.create({ key: an, frames: S.anims.generateFrameNumbers("dan-torreta", { start: 1, end: 8 }), frameRate: 24, repeat: 0 });
+  const sc = __dnScale(S) * .95 * (kind === "canhao" ? 1.1 : 1) * 128 / 192;
+  const spr = S.add.sprite(x, y, "dan-torreta", 0).setOrigin(.5, .9).setScale(0).setDepth(y);
+  kind === "canhao" && spr.setTint(0xffc89a);
+  S.tweens.add({ targets: spr, scale: sc, duration: 380, ease: "Back.easeOut" }); __dnSparks(S, x, y - 6, 18); __dnSteam(S, x, y, 8, 26);
+  const mx = Math.round(__dnLvl5Hp() * (1 + .25 * __hiR(S, "td_reforco")) * (__hiR(S, "td_fortim") ? 2 : 1)), t = { spr, x, y, hp: mx, max: mx, kind, alive: !0, cd: .6, zap: 3, bar: S.add.graphics().setDepth(9500) };
+  S.__dnT.push(t);
+  try { S.effects.floatText(x, y - 40, kind === "canhao" ? __hiL("TORRETA CANHÃO", "CANNON TURRET", "TORRETA CAÑÓN") : __hiL("TORRETA GATLING", "GATLING TURRET", "TORRETA GATLING"), "#ffd27a", 9) } catch (e) {}
+  return t;
+}
+function __dnTurretDie(S, t) {
+  if (!t || !t.alive) return; t.alive = !1; t.bar.destroy();
+  __dnSparks(S, t.x, t.y - 10, 26, [0xffd27a, 0x888888, 0xff6a3a]); __dnSteam(S, t.x, t.y - 4, 12, 34);
+  if (__hiR(S, "td_fortim") && S.player?.active) try { __etBoom(S, t.x, t.y - 8, 70, 2.2, 0xff8a3a, { ctx: "hi:fortim" }) } catch (e) {}
+  S.tweens.add({ targets: t.spr, alpha: 0, scaleY: t.spr.scaleY * .3, duration: 300, onComplete: () => t.spr.destroy() });
+}
+function __dnTurretTick(S, t, dt) {
+  if (!t.alive) return;
+  t.dmgK = S.time.now < (S.__hiBunkerU ?? 0) ? .5 : 1;
+  __dnHurt(S, t, dt); if (t.hp <= 0) return __dnTurretDie(S, t);
+  __dnHpBar(t.bar, t.x, t.y - t.spr.displayHeight * .95 - 6, 26, t.hp / t.max);
+  if (__hiR(S, "ta_tesla")) { t.zap -= dt; if (t.zap <= 0) { t.zap = 3; const e = __dnNear(S, t.x, t.y - 20, 200); e && __hiZap(S, t.x, t.y - 28, e, 1.1, 2) } }
+  t.cd -= dt; if (t.cd > 0) return;
+  const can = t.kind === "canhao", e = __dnNear(S, t.x, t.y - 20, can ? 260 : 230); if (!e) { t.cd = .2; return }
+  t.cd = can ? 1.6 : .42;
+  const dx = e.x - t.x, dy = (e.y - 10) - (t.y - 24), L = Math.hypot(dx, dy) || 1, dir = { x: dx / L, y: dy / L };
+  t.spr.setFlipX(dx < 0); t.spr.play("dan-torreta-fogo", !0);
+  try {
+    const mult = (can ? 1.6 : .45) * Math.pow(1.2, __hiR(S, "td_n2")), a = S.stats.rollAbilityDamage(mult, "physical");
+    S.projectiles.spawn({ x: t.x + dir.x * 22, y: t.y - 24 + dir.y * 10, dir, texture: "proj-bolt", speed: can ? 300 : 520, maxDist: can ? 280 : 250, tint: can ? 0xff7a3a : 0xffd27a,
+      explosion: can ? { radius: 46 * (__hiR(S, "ta_canhao") ? 1.5 : 1) } : null, pierce: 0, noFalloff: !0, damage: Math.max(1, a.amount), critical: a.crit, damageType: "physical", status: null });
+  } catch (err) {}
+}
+/* faísca elétrica que pula de um inimigo para outros */
+function __hiZap(S, x, y, e, mult, jumps) {
+  const hit = new Set; let fx = x, fy = y, cur = e;
+  for (let k = 0; k <= jumps && cur; k++) { hit.add(cur);
+    const g = S.add.graphics().setDepth(cur.y + 90); g.lineStyle(2, 0x9ad8ff, 1).beginPath(); g.moveTo(fx, fy);
+    for (let s = 1; s <= 4; s++) g.lineTo(fx + (cur.x - fx) * s / 4 + (s < 4 ? (Math.random() - .5) * 10 : 0), fy + (cur.y - 12 - fy) * s / 4 + (s < 4 ? (Math.random() - .5) * 10 : 0));
+    g.strokePath(); S.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
+    try { __etHit(S, cur, mult, { ctx: "hi:zap", type: "magical", kb: .2 }) } catch (err) {}
+    fx = cur.x; fy = cur.y - 12; let nx = null, bd = 110 * 110;
+    try { for (const n of S.combat.getTargets()) { if (hit.has(n)) continue; const d = (n.x - fx) ** 2 + (n.y - fy) ** 2; if (d < bd) { bd = d; nx = n } } } catch (err) {}
+    cur = nx }
+}
+function __dnConstruct(S) {
+  if (S.__dnC?.alive) __dnConstructDie(S, S.__dnC);
+  const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, x = P.x + f.x * 34, y = P.y + 4, tb = __hiR(S, "ta_turbo");
+  for (const [k, a, b, r] of [["dan-constructo-anda", 0, 8, -1], ["dan-constructo-soca", 9, 17, 0]]) S.anims.exists(k) || S.anims.create({ key: k, frames: S.anims.generateFrameNumbers("dan-constructo", { start: a, end: b }), frameRate: k.endsWith("soca") ? 18 : 10, repeat: r });
+  const sc = __dnScale(S) * .72 * 128 / 192, spr = S.add.sprite(x, y, "dan-constructo", 0).setOrigin(.5, .97).setScale(sc, 0).setDepth(y);
+  S.tweens.add({ targets: spr, scaleY: sc, duration: 420, ease: "Back.easeOut" }); __dnSparks(S, x, y - 20, 28); __dnSteam(S, x, y - 6, 12, 36);
+  const mx = Math.round(__dnLvl5Hp() * .8 * (1 + .25 * __hiR(S, "td_reforco")));
+  S.__dnC = { spr, x, y, hp: mx, max: mx, alive: !0, cd: .4, until: S.time.now + (tb ? 22000 : 15000), mult: tb ? 1.7 : 1.3, bar: S.add.graphics().setDepth(9500), tgt: null };
+  try { S.effects.floatText(x, y - 50, __hiL("CONSTRUCTO", "CONSTRUCT", "CONSTRUCTO"), "#ffd27a", 9) } catch (e) {}
+}
+function __dnConstructDie(S, c) {
+  if (!c || !c.alive) return; c.alive = !1; c.bar.destroy();
+  for (let i = 0; i < 10; i++) { const g = S.add.rectangle(c.x, c.y - 20, 3 + Math.random() * 3, 3 + Math.random() * 3, [0xb8862e, 0x8a8a8a, 0xd8a64a][i % 3]).setDepth(c.y + 50);
+    S.tweens.add({ targets: g, x: c.x + (Math.random() - .5) * 60, y: c.y - 4 + Math.random() * 8, angle: 360, alpha: 0, duration: 700 + Math.random() * 300, ease: "Quad.easeOut", onComplete: () => g.destroy() }) }
+  __dnSteam(S, c.x, c.y - 10, 14, 40);
+  S.tweens.add({ targets: c.spr, alpha: 0, scaleY: 0, duration: 380, onComplete: () => c.spr.destroy() });
+}
+function __dnConstructTick(S, c, dt) {
+  if (!c.alive) return;
+  if (S.time.now >= c.until) return __dnConstructDie(S, c);
+  c.dmgK = S.time.now < (S.__hiBunkerU ?? 0) ? .5 : 1;
+  __dnHurt(S, c, dt); if (c.hp <= 0) return __dnConstructDie(S, c);
+  const P = S.player; if (!c.tgt || !c.tgt.active || c.tgt.dead) c.tgt = __dnNear(S, c.x, c.y, 200);
+  let tx = P.x - 30, ty = P.y + 6; if (c.tgt) { tx = c.tgt.x - Math.sign(c.tgt.x - c.x || 1) * 22; ty = c.tgt.y }
+  const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy), sp = 105;
+  const punching = c.spr.anims.currentAnim?.key === "dan-constructo-soca" && c.spr.anims.isPlaying;
+  if (d > 6 && !punching) { c.x += dx / d * Math.min(d, sp * dt); c.y += dy / d * Math.min(d, sp * dt); c.spr.anims.currentAnim?.key !== "dan-constructo-anda" && c.spr.play("dan-constructo-anda") }
+  else if (!punching && !c.tgt) c.spr.anims.stop();
+  Math.abs(dx) > 2 && c.spr.setFlipX(dx < 0);
+  c.cd -= dt;
+  if (c.tgt && c.cd <= 0 && Math.hypot(c.tgt.x - c.x, c.tgt.y - c.y) < 40) {
+    c.cd = .9; c.spr.play("dan-constructo-soca", !0); const e = c.tgt;
+    S.time.delayedCall(220, () => { try { if (!e.active || e.dead || !c.alive) return; const a = S.stats.rollAbilityDamage(c.mult, "physical");
+      const L = Math.hypot(e.x - c.x, e.y - c.y) || 1; S.damageSystem.apply({ target: e, amount: Math.max(1, a.amount), critical: a.crit, type: "physical", dir: { x: (e.x - c.x) / L, y: (e.y - c.y) / L }, knockbackMult: 1.4, status: null }); __dnSparks(S, e.x, e.y - 14, 8) } catch (err) {} });
+  }
+  c.spr.setPosition(c.x, c.y).setDepth(c.y);
+  __dnHpBar(c.bar, c.x, c.y - c.spr.displayHeight - 4, 30, c.hp / c.max);
+}
+function __dnExo(S) {
+  const v = S.playerVisual, P = S.player, st = S.stats;
+  if (!v || !__hiAnims(S, "mk4b-dan-exo", "dan")) return !1;
+  S.__dnExoEnd?.();
+  const tot = st.total, dur = 20 + (__hiR(S, "td_bunker2") ? 10 : 0);
+  const mark = () => { const b = st.buffs?.[st.buffs.length - 1]; b && (b.__dnExo = !0) };
+  try { st.addBuff("damage", Math.max(2, Math.round((tot?.damage ?? 2) * .8)), dur); mark(); st.addBuff("defense", 6, dur); mark() } catch (e) {}
+  S.__hiExoOn = !0; v.setSkin?.({ sheet: "mk4b-dan-exo" });
+  __dnSteam(S, P.x, P.y - 10, 26, 60); __dnSparks(S, P.x, P.y - 30, 30); S.effects?.shockwaveRing?.(P.x, P.y, 46);
+  try { S.cameraSys?.shake?.(.006, 200); S.effects.floatText(P.x, P.y - 70, __hiL("EXOESQUELETO!", "EXOSKELETON!", "¡EXOESQUELETO!"), "#ffd27a", 11) } catch (e) {}
+  const until = S.time.now + dur * 1e3, tk = () => { S.time.now >= until && S.__dnExoEnd?.() };
+  S.events.on("update", tk);
+  S.__dnExoEnd = () => { S.events.off("update", tk); S.__dnExoEnd = null; S.__hiExoOn = !1; st.buffs && (st.buffs = st.buffs.filter(b => !b.__dnExo)); st.recompute?.();
+    v.setSkin?.({ sheet: "mk4b-dan-t0" }); P.active && (__dnSteam(S, P.x, P.y - 10, 16, 40), __dnSparks(S, P.x, P.y - 20, 14)) };
+  return !0;
+}
+const __hiNoScrap = (S, sc, need) => { const P = S.player; S.effects?.floatText?.(P.x, P.y - 30, __hiL(`SUCATA INSUFICIENTE (${sc}/${need})`, `NOT ENOUGH SCRAP (${sc}/${need})`, `CHATARRA INSUFICIENTE (${sc}/${need})`), "#e08a5a", 9); S.audioRef?.play?.("sfx-event-refuse") };
+const __hiExoCost = S => Math.max(1, __HI_EXO - (__hiR(S, "td_bunker2") ? 2 : 0));
+
+/* ── uso das habilidades deles ── */
+{const T0 = Yh.prototype.tryUse; Yh.prototype.tryUse = function (i) {
+  const t = this.slots?.[i], d = t?.def, S = this.scene;
+  if (!d || !__hiMine(S?.classDef?.id)) return T0.apply(this, arguments);
+  /* o exoesqueleto entra direto (gasta sucata; a folha pode ter sido liberada da memória) */
+  if (d.type === "dn-exo") { try {
+    if (t.cooldown > 0 || !S.player || S.player.dead) return !1;
+    const sc = __dnScrap(), need = __hiExoCost(S);
+    if (sc < need) { __hiNoScrap(S, sc, need); return !1 }
+    if (!S.resource.canAfford(d.cost)) { S.effects?.floatText?.(S.player.x, S.player.y - 20, W("g.noResource"), "#5a8ae0"); return !1 }
+    const go = () => __dnExo(S);
+    if (S.textures.exists("mk4b-dan-exo")) { if (!go()) return !1 } else __hReload(S, "mk4b-dan-exo", () => { try { go() } catch (e) {} });
+    S.resource.spend(d.cost); __dnScrap(sc - need);
+    t.cooldown = d.cooldown * (1 - (S.stats?.total?.cooldownReduction ?? 0)); t.readyAnnounced = !1; return !0 } catch (e) { console.warn("[heróis] exo", e); return !1 } }
+  const r = T0.apply(this, arguments);
+  if (r) try { __hiAfterUse(S, this, d) } catch (e) { console.warn("[heróis]", e) }
+  return r }}
+{const X0 = Yh.prototype.execute; Yh.prototype.execute = function (d) {
+  const S = this.scene;
+  if (d?.type === "dn-torreta") { if (S?.player) { S.playerVisual?.playCast?.(0xffd27a, 300); const t = __dnTurret(S, d.kind); __hiR(S, "td_reparo") && (S.player.heal(Math.max(1, Math.round(S.player.maxHp * .1))), __dnSteam(S, S.player.x, S.player.y - 10, 8, 24)); t && __hiR(S, "td_n2") } return }
+  if (d?.type === "dn-constructo") { S?.player && (S.playerVisual?.playCast?.(0xffd27a, 300), __dnConstruct(S)); return }
+  if (d?.type === "dn-exo") return;
+  return X0.apply(this, arguments) }}
+/* efeitos de âncora, vapor e faíscas (depois do golpe do jogo) */
+function __hiAfterUse(S, Y, d) {
+  const P = S.player; if (!P) return; const f = Y.facingDir(), id = d.id;
+  const dust = (cx, cy, n, cols) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, p = S.add.rectangle(cx, cy, 3, 3, cols[i % cols.length]).setDepth(cy + 80);
+    S.tweens.add({ targets: p, x: cx + Math.cos(a) * (16 + Math.random() * 30), y: cy + Math.sin(a) * (8 + Math.random() * 14) - 6, alpha: 0, duration: 420 + Math.random() * 300, onComplete: () => p.destroy() }) } };
+  const arc = (cx, cy, a0, len, col, dl = 0) => S.time.delayedCall(dl, () => { const g = S.add.graphics().setDepth(cy + 90), o = { t: 0 };
+    S.tweens.add({ targets: o, t: 1, duration: 260, onUpdate: () => { g.clear(); g.lineStyle(6, col, 1 - o.t).beginPath(); g.arc(cx, cy, len, a0 - 1, a0 - 1 + 2 * Math.min(1, o.t * 2.4)); g.strokePath();
+      g.lineStyle(2, 0xd8d8d8, (1 - o.t) * .8).beginPath(); g.arc(cx, cy, len - 5, a0 - .9, a0 - 1 + 2 * Math.min(1, o.t * 2.4)); g.strokePath() }, onComplete: () => g.destroy() }) });
+  const ang = Math.atan2(f.y, f.x), fx = P.x + f.x * 26, fy = P.y - 12 + f.y * 10;
+  if (id === "SC_ANCORA" || id === "SC_FURIA") { arc(P.x, P.y - 12, ang, 44, 0x4a4a52, 160); S.time.delayedCall(200, () => { dust(fx, fy + 10, 14, [0x8a7a64, 0x5a5048, 0xc8b89a]); S.cameraSys?.shake?.(.005, 120) }) }
+  else if (id === "SC_CORRENTE") { arc(P.x, P.y - 10, ang, 56, 0x4a4a52); arc(P.x, P.y - 10, ang + 3.14, 56, 0x6a6a72, 80); dust(P.x, P.y, 24, [0x8a7a64, 0x5a5048]) }
+  else if (id === "SC_ARRASTAO") { for (let k = 0; k < 5; k++) S.time.delayedCall(k * 35, () => P.active && dust(P.x, P.y + 8, 5, [0xffb060, 0x8a7a64, 0xffffff])) }
+  else if (id === "SC_GRITO") { S.resource?.gain?.(25); S.effects?.shockwaveRing?.(P.x, P.y, 64); dust(P.x, P.y - 20, 12, [0xe04a3a, 0xffb060]) }
+  else if (id === "SC_CASCO") { S.resource?.gain?.(15); S.effects?.shockwaveRing?.(P.x, P.y, 36); dust(P.x, P.y - 20, 10, [0xc8a060, 0x8a6a40]) }
+  else if (id === "DN_CHAVE") S.time.delayedCall(180, () => P.active && __dnSparks(S, fx, fy, 16));
+  else if (id === "DN_VAPOR") __dnSteam(S, P.x, P.y - 8, 30, 84);
+  try { __hiAfterCast(S, Y, d) } catch (e) {}
+}
+{const U0 = Sd.prototype.update; Sd.prototype.update = function (time, dms) {
+  const r = U0.apply(this, arguments);
+  try { if (this.classDef?.id === "DAN" && (this.__dnT?.length || this.__dnC)) { const dt = Math.min(.05, (dms || 16) / 1000);
+    if (this.player?.dead) { for (const t of this.__dnT) __dnTurretDie(this, t); this.__dnC && __dnConstructDie(this, this.__dnC) }
+    for (const t of this.__dnT) __dnTurretTick(this, t, dt); this.__dnT = this.__dnT.filter(t => t.alive);
+    if (this.__dnC) { __dnConstructTick(this, this.__dnC, dt); this.__dnC.alive || (this.__dnC = null) } } } catch (e) {}
+  return r }}
+/* a missão do navio conta para o desbloqueio com qualquer herói (não só com o capitão) */
+{const U0 = Sd.prototype.update; Sd.prototype.update = function () {
+  const r = U0.apply(this, arguments);
+  try { if (this.isNavio && !this.__scChk && (this.__nvSt?.p | 0) >= 9) { this.__scChk = 1; __scWin(this) } } catch (e) {}
+  return r }}
+/* antes de montar o herói: as animações dele com a folha já carregada (a tela de escolha pode ter criado vazias) */
+function __hiFix(sc) { try { for (const c of ["scarps", "dan"]) for (const k of [`mk4b-${c}`, `mk4b-${c}-t0`]) __hiAnims(sc, k, c) } catch (e) {} }
+for (const K of [Fl, $o]) {const C0 = K.prototype.create; K.prototype.create = function () { __hiFix(this); return C0.apply(this, arguments) }}
+{const C0 = Sd.prototype.create; Sd.prototype.create = function () {
+  __hiFix(this);
+  this.__dnT = []; this.__dnC = null; this.__hiExoOn = !1; this.__scP = null;
+  const r = C0.apply(this, arguments);
+  try { const c = this.classDef?.id; if (c === "SCARPS") this.time.delayedCall(300, () => __scParrot(this));
+    if (__hiMine(c)) __hiAnims(this, `mk4b-${__HI.low[c]}-t0`, __HI.low[c]) } catch (e) {}
+  return r }}
+/* ── sucata: DESCARTAR vira DESMONTAR para armas e armaduras (Dan) ── */
+const __DN_GEAR = new Set(["weapon", "armor", "helmet", "boots", "shield", "offhand", "accessory", "ring", "amulet"]);
+const __dnScrapOf = (it) => ({ COMMON: 1, UNCOMMON: 2, RARE: 3, EPIC: 5, LEGENDARY: 8 })[it?.rarity] ?? 1;
+{const D0 = Cd.prototype.doDrop; Cd.prototype.doDrop = function () {
+  try { const it = this.selectedItem?.(), G = this.gs?.();
+    if (__isDN(G) && it && __DN_GEAR.has(it.type) && this.selected?.source === "inv" && G?.player) {
+      G.inventory.remove(it); const n = __dnScrapOf(it) + (__hiR(G, "ta_recicla") ? 1 : 0), tot = __dnScrap(__dnScrap() + n);
+      try { G.effects?.floatText?.(G.player.x, G.player.y - 30, __hiL(`+${n} SUCATA (${tot})`, `+${n} SCRAP (${tot})`, `+${n} CHATARRA (${tot})`), "#c8b080", 9); G.audioRef?.play?.("sfx-ui-tab") } catch (e) {}
+      this.selected = null; this.refresh(); return } } catch (e) {}
+  return D0.apply(this, arguments) }}
+{const T0 = Cd.prototype.refreshTooltip; Cd.prototype.refreshTooltip = function () {
+  const r = T0.apply(this, arguments);
+  try { const it = this.selectedItem?.(), b = this.dropBtn; if (b?.setText) { const dm = __isDN(this.gs?.()) && it && __DN_GEAR.has(it.type);
+    const t = dm ? __hiL(`DESMONTAR (+${__dnScrapOf(it)})`, `DISMANTLE (+${__dnScrapOf(it)})`, `DESMONTAR (+${__dnScrapOf(it)})`) : W("inv.discard"); b.text !== t && b.setText(t) } } catch (e) {}
+  return r }}
+
+/* ══ Tela de escolha do Infinito: os dois entram no fim da lista ══ */
+{const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : c === "DAN" ? !0 : K0.apply(this, arguments) }}
+{const C0 = bl.prototype.create; bl.prototype.create = function () {
+  const en = this.game.registry.get("mode") === "endless";
+  try { __scRetro() } catch (e) {}
+  if (en) for (const c of __HI.C) fe.includes(c) || fe.push(c);
+  this.events.once("shutdown", () => { for (const c of __HI.C) { const i = fe.indexOf(c); i >= 0 && fe.splice(i, 1) } });
+  const r = C0.apply(this, arguments);
+  try { if (this.items?.length > 10) { this.items.forEach((it, k) => { const y = 50 + k * 24; it.y = y; it.t.setY(y + 11); it.z.setY(y - 2); it.z.setSize?.(174, 24) }); this.redraw?.() } } catch (e) {}
+  return r }}
+{const R0 = bl.prototype.refreshDetails; bl.prototype.refreshDetails = function () {
+  const r = R0.apply(this, arguments);
+  try { const c = fe[this.selected]; if (__hiMine(c)) {
+    const lk = c === "SCARPS" && !__scLib();
+    this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
+  } } catch (e) {}
+  return r }}
+
+/* ══ Saves das versões p216.311–317: o herói estava na vaga de outro — passa para a classe dele ══ */
+const __HI_MIG = {
+  SCARPS: { flag: "depthgate:scarps:inf:", ab: { IAIJUTSU: "SC_ANCORA", KIAI: "SC_GRITO", MIKIRI: "SC_CASCO", KAZE_GIRI: "SC_ARRASTAO", TSUMUJI: "SC_CORRENTE", KAISHAKU: "SC_FURIA", ET_TSUBAME: "SC_ET_IDA", ET_PARRY: "SC_ET_BLOQUEIO", ET_QUAKE: "SC_ET_FUNDO", ET_IRON_WALL: "SC_ET_CASCO" } },
+  DAN: { flag: "depthgate:dan:inf:", ab: { IAIJUTSU: "DN_CHAVE", KIAI: "DN_GATLING", MIKIRI: "DN_CANHAO", KAZE_GIRI: "DN_CONSTRUCTO", TSUMUJI: "DN_VAPOR", KAISHAKU: "DN_EXO", ET_TSUBAME: "DN_ET_BUMER", ET_PARRY: "DN_ET_ESCUDO", ET_QUAKE: "DN_ET_SISMO", ET_IRON_WALL: "DN_ET_BUNKER" } },
+};
+function __hiMigrate() {
+  for (const sl of ke) for (const [C, M] of Object.entries(__HI_MIG)) {
+    try { if (localStorage.getItem(M.flag + sl) !== "1") continue;
+      const k = Wt("endless", sl), raw = localStorage.getItem(k);
+      if (raw) { const o = JSON.parse(raw);
+        if (o?.player?.classId && !__hiMine(o.player.classId)) {
+          o.player.classId = C;
+          const walk = (x) => { if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) typeof x[i] === "string" ? (M.ab[x[i]] && (x[i] = M.ab[x[i]])) : walk(x[i]); return }
+            if (!x || typeof x !== "object") return;
+            if (typeof x.id === "string" && Xt[x.id]?.type === "weapon" && Xt[x.id].classRequirement !== C) x.id = __HI_POOL[C][0][0];
+            for (const q in x) { if (q === "et" && x[q] && typeof x[q] === "object" && x[q].r) { x[q].r = {}; continue }
+              typeof x[q] === "string" ? (M.ab[x[q]] && (x[q] = M.ab[x[q]])) : walk(x[q]) } };
+          walk(o.player); o.run && walk(o.run);
+          localStorage.setItem(k, JSON.stringify(o)) } }
+      localStorage.removeItem(M.flag + sl) } catch (e) { console.warn("[heróis] conversão", e) }
+  }
+}
+try { __hiMigrate() } catch (e) {}
+/* cartão do espaço salvo: o jogo calcula o pé num quadro de 128; as folhas deles são de 192 */
+{const S0 = $o.prototype.showSaveSelect; $o.prototype.showSaveSelect = function () {
+  const r = S0.apply(this, arguments);
+  try { const walk = L => { for (const o of L || []) { o.list && walk(o.list); const m = /^mk4b-(scarps|dan)/.exec(o.texture?.key || ""); if (o.type === "Sprite" && m) { const J = this.cache.json.get(`mk4b-${m[1]}-layout`); J && o.setOrigin(.5, J.footY / J.frameH) } } };
+    walk(this.subPanel?.list); walk(this.children?.list) } catch (e) {}
+  return r }}
