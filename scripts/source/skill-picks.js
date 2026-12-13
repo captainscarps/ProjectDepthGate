@@ -131,7 +131,7 @@ class __SPPanel {
       const ic = U.textures.exists(o.ic) ? U.add.image(0, -66, o.ic).setScale(1.6) : U.add.text(0, -66, "✦", { fontSize: "26px", color: "#ffd24a" }).setOrigin(.5);
       const tag = U.add.text(0, -98, o.tag, { fontFamily: F, fontSize: "8px", fontStyle: "bold", color: o.tag === __L3("NOVA", "NEW", "NUEVA") ? "#8ae0ff" : "#c9a24a" }).setOrigin(.5);
       const nm = U.add.text(0, -36, o.n, { fontFamily: F, fontSize: "12.5px", fontStyle: "bold", color: "#ffe9b0", align: "center", wordWrap: { width: cw - 16 } }).setOrigin(.5, 0);
-      const meta = o.grade ? `${__L3("Grau", "Rank", "Grado")} ${o.grade}/${o.m}` : [o.cost ? `${o.cost} ${__L3("de recurso", "resource", "de recurso")}` : null, o.cd ? `${__L3("recarga", "cooldown", "recarga")} ${Math.round(o.cd)} s` : null, Ye[o.id]?.scrap ? `${Ye[o.id].scrap} ${__L3("de sucata", "scrap", "de chatarra")}` : null].filter(Boolean).join("  ·  ");
+      const meta = o.grade ? `${__L3("Grau", "Rank", "Grado")} ${o.grade}/${o.m}` : [o.cost ? `${o.cost} ${__L3("de recurso", "resource", "de recurso")}` : null, o.cd ? `${__L3("recarga", "cooldown", "recarga")} ${Math.round(o.cd)} s` : null].filter(Boolean).join("  ·  ");
       const mt = U.add.text(0, nm.y + nm.height + 4, meta, { fontFamily: F, fontSize: "9px", color: "#a89880", align: "center" }).setOrigin(.5, 0);
       const ds = U.add.text(0, mt.y + mt.height + 8, o.d, { fontFamily: F, fontSize: "10px", color: "#e8dcc0", align: "center", lineSpacing: 4, wordWrap: { width: cw - 18 } }).setOrigin(.5, 0);
       c.add([ic, tag, nm, mt, ds]);
