@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.323 · cache ded-web-v6.40.8-barco-skins)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.324 · cache ded-web-v6.40.9-barco-topo)
+
+P216.324 — BARCO VISTO DE CIMA, UM SPRITE SÓ
+• Arte nova do barco (do Rafael), vista de cima: assets/pixel-art/barco/barco-topo.png (build_barco_topo.py tira o fundo
+  preto e reduz para 216 px). arctic-prologue.js gira esse sprite no ângulo exato do movimento (__BTOPO = .45), com
+  balanço na água e a lanterna na proa — sem poses por direção, sem mistura. Atracado: ao lado do píer, proa para cima.
+• Saiu barco-capa.png (9 poses) e o código de mistura de poses da p216.323.
 
 P216.323 — BARCO MAIS FLUIDO, PONTE QUEBRADA DE VERDADE, DOCA ARRUMADA E SKINS DO SCARPS E DO DAN
 • arctic-prologue.js: o barco coberto mistura a pose do setor atual com a do próximo (S.boat2, aparece entre 30% e 70%

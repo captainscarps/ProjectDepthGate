@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.324",
+   "data": "13/12/2026",
+   "titulo": "Barco novo no prólogo",
+   "linhas": [
+    "O barco do prólogo ganhou arte nova vista de cima e agora vira de forma totalmente suave, em qualquer direção."
+   ]
+  },
+  {
    "v": "p216.323",
    "data": "13/12/2026",
    "titulo": "Barco, ponte e skins",
