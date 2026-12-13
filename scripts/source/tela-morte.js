@@ -28,7 +28,7 @@ const __DM_MSG = [
    "Hasta los héroes más recordados de Valdrak cayeron antes de vencer. El fuego del Refugio sigue encendido."],
 ];
 const __DM_VIS = { catacombs: "catacombs", ruins: "ruins", edesert: "temple", temple: "temple", ebosque: "bosque", bosque: "bosque", forest: "bosque",
-  frozen: "glacial", glacial: "glacial", erio: "rio", rio: "rio", evulcao: "fortress", vulcao: "fortress", fortress: "fortress", emorta: "morta",
+  frozen: "glacial", glacial: "glacial", erio: "rio", rio: "rio", evulcao: "fortress", vulcao: "fortress", engrenagem: "fortress", fortress: "fortress", emorta: "morta",
   morta: "morta", graveyard: "morta", ecastelo: "castle", ecastle: "castle", castle: "castle" };
 function __dmTime(ms) { const s = Math.max(0, Math.round((ms || 0) / 1000)), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m}:${String(s % 60).padStart(2, "0")}` }
 function __dmCss() {

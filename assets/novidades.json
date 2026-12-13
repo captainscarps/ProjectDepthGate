@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.332",
+   "data": "13/12/2026",
+   "titulo": "Novo portal: Cidade das Engrenagens",
+   "linhas": [
+    "Um 11º portal se abriu no Coração da Floresta: a Cidade das Engrenagens, uma cidade a vapor de canos de latão, caldeiras e fábricas.",
+    "Um Golem de Ferro achou uma brecha entre os mundos e abriu uma fenda que invadiu a fábrica e a cidade.",
+    "Comece no cais da Praça do Relógio, suba a Rua das Caldeiras, atravesse o Pátio da Fábrica e o Pátio dos Trilhos e entre pela porta grande da fábrica para enfrentar o Golem no Salão da Fornalha.",
+    "Vencer o Golem dá o Cristal de Engrenagem. O Castelo de Valdrak agora pede os cristais dos 11 portais."
+   ]
+  },
+  {
    "v": "p216.331",
    "data": "13/12/2026",
    "titulo": "Jogo pausa em qualquer menu",

@@ -7,3 +7,7 @@ scripts/volcano_mp_src/
 scripts/.api_key.txt
 *.key
 .env
+scripts/art-src/engrenagem/base.png
+scripts/art-src/engrenagem/grade.png
+scripts/art-src/engrenagem/grade.npy
+scripts/art-src/engrenagem/blocos/

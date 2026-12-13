@@ -20,6 +20,7 @@ const __LZ = {
   castle: { d: .25, c: 0x0b0814, r: 130, a: "dust", g: 0xffb060 },
   fortress: { d: .6, c: 0x160604, r: 136, a: "ember", g: 0xff7a30 },
   vulcao: { d: .45, c: 0x1c0602, r: 150, a: "ember", g: 0xff6a20 },
+  engrenagem: { d: .3, c: 0x140a10, r: 165, a: "ember", g: 0xffb050 },
   rift: { d: .62, c: 0x0c0418, r: 130, a: "spark", g: 0xb07cff },
   ruins: { d: .2, c: 0x041008, r: 170, a: "spore", g: 0xd8ff9a },
   morta: { d: .42, c: 0x0a0c12, r: 150, a: "spore", g: 0xc8e0ff },

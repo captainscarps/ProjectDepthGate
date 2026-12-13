@@ -1,4 +1,18 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.331 · cache ded-web-v6.41.6-pausa-geral)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.332 · cache ded-web-v6.41.7-engrenagens)
+
+P216.332 — CIDADE DAS ENGRENAGENS (CENÁRIO STEAMPUNK, 11º PORTAL DO REFÚGIO)
+• Arte do Rafael (scripts/art-src/engrenagem: três cenas e três folhas). scripts/build_engrenagem_map.py monta o mapa
+  (99×69 blocos): Praça do Relógio (cena da cidade, começo no cais), Rua das Caldeiras e Pátio dos Trilhos (montados
+  com as peças das folhas e chão desenhado por engrenagem_chao.py), Pátio da Fábrica (cena, portão de baixo aberto,
+  saída leste sem o poste) e Salão da Fornalha (cena do interior, chefe). As cenas entram na resolução original: os
+  pedaços egb-x-y (512 px) são desenhados com escala 0,75. A Fenda roxa é desenhada no chão (fenda()) e pulsa no jogo.
+• scripts/patch_engrenagem.py (bundle): fase "engrenagem", 11 portais no anel do Coração (novo espaçamento), Cristal de
+  Engrenagem, dificuldade, grades de ferro nas passagens (eg-thorn-h/v), textos PT/EN/ES, mapa do Códice e chefe
+  IRON_GOLEM PROVISÓRIO (Golem de Lava pintado de ferro, build_golem_ferro_provisorio.py) até chegar o modelo.
+• scripts/source/engrenagem.js: carrega os pedaços só nessa fase, embrulha __frBaked, porta da fábrica ↔ Salão da
+  Fornalha (câmera presa na área; não sai durante a luta), luzes dos lampiões/janelas e faíscas da Fenda.
+• Inimigos provisórios (demônios, conjuradores, fantasmas e Golens de Pedra) até chegarem os modelos novos.
+• PixelLab: só 1 bloco de teste (25 gerações) — não usado no mapa.
 
 P216.331 — PAUSA GERAL COM QUALQUER JANELA ABERTA E BOTÃO DE FECHAR SEM VAZAR
 • controle-total.js: __ctOv (a cada 80 ms) diz se há janela aberta — HTML fixa grande (conquistas, conta, fim de run,
