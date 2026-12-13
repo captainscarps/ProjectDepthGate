@@ -85,7 +85,7 @@ function __pfOut(S, kind, o, pj) {
       S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U)) } catch (e) {}
     return r } }
 // inimigos mais fortes em cada região mais adiante da campanha (além da escala pelo nível do herói)
-const __PROG = { forest: 0, catacombs: 1, cripta: 1.2, bosque: 1.5, bruxa: 1.5, ruins: 2, temple: 2.2, rio: 2.5, templo: 2.5, glacial: 3, morta: 3.5, vulcao: 4, engrenagem: 4.2, fortress: 4.5 };
+const __PROG = { forest: 0, catacombs: 1, cripta: 1.2, bosque: 1.5, bruxa: 1.5, ruins: 2, temple: 2.2, rio: 2.5, templo: 2.5, glacial: 3, morta: 3.5, vulcao: 4, fortress: 4.5 };
 function __progF(S) { if (!S || S.endlessRun?.() || S.isRift || S.level?.endless) return 0; return __PROG[S.levelId] ?? 0 }
 { const SE = Sd.prototype.spawnEnemy; Sd.prototype.spawnEnemy = function () { const n = SE.apply(this, arguments);
     try { const k = __progF(this); if (n && k > 0 && !n.__prog) { n.__prog = 1; n.maxHp = Math.round(n.maxHp * (1 + .07 * k)); n.hp = n.maxHp; n.damage != null && (n.damage *= 1 + .05 * k); n.dmgScale = (n.dmgScale ?? 1) * (1 + .05 * k) } } catch (e) {}

@@ -11,7 +11,7 @@ const __AS_MUS = .8;   /* p216.274: 35% → 80% (a música ficava baixa demais p
 const __AS_ALIAS = { deep: "catacombs", desert: "ruins", crypt: "graveyard", cripta: "graveyard", bruxa: "graveyard", glacial: "frozen", forest_open: "forest" };
 /* ritmo e volume de cada bioma: [intervalo mínimo s, máximo s, volume do fundo, volume dos eventos] */
 const __AS_MIX = { forest: [3, 8, .8, .55], catacombs: [4, 11, .9, .6], ruins: [5, 12, .8, .5], temple: [4, 10, .85, .55], frozen: [5, 12, .85, .55],
-  fortress: [6, 14, .85, .55], bosque: [3, 7, .8, .5], rio: [4, 10, .8, .5], morta: [4, 10, .9, .6], graveyard: [5, 12, .85, .55], vulcao: [5, 12, .9, .55], engrenagem: [5, 12, .85, .55],
+  fortress: [6, 14, .85, .55], bosque: [3, 7, .8, .5], rio: [4, 10, .8, .5], morta: [4, 10, .9, .6], graveyard: [5, 12, .85, .55], vulcao: [5, 12, .9, .55],
   castle: [6, 14, .85, .55], hub: [6, 14, .7, .45], festa: [3, 7, .85, .5], navio: [3, 6, .95, .6], porao: [4, 9, .9, .55], invasao: [2, 5, .95, .6] };
 const __AS = { man: null, buf: new Map(), cur: null, bed: null, timer: 0, tok: 0 };
 function __asMan() {

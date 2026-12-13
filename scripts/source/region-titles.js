@@ -14,7 +14,6 @@ const __RT_SUB={forest:["Onde a jornada começa","Where the journey begins","Don
  rio:["Ilhas à deriva no nevoeiro","Islands adrift in the fog","Islas a la deriva en la niebla"],
  morta:["Onde a vida esqueceu de voltar","Where life forgot to return","Donde la vida olvidó volver"],
  vulcao:["O coração em brasa da terra","The burning heart of the earth","El corazón ardiente de la tierra"],
- engrenagem:["Onde o vapor encontrou a fenda","Where steam met the rift","Donde el vapor encontró la grieta"],
  castle:["O trono de Valdrak","Valdrak's throne","El trono de Valdrak"]};
 function __rtChime(S){const E=S.game.audioEngine,C=E?.ctx;if(!C||C.state!=="running")return;try{const t=C.currentTime,out=E.sfxBus||E.ambientBus||C.destination;[[1046.5,.045,0],[1568,.028,.06],[2093,.014,.12]].forEach(([f,v,d])=>{const o=C.createOscillator(),g=C.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(v,t+d+.02);g.gain.exponentialRampToValueAtTime(.0003,t+d+2.6);o.connect(g);g.connect(out);o.start(t+d);o.stop(t+d+2.7)})}catch(e){}}
 /* desenha o título na tela de interface (fila: um de cada vez) */

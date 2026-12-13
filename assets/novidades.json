@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.339",
+   "data": "13/12/2026",
+   "titulo": "Golem de Ferro no Infinito e Dan liberado pelo Brokk",
+   "linhas": [
+    "A Cidade das Engrenagens saiu do jogo. Quem estava nela volta para a floresta.",
+    "O Golem de Ferro agora aparece como chefe no Modo Infinito.",
+    "Dan, o Tinkerer, é liberado no Modo Infinito ao terminar a missão do Brokk trazendo ele vivo. Quem já fez isso já tem o Dan."
+   ]
+  },
+  {
    "v": "p216.338",
    "data": "13/12/2026",
    "titulo": "Cidade das Engrenagens sem corte no meio",

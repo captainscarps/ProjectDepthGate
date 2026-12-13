@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.338 · cache ded-web-v6.42.3-engrenagens-divisa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.339 · cache ded-web-v6.42.4-golem-infinito)
+
+P216.339 — FASE CIDADE DAS ENGRENAGENS RETIRADA; GOLEM DE FERRO NO INFINITO; DAN LIBERADO PELO BROKK
+• A pedido do Rafael, a fase saiu inteira: mapa, portal da praia, missão do engenheiro, portais adormecidos e textos
+  (removidos engrenagem.js, missao-dan.js, patch_engrenagem.py, build_engrenagem_map.py e auxiliares, assets/pixel-art/engrenagem).
+  Save dentro dela: o bundle troca o levelId para "forest" (this.__egVolta) e golem-ferro.js põe o herói no começo da floresta.
+• Golem de Ferro (build_golem_ferro.py) fica como chefe do Modo Infinito: scripts/patch_golem_ferro.py (definição, folha
+  256 px, nomes, falas e entrada no "saco" de chefes do __bossPlan).
+• Dan, o Tinkerer: liberado ao terminar a missão do Brokk na campanha trazendo ele vivo (dorf-caves.js __apzOnExit →
+  __danLiberar). Quem já tinha feito isso (depthgate:apz:* com s:3) ou save do Infinito com o Dan já fica com ele.
 
 P216.338 — CIDADE DAS ENGRENAGENS: DIVISA ENTRE A FÁBRICA E A PRAÇA
 • As duas cenas não foram desenhadas para se tocar (calçada larga da fábrica batendo na mata da praça). Duas fileiras

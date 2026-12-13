@@ -8,7 +8,7 @@
      do Corvo do Mar de primeira, sem morrer (depthgate:scarps, vale para todos os espaços; quem já tinha terminado a
      missão em qualquer save ganha na hora). Teste: window.__scarpsLiberar().
    • Dan: Vapor (se recupera sozinho); torretas (até 2), constructo (15 s), onda de vapor, exoesqueleto (gasta sucata);
-     DESMONTAR na mochila vira sucata; forja sem martelo. Liberado ao salvá-lo na Cidade das Engrenagens (p216.335). Nível 1: Chave Certeira ou Bomba de
+     DESMONTAR na mochila vira sucata; forja sem martelo. Liberado ao trazer o Brokk vivo na campanha (p216.339). Nível 1: Chave Certeira ou Bomba de
      Engrenagem (p216.320: planta até 3 bombas de pavio 1,5 s; dan-bomba.png, gerar_dan_bomba.py).
    • Saves das versões p216.311–317 (que usavam a vaga de outro herói) são convertidos na primeira abertura. */
 const __HI = { C: ["SCARPS", "DAN"], low: { SCARPS: "scarps", DAN: "dan" } };
@@ -209,15 +209,15 @@ vi.SCARPS = "sc_ancora"; vi.DAN = "tool_wrench";
       return (!w && (e.isHero || nm === "HERÓI" || nm === "HEROI" || nm === "HERO" || nm === nm0)) ? { ...e, who: me } : e }) } } catch (e) {}
   return D0.call(this, S, list, done) }}
 
-/* ══ Dan: desbloqueio (p216.335) — liberado ao salvar o engenheiro na Cidade das Engrenagens (missao-dan.js).
-   Quem já tinha um save do Infinito com o Dan continua com ele. ══ */
+/* ══ Dan: desbloqueio (p216.339) — liberado ao terminar a missão do Brokk na campanha trazendo ele vivo por um
+   portal branco (dorf-caves.js, __apzOnExit). Quem já tinha feito isso, ou tinha save do Infinito com o Dan, já fica com ele. ══ */
 const __DN_KEY = "depthgate:dan";
 const __dnLib = () => { try { return localStorage.getItem(__DN_KEY) === "1" } catch (e) { return !1 } };
 window.__danLiberar = () => { try { localStorage.setItem(__DN_KEY, "1") } catch (e) {} };
 function __dnRetro() {
   if (__dnLib()) return !0;
   try { for (const k of Object.keys(localStorage)) { if (!k.startsWith("depthgate:")) continue; const v = localStorage.getItem(k);
-    if (v && v.length < 3e6 && /"classId":"DAN"/.test(v)) { window.__danLiberar(); return !0 } } } catch (e) {}
+    if (v && v.length < 3e6 && (/"classId":"DAN"/.test(v) || (k.startsWith("depthgate:apz:") && /"s":3/.test(v)))) { window.__danLiberar(); return !0 } } } catch (e) {}
   return !1;
 }
 try { __dnRetro() } catch (e) {}
@@ -681,7 +681,7 @@ function __dnRebuild(C, it, kind) {
   const r = R0.apply(this, arguments);
   try { const c = fe[this.selected]; if (__hiMine(c)) {
     const lk = __hiLock(c);
-    this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk && c === "DAN" ? "\n" + __hiL("Salve o engenheiro na Cidade das Engrenagens (campanha).", "Save the engineer in the City of Gears (campaign).", "Salva al ingeniero en la Ciudad de los Engranajes (campaña).") : lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
+    this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk && c === "DAN" ? "\n" + __hiL("Termine a missão do Brokk na campanha trazendo ele vivo.", "Finish Brokk's quest in the campaign bringing him back alive.", "Termina la misión de Brokk en la campaña trayéndolo con vida.") : lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
   } } catch (e) {}
   try { __hiSkinUI(this) } catch (e) {}
   return r }}
