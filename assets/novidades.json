@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.328",
+   "data": "13/12/2026",
+   "titulo": "Lojas novas",
+   "linhas": [
+    "O mercador da masmorra, o vendedor do Refúgio (com os pets), a herborista e a forja do ferreiro ganharam uma loja nova: moldura de couro e ouro, categorias na lateral e os itens em grade.",
+    "Painel de detalhes com o ícone grande, a descrição e os atributos comparados com o que você está usando.",
+    "Compre várias poções de uma vez com − / + e veja o total antes de pagar.",
+    "Aba Vender em todas as lojas: no Refúgio, vende os itens da mochila salva (ouro na campanha, fragmentos no Infinito).",
+    "Funciona com toque, mouse, teclado e controle."
+   ]
+  },
+  {
    "v": "p216.327",
    "data": "13/12/2026",
    "titulo": "Capitão Scarps: fúria sem armadura",

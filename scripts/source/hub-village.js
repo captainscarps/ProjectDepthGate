@@ -470,6 +470,7 @@ __forgeRepairPanel(slot,weaponsList,getCoins,setCoins){
 
 __forgeWeaponsShop(fromSmith,mode){
   if(this.panel||this.__busy)return;
+  const DATA=mode==="__data";if(DATA)mode=this.__ljMode0;   // p216.328: a loja nova (loja-nova.js) pede só as listas e a compra
   const arm=mode==="arm"&&!!window.__FARM,enc=mode==="enc"&&!!window.__encList;
   if(!fromSmith&&window.__apzGet?.(this)?.mourn){this.__apzSmith?.();return}
   const L3=__L3,d=_/2,Y=12,HH=336;
@@ -536,6 +537,18 @@ __forgeWeaponsShop(fromSmith,mode){
   // encomendas especiais: trancadas até o herói cumprir o feito (scripts/source/encomendas.js)
   const encList=(window.__encList?.(this)||[]).map(e=>({id:e.id,name:e.secret&&e.locked?"???":L3(...e.name),price:e.price,icon:e.icon,stats:e.locked?L3(...e.hint):L3(e.st[0],e.st[1],e.st[1]),color:e.locked?"#8a7f66":e.color,locked:e.locked,special:e.special,secret:e.secret,found:e.found}));
   const list=enc2?encList:arm?armorsList:weaponsList;
+  if(DATA){const L3b=L3;this.__ljCat0=mode;return{weaponsList,armorsList,encList,isCamp,slot,getCoins,setCoins,
+    ownTxt:wp=>{const MAXR=MX(wp.id),own=ownedForge().filter(f=>f.it.id===wp.id);if(!own.length)return isCamp?["",""]:[`${L3b("DURA","LASTS","DURA")} ${MAXR} ${L3b("RUNS NO INFINITO","RUNS IN ENDLESS","RUNS EN EL INFINITO")}`,"#9cc2ff"];const f=own.sort((a,b)=>a.used-b.used)[0],left=Math.max(0,MAXR-f.used);return left?[`${L3b("VOCÊ TEM","OWNED","TIENES")} · ${left}/${MAXR} ${L3b("runs","runs","runs")}`,"#9cc2ff"]:[L3b("QUEBRADA · CONSERTE","BROKEN · REPAIR","ROTA · REPARA"),"#f87171"]},
+    doBuy:wp=>{let cc=getCoins();const pr=this.__alPrice(wp.price);
+      if(cc<pr){try{if(!this.__ljToldCob){this.__ljToldCob=1;const sm=this.smith,sx=sm?.f?.x??this.playerX,sy=(sm?.f?.y??this.playerY)-46;this.__say(sx,sy,L3b("Sem Pedra Cobalto, sem forja. Desça às Cavernas Dorf e minere os veios azuis.","No Cobalt Stone, no forging. Go down to the Dorf Caves and mine the blue veins.","Sin Piedra Cobalto, no hay forja. Baja a las Cavernas Dorf y mina las vetas azules."),4600,"#bcd4ff","male")}}catch(_){}
+        return{ok:!1,msg:L3b("Pedra Cobalto insuficiente! Minere nas Cavernas Dorf.","Not enough Cobalt Stone! Mine it in the Dorf Caves.","¡Piedra Cobalto insuficiente! Mina en las Cavernas Dorf.")}}
+      cc=setCoins(cc-pr);if(pr!==wp.price){try{localStorage.removeItem(window.__gtDiscKey(this))}catch(_){}}
+      const it={id:wp.id,rarity:"UNIQUE",seed:Date.now(),uniqueForge:!0,breaksOnDeath:!0};
+      if(isCamp){const c=__cData(this);if(c&&c.d){c.d.player=c.d.player||{};c.d.player.forgeCoins=cc;(c.d.player.items=c.d.player.items||[]).push(it);localStorage.setItem(Wt("campaign",c.sl),JSON.stringify(c.d))}}
+      else{const e=Nn(slot);if(e.ok){e.data.player=e.data.player||{};e.data.player.forgeCoins=cc;(e.data.player.items=e.data.player.items||[]).push(it);localStorage.setItem(Wt("endless",slot),JSON.stringify(e.data))}}
+      this.forgeCoinHud?.active&&this.forgeCoinHud.setText(`◆ ${cc}`);window.__advancedAudio?.playMetalClang?.("E5");
+      const I=this.M?.interior;if(I?.spots?.rack)this.__sparks(I.spots.rack[0],I.spots.rack[1]-14,12);
+      return{ok:!0,msg:isCamp?L3b(`Forjado: ${wp.name}! (Quebra se morrer na run)`,`Forged: ${wp.name}! (Breaks on death in run)`,`¡Forjado: ${wp.name}! (Se rompe si mueres)`):L3b(`Forjado: ${wp.name}! Dura ${MX(wp.id)} runs.`,`Forged: ${wp.name}! Lasts ${MX(wp.id)} runs.`,`¡Forjado: ${wp.name}! Dura ${MX(wp.id)} runs.`)}}}}
   const RH=list.length>6?27:30,RS=RH+2;
   // abas: ARMAS | ARMADURAS (toque, ou foco + A no controle)
   if(window.__FARM){

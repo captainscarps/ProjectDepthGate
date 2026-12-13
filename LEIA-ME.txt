@@ -1,4 +1,19 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.327 · cache ded-web-v6.41.2-scarps-mar)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.328 · cache ded-web-v6.41.3-loja-nova)
+
+P216.328 — LOJA NOVA: MERCADOR, VENDEDOR + PETS, HERBORISTA E FORJA NO MESMO PAINEL
+• scripts/source/loja-nova.js (bloco /*__LOJANOVA__*/): __lojaAbrir(cena, config) desenha a loja no estilo da referência
+  do Rafael — moldura de couro e ouro (9-slice), abas Comprar / Vender (+ abas extras), dinheiro, categorias na lateral
+  (só as que têm itens na aba aberta), grade 7×3 com rolagem, painel de detalhes (ícone, nome, tipo, descrição,
+  atributos com ▲▼ contra o equipado), quantidade − / + e total, botão com confirmação quando a compra pede.
+  Toque/mouse, teclado e controle: no Refúgio usa o __fn do Refúgio (ud/lr chamam a navegação da loja); na masmorra,
+  bd.handleKey. Peças: assets/pixel-art/ui/loja/ (gerar_loja_ui.py → build_loja_ui.py; moldura com a metade de baixo
+  espelhada em cima para o 9-slice).
+• Adaptadores: mercador da masmorra (bd.show; aba Fundir abre o painel antigo), herborista (__hsOpen), vendedor do
+  Refúgio (openMetaPanel com SATCHEL: melhorias + pets; __petShop abre na categoria Pets) e forja do ferreiro
+  (__forgeWeaponsShop: armas, armaduras e encomendas; abas Consertar e Melhorias abrem os painéis de sempre).
+  hub-village.js: __forgeWeaponsShop(…, "__data") devolve as listas e uma compra sem interface (doBuy).
+• Aba Vender no Refúgio: itens da mochila salva (campanha paga em ouro; Infinito em fragmentos, valor/12). Peças da
+  forja e itens de missão não entram.
 
 P216.327 — CAPITÃO SCARPS: ATAQUES FORTES EM ÁREA, SEM ARMADURA E ARTE NOVA EM ALTA
 • Arte do capitão refeita no PixelLab (gerar_scarps2.py → scripts/art-src/scarps2; build_scarps2.py monta as matrizes
