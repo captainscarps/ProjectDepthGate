@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.326",
+   "data": "13/12/2026",
+   "titulo": "Dan: máquinas feitas de sucata",
+   "linhas": [
+    "Torretas custam 2 de sucata, o constructo 3 e o exoesqueleto 7 — sem tempo de recarga e sem gastar Vapor.",
+    "As outras habilidades do Dan continuam com recarga.",
+    "As cartas de habilidade do Dan mostram a bomba, as torretas, o constructo e o exoesqueleto em ação."
+   ]
+  },
+  {
    "v": "p216.325",
    "data": "13/12/2026",
    "titulo": "Exoesqueleto do Dan refeito",

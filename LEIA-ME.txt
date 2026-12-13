@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.325 · cache ded-web-v6.41.0-exo-novo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.326 · cache ded-web-v6.41.1-dan-sucata)
+
+P216.326 — DAN: MÁQUINAS PAGAS COM SUCATA E CARTAS COM AS IMAGENS CERTAS
+• herois-infinito.js: torretas (gatling e canhão) gastam 2 de sucata, constructo 3, exoesqueleto 7 (campo "scrap" em
+  Ye); sem recarga e sem Vapor (cost 0, cooldown 0). tryUse confere a sucata antes e desconta depois do uso.
+  Bomba, Chave e Onda de Vapor e as ativas da árvore seguem com recarga.
+• Cartas de nível do Dan: bomba (pavio e estouro), torretas disparando, constructo socando e exo andando de frente
+  (ui/cards/dan-*.png, build_cards_dan.py), via __hbSkAnim. hud-barras.js: a janela da carta usa a altura real do
+  quadro; carta e skill-picks mostram "N de sucata".
 
 P216.325 — EXOESQUELETO NOVO DO DAN (TODAS AS DIREÇÕES, PILOTO CERTO) E CONSTRUCTO SEM DESLIZAR
 • Arte: gerar_dan_exo2.py (PixelLab: edit-images-v2 troca o piloto antigo de cabelo branco pelo Dan careca de barba

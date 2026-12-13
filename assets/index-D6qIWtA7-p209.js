@@ -26698,7 +26698,7 @@ function __hbSkAnim(S, id) {
       const A = q.kind !== "nm" ? __hbSkAnim(S, o.id) : null;
       if (A) {
         const sp = U.add.sprite(wx, wb + 4 * sc, A.key, A.frames[0]).setOrigin(.5, 1);
-        sp.setScale(wh * 1.06 / 128);   // (Phaser 4 não tem máscara simples: o quadro cabe na janela; só o herói ocupa o meio)
+        sp.setScale(wh * 1.06 / (A.fh || 128));   // (Phaser 4 não tem máscara simples: o quadro cabe na janela; só o herói ocupa o meio)
         try { U.textures.get(A.key).setFilter(j.Textures.FilterMode.NEAREST) } catch (e) {}
         c.add(sp);
         this.__anims.push({ sp, A, k: 0 });
@@ -26741,7 +26741,7 @@ function __hbSkAnim(S, id) {
       if (c.__mk) { c.__mk.scaleX = c.__mk.scaleY = 1 }
     });
     const o = this.opts[i]; if (!o) return;
-    const meta = o.grade ? `${__L3("Grau", "Rank", "Grado")} ${o.grade}/${o.m}` : [o.cd ? `${__L3("Recarga", "Cooldown", "Recarga")} ${Math.round(o.cd)} s` : null, o.cost ? `${o.cost} ${__L3("de recurso", "resource", "de recurso")}` : null].filter(Boolean).join("   ·   ");
+    const meta = o.grade ? `${__L3("Grau", "Rank", "Grado")} ${o.grade}/${o.m}` : [o.cd ? `${__L3("Recarga", "Cooldown", "Recarga")} ${Math.round(o.cd)} s` : null, o.cost ? `${o.cost} ${__L3("de recurso", "resource", "de recurso")}` : null, Ye[o.id]?.scrap ? `${Ye[o.id].scrap} ${__L3("de sucata", "scrap", "de chatarra")}` : null].filter(Boolean).join("   ·   ");
     this.__meta?.setText(meta);
     if (this.__desc) { this.__desc.setFontSize(12.5).setText(o.d || ""); for (let fs = 12.5; this.__desc.height > 26 && fs > 9.5; fs -= .5) this.__desc.setFontSize(fs); if (!meta) this.__desc.setY(this.__descY - 8); else this.__desc.setY(this.__descY) }
   };
@@ -33027,7 +33027,7 @@ for (const [k, v] of Object.entries({
 })) __hiTx(k, v);
 
 /* ── habilidades (ids próprios; tipos do jogo ou do próprio herói: dn-torreta, dn-constructo, dn-exo) ── */
-const __HI_EXO = 6;
+const __HI_EXO = 7;
 const __HI_AB = {
   SC_ANCORA: [{ type: "melee-heavy", damageType: "physical", cost: 20, cooldown: 6, damageMult: 3.2, rangeBonus: 28, widthBonus: 12, arc: { range: 96, angle: 80 }, knockbackMult: 2, icon: "icon-scarps-ancora", sound: "sfx-warrior-heavy-strike" },
     ["Âncora Pesada", "Heavy Anchor", "Ancla Pesada"], ["Desce a âncora com tudo: dano alto e empurra os inimigos para longe.", "Brings the anchor down hard: high damage and knocks enemies far back.", "Baja el ancla con todo: daño alto y empuja lejos a los enemigos."]],
@@ -33045,15 +33045,15 @@ const __HI_AB = {
     ["Chave Certeira", "True Wrench", "Llave Certera"], ["Um golpe pesado de chave que amassa armadura e osso.", "A heavy wrench blow that dents armor and bone.", "Un golpe pesado de llave que abolla armadura y hueso."]],
   DN_BOMBA: [{ type: "dn-bomba", cost: 15, cooldown: 3, icon: "icon-dan-ab-bomba", sound: "sfx-warrior-iron-skin" },
     ["Bomba de Engrenagem", "Gear Bomb", "Bomba de Engranaje"], ["Planta uma bomba que explode depois de 1,5 s, ferindo e empurrando todos em volta. Até 3 bombas no chão.", "Plants a bomb that explodes after 1.5 s, hurting and knocking back everyone around. Up to 3 bombs on the ground.", "Planta una bomba que explota tras 1,5 s, hiriendo y empujando a todos alrededor. Hasta 3 bombas en el suelo."]],
-  DN_GATLING: [{ type: "dn-torreta", kind: "gatling", cost: 20, cooldown: 14, icon: "icon-dan-ab-torreta", sound: "sfx-warrior-iron-skin" },
-    ["Torreta Gatling", "Gatling Turret", "Torreta Gatling"], ["Monta uma torreta que metralha os inimigos por perto. Até 2 torretas; ficam até serem quebradas.", "Builds a turret that guns down nearby enemies. Up to 2 turrets; they stay until destroyed.", "Monta una torreta que ametralla a los enemigos cercanos. Hasta 2; duran hasta ser destruidas."]],
-  DN_CANHAO: [{ type: "dn-torreta", kind: "canhao", cost: 20, cooldown: 14, icon: "icon-dan-ab-canhao", sound: "sfx-warrior-iron-skin" },
-    ["Torreta Canhão", "Cannon Turret", "Torreta Cañón"], ["Monta uma torreta de canhão: tiros lentos que explodem em área. Até 2 torretas; ficam até serem quebradas.", "Builds a cannon turret: slow shots that explode in an area. Up to 2 turrets; they stay until destroyed.", "Monta una torreta cañón: disparos lentos que explotan en área. Hasta 2; duran hasta ser destruidas."]],
-  DN_CONSTRUCTO: [{ type: "dn-constructo", cost: 25, cooldown: 20, icon: "icon-dan-ab-constructo", sound: "sfx-warrior-iron-skin" },
-    ["Constructo", "Construct", "Constructo"], ["Monta um constructo de latão que luta ao seu lado por até 15 s e depois se desmonta.", "Builds a brass construct that fights at your side for up to 15 s, then falls apart.", "Monta un constructo de latón que lucha a tu lado hasta 15 s y luego se desmonta."]],
+  DN_GATLING: [{ type: "dn-torreta", kind: "gatling", cost: 0, cooldown: 0, scrap: 2, icon: "icon-dan-ab-torreta", sound: "sfx-warrior-iron-skin" },
+    ["Torreta Gatling", "Gatling Turret", "Torreta Gatling"], ["Gasta 2 de sucata: monta uma torreta que metralha os inimigos por perto. Até 2 torretas; ficam até serem quebradas.", "Spends 2 scrap: builds a turret that guns down nearby enemies. Up to 2 turrets; they stay until destroyed.", "Gasta 2 de chatarra: monta una torreta que ametralla a los enemigos cercanos. Hasta 2; duran hasta ser destruidas."]],
+  DN_CANHAO: [{ type: "dn-torreta", kind: "canhao", cost: 0, cooldown: 0, scrap: 2, icon: "icon-dan-ab-canhao", sound: "sfx-warrior-iron-skin" },
+    ["Torreta Canhão", "Cannon Turret", "Torreta Cañón"], ["Gasta 2 de sucata: monta uma torreta de canhão: tiros lentos que explodem em área. Até 2 torretas; ficam até serem quebradas.", "Spends 2 scrap: builds a cannon turret: slow shots that explode in an area. Up to 2 turrets; they stay until destroyed.", "Gasta 2 de chatarra: monta una torreta cañón: disparos lentos que explotan en área. Hasta 2; duran hasta ser destruidas."]],
+  DN_CONSTRUCTO: [{ type: "dn-constructo", cost: 0, cooldown: 0, scrap: 3, icon: "icon-dan-ab-constructo", sound: "sfx-warrior-iron-skin" },
+    ["Constructo", "Construct", "Constructo"], ["Gasta 3 de sucata: monta um constructo de latão que luta ao seu lado por até 15 s e depois se desmonta.", "Spends 3 scrap: builds a brass construct that fights at your side for up to 15 s, then falls apart.", "Gasta 3 de chatarra: monta un constructo de latón que lucha a tu lado hasta 15 s y luego se desmonta."]],
   DN_VAPOR: [{ type: "aoe-self", damageType: "physical", cost: 20, cooldown: 8, damageMult: 1.5, radius: 92, dashImpulse: 0, novaColor: 0xf0f0f0, icon: "icon-dan-ab-vapor", sound: "sfx-rogue-smoke" },
     ["Onda de Vapor", "Steam Burst", "Onda de Vapor"], ["Solta uma rajada de vapor escaldante em volta, empurrando e ferindo todos.", "Releases a scalding steam burst around you, pushing and hurting everyone.", "Suelta una ráfaga de vapor hirviente alrededor, empujando e hiriendo a todos."]],
-  DN_EXO: [{ type: "dn-exo", cost: 30, cooldown: 35, icon: "icon-dan-ab-exo", sound: "sfx-warrior-iron-skin" },
+  DN_EXO: [{ type: "dn-exo", cost: 0, cooldown: 0, scrap: 7, icon: "icon-dan-ab-exo", sound: "sfx-warrior-iron-skin" },
     ["Exoesqueleto", "Exoskeleton", "Exoesqueleto"], [`Gasta ${__HI_EXO} de sucata: entra no exoesqueleto por 20 s — socos com 20% a mais de força. O exo tem barra de vida própria: o Dan só se machuca quando ela quebra. Sucata vem de desmontar armas e armaduras na mochila.`, `Spends ${__HI_EXO} scrap: pilots the exoskeleton for 20 s — punches with 20% more power. The exo has its own health bar: Dan is only hurt once it breaks. Scrap comes from dismantling weapons and armor in the backpack.`, `Gasta ${__HI_EXO} de chatarra: pilota el exoesqueleto 20 s — puñetazos con un 20% más de fuerza. El exo tiene su propia barra de vida: Dan solo recibe daño cuando se rompe. La chatarra sale de desmontar armas y armaduras en la mochila.`]],
 };
 for (const [id, [o, n, d]] of Object.entries(__HI_AB)) {
@@ -33083,6 +33083,7 @@ for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { 
   for (const c of ["scarps", "dan"]) this.cache.json.exists(`mk4b-${c}-layout`) || L.json(`mk4b-${c}-layout`, `assets/pixel-art/characters/${c}-pack.json`);
   const img = (k, f) => this.textures.exists(k) || L.image(k, f);
   this.textures.exists("scarps-papagaio") || L.spritesheet("scarps-papagaio", "assets/pixel-art/characters/scarps-papagaio.png", { frameWidth: 64, frameHeight: 64 });
+  for (const k of ["bomba", "torreta", "canhao", "constructo", "exo"]) this.textures.exists("card-dan-" + k) || L.spritesheet("card-dan-" + k, `assets/pixel-art/ui/cards/dan-${k}.png`, { frameWidth: 128, frameHeight: 128 });
   this.textures.exists("dan-bomba") || L.image("dan-bomba", "assets/pixel-art/characters/dan-bomba.png");
   this.textures.exists("dan-torreta") || L.spritesheet("dan-torreta", "assets/pixel-art/characters/dan-torreta.png", { frameWidth: 128, frameHeight: 128 });
   this.textures.exists("dan-constructo") || L.spritesheet("dan-constructo", "assets/pixel-art/characters/dan-constructo.png", { frameWidth: 192, frameHeight: 192 });
@@ -33398,14 +33399,15 @@ const __hiExoCost = S => Math.max(1, __HI_EXO - (__hiR(S, "td_bunker2") ? 2 : 0)
   /* o exoesqueleto entra direto (gasta sucata; a folha pode ter sido liberada da memória) */
   if (d.type === "dn-exo") { try {
     if (t.cooldown > 0 || !S.player || S.player.dead) return !1;
-    const sc = __dnScrap(), need = __hiExoCost(S);
+    const sc = __dnScrap(), need = d.scrap || __hiExoCost(S);
     if (sc < need) { __hiNoScrap(S, sc, need); return !1 }
-    if (!S.resource.canAfford(d.cost)) { S.effects?.floatText?.(S.player.x, S.player.y - 20, W("g.noResource"), "#5a8ae0"); return !1 }
     const go = () => __dnExo(S);
     if (S.textures.exists("mk4b-dan-exo")) { if (!go()) return !1 } else __hReload(S, "mk4b-dan-exo", () => { try { go() } catch (e) {} });
-    S.resource.spend(d.cost); __dnScrap(sc - need);
+    __dnScrap(sc - need);
     t.cooldown = d.cooldown * (1 - (S.stats?.total?.cooldownReduction ?? 0)); t.readyAnnounced = !1; return !0 } catch (e) { console.warn("[heróis] exo", e); return !1 } }
+  if (d.scrap) { const sc = __dnScrap(); if (sc < d.scrap) { __hiNoScrap(S, sc, d.scrap); return !1 } }
   const r = T0.apply(this, arguments);
+  if (r && d.scrap) __dnScrap(__dnScrap() - d.scrap);
   if (r) try { __hiAfterUse(S, this, d) } catch (e) { console.warn("[heróis]", e) }
   return r }}
 {const X0 = Yh.prototype.execute; Yh.prototype.execute = function (d) {
@@ -33455,6 +33457,9 @@ for (const K of [Fl, $o]) {const C0 = K.prototype.create; K.prototype.create = f
   try { const c = this.classDef?.id; if (c === "SCARPS") this.time.delayedCall(300, () => __scParrot(this));
     if (__hiMine(c)) __hiAnims(this, `mk4b-${__HI.low[c]}-t0`, __HI.low[c]) } catch (e) {}
   return r }}
+/* cartas de habilidade (nível): bomba, torretas, constructo e exo mostram a máquina em ação (ui/cards/dan-*.png) */
+{const CA = { DN_BOMBA: "bomba", DN_GATLING: "torreta", DN_CANHAO: "canhao", DN_CONSTRUCTO: "constructo", DN_EXO: "exo" };
+  try { const H0 = __hbSkAnim; __hbSkAnim = function (S, id) { const k = S?.classDef?.id === "DAN" && CA[id]; if (k && S.textures.exists("card-dan-" + k)) return { key: "card-dan-" + k, frames: [0, 1, 2, 3, 4, 5, 6, 7], fh: 128 }; return H0.apply(this, arguments) } } catch (e) {}}
 /* ── Dan: DESMONTAR (p216.321) ──────────────────────────────────────────────────────────────────────────────────────
    Com uma arma ou peça de equipamento selecionada na mochila, o botão DESCARTAR vira DESMONTAR e abre as opções:
    montar uma ARMA dele (mesma raridade), montar uma ARMADURA (mesma raridade), virar SÓ SUCATA (vai para o contador)

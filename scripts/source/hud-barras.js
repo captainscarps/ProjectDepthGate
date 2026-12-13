@@ -251,7 +251,7 @@ function __hbSkAnim(S, id) {
       const A = q.kind !== "nm" ? __hbSkAnim(S, o.id) : null;
       if (A) {
         const sp = U.add.sprite(wx, wb + 4 * sc, A.key, A.frames[0]).setOrigin(.5, 1);
-        sp.setScale(wh * 1.06 / 128);   // (Phaser 4 não tem máscara simples: o quadro cabe na janela; só o herói ocupa o meio)
+        sp.setScale(wh * 1.06 / (A.fh || 128));   // (Phaser 4 não tem máscara simples: o quadro cabe na janela; só o herói ocupa o meio)
         try { U.textures.get(A.key).setFilter(j.Textures.FilterMode.NEAREST) } catch (e) {}
         c.add(sp);
         this.__anims.push({ sp, A, k: 0 });
@@ -294,7 +294,7 @@ function __hbSkAnim(S, id) {
       if (c.__mk) { c.__mk.scaleX = c.__mk.scaleY = 1 }
     });
     const o = this.opts[i]; if (!o) return;
-    const meta = o.grade ? `${__L3("Grau", "Rank", "Grado")} ${o.grade}/${o.m}` : [o.cd ? `${__L3("Recarga", "Cooldown", "Recarga")} ${Math.round(o.cd)} s` : null, o.cost ? `${o.cost} ${__L3("de recurso", "resource", "de recurso")}` : null].filter(Boolean).join("   ·   ");
+    const meta = o.grade ? `${__L3("Grau", "Rank", "Grado")} ${o.grade}/${o.m}` : [o.cd ? `${__L3("Recarga", "Cooldown", "Recarga")} ${Math.round(o.cd)} s` : null, o.cost ? `${o.cost} ${__L3("de recurso", "resource", "de recurso")}` : null, Ye[o.id]?.scrap ? `${Ye[o.id].scrap} ${__L3("de sucata", "scrap", "de chatarra")}` : null].filter(Boolean).join("   ·   ");
     this.__meta?.setText(meta);
     if (this.__desc) { this.__desc.setFontSize(12.5).setText(o.d || ""); for (let fs = 12.5; this.__desc.height > 26 && fs > 9.5; fs -= .5) this.__desc.setFontSize(fs); if (!meta) this.__desc.setY(this.__descY - 8); else this.__desc.setY(this.__descY) }
   };
