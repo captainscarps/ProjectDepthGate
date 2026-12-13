@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.336 · cache ded-web-v6.42.1-colisao-engrenagens)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.337 · cache ded-web-v6.42.2-engrenagens-cenas)
+
+P216.337 — CIDADE DAS ENGRENAGENS SÓ COM AS TRÊS CENAS
+• Saíram a Rua das Caldeiras e o Pátio dos Trilhos montados (árvores soltas, manchas retas, partes pretas). A fábrica
+  encaixa em cima da praça com o portão alinhado ao arco (EXT_DX = 116,5 px); a costura tem borda irregular. Mundo 68×40.
+• Faixas sem cena preenchidas com a mata da borda da própria cena, espelhada.
+• Salas: praça (35,25,33,15), pátio (35,0,33,18), salão (0,0,30,20); corredor (35,18,33,7) com a grade de luta no vão do
+  arco (meta "px" na porta: posição, largura da passagem e corpo de 14 px, posicionados em engrenagem.js). O herói sempre
+  fica dentro da sala quando a grade fecha.
+• Luz da fase sem escurecer (luz.js d 0, ambient 0): as peças da frente ficavam acima da camada de escuro e viravam
+  retângulos claros. Saída leste da fábrica fechada. Começo na praça (50,33). Dan na fornalha em (26,5; 7,4).
 
 P216.336 — CIDADE DAS ENGRENAGENS: COLISÃO REFEITA PELA ARTE
 • A colisão antiga era por bloco de 32 px (metade coberta = parede), grossa demais para a pintura: o herói

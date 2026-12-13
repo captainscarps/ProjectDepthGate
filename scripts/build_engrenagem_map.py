@@ -29,11 +29,13 @@ A = os.path.join(ROOT, "scripts", "art-src", "engrenagem")
 OUT = os.path.join(ROOT, "assets", "pixel-art", "engrenagem")
 SC = .625                      # escala de desenho no jogo
 K = 32 / SC                    # px da arte por bloco = 51,2
-COLS, ROWS = 85, 60
+COLS, ROWS = 68, 40
 W, H = round(COLS * K), round(ROWS * K)
 CH = 512
 px = lambda t: int(round(t * K))
-CENAS = {"int": ("fabrica-dentro.png", 0, 5), "ext": ("fabrica-fora.png", 35, 5), "city": ("cidade.png", 35, 40)}
+# p216.337: só as três cenas do Rafael. A fábrica fica em cima da praça, com o portão alinhado ao arco (+116,5 px)
+EXT_DX = 116.5 / K
+CENAS = {"int": ("fabrica-dentro.png", 0, 0), "ext": ("fabrica-fora.png", 35 + EXT_DX, 0), "city": ("cidade.png", 35, 20)}
 RUA = (35, 25, 30, 15)         # x, y, w, h em blocos
 TRI = (65, 5, 20, 25)
 
@@ -79,7 +81,7 @@ BLOQ = {
  "ext": [("r", 0, 505, 130, 900), ("r", 100, 556, 432, 768), ("r", 440, 606, 582, 708), ("r", 562, 636, 632, 708),
          ("r", 452, 500, 672, 602), ("r", 716, 640, 772, 716), ("r", 1193, 598, 1492, 642), ("r", 1038, 505, 1110, 562),
          ("r", 1160, 662, 1536, 800), ("r", 380, 760, 460, 830), ("r", 600, 740, 667, 1024), ("r", 793, 740, 870, 1024),
-         ("r", 0, 0, 1536, 488), ("r", 0, 488, 850, 505), ("r", 940, 488, 1536, 505)],
+         ("r", 0, 0, 1536, 488), ("r", 0, 488, 850, 505), ("r", 940, 488, 1536, 505), ("r", 1430, 488, 1536, 680)],
  "int": [("r", 90, 90, 400, 365), ("r", 423, 183, 517, 277), ("r", 556, 150, 992, 385), ("r", 527, 428, 1066, 545),
          ("r", 90, 378, 392, 642), ("r", 85, 555, 148, 684), ("r", 78, 652, 382, 712), ("r", 92, 655, 142, 905),
          ("r", 196, 705, 404, 866), ("r", 126, 745, 186, 834), ("r", 598, 818, 644, 892), ("r", 876, 818, 924, 892),
@@ -105,9 +107,6 @@ FRENTE_CENA = {
 def cena_img(k):
     im = Image.open(os.path.join(A, CENAS[k][0])).convert("RGBA")
     if k == "ext": im = abrir_fabrica(im)
-    if k == "city":                                                   # abertura no guarda-corpo, em cima da escada do píer
-        im = im.copy(); rampa = im.crop((1142, 820, 1206, 890))
-        im.paste(rampa, (1142, 730)); im.paste(rampa.crop((0, 0, 64, 20)), (1142, 800))
     return im
 
 
@@ -220,11 +219,9 @@ def juntar(cob, gra, mask, seed):
 
 # ───────────────────────── fenda ─────────────────────────
 FENDAS = [
- ([(37.5, 32.2), (41, 33.0), (44.5, 32.3), (48.5, 33.4), (52.5, 32.6), (56.5, 33.5), (60.5, 32.7), (63, 33.2)], 1.0, 1),
- ([(46.5, 49.0), (49.5, 49.8), (52.5, 49.2), (55, 50.4)], .55, 2),
- ([(48, 19.0), (51.5, 20.0), (55, 19.3), (58, 20.3)], .7, 3),
- ([(67.5, 22.8), (71, 23.8), (74.5, 23.0), (78, 24.0)], .6, 4),
- ([(5.5, 18.6), (8.5, 17.9), (11.5, 18.7), (15, 17.8), (18.5, 18.6)], .8, 5),
+ ([(46.5, 29.0), (49.5, 29.8), (52.5, 29.2), (55, 30.4)], .55, 2),
+ ([(50, 14.0), (53.5, 15.0), (57, 14.3), (60, 15.3)], .7, 3),
+ ([(5.5, 13.6), (8.5, 12.9), (11.5, 13.7), (15, 12.8), (18.5, 13.6)], .8, 5),
 ]
 
 
@@ -449,15 +446,13 @@ def mundo_cenas(M):
 
 # ───────────────────────── fase ─────────────────────────
 SALAS = [
- ("eg-praca", "Praça do Relógio", (35, 40, 30, 20), {"enemies": [("DEMON", 50, 46), ("GHOST", 44, 50), ("DEMON", 55, 50), ("GHOST", 53, 45)]}),
- ("eg-rua", "Rua das Caldeiras", (35, 25, 30, 15), {"enemies": [("ORC_BRUTE", 50, 32, True), ("DEMON", 43, 32), ("DEMON_CASTER", 57, 31), ("DEMON", 53, 34), ("GHOST", 46, 30)],
-                                                   "chests": [(39, 33)]}),
- ("eg-patio", "Pátio da Fábrica", (35, 5, 30, 20), {"enemies": [("ORC_BRUTE", 51, 17), ("DEMON_CASTER", 45, 16), ("DEMON", 56, 18), ("DEMON", 49, 19), ("GHOST", 53, 15), ("DEMON_CASTER", 60, 17)],
-                                                   "chests": [(62, 7)]}),
- ("eg-trilhos", "Pátio dos Trilhos", (65, 5, 20, 25), {"enemies": [("ORC_BRUTE", 74, 19, True), ("DEMON", 70, 17), ("DEMON_CASTER", 79, 15), ("DEMON", 76, 25), ("GHOST", 72, 13)],
-                                                       "chests": [(80, 26)]}),
- ("eg-fornalha", "Salão da Fornalha", (0, 5, 30, 20), {"final": True, "boss": "IRON_GOLEM", "banner": "SALÃO DA FORNALHA", "zoom": .9, "enemies": []}),
+ ("eg-praca", "Praça do Relógio", (35, 25, 33, 15), {"enemies": [("ORC_BRUTE", 51, 30, True), ("DEMON", 50, 26), ("GHOST", 44, 30), ("DEMON", 55, 30), ("GHOST", 53, 27), ("DEMON_CASTER", 58, 29)],
+                                                    "chests": [(40, 29)]}),
+ ("eg-patio", "Pátio da Fábrica", (35, 0, 33, 18), {"enemies": [("ORC_BRUTE", 53, 12, True), ("DEMON_CASTER", 47, 11), ("DEMON", 58, 13), ("DEMON", 51, 14), ("GHOST", 55, 10), ("DEMON_CASTER", 62, 12)],
+                                                   "chests": [(64, 11)]}),
+ ("eg-fornalha", "Salão da Fornalha", (0, 0, 30, 20), {"final": True, "boss": "IRON_GOLEM", "banner": "SALÃO DA FORNALHA", "zoom": .9, "enemies": []}),
 ]
+CORREDORES = [{"x": 35, "y": 18, "w": 33, "h": 7}]
 
 
 def runs(g, rect):
@@ -505,9 +500,6 @@ def colisao(M):
             if o[0] == "r": loc[int(o[2]):int(o[4]), int(o[1]):int(o[3])] = 0
             else: cv2.ellipse(loc, (int(o[1]), int(o[2])), (int(o[3]), int(o[4])), 0, 0, 360, 0, -1)
         Wm[oy:oy + 1024, ox:ox + 1536] = np.maximum(Wm[oy:oy + 1024, ox:ox + 1536], loc)
-    for (x0, y0, w, h), mk in ((RUA, M.mk_rua), (TRI, M.mk_tri)):
-        X0, Y0 = px(x0), px(y0); m = cv2.dilate(mk.astype(np.uint8), np.ones((70, 70), np.uint8))      # beirada de grama de ~35 px
-        Wm[Y0:Y0 + m.shape[0], X0:X0 + m.shape[1]] = np.maximum(Wm[Y0:Y0 + m.shape[0], X0:X0 + m.shape[1]], m)
     for x0, y0, x1, y1 in M.foot: Wm[max(0, int(y0)):int(y1), max(0, int(x0)):int(x1)] = 0
     # árvores, arbustos e pedras das áreas montadas: tronco/base sólido
     for x, base, im, nome in M.front:
@@ -520,6 +512,9 @@ def colisao(M):
     cel = (cv2.resize(Wm.astype(np.float32), (nx, ny), interpolation=cv2.INTER_AREA) < .55).astype(np.uint8)
     g = cel[:ROWS * 4, :COLS * 4].reshape(ROWS, 4, COLS, 4).min(axis=(1, 3)).astype(np.uint8)
     rest = cel.copy()
+    inroom = np.zeros((ROWS, COLS), np.uint8)
+    for _, _, (x, y, w, h), _ in SALAS: inroom[y:y + h, x:x + w] = 1
+    g = g * inroom                                                   # fora das salas (corredores) tudo é retângulo fino
     for r in range(ROWS):
         for c in range(COLS):
             if g[r, c]: rest[r * 4:r * 4 + 4, c * 4:c * 4 + 4] = 0
@@ -539,70 +534,46 @@ def colisao(M):
 
 def main():
     M = Mapa()
-    mundo_cenas(M)
-    montar_rua(M); montar_trilhos(M)
-    for f in FENDAS[1:3] + FENDAS[4:]: fenda(M.can, 1 - M.g, *f)
+    for k, (f, X, Y) in CENAS.items(): M.can.alpha_composite(cena_img(k), (px(X), px(Y)))
+    # faixas sem cena (a fábrica está 116 px à direita da praça): continuam a mata da borda da própria cena, espelhada
+    a = np.asarray(M.can.convert("RGB")).copy(); ex, cx_ = px(CENAS["ext"][1]), px(35)
+    a[0:1024, cx_:ex] = a[0:1024, ex:ex + (ex - cx_)][:, ::-1]
+    cr = cx_ + 1536; a[1024:2048, cr:W] = a[1024:2048, cr - (W - cr):cr][:, ::-1]
+    a[0:1024, ex + 1536:W] = a[0:1024, ex + 1536 - (W - ex - 1536):ex + 1536][:, ::-1] if W > ex + 1536 else a[0:1024, ex + 1536:W]
+    # costura fábrica/praça: o calçamento da frente do muro da fábrica desce um pouco por cima da mata da praça,
+    # com borda irregular em degraus de 2 px (como a beirada da grama nas cenas) e um contorno escuro
+    y = 1024; rs = np.random.RandomState(4); wd = W - cx_
+    nz = cv2.resize(rs.rand(1, wd // 40 + 2).astype(np.float32), (wd, 1), interpolation=cv2.INTER_CUBIC)[0] * .7 \
+       + cv2.resize(rs.rand(1, wd // 9 + 2).astype(np.float32), (wd, 1), interpolation=cv2.INTER_CUBIC)[0] * .3
+    yb = (y + 4 + nz * 26).astype(int); yb = (yb // 2) * 2
+    for k in range(wd):
+        x = cx_ + k; d = yb[k] - y
+        if d > 0: a[y:y + d, x] = a[y - 1:y - 1 - d:-1, x]
+        a[yb[k]:yb[k] + 2, x] = (a[yb[k]:yb[k] + 2, x].astype(np.float32) * .5).astype(np.uint8)
+    M.can = Image.fromarray(a).convert("RGBA")
+    # colisão (andável por cena) antes das fendas, para a fenda só correr no chão
+    Wm0 = np.zeros((H, W), np.uint8)
+    for k, (_, X, Y) in CENAS.items():
+        ox, oy = px(X), px(Y); loc = np.zeros((1024, 1536), np.uint8)
+        for x0, y0, x1, y1 in ANDA[k]: loc[int(y0):int(y1), int(x0):int(x1)] = 1
+        Wm0[oy:oy + 1024, ox:ox + 1536] = np.maximum(Wm0[oy:oy + 1024, ox:ox + 1536], loc)
+    for f in FENDAS: fenda(M.can, Wm0, *f)
     frente_cenas(M)
-    # caminhos atravessando as costuras sem linha reta (o calçamento da cena continua dentro da área montada)
-    # praça → rua: a cor da estrada vai virando a da calçada da cena (sombreada pelas árvores) até a costura,
-    # e as pedras da cena sobem um pouco por cima, com borda irregular
-    a = np.asarray(M.can.convert("RGB")).astype(np.float32); y, xa, xb = px(40), px(35) + 720, px(35) + 990
-    ref = a[y + 2:y + 34, px(35) + 800:px(35) + 895].reshape(-1, 3)
-    D = 320; reg = a[y - D:y, xa:xb]; flat = reg.reshape(-1, 3)
-    m0, s0 = flat.mean(0), flat.std(0) + 1e-3; tgt = (reg - m0) / s0 * ref.std(0) + ref.mean(0)
-    wgt = (np.linspace(0, 1, D) ** 1.6)[:, None, None]
-    a[y - D:y, xa:xb] = reg * (1 - wgt) + tgt * wgt
-    # a cena tem uma linha escura na borda de cima: no caminho, troca as primeiras linhas por pedras de logo abaixo
-    pa, pb = px(35) + 797, px(35) + 896
-    a[y:y + 14, pa:pb] = a[y + 22:y + 36, pa:pb]
-    # as pedras da cena sobem por cima da estrada, com borda de cima irregular em pedra inteira (sem pontilhado)
-    D2 = 70; src = a[y + 14:y + 14 + D2, pa:pb][::-1]; wd = pb - pa; rs = np.random.RandomState(7)
-    top = cv2.resize(rs.rand(1, wd // 22 + 2).astype(np.float32), (wd, 1), interpolation=cv2.INTER_CUBIC)[0] * 46 + 8
-    msk = (np.arange(D2)[:, None] >= top[None, :]).astype(np.float32)
-    msk = cv2.morphologyEx(msk, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))[..., None]
-    a[y - D2:y, pa:pb] = a[y - D2:y, pa:pb] * (1 - msk) + src[::-1][::-1] * msk
-    edge = (cv2.dilate(msk[..., 0], np.ones((3, 3), np.uint8)) - msk[..., 0]) > 0
-    a[y - D2:y, pa:pb][edge] *= .6
-    M.can = Image.fromarray(a.clip(0, 255).astype(np.uint8))
-    ponte(M, px(35) + 640, px(35) + 820, px(25), -1, 150, 2)                 # portão da fábrica → rua
-    a = np.asarray(M.can.convert("RGB")).astype(np.float32); y0, y1, xs, D = px(5) + 455, px(5) + 700, px(65), 240   # pátio → trilhos
-    fx = a[y0:y1, xs - D:xs][:, ::-1]; h = y1 - y0; rs = np.random.RandomState(3)
-    nz = cv2.resize(rs.rand(h // 40 + 2, D // 40 + 2).astype(np.float32), (D, h), interpolation=cv2.INTER_CUBIC)
-    nz = nz + cv2.resize(rs.rand(h // 10 + 2, D // 10 + 2).astype(np.float32), (D, h), interpolation=cv2.INTER_CUBIC) * .3
-    t = np.linspace(1, 0, D)[None, :]
-    ww = ((t + (nz - .65) * .45) > .45).astype(np.float32)
-    ww = cv2.morphologyEx(ww, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)); ww = cv2.morphologyEx(ww, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-    ww = cv2.resize(cv2.resize(ww, (D // 2, h // 2), interpolation=cv2.INTER_NEAREST), (D, h), interpolation=cv2.INTER_NEAREST)
-    ww *= (np.abs(np.arange(h) - h / 2) / (h / 2) < .9)[:, None]
-    a[y0:y1, xs:xs + D] = a[y0:y1, xs:xs + D] * (1 - ww[..., None]) + fx * ww[..., None]
-    M.can = Image.fromarray(a.clip(0, 255).astype(np.uint8))
-    M.can = M.can.convert("RGBA"); tr = trilho(px(20)); M.can.alpha_composite(tr, (px(65), px(5) + 590))  # o trilho por cima da ponte
-    emenda_suave(M)
-    mata(M, px(40), px(35), px(65), [(px(35) + 760, px(35) + 935)], 41)
-    mata(M, px(25), px(35), px(65), [(px(35) + 630, px(35) + 830)], 42)
-    mata(M, px(65), px(5), px(5) + 440, [], 43, horizontal=False); mata(M, px(65), px(5) + 720, px(30), [], 44, horizontal=False)
-    borda(M, RUA, 6); borda(M, TRI, 12)
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, "egb-*.png")) + glob.glob(os.path.join(OUT, "egf-*.png")): os.remove(f)
-    # peças da frente: as que não estão em cima de chão andável perto também entram na pintura (sem custo no jogo)
-    livre = cv2.dilate((1 - M.g).astype(np.uint8), np.ones((5, 5), np.uint8))
     front, usados = [], {}
     for x, base, im, nome in sorted(M.front, key=lambda t: t[1]):
-        c0, c1 = int((x - im.width / 2) / K), int((x + im.width / 2) / K)
-        r0, r1 = int((base - im.height) / K), int(base / K)
-        perto = livre[max(0, r0):min(ROWS, r1 + 1), max(0, c0):min(COLS, c1 + 1)].any()
         M.can.alpha_composite(im, (int(x - im.width / 2), int(base - im.height)))
-        if not perto and not nome.startswith("c"): continue
         if nome not in usados:
             usados[nome] = f"egf-{len(usados)}"; im.save(os.path.join(OUT, usados[nome] + ".png"))
         front.append([round(x * SC, 1), round(base * SC, 1), usados[nome]])
     can = M.can.convert("RGB"); can.save(os.path.join(A, "base.png"))
     a = np.asarray(can); nc, nr = math.ceil(W / CH), math.ceil(H / CH); have = []
-    for y in range(nr):
-        for x in range(nc):
-            blk = a[y * CH:(y + 1) * CH, x * CH:(x + 1) * CH]
+    for yy in range(nr):
+        for xx in range(nc):
+            blk = a[yy * CH:(yy + 1) * CH, xx * CH:(xx + 1) * CH]
             if (np.abs(blk.astype(int) - (10, 8, 10)).sum(-1) > 12).mean() < .002: continue
-            Image.fromarray(blk).save(os.path.join(OUT, f"egb-{x}-{y}.png")); have.append([x, y])
+            Image.fromarray(blk).save(os.path.join(OUT, f"egb-{xx}-{yy}.png")); have.append([xx, yy])
     hs = cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA).astype(int)
     warm = ((hs[..., 0] > 225) & (hs[..., 1] > 150) & (hs[..., 2] < 150)).astype(np.uint8)
     n, lab, st, cen = cv2.connectedComponentsWithStats(warm, 8); glow = []
@@ -612,40 +583,35 @@ def main():
         if all((x - q[0]) ** 2 + (y - q[1]) ** 2 > 45 ** 2 for q in glow): glow.append([round(x), round(y), round(min(3., st[i, 4] / 10), 1)])
     fd = [[[round(x * 32), round(y * 32)] for x, y in pts] for pts, _, _ in FENDAS]
     g, cel, solid, Wm = colisao(M)
-    # porta da fábrica (px do mundo) e chegada dentro do salão
-    door = [round((35 * K + 893) * SC), round((5 * K + 500) * SC)]
-    inside = [round((0 * K + 768) * SC), round((5 * K + 790) * SC)]
+    EX = px(CENAS["ext"][1]); CY = px(CENAS["city"][2])
+    G = lambda ax, ay: [round(ax * SC, 1), round(ay * SC, 1)]
+    door = G(EX + 893, 500); inside = G(768, 790)
+    # grades de luta (portões): cobrem a passagem inteira, no corredor entre as salas
+    gx0, gx1 = (px(35) + 795) * SC, (px(35) + 898) * SC
+    gates = [{"id": "porta-eg-arco", "orientation": "h", "col": int((gx0 + gx1) / 2 // 32) - 1, "row": int((CY + 205) * SC // 32), "rooms": ["eg-praca", "eg-patio"],
+              "px": [round((gx0 + gx1) / 2, 1), round((CY + 205) * SC, 1), round(gx1 - gx0 + 10, 1), 14]}]
     json.dump({"chunk": CH, "scale": SC, "cols": nc, "rows": nr, "have": have, "front": front, "glow": glow, "rifts": fd, "bg": 0x0a080a,
-               "areas": {"int": [0, 5, 30, 20], "out": [35, 5, 50, 55]}, "door": door, "inside": inside, "solid": solid}, open(os.path.join(OUT, "egb-meta.json"), "w"))
+               "areas": {"int": [0, 0, 30, 20], "out": [35, 0, COLS - 35, ROWS]}, "door": door, "inside": inside, "solid": solid}, open(os.path.join(OUT, "egb-meta.json"), "w"))
     rooms = []
     for rid, nome, rect, ex in SALAS:
-        Rr = {"id": rid, "name": nome, "rect": dict(zip("xywh", rect)), "ambient": .16, "walls": runs(g, rect),
+        Rr = {"id": rid, "name": nome, "rect": dict(zip("xywh", rect)), "ambient": 0, "walls": runs(g, rect),
               "enemies": [dict(type=e[0], col=e[1], row=e[2], **({"elite": True} if len(e) > 3 else {})) for e in ex.get("enemies", [])],
               "decor": [{"type": "chest", "col": c, "row": r, "solid": True} for c, r in ex.get("chests", [])]}
         for k in ("final", "boss", "banner", "zoom"):
             if k in ex: Rr[k] = ex[k]
         x0, y0, w0, h0 = rect
+        ok = lambda c, r: not cel[r * 4 - 2:r * 4 + 6, c * 4 - 2:c * 4 + 6].any()
         for e in Rr["enemies"] + Rr["decor"]:
-            ok = lambda c, r: not cel[r * 4 - 2:r * 4 + 6, c * 4 - 2:c * 4 + 6].any()
             if not ok(e["col"], e["row"]):
                 best = min((abs(c - e["col"]) + abs(r - e["row"]), c, r) for r in range(y0 + 1, y0 + h0 - 1) for c in range(x0 + 1, x0 + w0 - 1) if ok(c, r))
                 e["col"], e["row"] = best[1], best[2]
         rooms.append(Rr)
-    sp = {"col": 57, "row": 56}
+    sp = {"col": 50, "row": 33}
     assert not cel[sp["row"] * 4 + 1:sp["row"] * 4 + 3, sp["col"] * 4 + 1:sp["col"] * 4 + 3].any(), "começo em parede"
-    lv = {"world": {"cols": COLS, "rows": ROWS}, "rooms": rooms, "corridors": [], "doors": portas(g), "spawn": sp}
+    lv = {"world": {"cols": COLS, "rows": ROWS}, "rooms": rooms, "corridors": CORREDORES, "doors": gates, "spawn": sp}
     json.dump(lv, open(os.path.join(ROOT, "scripts", "engrenagem_level.json"), "w"), ensure_ascii=False)
-    np.save(os.path.join(A, "grade.npy"), g)
-    v = can.copy(); d = ImageDraw.Draw(v, "RGBA")
-    for r in range(cel.shape[0]):
-        for c in range(cel.shape[1]):
-            if cel[r, c]: d.rectangle((c * CEL, r * CEL, (c + 1) * CEL - 1, (r + 1) * CEL - 1), (255, 0, 60, 90) if not g[r // 4, c // 4] else (255, 0, 60, 45))
-    for dd in lv["doors"]:
-        c, r = dd["col"], dd["row"]; ww, hh = (2, 1) if dd["orientation"] == "h" else (1, 2)
-        d.rectangle((c * K, r * K, (c + ww) * K, (r + hh) * K), outline=(0, 255, 255, 255), width=4)
-    v.resize((W // 2, H // 2)).save(os.path.join(A, "grade.png"))
-    np.save(os.path.join(A, "celulas.npy"), cel); v.save(os.path.join(A, "grade-cheia.png"))
-    print("sólidos finos", len(solid)); print("pedaços", len(have), "frente", len(front), "texturas", len(usados), "luzes", len(glow), "portas", len(lv["doors"]))
+    np.save(os.path.join(A, "celulas.npy"), cel)
+    print("sólidos finos", len(solid), "pedaços", len(have), "frente", len(front), "luzes", len(glow))
 
 
 if __name__ == "__main__":

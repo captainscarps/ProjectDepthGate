@@ -87,6 +87,10 @@ function __egGo(S, inside) {
     __egArea(S, S.player.x < 32 * 32);
     // colisão fina (p216.336): a base de cada objeto da pintura em retângulos de 8 px (os blocos de 32 px só cobrem o
     // que está todo fechado); entram no grupo de sólidos que herói e inimigos já respeitam
+    // grades de luta: na largura exata da passagem (arco da praça), no corredor entre as salas
+    for (const d of S.roomManager?.doors || []) { const q = d.def?.px; if (!q) continue;
+      const [x, y, w, h] = q; d.setPosition(x, y); d.setScale(w / 64, 1).setDepth(y + 40);
+      try { const b = d.body, T = S.physics.world.staticTree; b.setSize(w, h, !1); T?.remove?.(b); b.position.set(x - w / 2, y - h / 2); b.updateCenter?.(); T?.insert?.(b) } catch (e) {} }
     const G = S.dungeon?.solids;
     if (G) for (const [x, y, w, h] of M.solid || []) { const z = S.add.zone(x + w / 2, y + h / 2, w, h); S.physics.add.existing(z, !0); G.add(z) }
     const hint = S.add.text(M.door[0], M.door[1] - 58, "", { fontFamily: "'Courier New', monospace", fontSize: "8px", fontStyle: "bold", color: "#ffd98a", stroke: "#1a0e06", strokeThickness: 3, align: "center" }).setOrigin(.5, 1).setDepth(9e3).setAlpha(0);

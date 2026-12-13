@@ -99,7 +99,7 @@ function __dnEnter(H) {
 }
 
 /* ── Cidade das Engrenagens: Dan preso na fornalha, solto ao vencer o Golem ── */
-const __DN_SPOT = [26.5 * 32, 12.4 * 32];
+const __DN_SPOT = [26.5 * 32, 7.4 * 32];
 function __dnNeed(S, cb) {
   if (S.textures.exists("mk4b-dan")) return cb();
   try { const d = __HDEF.get("mk4b-dan"), L = S.load; if (!d) return cb(); __hBypass++;
