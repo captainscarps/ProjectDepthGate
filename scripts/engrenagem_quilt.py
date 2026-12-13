@@ -22,10 +22,10 @@ ZONAS = {"cob": {"cidade.png": [(770, 190, 1010, 420), (430, 380, 760, 480), (58
 def fontes(kind, P=56, frac=.93, files=("cidade.png", "fabrica-fora.png")):
     out = []
     for f in files:
-        Z = ZONAS[kind].get(f)
+        Z = ZONAS.get(kind, {}).get(f)
         if not Z: continue
         a = np.asarray(Image.open(os.path.join(A, f)).convert("RGB"))
-        m = _cls(a)[0 if kind == "cob" else 1].astype(np.uint8)
+        m = _cls(a)[0 if kind != "gra" else 1].astype(np.uint8)
         ii = cv2.integral(m); H, W = m.shape
         for y in range(0, H - P, 6):
             for x in range(0, W - P, 6):
@@ -34,7 +34,7 @@ def fontes(kind, P=56, frac=.93, files=("cidade.png", "fabrica-fora.png")):
                     w = a[y:y + P, x:x + P].astype(np.float32); lum = w.mean(-1)
                     rows, cols = np.convolve(lum.mean(1), np.ones(6) / 6, "valid"), np.convolve(lum.mean(0), np.ones(6) / 6, "valid")
                     med = np.median(lum)
-                    if kind == "cob" and (rows.min() < .72 * med or cols.min() < .72 * med or rows.max() > 1.3 * med): continue   # degrau, sombra ou poste
+                    if kind != "gra" and (rows.min() < .72 * med or cols.min() < .72 * med or rows.max() > 1.3 * med): continue   # degrau, sombra ou poste
                     out.append(w)
     return out
 

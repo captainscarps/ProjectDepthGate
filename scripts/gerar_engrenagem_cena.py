@@ -14,14 +14,10 @@ ESTILO = ("top-down steampunk town, detailed pixel art like a hand-painted RPG m
           "patches of green grass, bushes and grey rocks at the edges")
 REGRA = ("keep every building, road, rail track and object exactly where it is and the same size, the road stays clear and walkable, "
          "blend the ground so the cobblestones and grass flow naturally with no square seams, same pixel size, no text, no characters, no creatures")
-BLOCOS = {  # (x, y) da pintura → o que tem ali
- (1990, 1150): "an open city gate: the big wooden factory gate stands wide open, its two doors swung inward against the stone pillars, cobblestone road passing through it",
- (1664, 1250): "a street of steampunk workshops", (2176, 1250): "a cobblestone street square with crates and a street lamp",
- (2688, 1250): "steampunk furnace houses beside the street", (1664, 1580): "a boiler tank and a wooden warehouse beside the street",
- (2176, 1580): "a cobblestone road leading down to a stone arch", (2688, 1580): "a copper boiler and a steam machine beside the street",
- (3130, 300): "a railway freight yard: a brick freight shed with a ramp", (3640, 300): "a railway freight yard edge with grass and rocks",
- (3130, 760): "a railway freight yard with mine rails, a crane, coal carts and barrels", (3640, 760): "a railway freight yard with a water tank and coal piles",
- (3130, 1080): "the south end of a railway freight yard with rails, coal and crates", (3640, 1080): "the south end of a railway freight yard with grass",
+BLOCOS = {  # (x, y) da pintura (base.png atual) → o que tem ali; só as junções de caminho entre cena e área montada
+ (2351, 1792): "a cobblestone road coming down from the north joins the stone path that passes under a brass gear archway, forest on both sides",
+ (2205, 1050): "a cobblestone road leaves the open gate of a brick factory wall and continues south between forest and grass",
+ (3070, 330): "a cobblestone yard with a mine rail track crossing from west to east, forest on the north and south",
 }
 
 def main(sel):

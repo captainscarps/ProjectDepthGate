@@ -149,11 +149,29 @@ def chao(kind, w, h, seed):
     return Q.quilt(_src[kind], w, h, seed=seed) if kind == "cob" else Q.quilt(_src[kind], w, h, P=40, O=10, seed=seed)
 
 
+def casar(img, ref, f=.85):
+    """leva média e contraste de cada canal de img para os de ref (o chão montado fica com a luz da cena ao lado)"""
+    a = img.astype(np.float32); r = ref.reshape(-1, 3).astype(np.float32)
+    m0, s0 = a.reshape(-1, 3).mean(0), a.reshape(-1, 3).std(0) + 1e-3
+    out = (a - m0) / s0 * (s0 + (r.std(0) - s0) * f) + m0 + (r.mean(0) - m0) * f
+    return out.clip(0, 255).astype(np.uint8)
+
+
+def ref_cena(k, boxes):
+    a = np.asarray(cena_img(k).convert("RGB"))
+    return np.concatenate([a[y0:y1, x0:x1].reshape(-1, 3) for x0, y0, x1, y1 in boxes])
+
+
+REF_COB = lambda: np.concatenate([ref_cena("city", [(790, 0, 900, 120), (780, 260, 1000, 400)]), ref_cena("ext", [(660, 930, 800, 1020), (780, 520, 990, 590)])])
+REF_GRA = lambda: ref_cena("city", [(0, 600, 90, 700), (40, 430, 120, 480)])
+
+
 def juntar(cob, gra, mask, seed):
     """mask (px, 1 = calçada) → borda irregular com contorno escuro e a grama passando um pouco por cima"""
     rs = np.random.RandomState(seed); h, w = mask.shape
-    nz = cv2.resize(rs.rand(h // 10 + 2, w // 10 + 2).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
-    m = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 7) + (nz - .5) * .35
+    nz = cv2.resize(rs.rand(h // 10 + 2, w // 10 + 2).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) * .5 \
+       + cv2.resize(rs.rand(h // 45 + 2, w // 45 + 2).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) * .5
+    m = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 16) + (nz - .5) * .55
     m = (m > .5).astype(np.uint8)
     m = cv2.resize(cv2.resize(m, (w // 2, h // 2), interpolation=cv2.INTER_NEAREST), (w, h), interpolation=cv2.INTER_NEAREST)
     out = np.where(m[..., None] > 0, cob, gra).astype(np.float32)
@@ -231,11 +249,17 @@ def montar_rua(M):
     # estrada com a largura do portão da fábrica (176 px) e do vão do arco da praça; largo no meio
     for yy in range(Hp):
         t = yy / Hp
-        cx = 730 if yy < 230 else (770 if yy < 560 else 770 + (yy - 560) / (Hp - 560) * 100)
-        hw = 95 if yy < Hp - 140 else 95 - (yy - (Hp - 140)) / 140 * 30      # afunila até o vão do arco
+        cx = 730 if yy < 230 else (770 if yy < 560 else 770 - (yy - 560) / (Hp - 560) * 14)
+        hw = 95 if yy < Hp - 160 else 95 - (yy - (Hp - 160)) / 160 * 27      # afunila até a calçada da praça (689–824)
         mk[yy, int(cx - hw):int(cx + hw)] = 1
     cv2.ellipse(mk, (770, 395), (560, 165), 0, 0, 360, 1, -1)
-    cob = chao("cob", Wp, Hp, 21); gra = chao("gra", Wp, Hp, 22)
+    cob = casar(chao("cob", Wp, Hp, 21), REF_COB()); gra = (chao("gra", Wp, Hp, 22) * .88).astype(np.uint8)
+    # perto da praça o calçamento é o de pedras irregulares do vão do arco (mesma pedra de quem chega da cidade)
+    Q.ZONAS["arco"] = {"cidade.png": [(796, 120, 900, 240), (800, 255, 990, 420)]}
+    arco = casar(Q.quilt(Q.fontes("arco", P=40, frac=.9) or _src["cob"], Wp, 260, P=40, O=10, seed=24), REF_COB(), .5)
+    rs = np.random.RandomState(25); t = np.linspace(0, 1, 260)[:, None]
+    wm = ((t + (cv2.resize(rs.rand(24, Wp // 12).astype(np.float32), (Wp, 260)) - .5) * .5) > .45).astype(np.float32)[..., None]
+    cob[Hp - 260:] = (cob[Hp - 260:] * (1 - wm) + arco * wm).astype(np.uint8)
     M.can.paste(Image.fromarray(juntar(cob, gra, mk, 23)), (X0, Y0))
     walk = cv2.resize(mk.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) > .55
     M.g[y0:y0 + h, x0:x0 + w] = 1 - walk
@@ -243,7 +267,7 @@ def montar_rua(M):
     L = lambda c, r: (X0 + c * K, Y0 + r * K)
     # casas e oficinas viradas para o largo (bases na beirada do largo)
     for (k, i, c, r, sc, fl) in [("A", 1, 3.0, 5.0, 1.25, False), ("B", 3, 7.6, 5.0, 1.15, False), ("B", 1, 22.4, 5.0, 1.1, False), ("B", 2, 26.9, 5.0, 1.05, False),
-                                 ("B", 36, 3.0, 14.6, 1.0, False), ("B", 5, 7.8, 14.6, 1.15, False), ("A", 8, 22.6, 14.6, 1.3, False), ("C", 3, 27.0, 14.6, .85, False)]:
+                                 ("A", 8, 22.6, 14.6, 1.3, False), ("C", 3, 27.0, 14.6, .85, False)]:
         M.objeto(k, i, *L(c, r), sc=sc, flip=fl, pe=(.86, .42))
     for c, r, i, fl in [(11.2, 3.6, 63, False), (17.2, 3.6, 64, True), (10.6, 11.0, 64, False), (19.6, 11.0, 63, True)]:
         M.objeto("B", i, *L(c, r), sc=1.05, flip=fl, pe=(.4, .1))
@@ -262,7 +286,9 @@ def montar_trilhos(M):
     mk[560:690, 900:Wp] = 1                                            # o trilho sai pelo leste
     cv2.rectangle(mk, (40, 300), (900, 1100), 1, -1)
     cv2.rectangle(mk, (560, 120), (900, 300), 1, -1)                   # rampa até o galpão
-    cob = chao("cob", Wp, Hp, 31); gra = chao("gra", Wp, Hp, 32)
+    Q.ZONAS["fab"] = {"fabrica-fora.png": [(1180, 470, 1536, 590), (1180, 650, 1536, 700), (760, 500, 990, 590)]}
+    cob = casar(Q.quilt(Q.fontes("fab", P=40, frac=.85, files=("fabrica-fora.png",)), Wp, Hp, P=40, O=10, seed=31),
+                ref_cena("ext", [(1180, 470, 1536, 590), (1180, 650, 1536, 690)]), .9); gra = (chao("gra", Wp, Hp, 32) * .88).astype(np.uint8)
     M.can.paste(Image.fromarray(juntar(cob, gra, mk, 33)), (X0, Y0))
     walk = cv2.resize(mk.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) > .55
     M.g[y0:y0 + h, x0:x0 + w] = 1 - walk
@@ -272,7 +298,6 @@ def montar_trilhos(M):
     fenda(M.can, 1 - M.g, *FENDAS[3])
     L = lambda c, r: (X0 + c * K, Y0 + r * K)
     M.objeto("B", 5, *L(14.3, 5.6), sc=1.35, pe=(.86, .4))             # galpão
-    M.objeto("B", 23, *L(5.0, 10.8), sc=1.0, pe=(.35, .18))            # guindaste
     M.objeto("B", 36, *L(4.0, 21.2), sc=1.05, pe=(.85, .4))            # tanque
     for c, r in [(11.0, 19.6), (12.3, 19.9), (11.6, 20.4)]: M.objeto("C", 46, *L(c, r), sc=1.2, pe=(.6, .3))
     for c, r, k, i in [(15.4, 10.6, "B", 75), (16.6, 10.6, "B", 74), (1.9, 7.0, "B", 91), (8.6, 17.0, "B", 72), (15.6, 20.6, "C", 41), (3.5, 15.2, "A", 16)]:
@@ -292,7 +317,7 @@ def borda(M, area, seed, mk=None):
             tx, ty = (cc + .5) * K, (rr + .9) * K
             if any(fx - im.width / 2 - 30 < tx < fx + im.width / 2 + 30 and fy - im.height - 10 < ty < fy + 60 for fx, fy, im, _ in M.front): continue
             if r.random() < .45:
-                k, i = r.choice([("A", 18), ("A", 18), ("A", 21), ("A", 22), ("A", 18)])
+                k, i = r.choice([("A", 18), ("A", 18), ("A", 22), ("A", 18), ("A", 22), ("A", 21)])
                 M.objeto(k, i, (cc + r.uniform(.3, .7)) * K, (rr + r.uniform(.8, 1.0)) * K, sc=r.choice([.8, .9]), flip=r.random() < .5, pe=None)
             elif r.random() < .35:
                 k, i = r.choice([("A", 24), ("A", 26), ("A", 23), ("A", 29)])
@@ -310,6 +335,37 @@ def emenda_suave(M):
             x = px(k); y0, y1 = px(a0), px(b0)
             a[y0:y1, x - 3:x + 3] = cv2.GaussianBlur(a[y0:y1, x - 6:x + 6], (5, 1), 0)[:, 3:9]
     M.can = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def ponte(M, sx0, sx1, linha, lado, prof=150, seed=0):
+    """junção de caminho: espelha o calçamento da cena (lado = +1 cena embaixo, -1 cena em cima) por cima da área
+    montada e mistura com borda irregular — o caminho continua sem linha reta"""
+    a = np.asarray(M.can).astype(np.float32); rs = np.random.RandomState(seed)
+    if lado > 0: faixa = a[linha:linha + prof, sx0:sx1][::-1]; dst = (linha - prof, linha)
+    else: faixa = a[linha - prof:linha, sx0:sx1][::-1]; dst = (linha, linha + prof)
+    h, w = faixa.shape[:2]
+    t = np.linspace(1, 0, h)[:, None] if lado > 0 else np.linspace(0, 1, h)[:, None]   # 1 = colado na cena
+    t = t[::-1] if lado > 0 else t[::-1]
+    nz = cv2.resize(rs.rand(h // 12 + 2, w // 12 + 2).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+    wgt = ((t + (nz - .5) * .5) > .5).astype(np.float32)
+    wgt = cv2.resize(cv2.resize(wgt, (w // 2, h // 2), interpolation=cv2.INTER_NEAREST), (w, h), interpolation=cv2.INTER_NEAREST)
+    edge = np.abs(np.arange(w) - w / 2) / (w / 2); wgt *= (edge < .92)[None, :]
+    a[dst[0]:dst[1], sx0:sx1] = a[dst[0]:dst[1], sx0:sx1] * (1 - wgt[..., None]) + faixa * wgt[..., None]
+    M.can = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def mata(M, linha_px, x0, x1, livres, seed, horizontal=True):
+    """faixa densa de árvores e arbustos por cima da costura (fora do caminho), em três fileiras desencontradas"""
+    r = random.Random(seed)
+    for fila, (dy, step) in enumerate([(-1.7, .62), (-.7, .55), (.35, .7)]):
+        t = x0 + r.uniform(0, step * K)
+        while t < x1:
+            if not any(a - 40 < t < b + 40 for a, b in livres):
+                k, i = r.choice([("A", 18), ("A", 18), ("A", 22), ("A", 18), ("A", 24), ("A", 26), ("A", 18), ("A", 22)] + ([("A", 21)] if r.random() < .25 else []))
+                sc = r.uniform(.78, .95) if i in (18, 21, 22) else .95
+                xx, yy = (t, linha_px + dy * K + r.uniform(-10, 10)) if horizontal else (linha_px + dy * K + r.uniform(-10, 10), t)
+                M.objeto(k, i, xx, yy, sc=round(sc, 2), flip=r.random() < .5, pe=None)
+            t += step * K * r.uniform(.8, 1.2)
 
 
 def costuras(M):
@@ -404,7 +460,45 @@ def main():
     montar_rua(M); montar_trilhos(M)
     for f in FENDAS[1:3] + FENDAS[4:]: fenda(M.can, 1 - M.g, *f)
     frente_cenas(M)
-    emenda_suave(M); borda(M, RUA, 6); borda(M, TRI, 12); costuras(M)
+    # caminhos atravessando as costuras sem linha reta (o calçamento da cena continua dentro da área montada)
+    # praça → rua: a cor da estrada vai virando a da calçada da cena (sombreada pelas árvores) até a costura,
+    # e as pedras da cena sobem um pouco por cima, com borda irregular
+    a = np.asarray(M.can.convert("RGB")).astype(np.float32); y, xa, xb = px(40), px(35) + 640, px(35) + 990
+    ref = a[y + 2:y + 34, px(35) + 700:px(35) + 930].reshape(-1, 3)
+    D = 320; reg = a[y - D:y, xa:xb]; flat = reg.reshape(-1, 3)
+    m0, s0 = flat.mean(0), flat.std(0) + 1e-3; tgt = (reg - m0) / s0 * ref.std(0) + ref.mean(0)
+    wgt = (np.linspace(0, 1, D) ** 1.6)[:, None, None]
+    a[y - D:y, xa:xb] = reg * (1 - wgt) + tgt * wgt
+    # a cena tem uma linha escura na borda de cima: no caminho, troca as primeiras linhas por pedras de logo abaixo
+    pa, pb = px(35) + 684, px(35) + 812
+    a[y:y + 14, pa:pb] = a[y + 22:y + 36, pa:pb]
+    # as pedras da cena sobem por cima da estrada, com borda de cima irregular em pedra inteira (sem pontilhado)
+    D2 = 70; src = a[y + 14:y + 14 + D2, pa:pb][::-1]; wd = pb - pa; rs = np.random.RandomState(7)
+    top = cv2.resize(rs.rand(1, wd // 22 + 2).astype(np.float32), (wd, 1), interpolation=cv2.INTER_CUBIC)[0] * 46 + 8
+    msk = (np.arange(D2)[:, None] >= top[None, :]).astype(np.float32)
+    msk = cv2.morphologyEx(msk, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))[..., None]
+    a[y - D2:y, pa:pb] = a[y - D2:y, pa:pb] * (1 - msk) + src[::-1][::-1] * msk
+    edge = (cv2.dilate(msk[..., 0], np.ones((3, 3), np.uint8)) - msk[..., 0]) > 0
+    a[y - D2:y, pa:pb][edge] *= .6
+    M.can = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    ponte(M, px(35) + 640, px(35) + 820, px(25), -1, 150, 2)                 # portão da fábrica → rua
+    a = np.asarray(M.can.convert("RGB")).astype(np.float32); y0, y1, xs, D = px(5) + 455, px(5) + 700, px(65), 240   # pátio → trilhos
+    fx = a[y0:y1, xs - D:xs][:, ::-1]; h = y1 - y0; rs = np.random.RandomState(3)
+    nz = cv2.resize(rs.rand(h // 40 + 2, D // 40 + 2).astype(np.float32), (D, h), interpolation=cv2.INTER_CUBIC)
+    nz = nz + cv2.resize(rs.rand(h // 10 + 2, D // 10 + 2).astype(np.float32), (D, h), interpolation=cv2.INTER_CUBIC) * .3
+    t = np.linspace(1, 0, D)[None, :]
+    ww = ((t + (nz - .65) * .45) > .45).astype(np.float32)
+    ww = cv2.morphologyEx(ww, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)); ww = cv2.morphologyEx(ww, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    ww = cv2.resize(cv2.resize(ww, (D // 2, h // 2), interpolation=cv2.INTER_NEAREST), (D, h), interpolation=cv2.INTER_NEAREST)
+    ww *= (np.abs(np.arange(h) - h / 2) / (h / 2) < .9)[:, None]
+    a[y0:y1, xs:xs + D] = a[y0:y1, xs:xs + D] * (1 - ww[..., None]) + fx * ww[..., None]
+    M.can = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    M.can = M.can.convert("RGBA"); tr = trilho(px(20)); M.can.alpha_composite(tr, (px(65), px(5) + 590))  # o trilho por cima da ponte
+    emenda_suave(M)
+    mata(M, px(40), px(35), px(65), [(px(35) + 700, px(35) + 930)], 41)
+    mata(M, px(25), px(35), px(65), [(px(35) + 630, px(35) + 830)], 42)
+    mata(M, px(65), px(5), px(5) + 440, [], 43, horizontal=False); mata(M, px(65), px(5) + 720, px(30), [], 44, horizontal=False)
+    borda(M, RUA, 6); borda(M, TRI, 12)
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, "egb-*.png")) + glob.glob(os.path.join(OUT, "egf-*.png")): os.remove(f)
     # peças da frente: as que não estão em cima de chão andável perto também entram na pintura (sem custo no jogo)

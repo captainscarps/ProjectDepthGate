@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.334",
+   "data": "13/12/2026",
+   "titulo": "Cidade das Engrenagens sem emendas",
+   "linhas": [
+    "As ruas entre a praça, a fábrica e o pátio dos trilhos agora continuam o calçamento das cenas, sem a linha reta de divisão.",
+    "O Pátio dos Trilhos usa a mesma pedra da fábrica, e as cores do chão combinam com as áreas vizinhas.",
+    "Mata mais natural cobrindo as bordas entre as áreas."
+   ]
+  },
+  {
    "v": "p216.333",
    "data": "13/12/2026",
    "titulo": "Cidade das Engrenagens com acabamento",

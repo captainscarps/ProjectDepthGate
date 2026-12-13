@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.333 · cache ded-web-v6.41.8-engrenagens2)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.334 · cache ded-web-v6.41.9-engrenagens3)
+
+P216.334 — CIDADE DAS ENGRENAGENS: EMENDAS ENTRE AS CENAS
+• Cor do chão montado casada com a cena vizinha (casar(): média e contraste por canal).
+• Pátio dos Trilhos com a pedra da própria fábrica (zona "fab" do engrenagem_quilt.py), não a da praça.
+• Junções de caminho sem linha reta: praça→rua (as pedras da cena sobem com borda irregular, sem a linha escura de
+  borda da cena; a estrada afunila até a largura da calçada do arco), portão→rua (ponte), pátio→trilhos (calçada da
+  fábrica espelhada com borda orgânica, trilho por cima).
+• Costuras cobertas por mata em três fileiras desencontradas (mata()), menos árvores laranja; borda calçada/grama mais
+  orgânica (ruído em duas escalas). Guindaste repetido do pátio dos trilhos removido.
+• PixelLab testado em 2 blocos de junção (50 gerações): inventava trilho e árvores no caminho; não usado.
 
 P216.333 — CIDADE DAS ENGRENAGENS REFEITA (ACABAMENTO, ESCALA, PASSAR POR TRÁS)
 • Escala 0,625 (1 bloco = 51,2 px da arte, cena = 30×20 blocos): o herói fica maior em relação ao cenário. Mundo 85×60.
