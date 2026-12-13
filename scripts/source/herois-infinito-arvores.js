@@ -145,6 +145,7 @@ function __hiAfterCast(S, Y, d) {
   if (!basic) m *= 1 + .12 * (__hiR(S, "sa_peso") + __hiR(S, "ta_torque"));
   if (__hiFury(S)) m *= 1 + .1 * __hiR(S, "sa_furia");
   m *= Math.pow(1.12, __hiR(S, "sa_n1") + __hiR(S, "ta_n1"));
+  if (S.__hiExoOn) m *= 1.2;                              // exoesqueleto: 20% mais forte que o herói
   if (o.critical) m *= Math.pow(1.15, __hiR(S, "sa_n2") + __hiR(S, "ta_n2"));
   if (m !== 1 && typeof o.amount === "number") o = { ...o, amount: Math.max(1, Math.round(o.amount * m)) };
   const r = A0.call(this, o);
@@ -165,6 +166,11 @@ function __hiAfterCast(S, Y, d) {
   const S = this.scene;
   if (this !== S?.player || !__hiMine(S.classDef?.id) || this.dead || this.invuln > 0) return T0.apply(this, arguments);
   const now = S.time.now, P = this;
+  if (S.__hiExoOn && (S.__dnExoHp ?? 0) > 0) {   // exoesqueleto: a barra dele recebe o dano; o Dan só se machuca quando ela quebra
+    const d = typeof i === "number" ? i : 1; S.__dnExoHp -= d; P.invuln = Math.max(P.invuln, .35);
+    try { S.effects.floatText(P.x, P.y - 40, String(Math.round(d)), "#c8c8d0", 9); __dnSparks(S, P.x, P.y - 24, 6, [0xd8d8d8, 0xffd27a]); S.playerVisual?.mk2?.setTint?.(0xffb0b0); S.time.delayedCall(90, () => S.playerVisual?.mk2?.clearTint?.()) } catch (e) {}
+    if (S.__dnExoHp <= 0) { try { S.effects.floatText(P.x, P.y - 56, __hiL("EXOESQUELETO DESTRUÍDO!", "EXOSKELETON DESTROYED!", "¡EXOESQUELETO DESTRUIDO!"), "#ff9a5a", 11); __dnSparks(S, P.x, P.y - 30, 30, [0xffd27a, 0x888888, 0xff6a3a]); S.cameraSys?.shake?.(.008, 200) } catch (e) {} S.__dnExoEnd?.() }
+    return !1 }
   if (S.__hiBlk && now < S.__hiBlk.until) {     // Bloqueio de Âncora
     S.__hiBlk = null; const e = __etNearest(S, P, 140);
     S.effects.floatText(P.x, P.y - 30, __hiL("BLOQUEADO!", "BLOCKED!", "¡BLOQUEADO!"), "#ffffff", 13); __etFlash(S, P.x, P.y - 8, 0xffffff, 46); S.cameraSys?.shake?.(.006, 120);

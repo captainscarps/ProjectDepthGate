@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.325",
+   "data": "13/12/2026",
+   "titulo": "Exoesqueleto do Dan refeito",
+   "linhas": [
+    "O exoesqueleto ganhou arte nova, mais nítida, com o Dan careca de barba preta no comando, e anda em todas as direções.",
+    "O exoesqueleto agora tem barra de vida própria: o Dan só leva dano quando ela quebra. Os socos têm 20% a mais de força que o herói.",
+    "O constructo não desliza mais: anda com a animação certa."
+   ]
+  },
+  {
    "v": "p216.324",
    "data": "13/12/2026",
    "titulo": "Barco novo no prólogo",

@@ -71,7 +71,7 @@ const __HI_AB = {
   DN_VAPOR: [{ type: "aoe-self", damageType: "physical", cost: 20, cooldown: 8, damageMult: 1.5, radius: 92, dashImpulse: 0, novaColor: 0xf0f0f0, icon: "icon-dan-ab-vapor", sound: "sfx-rogue-smoke" },
     ["Onda de Vapor", "Steam Burst", "Onda de Vapor"], ["Solta uma rajada de vapor escaldante em volta, empurrando e ferindo todos.", "Releases a scalding steam burst around you, pushing and hurting everyone.", "Suelta una ráfaga de vapor hirviente alrededor, empujando e hiriendo a todos."]],
   DN_EXO: [{ type: "dn-exo", cost: 30, cooldown: 35, icon: "icon-dan-ab-exo", sound: "sfx-warrior-iron-skin" },
-    ["Exoesqueleto", "Exoskeleton", "Exoesqueleto"], [`Gasta ${__HI_EXO} de sucata: entra no exoesqueleto por 20 s — só socos, muito mais dano e defesa. Sucata vem de desmontar armas e armaduras na mochila.`, `Spends ${__HI_EXO} scrap: pilots the exoskeleton for 20 s — punches only, much more damage and defense. Scrap comes from dismantling weapons and armor in the backpack.`, `Gasta ${__HI_EXO} de chatarra: pilota el exoesqueleto 20 s — solo puñetazos, mucho más daño y defensa. La chatarra sale de desmontar armas y armaduras en la mochila.`]],
+    ["Exoesqueleto", "Exoskeleton", "Exoesqueleto"], [`Gasta ${__HI_EXO} de sucata: entra no exoesqueleto por 20 s — socos com 20% a mais de força. O exo tem barra de vida própria: o Dan só se machuca quando ela quebra. Sucata vem de desmontar armas e armaduras na mochila.`, `Spends ${__HI_EXO} scrap: pilots the exoskeleton for 20 s — punches with 20% more power. The exo has its own health bar: Dan is only hurt once it breaks. Scrap comes from dismantling weapons and armor in the backpack.`, `Gasta ${__HI_EXO} de chatarra: pilota el exoesqueleto 20 s — puñetazos con un 20% más de fuerza. El exo tiene su propia barra de vida: Dan solo recibe daño cuando se rompe. La chatarra sale de desmontar armas y armaduras en la mochila.`]],
 };
 for (const [id, [o, n, d]] of Object.entries(__HI_AB)) {
   Ye[id] = { id, ...o, get name() { return __hiL(...n) }, get desc() { return __hiL(...d) } };
@@ -374,7 +374,7 @@ function __dnConstructTick(S, c, dt) {
   let tx = P.x - 30, ty = P.y + 6; if (c.tgt) { tx = c.tgt.x - Math.sign(c.tgt.x - c.x || 1) * 22; ty = c.tgt.y }
   const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy), sp = 105;
   const punching = c.spr.anims.currentAnim?.key === "dan-constructo-soca" && c.spr.anims.isPlaying;
-  if (d > 6 && !punching) { c.x += dx / d * Math.min(d, sp * dt); c.y += dy / d * Math.min(d, sp * dt); c.spr.anims.currentAnim?.key !== "dan-constructo-anda" && c.spr.play("dan-constructo-anda") }
+  if (d > 6 && !punching) { c.x += dx / d * Math.min(d, sp * dt); c.y += dy / d * Math.min(d, sp * dt); (c.spr.anims.currentAnim?.key !== "dan-constructo-anda" || !c.spr.anims.isPlaying) && c.spr.play("dan-constructo-anda", !0) }
   else if (!punching && !c.tgt) c.spr.anims.stop();
   Math.abs(dx) > 2 && c.spr.setFlipX(dx < 0);
   c.cd -= dt;
@@ -392,13 +392,16 @@ function __dnExo(S) {
   S.__dnExoEnd?.();
   const tot = st.total, dur = 20 + (__hiR(S, "td_bunker2") ? 10 : 0);
   const mark = () => { const b = st.buffs?.[st.buffs.length - 1]; b && (b.__dnExo = !0) };
-  try { st.addBuff("damage", Math.max(2, Math.round((tot?.damage ?? 2) * .8)), dur); mark(); st.addBuff("defense", 6, dur); mark() } catch (e) {}
   S.__hiExoOn = !0; v.setSkin?.({ sheet: "mk4b-dan-exo" });
+  /* p216.325: o exo tem a barra de vida dele (igual à vida máxima do herói): o dano vai para ela e o Dan só se machuca
+     depois que ela quebra. Força: +20% sobre o herói (herois-infinito-arvores.js, dano causado). */
+  S.__dnExoMax = S.__dnExoHp = Math.max(1, Math.round(P.maxHp)); S.__dnExoBar?.destroy(); S.__dnExoBar = S.add.graphics().setDepth(9500);
   __dnSteam(S, P.x, P.y - 10, 26, 60); __dnSparks(S, P.x, P.y - 30, 30); S.effects?.shockwaveRing?.(P.x, P.y, 46);
   try { S.cameraSys?.shake?.(.006, 200); S.effects.floatText(P.x, P.y - 70, __hiL("EXOESQUELETO!", "EXOSKELETON!", "¡EXOESQUELETO!"), "#ffd27a", 11) } catch (e) {}
-  const until = S.time.now + dur * 1e3, tk = () => { S.time.now >= until && S.__dnExoEnd?.() };
+  const until = S.time.now + dur * 1e3, tk = () => { if (S.time.now >= until) return S.__dnExoEnd?.();
+    const g = S.__dnExoBar; if (g && P.active) { const m = S.playerVisual?.mk2, h = m ? m.displayHeight : 60; __dnHpBar(g, P.x, P.y - h * .78 - 8, 34, S.__dnExoHp / S.__dnExoMax) } };
   S.events.on("update", tk);
-  S.__dnExoEnd = () => { S.events.off("update", tk); S.__dnExoEnd = null; S.__hiExoOn = !1; st.buffs && (st.buffs = st.buffs.filter(b => !b.__dnExo)); st.recompute?.();
+  S.__dnExoEnd = () => { S.events.off("update", tk); S.__dnExoEnd = null; S.__hiExoOn = !1; S.__dnExoHp = 0; S.__dnExoBar?.destroy(); S.__dnExoBar = null; st.buffs && (st.buffs = st.buffs.filter(b => !b.__dnExo)); st.recompute?.();
     v.setSkin?.({ sheet: S.textures.exists(__hiSkinKey("DAN")) ? __hiSkinKey("DAN") : "mk4b-dan-t0" }); P.active && (__dnSteam(S, P.x, P.y - 10, 16, 40), __dnSparks(S, P.x, P.y - 20, 14)) };
   return !0;
 }

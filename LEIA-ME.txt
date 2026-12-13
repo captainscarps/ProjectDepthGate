@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.324 · cache ded-web-v6.40.9-barco-topo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.325 · cache ded-web-v6.41.0-exo-novo)
+
+P216.325 — EXOESQUELETO NOVO DO DAN (TODAS AS DIREÇÕES, PILOTO CERTO) E CONSTRUCTO SEM DESLIZAR
+• Arte: gerar_dan_exo2.py (PixelLab: edit-images-v2 troca o piloto antigo de cabelo branco pelo Dan careca de barba
+  preta; generate-8-rotations-v3; animate-with-skeleton-v3 para andar de perfil/frente/costas/diagonais, soco e parado).
+  build_dan_exo.py monta dan-exo-{body,dirs,sk}.png em quadros de 128 (nítido), tira o contorno vermelho da IA.
+• Exo: barra de vida própria (= vida máxima do herói) acima dele; todo dano vai para ela e o Dan só se machuca depois
+  que ela quebra (aí o exo acaba). Força +20% sobre o herói (antes: +80% de dano e +6 de defesa).
+• Constructo: volta a tocar a animação de andar quando ela tinha parado (antes deslizava).
 
 P216.324 — BARCO VISTO DE CIMA, UM SPRITE SÓ
 • Arte nova do barco (do Rafael), vista de cima: assets/pixel-art/barco/barco-topo.png (build_barco_topo.py tira o fundo
