@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.338",
+   "data": "13/12/2026",
+   "titulo": "Cidade das Engrenagens sem corte no meio",
+   "linhas": [
+    "A divisa entre o pátio da fábrica e a praça virou uma faixa de mata contínua: só a estrada do portão ao arco atravessa."
+   ]
+  },
+  {
    "v": "p216.337",
    "data": "13/12/2026",
    "titulo": "Cidade das Engrenagens refeita",

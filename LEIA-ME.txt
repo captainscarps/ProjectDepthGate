@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.337 · cache ded-web-v6.42.2-engrenagens-cenas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.338 · cache ded-web-v6.42.3-engrenagens-divisa)
+
+P216.338 — CIDADE DAS ENGRENAGENS: DIVISA ENTRE A FÁBRICA E A PRAÇA
+• As duas cenas não foram desenhadas para se tocar (calçada larga da fábrica batendo na mata da praça). Duas fileiras
+  desencontradas das árvores da própria folha da cidade (A18) cobrem a calçada da frente do muro e a linha da costura;
+  arbustos rentes à estrada. Só a estrada do portão ao arco fica livre. Área não andável (colisão igual).
 
 P216.337 — CIDADE DAS ENGRENAGENS SÓ COM AS TRÊS CENAS
 • Saíram a Rua das Caldeiras e o Pátio dos Trilhos montados (árvores soltas, manchas retas, partes pretas). A fábrica

@@ -551,6 +551,20 @@ def main():
         if d > 0: a[y:y + d, x] = a[y - 1:y - 1 - d:-1, x]
         a[yb[k]:yb[k] + 2, x] = (a[yb[k]:yb[k] + 2, x].astype(np.float32) * .5).astype(np.uint8)
     M.can = Image.fromarray(a).convert("RGBA")
+    # mata por cima da divisa: as duas cenas não foram desenhadas para se tocar, então uma fileira de árvores e
+    # arbustos da folha da cidade (as mesmas árvores da praça) cobre a calçada da frente do muro e a linha da costura;
+    # só a estrada do portão ao arco fica livre
+    r = random.Random(23); X0 = px(35); livre = (X0 + 640, X0 + 885)
+    for base_dy, xs, esc in [(-26, range(170, 1660, 82), (.78, .9)), (14, range(130, 1690, 96), (.82, .95))]:
+        for x in xs:
+            x = X0 + x + r.uniform(-18, 18)
+            if livre[0] < x < livre[1]: continue
+            if base_dy > 0 and (X0 + 220 < x < X0 + 350 or X0 + 1150 < x < X0 + 1340): continue   # chaminés e moinho da praça
+            k, i = "A", 18
+            M.objeto(k, i, x, 1024 + base_dy + r.uniform(-6, 6), sc=round(r.uniform(*esc), 2), flip=r.random() < .5, pe=None, front=False)
+    for x in list(range(560, 640, 34)) + list(range(935, 1015, 34)):                 # arbustos rentes à estrada
+        k, i = r.choice([("A", 24), ("A", 26), ("A", 23)])
+        M.objeto(k, i, X0 + x, 1024 + 30 + r.uniform(-4, 4), sc=.9, flip=r.random() < .5, pe=None, front=False)
     # colisão (andável por cena) antes das fendas, para a fenda só correr no chão
     Wm0 = np.zeros((H, W), np.uint8)
     for k, (_, X, Y) in CENAS.items():
