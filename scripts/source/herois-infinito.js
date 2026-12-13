@@ -8,7 +8,7 @@
      do Corvo do Mar de primeira, sem morrer (depthgate:scarps, vale para todos os espaços; quem já tinha terminado a
      missão em qualquer save ganha na hora). Teste: window.__scarpsLiberar().
    • Dan: Vapor (se recupera sozinho); torretas (até 2), constructo (15 s), onda de vapor, exoesqueleto (gasta sucata);
-     DESMONTAR na mochila vira sucata; forja sem martelo. Já liberado. Nível 1: Chave Certeira ou Bomba de
+     DESMONTAR na mochila vira sucata; forja sem martelo. Liberado ao salvá-lo na Cidade das Engrenagens (p216.335). Nível 1: Chave Certeira ou Bomba de
      Engrenagem (p216.320: planta até 3 bombas de pavio 1,5 s; dan-bomba.png, gerar_dan_bomba.py).
    • Saves das versões p216.311–317 (que usavam a vaga de outro herói) são convertidos na primeira abertura. */
 const __HI = { C: ["SCARPS", "DAN"], low: { SCARPS: "scarps", DAN: "dan" } };
@@ -208,6 +208,20 @@ vi.SCARPS = "sc_ancora"; vi.DAN = "tool_wrench";
     list = (list || []).map(e => { if (!e) return e; const w = String(e.who || "").toLowerCase(), nm = String(e.name || "").toUpperCase().trim();
       return (!w && (e.isHero || nm === "HERÓI" || nm === "HEROI" || nm === "HERO" || nm === nm0)) ? { ...e, who: me } : e }) } } catch (e) {}
   return D0.call(this, S, list, done) }}
+
+/* ══ Dan: desbloqueio (p216.335) — liberado ao salvar o engenheiro na Cidade das Engrenagens (missao-dan.js).
+   Quem já tinha um save do Infinito com o Dan continua com ele. ══ */
+const __DN_KEY = "depthgate:dan";
+const __dnLib = () => { try { return localStorage.getItem(__DN_KEY) === "1" } catch (e) { return !1 } };
+window.__danLiberar = () => { try { localStorage.setItem(__DN_KEY, "1") } catch (e) {} };
+function __dnRetro() {
+  if (__dnLib()) return !0;
+  try { for (const k of Object.keys(localStorage)) { if (!k.startsWith("depthgate:")) continue; const v = localStorage.getItem(k);
+    if (v && v.length < 3e6 && /"classId":"DAN"/.test(v)) { window.__danLiberar(); return !0 } } } catch (e) {}
+  return !1;
+}
+try { __dnRetro() } catch (e) {}
+const __hiLock = c => (c === "SCARPS" && !__scLib()) || (c === "DAN" && !__dnLib());
 
 /* ══ Capitão Scarps: desbloqueio, papagaio e ouro ══ */
 const __SC_KEY = "depthgate:scarps", __SC_FAIL = sl => "depthgate:scarps:falhou:" + sl;
@@ -654,7 +668,7 @@ function __dnRebuild(C, it, kind) {
 {const C0 = Cd.prototype.close; C0 && (Cd.prototype.close = function () { __dnOfClose(this); return C0.apply(this, arguments) })}
 
 /* ══ Tela de escolha do Infinito: os dois entram no fim da lista ══ */
-{const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : c === "DAN" ? !0 : K0.apply(this, arguments) }}
+{const K0 = Ki; Ki = function (c) { return c === "SCARPS" ? __scLib() : c === "DAN" ? __dnLib() : K0.apply(this, arguments) }}
 {const C0 = bl.prototype.create; bl.prototype.create = function () {
   const en = this.game.registry.get("mode") === "endless";
   try { __scRetro() } catch (e) {}
@@ -666,18 +680,18 @@ function __dnRebuild(C, it, kind) {
 {const R0 = bl.prototype.refreshDetails; bl.prototype.refreshDetails = function () {
   const r = R0.apply(this, arguments);
   try { const c = fe[this.selected]; if (__hiMine(c)) {
-    const lk = c === "SCARPS" && !__scLib();
-    this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
+    const lk = __hiLock(c);
+    this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk && c === "DAN" ? "\n" + __hiL("Salve o engenheiro na Cidade das Engrenagens (campanha).", "Save the engineer in the City of Gears (campaign).", "Salva al ingeniero en la Ciudad de los Engranajes (campaña).") : lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
   } } catch (e) {}
   try { __hiSkinUI(this) } catch (e) {}
   return r }}
 
 /* escolha de visual (skin) na tela do Infinito: ◄ ► ou Q / E */
 function __hiSkinUI(B) {
-  const c = fe[B.selected], on = __hiMine(c) && !(c === "SCARPS" && !__scLib());
+  const c = fe[B.selected], on = __hiMine(c) && !__hiLock(c);
   if (!B.__hiSk) { const st = { fontFamily: "'Courier New', monospace", fontStyle: "bold", fontSize: "9px", color: "#f2e2c4" };
     const mk = (t, fn) => { const o = B.add.text(0, 0, t, { ...st, backgroundColor: "#3a2414", padding: { x: 5, y: 3 } }).setOrigin(.5).setDepth(60).setInteractive({ useHandCursor: !0 }); o.on("pointerdown", fn); return o };
-    const step = d => { const C = fe[B.selected]; if (!__hiMine(C) || (C === "SCARPS" && !__scLib())) return; const L = __HI_SKINS[C], i = L.findIndex(q => q[0] === __hiSkinGet(C)), n = L[(i + d + L.length) % L.length][0];
+    const step = d => { const C = fe[B.selected]; if (!__hiMine(C) || __hiLock(C)) return; const L = __HI_SKINS[C], i = L.findIndex(q => q[0] === __hiSkinGet(C)), n = L[(i + d + L.length) % L.length][0];
       try { n ? localStorage.setItem("depthgate:skin:" + C, n) : localStorage.removeItem("depthgate:skin:" + C) } catch (e) {} __hiSkinReg(); B.game.audioEngine?.sfx?.("sfx-ui-tab"); B.refreshDetails() };
     B.__hiSk = { L: mk("◄", () => step(-1)), R: mk("►", () => step(1)), T: B.add.text(0, 0, "", st).setOrigin(.5).setDepth(60) };
     const kq = () => step(-1), ke2 = () => step(1); B.input.keyboard?.on("keydown-Q", kq); B.input.keyboard?.on("keydown-E", ke2);

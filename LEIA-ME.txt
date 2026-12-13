@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.334 · cache ded-web-v6.41.9-engrenagens3)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.335 · cache ded-web-v6.42.0-missao-dan)
+
+P216.335 — MISSÃO DO ENGENHEIRO (DAN) E GOLEM DE FERRO
+• Golem de Ferro com o modelo do Rafael (scripts/art-src/golem-ferro/modelo.png → build_golem_ferro.py): folha 8×6 de
+  256 px, animada por partes (andar, respirar, soco por cima com poeira e faíscas, dano, morte desmontando em pedaços,
+  fase com vapor), fornalha e olhos pulsando, fumaça da chaminé em loop. Escala .52 no jogo. Sai o provisório.
+• scripts/source/missao-dan.js: depois do 3º cristal (ou na próxima volta à floresta) a Guardiã chama; q_dan=1 faz os
+  portais do Coração adormecerem; portal aberto na praia do Refúgio, à esquerda (118, 812), leva à Cidade das
+  Engrenagens com o save da campanha. Dan preso por correntes da fenda no Salão da Fornalha; ao vencer o Golem ele é
+  solto, conversa e fica liberado no Infinito (q_dan=2, depthgate:dan). Na volta a Guardiã agradece.
+• A Cidade das Engrenagens saiu do anel da floresta (__HUBD volta a 10, castelo volta a pedir 10 cristais); o fim da
+  fase usa __dropDungeonCrystal como as masmorras.
+• herois-infinito.js: Dan deixa de vir liberado; quem já tinha um save do Infinito com o Dan continua com ele.
 
 P216.334 — CIDADE DAS ENGRENAGENS: EMENDAS ENTRE AS CENAS
 • Cor do chão montado casada com a cena vizinha (casar(): média e contraste por canal).

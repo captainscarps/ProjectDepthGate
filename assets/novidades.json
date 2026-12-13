@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.335",
+   "data": "13/12/2026",
+   "titulo": "Missão: salve o engenheiro Dan",
+   "linhas": [
+    "Depois do terceiro cristal, a Guardiã pede ajuda: Dan, o engenheiro do castelo, voltou para a terra dele para fechar um portal e não voltou.",
+    "Os portais da floresta adormecem até ele ser salvo. O portal para a terra dele fica na praia do Refúgio, à esquerda.",
+    "Na Cidade das Engrenagens, enfrente o novo Golem de Ferro no Salão da Fornalha para libertar o Dan.",
+    "Ao salvá-lo, Dan, o Tinkerer, fica disponível no modo Infinito.",
+    "O Castelo de Valdrak volta a pedir os cristais dos 10 portais da floresta."
+   ]
+  },
+  {
    "v": "p216.334",
    "data": "13/12/2026",
    "titulo": "Cidade das Engrenagens sem emendas",
