@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.320",
+   "data": "12/12/2026",
+   "titulo": "Dan: Bomba de Engrenagem",
+   "linhas": [
+    "Nova habilidade do Dan no nível 1: Bomba de Engrenagem, como opção à Chave Certeira.",
+    "Ele planta uma bomba que explode depois de 1,5 s, ferindo e empurrando todos em volta. Até 3 bombas no chão ao mesmo tempo."
+   ]
+  },
+  {
    "v": "p216.319",
    "data": "12/12/2026",
    "titulo": "Dan andando de verdade",

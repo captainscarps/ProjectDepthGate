@@ -8,7 +8,8 @@
      do Corvo do Mar de primeira, sem morrer (depthgate:scarps, vale para todos os espaços; quem já tinha terminado a
      missão em qualquer save ganha na hora). Teste: window.__scarpsLiberar().
    • Dan: Vapor (se recupera sozinho); torretas (até 2), constructo (15 s), onda de vapor, exoesqueleto (gasta sucata);
-     DESMONTAR na mochila vira sucata; forja sem martelo. Já liberado.
+     DESMONTAR na mochila vira sucata; forja sem martelo. Já liberado. Nível 1: Chave Certeira ou Bomba de
+     Engrenagem (p216.320: planta até 3 bombas de pavio 1,5 s; dan-bomba.png, gerar_dan_bomba.py).
    • Saves das versões p216.311–317 (que usavam a vaga de outro herói) são convertidos na primeira abertura. */
 const __HI = { C: ["SCARPS", "DAN"], low: { SCARPS: "scarps", DAN: "dan" } };
 const __hiL = (a, b, c) => { try { return __L3(a, b, c ?? a) } catch (e) { return a } };
@@ -59,6 +60,8 @@ const __HI_AB = {
     ["Fúria do Capitão", "Captain's Fury", "Furia del Capitán"], ["Uma pancada de âncora devastadora; inimigos com pouca vida sofrem dano ×4.", "A devastating anchor blow; enemies at low life take ×4 damage.", "Un golpe de ancla devastador; enemigos con poca vida reciben daño ×4."]],
   DN_CHAVE: [{ type: "melee-heavy", damageType: "physical", cost: 15, cooldown: 5, damageMult: 2.8, rangeBonus: 20, widthBonus: 8, arc: { range: 84, angle: 70 }, knockbackMult: 1.4, icon: "icon-dan-ab-golpe", sound: "sfx-warrior-heavy-strike" },
     ["Chave Certeira", "True Wrench", "Llave Certera"], ["Um golpe pesado de chave que amassa armadura e osso.", "A heavy wrench blow that dents armor and bone.", "Un golpe pesado de llave que abolla armadura y hueso."]],
+  DN_BOMBA: [{ type: "dn-bomba", cost: 15, cooldown: 3, icon: "icon-dan-ab-bomba", sound: "sfx-warrior-iron-skin" },
+    ["Bomba de Engrenagem", "Gear Bomb", "Bomba de Engranaje"], ["Planta uma bomba que explode depois de 1,5 s, ferindo e empurrando todos em volta. Até 3 bombas no chão.", "Plants a bomb that explodes after 1.5 s, hurting and knocking back everyone around. Up to 3 bombs on the ground.", "Planta una bomba que explota tras 1,5 s, hiriendo y empujando a todos alrededor. Hasta 3 bombas en el suelo."]],
   DN_GATLING: [{ type: "dn-torreta", kind: "gatling", cost: 20, cooldown: 14, icon: "icon-dan-ab-torreta", sound: "sfx-warrior-iron-skin" },
     ["Torreta Gatling", "Gatling Turret", "Torreta Gatling"], ["Monta uma torreta que metralha os inimigos por perto. Até 2 torretas; ficam até serem quebradas.", "Builds a turret that guns down nearby enemies. Up to 2 turrets; they stay until destroyed.", "Monta una torreta que ametralla a los enemigos cercanos. Hasta 2; duran hasta ser destruidas."]],
   DN_CANHAO: [{ type: "dn-torreta", kind: "canhao", cost: 20, cooldown: 14, icon: "icon-dan-ab-canhao", sound: "sfx-warrior-iron-skin" },
@@ -75,11 +78,11 @@ for (const [id, [o, n, d]] of Object.entries(__HI_AB)) {
   try { _s["abn." + id] = n[1]; Io["abn." + id] = n[2]; _s["abd." + id] = d[1]; Io["abd." + id] = d[2] } catch (e) {}
 }
 Ps.SCARPS = { 1: ["SC_ANCORA"], 5: ["SC_GRITO", "SC_CASCO"], 10: ["SC_ARRASTAO", "SC_CORRENTE"], 15: ["SC_FURIA"] };
-Ps.DAN = { 1: ["DN_CHAVE"], 5: ["DN_GATLING", "DN_CANHAO"], 10: ["DN_CONSTRUCTO", "DN_VAPOR"], 15: ["DN_EXO"] };
+Ps.DAN = { 1: ["DN_CHAVE", "DN_BOMBA"], 5: ["DN_GATLING", "DN_CANHAO"], 10: ["DN_CONSTRUCTO", "DN_VAPOR"], 15: ["DN_EXO"] };
 try {   // linhas da folha "sk" de cada um (golpes animados)
   __SKH_MAP.SCARPS = { SC_ANCORA: "golpe", SC_FURIA: "impacto", SC_ARRASTAO: "golpe", SC_CORRENTE: "giro", SC_GRITO: "grito", SC_CASCO: "bloqueio",
     SC_ET_BLOQUEIO: "bloqueio", SC_ET_IDA: "golpe", SC_ET_FUNDO: "impacto", SC_ET_CASCO: "bloqueio", _t: { buff: "grito", "melee-heavy": "golpe", "aoe-self": "giro", execute: "impacto" } };
-  __SKH_MAP.DAN = { DN_CHAVE: "golpe", DN_VAPOR: "giro", DN_GATLING: "cast", DN_CANHAO: "cast", DN_CONSTRUCTO: "cast", DN_EXO: "grito",
+  __SKH_MAP.DAN = { DN_CHAVE: "golpe", DN_BOMBA: "cast", DN_VAPOR: "giro", DN_GATLING: "cast", DN_CANHAO: "cast", DN_CONSTRUCTO: "cast", DN_EXO: "grito",
     DN_ET_BUMER: "golpe", DN_ET_ESCUDO: "bloqueio", DN_ET_SISMO: "impacto", DN_ET_BUNKER: "grito", _t: { "melee-heavy": "golpe", "aoe-self": "giro" } };
 } catch (e) {}
 
@@ -97,12 +100,13 @@ for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { 
   for (const c of ["scarps", "dan"]) this.cache.json.exists(`mk4b-${c}-layout`) || L.json(`mk4b-${c}-layout`, `assets/pixel-art/characters/${c}-pack.json`);
   const img = (k, f) => this.textures.exists(k) || L.image(k, f);
   this.textures.exists("scarps-papagaio") || L.spritesheet("scarps-papagaio", "assets/pixel-art/characters/scarps-papagaio.png", { frameWidth: 64, frameHeight: 64 });
+  this.textures.exists("dan-bomba") || L.image("dan-bomba", "assets/pixel-art/characters/dan-bomba.png");
   this.textures.exists("dan-torreta") || L.spritesheet("dan-torreta", "assets/pixel-art/characters/dan-torreta.png", { frameWidth: 128, frameHeight: 128 });
   this.textures.exists("dan-constructo") || L.spritesheet("dan-constructo", "assets/pixel-art/characters/dan-constructo.png", { frameWidth: 192, frameHeight: 192 });
   img("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png"); img("hero-dan-hud", "assets/pixel-art/heroes-p/dan-hud.png");
   for (const e of __HPE) { img(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`); img(`hero-dan-p-${e}`, "assets/pixel-art/heroes-p/dan-p-talk.png") }
   for (const ic of ["ancora", "grito", "casco", "arrastao", "corrente", "furia", "rum", "w-ancora", "w-cutelo", "w-gancho", "w-arpao", "w-dupla", "w-machado", "w-ouro", "w-acorrentada", "papagaio", "canhao", "leme", "mare", "lastro"]) img("icon-scarps-" + ic, `assets/pixel-art/ui/icon-scarps-${ic}.png`);
-  for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo"]) img("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);
+  for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo", "ab-bomba"]) img("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);
   L.setPath(op) } catch (e) {} return r }}
 /* animações de uma folha deles (o mapa vem do pacote do herói) */
 function __hiAnims(sc, key, cls) {
@@ -297,6 +301,28 @@ function __hiZap(S, x, y, e, mult, jumps) {
     try { for (const n of S.combat.getTargets()) { if (hit.has(n)) continue; const d = (n.x - fx) ** 2 + (n.y - fy) ** 2; if (d < bd) { bd = d; nx = n } } } catch (err) {}
     cur = nx }
 }
+/* bomba de engrenagem: pavio de 1,5 s, explode em área (até 3 no chão; a mais antiga estoura antes) */
+function __dnBomb(S) {
+  const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, x = P.x + f.x * 18, y = P.y + 8 + f.y * 10;
+  S.__dnB = (S.__dnB || []).filter(b => b.alive);
+  while (S.__dnB.length >= 3) __dnBoom(S, S.__dnB.shift());
+  const spr = S.add.image(x, y, "dan-bomba").setOrigin(.5, .92).setScale(0).setDepth(y);
+  S.tweens.add({ targets: spr, scale: .62, duration: 160, ease: "Back.easeOut" });
+  const b = { spr, x, y, alive: !0, t0: S.time.now };
+  const fuse = S.time.addEvent({ delay: 90, loop: !0, callback: () => { if (!b.alive || !spr.active) return fuse.remove();
+    const k = (S.time.now - b.t0) / 1500; spr.setTint(Math.floor(k * (4 + k * 14)) % 2 ? 0xff7a5a : 0xffffff);
+    __dnSparks(S, x + 5, y - 22, 1, [0xffd27a, 0xff9a3a]);
+    k >= 1 && __dnBoom(S, b) } });
+  b.fuse = fuse; S.__dnB.push(b); S.audioRef?.play?.("sfx-ui-tab");
+}
+function __dnBoom(S, b) {
+  if (!b?.alive) return; b.alive = !1; b.fuse?.remove(); const { x, y } = b;
+  try { __etBoom(S, x, y - 6, 70, 2.6, 0xff8a3a, { ctx: "hi:bomba", kb: 1.6 }) } catch (e) {}
+  __dnSparks(S, x, y - 10, 24, [0xffd27a, 0xff6a3a, 0x444444]); __dnSteam(S, x, y - 6, 10, 46);
+  for (let i = 0; i < 6; i++) { const g = S.add.rectangle(x, y - 8, 3, 3, [0x3a3a3a, 0xb8862e][i % 2]).setDepth(y + 60);
+    S.tweens.add({ targets: g, x: x + (Math.random() - .5) * 70, y: y - 4 + (Math.random() - .5) * 30, angle: 360, alpha: 0, duration: 500, onComplete: () => g.destroy() }) }
+  S.cameraSys?.shake?.(.006, 140); b.spr.destroy();
+}
 function __dnConstruct(S) {
   if (S.__dnC?.alive) __dnConstructDie(S, S.__dnC);
   const P = S.player, f = S.abilities?.facingDir?.() || { x: 1, y: 0 }, x = P.x + f.x * 34, y = P.y + 4, tb = __hiR(S, "ta_turbo");
@@ -374,6 +400,7 @@ const __hiExoCost = S => Math.max(1, __HI_EXO - (__hiR(S, "td_bunker2") ? 2 : 0)
 {const X0 = Yh.prototype.execute; Yh.prototype.execute = function (d) {
   const S = this.scene;
   if (d?.type === "dn-torreta") { if (S?.player) { S.playerVisual?.playCast?.(0xffd27a, 300); const t = __dnTurret(S, d.kind); __hiR(S, "td_reparo") && (S.player.heal(Math.max(1, Math.round(S.player.maxHp * .1))), __dnSteam(S, S.player.x, S.player.y - 10, 8, 24)); t && __hiR(S, "td_n2") } return }
+  if (d?.type === "dn-bomba") { S?.player && (S.playerVisual?.playCast?.(0xffd27a, 220), __dnBomb(S)); return }
   if (d?.type === "dn-constructo") { S?.player && (S.playerVisual?.playCast?.(0xffd27a, 300), __dnConstruct(S)); return }
   if (d?.type === "dn-exo") return;
   return X0.apply(this, arguments) }}

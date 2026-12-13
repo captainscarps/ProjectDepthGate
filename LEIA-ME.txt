@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.319 · cache ded-web-v6.40.4-dan-andar)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.320 · cache ded-web-v6.40.5-dan-bomba)
+
+P216.320 — DAN: BOMBA DE ENGRENAGEM (HABILIDADE DE NÍVEL 1)
+• herois-infinito.js: DN_BOMBA (tipo "dn-bomba", 15 de Vapor, recarga 3 s) entra como opção do nível 1 do Dan, ao lado
+  da Chave Certeira. Planta a bomba à frente; pavio de 1,5 s piscando; explode em 70 px (dano ×2,6, empurra). Até 3
+  no chão (a mais antiga estoura ao plantar a 4ª).
+• Arte: ui/icon-dan-ab-bomba.png (gerar_dan_icones.py) e characters/dan-bomba.png (gerar_dan_bomba.py), PixelLab.
 
 P216.319 — DAN ANDANDO EM TODAS AS DIREÇÕES, NITIDEZ DOS DOIS E DAN DO TAMANHO CERTO NA ESCOLHA
 • Dan: andar e correr novos de frente, costas, diagonais e perfil (gerar_dan_andar.py: PixelLab animate-with-skeleton-v3,
