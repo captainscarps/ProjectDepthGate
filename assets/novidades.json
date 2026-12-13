@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.323",
+   "data": "13/12/2026",
+   "titulo": "Barco, ponte e skins",
+   "linhas": [
+    "O barco do prólogo vira de forma mais suave e não parece mais mudar de tamanho.",
+    "A ponte quebrada agora tem as duas metades frente a frente, partidas sobre o rio.",
+    "No desembarque, o barco fica atracado ao lado do píer.",
+    "Novas skins para o Capitão Scarps (Casaca da Marinha, Bandeira Negra, Corsário do Mangue) e para o Dan (Aço Frio, Oficina do Pântano, Fuligem). Escolha na tela de heróis do Infinito com ◄ ► ou Q/E."
+   ]
+  },
+  {
    "v": "p216.322",
    "data": "12/12/2026",
    "titulo": "Correções: armas e paredes",

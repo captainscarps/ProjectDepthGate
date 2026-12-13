@@ -143,7 +143,7 @@
  const show = (S) => {
   try {
    if (!S.hero || typeof fe === "undefined") return; if (!MAN) { S.hero.setVisible(!1); return }
-   const C = fe[S.selected], c = String(C).toLowerCase(), k = "sel-" + c, m = MAN[c], h = S.hero;
+   const C = fe[S.selected], c = (window.__hiSelSkin?.(C, MAN)) || String(C).toLowerCase(), k = "sel-" + c, m = MAN[c], h = S.hero;
    if (!m || !S.textures.exists(k)) { h.setVisible(!1); return }   /* p216.161: sem a arte nova ainda carregada, não mostra o sprite antigo */
    S.__heroT?.forEach((q) => q.remove()); S.__heroT = [];
    const lk = S.__ok?.(C) === !1, changed = S.__selK !== k || S.__selL !== lk;

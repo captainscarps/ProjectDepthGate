@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.322 · cache ded-web-v6.40.7-paredes-armas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.323 · cache ded-web-v6.40.8-barco-skins)
+
+P216.323 — BARCO MAIS FLUIDO, PONTE QUEBRADA DE VERDADE, DOCA ARRUMADA E SKINS DO SCARPS E DO DAN
+• arctic-prologue.js: o barco coberto mistura a pose do setor atual com a do próximo (S.boat2, aparece entre 30% e 70%
+  do setor, as duas giram uma para a outra) e cada pose tem a escala acertada pela área do desenho (__BCAPA_SC) — antes
+  parecia mudar de tamanho a cada virada. No desembarque e na volta o barco fica atracado AO LADO do píer, de proa para
+  cima (__BDOCKX/__BDOCKY), em vez de em cima dele.
+• build_river_prologue.py: a ponte agora são duas metades de uma ponte de pedra (props-extra/dx-rp-ponte-meia.png,
+  gerar_ponte_quebrada.py, PixelLab) no mesmo eixo, saindo de cada margem e terminando partidas sobre a água, uma de
+  frente para a outra, com o vão de 84 px no meio para o barco. Prévia agora espelha os objetos virados.
+• Skins (build_skins_herois.py, sem PixelLab): só cores de roupa, em tons fechados. Scarps: Casaca da Marinha, Bandeira
+  Negra, Corsário do Mangue (casaco/calça e faixa; cabeça intocada). Dan: Aço Frio, Oficina do Pântano, Fuligem (capa).
+  Folhas characters/<herói>-<skin>-{body,dirs,sk}.png e heroes-sel/<herói>-<skin>(-acao).png (+ manifest). Escolha na
+  tela do Infinito (◄ ► ou Q/E), guardada em depthgate:skin:<HERÓI>; só a skin escolhida entra na lista de carga.
 
 P216.322 — ARMA DO DAN/SCARPS NÃO SE MULTIPLICA; PAREDES SEM LINHA E POR CIMA DOS PERSONAGENS
 • herois-infinito.js: cada arma do Scarps e do Dan ganhou o golpe dela em oe (e vi.SCARPS/vi.DAN). Sem isso fi()

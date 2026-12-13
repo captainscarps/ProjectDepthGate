@@ -108,6 +108,20 @@ for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { 
   for (const ic of ["ancora", "grito", "casco", "arrastao", "corrente", "furia", "rum", "w-ancora", "w-cutelo", "w-gancho", "w-arpao", "w-dupla", "w-machado", "w-ouro", "w-acorrentada", "papagaio", "canhao", "leme", "mare", "lastro"]) img("icon-scarps-" + ic, `assets/pixel-art/ui/icon-scarps-${ic}.png`);
   for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo", "ab-bomba"]) img("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);
   L.setPath(op) } catch (e) {} return r }}
+/* ── skins (p216.323): só as cores da roupa (build_skins_herois.py); escolha na tela do Infinito, guardada por herói ── */
+const __HI_SKINS = {
+  SCARPS: [["", "Capitão", "Captain", "Capitán"], ["marinho", "Casaca da Marinha", "Navy Coat", "Casaca de la Marina"], ["negro", "Bandeira Negra", "Black Flag", "Bandera Negra"], ["musgo", "Corsário do Mangue", "Mangrove Corsair", "Corsario del Manglar"]],
+  DAN: [["", "Engenheiro", "Engineer", "Ingeniero"], ["aco", "Aço Frio", "Cold Steel", "Acero Frío"], ["musgo", "Oficina do Pântano", "Swamp Workshop", "Taller del Pantano"], ["carvao", "Fuligem", "Soot", "Hollín"]],
+};
+const __hiSkinGet = c => { try { const v = localStorage.getItem("depthgate:skin:" + c) || ""; return __HI_SKINS[c]?.some(s => s[0] === v) ? v : "" } catch (e) { return "" } };
+const __hiSkinKey = c => { const s = __hiSkinGet(c); return `mk4b-${__HI.low[c]}${s ? "-" + s : ""}-t0` };
+function __hiSkinReg() {   // só a skin escolhida de cada um fica na lista de folhas a carregar
+  for (const c of __HI.C) { const lo = __HI.low[c], cur = __hiSkinGet(c);
+    for (const [s] of __HI_SKINS[c]) { if (!s) continue; const b = `mk4b-${lo}-${s}-t0`, f = `${lo}-${s}`;
+      for (const [k, part] of [[b, "body"], [b + "-dirs", "dirs"], [b + "-sk", "sk"]]) s === cur ? __HDEF.set(k, { type: "spritesheet", url: `assets/pixel-art/characters/${f}-${part}.png`, cfg: { frameWidth: 128, frameHeight: 128 } }) : __HDEF.delete(k) } }
+}
+__hiSkinReg();
+window.__hiSelSkin = (C, MAN) => { const s = __hiMine(C) ? __hiSkinGet(C) : ""; const k = s && `${__HI.low[C]}-${s}`; return k && MAN?.[k] ? k : null };
 /* animações de uma folha deles (o mapa vem do pacote do herói) */
 function __hiAnims(sc, key, cls) {
   const J = sc.cache.json.get(`mk4b-${cls}-layout`); if (!J?.map || !sc.textures.exists(key)) return null;
@@ -120,8 +134,9 @@ function __hiAnims(sc, key, cls) {
 /* sem pintura de armadura nem enfeites de capacete: o desenho deles é um só (o exoesqueleto troca a folha) */
 {const SK0 = __skinFor; __skinFor = function (scene, skin, classId, eq) {
   if (!__hiMine(classId)) return SK0.apply(this, arguments);
-  const c = __HI.low[classId], ex = classId === "DAN" && scene?.__hiExoOn ? "mk4b-dan-exo" : null;
-  return { ...(skin || {}), sheet: ex || `mk4b-${c}-t0` } }}
+  const c = __HI.low[classId], ex = classId === "DAN" && scene?.__hiExoOn ? "mk4b-dan-exo" : null, sk = __hiSkinKey(classId);
+  const ok = sk !== `mk4b-${c}-t0` && scene?.textures?.exists?.(sk) && __hiAnims(scene, sk, c);
+  return { ...(skin || {}), sheet: ex || (ok ? sk : `mk4b-${c}-t0`) } }}
 try { const A0 = __adorn; __adorn = function (V) { try { if (__hiMine(V?.classDef?.id ?? V?.scene?.classDef?.id)) return } catch (e) {} return A0.apply(this, arguments) } } catch (e) {}
 {const HR = __hrPor; __hrPor = function (sc, img, key, s0) {
   const m = /^mk4b-(scarps|dan)(-|$)/.exec(key || "");
@@ -384,7 +399,7 @@ function __dnExo(S) {
   const until = S.time.now + dur * 1e3, tk = () => { S.time.now >= until && S.__dnExoEnd?.() };
   S.events.on("update", tk);
   S.__dnExoEnd = () => { S.events.off("update", tk); S.__dnExoEnd = null; S.__hiExoOn = !1; st.buffs && (st.buffs = st.buffs.filter(b => !b.__dnExo)); st.recompute?.();
-    v.setSkin?.({ sheet: "mk4b-dan-t0" }); P.active && (__dnSteam(S, P.x, P.y - 10, 16, 40), __dnSparks(S, P.x, P.y - 20, 14)) };
+    v.setSkin?.({ sheet: S.textures.exists(__hiSkinKey("DAN")) ? __hiSkinKey("DAN") : "mk4b-dan-t0" }); P.active && (__dnSteam(S, P.x, P.y - 10, 16, 40), __dnSparks(S, P.x, P.y - 20, 14)) };
   return !0;
 }
 const __hiNoScrap = (S, sc, need) => { const P = S.player; S.effects?.floatText?.(P.x, P.y - 30, __hiL(`SUCATA INSUFICIENTE (${sc}/${need})`, `NOT ENOUGH SCRAP (${sc}/${need})`, `CHATARRA INSUFICIENTE (${sc}/${need})`), "#e08a5a", 9); S.audioRef?.play?.("sfx-event-refuse") };
@@ -445,7 +460,7 @@ function __hiAfterUse(S, Y, d) {
   try { if (this.isNavio && !this.__scChk && (this.__nvSt?.p | 0) >= 9) { this.__scChk = 1; __scWin(this) } } catch (e) {}
   return r }}
 /* antes de montar o herói: as animações dele com a folha já carregada (a tela de escolha pode ter criado vazias) */
-function __hiFix(sc) { try { for (const c of ["scarps", "dan"]) for (const k of [`mk4b-${c}`, `mk4b-${c}-t0`]) __hiAnims(sc, k, c) } catch (e) {} }
+function __hiFix(sc) { try { for (const C of __HI.C) { const c = __HI.low[C]; for (const k of [`mk4b-${c}`, `mk4b-${c}-t0`, __hiSkinKey(C)]) __hiAnims(sc, k, c) } } catch (e) {} }
 for (const K of [Fl, $o]) {const C0 = K.prototype.create; K.prototype.create = function () { __hiFix(this); return C0.apply(this, arguments) }}
 {const C0 = Sd.prototype.create; Sd.prototype.create = function () {
   __hiFix(this);
@@ -531,7 +546,26 @@ function __dnRebuild(C, it, kind) {
     const lk = c === "SCARPS" && !__scLib();
     this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
   } } catch (e) {}
+  try { __hiSkinUI(this) } catch (e) {}
   return r }}
+
+/* escolha de visual (skin) na tela do Infinito: ◄ ► ou Q / E */
+function __hiSkinUI(B) {
+  const c = fe[B.selected], on = __hiMine(c) && !(c === "SCARPS" && !__scLib());
+  if (!B.__hiSk) { const st = { fontFamily: "'Courier New', monospace", fontStyle: "bold", fontSize: "9px", color: "#f2e2c4" };
+    const mk = (t, fn) => { const o = B.add.text(0, 0, t, { ...st, backgroundColor: "#3a2414", padding: { x: 5, y: 3 } }).setOrigin(.5).setDepth(60).setInteractive({ useHandCursor: !0 }); o.on("pointerdown", fn); return o };
+    const step = d => { const C = fe[B.selected]; if (!__hiMine(C) || (C === "SCARPS" && !__scLib())) return; const L = __HI_SKINS[C], i = L.findIndex(q => q[0] === __hiSkinGet(C)), n = L[(i + d + L.length) % L.length][0];
+      try { n ? localStorage.setItem("depthgate:skin:" + C, n) : localStorage.removeItem("depthgate:skin:" + C) } catch (e) {} __hiSkinReg(); B.game.audioEngine?.sfx?.("sfx-ui-tab"); B.refreshDetails() };
+    B.__hiSk = { L: mk("◄", () => step(-1)), R: mk("►", () => step(1)), T: B.add.text(0, 0, "", st).setOrigin(.5).setDepth(60) };
+    const kq = () => step(-1), ke2 = () => step(1); B.input.keyboard?.on("keydown-Q", kq); B.input.keyboard?.on("keydown-E", ke2);
+    B.events.once("shutdown", () => { B.input.keyboard?.off("keydown-Q", kq); B.input.keyboard?.off("keydown-E", ke2); B.__hiSk = null }) }
+  const K = B.__hiSk, x = B.lockTxt?.x ?? 318, y = (B.lockTxt?.y ?? 300) - 16;
+  for (const o of [K.L, K.R, K.T]) o.setVisible(on);
+  if (!on) return;
+  const sk = __HI_SKINS[c].find(q => q[0] === __hiSkinGet(c)) || __HI_SKINS[c][0];
+  K.T.setText(__hiL("VISUAL: ", "LOOK: ", "ASPECTO: ") + __hiL(sk[1], sk[2], sk[3]).toUpperCase()).setPosition(x, y);
+  K.L.setPosition(x - K.T.width / 2 - 14, y); K.R.setPosition(x + K.T.width / 2 + 14, y);
+}
 
 /* ══ Saves das versões p216.311–317: o herói estava na vaga de outro — passa para a classe dele ══ */
 const __HI_MIG = {

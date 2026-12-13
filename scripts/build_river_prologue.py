@@ -538,8 +538,15 @@ def span(sgn):
 lo_, hi_ = -span(-1), span(1)
 STUBS = []
 # p216.309: ponte baixa, só as duas cabeceiras em terra firme (nada dentro d'água, o canal do barco fica livre)
-for bx_, by_, fl_ in BRIDGE_ENDS:
-    DECO.append(["dx-rp-ponte", int(bx_), int(by_) + 22, .72, fl_])
+# p216.323: ponte quebrada de verdade — as duas metades no mesmo eixo, saindo de cada margem e terminando partidas sobre
+# a água, uma de frente para a outra (dx-rp-ponte-meia.png, gerar_ponte_quebrada.py; a da direita é o espelho). No meio
+# fica o vão por onde o barco passa (GAP_B px).
+GAP_B, _scb = 84, .62
+_pm = Image.open(os.path.join(ROOT, "assets", "pixel-art", "props-extra", "dx-rp-ponte-meia.png"))
+_ybot = int(_yb + _pm.height * _scb / 2)
+DECO.append(["dx-rp-ponte-meia", int(_xl + (_xr - _xl - GAP_B) / 2 - _pm.width * _scb / 2), _ybot, round(_scb, 3), False])
+DECO.append(["dx-rp-ponte-meia", int(_xr - (_xr - _xl - GAP_B) / 2 + _pm.width * _scb / 2), _ybot, round(_scb, 3), True])
+print("ponte:", _xl, _xr, "vão", GAP_B, "escala", round(_scb, 3))
 # garganta: pedras grandes dentro e nas bordas da corredeira (sempre sobra passagem no meio)
 for k_, (p_, r_) in enumerate(zip(RPATH, _rw)):
     if r_ < 56 and k_ % 7 == 0:
@@ -701,7 +708,7 @@ items = [(FR[k], x, y) for k, x, y in PROPS]
 for k, x, y, sc, fl in DECO:
     im = FR[k] if k in FR else Image.open(os.path.join(OUT, "rp-pillar.png")) if k == "rp-pillar" else Image.open(os.path.join(ROOT, "assets", "pixel-art", "props-extra", k + ".png")).convert("RGBA")
     im = im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.NEAREST)
-    items.append((im, x, y))
+    items.append((im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im, x, y))
 for t, x, y in sorted(items, key=lambda p: p[2]):
     prev.alpha_composite(t, (int(x - t.width / 2), max(0, int(y - t.height))))
 pdr = ImageDraw.Draw(prev)
