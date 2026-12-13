@@ -182,3 +182,71 @@ function __ctHubHint(H) {
       if (!h.text.includes(extra.trim())) { h.__ctIn = 1; h.setText(h.text.replace(/ {4}(?:\S+\/\S+ )?(?:ABAS|TABS|PESTAÑAS)$/, "") + extra); h.__ctIn = 0 } }
   } catch (e) {} } }) } catch (e) {}
   return r }}
+
+/* ══ p216.331 — PAUSA GERAL: com qualquer menu ou janela aberta o jogo para (não há online ainda) ══════════════════
+   • Partida: se uma janela está aberta e a fase ainda corre (configurações, Hall da Fama, conquistas, conta, livro,
+     tela HTML…), a fase congela — física, relógio, animações — e só volta quando tudo fecha. As janelas que já
+     pausavam sozinhas (pausa, mochila, loja, escolhas) não são tocadas.
+   • Refúgio: com janela HTML (conquistas, conta) ou a mochila aberta o herói fica parado.
+   • O botão que fecha a janela (B, A, Esc, Enter) não vaza para o jogo: depois de fechar, as ações ficam bloqueadas
+     até soltar os botões (no mínimo 0,15 s, no máximo 0,9 s). Andar continua livre. ══ */
+const __CT_OVSC = ["BestiaryBook", "CollectiblesBook", "CodexBook", "ValdrakAntiga", "SkillTreeScene", "HallOfFame"];
+function __ctDomOv() {
+  try { for (const e of document.body.children) { if (e.tagName !== "DIV" || e.id === "game") continue; const c = getComputedStyle(e);
+    if (c.position === "fixed" && c.display !== "none" && c.visibility !== "hidden" && +c.opacity > .05 && e.offsetWidth > 200 && e.offsetHeight > 150 && (+c.zIndex || 0) >= 1000) return e.id || "dom" } } catch (e) {}
+  return "";
+}
+function __ctUiOv(u) {
+  try { if (!u?.sys?.isActive?.()) return "";
+    return u.nameEntry ? "nome" : u.__dlgOpen ? "fala" : u.pauseMenu?.open ? "pausa" : u.inventoryUI?.open ? "mochila" : u.skillTree?.open ? "árvore" : u.shopUI?.open || u.shopUI?.__lj?.open ? "loja"
+      : u.settingsPanel?.open ? "config" : u.storyPanel?.visible ? "história" : u.blessingPanel?.visible ? "bênção" : u.eventPanel?.visible ? "evento" : u.result?.isVisible?.() ? "resultado"
+      : u.__portalChoiceUI?.open ? "portal" : u.__pactsUI?.open ? "pacto" : u.__hallOfFameUI?.open ? "hall" : u.__etp?.open ? "escolha" : u.__hiInv?.open ? "mochila"
+      : (u.children?.list || []).some(o => o.active && o.visible && (o.depth ?? 0) >= 9000 && o.list?.length > 3) ? "painel" : "" } catch (e) { return "" }
+}
+const __ctOv = { game: "", hub: "", t: 0 };
+setInterval(() => {
+  try {
+    const g = window.__DED_GAME; if (!g?.scene) return;
+    const dom = __ctDomOv(), other = g.scene.getScenes(!0).find(s => __CT_OVSC.includes(s.sys.settings.key))?.sys.settings.key || "";
+    __ctOv.game = dom || other || __ctUiOv(g.scene.getScene("UI"));
+    const H = g.scene.getScene("Hub"), HU = g.scene.getScene("HubUI");
+    __ctOv.hub = dom || other || (HU?.__hiOpen ? "mochila" : "");
+  } catch (e) {}
+}, 80);
+/* segura as ações depois de fechar uma janela, até soltar os botões */
+const __ctHold = { t0: 0, max: 0 };
+function __ctHoldStart() { const n = performance.now(); __ctHold.t0 = n; __ctHold.max = n + 900 }
+function __ctAnyDown() {
+  try { const im = window.__DED_GAME?.inputManager, p = im?.pad?.(); if (p && p.buttons.some((b, i) => i < 12 && (b.pressed || b.value > .5))) return !0; return (im?.keysDown?.size || 0) > 0 } catch (e) { return !1 }
+}
+function __ctHolding() { const n = performance.now(); if (n > __ctHold.max) return !1; if (n - __ctHold.t0 < 150) return !0; if (__ctAnyDown()) return !0; __ctHold.max = 0; return !1 }
+{const JD = to.prototype.justDown, ID = to.prototype.isDown;
+  to.prototype.justDown = function (a) { if (__ctHold.max && !/^MOVE_/.test(a) && __ctHolding()) return !1; return JD.call(this, a) };
+  to.prototype.isDown = function (a) { if (__ctHold.max && !/^MOVE_/.test(a) && __ctHolding()) return !1; return ID.call(this, a) }}
+/* partida */
+{const U0 = Sd.prototype.update; Sd.prototype.update = function () {
+  const S = this;
+  try {
+    const ov = __ctOv.game;
+    if (ov && !S.__ctFz && S.state === "playing" && !S.uiOpen && S.player && !S.player.dead) {
+      S.__ctFz = { ov }; S.uiOpen = !0; try { S.physics?.pause?.() } catch (e) {} S.time.paused = !0; try { S.tweens?.pauseAll?.() } catch (e) {} try { S.anims?.pauseAll?.() } catch (e) {}
+      try { S.player.body?.setVelocity?.(0, 0) } catch (e) {}
+    } else if (S.__ctFz && !ov) {
+      S.__ctFz = null; S.uiOpen = !1; try { S.physics?.resume?.() } catch (e) {} S.time.paused = !1; try { S.tweens?.resumeAll?.() } catch (e) {} try { S.anims?.resumeAll?.() } catch (e) {}
+      __ctHoldStart();
+    }
+    if (S.__ctOvPrev && !ov) __ctHoldStart();          // qualquer janela que fechou (as que pausam sozinhas também)
+    S.__ctOvPrev = ov;
+  } catch (e) {}
+  return U0.apply(this, arguments) }}
+/* Refúgio */
+{const U0 = Fl.prototype.update; Fl.prototype.update = function () {
+  const H = this;
+  try {
+    const ov = __ctOv.hub || (H.panel || H.__pz || H.__hubDlgO ? "painel" : "");
+    if (__ctOv.hub && !H.__ctBz) { H.__ctBz = { busy: H.__busy }; H.__busy = !0; H.path = null; H.pending = null }
+    else if (!__ctOv.hub && H.__ctBz) { H.__busy = !!H.__ctBz.busy && !!(H.panel || H.__pz); H.__ctBz = null; H.__slPv = !0; H.__stPv = !0 }
+    if (H.__ctOvPrev && !ov) __ctHoldStart();          // as ações do herói passam pelo inputManager (justDown/isDown seguram)
+    H.__ctOvPrev = ov;
+  } catch (e) {}
+  return U0.apply(this, arguments) }}

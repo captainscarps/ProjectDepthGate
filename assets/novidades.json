@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.331",
+   "data": "13/12/2026",
+   "titulo": "Jogo pausa em qualquer menu",
+   "linhas": [
+    "Com qualquer menu ou janela aberta (configurações, conquistas, conta, livros, Hall da Fama…) o jogo fica pausado: o herói e os inimigos não se mexem.",
+    "No Refúgio o herói também fica parado com essas janelas abertas.",
+    "O botão que fecha a janela (B, A, Esc ou Enter) não faz mais a ação dele no jogo junto (esquiva, ataque ou interação)."
+   ]
+  },
+  {
    "v": "p216.330",
    "data": "13/12/2026",
    "titulo": "Controle no jogo inteiro",

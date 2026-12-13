@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.330 · cache ded-web-v6.41.5-controle-total)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.331 · cache ded-web-v6.41.6-pausa-geral)
+
+P216.331 — PAUSA GERAL COM QUALQUER JANELA ABERTA E BOTÃO DE FECHAR SEM VAZAR
+• controle-total.js: __ctOv (a cada 80 ms) diz se há janela aberta — HTML fixa grande (conquistas, conta, fim de run,
+  intro…), livro (Bestiário/Colecionáveis/Códice…) ou painel do UI (pausa, mochila, loja, config, Hall, escolhas,
+  falas, nome…). Partida (Sd.update): se a fase ainda corre com janela aberta, congela física/relógio/tweens/anims e
+  marca uiOpen; volta sozinha quando fecha. Refúgio (Fl.update): janela HTML ou mochila → __busy (herói parado).
+• Depois que qualquer janela fecha, to.justDown/isDown devolvem falso (menos MOVE_*) até soltar os botões
+  (0,15–0,9 s): o B/A/Esc que fecha não vira esquiva, ataque ou interação.
 
 P216.330 — CONTROLE NO JOGO INTEIRO: LEGENDAS DO APARELHO, LB/RB NAS ABAS E TRAVAS CORRIGIDAS
 • scripts/source/controle-total.js (bloco /*__CONTROLETOTAL__*/):
