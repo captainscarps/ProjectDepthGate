@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.340",
+   "data": "13/12/2026",
+   "titulo": "Prólogo com som da natureza e vozes das feras",
+   "linhas": [
+    "O prólogo agora não tem música: só o rio, o vento e os bichos da floresta.",
+    "A doca de desembarque ficou no lugar certo: o píer sai do fim da trilha e o barco atraca do lado do rio.",
+    "Saiu o portal de pedra da saída do prólogo.",
+    "A Onça-Pintada e o Urso-Pardo do Caçador agora rugem ao chegar, e o urso ficou maior.",
+    "As formas de Pantera, Tigre e Urso do Druida também ganharam a voz do bicho."
+   ]
+  },
+  {
    "v": "p216.339",
    "data": "13/12/2026",
    "titulo": "Golem de Ferro no Infinito e Dan liberado pelo Brokk",

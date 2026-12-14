@@ -11,7 +11,7 @@ const __CF = {
     en: ["Jaguar", "Calls a jaguar for 16s: fast, bites hard and pounces on enemies. One at a time."],
     es: ["Jaguar", "Llama a un jaguar durante 16s: rápido, muerde fuerte y salta sobre los enemigos. Uno a la vez."],
     def: { cost: 35, cooldown: 14, minion: { type: "HUNTER_ONCA", hpMult: 2.6, damageMult: .75, bossDamageMult: .55, speed: 225, lifetimeSec: 16, attackRange: 28, attackCooldown: 1, max: 1 } } },
-  URSO_COMPANION: { type: "HUNTER_URSO", tex: "hunter-urso", nome: "Urso-Pardo", base: "FROST_WOLF", si: .5, body: 22, size: "medium",
+  URSO_COMPANION: { type: "HUNTER_URSO", tex: "hunter-urso", nome: "Urso-Pardo", base: "FROST_WOLF", si: .6, body: 22, size: "medium",
     pt: ["Urso-Pardo", "Chama um urso-pardo por 18s: lento, aguenta muito e dá patadas pesadas. Um por vez."],
     en: ["Brown Bear", "Calls a brown bear for 18s: slow, very tough and hits with heavy swipes. One at a time."],
     es: ["Oso Pardo", "Llama a un oso pardo durante 18s: lento, muy resistente y da zarpazos pesados. Uno a la vez."],

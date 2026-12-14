@@ -75,7 +75,7 @@ const __RPA=["river-flow","river-rapids","river-wind","boat-glide","boat-sfx"];
 const __BARCO=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC=.6;
 /* p216.140: barco em 16 direções (barco16-<classe>.png, quadros de 128: 9 linhas e, ese, se, sse, s, ene, ne, nne, n × 13 quadros;
    0 parado, 1–12 remada; oeste = espelho). Classes com a folha nova: __BARCO16. scripts/gerar_barco16.py + build_barco16.py */
-const __BARCO16=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC16=__BSC*168/128,__BSCC=.74,__BTOPO=.45,__BDOCKX=44,__BDOCKY=-14,__B16=[[0,0],[1,0],[2,0],[3,0],[4,0],[3,1],[2,1],[1,1],[0,1],[5,1],[6,1],[7,1],[8,0],[7,0],[6,0],[5,0]];
+const __BARCO16=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC16=__BSC*168/128,__BSCC=.74,__BTOPO=.45,__BDOCKX=-46,__BDOCKY=-14,__B16=[[0,0],[1,0],[2,0],[3,0],[4,0],[3,1],[2,1],[1,1],[0,1],[5,1],[6,1],[7,1],[8,0],[7,0],[6,0],[5,0]];
 function __barco16Frame(S,B,row,dt){let d=S.bang*180/Math.PI;while(d>180)d-=360;while(d<=-180)d+=360;
  /* setor de 16 direções (22,5°) com folga: só troca quando passa 16° do meio do setor atual */
  const raw=((Math.round(d/22.5)%16)+16)%16;if(S.bsec==null||S.bsec>15)S.bsec=raw;else if(raw!==S.bsec){let off=d-S.bsec*22.5;while(off>180)off-=360;while(off<-180)off+=360;Math.abs(off)>16&&(S.bsec=raw)}
@@ -206,7 +206,7 @@ create(){const S=this,M0=S.cache.json.get("rp-meta"),M=S.ret?__arcMirror(S,M0):M
  try{window.__dubPrefetch?.(__arcLines())}catch(e){}
  S.buildUI();S.lineDone=new Set;S.queue=[];S.lineTok=0;S.heroDone=new Set;S.ret?S.retStart():S.time.delayedCall(1600,()=>S.say(0));
  S.initAnimals();S.initLife();
- try{S.game.audioEngine?.music?.("prologo")}catch(e){}/* p216.269: música calma do prólogo (ajustes.js) */
+ try{S.ret||S.game.audioEngine?.stopMusic?.(1.2)}catch(e){}/* p216.340: o prólogo fica só com o som ambiente (sem música) */
  S.gust=.4;S.windEnv=null;fetch("assets/audio/ambient/river-wind.json").then(r=>r.json()).then(j_=>{S.windEnv=j_}).catch(()=>{});
  S.audioInit();S.events.once("shutdown",()=>S.audioStop());
  S.input.keyboard?.on("keydown-ESC",()=>S.togglePause());S.input.keyboard?.on("keydown-P",()=>S.togglePause());S.keyE=S.input.keyboard?.addKey?.("E");
@@ -355,7 +355,7 @@ updateAnimals(dt){const S=this;if(!S.animals?.length)return;const R=Math.random,
   if(C.kind==="duck"&&a.st==="idle"&&R()<dt*.15)S.ring(a.x,a.y,10);if(C.kind==="fish"&&a.st==="idle"&&R()<dt*.1&&v.contains(a.x,a.y))S.ring(a.x,a.y,5)}}
 doAct(){const S=this,a=S.curAct;if(!a)return;if(a.kind==="land"){S.disembark();return}if(a.kind==="embark"){S.embark();return}if(a.kind==="poi"){a.p.done=!0;S.ret?S.mono(a.p.line===5?"wreck":"statue",__L3(...__RET[a.p.line===5?"wreck":"statue"])):S.say(a.p.line,!0);S.game.audioEngine?.sfx?.("sfx-ui-tab");S.burst(a.p.x,a.p.y-20)}}
 burst(x,y){const S=this;for(let k=0;k<10;k++){const c=S.w(S.add.circle(x,y,1.5,0xd8ff9a,.9).setDepth(5e3));S.tweens.add({targets:c,x:x+(Math.random()-.5)*50,y:y-20-Math.random()*30,alpha:0,duration:700,onComplete:()=>c.destroy()})}}
-disembark(){const S=this;if(S.mode!=="boat")return;S.mode="land";S.bv={x:0,y:0};S.bhd&&!S.bcapa&&S.boat.setTexture("barco-vazio").setScale(__BSC).setFlipX(!1).setRotation(0);S.bcapa&&S.blamp?.setVisible(!1);S.bcapa&&S.boat.setFlipX(!1).setScale(__BTOPO);S.tweens.add({targets:S.boat,x:S.dock.x+__BDOCKX,y:S.dock.y+__BDOCKY,rotation:S.bcapa?-Math.PI/2:0,duration:500});
+disembark(){const S=this;if(S.mode!=="boat")return;S.mode="land";S.bv={x:0,y:0};S.bhd&&!S.bcapa&&S.boat.setTexture("barco-vazio").setScale(__BSC).setFlipX(!1).setRotation(0);S.bcapa&&S.blamp?.setVisible(!1);S.bcapa&&S.boat.setFlipX(!1).setScale(__BTOPO);S.tweens.add({targets:S.boat,x:S.dock.x+(S.mir?-__BDOCKX:__BDOCKX),y:S.dock.y+__BDOCKY,rotation:S.bcapa?-Math.PI/2:0,duration:500});
  S.sfx("splash",.8);S.sfx("bump",.6);S.time.delayedCall(250,()=>S.sfx("step",.7));S.time.delayedCall(480,()=>S.sfx("step",.7));
  const Lp=S.M.land,hx=Lp[0],hy=Lp[1];S.hx=hx;S.hy=hy;S.hero&&S.hero.setPosition(hx,hy).setVisible(!0).setAlpha(0).setDepth(hy+1);S.hero&&S.tweens.add({targets:S.hero,alpha:1,duration:400});S.hsh.setPosition(hx,hy).setVisible(!0);
  S.hero&&S.anims.exists(S.hkey+"-idle")&&S.hero.play(S.hkey+"-idle");S.cameras.main.startFollow(S.hero||S.boat,!0,.08,.08);S.cameras.main.setFollowOffset(0,0);S.time.delayedCall(700,()=>S.say(4));S.time.delayedCall(900,()=>S.title("dock"))}
@@ -514,7 +514,7 @@ updateLife(dt,t,G){const S=this,R=Math.random,v=S.cameras.main.worldView,tw=t/1e
 /* ── caminho de volta ── */
 retStart(){const S=this,M=S.M,L3=__L3,cam=S.cameras.main,R=Math.random;S.mode="land";S.bv={x:0,y:0};
  /* barco amarrado no píer; herói chega pela trilha da floresta */
- S.boat.setPosition(S.dock.x+(S.bcapa?__BDOCKX:30),S.dock.y+(S.bcapa?__BDOCKY:8)).setRotation(S.bcapa?-Math.PI/2:S.bhd?0:.25).setDepth(S.dock.y+8);S.bhd&&(S.bcapa?S.boat.setFlipX(!1).setScale(__BTOPO):S.boat.setTexture("barco-vazio").setScale(__BSC));
+ S.boat.setPosition(S.dock.x+(S.bcapa?(S.mir?-__BDOCKX:__BDOCKX):30),S.dock.y+(S.bcapa?__BDOCKY:8)).setRotation(S.bcapa?-Math.PI/2:S.bhd?0:.25).setDepth(S.dock.y+8);S.bhd&&(S.bcapa?S.boat.setFlipX(!1).setScale(__BTOPO):S.boat.setTexture("barco-vazio").setScale(__BSC));
  let hx=M.exit[0],hy=M.exit[1];for(let k=0;k<60;k++){const t=k/60,x=M.exit[0]+(M.land[0]-M.exit[0])*t*.5,y=M.exit[1]+(M.land[1]-M.exit[1])*t*.5;if(S.walkOk(x,y)){hx=x;hy=y;if(k>6)break}}
  S.hx=hx;S.hy=hy;S.hero&&(S.hero.setPosition(hx,hy).setVisible(!0).setDepth(hy+1),S.anims.exists(S.hkey+"-idle")&&S.hero.play(S.hkey+"-idle"));S.hsh.setPosition(hx,hy).setVisible(!0);
  cam.startFollow(S.hero||S.boat,!0,.08,.08);cam.setFollowOffset(0,0);cam.centerOn(hx,hy);
@@ -525,7 +525,7 @@ retStart(){const S=this,M=S.M,L3=__L3,cam=S.cameras.main,R=Math.random;S.mode="l
  try{window.__dubPrefetch?.([__L3(...__RETLANG)].concat(Object.values(__RET).map(a=>__L3(...a))))}catch(e){}
  S.time.delayedCall(1800,()=>S.title("ret"));S.time.delayedCall(3600,()=>{String(window.__heroCls||"").toUpperCase()!=="WARRIOR"&&S.mono("lang",L3(...__RETLANG));S.mono("r0",L3(...__RET.r0))})}
 embark(){const S=this;if(S.mode!=="land")return;S.mono("dock",__L3(...__RET.dock));S.mode="boat";S.sfx("step",.7);S.time.delayedCall(220,()=>S.sfx("step",.7));S.time.delayedCall(420,()=>{S.sfx("splash",.6);S.sfx("bump",.4)});
- S.tweens.add({targets:S.hero,alpha:0,duration:400,onComplete:()=>S.hero.setVisible(!1)});S.hsh.setVisible(!1);S.tweens.add({targets:S.boat,x:S.dock.x+(S.bcapa?__BDOCKX:0),y:S.dock.y+(S.bcapa?__BDOCKY:0),rotation:S.bcapa?-Math.PI/2:0,duration:600});S.bhd&&!S.bcapa&&S.time.delayedCall(420,()=>S.boat.setTexture(S.bhd,0).setScale(S.b16?__BSC16:__BSC));
+ S.tweens.add({targets:S.hero,alpha:0,duration:400,onComplete:()=>S.hero.setVisible(!1)});S.hsh.setVisible(!1);S.tweens.add({targets:S.boat,x:S.dock.x+(S.bcapa?(S.mir?-__BDOCKX:__BDOCKX):0),y:S.dock.y+(S.bcapa?__BDOCKY:0),rotation:S.bcapa?-Math.PI/2:0,duration:600});S.bhd&&!S.bcapa&&S.time.delayedCall(420,()=>S.boat.setTexture(S.bhd,0).setScale(S.b16?__BSC16:__BSC));
  S.pi=S.near(S.dock.x,S.dock.y);const tn=S.tan(Math.max(0,S.pi));S.bang=Math.atan2(-tn.y,-tn.x);S.bv={x:-tn.x*20,y:-tn.y*20};
  S.cameras.main.startFollow(S.boat,!0,.05,.05);S.time.delayedCall(4200,()=>S.mono("river",__L3(...__RET.river)))}
 retRiver(B){const S=this,M=S.M,L3=__L3;

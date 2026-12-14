@@ -208,7 +208,8 @@ __MUSMAP.prologo = "musica_prologo";
         const id = this.roomManager?.activeRoom?.id ?? null; if (id == null || id === last) return; last = id;
         if (!PROL.has(id) && K) mark();
         this.__prolOn = PROL.has(id) && !got();
-        this.audioRef?.playMusic?.(this.__prolOn ? "prologo" : "forest") };
+        /* p216.340: no prólogo (despertar → clareira → bosque) só o som ambiente, sem música */
+        this.__prolOn ? this.game.audioEngine?.stopMusic?.(1.2) : this.audioRef?.playMusic?.("forest") };
       this.time.addEvent({ delay: 400, loop: !0, callback: tick }); this.time.delayedCall(50, tick) } } catch (e) {}
     return r } }
 
@@ -232,7 +233,7 @@ setTimeout(() => { try { const AC0 = __ArcticPrologue.prototype.create; __Arctic
        no primeiro toque/tecla também retoma o áudio (exigência do iOS). Na volta pelo rio não mexe. */
     try { if (this.scene.key === "ArcticPrologue") { const E = this.game.audioEngine;
       const wake = () => { try { const st = E?.ctx?.state; st && st !== "running" && st !== "closed" && E.ctx.resume?.() } catch (e) {} };
-      const ensure = () => { if (!this.sys.isActive() || this.time.paused) return; wake(); try { if (E && !E.__holdMusic && (E.__fm?.name !== "musica_prologo" || (E.__fm && !E.__fm.src && (E.__fmT = (E.__fmT || 0) + 1) > 6))) { E.__fmT = 0; E.__fm?.name === "musica_prologo" && (E.__fm = null); E.music?.("prologo") } } catch (e) {} };
+      const ensure = () => { if (!this.sys.isActive() || this.time.paused) return; wake(); try { if (E && !E.__holdMusic && (E.__fm || E.currentMusic)) E.stopMusic?.(1.2) } catch (e) {} };   /* p216.340: só som ambiente */
       this.time.addEvent({ delay: 1500, loop: !0, callback: ensure }); this.time.delayedCall(400, ensure);
       const tap = () => wake(); window.addEventListener("pointerdown", tap, !0); window.addEventListener("keydown", tap, !0); window.addEventListener("touchend", tap, !0);
       this.events.once("shutdown", () => { window.removeEventListener("pointerdown", tap, !0); window.removeEventListener("keydown", tap, !0); window.removeEventListener("touchend", tap, !0) }) } } catch (e) {}
@@ -244,7 +245,7 @@ setTimeout(() => { try { const AC0 = __ArcticPrologue.prototype.create; __Arctic
 { const MP0 = __musPlay; __musPlay = function (e, key) { const r = MP0.apply(this, arguments);
     try { if (__MUSMAP[key] === "musica_prologo") { const tok = e.__fm; let n = 0; const up = () => { if (e.__fm !== tok) return; if (tok?.g) { tok.g.gain.cancelScheduledValues(e.ctx.currentTime); tok.g.gain.setTargetAtTime(1, e.ctx.currentTime, .4); return } ++n < 60 && setTimeout(up, 250) }; setTimeout(up, 300) } } catch (er) {}
     return r } }
-setTimeout(() => { try { const G0 = __ArcticPrologue.prototype.gain; __ArcticPrologue.prototype.gain = function (n, v, tc) { return G0.call(this, n, this.scene.key === "ArcticPrologue" ? v * .6 : v, tc) } } catch (e) {} }, 0);
+setTimeout(() => { try { const G0 = __ArcticPrologue.prototype.gain; __ArcticPrologue.prototype.gain = function (n, v, tc) { return G0.call(this, n, v, tc) } } catch (e) {} }, 0);
 
 /* ══ p216.274: chefes mais desafiadores e o Castelo de Valdrak no pico do poder do Observador ═══════════════════
    Chefe comum (campanha): vida ×1,5 · dano ×1,35 · ataques 13% mais seguidos.

@@ -670,7 +670,7 @@ def shore_spot(px, py):
 
 WRECK = shore_spot(2340, 1250)
 DECO.append(["dx-rp-naufragio", int(WRECK[0]), int(WRECK[1]) + 18, .62, False])
-DECO.append(["dx-rp-portal", EXIT[0] - 70, EXIT[1] + 38, .62, False])
+# p216.340: sem o portal de pedra na saída (pedido do Rafael)
 PROPS = [p for p in PROPS if all((p[1] - x) ** 2 + (p[2] - y) ** 2 > 70 ** 2 for x, y in (STATUE, tuple(WRECK), DOCK))]
 path = [[int(p_[0]), int(p_[1]), int(round(s_))] for p_, s_ in zip(RPATH[::2], seg[::2])]
 flow = [int(round(28 + max(0, 72 - r_) * 2.0)) for r_ in _rw[::2]]

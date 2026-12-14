@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.339 · cache ded-web-v6.42.4-golem-infinito)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.340 · cache ded-web-v6.42.5-prologo-ambiente)
+
+P216.340 — PRÓLOGO SÓ COM SOM AMBIENTE; DOCA COERENTE; SEM PORTAL NA SAÍDA; VOZES DA ONÇA E DO URSO
+• Música do prólogo retirada: arctic-prologue.js para a música ao entrar (fora da volta espelhada) e ajustes.js não pede
+  mais "forest"/"prologo" nas salas do prólogo da floresta; o som do rio volta a 100% (o abafamento só existia por causa da música).
+• Portal de pedra rúnico da saída do prólogo removido (deco dx-rp-portal tirada de rp-meta.json e build_river_prologue.py).
+• Doca: o barco agora atraca do lado da água aberta do píer (__BDOCKX=-46; espelhado na volta), o píer liga o fim da trilha ao rio.
+• Vozes das feras: scripts/build_sons_feras.py sintetiza fera-onca.mp3 (o "serrote" da onça) e fera-urso.mp3 (rosnado que
+  vira rugido) em assets/audio/sfx; feras-sons.js toca ao chamar a Onça-Pintada / Urso-Pardo do Caçador e nas formas de
+  Pantera Negra, Tigre Branco e Urso do Druida. Urso-Pardo do Caçador maior (cacador-feras.js si .5 → .6).
 
 P216.339 — FASE CIDADE DAS ENGRENAGENS RETIRADA; GOLEM DE FERRO NO INFINITO; DAN LIBERADO PELO BROKK
 • A pedido do Rafael, a fase saiu inteira: mapa, portal da praia, missão do engenheiro, portais adormecidos e textos
