@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.347 · cache ded-web-v6.43.2-arco-grande)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.348 · cache ded-web-v6.43.3-arco-reto)
+
+P216.348 — DESERTO: ARCOS DE FRENTE, ALINHADOS COM A RUA
+• O arco era desenhado em perspectiva (de lado). Agora é simétrico e de frente: a metade direita foi espelhada para a esquerda
+  (ds-ruina-e = espelho, ds-ruina-d = original, 72 px cada, sem emenda), com a chave central no topo. O vão fica alinhado com a rua vertical.
+• Colisão: dois pilares de 40 px; vão livre ~68 px. Testado: o herói passa por dentro nos dois arcos (Dunas e Oásis).
 
 P216.347 — DESERTO: ARCOS MAIORES
 • Os dois arcos passam de escala 1,1 para 1,5 (~7 tiles de largura), com vão livre de ~80 px entre os pilares (colisão 30 px cada).

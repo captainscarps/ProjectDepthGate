@@ -511,20 +511,20 @@
     {
      "type": "sprite",
      "tex": "ds-ruina-e",
-     "col": 38.8359,
+     "col": 38.8125,
      "row": 46,
      "solid": true,
-     "bw": 30,
+     "bw": 40,
      "bh": 12,
      "sc": 1.5
     },
     {
      "type": "sprite",
      "tex": "ds-ruina-d",
-     "col": 42.1641,
+     "col": 42.1875,
      "row": 46,
      "solid": true,
-     "bw": 30,
+     "bw": 40,
      "bh": 12,
      "sc": 1.5
     },
@@ -874,20 +874,20 @@
     {
      "type": "sprite",
      "tex": "ds-ruina-e",
-     "col": 37.8359,
+     "col": 37.8125,
      "row": 32,
      "solid": true,
-     "bw": 30,
+     "bw": 40,
      "bh": 12,
      "sc": 1.5
     },
     {
      "type": "sprite",
      "tex": "ds-ruina-d",
-     "col": 41.1641,
+     "col": 41.1875,
      "row": 32,
      "solid": true,
-     "bw": 30,
+     "bw": 40,
      "bh": 12,
      "sc": 1.5
     },
