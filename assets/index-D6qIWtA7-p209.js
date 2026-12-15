@@ -30713,6 +30713,18 @@ try {
         this.textures.exists("ix-" + id) || L.image("ix-" + id, `assets/pixel-art/ui/icons/${id}.png`) }
       L.setPath(op) } catch (e) {}
     return r } }
+/* p216.341: andar das feras do Caçador sem travar. Os quadros das duas folhas não batiam com as animações que o jogo
+   montava sozinho para ela (andava com quadros repetidos e corria com quadros de parada). O urso já andava certo (folha com
+   andar 0–7). A onça agora tem andar 0–5, correr 40–45 e parada 8–13, todos com quadros distintos. */
+const __CF_AN = {
+  "hunter-onca-v2": { idle: [[8, 9, 10, 11, 12, 13], 7, -1], walk: [[0, 1, 2, 3, 4, 5], 11, -1], run: [[40, 41, 42, 43, 44, 45], 15, -1], hurt: [[24, 25, 26, 27], 14, 0],
+    death: [[32, 33, 34, 35, 36, 37, 38, 39], 12, 0], alert: [[8, 9], 6, 0], windup: [[16, 17, 18, 19], 8, 0], strike: [[20, 21, 22, 23], 14, 0],
+    attack: [[16, 17, 18, 19, 20, 21, 22, 23], 12, 0], recover: [[23], 8, 0] } };
+function __cfAnims(A) {
+  try { for (const [tex, M] of Object.entries(__CF_AN)) for (const [n, [fr, rate, rep]] of Object.entries(M)) {
+      const k = `${tex}-${n}`; A.exists(k) && A.remove(k); A.create({ key: k, frames: fr.map(f => ({ key: tex, frame: f })), frameRate: rate, repeat: rep }) } } catch (e) {}
+}
+{ const C1 = Sd.prototype.create; Sd.prototype.create = function () { const r = C1.apply(this, arguments); try { __cfAnims(this.anims) } catch (e) {} return r } }
 /*__CACFERAS__*/
 /*__MAPATRAS__*/
 /* ══ p216.265: mapa da fase que não chegou a tempo ═══════════════════════════════════════════════════════════════════

@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.340 · cache ded-web-v6.42.5-prologo-ambiente)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.341 · cache ded-web-v6.42.6-onca-andar)
+
+P216.341 — ONÇA DO CAÇADOR ANDANDO SEM TRAVAR
+• Causa: a folha da onça-pintada tinha o andar em 8 quadros com 2 repetidos e o jogo corria com os mesmos quadros de andar
+  (e a "corrida" tocava quadros de parada). build_onca_urso.py agora monta andar em 6 quadros distintos (0–5), correr em 6
+  quadros distintos (40–45, linha nova → folha 1024×768) e parada em 6 (8–13); cacador-feras.js cria essas animações.
+• Urso-Pardo conferido: andar já usa 8 quadros distintos (0–7); sem mudança.
 
 P216.340 — PRÓLOGO SÓ COM SOM AMBIENTE; DOCA COERENTE; SEM PORTAL NA SAÍDA; VOZES DA ONÇA E DO URSO
 • Música do prólogo retirada: arctic-prologue.js para a música ao entrar (fora da volta espelhada) e ajustes.js não pede

@@ -43,12 +43,12 @@ J = json.load(open(os.path.join(CH, "druid-pack.json"))); M = J.get("map", J)
 def fr(name):
     v = M.get(name); return v if isinstance(v, list) else [v] if v is not None else []
 walk, run, idle = fr("walk"), fr("run"), fr("idle") + fr("idlevar")
-seq = {0: (walk + walk + walk)[:8] if len(walk) < 8 else walk[:8], 8: (idle * 8)[:8],
-       16: [fr("windupA")[0], fr("windup")[0], fr("windup")[0], fr("windup")[0]], 20: [fr("hitA")[0], fr("hit")[0], fr("hit")[0], fr("recovery")[0]],
-       24: [fr("hurt")[0], fr("hurtB")[0], fr("hurt")[0], fr("hurtB")[0]], 28: (idle * 4)[:4],
-       32: [fr("deathA")[0], fr("deathA")[0], fr("deathB")[0], fr("deathB")[0], fr("deathC")[0], fr("deathC")[0], fr("deathC")[0], fr("deathC")[0]]}
-if len(walk) < 8: seq[0] = [walk[int(i * len(walk) / 8)] for i in range(8)]
-sheet = np.zeros((5 * 128, 8 * 128, 4), np.uint8)
+# p216.341: andar = 6 quadros distintos em 0–5 (antes eram 8 slots com quadros repetidos → patas travando);
+# correr = 6 quadros distintos em 40–45 (linha nova); parada = 6 quadros em 8–13.
+seq = {0: walk[:6], 8: idle[:6], 16: [fr("windupA")[0], fr("windup")[0], fr("windup")[0], fr("windup")[0]], 20: [fr("hitA")[0], fr("hit")[0], fr("hit")[0], fr("recovery")[0]],
+       24: [fr("hurt")[0], fr("hurtB")[0], fr("hurt")[0], fr("hurtB")[0]], 32: [fr("deathA")[0], fr("deathA")[0], fr("deathB")[0], fr("deathB")[0], fr("deathC")[0], fr("deathC")[0], fr("deathC")[0], fr("deathC")[0]],
+       40: run[:6]}
+sheet = np.zeros((6 * 128, 8 * 128, 4), np.uint8)
 for s0, lst in seq.items():
     for j, f in enumerate(lst):
         i = s0 + j; sheet[(i // 8) * 128:(i // 8 + 1) * 128, (i % 8) * 128:(i % 8 + 1) * 128] = on[:, f * 128:(f + 1) * 128].astype(np.uint8)
