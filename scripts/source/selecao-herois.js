@@ -104,7 +104,7 @@
   };
   if (c === "hunter") hooks[12] = () => {                                    // assobio → o lobo chega correndo
    const rm = MAN._x?.["lobo-corre"], im = MAN._x?.["lobo-idle"]; if (!rm || !S.textures.exists("selx-lobo-corre")) return;
-   const ra = anim(S, "selx-lobo-run", "selx-lobo-corre", 0, rm.frames - 1, 14, -1), ia = anim(S, "selx-lobo-id", "selx-lobo-idle", 1, (im?.frames || 2) - 1, 9, -1, !0);
+   const ra = anim(S, "selx-lobo-run", "selx-lobo-corre", 0, rm.frames - 1, 13, -1)   /* p216.342: galope refeito, ciclo que fecha em si mesmo */, ia = anim(S, "selx-lobo-id", "selx-lobo-idle", 0, (im?.frames || 2) - 1, 8, -1);
    // p216.98: o lobo sai do portal atrás do herói (pequeno e transparente), corre para a frente e senta à esquerda dele,
    // sempre dentro do palco (nunca por cima dos painéis); depois volta correndo para dentro do portal
    const wf = fx(S, S.add.sprite(X + 6, Y - 36, "selx-lobo-corre", 0).setOrigin(.5, rm.foot / rm.h).setScale(.22).setAlpha(0).setFlipX(!0).setDepth(2.6).play(ra));

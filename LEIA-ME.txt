@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.341 · cache ded-web-v6.42.6-onca-andar)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.342 · cache ded-web-v6.42.7-lobo-selecao)
+
+P216.342 — LOBO DA TELA DE ESCOLHA DO CAÇADOR REFEITO
+• O galope começava com 3 quadros do lobo parado e não fechava o ciclo (travava a cada volta); o "sentado" quase não mexia.
+  Refeitos no PixelLab (animate-pixminimax, 2 gerações): galope de 9 quadros que fecha em si mesmo e espera de 13 quadros
+  (ofegando com a língua de fora, orelhas e cauda mexendo). scripts/art-src/selecao-hd/x-lobo-corre.png e x-lobo-idle.png →
+  build_selecao_herois.py → assets/pixel-art/heroes-sel/. selecao-herois.js usa todos os quadros dos dois.
 
 P216.341 — ONÇA DO CAÇADOR ANDANDO SEM TRAVAR
 • Causa: a folha da onça-pintada tinha o andar em 8 quadros com 2 repetidos e o jogo corria com os mesmos quadros de andar

@@ -15,7 +15,7 @@
   "lobo-idle": {
    "w": 256,
    "h": 176,
-   "frames": 9,
+   "frames": 13,
    "foot": 176
   },
   "urso-idle": {
@@ -100,48 +100,6 @@
   "frames": 9,
   "foot": 247,
   "top": 19,
-  "acao": 25
- },
- "scarps-marinho": {
-  "size": 256,
-  "frames": 9,
-  "foot": 254,
-  "top": 21,
-  "acao": 25
- },
- "scarps-negro": {
-  "size": 256,
-  "frames": 9,
-  "foot": 254,
-  "top": 21,
-  "acao": 25
- },
- "scarps-musgo": {
-  "size": 256,
-  "frames": 9,
-  "foot": 254,
-  "top": 21,
-  "acao": 25
- },
- "dan-aco": {
-  "size": 256,
-  "frames": 9,
-  "foot": 243,
-  "top": 54,
-  "acao": 25
- },
- "dan-musgo": {
-  "size": 256,
-  "frames": 9,
-  "foot": 243,
-  "top": 54,
-  "acao": 25
- },
- "dan-carvao": {
-  "size": 256,
-  "frames": 9,
-  "foot": 243,
-  "top": 54,
   "acao": 25
  }
 }
