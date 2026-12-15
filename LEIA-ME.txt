@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.350 · cache ded-web-v6.43.5-xp-campanha)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.351 · cache ded-web-v6.43.6-final-narrado)
+
+P216.351 — Final narrado e dublagem só em inglês
+- O epílogo mostra o resumo da campanha + a consequência do final escolhido, parágrafo a parágrafo, com narração em inglês (voz sintética local Kokoro bm_george).
+- Vídeo final dos heróis removido do fluxo (arquivos mantidos, sem uso).
+- Dublagem em português ocultada (arquivos mantidos); opção removida das configurações.
 
 P216.350 — CAMPANHA: NÍVEIS DEMORAM MAIS (NÍVEL MÁXIMO SÓ NO FIM)
 • Medição (limpando as salas): cada fase rende ~2.000–5.000 XP; a curva antiga (nível 15 = 18.600 XP) estourava na metade da campanha.

@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.351",
+   "data": "15/12/2026",
+   "titulo": "Novo final narrado",
+   "linhas": [
+    "O final agora conta a sua jornada: um resumo do que aconteceu até ali e as consequências da escolha que você fez (selar, libertar ou lutar).",
+    "O texto do desfecho é narrado em inglês, parágrafo por parágrafo. Enter ou clique avança.",
+    "O vídeo com a foto do herói no fim foi retirado.",
+    "Por enquanto o jogo só tem dublagem em inglês; a opção em português fica oculta até a dublagem ser refeita."
+   ]
+  },
+  {
    "v": "p216.350",
    "data": "15/12/2026",
    "titulo": "Níveis mais valorizados",
