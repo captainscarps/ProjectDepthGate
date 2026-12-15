@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.344 · cache ded-web-v6.42.9-heroi-no-chao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.345 · cache ded-web-v6.43.0-cenario-deserto)
+
+P216.345 — DESERTO ESQUECIDO: CENÁRIO NOVO COM COLISÃO
+• 12 peças de arte PixelLab (estilo do jogo) espalhadas pelas salas: tenda de caravana, carroça quebrada, caixas e barris, palmeiras,
+  segundo oásis, cactos, caveira de boi, costelas de fera, pilares caídos, estátua de Anúbis, obelisco com glifos e arco de arenito.
+• Cada peça tem caixa de colisão só na base (arco: dois pilares com vão livre no meio). Ficam onde fazem sentido: tenda/carroça no
+  acampamento, palmeiras no oásis, costelas no cânion, estátuas/obeliscos/arcos na pirâmide. Alguns cactos/pedras repetidos saíram.
+• scripts/desert_level.json (decoração) → scripts/patch_desert_cenario.py (idempotente, reembute tl_temple e a lista de props no bundle).
+  Novos: assets/pixel-art/newmaps/ds-{oasis,tenda,ruina-e,ruina-d,ossos,palmeira,carroca,pilares,estatua,caixas,costelas,cactos,obelisco}.png
 
 P216.344 — TELA DE ESCOLHA: HERÓIS PISANDO NO CHÃO, NA FRENTE DO PORTAL
 • O herói e a sombra ficavam no meio do arco (parecia flutuar). selecao-herois.js (create): desce herói, texto de bloqueio e

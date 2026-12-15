@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.345",
+   "data": "15/12/2026",
+   "titulo": "Deserto mais vivo",
+   "linhas": [
+    "O Deserto Esquecido ganhou cenário novo: tendas de caravana, carroças quebradas, palmeiras no oásis, ossadas de feras, obeliscos, estátuas de Anúbis e arcos de arenito.",
+    "Tudo tem colisão no lugar certo — dá para passar pelo vão dos arcos e contornar cada peça."
+   ]
+  },
+  {
    "v": "p216.344",
    "data": "15/12/2026",
    "titulo": "Heróis com os pés no chão",
