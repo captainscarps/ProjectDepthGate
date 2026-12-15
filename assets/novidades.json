@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.344",
+   "data": "15/12/2026",
+   "titulo": "Heróis com os pés no chão",
+   "linhas": [
+    "Na escolha de classe, os heróis agora pisam no chão de pedra, na frente do portal, e não parecem mais flutuar."
+   ]
+  },
+  {
    "v": "p216.343",
    "data": "15/12/2026",
    "titulo": "Caçador com lobo e onça ao lado",

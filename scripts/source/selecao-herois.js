@@ -178,6 +178,9 @@
  bl.prototype.create = function () {
   const r = C0.apply(this, arguments), S = this;
   S.__selK = null; S.__selT = []; S.__selTw = []; S.__selFx = []; S.__selActing = !1; S.__selMask = null;
+  /* p216.344: o herói e a sombra desciam só até a metade do portal (parecia flutuar) — agora pisam no chão de pedra, na frente do arco */
+  try { const DY = 22; S.hero.y += DY; S.lockTxt && (S.lockTxt.y += DY);
+    for (const o of S.children.list) if (o.type === "Ellipse" && Math.abs(o.y - 288) < 1) { o.y += DY; o.setScale(1.12, 1.15) } } catch (e) {}
   try { load(S, () => { if (S.sys?.isActive?.()) { S.__selK = null; show(S) } }) } catch (e) {}
   S.events.once("shutdown", () => { try { stop(S) } catch (e) {} });
   return r;

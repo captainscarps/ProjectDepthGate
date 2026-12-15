@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.343 · cache ded-web-v6.42.8-feras-ao-lado)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.344 · cache ded-web-v6.42.9-heroi-no-chao)
+
+P216.344 — TELA DE ESCOLHA: HERÓIS PISANDO NO CHÃO, NA FRENTE DO PORTAL
+• O herói e a sombra ficavam no meio do arco (parecia flutuar). selecao-herois.js (create): desce herói, texto de bloqueio e
+  a elipse de sombra 22 px (y 288 → 310) e alarga a sombra; o lobo e a onça do Caçador descem junto (usam a posição do herói).
 
 P216.343 — CAÇADOR NA TELA DE ESCOLHA: LOBO SENTADO E ONÇA DEITADA AO LADO
 • O lobo que corria do portal, atravessava o herói e sumia saiu. Agora ficam parados ao lado dele o tempo todo: lobo sentado
