@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.345 · cache ded-web-v6.43.0-cenario-deserto)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.346 · cache ded-web-v6.43.1-deserto-vivo)
+
+P216.346 — DESERTO: CHÃO REPINTADO POR SALA, ARCOS ATRAVESSÁVEIS E LAGO FORA DA ESTRADA
+• Arcos agora ficam sobre as estradas verticais (entrada das Dunas e saída do Oásis para as Dunas) e o herói passa POR DENTRO do vão:
+  colisão só nos dois pilares (22 px cada, vão livre ~56 px). Saíram os arcos da Pirâmide (ficavam de lado para quem andava na horizontal).
+• O segundo lago saiu da estrada: foi para o canto nordeste do Oásis (44,22), com o pasto em volta.
+• Chão repintado a partir dos blocos originais (scripts/art-src/desert-orig → scripts/build_desert_ground.py → newmaps/dsb-*.png):
+  cor própria por sala; ondulações e faixas de duna; pasto e areia úmida em volta dos lagos e palmeiras; rachaduras no Poço, Mesa e Cânion;
+  lajotas na praça da Vila; cinzas e trilhas de roda no Acampamento. Só pinta sobre areia (não mexe em parede, estrada, água, pirâmide).
+• Mais peças nas salas (reuso das 12 novas, cada uma com colisão na base): Vila, Oásis (6 palmeiras), Dunas, Acampamento, Poço, Cânion, Mesa, Pirâmide.
+• Os créditos do PixelLab acabaram (402): sem novas gerações até recarregar.
 
 P216.345 — DESERTO ESQUECIDO: CENÁRIO NOVO COM COLISÃO
 • 12 peças de arte PixelLab (estilo do jogo) espalhadas pelas salas: tenda de caravana, carroça quebrada, caixas e barris, palmeiras,

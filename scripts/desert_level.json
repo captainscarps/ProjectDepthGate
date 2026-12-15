@@ -220,6 +220,36 @@
      "bw": 40,
      "bh": 20,
      "sc": 0.6
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-caixas",
+     "col": 37,
+     "row": 60,
+     "solid": true,
+     "bw": 40,
+     "bh": 20,
+     "sc": 0.6
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ossos",
+     "col": 47,
+     "row": 53,
+     "solid": true,
+     "bw": 30,
+     "bh": 12,
+     "sc": 0.45
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-cactos",
+     "col": 35,
+     "row": 56,
+     "solid": true,
+     "bw": 23,
+     "bh": 12,
+     "sc": 0.7
     }
    ]
   },
@@ -477,6 +507,86 @@
      "bw": 80,
      "bh": 16,
      "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-e",
+     "col": 39.271,
+     "row": 46,
+     "solid": true,
+     "bw": 22,
+     "bh": 12,
+     "sc": 1.1
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-d",
+     "col": 41.729,
+     "row": 46,
+     "solid": true,
+     "bw": 22,
+     "bh": 12,
+     "sc": 1.1
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-costelas",
+     "col": 35,
+     "row": 41,
+     "solid": true,
+     "bw": 90,
+     "bh": 18,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-tenda",
+     "col": 33,
+     "row": 44,
+     "solid": true,
+     "bw": 66,
+     "bh": 22,
+     "sc": 0.65
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-caixas",
+     "col": 31,
+     "row": 45,
+     "solid": true,
+     "bw": 40,
+     "bh": 20,
+     "sc": 0.5
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-cactos",
+     "col": 47,
+     "row": 40,
+     "solid": true,
+     "bw": 23,
+     "bh": 12,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-cactos",
+     "col": 31,
+     "row": 38,
+     "solid": true,
+     "bw": 20,
+     "bh": 12,
+     "sc": 0.6
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-estatua",
+     "col": 47,
+     "row": 45,
+     "solid": true,
+     "bw": 26,
+     "bh": 12,
+     "sc": 0.7
     }
    ]
   },
@@ -716,15 +826,6 @@
     },
     {
      "type": "sprite",
-     "tex": "ds-rockpile",
-     "col": 45,
-     "row": 20,
-     "solid": true,
-     "bw": 40,
-     "bh": 14
-    },
-    {
-     "type": "sprite",
      "tex": "ds-skull",
      "col": 44,
      "row": 28,
@@ -763,8 +864,8 @@
     {
      "type": "sprite",
      "tex": "ds-palmeira",
-     "col": 44,
-     "row": 22,
+     "col": 50,
+     "row": 25,
      "solid": true,
      "bw": 14,
      "bh": 10,
@@ -772,13 +873,93 @@
     },
     {
      "type": "sprite",
+     "tex": "ds-ruina-e",
+     "col": 38.271,
+     "row": 32,
+     "solid": true,
+     "bw": 22,
+     "bh": 12,
+     "sc": 1.1
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-d",
+     "col": 40.729,
+     "row": 32,
+     "solid": true,
+     "bw": 22,
+     "bh": 12,
+     "sc": 1.1
+    },
+    {
+     "type": "sprite",
      "tex": "ds-oasis",
-     "col": 46,
-     "row": 27,
+     "col": 44,
+     "row": 22,
      "solid": true,
      "bw": 100,
-     "bh": 36,
+     "bh": 34,
      "sc": 0.75
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-palmeira",
+     "col": 39,
+     "row": 22,
+     "solid": true,
+     "bw": 14,
+     "bh": 10,
+     "sc": 0.9
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-palmeira",
+     "col": 41,
+     "row": 24,
+     "solid": true,
+     "bw": 14,
+     "bh": 10,
+     "sc": 0.75
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-palmeira",
+     "col": 47,
+     "row": 30,
+     "solid": true,
+     "bw": 14,
+     "bh": 10,
+     "sc": 0.85
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-palmeira",
+     "col": 30,
+     "row": 30,
+     "solid": true,
+     "bw": 14,
+     "bh": 10,
+     "sc": 0.8
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-palmeira",
+     "col": 42,
+     "row": 31,
+     "solid": true,
+     "bw": 14,
+     "bh": 10,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ossos",
+     "col": 34,
+     "row": 30,
+     "solid": true,
+     "bw": 30,
+     "bh": 12,
+     "sc": 0.45
     }
    ]
   },
@@ -1055,6 +1236,76 @@
      "bw": 70,
      "bh": 20,
      "sc": 0.8
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-caixas",
+     "col": 5,
+     "row": 29,
+     "solid": true,
+     "bw": 40,
+     "bh": 20,
+     "sc": 0.6
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-pilares",
+     "col": 7,
+     "row": 31,
+     "solid": true,
+     "bw": 80,
+     "bh": 16,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-caixas",
+     "col": 9,
+     "row": 32,
+     "solid": true,
+     "bw": 40,
+     "bh": 20,
+     "sc": 0.6
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-carroca",
+     "col": 17,
+     "row": 33,
+     "solid": true,
+     "bw": 70,
+     "bh": 20,
+     "sc": 0.8
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-estatua",
+     "col": 18,
+     "row": 22,
+     "solid": true,
+     "bw": 26,
+     "bh": 12,
+     "sc": 0.8
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-cactos",
+     "col": 20,
+     "row": 29,
+     "solid": true,
+     "bw": 23,
+     "bh": 12,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ossos",
+     "col": 14,
+     "row": 32,
+     "solid": true,
+     "bw": 30,
+     "bh": 12,
+     "sc": 0.45
     }
    ]
   },
@@ -1294,6 +1545,46 @@
      "bw": 30,
      "bh": 12,
      "sc": 0.45
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-estatua",
+     "col": 16,
+     "row": 48,
+     "solid": true,
+     "bw": 26,
+     "bh": 12,
+     "sc": 0.8
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-obelisco",
+     "col": 7,
+     "row": 45,
+     "solid": true,
+     "bw": 24,
+     "bh": 12,
+     "sc": 0.9
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-cactos",
+     "col": 13,
+     "row": 52,
+     "solid": true,
+     "bw": 23,
+     "bh": 12,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-pilares",
+     "col": 9,
+     "row": 53,
+     "solid": true,
+     "bw": 80,
+     "bh": 16,
+     "sc": 0.7
     }
    ]
   },
@@ -1580,6 +1871,66 @@
      "bw": 30,
      "bh": 12,
      "sc": 0.45
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-pilares",
+     "col": 64,
+     "row": 32,
+     "solid": true,
+     "bw": 80,
+     "bh": 16,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-obelisco",
+     "col": 72,
+     "row": 24,
+     "solid": true,
+     "bw": 24,
+     "bh": 12,
+     "sc": 0.9
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ossos",
+     "col": 62,
+     "row": 26,
+     "solid": true,
+     "bw": 30,
+     "bh": 12,
+     "sc": 0.45
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ossos",
+     "col": 70,
+     "row": 32,
+     "solid": true,
+     "bw": 30,
+     "bh": 12,
+     "sc": 0.45
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-cactos",
+     "col": 62,
+     "row": 24,
+     "solid": true,
+     "bw": 23,
+     "bh": 12,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-carroca",
+     "col": 74,
+     "row": 22,
+     "solid": true,
+     "bw": 70,
+     "bh": 20,
+     "sc": 0.8
     }
    ]
   },
@@ -1779,6 +2130,46 @@
      "bw": 70,
      "bh": 20,
      "sc": 0.8
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-caixas",
+     "col": 70,
+     "row": 47,
+     "solid": true,
+     "bw": 40,
+     "bh": 20,
+     "sc": 0.6
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-estatua",
+     "col": 62,
+     "row": 47,
+     "solid": true,
+     "bw": 26,
+     "bh": 12,
+     "sc": 0.8
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-pilares",
+     "col": 69,
+     "row": 50,
+     "solid": true,
+     "bw": 80,
+     "bh": 16,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-cactos",
+     "col": 66,
+     "row": 45,
+     "solid": true,
+     "bw": 23,
+     "bh": 12,
+     "sc": 0.7
     }
    ]
   },
@@ -1977,46 +2368,6 @@
     },
     {
      "type": "sprite",
-     "tex": "ds-ruina-e",
-     "col": 26.9875,
-     "row": 7,
-     "solid": true,
-     "bw": 34,
-     "bh": 14,
-     "sc": 0.9
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-ruina-d",
-     "col": 29.0125,
-     "row": 7,
-     "solid": true,
-     "bw": 34,
-     "bh": 14,
-     "sc": 0.9
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-ruina-e",
-     "col": 50.9875,
-     "row": 7,
-     "solid": true,
-     "bw": 34,
-     "bh": 14,
-     "sc": 0.9
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-ruina-d",
-     "col": 53.0125,
-     "row": 7,
-     "solid": true,
-     "bw": 34,
-     "bh": 14,
-     "sc": 0.9
-    },
-    {
-     "type": "sprite",
      "tex": "ds-estatua",
      "col": 37,
      "row": 8,
@@ -2054,6 +2405,26 @@
      "bw": 24,
      "bh": 12,
      "sc": 0.9
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-pilares",
+     "col": 30,
+     "row": 8,
+     "solid": true,
+     "bw": 80,
+     "bh": 16,
+     "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-pilares",
+     "col": 51,
+     "row": 8,
+     "solid": true,
+     "bw": 80,
+     "bh": 16,
+     "sc": 0.7
     }
    ]
   }
