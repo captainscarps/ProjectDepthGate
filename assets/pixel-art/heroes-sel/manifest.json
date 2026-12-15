@@ -18,6 +18,18 @@
    "frames": 13,
    "foot": 176
   },
+  "lobo-sentado": {
+   "w": 256,
+   "h": 176,
+   "frames": 13,
+   "foot": 176
+  },
+  "onca-deitada": {
+   "w": 256,
+   "h": 176,
+   "frames": 13,
+   "foot": 164
+  },
   "urso-idle": {
    "w": 256,
    "h": 256,

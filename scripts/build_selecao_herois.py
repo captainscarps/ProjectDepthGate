@@ -54,7 +54,7 @@ for f in sorted(os.listdir(S)):
     if os.path.exists(a):
         na, _, _ = build(a, os.path.join(O, c + "-acao.png"), fh, fh, align=os.path.join(O, c + ".png")); man[c]["acao"] = na
     print(c, man[c])
-for key, src in [("esqueleto", "x-esqueleto-idle.png"), ("lobo-corre", "x-lobo-corre.png"), ("lobo-idle", "x-lobo-idle.png"), ("urso-idle", "x-urso-idle.png")]:
+for key, src in [("esqueleto", "x-esqueleto-idle.png"), ("lobo-corre", "x-lobo-corre.png"), ("lobo-idle", "x-lobo-idle.png"), ("lobo-sentado", "x-lobo-sentado-idle.png"), ("onca-deitada", "x-onca-deitada-idle.png"), ("urso-idle", "x-urso-idle.png")]:
     p = os.path.join(S, src)
     if not os.path.exists(p): continue
     base = Image.open(os.path.join(S, src.replace("-idle", "").replace("-corre", "") if os.path.exists(os.path.join(S, src.replace("-idle", "").replace("-corre", ""))) else p))

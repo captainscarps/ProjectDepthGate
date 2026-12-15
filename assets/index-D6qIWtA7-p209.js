@@ -25319,23 +25319,6 @@ window.__caveScreen = __caveScreen;
    bits(S, gx, Y - 2, 26, [0x4a3424, 0x6b4a30, 0x2a1c14], { up: 30, dx: 70, w: 50, h: 4, t: 900, spread: 700 });
    later(S, 3800, () => { bits(S, gx, Y - 2, 18, [0x4a3424, 0x6b4a30], { up: 20, dx: 60, w: 50, h: 4, t: 700, spread: 500 }); S.__selTw.push(S.tweens.add({ targets: st, v: 0, duration: 800, ease: "Quad.easeIn", onUpdate: set, onComplete: () => sk.destroy() })) });
   };
-  if (c === "hunter") hooks[12] = () => {                                    // assobio → o lobo chega correndo
-   const rm = MAN._x?.["lobo-corre"], im = MAN._x?.["lobo-idle"]; if (!rm || !S.textures.exists("selx-lobo-corre")) return;
-   const ra = anim(S, "selx-lobo-run", "selx-lobo-corre", 0, rm.frames - 1, 13, -1)   /* p216.342: galope refeito, ciclo que fecha em si mesmo */, ia = anim(S, "selx-lobo-id", "selx-lobo-idle", 0, (im?.frames || 2) - 1, 8, -1);
-   // p216.98: o lobo sai do portal atrás do herói (pequeno e transparente), corre para a frente e senta à esquerda dele,
-   // sempre dentro do palco (nunca por cima dos painéis); depois volta correndo para dentro do portal
-   const wf = fx(S, S.add.sprite(X + 6, Y - 36, "selx-lobo-corre", 0).setOrigin(.5, rm.foot / rm.h).setScale(.22).setAlpha(0).setFlipX(!0).setDepth(2.6).play(ra));
-   S.tweens.add({ targets: wf, alpha: 1, duration: 260 });
-   later(S, 380, () => wf.active && wf.setDepth(3.5));
-   S.tweens.add({ targets: wf, x: X - 46, y: Y + 10, scaleX: .55, scaleY: .55, duration: 1000, ease: "Quad.easeOut", onComplete: () => {
-    if (!wf.active) return;
-    wf.setFlipX(!1); S.textures.exists("selx-lobo-idle") ? wf.setTexture("selx-lobo-idle", 0).play(ia) : wf.anims.stop();
-    later(S, 2600, () => { if (!wf.active) return; wf.setTexture("selx-lobo-corre", 0).setFlipX(!1).play(ra);
-     later(S, 450, () => wf.active && wf.setDepth(2.6));
-     S.tweens.add({ targets: wf, x: X + 6, y: Y - 36, scaleX: .22, scaleY: .22, duration: 900, ease: "Quad.easeIn" });
-     S.tweens.add({ targets: wf, alpha: 0, delay: 650, duration: 250, onComplete: () => wf.destroy() }) });
-   } });
-  };
   let bearing = !1;
   if (c === "druid") hooks[10] = () => {                                     // vira urso e volta
    const um = MAN._x?.["urso-idle"]; if (!um || !S.textures.exists("selx-urso-idle")) return;
@@ -25355,6 +25338,21 @@ window.__caveScreen = __caveScreen;
   });
   h.on("animationcomplete", (an) => { if (an.key === ak && !bearing && S.__selActing) done() });
   h.play(ak);
+ };
+
+
+ /* p216.343: o lobo (sentado, à esquerda) e a onça (deitada, à direita) ficam ao lado do Caçador o tempo todo, respirando —
+    antes o lobo corria do portal, passava pelo herói e sumia. Arte: x-lobo-sentado-idle / x-onca-deitada-idle (PixelLab). */
+ const companions = (S, h) => {
+  const put = (key, an, dx, flip, sc, dy) => {
+   const xm = MAN._x?.[key]; if (!xm || !S.textures.exists("selx-" + key)) return;
+   const a = anim(S, "selx-" + key + "-a", "selx-" + key, 0, xm.frames - 1, 7, -1);
+   const o = fx(S, S.add.sprite(h.x + dx, h.y + dy, "selx-" + key, 0).setOrigin(.5, xm.foot / xm.h).setScale(sc).setFlipX(flip).setDepth(3.5).setAlpha(0));
+   o.play({ key: a, startFrame: Math.floor(Math.random() * xm.frames) });
+   S.tweens.add({ targets: o, alpha: 1, duration: 500, delay: 350 });
+  };
+  put("lobo-sentado", 0, -72, !1, .38, 4);
+  put("onca-deitada", 0, 70, !0, .38, 6);
  };
 
  const show = (S) => {
@@ -25380,6 +25378,7 @@ window.__caveScreen = __caveScreen;
    if (lk) { h.setTint(1379848) } else { h.clearTint(); h.play(a, !0) }
    const sc = m.size > 200 ? 1 : 2;
    S.tweens.killTweensOf(h); h.setScale(sc * .95).setAlpha(0); S.tweens.add({ targets: h, scale: sc, alpha: lk ? .92 : 1, duration: 260, ease: "Cubic.easeOut" });
+   if (!lk && c === "hunter") companions(S, h);
    if (!lk && m.acao && S.textures.exists(k + "-acao")) {
     const loop = () => { act(S, c); later(S, 10000 + Math.random() * 2000, loop) };
     later(S, 3000, loop);

@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.342 · cache ded-web-v6.42.7-lobo-selecao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.343 · cache ded-web-v6.42.8-feras-ao-lado)
+
+P216.343 — CAÇADOR NA TELA DE ESCOLHA: LOBO SENTADO E ONÇA DEITADA AO LADO
+• O lobo que corria do portal, atravessava o herói e sumia saiu. Agora ficam parados ao lado dele o tempo todo: lobo sentado
+  à esquerda, onça-pintada deitada à direita (viradas para o herói), respirando, mexendo orelhas e cauda.
+• Arte PixelLab (4 gerações): x-lobo-sentado(.png/-idle.png) e x-onca-deitada(.png/-idle.png) em scripts/art-src/selecao-hd →
+  build_selecao_herois.py → heroes-sel/. selecao-herois.js: função companions(); só aparecem com o Caçador liberado.
+  O assobio do Caçador continua como ação especial; o galope do lobo (x-lobo-corre/idle) ficou sem uso na tela.
 
 P216.342 — LOBO DA TELA DE ESCOLHA DO CAÇADOR REFEITO
 • O galope começava com 3 quadros do lobo parado e não fechava o ciclo (travava a cada volta); o "sentado" quase não mexia.

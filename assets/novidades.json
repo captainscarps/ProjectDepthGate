@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.343",
+   "data": "15/12/2026",
+   "titulo": "Caçador com lobo e onça ao lado",
+   "linhas": [
+    "Na escolha do Caçador, o lobo senta de um lado e a onça-pintada deita do outro, sempre ao lado dele.",
+    "Os dois respiram e mexem orelhas e cauda; não entram mais correndo nem atravessam o herói."
+   ]
+  },
+  {
    "v": "p216.342",
    "data": "15/12/2026",
    "titulo": "Lobo do Caçador na tela de escolha",
