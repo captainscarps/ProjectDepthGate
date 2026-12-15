@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.350",
+   "data": "15/12/2026",
+   "titulo": "Níveis mais valorizados",
+   "linhas": [
+    "Na campanha, subir de nível agora exige mais experiência nos níveis altos: o nível máximo só chega perto do fim da jornada, e cada habilidade nova pesa mais.",
+    "Os primeiros níveis continuam rápidos. O Modo Infinito não mudou, e heróis já salvos não perdem nível."
+   ]
+  },
+  {
    "v": "p216.349",
    "data": "15/12/2026",
    "titulo": "Arco do deserto refeito",

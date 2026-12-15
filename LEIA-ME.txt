@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.349 · cache ded-web-v6.43.4-arco-novo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.350 · cache ded-web-v6.43.5-xp-campanha)
+
+P216.350 — CAMPANHA: NÍVEIS DEMORAM MAIS (NÍVEL MÁXIMO SÓ NO FIM)
+• Medição (limpando as salas): cada fase rende ~2.000–5.000 XP; a curva antiga (nível 15 = 18.600 XP) estourava na metade da campanha.
+• Nova curva só da CAMPANHA, convexa: limiar_antigo × (1 + 1,3 × ((nível−1)/14)^1,25). Níveis iniciais quase iguais (nível 2: 160→170),
+  nível 8: 3.900→6.030, nível 12: 10.450→20.500, nível 15: 18.600→42.780 (~2,3×). Tabela exposta em window.__xpCamp.
+• scripts/source/progressao-xp.js (bloco __PROGXP__ em patch_book_ui.py) sobrescreve o getter Eh.prototype.xpForNext; o Modo Infinito
+  continua com a curva antiga. Heróis salvos não perdem nível. Teste: 1.000 XP no nível 1 → nível 4 (antes ~5).
+• Ajuste fino: mudar o 1.3 (intensidade) e o 1.25 (curvatura) no próprio progressao-xp.js.
 
 P216.349 — DESERTO: ARCO REDESENHADO (PARECE UM ARCO DE VERDADE)
 • O arco espelhado da p216.348 não fazia sentido. Agora é desenhado pixel a pixel por scripts/build_arco_deserto.py: arco de meio-ponto com
