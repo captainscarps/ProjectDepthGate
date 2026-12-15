@@ -510,26 +510,6 @@
     },
     {
      "type": "sprite",
-     "tex": "ds-ruina-e",
-     "col": 38.8125,
-     "row": 46,
-     "solid": true,
-     "bw": 40,
-     "bh": 12,
-     "sc": 1.5
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-ruina-d",
-     "col": 42.1875,
-     "row": 46,
-     "solid": true,
-     "bw": 40,
-     "bh": 12,
-     "sc": 1.5
-    },
-    {
-     "type": "sprite",
      "tex": "ds-costelas",
      "col": 35,
      "row": 41,
@@ -587,6 +567,33 @@
      "bw": 26,
      "bh": 12,
      "sc": 0.7
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-e",
+     "col": 38.0625,
+     "row": 46,
+     "solid": true,
+     "bw": 50,
+     "bh": 14,
+     "sc": 1.5
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-m",
+     "col": 40.5,
+     "row": 46,
+     "sc": 1.5
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-d",
+     "col": 42.9375,
+     "row": 46,
+     "solid": true,
+     "bw": 50,
+     "bh": 14,
+     "sc": 1.5
     }
    ]
   },
@@ -873,26 +880,6 @@
     },
     {
      "type": "sprite",
-     "tex": "ds-ruina-e",
-     "col": 37.8125,
-     "row": 32,
-     "solid": true,
-     "bw": 40,
-     "bh": 12,
-     "sc": 1.5
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-ruina-d",
-     "col": 41.1875,
-     "row": 32,
-     "solid": true,
-     "bw": 40,
-     "bh": 12,
-     "sc": 1.5
-    },
-    {
-     "type": "sprite",
      "tex": "ds-oasis",
      "col": 44,
      "row": 22,
@@ -960,6 +947,33 @@
      "bw": 30,
      "bh": 12,
      "sc": 0.45
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-e",
+     "col": 37.0625,
+     "row": 32,
+     "solid": true,
+     "bw": 50,
+     "bh": 14,
+     "sc": 1.5
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-m",
+     "col": 39.5,
+     "row": 32,
+     "sc": 1.5
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-ruina-d",
+     "col": 41.9375,
+     "row": 32,
+     "solid": true,
+     "bw": 50,
+     "bh": 14,
+     "sc": 1.5
     }
    ]
   },
@@ -2888,6 +2902,7 @@
   "ds-rockpile",
   "ds-ruina-d",
   "ds-ruina-e",
+  "ds-ruina-m",
   "ds-skull",
   "ds-tenda",
   "ds-thorn-h",

@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.348 · cache ded-web-v6.43.3-arco-reto)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.349 · cache ded-web-v6.43.4-arco-novo)
+
+P216.349 — DESERTO: ARCO REDESENHADO (PARECE UM ARCO DE VERDADE)
+• O arco espelhado da p216.348 não fazia sentido. Agora é desenhado pixel a pixel por scripts/build_arco_deserto.py: arco de meio-ponto com
+  aduelas e chave central, tímpano de pedra, cornija com friso dourado, dois pilares com placas de glifos, escombros e lascas (canto quebrado).
+• 3 peças: ds-ruina-e (pilar, com colisão), ds-ruina-m (vão, sem colisão), ds-ruina-d (pilar, com colisão). Escala 1,5; vão livre ~100 px.
+  Testado: o herói passa por dentro nos dois arcos (Dunas e Oásis).
 
 P216.348 — DESERTO: ARCOS DE FRENTE, ALINHADOS COM A RUA
 • O arco era desenhado em perspectiva (de lado). Agora é simétrico e de frente: a metade direita foi espelhada para a esquerda

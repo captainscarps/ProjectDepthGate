@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.349",
+   "data": "15/12/2026",
+   "titulo": "Arco do deserto refeito",
+   "linhas": [
+    "O arco de pedra do Deserto Esquecido foi redesenhado: arco redondo com pedra-chave, pilares com inscrições e cantos quebrados. Você passa por dentro."
+   ]
+  },
+  {
    "v": "p216.348",
    "data": "15/12/2026",
    "titulo": "Arcos de frente para a rua",
