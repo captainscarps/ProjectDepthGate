@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.352",
+   "data": "17/12/2026",
+   "titulo": "Vozes dos heróis em inglês",
+   "linhas": [
+    "27 falas de herói que só tinham uma voz inglesa genérica agora têm a voz de cada classe.",
+    "Mago, Ladina e Xamã falam com voz feminina; os demais, com voz masculina."
+   ]
+  },
+  {
    "v": "p216.351",
    "data": "15/12/2026",
    "titulo": "Novo final narrado",

@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.351 · cache ded-web-v6.43.6-final-narrado)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.352 · cache ded-web-v6.43.7-voz-herois-en)
+
+P216.352 — Vozes dos heróis em inglês
+- 27 falas de herói (hero_native_lines e dublagem_refazer) ganharam versão inglesa por classe: assets/audio/voice/en/<id>-<CLASSE>.mp3 (112 arquivos, Kokoro local), registradas em byClass.en do manifesto.
+- Script: scripts/build_hero_en_class.py.
 
 P216.351 — Final narrado e dublagem só em inglês
 - O epílogo mostra o resumo da campanha + a consequência do final escolhido, parágrafo a parágrafo, com narração em inglês (voz sintética local Kokoro bm_george).
