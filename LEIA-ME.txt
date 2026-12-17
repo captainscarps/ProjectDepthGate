@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.352 · cache ded-web-v6.43.7-voz-herois-en)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.353 · cache ded-web-v6.43.8-herois-refugio)
+
+P216.353 — Heróis do Refúgio falam
+- scripts/source/refugio-herois-fala.js (bloco __RFHEROIS__) reescreve Hub.__heroTalk: voz por classe (window.__currentSpeaker), 1ª conversa = apresentação, depois sorteia entre fala pós-portal, comentários do ÚLTIMO portal concluído (2 por portal) e 6 frases gerais, sem repetir.
+- Último portal: diferença entre depthgate:portals:slot_N e depthgate:hubseen:slot_N, guardado em depthgate:lastportal:slot_N.
+- Falas em scripts/refugio_herois_falas.json; áudios (Kokoro local) por scripts/build_refugio_herois.py: 258 mp3 em assets/audio/voice/en.
 
 P216.352 — Vozes dos heróis em inglês
 - 27 falas de herói (hero_native_lines e dublagem_refazer) ganharam versão inglesa por classe: assets/audio/voice/en/<id>-<CLASSE>.mp3 (112 arquivos, Kokoro local), registradas em byClass.en do manifesto.

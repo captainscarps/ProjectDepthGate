@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.353",
+   "data": "17/12/2026",
+   "titulo": "Heróis do Refúgio falam",
+   "linhas": [
+    "Os outros heróis do Refúgio agora falam em voz alta, cada um com a própria voz (em inglês).",
+    "As conversas variam: depois de se apresentarem, eles comentam o último portal que você concluiu e soltam frases sobre o Refúgio e os próximos passos.",
+    "Nenhum herói repete a mesma fala duas vezes seguidas."
+   ]
+  },
+  {
    "v": "p216.352",
    "data": "17/12/2026",
    "titulo": "Vozes dos heróis em inglês",

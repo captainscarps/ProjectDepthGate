@@ -1,0 +1,144 @@
+{
+ "portais": {
+  "temple": [
+   {
+    "pt": "Vi você sair do portal do Deserto Esquecido com areia até nos cabelos. Conseguiu o que foi buscar lá?",
+    "en": "I saw you step out of the Forgotten Desert portal with sand in your hair. Did you find what you went there for?",
+    "es": "Te vi salir del portal del Desierto Olvidado con arena hasta en el pelo. ¿Encontraste lo que ibas a buscar?"
+   },
+   {
+    "pt": "O portal do deserto ainda brilha. Aquele templo não fica quieto por muito tempo.",
+    "en": "The desert portal is still glowing. That temple never stays quiet for long.",
+    "es": "El portal del desierto aún brilla. Ese templo nunca se queda callado por mucho tiempo."
+   }
+  ],
+  "catacombs": [
+   {
+    "pt": "Você voltou das Catacumbas. Tem cheiro de terra úmida e osso velho no seu manto.",
+    "en": "You're back from the Catacombs. Your cloak smells of damp earth and old bone.",
+    "es": "Volviste de las Catacumbas. Tu capa huele a tierra húmeda y hueso viejo."
+   },
+   {
+    "pt": "Acabou de sair das Catacumbas? Então já sabe: nem todo silêncio lá embaixo é paz.",
+    "en": "Just came out of the Catacombs? Then you know: not every silence down there is peace.",
+    "es": "¿Acabas de salir de las Catacumbas? Entonces ya sabes: no todo silencio allá abajo es paz."
+   }
+  ],
+  "ruins": [
+   {
+    "pt": "As Ruínas Antigas deixaram poeira de mármore em você. Sentiu as pedras te observando?",
+    "en": "The Ancient Ruins left marble dust all over you. Did you feel the stones watching?",
+    "es": "Las Ruinas Antiguas te dejaron polvo de mármol encima. ¿Sentiste a las piedras observándote?"
+   },
+   {
+    "pt": "O portal das Ruínas fechou atrás de você sem fazer barulho. Isso nunca é bom sinal.",
+    "en": "The Ruins portal closed behind you without a sound. That's never a good sign.",
+    "es": "El portal de las Ruinas se cerró detrás de ti sin hacer ruido. Eso nunca es buena señal."
+   }
+  ],
+  "glacial": [
+   {
+    "pt": "Você voltou da Geleira e ainda tem gelo nas botas. Pelo menos está vivo para reclamar do frio.",
+    "en": "You're back from the Glacier and still have ice on your boots. At least you're alive to complain about the cold.",
+    "es": "Volviste de la Glaciar y aún tienes hielo en las botas. Al menos estás vivo para quejarte del frío."
+   },
+   {
+    "pt": "O portal da Geleira ainda solta fumaça fria. Alguém precisa lembrar de acender a lareira hoje.",
+    "en": "The Glacier portal is still breathing out cold mist. Someone should remember to light the hearth tonight.",
+    "es": "El portal del Glaciar aún suelta niebla fría. Alguien debería acordarse de encender la chimenea esta noche."
+   }
+  ],
+  "fortress": [
+   {
+    "pt": "Você saiu da Fortaleza inteiro. Os muros de lá já engoliram gente melhor armada.",
+    "en": "You walked out of the Fortress in one piece. Those walls have swallowed better-armed people.",
+    "es": "Saliste de la Fortaleza de una pieza. Esos muros se han tragado a gente mejor armada."
+   },
+   {
+    "pt": "O portal da Fortaleza deixou um eco de ferro no ar. Você ouviu os tambores lá dentro?",
+    "en": "The Fortress portal left an echo of iron in the air. Did you hear the drums inside?",
+    "es": "El portal de la Fortaleza dejó un eco de hierro en el aire. ¿Oíste los tambores allá dentro?"
+   }
+  ],
+  "bosque": [
+   {
+    "pt": "O Bosque te devolveu com folhas no cabelo. Dizem que ele só solta quem aprendeu a escutar.",
+    "en": "The Grove sent you back with leaves in your hair. They say it only lets go of those who learned to listen.",
+    "es": "El Bosque te devolvió con hojas en el pelo. Dicen que solo suelta a quien aprendió a escuchar."
+   },
+   {
+    "pt": "O portal do Bosque ainda cheira a mata molhada. Os espíritos de lá devem estar comentando sobre você.",
+    "en": "The Grove portal still smells of wet forest. The spirits in there must be talking about you.",
+    "es": "El portal del Bosque aún huele a selva mojada. Los espíritus de allá deben estar hablando de ti."
+   }
+  ],
+  "rio": [
+   {
+    "pt": "Você voltou das Ilhas com cheiro de maresia. Viu algum barco sem bandeira por lá?",
+    "en": "You're back from the Isles smelling of sea salt. Did you spot any flagless boats out there?",
+    "es": "Volviste de las Islas oliendo a sal marino. ¿Viste algún barco sin bandera por allá?"
+   },
+   {
+    "pt": "O portal das Ilhas ainda pinga água do mar. Alguém vai ter que secar o chão depois de você.",
+    "en": "The Isles portal is still dripping seawater. Someone will have to mop up after you.",
+    "es": "El portal de las Islas aún gotea agua de mar. Alguien tendrá que secar el suelo después de ti."
+   }
+  ],
+  "morta": [
+   {
+    "pt": "Acabou de sair da Floresta Morta? Você está pálido… mas ainda de pé, e isso conta.",
+    "en": "Just came out of the Dead Forest? You look pale… but you're still standing, and that counts.",
+    "es": "¿Acabas de salir del Bosque Muerto? Estás pálido… pero sigues de pie, y eso cuenta."
+   },
+   {
+    "pt": "O portal da Floresta Morta fechou devagar, como se não quisesse te soltar.",
+    "en": "The Dead Forest portal closed slowly, as if it didn't want to let you go.",
+    "es": "El portal del Bosque Muerto se cerró despacio, como si no quisiera soltarte."
+   }
+  ],
+  "vulcao": [
+   {
+    "pt": "Você voltou do Vulcão com cinza no manto. O calor de lá gruda na alma por dias.",
+    "en": "You're back from the Volcano with ash on your cloak. The heat down there clings to the soul for days.",
+    "es": "Volviste del Volcán con ceniza en la capa. El calor de allá se pega al alma por días."
+   },
+   {
+    "pt": "O portal do Vulcão ainda solta brasa. Me diga que pelo menos trouxe algo bom de lá.",
+    "en": "The Volcano portal is still spitting embers. Tell me you at least brought something good back.",
+    "es": "El portal del Volcán aún suelta brasas. Dime que al menos trajiste algo bueno de allá."
+   }
+  ]
+ },
+ "gerais": [
+  {
+   "pt": "O Refúgio está calmo hoje. Aproveite para descansar antes do próximo portal.",
+   "en": "The Refuge is calm today. Make the most of it and rest before the next portal.",
+   "es": "El Refugio está tranquilo hoy. Aprovecha para descansar antes del próximo portal."
+  },
+  {
+   "pt": "Se precisar de um conselho antes de entrar em outro portal, é só falar.",
+   "en": "If you need advice before stepping into another portal, just say so.",
+   "es": "Si necesitas un consejo antes de entrar en otro portal, solo dilo."
+  },
+  {
+   "pt": "Passe na forja antes de partir. Equipamento bom salva mais vidas que coragem.",
+   "en": "Stop by the forge before you leave. Good gear saves more lives than courage.",
+   "es": "Pasa por la forja antes de partir. Un buen equipo salva más vidas que el coraje."
+  },
+  {
+   "pt": "Cada portal que se fecha deixa o mundo um pouco mais seguro. Continue.",
+   "en": "Every portal that closes makes the world a little safer. Keep going.",
+   "es": "Cada portal que se cierra hace el mundo un poco más seguro. Sigue adelante."
+  },
+  {
+   "pt": "Às vezes é bom só ficar parado e ouvir o vento daqui. Poucos lugares são assim.",
+   "en": "Sometimes it's good to just stand still and listen to the wind here. Few places are like this.",
+   "es": "A veces es bueno quedarse quieto y escuchar el viento de aquí. Pocos lugares son así."
+  },
+  {
+   "pt": "Cuide da sua vida, viajante. Os DepthGates não esperam ninguém.",
+   "en": "Look after yourself, traveler. The DepthGates wait for no one.",
+   "es": "Cuídate, viajero. Los DepthGates no esperan a nadie."
+  }
+ ]
+}
