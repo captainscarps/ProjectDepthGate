@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.353 · cache ded-web-v6.43.8-herois-refugio)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.354 · cache ded-web-v6.43.9-dialogo-espacial)
+
+P216.354 — Diálogo espacial dos NPCs
+- scripts/source/dialogo-espacial.js (bloco __SPK__, o último da lista) dá ciclo de vida à voz dos NPCs: começa presa à posição do NPC (window.__spk.begin({scene,get})), o volume e o pan seguem a distância até o jogador todo quadro (curva suave, inaudível longe), passou do alcance o diálogo acaba (voz parada e balão apagado), e voltando perto antes disso o volume sobe de novo.
+- Prioridade da transição: cam.fadeOut da cena, scene.start/restart/switch/stop/sleep (menos UI, HubUI, LazyMaps) e Hub.__area encerram o diálogo NA HORA, antes da troca. Voz sem posição (herói, janelas de história) da fase/Refúgio deixada também é cortada. Cutscene, ArcticPrologue e menus cuidam da própria voz.
+- Reaproveita o motor de voz (__dub, canal único: dois NPCs nunca falam juntos). Hub.__say usa o ponto do balão; Hub.__do guarda o NPC da interação (janelas de conversa do ferreiro, taverna, Olivia…); heróis do Refúgio e a fala do chefe (ajustes.js) passam o próprio objeto.
+- Interno: a fala em andamento é a propriedade window.__DUB.a (ganhou getter/setter); a rota do áudio é desviada para um ganho+pan próprios antes de começar. window.__spk.state() e .log servem para testes; window.__noSpk=1 desliga.
 
 P216.353 — Heróis do Refúgio falam
 - scripts/source/refugio-herois-fala.js (bloco __RFHEROIS__) reescreve Hub.__heroTalk: voz por classe (window.__currentSpeaker), 1ª conversa = apresentação, depois sorteia entre fala pós-portal, comentários do ÚLTIMO portal concluído (2 por portal) e 6 frases gerais, sem repetir.

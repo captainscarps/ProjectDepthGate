@@ -312,7 +312,7 @@ function __gsStart(S, b) {
   if (S.__guardSeal || S.__gsStarted) return; S.__gsStarted = 1; S.__gsGone = 0;
   const say = (txt, next) => { if (!S.sys?.isActive?.() || b.dead || S.__gsGone) return; try { __say(S, b.x, b.y - 46, txt, "#d9b8ff", 6500, b) } catch (e) {}
     let done = !1; const go = () => { if (done) return; done = !0; next && next() };
-    try { __dub(txt, go) } catch (e) { go() } setTimeout(go, 9500) };
+    try { window.__spk?.begin({ scene: S, id: "boss", get: () => b }); __dub(txt, go) } catch (e) { go() } setTimeout(go, 9500) };
   setTimeout(() => {
     if (!S.sys?.isActive?.() || b.dead || S.__gsGone) return;
     S.__guardSeal = !0; S.__gsPot = !0; __gsBanner(S, !0);

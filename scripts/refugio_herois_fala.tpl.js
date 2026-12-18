@@ -21,7 +21,7 @@
     const L3 = __L3, txt = L3(line.pt, line.en, line.es); let d = 3600 + Math.min(2400, txt.length * 30), voiced = !1;
     try {
       if (window.__dub && window.__dubHas?.(line.pt)) {
-        window.__currentSpeaker = h.id; const r = window.__dub(line.pt); voiced = r !== !1;
+        window.__currentSpeaker = h.id; window.__spk?.begin({ scene: S, id: h.id, get: () => h }); const r = window.__dub(line.pt); voiced = r !== !1;
         const vd = window.__dubDur?.(line.pt); if (vd && isFinite(vd)) d = Math.max(d, Math.round(vd * 1000 + 700));
         setTimeout(() => { if (window.__currentSpeaker === h.id) window.__currentSpeaker = null }, 700);
       }

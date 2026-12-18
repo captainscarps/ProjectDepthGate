@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.354",
+   "data": "18/12/2026",
+   "titulo": "Vozes que vêm de quem fala",
+   "linhas": [
+    "A voz de cada personagem do Refúgio agora sai de onde ele está: quanto mais você se afasta, mais baixa e mais distante ela fica.",
+    "Se você se afastar demais, a conversa termina; se voltar antes disso, a voz volta a ficar clara.",
+    "Ao entrar ou sair de um lugar (a forja, por exemplo) ou trocar de fase, a fala termina na hora e não continua no cenário seguinte.",
+    "Dois personagens nunca falam ao mesmo tempo."
+   ]
+  },
+  {
    "v": "p216.353",
    "data": "17/12/2026",
    "titulo": "Heróis do Refúgio falam",
