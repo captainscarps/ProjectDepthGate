@@ -150,7 +150,7 @@
     const W_ = typeof _ !== "undefined" ? _ : 480, H_ = typeof st !== "undefined" ? st : 270;
     const S = G.scene.getScene("Game");
     if (S?.sys?.isActive?.() && S.uiOpen && S.state === "playing" && !S.transitioning && !S.finished) {
-      const ui = G.scene.getScene("UI"), open = !!document.getElementById("hb-scroll") || ui?.__dlgOpen || S.__portalModalOpen || S.__riftModalOpen || S.pendingEvent || S.__ppGoing || bigOpen(ui, W_, H_) || bigOpen(S, W_, H_);
+      const ui = G.scene.getScene("UI"), open = !!document.getElementById("hb-scroll") || ui?.__dlgOpen || S.__portalModalOpen || S.__riftModalOpen || S.pendingEvent || S.__ppGoing || S.__bsBusy || bigOpen(ui, W_, H_) || bigOpen(S, W_, H_);
       if (ui) { if (ui.__dlgOpen) ui.__dgWasDlg = 1; else if (ui.__dgWasDlg) { ui.__dgWasDlg = 0; S.__dgFast = 1 } }
       S.__dgUi = open ? 0 : (S.__dgUi || 0) + dt;
       if (open) S.__dgFast = 0;

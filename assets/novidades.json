@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.355",
+   "data": "18/12/2026",
+   "titulo": "Os chefes falam antes da luta",
+   "linhas": [
+    "Ao encontrar um chefe, o jogo pausa por um instante: ele fala com você, com uma voz de criatura (dragões, golens, serpentes e mortos-vivos têm vozes diferentes).",
+    "A voz sai de onde o chefe está e o texto aparece numa legenda, na cor dele.",
+    "Toque na tela, aperte Espaço ou Enter para pular a fala.",
+    "Cada chefe fala uma vez por jogo salvo: se você perder e tentar de novo, a luta começa direto.",
+    "A Ligeia e a Partênope falam uma depois da outra."
+   ]
+  },
+  {
    "v": "p216.354",
    "data": "18/12/2026",
    "titulo": "Vozes que vêm de quem fala",

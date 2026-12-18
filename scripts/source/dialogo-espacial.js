@@ -38,7 +38,7 @@
     const measure = (c) => {
       const S = c.S, pl = playerOf(S), np = c.get ? c.get() : null; if (!pl || !np) return null;
       const dx = np.x - pl.x, dy = np.y - pl.y, vw = vwOf(S), d = Math.hypot(dx, dy * 1.1);
-      return { d, vw, k: gainAt(d, vw), pan: clamp(dx / (vw * .5), -1, 1) * .7 };
+      return { d, vw, k: c.cine ? Math.max(.85, gainAt(d, vw)) : gainAt(d, vw), pan: clamp(dx / (vw * .5), -1, 1) * .7 };   // cine (fala de chefe com o jogo pausado): a distância não corta a voz, só dá o pan
     };
 
     /* ── liga/desliga um diálogo ── */
@@ -67,7 +67,7 @@
       } catch (e) {}
     };
     const bind = (H, em) => {
-      const S = em.scene, c = { H, S, txt: H._text, sk: skOf(S), id: em.id || "npc", get: em.get || null, sp: !!em.get, t0: now(), area: S.area, ks: 1, bubble: em.bubble || null, pre: null, panN: null, el: null };
+      const S = em.scene, c = { H, S, txt: H._text, sk: skOf(S), id: em.id || "npc", get: em.get || null, sp: !!em.get, cine: !!em.cine, t0: now(), area: S.area, ks: 1, bubble: em.bubble || null, pre: null, panN: null, el: null };
       SPK.cur = c;
       let m = null; if (c.sp) { m = measure(c); c.ks = m ? m.k : 1 }
       let sv = H._src, hv = H._html;
@@ -181,7 +181,7 @@
           if (c.S.area !== c.area) return end("area");
           if (!c.sp) return;
           const m = measure(c); if (!m) return;
-          if (m.d > vwOf(c.S) * SPK.cfg.stop) return end("alcance");
+          if (!c.cine && m.d > vwOf(c.S) * SPK.cfg.stop) return end("alcance");
           c.ks += (m.k - c.ks) * (1 - Math.exp(-dt / SPK.cfg.tau));      // suaviza: sem degrau mesmo se o jogador corre
           apply(c, m, false);
         } catch (e) {}

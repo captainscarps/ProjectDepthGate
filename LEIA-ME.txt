@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.354 · cache ded-web-v6.43.9-dialogo-espacial)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.355 · cache ded-web-v6.44.0-fala-chefes)
+
+P216.355 — Fala dos chefes antes da batalha
+- scripts/source/chefes-fala.js (bloco __BOSSFALA__, gerado de scripts/chefes_fala.tpl.js por scripts/build_chefes_fala.py a partir de scripts/chefes_falas.json): quando o chefe aparece (aviso "boss:spawned", ou 1,8 s depois do spawn se não vier; 11 s para os que têm cena de chegada) o jogo pausa como numa conversa (S.uiOpen + física), descem barras de cinema, o chefe fala numa legenda com a voz monstruosa e a luta começa. Toque/Espaço/Enter/Esc/botão pula.
+- Uma vez por chefe e por save (window.__bsSeen); 21 chefes (Elyndra mantém as falas dela em ajustes.js). Duplas (Ligeia e Partênope) falam em sequência. window.__noBossSpeech=1 desliga.
+- Voz: sai da posição do chefe pelo diálogo espacial (begin({cine:true}): a distância não corta a voz, só dá o pan). 21 mp3 em assets/audio/voice/en, uma receita por criatura (anubis/rainha/dragao/golem/boiuna/observador em build_chefes_fala.py); só inglês, texto em PT/EN/ES.
+- As falas curtas antigas de abertura (__BLINES[chefe][0]) dos chefes cobertos são suprimidas; as últimas palavras continuam. O vigia anti-trava (death-guard.js) considera S.__bsBusy como janela aberta (senão soltava o jogo após 6 s).
 
 P216.354 — Diálogo espacial dos NPCs
 - scripts/source/dialogo-espacial.js (bloco __SPK__, o último da lista) dá ciclo de vida à voz dos NPCs: começa presa à posição do NPC (window.__spk.begin({scene,get})), o volume e o pan seguem a distância até o jogador todo quadro (curva suave, inaudível longe), passou do alcance o diálogo acaba (voz parada e balão apagado), e voltando perto antes disso o volume sobe de novo.
