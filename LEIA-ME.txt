@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.355 · cache ded-web-v6.44.0-fala-chefes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.356 · cache ded-web-v6.44.1-forja-sem-livro)
+
+P216.356 — Forja: livro vazio preso na tela
+- scripts/source/loja-nova.js (__forgeWeaponsShop): o painel antigo da forja monta um livro só para entregar as listas (modo "__data") e esse livro (título + subtítulo, sem conteúdo) ficava escondido atrás da loja nova; ao fechar a loja ele aparecia sozinho por cima do Refúgio, com os controles de toque por cima e sem botão de fechar. Agora tudo que o pedido de dados criar (Container de profundidade 9800 novo) é destruído na hora.
 
 P216.355 — Fala dos chefes antes da batalha
 - scripts/source/chefes-fala.js (bloco __BOSSFALA__, gerado de scripts/chefes_fala.tpl.js por scripts/build_chefes_fala.py a partir de scripts/chefes_falas.json): quando o chefe aparece (aviso "boss:spawned", ou 1,8 s depois do spawn se não vier; 11 s para os que têm cena de chegada) o jogo pausa como numa conversa (S.uiOpen + física), descem barras de cinema, o chefe fala numa legenda com a voz monstruosa e a luta começa. Toque/Espaço/Enter/Esc/botão pula.

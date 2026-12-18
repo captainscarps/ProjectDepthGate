@@ -375,7 +375,12 @@ Fl.prototype.__petShop = function () { if (this.panel) return; const a = this.__
 {const FW = Fl.prototype.__forgeWeaponsShop; Fl.prototype.__forgeWeaponsShop = function (fromSmith, mode) {
   if (this.__ljOld || this.panel || this.__busy) return FW.apply(this, arguments);
   const S = this; let D = null;
-  this.__ljMode0 = mode; this.__ljCat0 = mode; try { D = FW.call(this, fromSmith, "__data") } catch (e) { console.warn("[loja] forja", e) }
+  this.__ljMode0 = mode; this.__ljCat0 = mode;
+  /* p216.356: o painel antigo monta o livro da forja só para entregar as listas (modo "__data") e deixava esse livro vazio na tela;
+     ao fechar a loja nova ele aparecia por cima do Refúgio, sem saída. Tudo que ele criar nesse pedido é destruído na hora. */
+  const was = new Set(this.children.list);
+  try { D = FW.call(this, fromSmith, "__data") } catch (e) { console.warn("[loja] forja", e) }
+  try { for (const c of this.children.list.slice()) if (!was.has(c) && c.type === "Container" && c.depth === 9800) c.destroy() } catch (e) {}
   if (!D?.weaponsList) return; mode = this.__ljCat0;
   const cob = 0x7fb2ff, sell = __ljHubSell(S);
   const ent = (wp, cat) => ({ k: cat + ":" + wp.id, wp, cat, ic: S.textures.exists("items-hd") && S.textures.get("items-hd").has(wp.id) ? "items-hd" : (S.textures.exists(wp.icon) ? wp.icon : "icon-sword"),

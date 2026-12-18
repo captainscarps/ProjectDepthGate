@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.356",
+   "data": "18/12/2026",
+   "titulo": "Ferreiro sem tela presa",
+   "linhas": [
+    "Corrigido: ao fechar a loja do ferreiro, uma página de livro vazia (Forja Ancestral) ficava presa na tela, cobrindo o Refúgio e sem botão para sair.",
+    "Agora a loja fecha limpa e você volta direto para a vila."
+   ]
+  },
+  {
    "v": "p216.355",
    "data": "18/12/2026",
    "titulo": "Os chefes falam antes da luta",
