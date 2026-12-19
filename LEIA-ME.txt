@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.356 · cache ded-web-v6.44.1-forja-sem-livro)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.357 · cache ded-web-v6.44.2-sala-chefe-selada
+
+P216.357 — A sala do chefe só abre depois de todas as outras
+  - Enquanto faltar sala de combate (as secretas não contam), a sala do chefe fica selada: névoa escura, portas trancadas e, se o herói encostar, volta para fora com aviso (x/y).
+  - Ao vencer a última sala, o selo se desfaz e o chefe pode ser enfrentado (aviso "SALA DO CHEFE LIBERADA").
+  - Vale para catacumbas, ruínas, geleira, fortaleza, templo, vulcão, bosque, rio e mata morta. Castelo e Elyndra seguem com as regras próprias.
+  - Código: scripts/source/sala-chefe.js (window.__noBossGate=1 desliga).
 
 P216.356 — Forja: livro vazio preso na tela
 - scripts/source/loja-nova.js (__forgeWeaponsShop): o painel antigo da forja monta um livro só para entregar as listas (modo "__data") e esse livro (título + subtítulo, sem conteúdo) ficava escondido atrás da loja nova; ao fechar a loja ele aparecia sozinho por cima do Refúgio, com os controles de toque por cima e sem botão de fechar. Agora tudo que o pedido de dados criar (Container de profundidade 9800 novo) é destruído na hora.

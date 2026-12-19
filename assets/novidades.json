@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.357",
+   "data": "2026-12-18",
+   "titulo": "Sala do chefe selada",
+   "linhas": [
+    "A sala do chefe só abre depois que você conclui todas as outras salas da fase.",
+    "Enquanto isso, ela fica coberta por névoa e as portas ficam trancadas; o jogo mostra quantas salas faltam.",
+    "Ao vencer a última sala, o selo se desfaz e o caminho até o chefe é liberado."
+   ]
+  },
+  {
    "v": "p216.356",
    "data": "18/12/2026",
    "titulo": "Ferreiro sem tela presa",
