@@ -12,7 +12,7 @@
   const optional = (r) => !!(r.isSecretRoom || r.def?.secret || r.def?.roomType === "SECRET");
   const mine = (rm) => rm.rooms.filter((r) => r.hasChallenge && !gated(r) && !optional(r));
   const pend = (rm) => mine(rm).filter((r) => r.state !== "cleared");
-  const on = (rm) => !window.__noBossGate && !rm.scene?.level?.castle2 && rm.rooms.some(gated);
+  const on = (rm) => !window.__noBossGate && !rm.__fsSeen?.has("bossgate") && !rm.scene?.level?.castle2 && rm.rooms.some(gated);
   window.__bossGate = { on, info: (rm) => ({ on: on(rm), total: mine(rm).length, feitas: mine(rm).length - pend(rm).length, faltam: pend(rm).map((r) => r.id) }) };
 
   const say = (S, txt, col) => { try { S.game.events.emit("ui:banner", txt, col) } catch (e) {} };
@@ -63,6 +63,7 @@
         for (const d of g.doors) if (d.state === "locked" && !d.cdSeal && !d.def?.secret && (d.__bgHold || partnerDone(rm, d, g))) d.setLocked(!1);
         unfog(rm, g, !0); const c = g.centerPx();
         try { S.audioRef?.play?.("sfx-secret-reveal"); S.effectsRef?.shockwaveRing?.(c.x, c.y, 90); S.effectsRef?.burstTinted?.(c.x, c.y, 0xffd24a, 22) } catch (e) {} }
+      try { window.__fogSeenAdd?.(S, "bossgate"); (rm.__fsSeen ??= new Set()).add("bossgate") } catch (e) {}
       if (G.some((g) => g.state === "unvisited")) say(S, L3("A SALA DO CHEFE FOI LIBERADA!", "THE BOSS ROOM IS OPEN!", "¡LA SALA DEL JEFE ESTÁ ABIERTA!"), "#ffd24a");
     }
     rm.__bgWas = closed;
@@ -75,4 +76,31 @@
     rh.prototype.activateBossRoom = function (i) {
       try { if (on(this) && gated(i) && pend(this).length) { back(this, this.scene, i); this.activeRoom = null; return } } catch (e) {}
       return A0.apply(this, arguments) } }
+}
+
+/* p216.358 — áreas de névoa já reveladas não voltam a ficar ocultas.
+   A névoa das salas secretas (e a da sala do chefe selada) era recriada toda vez que a fase recomeçava (morrer, carregar o
+   save, voltar à fase). Agora cada revelação é gravada por slot+fase (depthgate:fogseen:<slot>:<fase>) e, ao recriar a fase,
+   essas salas já nascem sem névoa. Some junto com o slot (excluir herói / campanha nova). Não vale para infinito/fenda. */
+{
+  const fsKey = (S) => { const G = S.game; return "depthgate:fogseen:" + (G.registry.get("save:slot") ?? 1) + ":" + (S.levelId || "") + ":" + (S.level?.floorId || "") };
+  const fsOk = (S) => !!S && !S.level?.endless && !S.level?.isRift && !!S.levelId;
+  const fsGet = (S) => { try { return new Set(JSON.parse(localStorage.getItem(fsKey(S)) || "[]")) } catch (e) { return new Set() } };
+  const fsAdd = (S, id) => { try { if (!fsOk(S)) return; const a = fsGet(S); if (a.has(id)) return; a.add(id); localStorage.setItem(fsKey(S), JSON.stringify([...a])) } catch (e) {} };
+  window.__fogSeenAdd = fsAdd;
+  const fsWipe = (slot) => { try { const p = "depthgate:fogseen:" + slot + ":"; for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); k && k.startsWith(p) && localStorage.removeItem(k) } } catch (e) {} };
+
+  /* ao entrar numa sala secreta (a névoa abre) grava; na 1ª atualização da fase, apaga a névoa das já gravadas */
+  { const E0 = rh.prototype.enterRoom;
+    rh.prototype.enterRoom = function (i) { const had = !!i?.__darknessShroud; const r = E0.apply(this, arguments); try { had && !i.__darknessShroud && fsAdd(this.scene, i.id) } catch (e) {} return r } }
+  { const U1 = rh.prototype.update;
+    rh.prototype.update = function () {
+      if (!this.__fsInit) { this.__fsInit = 1;
+        try { const S = this.scene; if (fsOk(S)) { const seen = fsGet(S);
+          for (const r of this.rooms) if (seen.has(r.id) && r.__darknessShroud) { try { r.__darknessShroud.destroy() } catch (e) {} r.__darknessShroud = null; r.discovered = !0 }
+          this.__fsSeen = seen } } catch (e) {}
+      }
+      return U1.apply(this, arguments) } }
+  try { const K1 = Kr; Kr = function (c = 1, i = "campaign") { if (i !== "endless") fsWipe(c); return K1.apply(this, arguments) } } catch (e) {}
+  try { const R1 = __cReset; __cReset = function (g, sl) { fsWipe(sl); return R1.apply(this, arguments) } } catch (e) {}
 }

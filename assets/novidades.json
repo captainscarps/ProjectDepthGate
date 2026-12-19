@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.358",
+   "data": "2026-12-19",
+   "titulo": "Névoa revelada fica revelada",
+   "linhas": [
+    "As áreas escondidas na névoa que você já descobriu não voltam a ficar ocultas.",
+    "Vale ao morrer, carregar o jogo salvo ou voltar à mesma fase."
+   ]
+  },
+  {
    "v": "p216.357",
    "data": "2026-12-18",
    "titulo": "Sala do chefe selada",
