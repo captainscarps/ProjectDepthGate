@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.359 · cache ded-web-v6.44.4-gatos-menores
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.360 · cache ded-web-v6.44.5-garras-do-druida
+
+P216.360 — Formas do Druida atacam com o corpo do animal
+  - O golpe da forma animal usava o dano mágico e o status da arma/cajado. Agora é um ataque físico próprio de cada bicho, sem status de arma.
+  - Base da fera = dano físico do herói (sem o da arma) + 1,5 x poder natural do Druida no nível. Urso x1,8 (golpe mais lento e mais largo, mais defesa/vida); Javali x1 com 100% de crítico; Pantera x1 (ataque comum, mantém velocidade/esquiva/crítico); Tigre x1,5; Lobisomem x0,85.
+  - Javali deixou de dar +80% de dano (o ganho agora é o crítico garantido); textos de Javali, Lobisomem e Pantera atualizados.
+  - Código: scripts/source/druida-garras.js (window.__noBeastAtk=1 desliga).
 
 P216.359 — Gatos em proporção
   - Fumaça (forja), Mel e Carvão (vila) e Ollie (companheiro e missão) estavam quase do tamanho de um adulto; agora têm cerca de metade do comprimento da altura de um adulto.

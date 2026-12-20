@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.360",
+   "data": "2026-12-19",
+   "titulo": "Formas do Druida com ataque próprio",
+   "linhas": [
+    "Transformado, o Druida agora ataca com o corpo do animal, não mais com a arma.",
+    "Urso: golpe mais forte, largo e lento, e o mais resistente.",
+    "Javali: golpe normal, mas todo golpe é crítico.",
+    "Pantera: ataque comum e a mesma velocidade de sempre."
+   ]
+  },
+  {
    "v": "p216.359",
    "data": "2026-12-19",
    "titulo": "Gatos em proporção",
