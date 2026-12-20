@@ -36506,12 +36506,14 @@ try { window.__msDbg = { MS: __MS, setup: __msSetup, warp: __msWarp, boss: __msB
 }
 {
   const HEART = ["forest_crystal_1", "forest_crystal_2", "forest_crystal_3"];
-  const heart = d => { try { const it = d?.player?.items || []; return HEART.every(id => it.some(q => q && q.id === id)) } catch (e) { return !1 } };
+  /* p216.369: "já passou do início": os 3 cristais da floresta, qualquer cristal de masmorra ou portal concluído no save */
+  const heart = d => { try { const it = d?.player?.items || [], has = id => it.some(q => q && q.id === id), C = Object.values(__CRY)
+      return HEART.every(has) || C.some(has) || (d?.campaign?.completedDungeons?.length > 0) } catch (e) { return !1 } };
   const N1 = Dn; Dn = function () { const r = N1.apply(this, arguments);
-    try { const c = r?.data?.campaign; if (c && c.levelId === "forest" && !c.roomId && heart(r.data)) c.roomId = "coracao" } catch (e) {}
+    try { const c = r?.data?.campaign; if (c && c.levelId === "forest" && (!c.roomId || c.roomId === "despertar") && heart(r.data)) c.roomId = "coracao" } catch (e) {}
     return r };
   const SR = __safeRoomId; __safeRoomId = function (c) { const r = SR.apply(this, arguments);
-    try { if (r == null && c?.levelId === "forest" && !c.level?.endless && __forestCount(c) >= 3) return "coracao" } catch (e) {}
+    try { if ((r == null || r === "despertar") && c?.levelId === "forest" && !c.level?.endless && (__forestCount(c) >= 3 || __forestEvidence(c))) return "coracao" } catch (e) {}
     return r };
 }
 

@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.370 · cache ded-web-v6.45.5-portas-selo-mare)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.371 · cache ded-web-v6.45.6-continuar-coracao)
+
+P216.371 — Continuar/Tentar de novo na floresta NUNCA mais leva ao Despertar quando o herói já passou do início. O save da floresta guardava "despertar" (ou nada) como sala; agora, com qualquer sinal de progresso (3 cristais da floresta, cristal de masmorra ou portal concluído), tanto o save (__safeRoomId) quanto a leitura (Dn) trocam por "coracao" — scripts/source/mira-acerto.js.
 
 P216.370 — (1) Portas da Mansão: a folha fecha o vão inteiro (da verga ao chão) e abre dos dois lados; aberta, o herói passa na frente da arte. (2) Mansão concluída fica SELADA no Coração da Floresta como os demais portais ("Portal selado (concluído)"); a Guardiã a reabre no menu de revisitas (Franky volta, mais forte a cada volta). (3) Ilhas: pegar o cristal da Górgona não abria a Maré (o cristal já estava no inventário e o gancho achava o rio "concluído"), o herói voltava à floresta; corrigido em rio-mare.js (RM.done olha só a lista de portais). Saves que já tinham vencido a Górgona são reabertos uma vez: o cristal sai do inventário e a próxima entrada no rio leva à Maré. (4) Voltar ao Coração da Floresta cura sempre (vida e recurso enchidos de novo após a cena montar, em 3 momentos) — mira-acerto.js.
 
