@@ -222,7 +222,7 @@ function __gtLevel(S) {
 function __gtPet(S) {
   if (__GT.st(S) !== 2 || S.__gtPet || !S.player || S.isDorfCave) return;
   __gtAnims(S);
-  const L3 = __GT.L3, P = S.player, s = S.add.sprite(P.x - 26, P.y + 6, "gato-g", 0).setOrigin(.5, 1).setScale(.5).setDepth(P.y).play("gato-g-idle");
+  const L3 = __GT.L3, P = S.player, s = S.add.sprite(P.x - 26, P.y + 6, "gato-g", 0).setOrigin(.5, 1).setScale(.3).setDepth(P.y).play("gato-g-idle");
   const sh = S.add.ellipse(s.x, s.y, 22, 6, 0, .28).setDepth(P.y - 1);
   S.__gtPet = s;
   const fol = __qFollow(S, s, { gap: 34, walk: 95, run: 175 });

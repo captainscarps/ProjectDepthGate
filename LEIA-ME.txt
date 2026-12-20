@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.358 · cache ded-web-v6.44.3-nevoa-fica-revelada
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.359 · cache ded-web-v6.44.4-gatos-menores
+
+P216.359 — Gatos em proporção
+  - Fumaça (forja), Mel e Carvão (vila) e Ollie (companheiro e missão) estavam quase do tamanho de um adulto; agora têm cerca de metade do comprimento da altura de um adulto.
+  - Escalas: gato-o/gato-a/gato-d .22 (olivia.js, hub-village.js), Ollie .3 (pets.js, quests2.js).
 
 P216.358 — Névoa revelada não volta a esconder
   - As áreas de névoa (salas secretas e a sala do chefe liberada) que já foram reveladas ficam reveladas ao morrer, carregar o save ou voltar à fase.

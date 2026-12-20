@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.359",
+   "data": "2026-12-19",
+   "titulo": "Gatos em proporção",
+   "linhas": [
+    "Os gatos do Refúgio (Fumaça na forja, Mel e Carvão na vila) e o Ollie ficaram bem menores, na proporção certa com os personagens."
+   ]
+  },
+  {
    "v": "p216.358",
    "data": "2026-12-19",
    "titulo": "Névoa revelada fica revelada",
