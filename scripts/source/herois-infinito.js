@@ -113,7 +113,7 @@ for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { 
   this.textures.exists("dan-torreta") || L.spritesheet("dan-torreta", "assets/pixel-art/characters/dan-torreta.png", { frameWidth: 128, frameHeight: 128 });
   this.textures.exists("dan-constructo") || L.spritesheet("dan-constructo", "assets/pixel-art/characters/dan-constructo.png", { frameWidth: 192, frameHeight: 192 });
   img("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png"); img("hero-dan-hud", "assets/pixel-art/heroes-p/dan-hud.png");
-  for (const e of __HPE) { img(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`); img(`hero-dan-p-${e}`, "assets/pixel-art/heroes-p/dan-p-talk.png") }
+  for (const e of __HPE) { img(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`); img(`hero-dan-p-${e}`, `assets/pixel-art/heroes-p/dan-p-${e}.png`) }
   for (const k of ["barril", "bala", "ancora"]) img("scarps-fx-" + k, `assets/pixel-art/characters/scarps-fx-${k}.png`);
   for (const ic of ["barril", "salva", "abordagem", "redemoinho", "semarmadura", "sede", "furia2", "ancora", "grito", "casco", "arrastao", "corrente", "furia", "rum", "w-ancora", "w-cutelo", "w-gancho", "w-arpao", "w-dupla", "w-machado", "w-ouro", "w-acorrentada", "papagaio", "canhao", "leme", "mare", "lastro"]) img("icon-scarps-" + ic, `assets/pixel-art/ui/icon-scarps-${ic}.png`);
   for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo", "ab-bomba"]) img("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);

@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.375",
+   "data": "20/12/2026",
+   "titulo": "Novo rosto do Dan",
+   "linhas": [
+    "O Dan ganhou um rosto novo nas conversas, com várias expressões: sorriso, risada, raiva, dúvida e surpresa.",
+    "A foto redonda dele no canto da tela também foi atualizada."
+   ]
+  },
+  {
    "v": "p216.374",
    "data": "20/12/2026",
    "titulo": "Sarah e Alline mais fiéis",

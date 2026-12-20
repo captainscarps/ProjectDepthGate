@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.374 · cache ded-web-v6.45.9-sarah-alline)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.375 · cache ded-web-v6.46.0-dan-rosto)
+
+P216.375 — Dan com o rosto de fala do Rafael: 6 expressões (assets/pixel-art/heroes-p/dan-p-{talk,smile,aggression,calm,special,sadness}.png; a pensativa também serve de triste, a piscadela não é usada) ligadas em herois-infinito.js (antes todas usavam o mesmo retrato); foto redonda do HUD (dan-hud.png) refeita com esse rosto.
 
 P216.374 — Sarah e Alline com a cara do retrato: Sarah ganhou corpo novo (assets/pixel-art/npc/sarah.png; cabelo cobre ondulado, olhos verdes, blusa verde com friso dourado; PixelLab edit-images-v2 + animate-pixminimax, scripts/gerar_sarah.py, 12 gerações). Alline refeita só na cabeça (pele morena, orelhas redondas, ramo de louro, brinco de pérola, cabelo castanho ondulado), mesmas roupa e poses (assets/pixel-art/npc/alline.png; scripts/gerar_alline.py, 15 gerações; a folha antiga está em scripts/art-src/alline2/alline-old.png).
 
