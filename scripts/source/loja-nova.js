@@ -302,7 +302,7 @@ const __ljAct = (buyFn, sell) => (e, q, tab) => tab === "sell" ? sell.act(e, q) 
 Fl.prototype.__hsOpen = function () {
   if (this.panel) return; const S = this, END = !this.fromForest, sell = __ljHubSell(S);
   const ks = END ? __HBK : ["c", ...__HBK];
-  __lojaAbrir(S, { hub: 1, title: __ljL("HERBORISTA", "HERBALIST", "HERBOLARIA"), sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
+  __lojaAbrir(S, { hub: 1, title: "SARAH", sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
     cats: [{ id: "con", label: __ljL("Poções", "Potions", "Pociones"), ic: "lj-i-pocoes" }, ...Object.entries(__LJ_CATS()).filter(([k]) => k !== "con").map(([id, [label, ic]]) => ({ id, label, ic }))],
     money: () => { const B = __ljHubBank(S); return { n: B?.n() ?? 0, ic: B?.ic || "lj-i-moeda" } },
     buy: { list: () => { const H = S.__hbStore(); return ks.map(k => { const room = k === "c" ? Math.max(0, (H?.max ?? 0) - (H?.run ?? 0)) : 99, own = k === "c" ? H?.run ?? 0 : H?.h?.[k] ?? 0;

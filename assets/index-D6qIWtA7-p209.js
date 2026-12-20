@@ -1907,7 +1907,7 @@ const cid=this.game.registry.get("hub:classId")??"WARRIOR";this.classDef=pe[cid]
 this.__inters();
 /* placas com nomes */
 const lab=(x,y,t,c="#e8c873")=>{const o=this.add.text(x,y,t,{...Le,fontSize:"8px",color:c,stroke:"#120c08",strokeThickness:3}).setOrigin(.5,1).setScale(.7).setDepth(9100).setAlpha(.9);this.labels.push(o);return o};
-lab(S.vendor[0],S.vendor[1]-62,W("hub.vendor"));lab(H.door[0],H.door[1]-40,L3("FORJA","FORGE","FORJA"));lab(S.shrine[0],S.shrine[1]-62,W("hub.shrine"));lab(S.portal[0],S.portal[1]-62,W("hub.portal"));lab(S.board[0],S.board[1]-46,L3("MURAL","NOTICE BOARD","TABLÓN"));lab(S.dummy2[0],S.dummy2[1]-52,L3("TREINO","TRAINING","ENTRENAMIENTO"));lab(S.sign[0],S.sign[1]-44,this.fromForest?L3("FLORESTA","FOREST","BOSQUE"):L3("SAÍDA","EXIT","SALIDA"),this.fromForest?"#9fe08a":"#e8c873");lab(S.hunter[0],S.hunter[1]-50,L3("CURTIDOR","TANNER","CURTIDOR"),"#cfe0a0");M.herb&&this.fromForest&&lab(M.herb.boiler[0],M.herb.boiler[1]-74,L3("HERBORISTA","HERBALIST","HERBOLARIA"),"#b8f0a0");lab(836,566,L3("CAVERNAS DA MONTANHA DORF","DORF MOUNTAIN CAVES","CAVERNAS DE LA MONTAÑA DORF"),"#e8f4ff");
+lab(S.vendor[0],S.vendor[1]-62,W("hub.vendor"));lab(H.door[0],H.door[1]-40,L3("FORJA","FORGE","FORJA"));lab(S.shrine[0],S.shrine[1]-62,W("hub.shrine"));lab(S.portal[0],S.portal[1]-62,W("hub.portal"));lab(S.board[0],S.board[1]-46,L3("MURAL","NOTICE BOARD","TABLÓN"));lab(S.dummy2[0],S.dummy2[1]-52,L3("TREINO","TRAINING","ENTRENAMIENTO"));lab(S.sign[0],S.sign[1]-44,this.fromForest?L3("FLORESTA","FOREST","BOSQUE"):L3("SAÍDA","EXIT","SALIDA"),this.fromForest?"#9fe08a":"#e8c873");lab(S.hunter[0],S.hunter[1]-50,L3("CURTIDOR","TANNER","CURTIDOR"),"#cfe0a0");M.herb&&this.fromForest&&lab(M.herb.boiler[0],M.herb.boiler[1]-74,"SARAH","#b8f0a0");lab(836,566,L3("CAVERNAS DA MONTANHA DORF","DORF MOUNTAIN CAVES","CAVERNAS DE LA MONTAÑA DORF"),"#e8f4ff");
 /* HUD */
 this.hud=this.add.container(this.__ox,this.__oy).setScrollFactor(0).setDepth(9600).setScale(this.__us);const g=this.add.graphics();Dt(g,8,8,250,40);this.hud.add(g);this.hud.add(this.add.image(24,28,"icon-fragment"));this.fragText=this.add.text(38,16,"",{...ti,fontSize:"11px",color:"#b08ae0"});this.hud.add(this.fragText);this.forgeCoinHud=this.add.text(248,16,`◆ ${typeof window!=="undefined"&&window.__getForgeCoins?window.__getForgeCoins(this):0}`,{...ti,fontSize:"10px",color:"#7fb2ff"}).setOrigin(1,0);this.hud.add(this.forgeCoinHud);this.hud.add(this.add.text(38,32,this.fromForest?__L3("OURO · SÓ ESTA CAMPANHA","GOLD · THIS CAMPAIGN ONLY","ORO · SOLO ESTA CAMPAÑA"):__L3("FRAGMENTOS · MODO INFINITO","FRAGMENTS · ENDLESS MODE","FRAGMENTOS · MODO INFINITO"),{...Le,fontSize:"8px"}));
 this.title=this.add.text(_/2,12,W("hub.title"),{...la,fontSize:"18px"}).setOrigin(.5,0);this.hud.add(this.title);this.hint=this.add.text(_/2,62,"",{...Le,fontSize:"10px",color:"#ffd24a",stroke:"#120c08",strokeThickness:3}).setOrigin(.5,1);this.hud.add(this.hint);
@@ -1985,7 +1985,7 @@ add({id:"campfire",x:S.campfire[0],y:S.campfire[1],ay:S.campfire[1]+16,r:34,labe
 add({id:"portal",x:S.portal[0],y:S.portal[1]-8,ay:S.portal[1]+10,r:34,tap:40,label:W("hub.portal"),desc:this.fromForest?L3("Voltar ao Coração da Floresta (campanha)","Back to the Heart of the Forest (campaign)","Volver al Corazón del Bosque (campaña)"):W("hub.portalDesc"),act:()=>this.fromForest?this.__backToForest():this.enterPortal()});
 add({id:"sign",x:S.sign[0],y:S.sign[1],ay:S.sign[1]+12,r:28,label:this.fromForest?L3("FLORESTA","FOREST","BOSQUE"):L3("SAÍDA","EXIT","SALIDA"),desc:this.fromForest?L3("Voltar ao Coração da Floresta","Back to the Heart of the Forest","Volver al Corazón del Bosque"):L3("Voltar ao menu","Back to the menu","Volver al menú"),act:()=>this.fromForest?this.__backToForest():this.exitToMenu()});
 add({id:"cave_portal",x:836,y:642,ay:660,r:38,tap:44,label:L3("CAVERNAS DA MONTANHA DORF","DORF MOUNTAIN CAVES","CAVERNAS DE LA MONTAÑA DORF"),desc:L3("Explorar e minerar Pedra Cobalto","Explore and mine Cobalt Stone","Explorar y minar Piedra Cobalto"),act:()=>this.__enterDorfCave()});
-M.herb&&add({id:"herb",x:M.herb.boiler[0],y:M.herb.boiler[1]-10,ay:M.herb.boiler[1]+16,r:46,tap:30,label:L3("HERBORISTA","HERBALIST","HERBOLARIA"),desc:L3("Comprar poções","Buy potions","Comprar pociones"),act:()=>this.__herbShop()});
+M.herb&&add({id:"herb",x:M.herb.boiler[0],y:M.herb.boiler[1]-10,ay:M.herb.boiler[1]+16,r:46,tap:30,label:"SARAH",desc:L3("Comprar poções","Buy potions","Comprar pociones"),act:()=>this.__herbShop()});
 add({id:"hunter",x:S.hunter[0],y:S.hunter[1],ay:S.hunter[1]+16,r:32,label:L3("CURTIDOR","TANNER","CURTIDOR"),desc:L3("Conversar","Talk","Hablar"),act:()=>this.__talk("hunter")});
 add({id:"cabin",x:S.cabin[0]-12,y:S.cabin[1],ay:S.cabin[1]+12,r:26,label:L3("CABANA","CABIN","CABAÑA"),desc:L3("Bater na porta","Knock on the door","Llamar a la puerta"),act:()=>{this.game.audioEngine?.sfx("sfx-door-locked");this.__say(S.cabin[0]-12,S.cabin[1]-40,L3("Trancada. O curtidor guarda as peles lá dentro.","Locked. The tanner keeps his hides inside.","Cerrada. El curtidor guarda las pieles dentro."))}});
 this.dummies.forEach((d,i)=>add({id:"dummy"+i,x:d.x,y:d.y,ay:d.y+14,r:30,label:L3("BONECO DE TREINO","TRAINING DUMMY","MUÑECO DE ENTRENAMIENTO"),desc:L3("Atacar","Attack","Atacar"),dummy:d,act:()=>this.__hit(d)}));
@@ -2237,7 +2237,7 @@ __hbPrice(k){return this.fromForest?{c:20,p:55,v:80,d:70,a:90}[k]:{c:4,p:9,v:14,
 __hbStore(){if(!this.fromForest){const H=__hbELoad();return{h:H,money:Xe().fragments||0,run:0,max:0,end:!0,addRun:()=>{},pay:n=>{const m=Xe();if((m.fragments||0)<n)return!1;m.fragments-=n;tr(m);this.meta=m;this.fragText?.setText?.(`◆ ${m.fragments}`);__hbESave(H);return!0}}}const c=__cData(this);if(!c)return null;c.d.campaign??={};const ref=c.d.campaign.refuge??={upgrades:{}};ref.herb=Object.assign({c:0,p:0,v:0,d:0,a:0,s:"p"},ref.herb||{});const pl=c.d.player??={};return{h:ref.herb,money:pl.gold??0,run:pl.potions??0,max:5+(ref.upgrades?.SATCHEL??0),addRun:n=>{pl.potions=(pl.potions??0)+n},pay:n=>{c.d.player.gold=(c.d.player.gold??0)-n;try{localStorage.setItem(Wt("campaign",c.sl),JSON.stringify(c.d))}catch(e){return!1}this.game.registry.set("campaign:refuge",ref);return!0}}}
 __herbShop(){if(this.panel||this.__busy)return;const L3=__L3,h=this.herb,t=[L3("Ervas frescas e um pouco de magia. Do que você precisa?","Fresh herbs and a little magic. What do you need?","Hierbas frescas y un poco de magia. ¿Qué necesitas?"),L3("Plantei essas flores em terra do Abismo. Curam melhor assim.","I planted these flowers in Abyss soil. They heal better that way.","Planté estas flores en tierra del Abismo. Curan mejor así."),L3("A dourada protege, mas não dura. Use na hora certa.","The golden one protects, but it doesn't last. Use it at the right moment.","La dorada protege, pero no dura. Úsala en el momento justo."),L3("A laranja acende a fúria; a azul devolve a magia na hora.","The orange one kindles fury; the blue one brings your magic right back.","La naranja enciende la furia; la azul devuelve la magia al instante.")];this.__hbN=(this.__hbN??-1)+1;h&&h.s&&h.s.play("elf-1-talk",!0);this.time.delayedCall(3200,()=>h&&h.s&&h.s.play("elf-1-idle",!0));h&&this.__say(h.x,h.y-38,t[this.__hbN%t.length],3200,"#c8f0b0","female");this.time.delayedCall(200,()=>this.__hsOpen())}
 __hsOpen(){if(this.panel)return;const END=!this.fromForest;const L3=__L3,d=_/2,Y=6,HH=348,o=this.add.container(this.__ox,this.__oy).setDepth(9800).setScrollFactor(0).setScale(this.__us),bg=this.add.rectangle(d,st/2,_,st,328450,.78).setInteractive(),n=this.add.graphics();Dt(n,d-205,Y,410,HH);o.add([bg,n]);__winSkin(this,o,d-205,Y,410,HH,1)&&n.clear();
-o.add(this.add.text(d,Y+18,L3("HERBORISTA","HERBALIST","HERBOLARIA"),la).setOrigin(.5));o.add(this.add.text(d,Y+36,L3("“Leve quantas precisar. O caldeirão nunca esvazia.”","“Take as many as you need. The cauldron never runs dry.”","“Lleva cuantas necesites. El caldero nunca se vacía.”"),{...Le,fontStyle:"italic",fontSize:"9px"}).setOrigin(.5));
+o.add(this.add.text(d,Y+18,"SARAH",la).setOrigin(.5));o.add(this.add.text(d,Y+36,L3("“Leve quantas precisar. O caldeirão nunca esvazia.”","“Take as many as you need. The cauldron never runs dry.”","“Lleva cuantas necesites. El caldero nunca se vacía.”"),{...Le,fontStyle:"italic",fontSize:"9px"}).setOrigin(.5));
 const defs=(END?__HBK:["c",...__HBK]).map(k=>[k,__hbIcon(k),k==="v"?"#ffd24a":k==="p"?"#ff8ab4":k==="d"?"#ff8a4a":k==="a"?"#9ab4ff":"#ff9a9a",k==="c"?L3("Poção normal — vai direto para o slot 1.","Normal potion — goes straight to slot 1.","Poción normal — va directo a la ranura 1."):__hbDesc(k)]);
 const rows=defs.map(([k,ic,col,desc],i)=>{const y=Y+50+i*34,box=this.add.graphics(),z=this.add.zone(d,y+15,380,32).setInteractive({useHandCursor:!0});const im=this.add.image(d-172,y+15,ic).setScale(1.1),nm=this.add.text(d-152,y+2,__hbName(k).toUpperCase(),{...ti,fontSize:"11px",color:col}),ds=this.add.text(d-152,y+16,desc,{...Le,fontSize:"8px",color:"#c9bfa4"}),pr=this.add.text(d+184,y+2,"",{...ti,fontSize:"11px"}).setOrigin(1,0),ow=this.add.text(d+184,y+16,"",{...Le,fontSize:"8px",color:"#a8c8a0"}).setOrigin(1,0);
 z.on("pointerover",()=>{this.__hs&&(this.__hs.sel=i,this.__hsDraw())});z.on("pointerdown",(p,lx,ly,ev)=>{ev?.stopPropagation?.();if(!this.__hs)return;this.__hs.sel=i;this.__hsBuy()});o.add([box,im,nm,ds,pr,ow,z]);return{k,y,box,pr,ow,nm}});
@@ -33669,7 +33669,7 @@ const __ljAct = (buyFn, sell) => (e, q, tab) => tab === "sell" ? sell.act(e, q) 
 Fl.prototype.__hsOpen = function () {
   if (this.panel) return; const S = this, END = !this.fromForest, sell = __ljHubSell(S);
   const ks = END ? __HBK : ["c", ...__HBK];
-  __lojaAbrir(S, { hub: 1, title: __ljL("HERBORISTA", "HERBALIST", "HERBOLARIA"), sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
+  __lojaAbrir(S, { hub: 1, title: "SARAH", sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
     cats: [{ id: "con", label: __ljL("Poções", "Potions", "Pociones"), ic: "lj-i-pocoes" }, ...Object.entries(__LJ_CATS()).filter(([k]) => k !== "con").map(([id, [label, ic]]) => ({ id, label, ic }))],
     money: () => { const B = __ljHubBank(S); return { n: B?.n() ?? 0, ic: B?.ic || "lj-i-moeda" } },
     buy: { list: () => { const H = S.__hbStore(); return ks.map(k => { const room = k === "c" ? Math.max(0, (H?.max ?? 0) - (H?.run ?? 0)) : 99, own = k === "c" ? H?.run ?? 0 : H?.h?.[k] ?? 0;
@@ -36530,3 +36530,52 @@ try { window.__msDbg = { MS: __MS, setup: __msSetup, warp: __msWarp, boss: __msB
         heal(); for (const t of [400, 1200]) S.time.delayedCall(t, heal) } } catch (e) { console.warn("[cura] floresta", e) }
     return r } }
 /*__MIRAACERTO__*/
+/*__SARAH__*/
+/* ══ Sarah, a herborista (p216.373) ══
+   Antes "Herborista"; agora tem nome e rosto de fala (10 expressões em assets/pixel-art/npc/herborista-p-*.png:
+   talk, smile, calm, special, aggression, sadness + worry, smug, doubt, shout). Ao falar com ela abre a caixa de
+   fala com retrato (__hubDlg) e só depois a loja. Primeira conversa: apresentação completa; depois, uma fala por visita. */
+{
+  const P0 = bo.prototype.preload;
+  bo.prototype.preload = function () {
+    const r = P0.apply(this, arguments);
+    try {
+      const L = this.load, op = L.path, N = "assets/pixel-art/npc/";
+      L.setPath("");
+      for (const e of ["talk", "smile", "calm", "special", "aggression", "sadness", "worry", "smug", "doubt", "shout"])
+        this.textures.exists("herborista-p-" + e) || L.image("herborista-p-" + e, `${N}herborista-p-${e}.png`);
+      L.setPath(op);
+    } catch (e) {}
+    return r;
+  };
+  const sl = (pt, en, es, e) => ({ t: __L3(pt, en, es), name: "SARAH", por: "herborista", e });
+  const INTRO = () => [
+    sl("Ervas, tônicos e poções, aprendi tudo com meu Pai.", "Herbs, tonics and potions. I learned everything from my Father.", "Hierbas, tónicos y pociones. Todo lo aprendí de mi Padre.", "talk"),
+    sl("Me chamo Sarah. Esse caldeirão nunca esvazia, então não se preocupe em guardar: leve quantas precisar.", "My name is Sarah. This cauldron never runs dry, so don't hold back: take as many as you need.", "Me llamo Sarah. Este caldero nunca se vacía, así que no te contengas: lleva cuantas necesites.", "smile"),
+    sl("Plantei estas flores em terra do Abismo. Parece loucura, mas curam melhor assim.", "I planted these flowers in Abyss soil. Sounds mad, but they heal better that way.", "Planté estas flores en tierra del Abismo. Suena a locura, pero curan mejor así.", "smug"),
+    sl("Só não me peça veneno. Isso o Pai nunca me ensinou... e eu nunca quis aprender.", "Just don't ask me for poison. Father never taught me that... and I never wanted to learn.", "Solo no me pidas veneno. Padre nunca me lo enseñó... y yo nunca quise aprenderlo.", "calm"),
+    sl("Então? Do que você precisa?", "So? What do you need?", "¿Y bien? ¿Qué necesitas?", "talk"),
+  ];
+  const POOL = [
+    [sl("Ervas frescas e um pouco de magia. Do que você precisa?", "Fresh herbs and a little magic. What do you need?", "Hierbas frescas y un poco de magia. ¿Qué necesitas?", "smile")],
+    [sl("A dourada protege, mas não dura. Use na hora certa.", "The golden one protects, but it doesn't last. Use it at the right moment.", "La dorada protege, pero no dura. Úsala en el momento justo.", "calm")],
+    [sl("A laranja acende a fúria; a azul devolve a magia na hora.", "The orange one kindles fury; the blue one brings your magic right back.", "La naranja enciende la furia; la azul devuelve la magia al instante.", "smug")],
+    [sl("Voltou inteiro? Que bom. O Pai dizia que o melhor remédio é ver o freguês voltar.", "Back in one piece? Good. Father used to say the best remedy is seeing a customer return.", "¿Volviste de una pieza? Qué bien. Padre decía que el mejor remedio es ver volver al cliente.", "smile")],
+    [sl("Você está com uma cara horrível. Sente um pouco, respire e beba isto.", "You look dreadful. Sit a moment, breathe, and drink this.", "Tienes un aspecto horrible. Siéntate un rato, respira y bebe esto.", "worry")],
+    [sl("Isso aí fora ficou pior, não é? Dá para ver nos seus olhos.", "It got worse out there, didn't it? I can see it in your eyes.", "Allá afuera se puso peor, ¿verdad? Se te nota en la mirada.", "sadness")],
+    [sl("Não encoste no caldeirão! ... Brincadeira. Só queima um pouquinho.", "Don't touch the cauldron! ... Kidding. It only burns a little.", "¡No toques el caldero! ... Es broma. Solo quema un poquito.", "shout"), sl("Sério, não encoste.", "Seriously, don't touch it.", "En serio, no lo toques.", "doubt")],
+    [sl("Está me olhando assim por quê? Tenho folha no cabelo, é isso?", "Why are you staring? Do I have a leaf in my hair?", "¿Por qué me miras así? ¿Tengo una hoja en el pelo?", "special")],
+  ];
+  const F0 = Fl.prototype.__herbShop;
+  Fl.prototype.__herbShop = function () {
+    if (this.panel || this.__busy) return;
+    const h = this.herb;
+    let met = !1; const key = "depthgate:sarahMet";
+    try { met = localStorage.getItem(key) === "1" } catch (e) {}
+    const lines = met ? POOL[(this.__sarahN = (this.__sarahN ?? Math.floor(Math.random() * POOL.length)) + 1) % POOL.length] : INTRO();
+    if (!met) try { localStorage.setItem(key, "1") } catch (e) {}
+    h && h.s && h.s.play("elf-1-talk", !0);
+    this.__hubDlg(lines, () => { h && h.s && h.s.play("elf-1-idle", !0); this.time.delayedCall(80, () => this.__hsOpen()) });
+  };
+}
+/*__SARAH__*/

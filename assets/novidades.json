@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.373",
+   "data": "20/12/2026",
+   "titulo": "Conheça a Sarah",
+   "linhas": [
+    "A herborista agora tem nome: Sarah, filha de um mestre das ervas.",
+    "Ela fala com você antes de abrir a loja, com retrato e várias expressões.",
+    "Cada visita traz uma conversa nova."
+   ]
+  },
+  {
    "v": "p216.372",
    "data": "20/12/2026",
    "titulo": "Olívia na escala certa",
