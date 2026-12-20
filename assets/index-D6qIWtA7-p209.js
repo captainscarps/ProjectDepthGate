@@ -30471,7 +30471,7 @@ window.__npcDbg = (S, k, x, y) => __qNpc(S, k, x, y, { scale: 1 });   // testes 
    Vendedor da barraca ficava menor (24 px). Agora a altura visível de cada adulto = 28 px (um tico abaixo do herói, como
    nas fases); crianças e bichos continuam como estão. Confere a cada 0,5 s porque alguns entram depois (Scarps, moradores). */
 const __HUB_ADULT_H = 28;
-const __hubAdult = k => /^(ferreiro|farias|maria|alline|nv-scarps|merchant-npc|elf-1|herborista|ivone|gaspar|paje|bispo|freira|carcereiro)$/.test(k) ||
+const __hubAdult = k => /^(ferreiro|farias|maria|alline|nv-scarps|merchant-npc|elf-1|olivia|herborista|ivone|gaspar|paje|bispo|freira|carcereiro)$/.test(k) ||
   (/^vkv-/.test(k) && !/menino|menina|crian|kid|child/.test(k));
 const __hubSc = {};
 function __hubFitAdults(S) {

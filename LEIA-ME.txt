@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.371 · cache ded-web-v6.45.6-continuar-coracao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.372 · cache ded-web-v6.45.7-olivia-escala)
+
+P216.372 — Auditoria de proporção dos personagens. Medida a altura VISÍVEL (pixels opacos × escala) de todos os NPCs do Refúgio, das 11 fases e do prólogo: todos os adultos do Refúgio ficam em ~28 px e os NPCs das fases em ~45–49 px (a altura do herói). Única exceção: a Olívia (Refúgio) saía com 21 px (~25% menor que os demais adultos, e a Elfa ao lado parecia gigante); entrou na lista de adultos de npc-tamanho.js (agora 28,7 px). Sprites de teste da skin Pirata do Guerreiro (scripts/gerar_pirata_guerreiro.py, art-src/pirata-guerreiro) ainda NÃO entram no jogo.
 
 P216.371 — Continuar/Tentar de novo na floresta NUNCA mais leva ao Despertar quando o herói já passou do início. O save da floresta guardava "despertar" (ou nada) como sala; agora, com qualquer sinal de progresso (3 cristais da floresta, cristal de masmorra ou portal concluído), tanto o save (__safeRoomId) quanto a leitura (Dn) trocam por "coracao" — scripts/source/mira-acerto.js.
 

@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.372",
+   "data": "20/12/2026",
+   "titulo": "Olívia na escala certa",
+   "linhas": [
+    "A Olívia do Refúgio estava menor que os outros moradores; agora tem a mesma altura dos adultos."
+   ]
+  },
+  {
    "v": "p216.371",
    "data": "20/12/2026",
    "titulo": "Retorno ao Coração da Floresta",
