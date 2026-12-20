@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.368 · cache ded-web-v6.45.3-mira-e-save)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.369 · cache ded-web-v6.45.4-chao-floresta)
+
+P216.369 — Chão da floresta nunca mais fica com buracos pretos ao carregar o jogo. Os pedaços do mapa pintado cujo download falhava (rede ruim ou atualização do navegador no meio) nunca eram pedidos de novo; agora o jogo refaz o pedido a cada poucos segundos até chegar e encaixa o cenário sozinho (scripts/source/mapas-atrasados.js).
 
 P216.368 — Mira dos projéteis, área de acerto e save que voltava ao início da floresta
   • scripts/source/mira-acerto.js: a mira assistida (__aimDir) só escolhe alvo com linha de visão (na Mansão pegava inimigo da sala ao lado

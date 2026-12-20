@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.369",
+   "data": "20/12/2026",
+   "titulo": "Chão da floresta corrigido",
+   "linhas": [
+    "Ao carregar o jogo, o chão da Floresta não fica mais com buracos pretos: se um pedaço do mapa demorar ou falhar, o jogo busca de novo e completa o cenário sozinho."
+   ]
+  },
+  {
    "v": "p216.368",
    "data": "20/12/2026",
    "titulo": "Mira certeira e save no Coração",

@@ -30765,8 +30765,28 @@ try { if (typeof __frBaked === "function") {
           /* (relógio do navegador, não o da cena: o da cena fica pausado durante falas e menus) */
           let n = 0; const tm = setInterval(() => { let ok = 0; if (!d.sys.isActive() && d.sys.settings.status !== 5) { clearInterval(tm); return }
             for (const [k, x, y] of falta) { put(k, x, y); d.children.list.some(o => o.texture?.key === k) && ok++ }
+            /* p216.369: pedaço cujo download FALHOU (rede/cache do navegador no meio de uma atualização) nunca mais era pedido e ficava um
+               buraco preto no chão. A cada 2 s, o que ainda falta é pedido de novo (com um sufixo para furar cache ruim). */
+            if (ok < falta.length && n % 2 === 1 && !ld.isLoading()) { let q = 0;
+              for (const [k] of falta) { if (d.textures.exists(k) || !U.has(k)) continue; try { ld.image(k, U.get(k) + (U.get(k).includes("?") ? "&" : "?") + "rt=" + n); q++ } catch (e) {} }
+              q && ld.start() }
             if (ok >= falta.length || ++n > 60) clearInterval(tm) }, 1000);
           d.events.once("shutdown", () => clearInterval(tm)) } } } } catch (e) { console.warn("[mapa parcial]", e) }
+    /* p216.369: rede de segurança geral — download que FALHA nunca era refeito (atualização do navegador no meio, rede ruim) e o chão
+       ficava com buracos pretos ou de ladrilho de reserva. A cada 2 s (até ~3 min) o que falta é pedido de novo; se o mapa ainda não foi
+       montado, ele é montado assim que os pedaços chegam. */
+    try { if (!B.level?.castle2) {
+      const d = B.scene, P = { forest: "frb", castle: "cab", bosque: "bqb", rio: "rib", morta: "mtb", temple: "dsb", vulcao: "vcb" }[B.level?.id];
+      if (P && !d.__recov) { d.__recov = 1;
+        const pre = P === "frb" ? ["frb", "frt"] : [P], U = new Map((window.__LAZY || []).filter(([k]) => pre.includes(k.split("-")[0]))); let n = 0, built = r !== !1;
+        const tm = setInterval(() => { try {
+          if (!d.sys.isActive() && d.sys.settings.status !== 5) { clearInterval(tm); return }
+          const falta = [...U.keys()].filter(k => !d.textures.exists(k));
+          if (!falta.length) { if (!built) { built = !0; F0.call(this, B) } clearInterval(tm); return }
+          const ld = d.load;
+          if (n % 2 === 1 && !ld.isLoading()) { for (const k of falta) { const u = U.get(k); try { ld.image(k, u + (u.includes("?") ? "&" : "?") + "rt=" + n) } catch (e) {} } ld.start() }
+          if (++n > 90) clearInterval(tm) } catch (e) { clearInterval(tm) } }, 2000);
+        d.events.once("shutdown", () => clearInterval(tm)) } } } catch (e) { console.warn("[mapa recup]", e) }
     return r } } } catch (e) {}
 /*__MAPATRAS__*/
 /*__PZL__*/
