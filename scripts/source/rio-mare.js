@@ -14,6 +14,11 @@ const __RM = {
   L3(pt, en, es) { return typeof __L3 === "function" ? __L3(pt, en, es) : pt },
   slot(S) { try { return S.game.registry.get("save:slot") ?? 1 } catch (e) { return 1 } },
   key(S) { return "depthgate:rioMare:slot_" + this.slot(S) },
+  /* p216.369: "rio concluído" = registrado na lista de portais (NÃO pela posse do cristal: ele já está no inventário quando o
+     gancho de pegar o cristal roda — por isso a Maré nunca abria e o herói voltava direto para a floresta) */
+  done(S, id = "rio") { try { if (S.completedDungeons?.includes(id)) return !0
+      const sl = this.slot(S), cls = (S?.classDef?.id || S?.player?.classDef?.id || S?.game?.registry?.get("hub:classId") || "").toUpperCase()
+      for (const k of ["depthgate:portals:slot_" + sl, cls ? "depthgate:portals:" + sl + ":" + cls : null]) if (k && JSON.parse(localStorage.getItem(k) || "[]").includes(id)) return !0 } catch (e) {} return !1 },
   flag(S) { try { return localStorage.getItem(this.key(S)) === "1" } catch (e) { return !1 } },
   setFlag(S, v) { try { v ? localStorage.setItem(this.key(S), "1") : localStorage.removeItem(this.key(S)) } catch (e) {} },
   banner(S, t, c = "#9fd0ff") { try { S.game.events.emit("ui:banner", t, c) } catch (e) {} },
@@ -176,7 +181,7 @@ function __rmWin(S) {
 function __rmFinish(S) {   // a mesma conclusão que o jogo dá a toda masmorra do Coração
   const pid = "rio"; (S.completedDungeons ??= []).includes(pid) || S.completedDungeons.push(pid);
   try { const sl = __RM.slot(S), cur = JSON.parse(localStorage.getItem("depthgate:portals:slot_" + sl) || "[]"); cur.includes(pid) || cur.push(pid); localStorage.setItem("depthgate:portals:slot_" + sl, JSON.stringify(cur)) } catch (e) {}
-  __RM.setFlag(S, !1); S.requestSave?.(100);
+  __RM.setFlag(S, !1); try { localStorage.setItem("depthgate:rioMareM:slot_" + __RM.slot(S), "1") } catch (e) {} S.requestSave?.(100);
   S.game.events.emit("ui:banner", "CRISTAL OBTIDO! PORTAL SELADO!", "#c9a0ff");
   S.time.delayedCall(900, () => {
     if (!S.scene.isActive()) return;
@@ -185,7 +190,7 @@ function __rmFinish(S) {   // a mesma conclusão que o jogo dá a toda masmorra 
 }
 /* ── 7. o cristal do rio não abre o portal: abre a Maré ── */
 function __rmNight(S) {
-  if (S.__rmGoing) return; S.__rmGoing = 1; S.events.once("shutdown", () => { S.__rmGoing = 0 }); __RM.setFlag(S, !0); S.requestSave?.(100);
+  if (S.__rmGoing) return; S.__rmGoing = 1; S.events.once("shutdown", () => { S.__rmGoing = 0 }); __RM.setFlag(S, !0); try { localStorage.getItem("depthgate:rioMareM:slot_" + __RM.slot(S)) || localStorage.setItem("depthgate:rioMareM:slot_" + __RM.slot(S), "m") } catch (e) {} S.requestSave?.(100);
   const nm = (typeof __HN !== "undefined" ? __HN[S.classDef?.id] : null) ?? S.classDef?.name ?? "", NM = String(nm).toUpperCase(), L3 = __RM.L3;
   const cam = S.cameras.main, ov = S.add.rectangle(cam.midPoint.x, cam.midPoint.y, 4000, 3000, 0x040a1c, 1).setAlpha(0).setDepth(8900);
   const tide = __RM.loop(S, "mare", 0); S.events.once("shutdown", () => tide?.stop());
@@ -205,13 +210,13 @@ function __rmNight(S) {
 }
 { const H0 = __hubOnPickup;
   __hubOnPickup = function (S, it) {
-    try { if (it?.type === "quest" && it.id === __CRY.rio && S.levelId === "rio" && !(typeof __isPortalDone === "function" && __isPortalDone(S, "rio"))) { __rmNight(S); return } } catch (e) { console.warn("[mare] cristal", e) }
+    try { if (it?.type === "quest" && it.id === __CRY.rio && S.levelId === "rio" && !__RM.done(S, "rio")) { __rmNight(S); return } } catch (e) { console.warn("[mare] cristal", e) }
     return H0.apply(this, arguments) } }
 /* ── 8. gancho da cena: pinta a Maré, correnteza, gatilho da arena; atalho se o herói já pegou o cristal ── */
 { const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { if (this.level?.id === "rio2") __rmSetup(this);
-      else if (this.level?.id === "rio" && __RM.flag(this) && !(typeof __isPortalDone === "function" && __isPortalDone(this, "rio")) && !(this.scene.settings.data || {}).noMare)
+      else if (this.level?.id === "rio" && __RM.flag(this) && !__RM.done(this, "rio") && !(this.scene.settings.data || {}).noMare)
         this.time.delayedCall(400, () => this.scene.isActive() && __goLevel(this, "rio2", {})) } catch (e) { console.warn("[mare] create", e) }
     return r } }
 { const U0 = Sd.prototype.update;
@@ -226,3 +231,18 @@ function __rmNight(S) {
           const A = __RM.ARENA; if (!R.bolts && p.x > (A.cx - 17) * 32 && p.y > A.y * 32 && p.y < (A.y + A.h) * 32) { R.bolts = 1; __rmEmerge(this) } } } } catch (e) {}
     return r } }
 try { window.__rmDbg = { RM: __RM, setup: __rmSetup, storm: __rmStorm, bolt: __rmBolt, emerge: __rmEmerge, win: __rmWin, night: __rmNight } } catch (e) {}
+
+/* p216.369: saves de quem já venceu a Górgona antes da correção — o gancho do cristal falhava e o herói voltava à floresta com o
+   portal do rio selado, sem nunca ver a Maré. Ao carregar o save (uma única vez por espaço), o rio é reaberto: o cristal sai do
+   inventário, o portal deixa de constar como concluído e a próxima entrada no rio leva direto à Maré. */
+try { const D0 = Dn; Dn = function (sl = 1) { const r = D0.apply(this, arguments);
+  try { const d = r?.ok && r.data, mk = "depthgate:rioMareM:slot_" + sl, items = d?.player?.items;
+    if (d && d.campaign && Array.isArray(items) && !localStorage.getItem(mk) && items.some(q => q && q.id === __CRY.rio)) {
+      d.player.items = items.filter(q => !(q && q.id === __CRY.rio));
+      if (Array.isArray(d.campaign.completedDungeons)) d.campaign.completedDungeons = d.campaign.completedDungeons.filter(x => x !== "rio");
+      const cls = String(d.player.classId || "").toUpperCase();
+      for (const k of ["depthgate:portals:slot_" + sl, cls ? "depthgate:portals:" + sl + ":" + cls : null]) { if (!k) continue; try { const l = JSON.parse(localStorage.getItem(k) || "null"); Array.isArray(l) && localStorage.setItem(k, JSON.stringify(l.filter(x => x !== "rio"))) } catch (e) {} }
+      localStorage.setItem("depthgate:rioMare:slot_" + sl, "1"); localStorage.setItem(mk, "m");
+      if (d.campaign.levelId === "rio") { /* já dentro do rio: segue para a Maré no próximo carregamento da fase */ } }
+  } catch (e) { console.warn("[mare] migração", e) }
+  return r } } catch (e) { console.warn("[mare] Dn", e) }

@@ -44,3 +44,16 @@
     try { if (r == null && c?.levelId === "forest" && !c.level?.endless && __forestCount(c) >= 3) return "coracao" } catch (e) {}
     return r };
 }
+
+/* p216.369: voltar ao Coração da Floresta SEMPRE cura. A cura de __hubSetup rodava uma vez, no meio do create: coisas que vêm
+   depois (recálculo de atributos/equipamento, HUD inicial, estado carregado da fase anterior) podiam deixar a vida pela metade.
+   Agora, depois que a cena termina de montar, a vida e o recurso são enchidos de novo (logo, e de novo em 0,4 s e 1,2 s). */
+{ const C1 = Sd.prototype.create;
+  Sd.prototype.create = function () { const r = C1.apply(this, arguments);
+    try { const S = this, d = S.sys.settings.data || {};
+      if (S.level?.id === "forest" && d.hubReturn && !d.restore) {
+        const heal = () => { try { const P = S.player; if (!S.scene.isActive() || !P || P.dead) return; S.stats?.recompute?.();
+          P.hp = P.maxHp; if (S.resource) S.resource.current = S.resource.max;
+          S.game.events.emit("hud:hp", P.hp, P.maxHp); S.resource && S.game.events.emit("hud:resource", S.resource.current, S.resource.max) } catch (e) {} };
+        heal(); for (const t of [400, 1200]) S.time.delayedCall(t, heal) } } catch (e) { console.warn("[cura] floresta", e) }
+    return r } }

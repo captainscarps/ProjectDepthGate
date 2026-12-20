@@ -78,7 +78,7 @@ function __msSetup(S) {
   for (const d of __MB.doors || []) {
     const im = S.add.image(d.x, d.y, "mb-props", `door-${d.kind}-0`).setOrigin(.5, 1).setDepth(d.y + 2);
     solid(d.x - 40, d.y - 16, 16, 32); solid(d.x + 40, d.y - 16, 16, 32);
-    const sol = S.add.zone(d.x, d.y - 14, 64, 28); S.physics.add.existing(sol, !0); G?.add(sol);
+    const sol = S.add.zone(d.x, d.y - 52, 64, 104);   /* p216.369: a folha fecha o vão TODO (da verga ao chão) — antes só os 28 px de baixo: dava para entrar pelo alto, por trás */ S.physics.add.existing(sol, !0); G?.add(sol);
     doors.push({ d, im, sol, open: !1, busy: !1 });
   }
   // pilares das sacadas (desenhados aqui: tronco de madeira)
@@ -144,10 +144,10 @@ function __msObjects(S) {
 function __msDoors(S, p, R) {
   const set = (D, st) => { if (D.open === st || D.busy) return; D.busy = !0; D.open = st;
     const f = st ? [1, 2] : [1, 0], k = D.d.kind; D.im.setTexture("mb-props", `door-${k}-${f[0]}`);
-    st && (D.sol.body.enable = !1);
-    S.time.delayedCall(90, () => { D.im.setTexture("mb-props", `door-${k}-${f[1]}`); !st && (D.sol.body.enable = !0); D.busy = !1 }) };
+    st && (D.sol.body.enable = !1, D.im.setDepth(D.d.y - 130));   /* aberta: o herói passa NA FRENTE da arte (andando pelo vão) */
+    S.time.delayedCall(90, () => { D.im.setTexture("mb-props", `door-${k}-${f[1]}`); !st && (D.sol.body.enable = !0, D.im.setDepth(D.d.y + 2)); D.busy = !1 }) };
   for (const D of R.doors) { const d = D.d, dx = Math.abs(p.x - d.x), dy = p.y - d.y;
-    const near = dx < 66 && dy > -60 && dy < 54, inside = dx < 50 && dy > -34 && dy < 20;
+    const near = dx < 62 && dy > -150 && dy < 54, inside = dx < 50 && dy > -118 && dy < 26;   /* abre dos DOIS lados (frente e fundo) e fica aberta enquanto o herói está no vão */
     if (near && !D.open) set(D, !0); else if (!near && D.open && !inside) set(D, !1);
     if (D.open && d.trig && !S.uiOpen && !R.warping && S.time.now > R.cool && p.x > d.trig[0] && p.x < d.trig[2] && p.y > d.trig[1] && p.y < d.trig[3]) {
       const o = R.doors.find(q => q.d.id === (d.to === "hall" ? "exit" : "front"))?.d; if (!o) continue;
@@ -224,8 +224,8 @@ function __msWin(S, wx, wy) {
           for (const s of R.slabs) { const under = p.x >= s.r[0] && p.x <= s.r[0] + s.r[2] && p.y >= s.r[1] - 30 && p.y <= s.r[1] + s.r[3] + 40; s.im.alpha += ((under ? .3 : 1) - s.im.alpha) * Math.min(1, dt * .012) }
           __msDoors(this, p, R);
           if (!this.uiOpen && !R.warping && this.time.now > R.cool) for (const a of R.auto) if (p.x > a.x0 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1) { a.go(); break }
-          const lb = __MB.rooms.lab.rect; if (!R.boss && !R.done && !__MS.done(this) && room === "lab" && p.x > (lb.x + 6) * 32) __msBoss(this);
-          if (!R.boss && !R.done && __MS.done(this) && room === "lab" && p.x > (lb.x + 6) * 32) { R.boss = 1 }   // já vencido: o laboratório fica vazio
+          const lb = __MB.rooms.lab.rect; if (!R.boss && !R.done && (!__MS.done(this) || this.__rv) && room === "lab" && p.x > (lb.x + 6) * 32) __msBoss(this);
+          if (!R.boss && !R.done && __MS.done(this) && !this.__rv && room === "lab" && p.x > (lb.x + 6) * 32) { R.boss = 1 }   // já vencido: o laboratório fica vazio
         } } } catch (e) {}
     return r } }
 /* ── 7. Coração da Floresta: o portal no Jardim Escondido ── */
@@ -236,7 +236,13 @@ function __msForest(S) {
   const gl = S.add.image(px, py - 34, "light").setScale(.5).setBlendMode(j.BlendModes.ADD).setTint(0x9a6aff).setAlpha(.4).setDepth(py - 1);
   S.tweens.add({ targets: gl, alpha: .18, scale: .6, duration: 1500, yoyo: !0, repeat: -1 }); S.lighting?.addLight?.({ x: px, y: py - 30, radius: 130, flicker: .15, color: 0x9a6aff });
   const z = S.add.zone(px, py - 6, 46, 46); z.interactLabel = __MS.L3("Entrar: Mansão Abandonada", "Enter: Abandoned Mansion", "Entrar: Mansión Abandonada");
-  z.interact = () => { if (S.uiOpen || S.transitioning || S.__msGo) return; S.__msGo = 1; S.game.audioEngine?.stinger?.("portal"); S.cameraSys?.fadeOut?.(600, () => { S.__msGo = 0; __goLevel(S, "mansao", {}) }) || (S.__msGo = 0, __goLevel(S, "mansao", {})) };
+  /* p216.369: concluída, a Mansão fica SELADA como os outros portais (só a Guardiã reabre, pelo menu de revisitas) */
+  const sealed = __MS.done(S);
+  if (sealed) { try { o?.s?.anims?.pause?.(); o?.ov?.anims?.pause?.(); o?.s?.setTint?.(0x5a5a68); o?.ov?.setAlpha?.(0); gl.setAlpha(.08); S.tweens.killTweensOf(gl) } catch (e) {}
+    z.interactLabel = __MS.L3("Portal selado (concluído)", "Portal sealed (completed)", "Portal sellado (completado)") }
+  z.interact = () => { if (S.uiOpen || S.transitioning || S.__msGo) return;
+    if (sealed) { try { S.effects.floatText(px, py - 40, __MS.L3("Selado — já concluído", "Sealed — already completed", "Sellado — ya completado"), "#c9a24a") } catch (e) {} return }
+    S.__msGo = 1; S.game.audioEngine?.stinger?.("portal"); S.cameraSys?.fadeOut?.(600, () => { S.__msGo = 0; __goLevel(S, "mansao", {}) }) || (S.__msGo = 0, __goLevel(S, "mansao", {})) };
   S.dungeon.objects.push(z); S.events.once("shutdown", () => { S.__msPortal = 0; const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
   // a Guardiã avisa na primeira vez que o herói chega ao jardim
   const U = () => { const p = S.player; if (!p || S.uiOpen || S.transitioning) return;
@@ -258,3 +264,9 @@ try { window.__msDbg = { MS: __MS, setup: __msSetup, warp: __msWarp, boss: __msB
     return G0.apply(this, arguments) } }
 /* o save feito dentro da Mansão continua na floresta (como o navio e a fenda) */
 { const N1 = Dn; Dn = function () { const r = N1.apply(this, arguments); try { const c = r?.data?.campaign; if (c && c.levelId === "mansao") { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
+
+/* ── p216.369: concluída, a Mansão vira "portal concluído": a Guardiã a reabre pelo menu de revisitas (mais perigosa a cada volta) ── */
+{ const PD = __isPortalDone; __isPortalDone = function (S, id) { if (id === "mansao") return __MS.done(S); return PD.apply(this, arguments) } }
+{ const RM = __revisitMenu; __revisitMenu = function (S) {
+    if (S && !__HUBD.includes("mansao") && __MS.done(S)) { __HUBD.push("mansao"); try { return RM.apply(this, arguments) } finally { const i = __HUBD.indexOf("mansao"); i >= 0 && __HUBD.splice(i, 1) } }
+    return RM.apply(this, arguments) } }

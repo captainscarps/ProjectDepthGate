@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.370",
+   "data": "20/12/2026",
+   "titulo": "Portas, portal selado e a Maré",
+   "linhas": [
+    "Portas da Mansão com física de verdade: abrem dos dois lados e o herói não anda mais por cima delas.",
+    "A Mansão concluída fica selada como os outros portais; a Guardiã pode reabri-la nas revisitas.",
+    "Ilhas: ao pegar o cristal da Górgona, a Maré (Cthulhu) agora abre de verdade. Quem já tinha passado por isso terá o rio reaberto uma vez.",
+    "Voltar ao Coração da Floresta sempre restaura a vida."
+   ]
+  },
+  {
    "v": "p216.369",
    "data": "20/12/2026",
    "titulo": "Chão da floresta corrigido",

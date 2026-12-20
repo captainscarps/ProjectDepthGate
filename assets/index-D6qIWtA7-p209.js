@@ -35956,6 +35956,11 @@ const __RM = {
   L3(pt, en, es) { return typeof __L3 === "function" ? __L3(pt, en, es) : pt },
   slot(S) { try { return S.game.registry.get("save:slot") ?? 1 } catch (e) { return 1 } },
   key(S) { return "depthgate:rioMare:slot_" + this.slot(S) },
+  /* p216.369: "rio concluído" = registrado na lista de portais (NÃO pela posse do cristal: ele já está no inventário quando o
+     gancho de pegar o cristal roda — por isso a Maré nunca abria e o herói voltava direto para a floresta) */
+  done(S, id = "rio") { try { if (S.completedDungeons?.includes(id)) return !0
+      const sl = this.slot(S), cls = (S?.classDef?.id || S?.player?.classDef?.id || S?.game?.registry?.get("hub:classId") || "").toUpperCase()
+      for (const k of ["depthgate:portals:slot_" + sl, cls ? "depthgate:portals:" + sl + ":" + cls : null]) if (k && JSON.parse(localStorage.getItem(k) || "[]").includes(id)) return !0 } catch (e) {} return !1 },
   flag(S) { try { return localStorage.getItem(this.key(S)) === "1" } catch (e) { return !1 } },
   setFlag(S, v) { try { v ? localStorage.setItem(this.key(S), "1") : localStorage.removeItem(this.key(S)) } catch (e) {} },
   banner(S, t, c = "#9fd0ff") { try { S.game.events.emit("ui:banner", t, c) } catch (e) {} },
@@ -36118,7 +36123,7 @@ function __rmWin(S) {
 function __rmFinish(S) {   // a mesma conclusão que o jogo dá a toda masmorra do Coração
   const pid = "rio"; (S.completedDungeons ??= []).includes(pid) || S.completedDungeons.push(pid);
   try { const sl = __RM.slot(S), cur = JSON.parse(localStorage.getItem("depthgate:portals:slot_" + sl) || "[]"); cur.includes(pid) || cur.push(pid); localStorage.setItem("depthgate:portals:slot_" + sl, JSON.stringify(cur)) } catch (e) {}
-  __RM.setFlag(S, !1); S.requestSave?.(100);
+  __RM.setFlag(S, !1); try { localStorage.setItem("depthgate:rioMareM:slot_" + __RM.slot(S), "1") } catch (e) {} S.requestSave?.(100);
   S.game.events.emit("ui:banner", "CRISTAL OBTIDO! PORTAL SELADO!", "#c9a0ff");
   S.time.delayedCall(900, () => {
     if (!S.scene.isActive()) return;
@@ -36127,7 +36132,7 @@ function __rmFinish(S) {   // a mesma conclusão que o jogo dá a toda masmorra 
 }
 /* ── 7. o cristal do rio não abre o portal: abre a Maré ── */
 function __rmNight(S) {
-  if (S.__rmGoing) return; S.__rmGoing = 1; S.events.once("shutdown", () => { S.__rmGoing = 0 }); __RM.setFlag(S, !0); S.requestSave?.(100);
+  if (S.__rmGoing) return; S.__rmGoing = 1; S.events.once("shutdown", () => { S.__rmGoing = 0 }); __RM.setFlag(S, !0); try { localStorage.getItem("depthgate:rioMareM:slot_" + __RM.slot(S)) || localStorage.setItem("depthgate:rioMareM:slot_" + __RM.slot(S), "m") } catch (e) {} S.requestSave?.(100);
   const nm = (typeof __HN !== "undefined" ? __HN[S.classDef?.id] : null) ?? S.classDef?.name ?? "", NM = String(nm).toUpperCase(), L3 = __RM.L3;
   const cam = S.cameras.main, ov = S.add.rectangle(cam.midPoint.x, cam.midPoint.y, 4000, 3000, 0x040a1c, 1).setAlpha(0).setDepth(8900);
   const tide = __RM.loop(S, "mare", 0); S.events.once("shutdown", () => tide?.stop());
@@ -36147,13 +36152,13 @@ function __rmNight(S) {
 }
 { const H0 = __hubOnPickup;
   __hubOnPickup = function (S, it) {
-    try { if (it?.type === "quest" && it.id === __CRY.rio && S.levelId === "rio" && !(typeof __isPortalDone === "function" && __isPortalDone(S, "rio"))) { __rmNight(S); return } } catch (e) { console.warn("[mare] cristal", e) }
+    try { if (it?.type === "quest" && it.id === __CRY.rio && S.levelId === "rio" && !__RM.done(S, "rio")) { __rmNight(S); return } } catch (e) { console.warn("[mare] cristal", e) }
     return H0.apply(this, arguments) } }
 /* ── 8. gancho da cena: pinta a Maré, correnteza, gatilho da arena; atalho se o herói já pegou o cristal ── */
 { const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { if (this.level?.id === "rio2") __rmSetup(this);
-      else if (this.level?.id === "rio" && __RM.flag(this) && !(typeof __isPortalDone === "function" && __isPortalDone(this, "rio")) && !(this.scene.settings.data || {}).noMare)
+      else if (this.level?.id === "rio" && __RM.flag(this) && !__RM.done(this, "rio") && !(this.scene.settings.data || {}).noMare)
         this.time.delayedCall(400, () => this.scene.isActive() && __goLevel(this, "rio2", {})) } catch (e) { console.warn("[mare] create", e) }
     return r } }
 { const U0 = Sd.prototype.update;
@@ -36168,6 +36173,21 @@ function __rmNight(S) {
           const A = __RM.ARENA; if (!R.bolts && p.x > (A.cx - 17) * 32 && p.y > A.y * 32 && p.y < (A.y + A.h) * 32) { R.bolts = 1; __rmEmerge(this) } } } } catch (e) {}
     return r } }
 try { window.__rmDbg = { RM: __RM, setup: __rmSetup, storm: __rmStorm, bolt: __rmBolt, emerge: __rmEmerge, win: __rmWin, night: __rmNight } } catch (e) {}
+
+/* p216.369: saves de quem já venceu a Górgona antes da correção — o gancho do cristal falhava e o herói voltava à floresta com o
+   portal do rio selado, sem nunca ver a Maré. Ao carregar o save (uma única vez por espaço), o rio é reaberto: o cristal sai do
+   inventário, o portal deixa de constar como concluído e a próxima entrada no rio leva direto à Maré. */
+try { const D0 = Dn; Dn = function (sl = 1) { const r = D0.apply(this, arguments);
+  try { const d = r?.ok && r.data, mk = "depthgate:rioMareM:slot_" + sl, items = d?.player?.items;
+    if (d && d.campaign && Array.isArray(items) && !localStorage.getItem(mk) && items.some(q => q && q.id === __CRY.rio)) {
+      d.player.items = items.filter(q => !(q && q.id === __CRY.rio));
+      if (Array.isArray(d.campaign.completedDungeons)) d.campaign.completedDungeons = d.campaign.completedDungeons.filter(x => x !== "rio");
+      const cls = String(d.player.classId || "").toUpperCase();
+      for (const k of ["depthgate:portals:slot_" + sl, cls ? "depthgate:portals:" + sl + ":" + cls : null]) { if (!k) continue; try { const l = JSON.parse(localStorage.getItem(k) || "null"); Array.isArray(l) && localStorage.setItem(k, JSON.stringify(l.filter(x => x !== "rio"))) } catch (e) {} }
+      localStorage.setItem("depthgate:rioMare:slot_" + sl, "1"); localStorage.setItem(mk, "m");
+      if (d.campaign.levelId === "rio") { /* já dentro do rio: segue para a Maré no próximo carregamento da fase */ } }
+  } catch (e) { console.warn("[mare] migração", e) }
+  return r } } catch (e) { console.warn("[mare] Dn", e) }
 /*__RIOMARE__*/
 /*__MANSAODATA__*/
 /* gerado por scripts/build_mansao.py — não editar à mão */
@@ -36254,7 +36274,7 @@ function __msSetup(S) {
   for (const d of __MB.doors || []) {
     const im = S.add.image(d.x, d.y, "mb-props", `door-${d.kind}-0`).setOrigin(.5, 1).setDepth(d.y + 2);
     solid(d.x - 40, d.y - 16, 16, 32); solid(d.x + 40, d.y - 16, 16, 32);
-    const sol = S.add.zone(d.x, d.y - 14, 64, 28); S.physics.add.existing(sol, !0); G?.add(sol);
+    const sol = S.add.zone(d.x, d.y - 52, 64, 104);   /* p216.369: a folha fecha o vão TODO (da verga ao chão) — antes só os 28 px de baixo: dava para entrar pelo alto, por trás */ S.physics.add.existing(sol, !0); G?.add(sol);
     doors.push({ d, im, sol, open: !1, busy: !1 });
   }
   // pilares das sacadas (desenhados aqui: tronco de madeira)
@@ -36320,10 +36340,10 @@ function __msObjects(S) {
 function __msDoors(S, p, R) {
   const set = (D, st) => { if (D.open === st || D.busy) return; D.busy = !0; D.open = st;
     const f = st ? [1, 2] : [1, 0], k = D.d.kind; D.im.setTexture("mb-props", `door-${k}-${f[0]}`);
-    st && (D.sol.body.enable = !1);
-    S.time.delayedCall(90, () => { D.im.setTexture("mb-props", `door-${k}-${f[1]}`); !st && (D.sol.body.enable = !0); D.busy = !1 }) };
+    st && (D.sol.body.enable = !1, D.im.setDepth(D.d.y - 130));   /* aberta: o herói passa NA FRENTE da arte (andando pelo vão) */
+    S.time.delayedCall(90, () => { D.im.setTexture("mb-props", `door-${k}-${f[1]}`); !st && (D.sol.body.enable = !0, D.im.setDepth(D.d.y + 2)); D.busy = !1 }) };
   for (const D of R.doors) { const d = D.d, dx = Math.abs(p.x - d.x), dy = p.y - d.y;
-    const near = dx < 66 && dy > -60 && dy < 54, inside = dx < 50 && dy > -34 && dy < 20;
+    const near = dx < 62 && dy > -150 && dy < 54, inside = dx < 50 && dy > -118 && dy < 26;   /* abre dos DOIS lados (frente e fundo) e fica aberta enquanto o herói está no vão */
     if (near && !D.open) set(D, !0); else if (!near && D.open && !inside) set(D, !1);
     if (D.open && d.trig && !S.uiOpen && !R.warping && S.time.now > R.cool && p.x > d.trig[0] && p.x < d.trig[2] && p.y > d.trig[1] && p.y < d.trig[3]) {
       const o = R.doors.find(q => q.d.id === (d.to === "hall" ? "exit" : "front"))?.d; if (!o) continue;
@@ -36400,8 +36420,8 @@ function __msWin(S, wx, wy) {
           for (const s of R.slabs) { const under = p.x >= s.r[0] && p.x <= s.r[0] + s.r[2] && p.y >= s.r[1] - 30 && p.y <= s.r[1] + s.r[3] + 40; s.im.alpha += ((under ? .3 : 1) - s.im.alpha) * Math.min(1, dt * .012) }
           __msDoors(this, p, R);
           if (!this.uiOpen && !R.warping && this.time.now > R.cool) for (const a of R.auto) if (p.x > a.x0 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1) { a.go(); break }
-          const lb = __MB.rooms.lab.rect; if (!R.boss && !R.done && !__MS.done(this) && room === "lab" && p.x > (lb.x + 6) * 32) __msBoss(this);
-          if (!R.boss && !R.done && __MS.done(this) && room === "lab" && p.x > (lb.x + 6) * 32) { R.boss = 1 }   // já vencido: o laboratório fica vazio
+          const lb = __MB.rooms.lab.rect; if (!R.boss && !R.done && (!__MS.done(this) || this.__rv) && room === "lab" && p.x > (lb.x + 6) * 32) __msBoss(this);
+          if (!R.boss && !R.done && __MS.done(this) && !this.__rv && room === "lab" && p.x > (lb.x + 6) * 32) { R.boss = 1 }   // já vencido: o laboratório fica vazio
         } } } catch (e) {}
     return r } }
 /* ── 7. Coração da Floresta: o portal no Jardim Escondido ── */
@@ -36412,7 +36432,13 @@ function __msForest(S) {
   const gl = S.add.image(px, py - 34, "light").setScale(.5).setBlendMode(j.BlendModes.ADD).setTint(0x9a6aff).setAlpha(.4).setDepth(py - 1);
   S.tweens.add({ targets: gl, alpha: .18, scale: .6, duration: 1500, yoyo: !0, repeat: -1 }); S.lighting?.addLight?.({ x: px, y: py - 30, radius: 130, flicker: .15, color: 0x9a6aff });
   const z = S.add.zone(px, py - 6, 46, 46); z.interactLabel = __MS.L3("Entrar: Mansão Abandonada", "Enter: Abandoned Mansion", "Entrar: Mansión Abandonada");
-  z.interact = () => { if (S.uiOpen || S.transitioning || S.__msGo) return; S.__msGo = 1; S.game.audioEngine?.stinger?.("portal"); S.cameraSys?.fadeOut?.(600, () => { S.__msGo = 0; __goLevel(S, "mansao", {}) }) || (S.__msGo = 0, __goLevel(S, "mansao", {})) };
+  /* p216.369: concluída, a Mansão fica SELADA como os outros portais (só a Guardiã reabre, pelo menu de revisitas) */
+  const sealed = __MS.done(S);
+  if (sealed) { try { o?.s?.anims?.pause?.(); o?.ov?.anims?.pause?.(); o?.s?.setTint?.(0x5a5a68); o?.ov?.setAlpha?.(0); gl.setAlpha(.08); S.tweens.killTweensOf(gl) } catch (e) {}
+    z.interactLabel = __MS.L3("Portal selado (concluído)", "Portal sealed (completed)", "Portal sellado (completado)") }
+  z.interact = () => { if (S.uiOpen || S.transitioning || S.__msGo) return;
+    if (sealed) { try { S.effects.floatText(px, py - 40, __MS.L3("Selado — já concluído", "Sealed — already completed", "Sellado — ya completado"), "#c9a24a") } catch (e) {} return }
+    S.__msGo = 1; S.game.audioEngine?.stinger?.("portal"); S.cameraSys?.fadeOut?.(600, () => { S.__msGo = 0; __goLevel(S, "mansao", {}) }) || (S.__msGo = 0, __goLevel(S, "mansao", {})) };
   S.dungeon.objects.push(z); S.events.once("shutdown", () => { S.__msPortal = 0; const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
   // a Guardiã avisa na primeira vez que o herói chega ao jardim
   const U = () => { const p = S.player; if (!p || S.uiOpen || S.transitioning) return;
@@ -36434,6 +36460,12 @@ try { window.__msDbg = { MS: __MS, setup: __msSetup, warp: __msWarp, boss: __msB
     return G0.apply(this, arguments) } }
 /* o save feito dentro da Mansão continua na floresta (como o navio e a fenda) */
 { const N1 = Dn; Dn = function () { const r = N1.apply(this, arguments); try { const c = r?.data?.campaign; if (c && c.levelId === "mansao") { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
+
+/* ── p216.369: concluída, a Mansão vira "portal concluído": a Guardiã a reabre pelo menu de revisitas (mais perigosa a cada volta) ── */
+{ const PD = __isPortalDone; __isPortalDone = function (S, id) { if (id === "mansao") return __MS.done(S); return PD.apply(this, arguments) } }
+{ const RM = __revisitMenu; __revisitMenu = function (S) {
+    if (S && !__HUBD.includes("mansao") && __MS.done(S)) { __HUBD.push("mansao"); try { return RM.apply(this, arguments) } finally { const i = __HUBD.indexOf("mansao"); i >= 0 && __HUBD.splice(i, 1) } }
+    return RM.apply(this, arguments) } }
 /*__MANSAO__*/
 /*__MIRAACERTO__*/
 /* ══ Mira, acerto dos projéteis e retorno do save (p216.368) ══
@@ -36482,4 +36514,17 @@ try { window.__msDbg = { MS: __MS, setup: __msSetup, warp: __msWarp, boss: __msB
     try { if (r == null && c?.levelId === "forest" && !c.level?.endless && __forestCount(c) >= 3) return "coracao" } catch (e) {}
     return r };
 }
+
+/* p216.369: voltar ao Coração da Floresta SEMPRE cura. A cura de __hubSetup rodava uma vez, no meio do create: coisas que vêm
+   depois (recálculo de atributos/equipamento, HUD inicial, estado carregado da fase anterior) podiam deixar a vida pela metade.
+   Agora, depois que a cena termina de montar, a vida e o recurso são enchidos de novo (logo, e de novo em 0,4 s e 1,2 s). */
+{ const C1 = Sd.prototype.create;
+  Sd.prototype.create = function () { const r = C1.apply(this, arguments);
+    try { const S = this, d = S.sys.settings.data || {};
+      if (S.level?.id === "forest" && d.hubReturn && !d.restore) {
+        const heal = () => { try { const P = S.player; if (!S.scene.isActive() || !P || P.dead) return; S.stats?.recompute?.();
+          P.hp = P.maxHp; if (S.resource) S.resource.current = S.resource.max;
+          S.game.events.emit("hud:hp", P.hp, P.maxHp); S.resource && S.game.events.emit("hud:resource", S.resource.current, S.resource.max) } catch (e) {} };
+        heal(); for (const t of [400, 1200]) S.time.delayedCall(t, heal) } } catch (e) { console.warn("[cura] floresta", e) }
+    return r } }
 /*__MIRAACERTO__*/
