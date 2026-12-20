@@ -21,12 +21,14 @@ const __PETS = {
     kind: ["Rato branco", "White rat", "Rata blanca"], rl: ["COLETA", "FETCH", "RECOLECCIÓN"] },
   corvo: { tex: "pet-corvo", fw: 48, fh: 48, sc: 1, a: { idle: [0, 4, 6], walk: [13, 4, 10], act: [13, 4, 14], spec: [0, 4, 4] }, fly: 1, role: "trk", price: 280, rar: "UNCOMMON", nm: "Agouro",
     kind: ["Corvo", "Crow", "Cuervo"], rl: ["RASTREIO", "TRACKING", "RASTREO"] },
+  fantasma: { tex: "pet-fantasma", fw: 176, fh: 136, sc: .3, hov: 12, ghost: 1, a: { idle: [0, 7, 6], walk: [13, 10, 12], act: [26, 5, 13], spec: [39, 12, 7] }, role: "atk", price: 520, rar: "EPIC", nm: "Espectro",
+    kind: ["Cão fantasma", "Ghost hound", "Perro fantasma"], rl: ["ATAQUE", "ATTACK", "ATAQUE"] },
   oll: { tex: "gato-g", fw: 92, fh: 50, sc: .3, keys: { idle: "gato-g-idle", walk: "gato-g-walk", act: "gato-g-run", spec: "gato-g-hiss" }, role: "gold", quest: "gatos", rar: "LEGENDARY", nm: "Ollie",
     kind: ["Gato cinza rajado", "Grey tabby cat", "Gato gris atigrado"], rl: ["FARO DE OURO", "GOLD NOSE", "OLFATO DE ORO"] },
 };
-const __PET_SHOP = ["lobo", "cao", "rato", "corvo"];
-const __PET_ORDER = ["oll", "lobo", "cao", "rato", "corvo"];
-const __PET_RAR = { UNCOMMON: ["INCOMUM", "UNCOMMON", "POCO COMÚN", "#3d8a3a"], RARE: ["RARO", "RARE", "RARO", "#2f6cc0"], LEGENDARY: ["LENDÁRIO · ÚNICO", "LEGENDARY · UNIQUE", "LEGENDARIO · ÚNICO", "#c46a12"] };
+const __PET_SHOP = ["lobo", "cao", "rato", "corvo", "fantasma"];
+const __PET_ORDER = ["oll", "lobo", "cao", "rato", "corvo", "fantasma"];
+const __PET_RAR = { UNCOMMON: ["INCOMUM", "UNCOMMON", "POCO COMÚN", "#3d8a3a"], RARE: ["RARO", "RARE", "RARO", "#2f6cc0"], EPIC: ["ÉPICO", "EPIC", "ÉPICO", "#7a3fc4"], LEGENDARY: ["LENDÁRIO · ÚNICO", "LEGENDARY · UNIQUE", "LEGENDARIO · ÚNICO", "#c46a12"] };
 const __PL3 = (a) => (typeof __L3 === "function" ? __L3(a[0], a[1], a[2] ?? a[1]) : a[0]);
 const __PL = (pt, en, es) => (typeof __L3 === "function" ? __L3(pt, en, es ?? en) : pt);
 
@@ -40,7 +42,7 @@ function __petSt(S) {
 }
 function __petSave(S, o) { try { localStorage.setItem(__petKey(S), JSON.stringify(o)) } catch (e) {} }
 /* Modo Infinito: pets também; a moeda é o fragmento e o lendário de missão (Ollie) é vendido caro */
-const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, oll: 650 };
+const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 160, oll: 650 };
 function __petEnd(S) {
   try {
     if (S?.__hubInv) return S.mode === "endless";
@@ -64,7 +66,7 @@ function __petAtkPct(L) { return .2 + .05 * (L - 1) }
 function __petAtkCd(L) { return 3 / (1 + .1 * (L - 1)) }
 /* vida dos pets: os inimigos encostados neles batem; zerou, um portal os leva para o Refúgio e eles ficam
    CAÍDOS até o herói ir ao Treino de Pets recrutá-los de novo */
-const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, oll: 8 };
+const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, fantasma: 12, oll: 8 };
 function __petMaxHp(id, L) { return Math.round(__PET_HP[id] * (1 + .2 * (L - 1))) }
 function __petFallen(S, id, ps = __petSt(S)) { return !!ps.fall?.[id] }
 function __petPortalOut(S, x, y, tex, frame, sc, flip, nm) {
@@ -187,8 +189,8 @@ function __petSpawn(S) {
   const D = __PETS[id];
   if (!S.textures.exists(D.tex)) return;
   const K = __petAnims(S.anims, id), L = __petLv(ps.mis[id] | 0), P = S.player, L3 = __PL;
-  const hov = D.fly ? 26 : 0;
-  const body = { x: P.x - 26, y: P.y + 6, active: !0, setFlipX: (f) => s.setFlipX(f) };
+  const hov = D.fly ? 26 : D.hov || 0;
+  const body = { x: P.x - 26, y: P.y + 6, active: !0, setFlipX: (f) => s.setFlipX(f), setPosition(x, y) { this.x = x; this.y = y; return this } };   // p216.365: __qFollow teleporta o pet quando o herói some longe (portas da Mansão)
   const s = S.add.sprite(body.x, body.y - hov, D.tex, 0).setOrigin(.5, 1).setScale(D.sc).setDepth(P.y).play(K.idle);
   const sh = S.add.ellipse(body.x, body.y, D.fly ? 12 : D.fw * D.sc * .55, D.fly ? 4 : 6, 0, D.fly ? .18 : .28).setDepth(P.y - 1);
   const fol = __qFollow(S, body, { gap: id === "cao" ? 28 : D.fly ? 40 : 36, walk: 100, run: 185 });
@@ -200,7 +202,7 @@ function __petSpawn(S) {
   const moveTo = (tx, ty, sp, ms) => {
     const dx = tx - body.x, dy = ty - body.y, d = Math.hypot(dx, dy) || 1, k = Math.min(d, sp * ms / 1000);
     const nx = body.x + dx / d * k, ny = body.y + dy / d * k;
-    if (!D.fly && S.dungeon?.isWallAtWorld?.(nx, ny)) return -1;
+    if (!D.fly && !D.ghost && S.dungeon?.isWallAtWorld?.(nx, ny)) return -1;
     body.x = nx; body.y = ny; Math.abs(dx) > 1 && s.setFlipX(dx < 0);
     return d;
   };
@@ -286,7 +288,7 @@ function __petSpawn(S) {
         mode === "follow" && busyT <= 0 && (moveTo(ox, oy, 170, ms), want("walk"));
       }
     }
-    s.setPosition(body.x, body.y - hov + (D.fly ? Math.sin(S.time.now / 260) * 3 : 0)).setDepth(body.y + (D.fly ? 40 : 0));
+    s.setPosition(body.x, body.y - hov + (D.fly ? Math.sin(S.time.now / 260) * 3 : D.ghost ? Math.sin(S.time.now / 330) * 2.5 : 0)).setDepth(body.y + (D.fly ? 40 : 0));
     sh.setPosition(body.x, body.y).setDepth(body.y - 1);
   };
   const post = () => { s.setPosition(body.x, body.y - hov); sh.setPosition(body.x, body.y) };

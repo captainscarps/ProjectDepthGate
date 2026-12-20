@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.365",
+   "data": "20/12/2026",
+   "titulo": "Espectro, o cão fantasma",
+   "linhas": [
+    "Novo pet no Treino de Pets do Refúgio: o Espectro, um cão fantasma de chamas azuis e correntes. Raridade épica.",
+    "Ele ataca o inimigo mais perto de você, paira no ar e atravessa paredes.",
+    "Corrigido: seu pet agora te alcança depois de portas e passagens longas, como as da Mansão Abandonada."
+   ]
+  },
+  {
    "v": "p216.364",
    "data": "20/12/2026",
    "titulo": "Mansão Abandonada",
