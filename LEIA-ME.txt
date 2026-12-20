@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.362 · cache ded-web-v6.44.7-franky-3a-pessoa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.363 · cache ded-web-v6.44.8-cthulhu-a-mare)
+
+P216.363 — A Maré: fim do mapa dos rios e o Cthulhu
+  - Rio: as hordas ("A HORDA SE APROXIMA — RESISTA!") e a emboscada saíram (scripts/source/rio-mare.js: __cdProf.rio = só braseiros + elite, explore 0); cada área mantém os inimigos dela.
+  - Ao pegar o cristal da Górgona o portal não abre: fala do herói, cenário escurece como noite, maré alta, e o herói segue para a fase nova "rio2" (A Maré). Entrar de novo no rio com o cristal já pego leva direto à Maré (flag depthgate:rioMare:slot_N).
+  - A Maré: ilhotas ligadas por passagens estreitas de pedra com correnteza forte contra o herói (78 px/s) e som de maré; arena enorme "Olho da Tempestade" com poça central. Chão pintado por scripts/build_mare.py (geometria em scripts/art-src/ilhas/rio_mare_geo.json → newmaps/rmb-*.png).
+  - Chuva forte com muitos raios e trovões ao chegar perto da arena; a câmera mostra a poça e o Cthulhu sobe da água (recorte animado). Chefe novo Yt.CTHULHU (scripts/patch_cthulhu.py; folha scripts/build_cthulhu.py a partir da folha do usuário): 170 de vida base na escala das masmorras, 3 fases (A MARÉ SOBE / O DESPERTAR), golpes SLAM, CLAW, ROCKS, TAIL_SWEEP, ROAR, SHOCKWAVE, CHARGE. Não fala: só grunhidos.
+  - Sons sintetizados por scripts/build_sons_mare.py: mare, chuva, trovao, cthulhu-1/2/3 (assets/audio/sfx).
+  - Vencido o Cthulhu, a chuva e o escuro se dissipam e o portal aparece (a câmera mostra); entrar nele conclui o rio como sempre (portal selado → visão → volta à floresta).
 
 P216.362 — Falas do Franky na terceira pessoa
   - A fala de abertura (pt/en/es) e as duas de morte passam a ser ditas por ele sobre si mesmo ("Franky foi costurado…").

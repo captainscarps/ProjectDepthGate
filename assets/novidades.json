@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.363",
+   "data": "20/12/2026",
+   "titulo": "A Maré e o Cthulhu",
+   "linhas": [
+    "Nas Ilhas, as hordas e emboscadas saíram: cada área mantém os inimigos dela.",
+    "Ao pegar o cristal da Górgona, o portal não abre mais de primeira: algo desperta no mar.",
+    "Nova fase final do rio, A Maré: noite, correnteza forte contra você, passagens estreitas e a arena do Olho da Tempestade.",
+    "Chuva pesada, raios e trovões anunciam o Cthulhu, um chefe difícil que não fala: só grunhe.",
+    "Derrote-o para o céu abrir e o portal aparecer."
+   ]
+  },
+  {
    "v": "p216.362",
    "data": "20/12/2026",
    "titulo": "Franky fala de si mesmo",
