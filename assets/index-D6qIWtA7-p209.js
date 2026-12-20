@@ -36147,3 +36147,212 @@ function __rmNight(S) {
     return r } }
 try { window.__rmDbg = { RM: __RM, setup: __rmSetup, storm: __rmStorm, bolt: __rmBolt, emerge: __rmEmerge, win: __rmWin, night: __rmNight } } catch (e) {}
 /*__RIOMARE__*/
+/*__MANSAODATA__*/
+/* gerado por scripts/build_mansao.py — não editar à mão */
+const __MB = {"world":{"cols":152,"rows":114},"rooms":{"quarto":{"id":"quarto","name":"Quarto Principal","rect":{"x":8,"y":22,"w":26,"h":16},"amb":0.46,"secret":false,"exterior":false,"boss":false},"hospedes":{"id":"hospedes","name":"Quarto de Hóspedes","rect":{"x":44,"y":4,"w":30,"h":16},"amb":0.46,"secret":false,"exterior":false,"boss":false},"escritorio":{"id":"escritorio","name":"Escritório","rect":{"x":84,"y":22,"w":24,"h":16},"amb":0.46,"secret":false,"exterior":false,"boss":false},"hall":{"id":"hall","name":"Grande Hall","rect":{"x":44,"y":26,"w":30,"h":32},"amb":0.5,"secret":false,"exterior":false,"boss":false},"biblioteca":{"id":"biblioteca","name":"Biblioteca","rect":{"x":6,"y":42,"w":28,"h":22},"amb":0.42,"secret":false,"exterior":false,"boss":false},"jantar":{"id":"jantar","name":"Sala de Jantar","rect":{"x":84,"y":44,"w":22,"h":18},"amb":0.46,"secret":false,"exterior":false,"boss":false},"cozinha":{"id":"cozinha","name":"Cozinha","rect":{"x":110,"y":44,"w":20,"h":18},"amb":0.5,"secret":false,"exterior":false,"boss":false},"salao":{"id":"salao","name":"Salão de Estar","rect":{"x":80,"y":66,"w":28,"h":14},"amb":0.44,"secret":false,"exterior":false,"boss":false},"gabinete":{"id":"gabinete","name":"Gabinete Secreto","rect":{"x":6,"y":68,"w":14,"h":9},"amb":0.55,"secret":true,"exterior":false,"boss":false},"adega":{"id":"adega","name":"Adega","rect":{"x":8,"y":86,"w":26,"h":16},"amb":0.42,"secret":false,"exterior":false,"boss":false},"lab":{"id":"lab","name":"Laboratório do Franky","rect":{"x":44,"y":84,"w":44,"h":26},"amb":0.4,"secret":false,"exterior":false,"boss":true},"camara":{"id":"camara","name":"Câmara dos Retratos","rect":{"x":94,"y":88,"w":14,"h":10},"amb":0.55,"secret":true,"exterior":false,"boss":false},"jardim":{"id":"jardim","name":"Jardim da Mansão","rect":{"x":114,"y":82,"w":34,"h":30},"amb":0.5,"secret":false,"exterior":true,"boss":false}},"corr":[{"x":34,"y":31,"w":10,"h":3},{"x":74,"y":31,"w":10,"h":3},{"x":34,"y":48,"w":10,"h":3},{"x":74,"y":48,"w":10,"h":3},{"x":106,"y":48,"w":4,"h":3},{"x":34,"y":92,"w":10,"h":3},{"x":58,"y":20,"w":3,"h":6},{"x":92,"y":62,"w":3,"h":4}],"walls":[{"x":8,"y":22,"w":26,"h":3},{"x":44,"y":4,"w":30,"h":3},{"x":84,"y":22,"w":24,"h":3},{"x":44,"y":26,"w":14,"h":3},{"x":61,"y":26,"w":13,"h":3},{"x":6,"y":42,"w":28,"h":3},{"x":84,"y":44,"w":22,"h":3},{"x":110,"y":44,"w":20,"h":3},{"x":80,"y":66,"w":12,"h":3},{"x":95,"y":66,"w":13,"h":3},{"x":6,"y":68,"w":14,"h":3},{"x":8,"y":86,"w":26,"h":3},{"x":44,"y":84,"w":44,"h":3},{"x":94,"y":88,"w":14,"h":3},{"x":114,"y":82,"w":15,"h":7},{"x":132,"y":82,"w":16,"h":7},{"x":44,"y":37,"w":13,"h":4},{"x":63,"y":37,"w":11,"h":4},{"x":114,"y":109,"w":34,"h":3}],"props":[[672,979,"cama",1,56,30,false,979],[614,902,"criado_mudo",1,17,12,false,902],[755,902,"criado_mudo",1,17,12,false,902],[416,902,"aparador_espelho",1,70,12,false,902],[320,905,"relogio_pe",1,24,12,false,905],[896,908,"guarda_roupa_duplo",1,64,12,false,908],[1024,915,"guarda_roupa_alto",1,70,12,false,915],[368,1126,"mesa_lateral",1,21,12,false,1126],[800,1158,"sofa_azul",1,90,12,false,1158],[848,1065,"mesa_grande",1,60,16,false,1065],[848,1059,"vela_base",1,0,12,false,1099],[352,902,"vaso_alto",1,22,12,false,902],[1008,1164,"arvorezinha_a",1,30,12,false,1164],[576,1139,"cadeira_azul_f",1,26,12,false,1139],[614,873,"relogio_mesa",1,0,12,false,913],[755,880,"livro_vermelho",1,0,12,false,920],[1600,403,"cama",1,56,30,false,403],[2176,403,"cama",1,56,30,false,403],[1696,326,"criado_mudo",1,17,12,false,326],[2080,326,"criado_mudo",1,17,12,false,326],[1888,332,"armario_vidro",1,76,12,false,332],[2284,339,"guarda_roupa_aberto",1,80,12,false,339],[1792,326,"vaso_alto",1,22,12,false,326],[1888,563,"sofa_verde",1,92,12,false,563],[1555,537,"castical_ouro",1,20,12,false,537],[2240,537,"castical_prata",1,20,12,false,537],[2304,588,"arvorezinha_b",1,24,12,false,588],[1472,588,"planta_vaso",1,22,12,false,588],[1888,480,"mancha_sangue",1,0,12,false,480],[2896,902,"estante_grande",1,190,12,false,902],[3200,902,"estante_media",1,96,12,false,902],[3104,1056,"escrivaninha",1,70,16,false,1056],[3104,1107,"cadeira_verm_f",1,26,12,false,1107],[3344,940,"globo",1,26,12,false,940],[3392,1104,"fichario",1,28,12,false,1104],[2784,1113,"castical_ouro",1,20,12,false,1113],[3113,1024,"vela_a",1,0,12,false,1064],[2880,1139,"sofa_verm",1,92,12,false,1139],[3392,940,"arvorezinha_a",1,30,12,false,940],[3065,1030,"livro_vermelho",1,0,12,false,1070],[1536,1139,"estante_media",1,96,12,false,1139],[1670,1126,"criado_mudo",1,17,12,false,1126],[2208,1139,"balcao_longo",1,120,16,false,1139],[2176,1088,"vela_a",1,0,12,false,1128],[1670,1081,"vela_a",1,0,12,false,1121],[2048,1132,"vaso_alto",1,22,12,false,1132],[1766,1139,"planta_vaso",1,22,12,false,1139],[1504,1036,"castical_ouro",1,20,12,false,1036],[1766,1030,"armadura",1,24,12,false,1030],[2009,1030,"estatua_azul",1,24,12,false,1030],[2304,1033,"relogio_pe",1,24,12,false,1033],[1584,1310,"armario_estreito",1,0,12,false,1310],[1776,1310,"armario_estreito",1,0,12,false,1310],[2128,1310,"armario_estreito",1,0,12,false,1310],[2256,1310,"armario_estreito",1,0,12,false,1310],[1484,1484,"vaso_alto",1,22,12,false,1484],[2291,1484,"vaso_alto",1,22,12,false,1484],[1792,1459,"cadeira_verm_f",1,26,12,false,1459],[1846,1459,"cadeira_verm_f",1,26,12,false,1459],[1929,1459,"cadeira_verd_f",1,26,12,false,1459],[1984,1459,"cadeira_verd_f",1,26,12,false,1459],[1600,1632,"mesa_grande",1,60,16,false,1632],[1600,1619,"vela_base",1,0,12,false,1659],[1705,1420,"armadura",1,24,12,false,1420],[2070,1420,"estatua_azul",1,24,12,false,1420],[1696,1740,"castical_prata",1,18,12,false,1740],[2080,1740,"castical_prata",1,18,12,false,1740],[1504,1811,"planta_vaso",1,22,12,false,1811],[2272,1811,"planta_vaso",1,22,12,false,1811],[1888,1740,"anjo",1,40,12,false,1740],[368,1536,"estante_grande",1,190,12,false,1536],[662,1536,"estante_grande",1,190,12,false,1536],[947,1536,"estante_media",1,96,12,false,1536],[448,1811,"mesa_grande",1,60,16,false,1811],[448,1868,"cadeira_verm_f",1,26,12,false,1868],[448,1747,"cadeira_verm_f",1,0,12,false,1747],[800,1811,"mesa_grande",1,60,16,false,1811],[800,1868,"cadeira_verd_f",1,26,12,false,1868],[416,1792,"vela_base",1,0,12,false,1832],[832,1792,"vela_base",1,0,12,false,1832],[1024,1632,"globo",1,26,12,false,1632],[288,1971,"escrivaninha",1,60,14,false,1971],[262,1657,"castical_ouro",1,18,12,false,1657],[1024,2003,"planta_vaso",1,22,12,false,2003],[576,1996,"vaso_alto",1,22,12,false,1996],[896,2003,"sofa_azul",1,92,12,false,2003],[467,1779,"livro_vermelho",1,0,12,false,1819],[2972,1772,"balcao_longo",1,122,26,false,1772],[3107,1772,"balcao_longo",1,122,26,false,1772],[2931,1740,"calice",1,0,12,false,1780],[3148,1744,"jarro_ouro",1,0,12,false,1784],[3027,1744,"calice",1,0,12,false,1784],[2912,1673,"cadeira_verm_f",1,26,12,false,1673],[2912,1875,"cadeira_verm_f",1,26,12,false,1875],[3040,1673,"cadeira_verm_f",1,26,12,false,1673],[3040,1875,"cadeira_verm_f",1,26,12,false,1875],[3168,1673,"cadeira_verm_f",1,26,12,false,1673],[3168,1875,"cadeira_verm_f",1,26,12,false,1875],[3040,1747,"vela_base",1,0,12,false,1787],[2950,1750,"candelabro",1,0,12,false,1790],[3129,1750,"candelabro",1,0,12,false,1790],[2880,1609,"armario_vidro",1,76,12,false,1609],[3193,1606,"aparador_espelho",1,70,12,false,1606],[2784,1609,"relogio_pe",1,24,12,false,1609],[2771,1907,"castical_ouro",1,18,12,false,1907],[3308,1907,"castical_ouro",1,18,12,false,1907],[3340,1612,"vaso_alto",1,22,12,false,1612],[2764,1958,"planta_vaso",1,22,12,false,1958],[3680,1638,"fogao",1,100,16,false,1638],[3859,1638,"geladeira",1,60,12,false,1638],[4000,1612,"armario_vidro",1,76,12,false,1612],[4115,1600,"pia_a",1,40,12,false,1600],[3744,1804,"bancada_branca",1,124,28,false,1804],[4032,1772,"mesa_lateral",1,26,12,false,1772],[3596,1939,"vaso_alto",1,22,12,false,1939],[4076,1907,"jarro_ouro",1,0,12,false,1947],[4096,1945,"planta_vaso",1,22,12,false,1945],[3904,1932,"castical_ouro",1,18,12,false,1932],[3008,2291,"lareira",1,90,14,false,2291],[2816,2489,"sofa_roxo",1,96,12,false,2489],[3200,2489,"sofa_verde",1,96,12,false,2489],[3008,2425,"mesa_grande",1,60,14,false,2425],[3008,2406,"vela_base",1,0,12,false,2446],[2688,2323,"castical_prata",1,18,12,false,2323],[3328,2323,"castical_prata",1,18,12,false,2323],[2636,2387,"armadura",1,24,12,false,2387],[3379,2387,"estatua_azul",1,24,12,false,2387],[2624,2547,"planta_vaso",1,22,12,false,2547],[3392,2547,"arvorezinha_a",1,30,12,false,2547],[3200,2313,"relogio_pe",1,24,12,false,2313],[2832,2310,"aparador_espelho",1,70,12,false,2310],[320,2355,"estante_media",1,96,12,false,2355],[480,2400,"mesa_grande",1,60,14,false,2400],[480,2380,"vela_base",1,0,12,false,2420],[595,2425,"castical_ouro",1,18,12,false,2425],[448,2377,"pergaminho",1,0,12,false,2417],[384,2956,"vaso_alto",1,22,12,false,2956],[480,2976,"vaso_alto",1,22,12,false,2976],[576,2956,"vaso_alto",1,22,12,false,2956],[704,2956,"vaso_alto",1,22,12,false,2956],[800,2956,"vaso_alto",1,22,12,false,2956],[896,2956,"vaso_alto",1,22,12,false,2956],[512,3155,"balcao_longo",1,120,18,false,3155],[896,3123,"mesa_lateral",1,26,12,false,3123],[352,3212,"castical_prata",1,18,12,false,3212],[992,3212,"castical_prata",1,18,12,false,3212],[960,2976,"jarro_cinza",1,0,12,false,3016],[1600,2880,"estante_media",1,96,12,false,2880],[1792,2892,"armario_vidro",1,76,12,false,2892],[2624,2880,"estante_media",1,96,12,false,2880],[2432,2892,"armario_vidro",1,76,12,false,2892],[1664,3424,"castical_prata",1,18,12,false,3424],[2560,3424,"castical_prata",1,18,12,false,3424],[1664,3072,"castical_ouro",1,18,12,false,3072],[2560,3072,"castical_ouro",1,18,12,false,3072],[2112,2969,"mesa_grande",1,60,14,false,2969],[2112,2953,"vela_base",1,0,12,false,2993],[2112,3232,"mancha_sangue",1,0,12,false,3232],[1504,3328,"armadura",1,24,12,false,3328],[2720,3328,"estatua_azul",1,24,12,false,3328],[1504,2963,"vaso_alto",1,22,12,false,2963],[2720,2963,"vaso_alto",1,22,12,false,2963],[3104,2995,"estatua_azul",1,24,12,false,2995],[3232,3001,"anjo",1,40,12,false,3001],[3360,2995,"armadura",1,24,12,false,2995],[3084,3104,"castical_ouro",1,18,12,false,3104],[3379,3104,"castical_ouro",1,18,12,false,3104],[3232,3072,"mancha_sangue",1,0,12,false,3072],[3808,3072,"arvore",1,22,14,false,3072],[4512,3008,"arvore",1,22,14,false,3008],[3872,3392,"arvore",1,22,14,false,3392],[4576,3392,"arvore",1,22,14,false,3392],[3968,3200,"arvore",1,22,14,false,3200],[4416,3264,"arvore",1,22,14,false,3264],[4044,2880,"vaso_alto",1,22,12,false,2880],[4307,2880,"vaso_alto",1,22,12,false,2880],[3744,2924,"planta_vaso",1,22,12,false,2924],[4627,2924,"planta_vaso",1,22,12,false,2924]],"lights":[[848,1031,92,16756832],[1555,453,92,16756832],[2240,467,92,16756832],[2784,1029,92,16756832],[3113,996,92,16756832],[2176,1060,92,16756832],[1670,1053,92,16756832],[1504,952,92,16756832],[1600,1591,92,16756832],[1696,1670,92,16756832],[2080,1670,92,16756832],[416,1764,92,16756832],[832,1764,92,16756832],[262,1573,92,16756832],[3040,1719,92,16756832],[2950,1711,92,16756832],[3129,1711,92,16756832],[2771,1823,92,16756832],[3308,1823,92,16756832],[3904,1848,92,16756832],[3008,2256,120,16747072],[3008,2378,92,16756832],[2688,2253,92,16756832],[3328,2253,92,16756832],[480,2352,92,16756832],[595,2341,92,16756832],[352,3142,92,16756832],[992,3142,92,16756832],[1664,3354,92,16756832],[2560,3354,92,16756832],[1664,2988,92,16756832],[2560,2988,92,16756832],[2112,2925,92,16756832],[3084,3020,92,16756832],[3379,3020,92,16756832]],"pillars":[[1616,1702],[2160,1702],[1616,1516],[2160,1516]],"stair":{"x":57,"y":37,"w":6,"h":4},"land":{"x":44,"y":29,"w":30,"h":8},"lowerY":41,"slabs":[{"name":"W","rect":[1408,1344,224,352]},{"name":"E","rect":[2144,1344,224,352]}]};
+/*__MANSAODATA__*/
+/*__MANSAO__*/
+/* ══ A Mansão Abandonada (p216.364) ═══════════════════════════════════════════════════════════════════════════════
+   • Portal novo no Jardim Escondido do Coração da Floresta (lado direito, onde só havia um baú). Ao chegar, a Guardiã avisa:
+     "esse portal costuma enlouquecer quem tenta atravessar".
+   • Fase "mansao": jardim com tempestade forte e raios → Grande Hall (patamar com escada entre corrimãos, sacadas/mezaninos
+     por cima do herói) → biblioteca, jantar, cozinha, salão, quartos e escritório → porão (adega e laboratório).
+     Salas secretas: Gabinete (estante da biblioteca) e Câmara dos Retratos (guarda-roupa do quarto de hóspedes).
+     Dentro de casa a tempestade aparece pelas janelas (flash dos raios, trovão abafado).
+   • Inimigos: fantasmas e servos erguidos. Chefe final: Franky, no laboratório. Vencido, um portal leva de volta à floresta.
+   • Arte: scripts/build_mansao.py (TilesetV2/PropsV2) → newmaps/mb-*.png, mb-props, mb-slab-*; dados em mansao-data.js (const __MB). */
+const __MS = {
+  L3(pt, en, es) { return typeof __L3 === "function" ? __L3(pt, en, es) : pt },
+  slot(S) { try { return S.game.registry.get("save:slot") ?? 1 } catch (e) { return 1 } },
+  key(S) { return "depthgate:mansao:slot_" + this.slot(S) },
+  done(S) { try { return localStorage.getItem(this.key(S)) === "1" } catch (e) { return !1 } },
+  setDone(S) { try { localStorage.setItem(this.key(S), "1") } catch (e) {} },
+  T: 32,
+  rect(id) { const r = __MB.rooms[id].rect; return { x: r.x * 32, y: r.y * 32, w: r.w * 32, h: r.h * 32 } },
+  at(id, rx, ry) { const r = __MB.rooms[id].rect; return { x: (r.x + rx) * 32, y: (r.y + ry) * 32 } },
+  roomAt(x, y) { const c = x / 32, r = y / 32; for (const k in __MB.rooms) { const q = __MB.rooms[k].rect; if (c >= q.x && c < q.x + q.w && r >= q.y && r < q.y + q.h) return k } return null },
+  banner(S, t, c = "#e8d6ff") { try { S.game.events.emit("ui:banner", t, c) } catch (e) {} },
+};
+/* ── 1. a fase ── */
+try { __LZ.mansao = { d: .6, c: 0x07050e, r: 215, a: null, g: 0xffe0b0 } } catch (e) {}
+{
+  const ENEM = {   // [tipo, col relativa, linha relativa]
+    hall: [["GHOST", 8, 21], ["GHOST", 22, 23], ["GHOST", 15, 27], ["NECRO_SERVANT", 12, 24], ["NECRO_SERVANT", 18, 17], ["GHOST", 8, 8], ["GHOST", 22, 7], ["NECRO_SERVANT", 15, 7]],
+    biblioteca: [["GHOST", 13, 11], ["GHOST", 5, 12], ["GHOST", 24, 13], ["NECRO_SERVANT", 13, 18], ["NECRO_SERVANT", 25, 16], ["NECRO_SERVANT", 4, 16]],
+    jantar: [["NECRO_SERVANT", 4, 9], ["NECRO_SERVANT", 18, 9], ["NECRO_SERVANT", 11, 16], ["GHOST", 5, 14], ["GHOST", 17, 14]],
+    cozinha: [["NECRO_SERVANT", 6, 9], ["NECRO_SERVANT", 12, 9], ["NECRO_SERVANT", 15, 14], ["NECRO_SERVANT", 8, 15], ["GHOST", 10, 12]],
+    salao: [["GHOST", 6, 8], ["GHOST", 22, 8], ["NECRO_SERVANT", 10, 10], ["NECRO_SERVANT", 18, 10], ["NECRO_SERVANT", 14, 12]],
+    quarto: [["GHOST", 6, 10], ["GHOST", 21, 10], ["GHOST", 12, 11], ["NECRO_SERVANT", 8, 13]],
+    hospedes: [["GHOST", 10, 11], ["GHOST", 20, 11], ["GHOST", 15, 9], ["NECRO_SERVANT", 6, 12]],
+    escritorio: [["GHOST", 5, 9], ["GHOST", 18, 10], ["NECRO_SERVANT", 9, 9], ["NECRO_SERVANT", 18, 14]],
+    adega: [["NECRO_SERVANT", 6, 9], ["NECRO_SERVANT", 12, 10], ["NECRO_SERVANT", 18, 10], ["NECRO_SERVANT", 21, 13], ["GHOST", 14, 13], ["GHOST", 9, 13]],
+  };
+  const CHEST = { gabinete: [[11, 5]], camara: [[10, 7]], escritorio: [[3, 8]], adega: [[24, 8]] };
+  const rooms = Object.values(__MB.rooms).map(m => {
+    const r = m.rect;
+    return { id: "ms-" + m.id, name: m.name, rect: { x: r.x, y: r.y, w: r.w, h: r.h }, ambient: m.amb, secret: m.secret || void 0,
+      walls: m.id === "jardim" ? __MB.walls : [],
+      enemies: (ENEM[m.id] || []).map(([type, c, rr]) => ({ type, col: r.x + c, row: r.y + rr })),
+      decor: (CHEST[m.id] || []).map(([c, rr]) => ({ type: "chest", col: r.x + c, row: r.y + rr, solid: !0 })) };
+  });
+  const jd = __MB.rooms.jardim.rect;
+  ki.mansao = {
+    id: "mansao", name: "Mansão Abandonada", noCd: !0, theme: { ...ki.castle.theme, id: "mansao", name: "Mansão Abandonada", music: { explore: "catacombs-ambience", boss: "boss-ambience" } },
+    world: { cols: __MB.world.cols, rows: __MB.world.rows }, rooms, corridors: __MB.corr.map(c => ({ ...c })), doors: [],
+    playerSpawn: { col: jd.x + 16, row: jd.y + 25 }, next: null,
+  };
+}
+{ const B0 = __bossOfLevel; __bossOfLevel = function (d) { if (d?.levelId === "mansao" && !d.endless) return ["boss-franky"]; return B0.apply(this, arguments) } }
+/* ── 2. carregamento ── */
+{ const P0 = Sd.prototype.preload;
+  Sd.prototype.preload = function () { const r = P0 ? P0.apply(this, arguments) : void 0;
+    try { if ((this.scene?.settings?.data || {}).levelId === "mansao") { const L = this.load, B = "assets/pixel-art/newmaps/", op = L.path; L.setPath("");
+        if (!this.cache.json.exists("mb-meta")) { L.json("mb-meta", B + "mb-meta.json");
+          L.once("filecomplete-json-mb-meta", () => { const M = this.cache.json.get("mb-meta");
+            for (const c of M.chunks) { const [x, y] = c.split(","); this.textures.exists(`mb-${x}-${y}`) || L.image(`mb-${x}-${y}`, `${B}mb-${x}-${y}.png`) }
+            for (const s of M.slabs) this.textures.exists("mb-slab-" + s.name) || L.image("mb-slab-" + s.name, `${B}mb-slab-${s.name}.png`) }) }
+        this.textures.exists("mb-props") || L.atlas("mb-props", B + "mb-props.png", B + "mb-props.json");
+        L.setPath(op); ["chuva", "trovao"].forEach(n => __RM.play(this, n, 0)) } } catch (e) { console.warn("[mansao] preload", e) }
+    return r } }
+/* ── 3. montagem da cena ── */
+function __msSetup(S) {
+  if (S.__msOn) return; S.__msOn = 1;
+  const M = S.cache.json.get("mb-meta"), Z = M?.chunk || 512, G = S.dungeon?.solids;
+  try { S.dungeon.groundLayer?.setVisible(!1); S.dungeon.wallLayer?.setVisible(!1) } catch (e) {}
+  S.cameras.main.setBackgroundColor(0x020204);
+  for (const c of M?.chunks || []) { const [x, y] = c.split(",").map(Number); S.textures.exists(`mb-${x}-${y}`) && S.add.image(x * Z, y * Z, `mb-${x}-${y}`).setOrigin(0).setDepth(-2) }
+  const solid = (x, y, w, h) => { if (!G) return; const z = S.add.zone(x, y, w, h); S.physics.add.existing(z, !0); G.add(z) };
+  for (const [x, y, n, s, bw, bh, fl, dp] of __MB.props) {
+    const im = S.add.image(x, y, "mb-props", n).setOrigin(.5, 1).setDepth(dp ?? y); fl && im.setFlipX(!0);
+    if (bw) solid(x, y - bh / 2, bw, bh);
+  }
+  for (const [x, y] of __MB.pillars) solid(x, y - 6, 22, 14)
+  // pilares das sacadas (desenhados aqui: tronco de madeira)
+  for (const [x, y] of __MB.pillars) { const g = S.add.graphics().setDepth(y); g.fillStyle(0x4a2c26, 1).fillRect(x - 9, y - 70, 18, 70); g.fillStyle(0x8a5a46, 1).fillRect(x - 9, y - 70, 5, 70); g.fillStyle(0x2a1618, 1).fillRect(x - 11, y - 6, 22, 6).fillRect(x - 11, y - 74, 22, 6) }
+  // sacadas: por cima do herói; ficam translúcidas quando ele passa por baixo
+  S.__ms = { slabs: [], wins: [], rain: [], bolts: 0, room: null, ext: !1, cool: 0, boss: null, done: 0, warned: 0, lit: [] };
+  for (const s of M?.slabs || []) { if (!S.textures.exists("mb-slab-" + s.name)) continue;
+    const im = S.add.image(s.x, s.y, "mb-slab-" + s.name).setOrigin(0).setDepth(9000); S.__ms.slabs.push({ im, r: s.rect }) }
+  // janelas: brilho do raio
+  for (const [x, y, w, h] of M?.windows || []) { const g = S.add.rectangle(x + w / 2, y + h / 2, w, h, 0xbcd8ff, 1).setAlpha(0).setDepth(1).setBlendMode(j.BlendModes.ADD); S.__ms.wins.push(g) }
+  // luzes das velas e da lareira
+  for (const [x, y, r, c] of __MB.lights) S.lighting?.addLight?.({ x, y, radius: r, flicker: .18, color: c });
+  // chuva (só no jardim) e som de tempestade
+  try { __rmRainTex(S) } catch (e) {}
+  const mk = (a, d, sc) => { const t = S.add.tileSprite(0, 0, 3200, 2200, "rm-rain").setDepth(d).setAlpha(0).setTileScale(sc); t.__a = a; S.__ms.rain.push(t); return t };
+  mk(.55, 9100, 1); mk(.38, 9101, 1.6);
+  S.__ms.snd = __RM.loop(S, "chuva", .25);
+  S.cameras.main.fadeIn?.(900, 0, 0, 0);
+  const bolt = () => { if (!S.scene.isActive()) return; const R = S.__ms; if (!R) return;
+    if (R.ext) __rmBolt(S); else { __msFlash(S); __RM.play(S, "trovao", .32) }
+    S.time.delayedCall(2600 + Math.random() * 6200, bolt) };
+  S.time.delayedCall(1800, bolt);
+  S.events.once("shutdown", () => { S.__ms?.snd?.stop(); S.__ms = null; S.__msOn = 0; S.__msBoss = 0 });
+  __msObjects(S);
+  __MS.banner(S, __MS.L3("MANSÃO ABANDONADA", "ABANDONED MANSION", "MANSIÓN ABANDONADA"), "#d8c8ff");
+}
+function __msFlash(S) {
+  const R = S.__ms; if (!R) return;
+  for (const g of R.wins) S.tweens.add({ targets: g, alpha: { from: .75, to: 0 }, duration: 380, ease: "Quad.easeOut" });
+  try { const C = S.__lz?.C; if (C) { const d0 = C.d; C.d = Math.max(.25, d0 - .12); S.time.delayedCall(140, () => { if (S.__lz?.C) S.__lz.C.d = d0 }) } } catch (e) {}
+}
+/* ── 4. objetos interativos e passagens ── */
+function __msWarp(S, x, y, then) {
+  const R = S.__ms, p = S.player; if (!R || !p || R.warping || S.uiOpen) return; R.warping = 1; p.setVelocity?.(0, 0);
+  const cam = S.cameras.main;
+  cam.fadeOut(240, 0, 0, 0, (c, t) => { if (t < 1) return;
+    p.body?.reset ? p.body.reset(x, y) : p.setPosition(x, y); p.setPosition(x, y);
+    try { cam.stopFollow(); cam.centerOn(x, y); cam.startFollow(p, !0, typeof Ze !== "undefined" ? Ze.LERP : .08, typeof Ze !== "undefined" ? Ze.LERP : .08) } catch (e) {}
+    R.cool = S.time.now + 900; cam.fadeIn(300, 0, 0, 0); R.warping = 0; then?.() });
+}
+function __msUse(S, x, y, label, fn) {
+  const z = S.add.zone(x, y, 44, 44); z.interactLabel = label; z.interact = () => { if (S.uiOpen || S.player?.dead || S.__ms?.warping) return; fn() };
+  S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
+}
+function __msObjects(S) {
+  const L3 = __MS.L3, A = __MS.at;
+  // estante da biblioteca <-> gabinete secreto
+  const b = A("biblioteca", 23.6, 7.3), g = A("gabinete", 4, 6.8), gb = A("gabinete", 5.1, 6.9);
+  __msUse(S, b.x, b.y, L3("Examinar a estante", "Examine the bookcase", "Examinar el estante"), () => { __MS.banner(S, L3("UMA PASSAGEM SECRETA SE ABRE…", "A SECRET PASSAGE OPENS…", "SE ABRE UN PASAJE SECRETO…"), "#ffe9a8"); __msWarp(S, gb.x, gb.y) });
+  __msUse(S, g.x, g.y, L3("Voltar à biblioteca", "Back to the library", "Volver a la biblioteca"), () => __msWarp(S, b.x, b.y + 30));
+  // guarda-roupa do quarto de hóspedes <-> câmara dos retratos
+  const w = A("hospedes", 27.4, 7.6), cm = A("camara", 3.4, 7.3), cb = A("camara", 3, 6.8);
+  __msUse(S, w.x, w.y, L3("Entrar no guarda-roupa", "Enter the wardrobe", "Entrar al armario"), () => { __MS.banner(S, L3("O FUNDO DO ARMÁRIO SE ABRE…", "THE BACK OF THE WARDROBE OPENS…", "EL FONDO DEL ARMARIO SE ABRE…"), "#ffe9a8"); __msWarp(S, cm.x, cm.y) });
+  __msUse(S, cb.x, cb.y, L3("Voltar pelo guarda-roupa", "Back through the wardrobe", "Volver por el armario"), () => __msWarp(S, w.x, w.y + 40));
+  // portas e escadas por toque (teste a cada quadro no update)
+  const J = __MB.rooms.jardim.rect, H = __MB.rooms.hall.rect, K = __MB.rooms.cozinha.rect, D = __MB.rooms.adega.rect;
+  S.__ms.auto = [
+    { x0: 129 * 32, x1: 132 * 32, y0: J.y * 32, y1: (J.y + 3) * 32, go: () => __msWarp(S, (H.x + 15) * 32, (H.y + 30.5) * 32, () => __MS.banner(S, __MS.L3("GRANDE HALL", "GRAND HALL", "GRAN VESTÍBULO"), "#d8c8ff")) },
+    { x0: (H.x + 13) * 32, x1: (H.x + 17) * 32, y0: (H.y + 31.1) * 32, y1: (H.y + 33) * 32, go: () => __msWarp(S, 130.5 * 32, (J.y + 8.5) * 32) },
+    { x0: (K.x + 1) * 32, x1: (K.x + 4) * 32, y0: (K.y + 14) * 32, y1: (K.y + 17) * 32, go: () => __msWarp(S, (D.x + 21.5) * 32, (D.y + 12) * 32, () => __MS.banner(S, __MS.L3("PORÃO", "CELLAR", "SÓTANO"), "#b8a8d8")) },
+    { x0: (D.x + 23) * 32, x1: (D.x + 26) * 32, y0: (D.y + 11) * 32, y1: (D.y + 14) * 32, go: () => __msWarp(S, (K.x + 4.6) * 32, (K.y + 15.2) * 32) },
+  ];
+}
+/* ── 5. Franky ── */
+function __msBoss(S) {
+  const R = S.__ms; if (!R || R.boss || R.done) return; const lb = __MB.rooms.lab.rect, wx = (lb.x + 22) * 32, wy = (lb.y + 14) * 32;
+  R.boss = 1; __MS.banner(S, __MS.L3("O LABORATÓRIO DO FRANKY", "FRANKY'S LABORATORY", "EL LABORATORIO DE FRANKY"), "#c8ffb0");
+  S.cameraSys?.shake?.(.004, 500); __msFlash(S);
+  S.time.delayedCall(900, () => {
+    if (!S.scene.isActive()) return;
+    const lv = S.levelId; S.levelId = "rio"; let b; try { b = S.spawnBoss("FRANKY", wx, wy, {}) } finally { S.levelId = lv }
+    R.boss = b; try { const k = 2.3; if (b.maxHp) { b.maxHp = Math.round(b.maxHp * k); b.hp = b.maxHp } } catch (e) {}
+    b.arenaBounds = { x1: (lb.x + 3) * 32, y1: (lb.y + 4) * 32, x2: (lb.x + lb.w - 3) * 32, y2: (lb.y + lb.h - 2) * 32 };
+    S.audioRef?.bossEntrance?.("boss-ambience"); S.game.events.emit("boss:spawned", b.data_.name, b.data_.subtitle);
+    const on = (bb) => { if (bb?.typeKey !== "FRANKY") return; S.game.events.off("boss:defeated", on); __msWin(S, wx, wy) };
+    S.game.events.on("boss:defeated", on); S.events.once("shutdown", () => S.game.events.off("boss:defeated", on));
+  });
+}
+function __msWin(S, wx, wy) {
+  const R = S.__ms; if (!R || R.done) return; R.done = 1; __MS.setDone(S); S.requestSave?.(100);
+  S.time.delayedCall(2200, () => {
+    if (!S.scene.isActive()) return;
+    __MS.banner(S, __MS.L3("A MANSÃO SE CALA… UM PORTAL SE ABRE", "THE MANSION FALLS SILENT… A PORTAL OPENS", "LA MANSIÓN CALLA… SE ABRE UN PORTAL"), "#ffe9a8");
+    let o = null; try { o = __PP.make(S, wx, wy + 30, "w", 1.25, 0xe8d8ff, wy + 30) } catch (e) {}
+    S.effects?.shockwaveRing?.(wx, wy + 20, 140); S.cameraSys?.shake?.(.006, 400);
+    const z = S.add.zone(wx, wy + 18, 40, 40); z.interactLabel = __MS.L3("Voltar à floresta", "Return to the forest", "Volver al bosque");
+    z.interact = () => { if (S.uiOpen || S.__msExit || S.player?.dead) return; S.__msExit = 1; S.game.events.emit("ui:banner", "RETORNANDO À FLORESTA...", "#c9a0ff"); S.time.delayedCall(900, () => { S.__msExit = 0; S.scene.isActive() && __goLevel(S, "forest", { hubReturn: !0, fromLevel: "mansao" }) }) };
+    S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
+  });
+}
+/* ── 6. ganchos da cena ── */
+{ const C0 = Sd.prototype.create;
+  Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { if (this.level?.id === "mansao") __msSetup(this); else if (this.level?.id === "forest") __msForest(this) } catch (e) { console.warn("[mansao] create", e) }
+    return r } }
+{ const U0 = Sd.prototype.update;
+  Sd.prototype.update = function (t, dt) { const r = U0.apply(this, arguments);
+    try { const R = this.__ms; if (R && this.level?.id === "mansao") {
+        const cam = this.cameras.main, mx = cam.midPoint.x, my = cam.midPoint.y, p = this.player;
+        const room = p ? __MS.roomAt(p.x, p.y) : null; R.room = room; R.ext = room === "jardim";
+        for (const o of R.rain) if (o?.active) { o.setPosition(mx, my); const k = o.tileScaleX > 1 ? 1.5 : 1; o.tilePositionX -= dt * .05 * k; o.tilePositionY += dt * .62 * k; const tg = R.ext ? o.__a : 0; o.alpha += (tg - o.alpha) * Math.min(1, dt * .004) }
+        R.snd?.to(R.ext ? .7 : .22, .8);
+        if (p && !p.dead) {
+          for (const s of R.slabs) { const under = p.x >= s.r[0] && p.x <= s.r[0] + s.r[2] && p.y >= s.r[1] - 30 && p.y <= s.r[1] + s.r[3] + 40; s.im.alpha += ((under ? .3 : 1) - s.im.alpha) * Math.min(1, dt * .012) }
+          if (!this.uiOpen && !R.warping && this.time.now > R.cool) for (const a of R.auto) if (p.x > a.x0 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1) { a.go(); break }
+          const lb = __MB.rooms.lab.rect; if (!R.boss && !R.done && !__MS.done(this) && room === "lab" && p.x > (lb.x + 6) * 32) __msBoss(this);
+          if (!R.boss && !R.done && __MS.done(this) && room === "lab" && p.x > (lb.x + 6) * 32) { R.boss = 1 }   // já vencido: o laboratório fica vazio
+        } } } catch (e) {}
+    return r } }
+/* ── 7. Coração da Floresta: o portal no Jardim Escondido ── */
+function __msForest(S) {
+  if (S.__msPortal) return; S.__msPortal = 1;
+  const J = { x: 60 * 32, y: 10 * 32, w: 10 * 32, h: 8 * 32 }, px = 67.4 * 32, py = 16.2 * 32;
+  let o = null; try { o = __PP.make(S, px, py, "w", 1.05, 0xb888ff, py) } catch (e) {}
+  const gl = S.add.image(px, py - 34, "light").setScale(.5).setBlendMode(j.BlendModes.ADD).setTint(0x9a6aff).setAlpha(.4).setDepth(py - 1);
+  S.tweens.add({ targets: gl, alpha: .18, scale: .6, duration: 1500, yoyo: !0, repeat: -1 }); S.lighting?.addLight?.({ x: px, y: py - 30, radius: 130, flicker: .15, color: 0x9a6aff });
+  const z = S.add.zone(px, py - 6, 46, 46); z.interactLabel = __MS.L3("Entrar: Mansão Abandonada", "Enter: Abandoned Mansion", "Entrar: Mansión Abandonada");
+  z.interact = () => { if (S.uiOpen || S.transitioning || S.__msGo) return; S.__msGo = 1; S.game.audioEngine?.stinger?.("portal"); S.cameraSys?.fadeOut?.(600, () => { S.__msGo = 0; __goLevel(S, "mansao", {}) }) || (S.__msGo = 0, __goLevel(S, "mansao", {})) };
+  S.dungeon.objects.push(z); S.events.once("shutdown", () => { S.__msPortal = 0; const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
+  // a Guardiã avisa na primeira vez que o herói chega ao jardim
+  const U = () => { const p = S.player; if (!p || S.uiOpen || S.transitioning) return;
+    if (p.x > J.x && p.x < J.x + J.w && p.y > J.y && p.y < J.y + J.h) { S.events.off("update", U);
+      if (!__stFlag(S, "mansaoWarn")) { __stFlag(S, "mansaoWarn", !0); __dlg(S, [__WQ.G(__MS.L3("Cuidado. Esse portal costuma enlouquecer quem tenta atravessá-lo.", "Careful. That portal tends to drive mad anyone who tries to cross it.", "Cuidado. Ese portal suele enloquecer a quien intenta cruzarlo."), "aggression")]) } } };
+  S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
+}
+{ const RT = __hubReturnTalk;
+  __hubReturnTalk = function (S, from) {
+    if (from === "mansao") { if (!S.__guard || S.__guard.intro) return; __gSay(S, [__WQ.G(__MS.L3("Você voltou inteiro… A Mansão devora a razão de muita gente. Fico aliviada.", "You came back in one piece… The Mansion devours many a mind. I'm relieved.", "Volviste de una pieza… La Mansión devora la razón de muchos. Me alivia."), "smile")]); return }
+    return RT.apply(this, arguments) } }
+try { window.__msDbg = { MS: __MS, setup: __msSetup, warp: __msWarp, boss: __msBoss, win: __msWin, flash: __msFlash } } catch (e) {}
+/*__MANSAO__*/

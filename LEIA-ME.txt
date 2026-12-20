@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.363 · cache ded-web-v6.44.8-cthulhu-a-mare)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.364 · cache ded-web-v6.44.9-mansao)
+
+P216.364 — Mansão Abandonada (cenário extra do Jardim Escondido)
+Novo cenário grande com andares: jardim sob tempestade, Grande Hall com mezanino e escada física, quarto, hóspedes, escritório, biblioteca, jantar, cozinha, salão, adega e laboratório do Franky (chefe final). Salas secretas: estante da biblioteca e guarda-roupa dos hóspedes. Inimigos: fantasmas e servos erguidos. Chuva e raios fora; por dentro, relâmpagos pelas janelas. Entrada: portal no Jardim Escondido da Floresta (guardiã avisa na 1ª vez). Arte: TilesetV2/PropsV2 (scripts/art-src/mansao, scripts/build_mansao.py). Código: scripts/source/mansao.js e mansao-data.js.
 
 P216.363 — A Maré: fim do mapa dos rios e o Cthulhu
   - Rio: as hordas ("A HORDA SE APROXIMA — RESISTA!") e a emboscada saíram (scripts/source/rio-mare.js: __cdProf.rio = só braseiros + elite, explore 0); cada área mantém os inimigos dela.

@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.364",
+   "data": "20/12/2026",
+   "titulo": "Mansão Abandonada",
+   "linhas": [
+    "Novo cenário extra: a Mansão Abandonada, um casarão enorme com andares, mezanino e escada.",
+    "Entre pelo portal roxo no Jardim Escondido da Floresta, no lado direito, onde está o baú. A guardiã vai te avisar do perigo.",
+    "Lá fora, chuva forte e raios; lá dentro, a tempestade aparece pelas janelas.",
+    "Fantasmas e servos erguidos rondam as salas. Procure as passagens secretas na biblioteca e no quarto de hóspedes.",
+    "No laboratório espera o Franky, o chefe final. Derrote-o para abrir o portal de volta."
+   ]
+  },
+  {
    "v": "p216.363",
    "data": "20/12/2026",
    "titulo": "A Maré e o Cthulhu",
