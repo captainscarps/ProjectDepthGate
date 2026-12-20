@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.368",
+   "data": "20/12/2026",
+   "titulo": "Mira certeira e save no Coração",
+   "linhas": [
+    "Magos e arqueiros não atiram mais em inimigos escondidos atrás de paredes: a mira só escolhe quem você consegue enxergar.",
+    "A área de acerto dos tiros ficou mais generosa, principalmente contra fantasmas que ondulam.",
+    "O jogo salvo volta para o Coração da Floresta, e não mais para o início da floresta."
+   ]
+  },
+  {
    "v": "p216.367",
    "data": "20/12/2026",
    "titulo": "Mansão refinada",

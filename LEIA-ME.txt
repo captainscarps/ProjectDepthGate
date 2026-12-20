@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.367 · cache ded-web-v6.45.2-mansao-refinada)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.368 · cache ded-web-v6.45.3-mira-e-save)
+
+P216.368 — Mira dos projéteis, área de acerto e save que voltava ao início da floresta
+  • scripts/source/mira-acerto.js: a mira assistida (__aimDir) só escolhe alvo com linha de visão (na Mansão pegava inimigo da sala ao lado
+    e o projétil do mago/arqueiro morria na parede). A caixa de acerto do projétil do herói tem piso de 24 px (fantasmas ondulantes, corpo 18 px)
+    e raio mínimo 6 (Kh.prototype.overlaps). Vale para todos os cenários e heróis de projétil (arco, cajado). Melee (arcHit) já tinha piso de 14 px.
+  • Save: com os 3 cristais da floresta, roomId nulo (saves feitos na Mansão/Navio/Fenda, ou sem sala segura) vira "coracao" ao gravar
+    (__safeRoomId) e ao carregar (Dn). Antes reabria na entrada da floresta.
 
 P216.367 — Mansão Abandonada refinada: móveis inteiros, salas reorganizadas, portas de verdade, chuva e morte
   • Móveis recortados pelo contorno real do pacote (scripts/art-src/mansao/sprites.py): mesa com as duas pernas, cama inteira, estantes completas
