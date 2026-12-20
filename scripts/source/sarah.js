@@ -9,6 +9,7 @@
     try {
       const L = this.load, op = L.path, N = "assets/pixel-art/npc/";
       L.setPath("");
+      this.textures.exists("sarah") || L.spritesheet("sarah", N + "sarah.png", { frameWidth: 128, frameHeight: 128 });
       for (const e of ["talk", "smile", "calm", "special", "aggression", "sadness", "worry", "smug", "doubt", "shout"])
         this.textures.exists("herborista-p-" + e) || L.image("herborista-p-" + e, `${N}herborista-p-${e}.png`);
       L.setPath(op);
@@ -43,5 +44,22 @@
     if (!met) try { localStorage.setItem(key, "1") } catch (e) {}
     h && h.s && h.s.play("elf-1-talk", !0);
     this.__hubDlg(lines, () => { h && h.s && h.s.play("elf-1-idle", !0); this.time.delayedCall(80, () => this.__hsOpen()) });
+  };
+  // corpo novo (p216.374): cabelo cobre ondulado, olhos verdes, blusa verde com friso dourado — como no retrato
+  const I0 = Fl.prototype.__herbInit;
+  Fl.prototype.__herbInit = function () {
+    const r = I0.apply(this, arguments);
+    try {
+      const h = this.herb;
+      if (h && h.s && this.textures.exists("sarah")) {
+        const A = this.anims, mk = (k, fr, rate) => A.exists(k) || A.create({ key: k, frames: A.generateFrameNumbers("sarah", fr), frameRate: rate, repeat: -1 });
+        mk("sarah-idle", { start: 0, end: 7 }, 5); mk("sarah-talk", { start: 8, end: 16 }, 8);
+        const s = h.s, P = s.play.bind(s);
+        s.setTexture("sarah", 0).setOrigin(.5, .961).setScale(.2477);
+        s.play = (k, ...a) => P(typeof k === "string" ? k.replace("elf-1-", "sarah-") : k, ...a);
+        s.play("sarah-idle");
+      }
+    } catch (e) { console.warn("[sarah]", e) }
+    return r;
   };
 }

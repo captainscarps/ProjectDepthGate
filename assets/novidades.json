@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.374",
+   "data": "20/12/2026",
+   "titulo": "Sarah e Alline mais fiéis",
+   "linhas": [
+    "A Sarah ganhou visual novo: cabelo cobre ondulado, olhos verdes e blusa verde com friso dourado.",
+    "A Alline foi refeita para combinar com o rosto dela nas conversas.",
+    "Ambas continuam com as mesmas animações no Refúgio."
+   ]
+  },
+  {
    "v": "p216.373",
    "data": "20/12/2026",
    "titulo": "Conheça a Sarah",

@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.373 · cache ded-web-v6.45.8-sarah)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.374 · cache ded-web-v6.45.9-sarah-alline)
+
+P216.374 — Sarah e Alline com a cara do retrato: Sarah ganhou corpo novo (assets/pixel-art/npc/sarah.png; cabelo cobre ondulado, olhos verdes, blusa verde com friso dourado; PixelLab edit-images-v2 + animate-pixminimax, scripts/gerar_sarah.py, 12 gerações). Alline refeita só na cabeça (pele morena, orelhas redondas, ramo de louro, brinco de pérola, cabelo castanho ondulado), mesmas roupa e poses (assets/pixel-art/npc/alline.png; scripts/gerar_alline.py, 15 gerações; a folha antiga está em scripts/art-src/alline2/alline-old.png).
 
 P216.373 — Sarah, a herborista: renomeada (antes "Herborista"), rosto de fala com 10 expressões (assets/pixel-art/npc/herborista-p-*.png) e falas em PT/EN/ES (scripts/source/sarah.js). Primeira conversa abre com "Ervas, tônicos e poções, aprendi tudo com meu Pai"; depois uma fala por visita, e então a loja.
 
