@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.361 · cache ded-web-v6.44.6-franky)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.362 · cache ded-web-v6.44.7-franky-3a-pessoa)
+
+P216.362 — Falas do Franky na terceira pessoa
+  - A fala de abertura (pt/en/es) e as duas de morte passam a ser ditas por ele sobre si mesmo ("Franky foi costurado…").
+  - Voz em inglês regenerada (assets/audio/voice/en/44187c01.mp3); a antiga (c33641c6) foi removida do manifesto e da pasta.
 
 P216.361 — Franky, a Criatura Costurada, novo chefe
   - Novo chefe "Franky" (modelo do Rafael): folha de 34 quadros recortada de scripts/art-src/franky/folha.png

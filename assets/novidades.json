@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.362",
+   "data": "20/12/2026",
+   "titulo": "Franky fala de si mesmo",
+   "linhas": [
+    "As falas do Franky agora são na terceira pessoa: ele fala de si mesmo pelo nome.",
+    "A voz da fala de abertura foi refeita."
+   ]
+  },
+  {
    "v": "p216.361",
    "data": "20/12/2026",
    "titulo": "Franky, a Criatura Costurada",

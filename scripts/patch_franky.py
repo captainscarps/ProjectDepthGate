@@ -18,6 +18,6 @@ rep('this.load.spritesheet("boss-iron-golem","assets/pixel-art/bosses/boss-iron-
 rep('"boss.IRON_GOLEM":"Iron Golem"', '"boss.IRON_GOLEM":"Iron Golem","boss.FRANKY":"Franky"')
 rep('"boss.IRON_GOLEM":"Gólem de Hierro"', '"boss.IRON_GOLEM":"Gólem de Hierro","boss.FRANKY":"Franky"')
 rep('IRON_GOLEM:["Eu achei a brecha.',
-    'FRANKY:["Eu… não pedi… para nascer. Mas vou terminar… o que vocês começaram.","Frio… escuro… de novo… ao menos… agora… é silêncio…"],IRON_GOLEM:["Eu achei a brecha.')
+    'FRANKY:["Franky… não pediu… para nascer. Mas Franky vai terminar… o que vocês começaram.","Frio… escuro… de novo… ao menos… Franky… descansa…"],IRON_GOLEM:["Eu achei a brecha.')
 rep('"SATYR_SISTERS","IRON_GOLEM",...Object.values(M)]', '"SATYR_SISTERS","IRON_GOLEM","FRANKY",...Object.values(M)]')
 open(BUNDLE, "w", encoding="utf-8").write(s); print("franky aplicado")
