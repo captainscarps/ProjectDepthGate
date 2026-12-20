@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.366",
+   "data": "20/12/2026",
+   "titulo": "Cristal da Mansão",
+   "linhas": [
+    "Ao derrotar o Franky, um cristal azul surge no laboratório da Mansão Abandonada.",
+    "Pegue o cristal para ganhar o Espectro, o cão fantasma, que passa a te acompanhar na hora. Ele é lendário e único.",
+    "O portal de volta à floresta só se abre depois que você pega o cristal.",
+    "O Espectro não é mais vendido na campanha."
+   ]
+  },
+  {
    "v": "p216.365",
    "data": "20/12/2026",
    "titulo": "Espectro, o cão fantasma",

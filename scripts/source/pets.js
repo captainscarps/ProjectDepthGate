@@ -21,7 +21,7 @@ const __PETS = {
     kind: ["Rato branco", "White rat", "Rata blanca"], rl: ["COLETA", "FETCH", "RECOLECCIÓN"] },
   corvo: { tex: "pet-corvo", fw: 48, fh: 48, sc: 1, a: { idle: [0, 4, 6], walk: [13, 4, 10], act: [13, 4, 14], spec: [0, 4, 4] }, fly: 1, role: "trk", price: 280, rar: "UNCOMMON", nm: "Agouro",
     kind: ["Corvo", "Crow", "Cuervo"], rl: ["RASTREIO", "TRACKING", "RASTREO"] },
-  fantasma: { tex: "pet-fantasma", fw: 176, fh: 136, sc: .3, hov: 12, ghost: 1, a: { idle: [0, 7, 6], walk: [13, 10, 12], act: [26, 5, 13], spec: [39, 12, 7] }, role: "atk", price: 520, rar: "EPIC", nm: "Espectro",
+  fantasma: { tex: "pet-fantasma", fw: 176, fh: 136, sc: .3, hov: 12, ghost: 1, quest: "mansao", qTxt: ["Recompensa do cristal da Mansão Abandonada.", "Reward of the Abandoned Mansion crystal.", "Recompensa del cristal de la Mansión Abandonada."], a: { idle: [0, 7, 6], walk: [13, 10, 12], act: [26, 5, 13], spec: [39, 12, 7] }, role: "atk", price: 520, rar: "LEGENDARY", nm: "Espectro",
     kind: ["Cão fantasma", "Ghost hound", "Perro fantasma"], rl: ["ATAQUE", "ATTACK", "ATAQUE"] },
   oll: { tex: "gato-g", fw: 92, fh: 50, sc: .3, keys: { idle: "gato-g-idle", walk: "gato-g-walk", act: "gato-g-run", spec: "gato-g-hiss" }, role: "gold", quest: "gatos", rar: "LEGENDARY", nm: "Ollie",
     kind: ["Gato cinza rajado", "Grey tabby cat", "Gato gris atigrado"], rl: ["FARO DE OURO", "GOLD NOSE", "OLFATO DE ORO"] },
@@ -42,7 +42,7 @@ function __petSt(S) {
 }
 function __petSave(S, o) { try { localStorage.setItem(__petKey(S), JSON.stringify(o)) } catch (e) {} }
 /* Modo Infinito: pets também; a moeda é o fragmento e o lendário de missão (Ollie) é vendido caro */
-const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 160, oll: 650 };
+const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 450, oll: 650 };
 function __petEnd(S) {
   try {
     if (S?.__hubInv) return S.mode === "endless";
@@ -657,7 +657,7 @@ function __bkPetTab(C, on) {
         ? (s2.own && END ? L3("Lendário e único. Agora ele desce com você ao Abismo.", "Legendary and unique. Now it descends into the Abyss with you.", "Legendario y único. Ahora desciende contigo al Abismo.")
           : s2.own ? L3("Lendário e único: não se compra, só se ganha em missão. Ele te escolheu.", "Legendary and unique: it can't be bought, only earned in a quest. It chose you.", "Legendario y único: no se compra, solo se gana en misión. Te eligió.")
           : END ? L3(`Lendário e único. Na campanha é recompensa de missão; aqui no Infinito o mercador o vende — e cobra caro: ${price(id)} ◆.`, `Legendary and unique. In the campaign it's a quest reward; here in Endless the merchant sells it — at a steep price: ${price(id)} ◆.`, `Legendario y único. En la campaña es recompensa de misión; aquí el mercader lo vende — y caro: ${price(id)} ◆.`)
-          : L3("Lendário e único. Recompensa da missão Os Gatos da Alline.", "Legendary and unique. Reward of the quest Alline's Cats.", "Legendario y único. Recompensa de la misión Los Gatos de Alline."))
+          : D.qTxt ? L3("Lendário e único. " + D.qTxt[0], "Legendary and unique. " + D.qTxt[1], "Legendario y único. " + D.qTxt[2]) : L3("Lendário e único. Recompensa da missão Os Gatos da Alline.", "Legendary and unique. Reward of the quest Alline's Cats.", "Legendario y único. Recompensa de la misión Los Gatos de Alline."))
         : s2.tr.nx == null && s2.own ? "" : L3(`No nível 5 de treino: `, `At training level 5: `, `En nivel 5: `) + __petEff(id, 5));
       const canBtn = !(D.quest && !s2.own && !END);
       btn.setVisible(!confirming && canBtn);

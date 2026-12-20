@@ -18952,7 +18952,7 @@ const __PETS = {
     kind: ["Rato branco", "White rat", "Rata blanca"], rl: ["COLETA", "FETCH", "RECOLECCIÓN"] },
   corvo: { tex: "pet-corvo", fw: 48, fh: 48, sc: 1, a: { idle: [0, 4, 6], walk: [13, 4, 10], act: [13, 4, 14], spec: [0, 4, 4] }, fly: 1, role: "trk", price: 280, rar: "UNCOMMON", nm: "Agouro",
     kind: ["Corvo", "Crow", "Cuervo"], rl: ["RASTREIO", "TRACKING", "RASTREO"] },
-  fantasma: { tex: "pet-fantasma", fw: 176, fh: 136, sc: .3, hov: 12, ghost: 1, a: { idle: [0, 7, 6], walk: [13, 10, 12], act: [26, 5, 13], spec: [39, 12, 7] }, role: "atk", price: 520, rar: "EPIC", nm: "Espectro",
+  fantasma: { tex: "pet-fantasma", fw: 176, fh: 136, sc: .3, hov: 12, ghost: 1, quest: "mansao", qTxt: ["Recompensa do cristal da Mansão Abandonada.", "Reward of the Abandoned Mansion crystal.", "Recompensa del cristal de la Mansión Abandonada."], a: { idle: [0, 7, 6], walk: [13, 10, 12], act: [26, 5, 13], spec: [39, 12, 7] }, role: "atk", price: 520, rar: "LEGENDARY", nm: "Espectro",
     kind: ["Cão fantasma", "Ghost hound", "Perro fantasma"], rl: ["ATAQUE", "ATTACK", "ATAQUE"] },
   oll: { tex: "gato-g", fw: 92, fh: 50, sc: .3, keys: { idle: "gato-g-idle", walk: "gato-g-walk", act: "gato-g-run", spec: "gato-g-hiss" }, role: "gold", quest: "gatos", rar: "LEGENDARY", nm: "Ollie",
     kind: ["Gato cinza rajado", "Grey tabby cat", "Gato gris atigrado"], rl: ["FARO DE OURO", "GOLD NOSE", "OLFATO DE ORO"] },
@@ -18973,7 +18973,7 @@ function __petSt(S) {
 }
 function __petSave(S, o) { try { localStorage.setItem(__petKey(S), JSON.stringify(o)) } catch (e) {} }
 /* Modo Infinito: pets também; a moeda é o fragmento e o lendário de missão (Ollie) é vendido caro */
-const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 160, oll: 650 };
+const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 450, oll: 650 };
 function __petEnd(S) {
   try {
     if (S?.__hubInv) return S.mode === "endless";
@@ -19588,7 +19588,7 @@ function __bkPetTab(C, on) {
         ? (s2.own && END ? L3("Lendário e único. Agora ele desce com você ao Abismo.", "Legendary and unique. Now it descends into the Abyss with you.", "Legendario y único. Ahora desciende contigo al Abismo.")
           : s2.own ? L3("Lendário e único: não se compra, só se ganha em missão. Ele te escolheu.", "Legendary and unique: it can't be bought, only earned in a quest. It chose you.", "Legendario y único: no se compra, solo se gana en misión. Te eligió.")
           : END ? L3(`Lendário e único. Na campanha é recompensa de missão; aqui no Infinito o mercador o vende — e cobra caro: ${price(id)} ◆.`, `Legendary and unique. In the campaign it's a quest reward; here in Endless the merchant sells it — at a steep price: ${price(id)} ◆.`, `Legendario y único. En la campaña es recompensa de misión; aquí el mercader lo vende — y caro: ${price(id)} ◆.`)
-          : L3("Lendário e único. Recompensa da missão Os Gatos da Alline.", "Legendary and unique. Reward of the quest Alline's Cats.", "Legendario y único. Recompensa de la misión Los Gatos de Alline."))
+          : D.qTxt ? L3("Lendário e único. " + D.qTxt[0], "Legendary and unique. " + D.qTxt[1], "Legendario y único. " + D.qTxt[2]) : L3("Lendário e único. Recompensa da missão Os Gatos da Alline.", "Legendary and unique. Reward of the quest Alline's Cats.", "Legendario y único. Recompensa de la misión Los Gatos de Alline."))
         : s2.tr.nx == null && s2.own ? "" : L3(`No nível 5 de treino: `, `At training level 5: `, `En nivel 5: `) + __petEff(id, 5));
       const canBtn = !(D.quest && !s2.own && !END);
       btn.setVisible(!confirming && canBtn);
@@ -33691,7 +33691,7 @@ function __ljPetEntries(S) {
       price: own || quest ? "" : price(id), tag: quest ? __ljL("MISSÃO", "QUEST", "MISIÓN") : act ? __ljL("COM VOCÊ", "WITH YOU", "CONTIGO") : fall ? __ljL("CAÍDO", "FALLEN", "CAÍDO") : own ? `${__ljL("Nv", "Lv", "Nv")} ${tr0.L}` : "",
       badge: act ? "✓" : "", dim: !own && !quest && money < price(id), confirm: !own && !quest, done: act,
       btn: fall ? __ljL("Recrutar", "Recruit", "Reclutar") : act ? __ljL("Com você", "With you", "Contigo") : own ? __ljL("Levar comigo", "Take with me", "Llevar conmigo") : quest ? __ljL("Missão", "Quest", "Misión") : __ljL("Adotar", "Adopt", "Adoptar"),
-      lock: quest ? __ljL("Lendário e único: recompensa da missão Os Gatos da Alline.", "Legendary and unique: reward of the quest Alline's Cats.", "Legendario y único: recompensa de la misión Los Gatos de Alline.") : act ? __ljL("Já está com você.", "Already with you.", "Ya está contigo.") : null } });
+      lock: quest ? (D.qTxt ? __ljL("Lendário e único: " + D.qTxt[0].toLowerCase(), "Legendary and unique: " + D.qTxt[1].toLowerCase(), "Legendario y único: " + D.qTxt[2].toLowerCase()) : __ljL("Lendário e único: recompensa da missão Os Gatos da Alline.", "Legendary and unique: reward of the quest Alline's Cats.", "Legendario y único: recompensa de la misión Los Gatos de Alline.")) : act ? __ljL("Já está com você.", "Already with you.", "Ya está contigo.") : null } });
 }
 function __ljPetAct(S, e) {
   const id = e.id, D = __PETS[id], ps = __petSt(S), END = !S.fromForest, own = id === "oll" ? __petHasOll(S) : !!ps.own[id];
@@ -36307,13 +36307,41 @@ function __msBoss(S) {
 }
 function __msWin(S, wx, wy) {
   const R = S.__ms; if (!R || R.done) return; R.done = 1; __MS.setDone(S); S.requestSave?.(100);
-  S.time.delayedCall(2200, () => {
+  const L3 = __MS.L3;
+  const portal = () => {
     if (!S.scene.isActive()) return;
-    __MS.banner(S, __MS.L3("A MANSÃO SE CALA… UM PORTAL SE ABRE", "THE MANSION FALLS SILENT… A PORTAL OPENS", "LA MANSIÓN CALLA… SE ABRE UN PORTAL"), "#ffe9a8");
+    __MS.banner(S, L3("A MANSÃO SE CALA… UM PORTAL SE ABRE", "THE MANSION FALLS SILENT… A PORTAL OPENS", "LA MANSIÓN CALLA… SE ABRE UN PORTAL"), "#ffe9a8");
     let o = null; try { o = __PP.make(S, wx, wy + 30, "w", 1.25, 0xe8d8ff, wy + 30) } catch (e) {}
     S.effects?.shockwaveRing?.(wx, wy + 20, 140); S.cameraSys?.shake?.(.006, 400);
-    const z = S.add.zone(wx, wy + 18, 40, 40); z.interactLabel = __MS.L3("Voltar à floresta", "Return to the forest", "Volver al bosque");
+    const z = S.add.zone(wx, wy + 18, 40, 40); z.interactLabel = L3("Voltar à floresta", "Return to the forest", "Volver al bosque");
     z.interact = () => { if (S.uiOpen || S.__msExit || S.player?.dead) return; S.__msExit = 1; S.game.events.emit("ui:banner", "RETORNANDO À FLORESTA...", "#c9a0ff"); S.time.delayedCall(900, () => { S.__msExit = 0; S.scene.isActive() && __goLevel(S, "forest", { hubReturn: !0, fromLevel: "mansao" }) }) };
+    S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
+  };
+  S.time.delayedCall(2200, () => {
+    if (!S.scene.isActive()) return;
+    let has = !1; try { has = !!__petSt(S).own?.fantasma } catch (e) {}
+    if (has) return portal();
+    // o cristal da Mansão: quem o pega ganha o Espectro, o cão fantasma
+    const x = wx, y = wy + 14, g = S.add.graphics().setDepth(y + 2), gl = S.add.image(x, y - 22, "light").setScale(.8).setBlendMode(j.BlendModes.ADD).setTint(0x7ff5ff).setAlpha(.6).setDepth(y + 1);
+    g.fillStyle(0x2ad6e8, 1).fillPoints([{ x: 0, y: -40 }, { x: 11, y: -22 }, { x: 0, y: -2 }, { x: -11, y: -22 }], !0);
+    g.fillStyle(0xbffcff, 1).fillPoints([{ x: 0, y: -40 }, { x: 11, y: -22 }, { x: 0, y: -22 }], !0);
+    g.fillStyle(0x1690b8, 1).fillPoints([{ x: 0, y: -22 }, { x: 11, y: -22 }, { x: 0, y: -2 }], !0);
+    g.lineStyle(1, 0x0a4c66, 1).strokePoints([{ x: 0, y: -40 }, { x: 11, y: -22 }, { x: 0, y: -2 }, { x: -11, y: -22 }], !0); g.setPosition(x, y);
+    S.tweens.add({ targets: g, y: y - 5, duration: 1300, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+    S.tweens.add({ targets: gl, alpha: .25, scale: 1.05, duration: 1300, yoyo: !0, repeat: -1 });
+    S.lighting?.addLight?.({ x, y: y - 24, radius: 150, flicker: .12, color: 0x7ff5ff });
+    S.effects?.shockwaveRing?.(x, y, 90); S.game.audioEngine?.sfx?.("sfx-portal");
+    __MS.banner(S, L3("UM CRISTAL BRILHA ONDE O FRANKY CAIU", "A CRYSTAL GLOWS WHERE FRANKY FELL", "UN CRISTAL BRILLA DONDE CAYÓ FRANKY"), "#9ff4ff");
+    const z = S.add.zone(x, y - 10, 46, 46); z.interactLabel = L3("Pegar o cristal da Mansão", "Take the Mansion crystal", "Tomar el cristal de la Mansión");
+    z.interact = () => {
+      if (S.uiOpen || S.player?.dead || z.__got) return; z.__got = 1;
+      try { const ps = __petSt(S); ps.own ??= {}; ps.mis ??= {}; ps.own.fantasma = 1; ps.mis.fantasma ??= 0; ps.act = "fantasma"; __petSave(S, ps) } catch (e) { console.warn("[mansao] pet", e) }
+      S.effects?.burstTinted?.(x, y - 20, 0x7ff5ff, 22); S.effects?.shockwaveRing?.(x, y - 10, 120); S.cameraSys?.shake?.(.005, 300); S.game.audioEngine?.sfx?.("sfx-portal");
+      g.destroy(); gl.destroy(); const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1);
+      __MS.banner(S, L3("CRISTAL OBTIDO! O ESPECTRO, UM CÃO FANTASMA, AGORA TE ACOMPANHA", "CRYSTAL OBTAINED! THE ESPECTRO, A GHOST HOUND, NOW FOLLOWS YOU", "¡CRISTAL OBTENIDO! EL ESPECTRO, UN PERRO FANTASMA, TE ACOMPAÑA"), "#9ff4ff");
+      try { window.__dgPets?.swap?.(S) } catch (e) {}
+      S.requestSave?.(100); S.time.delayedCall(2600, portal);
+    };
     S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
   });
 }

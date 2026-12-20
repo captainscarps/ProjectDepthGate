@@ -344,7 +344,7 @@ function __ljPetEntries(S) {
       price: own || quest ? "" : price(id), tag: quest ? __ljL("MISSÃO", "QUEST", "MISIÓN") : act ? __ljL("COM VOCÊ", "WITH YOU", "CONTIGO") : fall ? __ljL("CAÍDO", "FALLEN", "CAÍDO") : own ? `${__ljL("Nv", "Lv", "Nv")} ${tr0.L}` : "",
       badge: act ? "✓" : "", dim: !own && !quest && money < price(id), confirm: !own && !quest, done: act,
       btn: fall ? __ljL("Recrutar", "Recruit", "Reclutar") : act ? __ljL("Com você", "With you", "Contigo") : own ? __ljL("Levar comigo", "Take with me", "Llevar conmigo") : quest ? __ljL("Missão", "Quest", "Misión") : __ljL("Adotar", "Adopt", "Adoptar"),
-      lock: quest ? __ljL("Lendário e único: recompensa da missão Os Gatos da Alline.", "Legendary and unique: reward of the quest Alline's Cats.", "Legendario y único: recompensa de la misión Los Gatos de Alline.") : act ? __ljL("Já está com você.", "Already with you.", "Ya está contigo.") : null } });
+      lock: quest ? (D.qTxt ? __ljL("Lendário e único: " + D.qTxt[0].toLowerCase(), "Legendary and unique: " + D.qTxt[1].toLowerCase(), "Legendario y único: " + D.qTxt[2].toLowerCase()) : __ljL("Lendário e único: recompensa da missão Os Gatos da Alline.", "Legendary and unique: reward of the quest Alline's Cats.", "Legendario y único: recompensa de la misión Los Gatos de Alline.")) : act ? __ljL("Já está com você.", "Already with you.", "Ya está contigo.") : null } });
 }
 function __ljPetAct(S, e) {
   const id = e.id, D = __PETS[id], ps = __petSt(S), END = !S.fromForest, own = id === "oll" ? __petHasOll(S) : !!ps.own[id];

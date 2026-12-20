@@ -151,13 +151,41 @@ function __msBoss(S) {
 }
 function __msWin(S, wx, wy) {
   const R = S.__ms; if (!R || R.done) return; R.done = 1; __MS.setDone(S); S.requestSave?.(100);
-  S.time.delayedCall(2200, () => {
+  const L3 = __MS.L3;
+  const portal = () => {
     if (!S.scene.isActive()) return;
-    __MS.banner(S, __MS.L3("A MANSÃO SE CALA… UM PORTAL SE ABRE", "THE MANSION FALLS SILENT… A PORTAL OPENS", "LA MANSIÓN CALLA… SE ABRE UN PORTAL"), "#ffe9a8");
+    __MS.banner(S, L3("A MANSÃO SE CALA… UM PORTAL SE ABRE", "THE MANSION FALLS SILENT… A PORTAL OPENS", "LA MANSIÓN CALLA… SE ABRE UN PORTAL"), "#ffe9a8");
     let o = null; try { o = __PP.make(S, wx, wy + 30, "w", 1.25, 0xe8d8ff, wy + 30) } catch (e) {}
     S.effects?.shockwaveRing?.(wx, wy + 20, 140); S.cameraSys?.shake?.(.006, 400);
-    const z = S.add.zone(wx, wy + 18, 40, 40); z.interactLabel = __MS.L3("Voltar à floresta", "Return to the forest", "Volver al bosque");
+    const z = S.add.zone(wx, wy + 18, 40, 40); z.interactLabel = L3("Voltar à floresta", "Return to the forest", "Volver al bosque");
     z.interact = () => { if (S.uiOpen || S.__msExit || S.player?.dead) return; S.__msExit = 1; S.game.events.emit("ui:banner", "RETORNANDO À FLORESTA...", "#c9a0ff"); S.time.delayedCall(900, () => { S.__msExit = 0; S.scene.isActive() && __goLevel(S, "forest", { hubReturn: !0, fromLevel: "mansao" }) }) };
+    S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
+  };
+  S.time.delayedCall(2200, () => {
+    if (!S.scene.isActive()) return;
+    let has = !1; try { has = !!__petSt(S).own?.fantasma } catch (e) {}
+    if (has) return portal();
+    // o cristal da Mansão: quem o pega ganha o Espectro, o cão fantasma
+    const x = wx, y = wy + 14, g = S.add.graphics().setDepth(y + 2), gl = S.add.image(x, y - 22, "light").setScale(.8).setBlendMode(j.BlendModes.ADD).setTint(0x7ff5ff).setAlpha(.6).setDepth(y + 1);
+    g.fillStyle(0x2ad6e8, 1).fillPoints([{ x: 0, y: -40 }, { x: 11, y: -22 }, { x: 0, y: -2 }, { x: -11, y: -22 }], !0);
+    g.fillStyle(0xbffcff, 1).fillPoints([{ x: 0, y: -40 }, { x: 11, y: -22 }, { x: 0, y: -22 }], !0);
+    g.fillStyle(0x1690b8, 1).fillPoints([{ x: 0, y: -22 }, { x: 11, y: -22 }, { x: 0, y: -2 }], !0);
+    g.lineStyle(1, 0x0a4c66, 1).strokePoints([{ x: 0, y: -40 }, { x: 11, y: -22 }, { x: 0, y: -2 }, { x: -11, y: -22 }], !0); g.setPosition(x, y);
+    S.tweens.add({ targets: g, y: y - 5, duration: 1300, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+    S.tweens.add({ targets: gl, alpha: .25, scale: 1.05, duration: 1300, yoyo: !0, repeat: -1 });
+    S.lighting?.addLight?.({ x, y: y - 24, radius: 150, flicker: .12, color: 0x7ff5ff });
+    S.effects?.shockwaveRing?.(x, y, 90); S.game.audioEngine?.sfx?.("sfx-portal");
+    __MS.banner(S, L3("UM CRISTAL BRILHA ONDE O FRANKY CAIU", "A CRYSTAL GLOWS WHERE FRANKY FELL", "UN CRISTAL BRILLA DONDE CAYÓ FRANKY"), "#9ff4ff");
+    const z = S.add.zone(x, y - 10, 46, 46); z.interactLabel = L3("Pegar o cristal da Mansão", "Take the Mansion crystal", "Tomar el cristal de la Mansión");
+    z.interact = () => {
+      if (S.uiOpen || S.player?.dead || z.__got) return; z.__got = 1;
+      try { const ps = __petSt(S); ps.own ??= {}; ps.mis ??= {}; ps.own.fantasma = 1; ps.mis.fantasma ??= 0; ps.act = "fantasma"; __petSave(S, ps) } catch (e) { console.warn("[mansao] pet", e) }
+      S.effects?.burstTinted?.(x, y - 20, 0x7ff5ff, 22); S.effects?.shockwaveRing?.(x, y - 10, 120); S.cameraSys?.shake?.(.005, 300); S.game.audioEngine?.sfx?.("sfx-portal");
+      g.destroy(); gl.destroy(); const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1);
+      __MS.banner(S, L3("CRISTAL OBTIDO! O ESPECTRO, UM CÃO FANTASMA, AGORA TE ACOMPANHA", "CRYSTAL OBTAINED! THE ESPECTRO, A GHOST HOUND, NOW FOLLOWS YOU", "¡CRISTAL OBTENIDO! EL ESPECTRO, UN PERRO FANTASMA, TE ACOMPAÑA"), "#9ff4ff");
+      try { window.__dgPets?.swap?.(S) } catch (e) {}
+      S.requestSave?.(100); S.time.delayedCall(2600, portal);
+    };
     S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
   });
 }

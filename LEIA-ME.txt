@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.365 · cache ded-web-v6.45.0-espectro)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.366 · cache ded-web-v6.45.1-cristal-mansao)
+
+P216.366 — Cristal da Mansão: o Espectro vira prêmio
+O Espectro (pet) deixa de ser vendido na campanha: é recompensa do cristal que surge onde o Franky cai (mansao.js, __msWin). Pegar o cristal grava o pet (own.fantasma, ativo na hora, __dgPets.swap) e só então abre o portal de volta à floresta; quem já tem o pet vai direto ao portal. Lendário e único (quest "mansao" com qTxt em __PETS, texto da loja e do painel generalizados); no Infinito segue à venda por 450 fragmentos, como o Ollie.
 
 P216.365 — Espectro, o cão fantasma (pet)
 Novo pet no Treino de Pets (vendedor do Refúgio): Espectro, cão espectral ÉPICO (520 de ouro na campanha, 160 fragmentos no Infinito), papel ATAQUE como o Breu, mas paira um pouco acima do chão e atravessa paredes. Vida 12. Folha pet-fantasma.png (176x136; parado 7 · andando 10 · bote 5 · especial 12) gerada por scripts/build_pet_fantasma.py a partir de scripts/art-src/pets/cao-fantasma.png (tira o xadrez, recorta e anima por deformação). Correção: o corpo do pet ganhou setPosition, então ele volta a alcançar o herói depois de teleportes longos (portas da Mansão). pets.js: __PETS.fantasma, raridade EPIC, flags hov/ghost.
