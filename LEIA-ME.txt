@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.366 · cache ded-web-v6.45.1-cristal-mansao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.367 · cache ded-web-v6.45.2-mansao-refinada)
+
+P216.367 — Mansão Abandonada refinada: móveis inteiros, salas reorganizadas, portas de verdade, chuva e morte
+  • Móveis recortados pelo contorno real do pacote (scripts/art-src/mansao/sprites.py): mesa com as duas pernas, cama inteira, estantes completas
+    (média = grande cortada numa divisória + moldura), cadeiras uma a uma, vaso+planta compostos. catalogo.py (retângulos) ficou sem uso.
+  • Salas refeitas pelas referências: móveis encostados nas paredes, janelas só onde não há móvel, cadeiras espaçadas, mesa de jantar com 3 cadeiras
+    por lado e castiçais nas pontas, bibliotecas com 2 estantes grandes + 1 média, tapetes, velas só sobre mesas/criados.
+  • Portas de verdade: batente + soleira pintados na parede, folha (sprite) com colisão que abre quando o herói chega pela frente e fecha ao sair
+    (mansao.js › __msDoors). Fachada do jardim e saída do hall levam um ao outro; a porta do patamar e a do salão abrem/fecham também.
+    Não dá mais para subir na arte da porta (a fachada é parede sólida, só a última linha do vão é passagem).
+  • Chuva caía para cima (tilePositionY com sinal trocado) — corrigido aqui e em A Maré.
+  • Morrer na Mansão agora oferece "VOLTAR À FLORESTA" (antes só "tentar novamente" → seleção de herói); o save feito lá dentro continua na floresta.
 
 P216.366 — Cristal da Mansão: o Espectro vira prêmio
 O Espectro (pet) deixa de ser vendido na campanha: é recompensa do cristal que surge onde o Franky cai (mansao.js, __msWin). Pegar o cristal grava o pet (own.fantasma, ativo na hora, __dgPets.swap) e só então abre o portal de volta à floresta; quem já tem o pet vai direto ao portal. Lendário e único (quest "mansao" com qTxt em __PETS, texto da loja e do painel generalizados); no Infinito segue à venda por 450 fragmentos, como o Ollie.

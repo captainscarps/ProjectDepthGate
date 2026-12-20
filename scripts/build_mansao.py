@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "scripts/art-src/mansao"); OUT = os.path.join(ROOT, "assets/pixel-art/newmaps")
 sys.path.insert(0, SRC)
-from catalogo import PROPS
+import sprites as SP
 T = 32; K = 2                                   # tile do jogo e escala da arte (16 px -> 32)
 rnd = random.Random(216364)
 TS = Image.open(os.path.join(SRC, "TilesetV2.png")).convert("RGBA")
@@ -23,22 +23,24 @@ def tight(im):
     a = np.array(im)[..., 3] > 0
     if not a.any(): return im
     ys, xs = np.nonzero(a); return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-def prop_img(name): return up(tight(PR.crop(PROPS[name])))
+ALIAS = {"estante_grande": lambda: SP.estante(6), "estante_media": lambda: SP.estante(4), "estante_peq": lambda: SP.estante(3),
+         "mesa_jantar": lambda: SP.mesa_comprida(7), "planta_verde": lambda: SP.planta("verde"), "planta_roxa": lambda: SP.planta("roxa"), "planta_azul": lambda: SP.planta("azul")}
+def prop_img(name): return up(ALIAS[name]() if name in ALIAS else SP.sprite(name))
 # ───────────────────────── geometria (em tiles) ─────────────────────────
 WORLD = (152, 114)
 R = {}   # id -> dict
 def room(id, name, x, y, w, h, floor, wall=None, face=3, amb=.5, **kw):
     R[id] = dict(id=id, name=name, x=x, y=y, w=w, h=h, floor=floor, wall=wall, face=face, amb=amb, props=[], enemies=[], gaps=[], **kw); return R[id]
 # andar de cima
-room("quarto", "Quarto Principal", 8, 22, 26, 16, "diamante", ("rosa", 352, 0), amb=.46)
-room("hospedes", "Quarto de Hóspedes", 44, 4, 30, 16, "tan", ("verde", 352, 48), amb=.46)
-room("escritorio", "Escritório", 84, 22, 24, 16, "parquet", ("azul", 400, 96), amb=.46)
+room("quarto", "Quarto Principal", 8, 22, 26, 16, "diamante", ("rosa", 352, 0), amb=.46, win=[9, 20])
+room("hospedes", "Quarto de Hóspedes", 44, 4, 30, 16, "tan", ("verde", 352, 48), amb=.46, win=[8, 19])
+room("escritorio", "Escritório", 84, 22, 24, 16, "parquet", ("azul", 400, 96), amb=.46, win=[9, 19])
 # térreo
-room("hall", "Grande Hall", 44, 26, 30, 32, "hall", ("pedra", 448, 96), amb=.5, hall=True)
-room("biblioteca", "Biblioteca", 6, 42, 28, 22, "tabua", ("vinho", 496, 96), amb=.42)
-room("jantar", "Sala de Jantar", 84, 44, 22, 18, "piramide", ("vinho", 352, 0), amb=.46)
-room("cozinha", "Cozinha", 110, 44, 20, 18, "azulejo", ("pedra", 448, 96), amb=.5)
-room("salao", "Salão de Estar", 80, 66, 28, 14, "octogono", ("azulb", 496, 0), amb=.44)
+room("hall", "Grande Hall", 44, 26, 30, 32, "hall", ("pedra", 448, 96), amb=.5, hall=True, win=[9, 19])
+room("biblioteca", "Biblioteca", 6, 42, 28, 22, "tabua", ("vinho", 496, 96), amb=.42, win=[15, 19])
+room("jantar", "Sala de Jantar", 84, 44, 22, 18, "piramide", ("vinho", 352, 0), amb=.46, win=[8, 16])
+room("cozinha", "Cozinha", 110, 44, 20, 18, "azulejo", ("pedra", 448, 96), amb=.5, win=[9])
+room("salao", "Salão de Estar", 80, 66, 28, 14, "octogono", ("azulb", 496, 0), amb=.44, win=[1, 8])
 room("gabinete", "Gabinete Secreto", 6, 68, 14, 9, "tabua", ("navy", 400, 0), amb=.55, secret=True)
 # porão
 room("adega", "Adega", 8, 86, 26, 16, "laje", ("pedra", 448, 96), amb=.42)
@@ -85,9 +87,12 @@ for r in R.values():
     xs = r["x"]
     for gx, gw in sorted(gaps):
         add_wall(xs, r["y"], gx - xs, f); xs = gx + gw
+        if r["id"] == "jardim": add_wall(gx, r["y"], gw, f - 1)      # a porta da frente: só a última linha é passagem
     add_wall(xs, r["y"], r["x"] + r["w"] - xs, f)
 # corredores horizontais: 3 linhas de parede acima (fora dos cômodos, mas contadas como parede = já são sólidas) -> só arte
-add_wall(*BAND[:2], STAIR[0] - BAND[0], BAND[3]); add_wall(STAIR[0] + STAIR[2], BAND[1], BAND[0] + BAND[2] - STAIR[0] - STAIR[2], BAND[3])
+EXIT_X = HX + 9                                          # porta de saída do hall (3 tiles), na parede sob o corrimão
+add_wall(BAND[0], BAND[1], EXIT_X - BAND[0], BAND[3]); add_wall(EXIT_X, BAND[1], 3, BAND[3] - 1); add_wall(EXIT_X + 3, BAND[1], STAIR[0] - EXIT_X - 3, BAND[3])
+add_wall(STAIR[0] + STAIR[2], BAND[1], BAND[0] + BAND[2] - STAIR[0] - STAIR[2], BAND[3])
 # cerca do jardim (fundo) e muros do mansão
 add_wall(114, 109, 34, 3)
 for (x, y, w, h) in WALLS:
@@ -107,27 +112,32 @@ def paint_floor(style, x, y, w, h, seed=1):
             t = imgs[rr.randrange(len(imgs))] if style not in ("diamante", "octogono") else imgs[(cx + cy) % len(imgs)]
             world.alpha_composite(t, (cx * T, cy * T))
 WINDOWS = []   # retângulos de janela (px) — recebem o brilho dos raios
+DOORS = []     # portas de verdade (JS cria a imagem, a colisão e a animação)
+def door_frame(gx, gw, top, base):
+    """vão de porta pintado no rosto da parede: interior escuro, batentes de madeira e verga; a folha é um sprite em tempo de jogo."""
+    d = ImageDraw.Draw(world); X0 = gx * T; X1 = (gx + gw) * T
+    d.rectangle([X0, top, X1 - 1, base - 1], fill=(12, 8, 12, 255))
+    for xx0, xx1, hi in ((X0, X0 + 15, True), (X1 - 16, X1 - 1, False)):
+        d.rectangle([xx0, top, xx1, base - 1], fill=(78, 46, 40, 255)); d.rectangle([xx0, top, xx0 + 4, base - 1], fill=(150, 98, 82, 255) if hi else (112, 70, 58, 255))
+        d.line([(xx1, top), (xx1, base - 1)], fill=(34, 18, 22, 255), width=2)
+    d.rectangle([X0, top, X1 - 1, top + 11], fill=(96, 58, 48, 255)); d.rectangle([X0, top, X1 - 1, top + 3], fill=(168, 112, 92, 255)); d.line([(X0, top + 12), (X1 - 1, top + 12)], fill=(34, 18, 22, 255), width=2)
+    d.rectangle([X0 + 15, base - 6, X1 - 16, base - 1], fill=(52, 34, 36, 255))     # soleira
 def paint_wall(r):
     f = r["face"]
     if not f or not r["wall"]: return
     kind, px, py = r["wall"]
-    pan = TS.crop((px, py, px + 48, py + 48)); pan = up(pan)                      # 96x96
+    pan = up(TS.crop((px, py, px + 48, py + 48)))                                   # 96x96
     win_src = {"rosa": (320, 0), "verde": (320, 48), "azul": (320, 96), "vinho": (320, 192), "pedra": (320, 144), "navy": (320, 96), "azulb": (320, 240)}.get(kind, (320, 0))
     win = up(TS.crop((win_src[0], win_src[1], win_src[0] + 32, win_src[1] + 48)))   # 64x96
-    # faixa: [painel][janela][painel][janela]... cortando nos vãos (aberturas de corredor)
-    x0 = r["x"] * T; wpx = r["w"] * T; band = Image.new("RGBA", (wpx, 96), (0, 0, 0, 0)); cx = 0; k = 0
-    while cx < wpx:
-        use_win = (k % 2 == 1) and r["id"] not in ("lab",) and cx + 64 <= wpx - 16
-        piece = win if use_win else pan
-        band.alpha_composite(piece, (cx, 0))
-        if use_win: WINDOWS.append((x0 + cx + 8, r["y"] * T + 10, 48, 62))
-        cx += piece.width; k += 1
-    world.alpha_composite(band.crop((0, 0, wpx, 96)), (x0, r["y"] * T))
-    # onde há abertura (corredor vertical) abre o vão: piso escuro
+    x0 = r["x"] * T; wpx = r["w"] * T; band = Image.new("RGBA", (wpx, 96), (0, 0, 0, 0))
+    for cx in range(0, wpx, 96): band.alpha_composite(pan, (cx, 0))
+    for wc in r.get("win", []):
+        band.alpha_composite(win, (wc * T, 0)); WINDOWS.append((x0 + wc * T + 8, r["y"] * T + 10, 48, 62)); CURT.append((r["id"], wc + 1.0))
+    world.alpha_composite(band, (x0, r["y"] * T))
     for gx, gw in r["gaps"]:
         if r["id"] == "jardim": continue
-        d = ImageDraw.Draw(world); d.rectangle([gx * T, r["y"] * T, (gx + gw) * T - 1, r["y"] * T + 96 - 1], fill=(14, 10, 14, 255))
-        d.rectangle([gx * T - 5, r["y"] * T, gx * T - 1, r["y"] * T + 96], fill=(70, 42, 40, 255)); d.rectangle([(gx + gw) * T, r["y"] * T, (gx + gw) * T + 4, r["y"] * T + 96], fill=(70, 42, 40, 255))
+        door_frame(gx, gw, r["y"] * T, r["y"] * T + 96)
+CURT = []
 def border(x, y, w, h):
     """moldura de madeira em volta do cômodo (nos tiles de fora que não são caminháveis)."""
     d = ImageDraw.Draw(world)
@@ -151,6 +161,10 @@ for (x, y, w, h, o) in CORR:
         pan = up(TS.crop((448, 96, 496, 144)))
         for k in range(0, w * T, 96): world.alpha_composite(pan.crop((0, 0, min(96, w * T - k), 96)), (x * T + k, (y - 3) * T))
 for r in R.values(): paint_wall(r)
+for rid in ("hall", "salao"):
+    r = R[rid]
+    for gx, gw in r["gaps"]:
+        DOORS.append(dict(id=rid + "_n", kind="wood", x=gx * T + 48, y=r["y"] * T + 96, to=None, trig=None))
 # ── hall: carpete do patamar, escada, corrimão, parede sob o corrimão com portas ──
 def carpet(x, y, w, h, seed=2):
     paint_floor("carpete", x, y, w, h, seed)
@@ -205,15 +219,13 @@ paint_floor("grama", JX, JY + 7, J["w"], J["h"] - 7, seed=5)
 for cy in range(JY + 7, JY + J["h"] - 3):
     for cx in range(129, 132):
         world.alpha_composite(tile(*random.Choice([(112, 96), (128, 96)])) if False else tile(*rnd.choice([(112, 96), (128, 96), (144, 96)])), (cx * T, cy * T))
-# porta de entrada (vão de 3 tiles em y = JY..JY+6): batentes e porta dupla de vidro
-door = up(tight(TS.crop((64, 228, 98, 276))))
-dx = 129 * T + (96 - door.width) // 2
-for cy in range(JY, JY + 7): world.alpha_composite(tile(*rnd.choice([(112, 96), (128, 96)])) if cy > JY + 3 else Image.new("RGBA", (32, 32), (24, 20, 28, 255)), (129 * T, cy * T)) if False else None
+# porta de entrada: vão em arco de pedra, batentes e verga; a folha de vidro é sprite (abre quando o herói chega)
 d = ImageDraw.Draw(world)
-d.rectangle([129 * T, JY * T, 132 * T - 1, (JY + 7) * T - 1], fill=(20, 16, 24, 255))
-d.rectangle([129 * T - 8, JY * T + 20, 129 * T - 1, (JY + 7) * T - 1], fill=(96, 92, 100, 255)); d.rectangle([132 * T, JY * T + 20, 132 * T + 7, (JY + 7) * T - 1], fill=(96, 92, 100, 255))
-d.arc([129 * T - 8, JY * T + 4, 132 * T + 8, JY * T + 100], 180, 360, fill=(150, 146, 156, 255), width=8)
-world.alpha_composite(door.resize((96, int(door.height * 96 / door.width)), Image.NEAREST), (129 * T, (JY + 7) * T - int(door.height * 96 / door.width) - 2))
+FB = (JY + 7) * T
+d.rectangle([129 * T - 10, FB - 118, 132 * T + 9, FB - 1], fill=(104, 100, 110, 255)); d.rectangle([129 * T - 10, FB - 118, 132 * T + 9, FB - 112], fill=(150, 146, 156, 255))
+d.line([(129 * T - 10, FB - 118), (129 * T - 10, FB - 1)], fill=(52, 48, 58, 255), width=2); d.line([(132 * T + 9, FB - 118), (132 * T + 9, FB - 1)], fill=(52, 48, 58, 255), width=2)
+door_frame(129, 3, FB - 106, FB)
+DOORS.append(dict(id="front", kind="glass", x=130 * T + 16, y=FB, to="hall", trig=[129 * T + 16, FB - 28, 132 * T - 16, FB - 8]))
 # cerca de ferro e pilares com gárgula, na base do jardim
 gar = up(tight(TS.crop((258, 126, 290, 192)))); fen = up(tight(TS.crop((290, 140, 306, 192))))
 fy = (JY + J["h"] - 3) * T + 20
@@ -221,9 +233,9 @@ for cx in range(JX * T, (JX + J["w"]) * T, fen.width):
     if 128 * T - 40 <= cx <= 132 * T + 40: continue
     world.alpha_composite(fen, (cx, fy - fen.height + 36))
 world.alpha_composite(gar, (128 * T - 36, fy - gar.height + 36)); world.alpha_composite(gar, (132 * T + 4, fy - gar.height + 36))
-# porta da frente do hall (vista por dentro) assada na última linha
-dr_ = up(tight(TS.crop((64, 228, 98, 276)))); dr_ = dr_.resize((96, int(dr_.height * 96 / dr_.width)), Image.NEAREST)
-world.alpha_composite(dr_, ((HX + 13) * T, (HY + 32) * T - dr_.height + 2))
+# porta de saída do hall (parede sob o corrimão): mesma mecânica da fachada
+door_frame(EXIT_X, 3, BAND[1] * T + 32, LOWER_Y * T)
+DOORS.append(dict(id="exit", kind="glass", x=EXIT_X * T + 48, y=LOWER_Y * T, to="jardim", trig=[EXIT_X * T + 16, LOWER_Y * T - 28, EXIT_X * T + 80, LOWER_Y * T - 8]))
 def stairs_down(x, y, w, h, up_=False):
     d_ = ImageDraw.Draw(world); X, Y = x * T, y * T
     d_.rectangle([X, Y, X + w * T - 1, Y + h * T - 1], fill=(18, 14, 18, 255))
@@ -240,13 +252,13 @@ ATLAS = {}            # nome -> Image
 PLACED = []           # [x,y,nome,escala,bw,bh,luz]
 SOLIDS = []
 LIGHTS = []
-ONTOP = {"vela_base", "vela_a", "calice", "jarro_ouro", "livro_vermelho", "pergaminho", "relogio_mesa", "candelabro", "jarro_cinza"}
+ONTOP = {"vela_ouro", "vela_prata", "vela_a", "calice", "jarro_ouro", "papeis", "pergaminho", "relogio_mesa", "candelabro", "jarro_cinza", "cortina_verm", "cortina_azul", "quadro_castelo", "quadro_montanha"}
 def P(rid, name, rx, ry, bw=None, bh=12, nc=False, light=None, dy=0, flip=False):
     """coloca o prop com o pé em (rx, ry) tiles relativos ao cômodo (ry = linha de baixo)."""
     r = R[rid]; im = prop_img(name); ATLAS[name] = im
     x = int((r["x"] + rx) * T); y = int((r["y"] + ry) * T) + dy
     if bw is None: bw = max(16, int(im.width * .78))
-    PLACED.append([x, y, name, 1, 0 if nc else bw, bh, flip, y + (40 if (nc and name in ONTOP) else 0)])
+    PLACED.append([x, y, name, 1, 0 if nc else bw, bh, flip, y + (40 if (nc and name in ONTOP and not name.startswith(("cortina", "quadro"))) else 0)])
     if light: LIGHTS.append([x, y - int(im.height * .78), light[0], light[1]])
     return x, y
 def PA(name, x, y, bw=None, bh=12, nc=False, light=None, flip=False):    # coordenadas absolutas (px)
@@ -255,96 +267,115 @@ def PA(name, x, y, bw=None, bh=12, nc=False, light=None, flip=False):    # coord
     PLACED.append([int(x), int(y), name, 1, 0 if nc else bw, bh, flip, int(y)])
     if light: LIGHTS.append([int(x), int(y) - int(im.height * .78), light[0], light[1]])
 CAND = (92, 0xffb060)
-# ── Quarto Principal (26x16) ──
+# ── cortinas nas janelas e tapetes ──
+def rug(rid, rx, ry, w, h, cor=(122, 40, 44)):
+    r = R[rid]; X, Y = int((r["x"] + rx) * T), int((r["y"] + ry) * T)
+    for cy in range(h):
+        for cx in range(w): world.alpha_composite(tile(*rnd.choice([(208, 64), (224, 64)])), (X + cx * T, Y + cy * T))
+    d_ = ImageDraw.Draw(world); d_.rectangle([X, Y, X + w * T - 1, Y + h * T - 1], outline=(34, 14, 20, 255), width=2); d_.rectangle([X + 4, Y + 4, X + w * T - 5, Y + h * T - 5], outline=(196, 150, 84, 255), width=1)
+CORTINA = {"quarto": "cortina_verm", "hospedes": "cortina_azul", "escritorio": "cortina_azul", "hall": "cortina_verm", "biblioteca": "cortina_verm", "jantar": "cortina_verm", "salao": "cortina_azul"}
+# ── Quarto Principal (26x16): cama à esquerda com baú no pé, janelas com cortinas, cômodas, sofá e mesinha com vela ──
 q = "quarto"
-P(q, "cama", 13, 8.6, bw=56, bh=30); P(q, "criado_mudo", 11.2, 6.2, nc=False); P(q, "criado_mudo", 15.6, 6.2)
-P(q, "aparador_espelho", 5, 6.2, bw=70); P(q, "relogio_pe", 2, 6.3); P(q, "guarda_roupa_duplo", 20, 6.4, bw=64); P(q, "guarda_roupa_alto", 24, 6.6, bw=70)
-P(q, "mesa_lateral", 3.5, 13.2); P(q, "estante_media", 8.5, 5.8, bw=0, nc=True) if False else None
-P(q, "sofa_azul", 17, 14.2, bw=90); P(q, "mesa_grande", 18.5, 11.3, bw=60, bh=16)
-P(q, "vela_base", 18.5, 11.1, nc=True, light=CAND); P(q, "vaso_alto", 3, 6.2, bw=22); P(q, "arvorezinha_a", 23.5, 14.4, bw=30)
-P(q, "cadeira_azul_f", 10, 13.6, bw=26); P(q, "escrivaninha", 9, 13.5, bw=64, nc=False) if False else None
-P(q, "relogio_mesa", 11.2, 5.3, nc=True); P(q, "livro_vermelho", 15.6, 5.5, nc=True)
-# ── Hóspedes (30x16) ──
+rug(q, 14.5, 9, 8, 5)
+P(q, "cama", 4.0, 6.4, bw=60, bh=34); P(q, "mesa_lateral", 1.7, 4.9, bw=28, bh=12); P(q, "mesa_lateral", 6.4, 4.9, bw=28, bh=12)
+P(q, "relogio_mesa", 6.4, 4.0, nc=True); P(q, "vela_ouro", 1.7, 4.0, nc=True, light=CAND); P(q, "bauzinho", 4.0, 7.7, bw=34, bh=12)
+P(q, "guarda_roupa", 13.3, 4.5, bw=62); P(q, "aparador_espelho", 16.7, 4.5, bw=84); P(q, "relogio_pe", 23.7, 4.5, bw=28)
+P(q, "quadro_castelo", 4.0, 2.4, nc=True); P(q, "quadro_montanha", 13.2, 1.9, nc=True) if False else None
+P(q, "sofa_azul", 19.0, 13.4, bw=92); P(q, "mesa_lateral", 15.0, 12.8, bw=28, bh=12); P(q, "vela_ouro", 15.0, 11.9, nc=True, light=CAND)
+P(q, "escrivaninha", 5.2, 12.4, bw=62, bh=14); P(q, "cad_verm_costas", 5.2, 13.7, bw=24)
+P(q, "planta_verde", 24.2, 14.6, bw=26); P(q, "vaso_alto", 1.6, 14.4, bw=22)
+# ── Hóspedes (30x16): cama e criado, armário de vidro entre as janelas, guarda-roupa secreto à direita ──
 h2 = "hospedes"
-P(h2, "cama", 6, 8.6, bw=56, bh=30); P(h2, "cama", 24, 8.6, bw=56, bh=30); P(h2, "criado_mudo", 9, 6.2); P(h2, "criado_mudo", 21, 6.2)
-P(h2, "armario_vidro", 15, 6.4, bw=76); P(h2, "guarda_roupa_aberto", 27.4, 6.6, bw=80); P(h2, "vaso_alto", 12, 6.2, bw=22)
-P(h2, "sofa_verde", 15, 13.6, bw=92); P(h2, "castical_ouro", 4.6, 12.8, bw=20, light=CAND); P(h2, "castical_prata", 26, 12.8, bw=20, light=CAND)
-P(h2, "arvorezinha_b", 28, 14.4, bw=24); P(h2, "planta_vaso", 2, 14.4, bw=22); P(h2, "mancha_sangue", 15, 11, nc=True)
-# ── Escritório (24x16) ──
+rug(h2, 11, 8, 8, 5)
+P(h2, "cama", 3.6, 6.4, bw=60, bh=34); P(h2, "mesa_lateral", 6.0, 4.9, bw=28, bh=12); P(h2, "vela_prata", 6.0, 4.0, nc=True, light=CAND)
+P(h2, "armario_vidro", 14.4, 4.5, bw=90); P(h2, "relogio_pe", 17.6, 4.5, bw=28); P(h2, "mesa_lateral", 22.8, 4.9, bw=28, bh=12); P(h2, "candelabro", 22.8, 4.0, nc=True, light=CAND)
+P(h2, "guarda_roupa_aberto", 27.4, 4.5, bw=92)
+P(h2, "sofa_verde", 15.0, 13.6, bw=92); P(h2, "castical_ouro", 10.0, 13.4, bw=18, light=CAND); P(h2, "castical_prata", 20.0, 13.4, bw=18, light=CAND)
+P(h2, "planta_roxa", 2.2, 14.6, bw=26); P(h2, "planta_azul", 28.0, 14.6, bw=26); P(h2, "mancha_a", 15.0, 10.4, nc=True)
+# ── Escritório (24x16): estantes, janela, escrivaninha com cadeira, sofá ──
 e = "escritorio"
-P(e, "estante_grande", 6.5, 6.2, bw=190); P(e, "estante_media", 16, 6.2, bw=96); P(e, "escrivaninha", 13, 11, bw=70, bh=16); P(e, "cadeira_verm_f", 13, 12.6, bw=26)
-P(e, "globo", 20.5, 7.4, bw=26); P(e, "fichario", 22, 12.5, bw=28); P(e, "castical_ouro", 3, 12.8, bw=20, light=CAND); P(e, "vela_a", 13.3, 10, nc=True, light=CAND)
-P(e, "sofa_verm", 6, 13.6, bw=92); P(e, "arvorezinha_a", 22, 7.4, bw=30); P(e, "livro_vermelho", 11.8, 10.2, nc=True)
-# ── Hall: patamar (andar de cima), band doors, térreo ──
+rug(e, 8, 8, 8, 5)
+P(e, "estante_grande", 4.0, 4.5, bw=190); P(e, "estante_media", 15.0, 4.5, bw=140); P(e, "globo", 22.4, 4.5, bw=26); P(e, "fichario", 22.6, 9.6, bw=54)
+P(e, "mesa_longa", 12.0, 11.0, bw=92, bh=16); P(e, "cad_verm_costas", 12.0, 12.6, bw=24); P(e, "vela_prata", 10.4, 10.0, nc=True, light=CAND); P(e, "pergaminho", 13.6, 10.2, nc=True)
+P(e, "sofa_verm", 5.0, 14.0, bw=92); P(e, "castical_ouro", 2.0, 14.2, bw=18, light=CAND); P(e, "planta_verde", 21.8, 14.6, bw=26)
+# ── Hall: patamar, parede sob o corrimão (porta de saída), térreo ──
 hl = "hall"
-P(hl, "estante_media", 4, 9.6, bw=96); P(hl, "criado_mudo", 8.2, 9.2); P(hl, "balcao_longo", 25, 9.6, bw=120, bh=16); P(hl, "vela_a", 24, 8.0, nc=True, light=CAND)
-P(hl, "vela_a", 8.2, 7.8, nc=True, light=CAND); P(hl, "vaso_alto", 20, 9.4, bw=22); P(hl, "planta_vaso", 11.2, 9.6, bw=22); P(hl, "castical_ouro", 3, 6.4, bw=20, light=CAND)
-P(hl, "armadura", 11.2, 6.2, bw=24); P(hl, "estatua_azul", 18.8, 6.2, bw=24); P(hl, "relogio_pe", 28, 6.3)
-# portas decorativas na parede sob o corrimão
-for dxp in (5, 11, 22, 26):
-    PA("armario_estreito", (HX + dxp) * T + 16, (HY + 15) * T - 2, nc=True)
-P(hl, "vaso_alto", 2.4, 20.4, bw=22); P(hl, "vaso_alto", 27.6, 20.4, bw=22)
-P(hl, "cadeira_verm_f", 12, 19.6, bw=26); P(hl, "cadeira_verm_f", 13.7, 19.6, bw=26); P(hl, "cadeira_verd_f", 16.3, 19.6, bw=26); P(hl, "cadeira_verd_f", 18, 19.6, bw=26)
-P(hl, "mesa_grande", 6, 25, bw=60, bh=16); P(hl, "vela_base", 6, 24.6, nc=True, light=CAND)
-P(hl, "armadura", 9.3, 18.4, bw=24); P(hl, "estatua_azul", 20.7, 18.4, bw=24)
-P(hl, "castical_prata", 9, 28.4, bw=18, light=CAND); P(hl, "castical_prata", 21, 28.4, bw=18, light=CAND)
-P(hl, "planta_vaso", 3, 30.6, bw=22); P(hl, "planta_vaso", 27, 30.6, bw=22); P(hl, "sofa_roxo", 15, 24.6, bw=90) if False else None
-P(hl, "anjo", 15, 28.4, bw=40, nc=False)
-# ── Biblioteca (28x22) ──
+rug(hl, 4, 17, 22, 10)
+P(hl, "estante_peq", 3.6, 4.5, bw=104); P(hl, "relogio_pe", 6.8, 4.5, bw=28); P(hl, "armadura", 11.4, 4.5, bw=22)
+P(hl, "armadura", 18.6, 4.5, bw=22); P(hl, "estante_peq", 25.6, 4.5, bw=104); P(hl, "relogio_pe", 28.6, 4.5, bw=28)
+P(hl, "planta_verde", 2.2, 10.4, bw=26); P(hl, "planta_azul", 27.8, 10.4, bw=26)
+P(hl, "relogio_pe", 7.4, 15.6, bw=28); P(hl, "armadura", 5.0, 15.6, bw=22); P(hl, "castical_prata", 12.0, 15.8, bw=18, light=CAND)
+P(hl, "armario_vidro", 22.2, 15.6, bw=88); P(hl, "armadura", 25.4, 15.6, bw=22); P(hl, "castical_prata", 19.0, 15.8, bw=18, light=CAND)
+P(hl, "sofa_roxo", 3.2, 20.6, bw=92); P(hl, "sofa_verde", 26.8, 20.6, bw=92); P(hl, "mesa_lateral", 3.2, 23.2, bw=28, bh=12); P(hl, "vela_ouro", 3.2, 22.3, nc=True, light=CAND)
+P(hl, "mesa_lateral", 26.8, 23.2, bw=28, bh=12); P(hl, "vela_prata", 26.8, 22.3, nc=True, light=CAND)
+P(hl, "castical_ouro", 8.0, 29.6, bw=18, light=CAND); P(hl, "castical_ouro", 22.0, 29.6, bw=18, light=CAND)
+P(hl, "planta_verde", 2.0, 30.6, bw=26); P(hl, "planta_roxa", 28.0, 30.6, bw=26); P(hl, "estatua_azul", 15.0, 30.2, bw=24)
+# ── Biblioteca (28x22): 2 estantes grandes + 1 média (a secreta), janelas com cortinas, 2 mesas de leitura com cadeiras ──
 b = "biblioteca"
-P(b, "estante_grande", 5.5, 6.0, bw=190); P(b, "estante_grande", 14.7, 6.0, bw=190); P(b, "estante_media", 23.6, 6.0, bw=96)
-P(b, "mesa_grande", 8, 14.6, bw=60, bh=16); P(b, "cadeira_verm_f", 8, 16.4, bw=26); P(b, "cadeira_verm_f", 8, 12.6, bw=0, nc=True)
-P(b, "mesa_grande", 19, 14.6, bw=60, bh=16); P(b, "cadeira_verd_f", 19, 16.4, bw=26)
-P(b, "vela_base", 7, 14.0, nc=True, light=CAND); P(b, "vela_base", 20, 14.0, nc=True, light=CAND); P(b, "globo", 26, 9.0, bw=26)
-P(b, "escrivaninha", 3, 19.6, bw=60, bh=14); P(b, "castical_ouro", 2.2, 9.8, bw=18, light=CAND); P(b, "planta_vaso", 26, 20.6, bw=22); P(b, "vaso_alto", 12, 20.4, bw=22)
-P(b, "sofa_azul", 22, 20.6, bw=92); P(b, "livro_vermelho", 8.6, 13.6, nc=True)
-# ── Jantar (22x18) ──
+rug(b, 5, 9, 18, 8)
+P(b, "estante_grande", 4.2, 4.5, bw=190); P(b, "estante_grande", 10.9, 4.5, bw=190); P(b, "estante_media", 23.8, 4.5, bw=140); P(b, "relogio_pe", 13.9, 4.5, bw=28)
+for tx, cor in ((8.5, "verm"), (19.5, "verd")):
+    P(b, "mesa", tx, 13.0, bw=88, bh=16)
+    P(b, f"cad_{cor}_frente", tx - 1.1, 10.7, bw=24); P(b, f"cad_{cor}_frente", tx + 1.1, 10.7, bw=24)
+    P(b, f"cad_{cor}_costas", tx - 1.1, 14.4, bw=24); P(b, f"cad_{cor}_costas", tx + 1.1, 14.4, bw=24)
+    P(b, "vela_ouro", tx - .6, 12.0, nc=True, light=CAND); P(b, "papeis", tx + .7, 12.1, nc=True)
+P(b, "globo", 26.0, 9.6, bw=26); P(b, "mesa_longa", 3.6, 19.4, bw=92, bh=14); P(b, "cad_azul_costas", 3.6, 20.7, bw=24)
+P(b, "castical_ouro", 1.6, 9.2, bw=18, light=CAND); P(b, "planta_verde", 26.4, 20.6, bw=26); P(b, "sofa_azul", 21.5, 20.6, bw=92)
+# ── Jantar (22x18): mesa comprida, 3 cadeiras de cada lado, castiçais altos nas pontas ──
 j = "jantar"
-P(j, "mesa_grande", 11, 10.6, bw=70, bh=20) if False else None
-# mesa longa de jantar montada com tampos + louças
-for i in range(3): P(j, "bancada_branca", 7.1 + i * 2.2, 11.4, bw=70, bh=22, nc=(i != 1)) if False else None
-P(j, "balcao_longo", 8.9, 11.4, bw=122, bh=26); P(j, "balcao_longo", 13.1, 11.4, bw=122, bh=26); P(j, "calice", 7.6, 10.4, nc=True); P(j, "jarro_ouro", 14.4, 10.5, nc=True); P(j, "calice", 10.6, 10.5, nc=True)
-for cxp in (7.0, 11, 15.0):
-    P(j, "cadeira_verm_f", cxp, 8.3, bw=26); P(j, "cadeira_verm_f", cxp, 14.6, bw=26)
-P(j, "vela_base", 11, 10.6, nc=True, light=CAND); P(j, "candelabro", 8.2, 10.7, nc=True, light=CAND); P(j, "candelabro", 13.8, 10.7, nc=True, light=CAND)
-P(j, "armario_vidro", 6, 6.3, bw=76); P(j, "aparador_espelho", 15.8, 6.2, bw=70); P(j, "relogio_pe", 3, 6.3)
-P(j, "castical_ouro", 2.6, 15.6, bw=18, light=CAND); P(j, "castical_ouro", 19.4, 15.6, bw=18, light=CAND); P(j, "vaso_alto", 20.4, 6.4, bw=22); P(j, "planta_vaso", 2.4, 17.2, bw=22)
-# ── Cozinha (20x18) ──
+rug(j, 4, 7, 14, 8)
+P(j, "armario_vidro", 4.5, 4.5, bw=90); P(j, "aparador_espelho", 13.6, 4.5, bw=84); P(j, "relogio_pe", 20.0, 4.5, bw=28)
+P(j, "mesa_jantar", 11.0, 11.8, bw=196, bh=18)
+for cxp in (8.2, 11.0, 13.8):
+    P(j, "cad_verm_frente", cxp, 10.0, bw=24); P(j, "cad_verm_costas", cxp, 13.5, bw=24)
+for xx, nme in ((8.6, "calice"), (11.0, "candelabro"), (13.4, "calice")): P(j, nme, xx, 10.45, nc=True, light=CAND if nme == "candelabro" else None)
+P(j, "castical_prata", 6.2, 12.2, bw=16, light=CAND); P(j, "castical_prata", 15.8, 12.2, bw=16, light=CAND)
+P(j, "castical_ouro", 2.0, 16.6, bw=18, light=CAND); P(j, "castical_ouro", 20.0, 16.6, bw=18, light=CAND); P(j, "planta_verde", 2.0, 8.6, bw=26)
+# ── Cozinha (20x18): fogão, geladeira, janela, armário de vidro, pia; ilha ao centro; a escada do porão fica livre ──
 c = "cozinha"
-P(c, "fogao", 5, 7.2, bw=100, bh=16); P(c, "geladeira", 10.6, 7.2, bw=60); P(c, "armario_vidro", 15, 6.4, bw=76); P(c, "pia_a", 18.6, 6.0, bw=40)
-P(c, "bancada_branca", 7, 12.4, bw=124, bh=28); P(c, "bancada_branca", 7, 12.4, bw=0, nc=True) if False else None
-P(c, "mesa_lateral", 16, 11.4, bw=26); P(c, "vaso_alto", 2.4, 16.6, bw=22); P(c, "jarro_ouro", 17.4, 15.6, nc=True); P(c, "planta_vaso", 18, 16.8, bw=22); P(c, "castical_ouro", 12, 16.4, bw=18, light=CAND)
-# ── Salão (28x14) ──
+P(c, "fogao", 3.3, 4.6, bw=92, bh=16); P(c, "geladeira", 6.5, 4.6, bw=56); P(c, "armario_vidro", 13.8, 4.6, bw=90); P(c, "pia_azul", 17.7, 4.6, bw=40)
+P(c, "bancada_branca", 11.0, 12.4, bw=122, bh=30); P(c, "jarro_ouro", 10.6, 10.6, nc=True); P(c, "calice", 12.0, 10.7, nc=True)
+P(c, "vaso_alto", 18.4, 14.6, bw=22); P(c, "planta_verde", 18.4, 17.0, bw=26); P(c, "castical_ouro", 8.0, 16.4, bw=18, light=CAND)
+# ── Salão (28x14): lareira, aparador, relógio, sofás e mesinha ──
 s = "salao"
-P(s, "lareira", 14, 5.6, bw=90, bh=14, light=(120, 0xff8a40)); P(s, "sofa_roxo", 8, 11.8, bw=96); P(s, "sofa_verde", 20, 11.8, bw=96); P(s, "mesa_grande", 14, 9.8, bw=60, bh=14)
-P(s, "vela_base", 14, 9.2, nc=True, light=CAND); P(s, "castical_prata", 4, 6.6, bw=18, light=CAND); P(s, "castical_prata", 24, 6.6, bw=18, light=CAND)
-P(s, "armadura", 2.4, 8.6, bw=24); P(s, "estatua_azul", 25.6, 8.6, bw=24); P(s, "planta_vaso", 2, 13.6, bw=22); P(s, "arvorezinha_a", 26, 13.6, bw=30)
-P(s, "relogio_pe", 20, 6.3); P(s, "aparador_espelho", 8.5, 6.2, bw=70)
+rug(s, 8, 7, 12, 5)
+P(s, "aparador_espelho", 5.4, 4.5, bw=84); P(s, "relogio_pe", 17.0, 4.5, bw=28); P(s, "lareira", 21.2, 3.9, bw=92, bh=14, light=(120, 0xff8a40)); P(s, "estatua_azul", 25.6, 4.5, bw=24)
+P(s, "sofa_roxo", 9.0, 11.6, bw=92); P(s, "sofa_verde", 19.0, 11.6, bw=92); P(s, "mesa", 14.0, 9.6, bw=88, bh=14); P(s, "vela_ouro", 14.0, 8.4, nc=True, light=CAND)
+P(s, "castical_prata", 3.0, 8.6, bw=16, light=CAND); P(s, "castical_prata", 25.0, 9.4, bw=16, light=CAND); P(s, "armadura", 1.8, 13.2, bw=22); P(s, "planta_azul", 26.2, 13.2, bw=26)
 # ── Gabinete secreto (14x9) ──
 g = "gabinete"
-P(g, "estante_media", 4, 5.6, bw=96); P(g, "mesa_grande", 9, 7.0, bw=60, bh=14); P(g, "vela_base", 9, 6.4, nc=True, light=CAND); P(g, "castical_ouro", 12.6, 7.8, bw=18, light=CAND); P(g, "pergaminho", 8, 6.3, nc=True)
-# ── Adega (26x16) ──
+P(g, "estante_media", 4.2, 4.5, bw=140); P(g, "mesa", 9.2, 7.6, bw=88, bh=14); P(g, "vela_ouro", 8.6, 6.4, nc=True, light=CAND); P(g, "pergaminho", 10.0, 6.5, nc=True)
+P(g, "cad_verm_costas", 9.2, 8.8, bw=24); P(g, "castical_ouro", 13.0, 6.6, bw=18, light=CAND); P(g, "quadro_castelo", 10.4, 2.4, nc=True)
+# ── Adega (26x16): jarros nas prateleiras de pedra, balcão ──
 a = "adega"
-for i, xx in enumerate((4, 7, 10)): P(a, "vaso_alto", xx, 6.4 + (i % 2) * .6, bw=22)
-for i, xx in enumerate((14, 17, 20)): P(a, "pote_marrom", xx, 6.0, bw=22) if False else P(a, "vaso_alto", xx, 6.4, bw=22)
-P(a, "estante_grande", 21.6, 6.4, bw=190) if False else None
-P(a, "balcao_longo", 8, 12.6, bw=120, bh=18); P(a, "mesa_lateral", 20, 11.6, bw=26); P(a, "castical_prata", 3, 14.4, bw=18, light=CAND); P(a, "castical_prata", 23, 14.4, bw=18, light=CAND)
-P(a, "jarro_cinza", 22, 7.0, nc=True); P(a, "planta_vaso", 24, 15, bw=22) if False else None
-# ── Laboratório (44x26): arena do chefe ──
+for xx in (3, 5, 7, 14, 16, 18): P(a, "vaso_alto", xx, 4.6, bw=22)
+P(a, "balcao_longo", 10.0, 11.4, bw=120, bh=18); P(a, "jarro_cinza", 8.8, 10.0, nc=True); P(a, "calice", 11.2, 10.0, nc=True)
+P(a, "mesa_lateral", 20.4, 5.0, bw=28, bh=12); P(a, "vela_prata", 20.4, 4.1, nc=True, light=CAND); P(a, "castical_prata", 3.0, 14.4, bw=18, light=CAND); P(a, "castical_prata", 21.0, 9.6, bw=18, light=CAND)
+# ── Laboratório (44x26): arena do chefe — móveis só nas bordas ──
 lb = "lab"
-P(lb, "estante_media", 6, 6.0, bw=96); P(lb, "armario_vidro", 12, 6.4, bw=76); P(lb, "estante_media", 38, 6.0, bw=96); P(lb, "armario_vidro", 32, 6.4, bw=76)
-P(lb, "mesa_grande", 22, 12.4, bw=0, nc=True) if False else None
-P(lb, "castical_prata", 8, 23, bw=18, light=CAND); P(lb, "castical_prata", 36, 23, bw=18, light=CAND); P(lb, "castical_ouro", 8, 12, bw=18, light=CAND); P(lb, "castical_ouro", 36, 12, bw=18, light=CAND)
-P(lb, "mesa_grande", 22, 8.8, bw=60, bh=14); P(lb, "vela_base", 22, 8.3, nc=True, light=CAND); P(lb, "mancha_sangue", 22, 17, nc=True)
-P(lb, "armadura", 3, 20, bw=24); P(lb, "estatua_azul", 41, 20, bw=24); P(lb, "vaso_alto", 3, 8.6, bw=22); P(lb, "vaso_alto", 41, 8.6, bw=22)
+P(lb, "estante_grande", 4.2, 4.5, bw=190); P(lb, "armario_vidro", 9.6, 4.5, bw=90); P(lb, "armario_vidro", 34.4, 4.5, bw=90); P(lb, "estante_grande", 39.8, 4.5, bw=190)
+P(lb, "mesa", 22.0, 8.6, bw=88, bh=14); P(lb, "vela_ouro", 21.0, 7.4, nc=True, light=CAND); P(lb, "calice", 23.0, 7.5, nc=True); P(lb, "mancha_a", 22.0, 17, nc=True)
+for yy in (11.5, 22.0): P(lb, "castical_prata", 2.0, yy, bw=16, light=CAND); P(lb, "castical_ouro", 42.0, yy, bw=16, light=CAND)
+P(lb, "armadura", 2.2, 16.4, bw=22); P(lb, "armadura", 41.8, 16.4, bw=22)
 # ── Câmara dos Retratos (14x10) ──
 cm = "camara"
-P(cm, "estatua_azul", 3, 5.6, bw=24); P(cm, "anjo", 7, 5.8, bw=40); P(cm, "armadura", 11, 5.6, bw=24); P(cm, "castical_ouro", 2.4, 9, bw=18, light=CAND); P(cm, "castical_ouro", 11.6, 9, bw=18, light=CAND)
-P(cm, "mancha_sangue", 7, 8, nc=True)
+P(cm, "quadro_castelo", 4.6, 2.6, nc=True); P(cm, "quadro_montanha", 9.4, 2.6, nc=True)
+P(cm, "estatua_azul", 3.0, 5.0, bw=24); P(cm, "anjo", 7.0, 5.0, bw=40); P(cm, "armadura", 11.6, 5.0, bw=22)
+P(cm, "castical_ouro", 2.0, 9.0, bw=18, light=CAND); P(cm, "castical_ouro", 12.0, 9.0, bw=18, light=CAND); P(cm, "mancha_a", 7, 8, nc=True)
 # ── Jardim ──
 jd = "jardim"
 for (tx, ty) in ((5, 14), (27, 12), (7, 24), (29, 24), (10, 18), (24, 20)): P(jd, "arvore", tx, ty, bw=22, bh=14)
-P(jd, "vaso_alto", 12.4, 8.0, bw=22); P(jd, "vaso_alto", 20.6, 8.0, bw=22); P(jd, "planta_vaso", 3, 9.4, bw=22); P(jd, "planta_vaso", 30.6, 9.4, bw=22)
+P(jd, "vaso_alto", 12.8, 8.0, bw=22); P(jd, "vaso_alto", 20.2, 8.0, bw=22); P(jd, "planta_verde", 3, 9.4, bw=26); P(jd, "planta_roxa", 30.6, 9.4, bw=26)
+# ── quadros de portas e quadros de parede nas salas com parede livre ──
+# ── frames das portas (3 quadros por tipo) ──
+def _leaf(box, flip=False):
+    im = TS.crop(box); return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+for kind, closed, half in (("wood", (0, 236, 32, 272), ((32, 236, 44, 272), (52, 236, 64, 272))), ("glass", (64, 236, 96, 272), ((96, 236, 107, 272), (116, 236, 128, 272)))):
+    c0 = TS.crop(closed); l, rr_ = TS.crop(half[0]), TS.crop(half[1])
+    f1 = Image.new("RGBA", (32, 36), (0, 0, 0, 0)); f1.alpha_composite(l, (0, 0)); f1.alpha_composite(rr_, (32 - rr_.width, 0))
+    f2 = Image.new("RGBA", (32, 36), (0, 0, 0, 0)); ls = l.resize((max(3, l.width // 2), l.height), Image.NEAREST); rs = rr_.resize((max(3, rr_.width // 2), rr_.height), Image.NEAREST)
+    f2.alpha_composite(ls, (0, 0)); f2.alpha_composite(rs, (32 - rs.width, 0))
+    for i, fr in enumerate((c0, f1, f2)): ATLAS[f"door-{kind}-{i}"] = up(fr)
 # ───────────────────────── portas / estruturas interativas ─────────────────────────
 def C(rid, rx, ry): r = R[rid]; return (r["x"] + rx) * T, (r["y"] + ry) * T
 # ───────────────────────── mezaninos (por cima do herói) ─────────────────────────
@@ -395,7 +426,7 @@ meta = dict(chunk=CH, cols=cols, rows=rows, chunks=saved, windows=WINDOWS, slabs
 json.dump(meta, open(os.path.join(OUT, "mb-meta.json"), "w"))
 print("chunks", len(saved), "atlas", atlas.size, "props", len(PLACED), "janelas", len(WINDOWS))
 # dados do nível para o JS (const __MB)
-DATA = dict(world=dict(cols=WORLD[0], rows=WORLD[1]),
+DATA = dict(doors=DOORS, world=dict(cols=WORLD[0], rows=WORLD[1]),
             rooms={rid: dict(id=r["id"], name=r["name"], rect=dict(x=r["x"], y=r["y"], w=r["w"], h=r["h"]), amb=r["amb"], secret=bool(r.get("secret")), exterior=bool(r.get("exterior")), boss=bool(r.get("boss"))) for rid, r in R.items()},
             corr=[dict(x=x, y=y, w=w, h=h) for (x, y, w, h, o) in CORR], walls=[dict(x=x, y=y, w=w, h=h) for (x, y, w, h) in WALLS],
             props=PLACED, lights=LIGHTS, pillars=PILLARS, stair=dict(x=STAIR[0], y=STAIR[1], w=STAIR[2], h=STAIR[3]), land=dict(x=LAND[0], y=LAND[1], w=LAND[2], h=LAND[3]),

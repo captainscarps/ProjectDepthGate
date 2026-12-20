@@ -26,12 +26,12 @@ try { __LZ.mansao = { d: .6, c: 0x07050e, r: 215, a: null, g: 0xffe0b0 } } catch
     hall: [["GHOST", 8, 21], ["GHOST", 22, 23], ["GHOST", 15, 27], ["NECRO_SERVANT", 12, 24], ["NECRO_SERVANT", 18, 17], ["GHOST", 8, 8], ["GHOST", 22, 7], ["NECRO_SERVANT", 15, 7]],
     biblioteca: [["GHOST", 13, 11], ["GHOST", 5, 12], ["GHOST", 24, 13], ["NECRO_SERVANT", 13, 18], ["NECRO_SERVANT", 25, 16], ["NECRO_SERVANT", 4, 16]],
     jantar: [["NECRO_SERVANT", 4, 9], ["NECRO_SERVANT", 18, 9], ["NECRO_SERVANT", 11, 16], ["GHOST", 5, 14], ["GHOST", 17, 14]],
-    cozinha: [["NECRO_SERVANT", 6, 9], ["NECRO_SERVANT", 12, 9], ["NECRO_SERVANT", 15, 14], ["NECRO_SERVANT", 8, 15], ["GHOST", 10, 12]],
-    salao: [["GHOST", 6, 8], ["GHOST", 22, 8], ["NECRO_SERVANT", 10, 10], ["NECRO_SERVANT", 18, 10], ["NECRO_SERVANT", 14, 12]],
+    cozinha: [["NECRO_SERVANT", 6, 9], ["NECRO_SERVANT", 15, 9], ["NECRO_SERVANT", 15, 14], ["NECRO_SERVANT", 8, 15], ["GHOST", 10, 15]],
+    salao: [["GHOST", 7, 7], ["GHOST", 23, 7], ["NECRO_SERVANT", 11, 8], ["NECRO_SERVANT", 17, 8], ["NECRO_SERVANT", 14, 12]],
     quarto: [["GHOST", 6, 10], ["GHOST", 21, 10], ["GHOST", 12, 11], ["NECRO_SERVANT", 8, 13]],
     hospedes: [["GHOST", 10, 11], ["GHOST", 20, 11], ["GHOST", 15, 9], ["NECRO_SERVANT", 6, 12]],
     escritorio: [["GHOST", 5, 9], ["GHOST", 18, 10], ["NECRO_SERVANT", 9, 9], ["NECRO_SERVANT", 18, 14]],
-    adega: [["NECRO_SERVANT", 6, 9], ["NECRO_SERVANT", 12, 10], ["NECRO_SERVANT", 18, 10], ["NECRO_SERVANT", 21, 13], ["GHOST", 14, 13], ["GHOST", 9, 13]],
+    adega: [["NECRO_SERVANT", 6, 9], ["NECRO_SERVANT", 12, 8], ["NECRO_SERVANT", 18, 10], ["NECRO_SERVANT", 21, 13], ["GHOST", 14, 13], ["GHOST", 9, 13]],
   };
   const CHEST = { gabinete: [[11, 5]], camara: [[10, 7]], escritorio: [[3, 8]], adega: [[24, 8]] };
   const rooms = Object.values(__MB.rooms).map(m => {
@@ -73,10 +73,18 @@ function __msSetup(S) {
     if (bw) solid(x, y - bh / 2, bw, bh);
   }
   for (const [x, y] of __MB.pillars) solid(x, y - 6, 22, 14)
+  // portas de verdade: batentes fixos, folha com colisão que abre quando o herói chega (nada de andar por cima da arte)
+  const doors = [];
+  for (const d of __MB.doors || []) {
+    const im = S.add.image(d.x, d.y, "mb-props", `door-${d.kind}-0`).setOrigin(.5, 1).setDepth(d.y + 2);
+    solid(d.x - 40, d.y - 16, 16, 32); solid(d.x + 40, d.y - 16, 16, 32);
+    const sol = S.add.zone(d.x, d.y - 14, 64, 28); S.physics.add.existing(sol, !0); G?.add(sol);
+    doors.push({ d, im, sol, open: !1, busy: !1 });
+  }
   // pilares das sacadas (desenhados aqui: tronco de madeira)
   for (const [x, y] of __MB.pillars) { const g = S.add.graphics().setDepth(y); g.fillStyle(0x4a2c26, 1).fillRect(x - 9, y - 70, 18, 70); g.fillStyle(0x8a5a46, 1).fillRect(x - 9, y - 70, 5, 70); g.fillStyle(0x2a1618, 1).fillRect(x - 11, y - 6, 22, 6).fillRect(x - 11, y - 74, 22, 6) }
   // sacadas: por cima do herói; ficam translúcidas quando ele passa por baixo
-  S.__ms = { slabs: [], wins: [], rain: [], bolts: 0, room: null, ext: !1, cool: 0, boss: null, done: 0, warned: 0, lit: [] };
+  S.__ms = { doors, slabs: [], wins: [], rain: [], bolts: 0, room: null, ext: !1, cool: 0, boss: null, done: 0, warned: 0, lit: [] };
   for (const s of M?.slabs || []) { if (!S.textures.exists("mb-slab-" + s.name)) continue;
     const im = S.add.image(s.x, s.y, "mb-slab-" + s.name).setOrigin(0).setDepth(9000); S.__ms.slabs.push({ im, r: s.rect }) }
   // janelas: brilho do raio
@@ -128,11 +136,22 @@ function __msObjects(S) {
   // portas e escadas por toque (teste a cada quadro no update)
   const J = __MB.rooms.jardim.rect, H = __MB.rooms.hall.rect, K = __MB.rooms.cozinha.rect, D = __MB.rooms.adega.rect;
   S.__ms.auto = [
-    { x0: 129 * 32, x1: 132 * 32, y0: J.y * 32, y1: (J.y + 3) * 32, go: () => __msWarp(S, (H.x + 15) * 32, (H.y + 30.5) * 32, () => __MS.banner(S, __MS.L3("GRANDE HALL", "GRAND HALL", "GRAN VESTÍBULO"), "#d8c8ff")) },
-    { x0: (H.x + 13) * 32, x1: (H.x + 17) * 32, y0: (H.y + 31.1) * 32, y1: (H.y + 33) * 32, go: () => __msWarp(S, 130.5 * 32, (J.y + 8.5) * 32) },
     { x0: (K.x + 1) * 32, x1: (K.x + 4) * 32, y0: (K.y + 14) * 32, y1: (K.y + 17) * 32, go: () => __msWarp(S, (D.x + 21.5) * 32, (D.y + 12) * 32, () => __MS.banner(S, __MS.L3("PORÃO", "CELLAR", "SÓTANO"), "#b8a8d8")) },
     { x0: (D.x + 23) * 32, x1: (D.x + 26) * 32, y0: (D.y + 11) * 32, y1: (D.y + 14) * 32, go: () => __msWarp(S, (K.x + 4.6) * 32, (K.y + 15.2) * 32) },
   ];
+}
+/* ── portas: abrem sozinhas quando o herói chega pela frente, fecham quando ele se afasta; a passagem leva ao outro lado ── */
+function __msDoors(S, p, R) {
+  const set = (D, st) => { if (D.open === st || D.busy) return; D.busy = !0; D.open = st;
+    const f = st ? [1, 2] : [1, 0], k = D.d.kind; D.im.setTexture("mb-props", `door-${k}-${f[0]}`);
+    st && (D.sol.body.enable = !1);
+    S.time.delayedCall(90, () => { D.im.setTexture("mb-props", `door-${k}-${f[1]}`); !st && (D.sol.body.enable = !0); D.busy = !1 }) };
+  for (const D of R.doors) { const d = D.d, dx = Math.abs(p.x - d.x), dy = p.y - d.y;
+    const near = dx < 66 && dy > -60 && dy < 54, inside = dx < 50 && dy > -34 && dy < 20;
+    if (near && !D.open) set(D, !0); else if (!near && D.open && !inside) set(D, !1);
+    if (D.open && d.trig && !S.uiOpen && !R.warping && S.time.now > R.cool && p.x > d.trig[0] && p.x < d.trig[2] && p.y > d.trig[1] && p.y < d.trig[3]) {
+      const o = R.doors.find(q => q.d.id === (d.to === "hall" ? "exit" : "front"))?.d; if (!o) continue;
+      __msWarp(S, o.x, o.y + 58, () => __MS.banner(S, d.to === "hall" ? __MS.L3("GRANDE HALL", "GRAND HALL", "GRAN VESTÍBULO") : __MS.L3("JARDIM DA MANSÃO", "MANSION GARDEN", "JARDÍN DE LA MANSIÓN"), "#d8c8ff")); break } }
 }
 /* ── 5. Franky ── */
 function __msBoss(S) {
@@ -199,10 +218,11 @@ function __msWin(S, wx, wy) {
     try { const R = this.__ms; if (R && this.level?.id === "mansao") {
         const cam = this.cameras.main, mx = cam.midPoint.x, my = cam.midPoint.y, p = this.player;
         const room = p ? __MS.roomAt(p.x, p.y) : null; R.room = room; R.ext = room === "jardim";
-        for (const o of R.rain) if (o?.active) { o.setPosition(mx, my); const k = o.tileScaleX > 1 ? 1.5 : 1; o.tilePositionX -= dt * .05 * k; o.tilePositionY += dt * .62 * k; const tg = R.ext ? o.__a : 0; o.alpha += (tg - o.alpha) * Math.min(1, dt * .004) }
+        for (const o of R.rain) if (o?.active) { o.setPosition(mx, my); const k = o.tileScaleX > 1 ? 1.5 : 1; o.tilePositionX += dt * .05 * k; o.tilePositionY -= dt * .62 * k; const tg = R.ext ? o.__a : 0; o.alpha += (tg - o.alpha) * Math.min(1, dt * .004) }
         R.snd?.to(R.ext ? .7 : .22, .8);
         if (p && !p.dead) {
           for (const s of R.slabs) { const under = p.x >= s.r[0] && p.x <= s.r[0] + s.r[2] && p.y >= s.r[1] - 30 && p.y <= s.r[1] + s.r[3] + 40; s.im.alpha += ((under ? .3 : 1) - s.im.alpha) * Math.min(1, dt * .012) }
+          __msDoors(this, p, R);
           if (!this.uiOpen && !R.warping && this.time.now > R.cool) for (const a of R.auto) if (p.x > a.x0 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1) { a.go(); break }
           const lb = __MB.rooms.lab.rect; if (!R.boss && !R.done && !__MS.done(this) && room === "lab" && p.x > (lb.x + 6) * 32) __msBoss(this);
           if (!R.boss && !R.done && __MS.done(this) && room === "lab" && p.x > (lb.x + 6) * 32) { R.boss = 1 }   // já vencido: o laboratório fica vazio
@@ -229,3 +249,12 @@ function __msForest(S) {
     if (from === "mansao") { if (!S.__guard || S.__guard.intro) return; __gSay(S, [__WQ.G(__MS.L3("Você voltou inteiro… A Mansão devora a razão de muita gente. Fico aliviada.", "You came back in one piece… The Mansion devours many a mind. I'm relieved.", "Volviste de una pieza… La Mansión devora la razón de muchos. Me alivia."), "smile")]); return }
     return RT.apply(this, arguments) } }
 try { window.__msDbg = { MS: __MS, setup: __msSetup, warp: __msWarp, boss: __msBoss, win: __msWin, flash: __msFlash } } catch (e) {}
+
+/* ── morte na Mansão: a tela de derrota passa a oferecer "VOLTAR À FLORESTA" (antes só tinha "tentar de novo" → seleção de herói) ── */
+{ const G0 = Vd.prototype.onGameOver;
+  Vd.prototype.onGameOver = function () {
+    const g = this.scene.get("Game");
+    if (g?.levelId === "mansao" && !__HUBD.includes("mansao")) { __HUBD.push("mansao"); try { return G0.apply(this, arguments) } finally { const i = __HUBD.indexOf("mansao"); i >= 0 && __HUBD.splice(i, 1) } }
+    return G0.apply(this, arguments) } }
+/* o save feito dentro da Mansão continua na floresta (como o navio e a fenda) */
+{ const N1 = Dn; Dn = function () { const r = N1.apply(this, arguments); try { const c = r?.data?.campaign; if (c && c.levelId === "mansao") { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }

@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.367",
+   "data": "20/12/2026",
+   "titulo": "Mansão refinada",
+   "linhas": [
+    "A Mansão Abandonada foi refeita com mais cuidado: móveis inteiros (mesas com as duas pernas, cama completa, estantes inteiras) e salas arrumadas como casa de verdade.",
+    "As portas agora abrem e fecham quando você chega, e não dá mais para subir em cima delas.",
+    "A chuva da fachada agora cai para baixo.",
+    "Se você cair na Mansão, a tela de derrota oferece VOLTAR À FLORESTA."
+   ]
+  },
+  {
    "v": "p216.366",
    "data": "20/12/2026",
    "titulo": "Cristal da Mansão",

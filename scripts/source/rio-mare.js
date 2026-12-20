@@ -218,7 +218,7 @@ function __rmNight(S) {
   Sd.prototype.update = function (t, dt) { const r = U0.apply(this, arguments);
     try { const R = this.__rm; if (R && this.level?.id === "rio2") {
         const cam = this.cameras.main, mx = cam.midPoint.x, my = cam.midPoint.y;
-        for (const o of R.follow) if (o?.active) { o.setPosition(mx, my); if (o.tilePositionX != null) { const k = o === R.rainB ? 1.5 : 1; o.tilePositionX -= dt * .05 * k; o.tilePositionY += dt * .62 * k } }
+        for (const o of R.follow) if (o?.active) { o.setPosition(mx, my); if (o.tilePositionX != null) { const k = o === R.rainB ? 1.5 : 1; o.tilePositionX += dt * .05 * k; o.tilePositionY -= dt * .62 * k } }
         const p = this.player; if (p?.body && !p.dead && !this.uiOpen) {
           const c = Math.floor(p.x / 32), rw = Math.floor(p.y / 32); let inC = !1;
           for (const k of __RM.CORR) if (c >= k.x && c < k.x + k.w && rw >= k.y && rw < k.y + k.h) { p.body.velocity.x += k.fx * __RM.PUSH; p.body.velocity.y += k.fy * __RM.PUSH; inC = !0; break }
