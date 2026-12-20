@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.361",
+   "data": "20/12/2026",
+   "titulo": "Franky, a Criatura Costurada",
+   "linhas": [
+    "Novo chefe no Modo Infinito: Franky, uma criatura costurada com pedaços de mortos.",
+    "Ele soca, esmaga o chão com as duas mãos e fala antes da luta.",
+    "Aparece sorteado entre os chefes das profundezas, sem repetir até todos os outros saírem."
+   ]
+  },
+  {
    "v": "p216.360",
    "data": "2026-12-19",
    "titulo": "Formas do Druida com ataque próprio",

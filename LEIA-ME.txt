@@ -1,4 +1,17 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.360 · cache ded-web-v6.44.5-garras-do-druida
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.361 · cache ded-web-v6.44.6-franky)
+
+P216.361 — Franky, a Criatura Costurada, novo chefe
+  - Novo chefe "Franky" (modelo do Rafael): folha de 34 quadros recortada de scripts/art-src/franky/folha.png
+    (scripts/build_franky_cortar.py) e montada em assets/pixel-art/bosses/boss-franky.png (scripts/build_franky.py):
+    folha 8×6 de 256 px, mesmo layout do Golem de Lava (andar 0–7, parado 8–15, ataque 16–23, dano 24–27, morte 32–39,
+    fase 40–47 = a pancada no chão). Sem gerações do PixelLab: a arte já veio pronta.
+  - Registro no jogo: scripts/patch_franky.py (idempotente, molde do patch_golem_ferro.py) — definição Yt.FRANKY
+    (herda os golpes do Golem de Lava, escala .9, 72 de vida base), carga da folha, nomes en/es, fala de morte e
+    entrada no "saco" de chefes do Modo Infinito (__bossPlan).
+  - Fala de abertura (pt/en/es) em scripts/chefes_falas.json; voz em inglês gerada com build_chefes_fala.py FRANKY
+    (assets/audio/voice/en/c33641c6.mp3, voice-manifest.json e scripts/source/chefes-fala.js atualizados).
+  - Corrigido o cabeçalho deste arquivo: nas versões 359 e 360 faltou o ")" e o version.json guardava o texto do
+    LEIA-ME inteiro no campo "cache".
 
 P216.360 — Formas do Druida atacam com o corpo do animal
   - O golpe da forma animal usava o dano mágico e o status da arma/cajado. Agora é um ataque físico próprio de cada bicho, sem status de arma.
