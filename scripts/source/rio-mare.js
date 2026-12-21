@@ -210,13 +210,13 @@ function __rmNight(S) {
 }
 { const H0 = __hubOnPickup;
   __hubOnPickup = function (S, it) {
-    try { if (it?.type === "quest" && it.id === __CRY.rio && S.levelId === "rio" && !__RM.done(S, "rio")) { __rmNight(S); return } } catch (e) { console.warn("[mare] cristal", e) }
+    try { if (it?.type === "quest" && it.id === __CRY.rio && S.levelId === "rio") { __rmNight(S); return }   /* p216.378: também ao refazer a fase pela Guardiã (antes, com o rio já concluído, o cristal não abria nada e o herói ficava preso) */ } catch (e) { console.warn("[mare] cristal", e) }
     return H0.apply(this, arguments) } }
 /* ── 8. gancho da cena: pinta a Maré, correnteza, gatilho da arena; atalho se o herói já pegou o cristal ── */
 { const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments);
     try { if (this.level?.id === "rio2") __rmSetup(this);
-      else if (this.level?.id === "rio" && __RM.flag(this) && !__RM.done(this, "rio") && !(this.scene.settings.data || {}).noMare)
+      else if (this.level?.id === "rio" && __RM.flag(this) && !(this.scene.settings.data || {}).noMare)
         this.time.delayedCall(400, () => this.scene.isActive() && __goLevel(this, "rio2", {})) } catch (e) { console.warn("[mare] create", e) }
     return r } }
 { const U0 = Sd.prototype.update;

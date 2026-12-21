@@ -106,7 +106,7 @@ function __msSetup(S) {
   __MS.banner(S, __MS.L3("MANSÃO ABANDONADA", "ABANDONED MANSION", "MANSIÓN ABANDONADA"), "#d8c8ff");
 }
 function __msFlash(S) {
-  const R = S.__ms; if (!R) return;
+  const R = S.__ms; if (!R) return; try { S.events.emit("ms:flash") } catch (e) {}
   for (const g of R.wins) S.tweens.add({ targets: g, alpha: { from: .75, to: 0 }, duration: 380, ease: "Quad.easeOut" });
   try { const C = S.__lz?.C; if (C) { const d0 = C.d; C.d = Math.max(.25, d0 - .12); S.time.delayedCall(140, () => { if (S.__lz?.C) S.__lz.C.d = d0 }) } } catch (e) {}
 }

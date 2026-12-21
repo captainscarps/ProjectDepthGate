@@ -4,7 +4,7 @@
      causa dano a cada 0,35 s por 3 s; no fim implode numa explosão maior.
    • NECROMANTE, nível 5 — ERGUER OS MORTOS: levanta o inimigo morto mais recente (até 10 s, perto do herói) como aliado
      morto-vivo (verde). Luta ao lado do herói até ser morto pelos inimigos. Até 2 ao mesmo tempo.
-   • NECROMANTE, nível 10 — GOLEM DE OSSOS: usa os ossos de um inimigo ELITE morto (até 20 s, perto do herói) para erguer
+   • NECROMANTE, nível 10 — GOLEM DE OSSOS: usa os ossos de QUALQUER inimigo morto (até 20 s, perto do herói; p216.378: antes só elite) para erguer
      um Golem de Ossos aliado, grande e resistente, até ser destruído. Um por vez.
    Sem corpo por perto a habilidade não gasta recurso nem entra em recarga. Ícones: scripts/gerar_icones_magia_necro.py. */
 const __HNX = { MAGE: { 5: "MG_VORTEX" }, NECROMANCER: { 5: "NC_RAISE", 10: "NC_GOLEM" } };
@@ -17,7 +17,7 @@ for (const [id, o, n, d] of [
     ["O inimigo morto mais recente volta como seu aliado e luta até ser morto (até 2); recarga 10 s", "The most recently slain enemy rises as your ally and fights until killed (up to 2); cooldown 10 s", "El enemigo muerto más reciente se alza como tu aliado y lucha hasta morir (hasta 2); recarga 10 s"]],
   ["NC_GOLEM", { type: "gx-golem", damageType: "magical", cost: 40, cooldown: 25, damageMult: 1, sound: "sfx-cast-charge", tint: 12611839 },
     ["Golem de Ossos", "Bone Golem", "Gólem de Huesos"],
-    ["Com os ossos de um inimigo ELITE morto, ergue um Golem de Ossos aliado que luta até ser destruído; recarga 25 s", "With the bones of a slain ELITE enemy, raises an allied Bone Golem that fights until destroyed; cooldown 25 s", "Con los huesos de un enemigo ÉLITE muerto, alza un Gólem de Huesos aliado que lucha hasta ser destruido; recarga 25 s"]]
+    ["Com os ossos de qualquer inimigo morto, ergue um Golem de Ossos aliado que luta até ser destruído; recarga 25 s", "With the bones of any slain enemy, raises an allied Bone Golem that fights until destroyed; cooldown 25 s", "Con los huesos de cualquier enemigo muerto, alza un Gólem de Huesos aliado que lucha hasta ser destruido; recarga 25 s"]]
 ]) {
   Ye[id] = { id, ...o, icon: "ix-" + id, get name() { return __etL(n) }, get desc() { return __etL(d) } };
   _s[`abn.${id}`] = n[1]; Io[`abn.${id}`] = n[2]; _s[`abd.${id}`] = d[1]; Io[`abd.${id}`] = d[2];
@@ -162,8 +162,8 @@ function __hnFind(S, elite, maxAge, range) { const P = S.player, now = S.time.no
   for (let i = L.length - 1; i >= 0; i--) { const c = L[i]; if (now - c.t > maxAge) continue; if (elite && !c.elite) continue; if (Math.hypot(c.x - P.x, c.y - P.y) > range) continue; return i }
   return -1 }
 function __hnRaise(Y, d, golem) {
-  const S = Y.scene, P = S.player, i = __hnFind(S, golem, golem ? 20000 : 10000, golem ? 240 : 220);
-  if (i < 0) { S.effects.floatText(P.x, P.y - 26, golem ? __L3("Nenhum elite morto por perto", "No slain elite nearby", "Ningún élite muerto cerca") : __L3("Nenhum morto recente por perto", "No recent dead nearby", "Ningún muerto reciente cerca"), "#9fe8b0", 9); __hnRefund(Y, d); return !1 }
+  const S = Y.scene, P = S.player, i = __hnFind(S, !1, golem ? 20000 : 10000, golem ? 240 : 220);   // p216.378: o golem aceita qualquer corpo, não só elite
+  if (i < 0) { S.effects.floatText(P.x, P.y - 26, golem ? __L3("Nenhum corpo por perto", "No corpse nearby", "Ningún cuerpo cerca") : __L3("Nenhum morto recente por perto", "No recent dead nearby", "Ningún muerto reciente cerca"), "#9fe8b0", 9); __hnRefund(Y, d); return !1 }
   const c = __hnCorpses(S).splice(i, 1)[0], col = golem ? 0xc490ff : 0x7dffa8, mag = Math.max(1, S.stats.total.magicDamage ?? 1);
   S.minions = (S.minions ?? []).filter(m => m.active && !m.dead);
   const mine = S.minions.filter(m => m.__hnKind === (golem ? "golem" : "raise"));

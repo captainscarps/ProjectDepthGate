@@ -2,6 +2,21 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.378",
+   "data": "21/12/2026",
+   "titulo": "Mansão assombrada de verdade",
+   "linhas": [
+    "A mansão agora é escura e azulada: velas iluminam o ambiente, as janelas jogam luar no chão e os raios acendem tudo por um instante.",
+    "De vez em quando a luz pisca e cai. No escuro, olhos vermelhos aparecem e Sombras atacam. Quando a luz volta, elas somem.",
+    "Os mezaninos do Grande Hall podem ser visitados: suba pela escada e abra o baú.",
+    "Ao refazer as Ilhas pela Guardiã, o cristal agora leva à Maré do Cthulhu e a fase termina normalmente.",
+    "Lojas: textos mais legíveis, rostos inteiros e dá para arrastar a prateleira com o dedo ou tocar nas setas.",
+    "O mercador das masmorras ganhou o menu novo, com letras maiores e leitura mais clara, e dá para navegar por teclado, controle e toque.",
+    "O Golem de Ossos agora olha para o lado certo ao andar e atacar, e o Necromante pode levantá-lo de qualquer corpo, não só de elites.",
+    "Cthulhu redesenhado, maior e mais detalhado."
+   ]
+  },
+  {
    "v": "p216.377",
    "data": "20/12/2026",
    "titulo": "Ferreiro e Vendedor com visual medieval",

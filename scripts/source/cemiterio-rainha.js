@@ -47,3 +47,8 @@ try { const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), N 
     const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
       try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("enemy-necro-shade-v2") || L.spritesheet("enemy-necro-shade-v2", "assets/pixel-art/enemies/v2/enemy-necro-shade.png", { frameWidth: 128, frameHeight: 128 }); L.setPath(op) } catch (e) {}
       return r } } } catch (e) { console.warn("[sombra]", e) }
+
+/* p216.378: a folha do Golem de Ossos nasce virada para a ESQUERDA (punho e rosto à esquerda). O jogo espelha quando o alvo está
+   à esquerda (setFlipX(alvo.x < x)), o que fazia o golem andar e atacar "de costas". Para esse sprite o espelho é invertido. */
+try { const SP = j.GameObjects.Sprite.prototype, F0 = SP.setFlipX;
+  if (!SP.__golemFlip) { SP.__golemFlip = 1; SP.setFlipX = function (v) { return F0.call(this, this.texture?.key === "enemy-bone-golem-v2" ? !v : v) } } } catch (e) { console.warn("[golem flip]", e) }

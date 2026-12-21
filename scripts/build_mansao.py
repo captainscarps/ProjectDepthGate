@@ -309,7 +309,7 @@ P(hl, "armario_vidro", 22.2, 15.6, bw=88); P(hl, "armadura", 25.4, 15.6, bw=22);
 P(hl, "sofa_roxo", 3.2, 20.6, bw=92); P(hl, "sofa_verde", 26.8, 20.6, bw=92); P(hl, "mesa_lateral", 3.2, 23.2, bw=28, bh=12); P(hl, "vela_ouro", 3.2, 22.3, nc=True, light=CAND)
 P(hl, "mesa_lateral", 26.8, 23.2, bw=28, bh=12); P(hl, "vela_prata", 26.8, 22.3, nc=True, light=CAND)
 P(hl, "castical_ouro", 8.0, 29.6, bw=18, light=CAND); P(hl, "castical_ouro", 22.0, 29.6, bw=18, light=CAND)
-P(hl, "planta_verde", 2.0, 30.6, bw=26); P(hl, "planta_roxa", 28.0, 30.6, bw=26); P(hl, "estatua_azul", 15.0, 30.2, bw=24)
+P(hl, "planta_verde", 0.9, 30.6, bw=26); P(hl, "planta_roxa", 29.1, 30.6, bw=26); P(hl, "estatua_azul", 15.0, 30.2, bw=24)
 # ── Biblioteca (28x22): 2 estantes grandes + 1 média (a secreta), janelas com cortinas, 2 mesas de leitura com cadeiras ──
 b = "biblioteca"
 rug(b, 5, 9, 18, 8)
@@ -379,6 +379,27 @@ for kind, closed, half in (("wood", (0, 236, 32, 272), ((32, 236, 44, 272), (52,
 # ───────────────────────── portas / estruturas interativas ─────────────────────────
 def C(rid, rx, ry): r = R[rid]; return (r["x"] + rx) * T, (r["y"] + ry) * T
 # ───────────────────────── mezaninos (por cima do herói) ─────────────────────────
+# ── peças do pack para a balaustrada e a escada ──
+def _pk(x0, y0, x1, y1): return up(TS.crop((x0, y0, x1, y1)))
+_POST = _pk(48, 39, 56, 64)                                 # pilar com bola (8x25 -> 16x50)
+_SEC = TS.crop((56, 39, 88, 64))                            # trecho entre pilares: conexões, trilhos e um balaústre
+_POLE = _pk(27, 118, 32, 134)                               # corrimão vertical (5x16 -> 10x32)
+_STEP = _pk(272, 96, 288, 112)                              # degrau de carpete vermelho (2 degraus por tile)
+def BAL_POST(im, cx, ybase): im.alpha_composite(_POST, (int(cx - 8), int(ybase - _POST.height)))
+def BAL_RUN(im, x0, x1, ybase):
+    """balaustrada horizontal entre x0 e x1: pilares nas pontas e, no meio, trilhos (coluna do pack repetida) com balaústres do pack."""
+    BAL_POST(im, x0 + 8, ybase); BAL_POST(im, x1 - 8, ybase)
+    xs, xe = x0 + 16, x1 - 16
+    if xe <= xs: return
+    n = (xe - xs) // 2; sec = Image.new("RGBA", (n, 25), (0, 0, 0, 0))
+    left, right, mid, bal = _SEC.crop((0, 0, 4, 25)), _SEC.crop((28, 0, 32, 25)), _SEC.crop((6, 0, 12, 25)), _SEC.crop((12, 0, 20, 25))
+    sec.alpha_composite(left, (0, 0)); sec.alpha_composite(right, (n - 4, 0))
+    for xx in range(4, n - 4, 6): sec.alpha_composite(mid.crop((0, 0, min(6, n - 4 - xx), 25)), (xx, 0))
+    nb = max(1, round((n - 8) / 22))
+    for k in range(nb): sec.alpha_composite(bal, (int(4 + (n - 8) * (k + .5) / nb - 4), 0))
+    im.alpha_composite(up(sec), (xs, int(ybase - 50)))
+def POLE_V(im, cx, y0, y1):
+    for yy in range(int(y0), int(y1), 32): im.alpha_composite(_POLE.crop((0, 0, 10, min(32, int(y1) - yy))), (int(cx - 5), yy))
 SLABS = []
 def slab(name, x, y, w, h, side):
     """sacada: piso de carpete + corrimão, desenhada por cima; vive no tile (x,y,w,h)."""
@@ -386,21 +407,29 @@ def slab(name, x, y, w, h, side):
     for cy in range(h):
         for cx in range(w): im.alpha_composite(tile(*rnd.choice([(208, 64), (224, 64)])), (cx * T, cy * T + 40))
     dd.rectangle([0, 0, w * T - 1, 40], fill=(66, 40, 36, 255)); dd.rectangle([0, 34, w * T - 1, 40], fill=(120, 76, 60, 255))
-    ex = [0, w * T - 6] if side == "W" else [0, w * T - 6]
-    inner = w * T - 8 if side == "W" else 2
-    dd.rectangle([inner, 36, inner + 6, h * T + 40], fill=(140, 92, 70, 255))                 # corrimão interno (lado do salão)
-    for by in range(46, h * T + 40, 14): dd.rectangle([inner - 1 if side == "W" else inner + 1, by, inner + 7, by + 5], fill=(190, 132, 98, 255))
-    dd.rectangle([0, h * T + 28, w * T - 1, h * T + 40], fill=(120, 76, 60, 255)); dd.rectangle([0, h * T + 38, w * T - 1, h * T + 40], fill=(50, 28, 28, 255))   # frente da sacada
+    # balaustrada e escada com as PEÇAS DO PACK (TilesetV2): pilar com bola, trecho de balaústres e corrimão de escada
+    IH = h * T + 40; sxl = w * T // 2 - 48; sxr = sxl + 96                      # vão da escada (3 tiles) centrado na frente do mezanino
+    BAL_RUN(im, 0, sxl, IH - 4); BAL_RUN(im, sxr, w * T, IH - 4)                # frente: dois trechos, aberta na escada
+    xin = (w * T - 14) if side == "W" else 4                                      # lado de dentro (voltado ao salão): corrimão de pilares e barras
+    POLE_V(im, xin + 2, 78, IH - 30); BAL_POST(im, xin - 3, 78); BAL_POST(im, xin - 3, IH - 4)
     # sombra projetada para dentro
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(sh); sd.rectangle([0, h * T + 40 - 10, w * T, h * T + 40], fill=(0, 0, 0, 90))
     im.alpha_composite(sh)
     im.save(os.path.join(OUT, f"mb-slab-{name}.png")); SLABS.append(dict(name=name, x=x * T, y=y * T - 40, w=w * T, h=h * T + 40, rect=[x * T, y * T, w * T, h * T], side=side))
 SLAB_Y = LOWER_Y + 1
 slab("W", HX, SLAB_Y, 7, 11, "W"); slab("E", HX + 30 - 7, SLAB_Y, 7, 11, "E")
+for _sx in (HX, HX + 30 - 7):                                                    # escadas de carpete (peça do pack) descendo do mezanino para o térreo
+    x0 = _sx * T + (7 * T // 2 - 48); y0 = (SLAB_Y + 11) * T
+    for ty in range(4):
+        for tx in range(3): world.alpha_composite(_STEP, (x0 + tx * T, y0 + ty * T))
+    for yy in range(y0, y0 + 4 * T, 4):                                           # sombra suave nos degraus mais baixos
+        a_ = int(70 * (yy - y0) / (4 * T)); ImageDraw.Draw(world).line([(x0, yy), (x0 + 3 * T - 1, yy)], fill=(0, 0, 0, a_ // 3))
+    for xr in (x0 - 8, x0 + 3 * T + 8):
+        POLE_V(world, xr, y0 - 8, y0 + 4 * T - 6); BAL_POST(world, xr, y0 + 4 * T + 4)
 # colunas que sustentam as sacadas (sólidas no nível de baixo)
 PILLARS = []
 for (px_, py_) in ((HX + 6.5, SLAB_Y + 11.2), (HX + 30 - 6.5, SLAB_Y + 11.2), (HX + 6.5, SLAB_Y + 5.4), (HX + 30 - 6.5, SLAB_Y + 5.4)):
-    PILLARS.append([int(px_ * T), int(py_ * T)])
+    pass   # p216.378: sem colunas de madeira — a balaustrada e a escada do pack sustentam o mezanino
 # ───────────────────────── exportação ─────────────────────────
 os.makedirs(OUT, exist_ok=True)
 CH = 512; cols, rows = math.ceil(PW / CH), math.ceil(PH / CH); saved = []

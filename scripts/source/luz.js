@@ -160,7 +160,7 @@ function __lzSetup(S) {
     if ((L.scanT -= dtMs) <= 0) { L.scanT = Q() >= 2 ? 150 : 300; scan() }
     const v = cam.worldView, sx = W / v.width, sy = H / v.height;
     rt.setPosition(cam.width / 2, cam.height / 2).setDisplaySize(cam.width / cam.zoom, cam.height / cam.zoom);
-    ctx.globalCompositeOperation = "copy"; ctx.globalAlpha = C.d; ctx.fillStyle = fillCss; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "copy"; ctx.globalAlpha = Math.min(.98, C.d + (.98 - C.d) * (L.out || 0)); ctx.fillStyle = fillCss; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = "destination-out";
     L.flick += dtMs;
     const hole = (x, y, r, a) => {
@@ -175,9 +175,10 @@ function __lzSetup(S) {
       let x = o.x, y = o.y;
       if (h.emit) { const p = o.alive[0]; if (!p) continue; x = p.x + (o.x || 0); y = p.y + (o.y || 0) }
       const ff = h.hot ? 1 + Math.sin(L.flick * .013 + x) * .06 : 1;
-      hole(x, y, h.r * ff, h.hot ? .95 : .7);
+      hole(x, y, h.r * ff, (h.hot ? .95 : .7) * (1 - (L.out || 0)));
     }
-    hole(S.player.x, S.player.y + 2, C.r * fl, 1);     // a tocha do herói
+    hole(S.player.x, S.player.y + 2, C.r * fl * (1 - .42 * (L.out || 0)), 1);     // a tocha do herói (p216.378: encolhe nos apagões)
+    if (L.extra) { try { L.extra(hole, L.out || 0, v) } catch (e) { L.extra = null } }     // p216.378: luzes extras da fase (velas e luar da mansão)
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
     ctex.refresh();
     heroGlow.setPosition(S.player.x, S.player.y).setScale(C.r * 1.3 / 64 * fl);

@@ -11,7 +11,7 @@ def rep(old, new):
     n = s.count(old); assert n == 1, f"esperava 1 ocorrência, achei {n}: {old[:90]!r}"
     s = s.replace(old, new)
 DEF = ('Yt.CTHULHU||(Yt.CTHULHU={...Yt.LAVA_GOLEM,name:"Cthulhu",subtitle:"O Sonho que Espera no Abismo",texture:"boss-cthulhu",'
- 'scale:1.3,bodySize:76,maxHp:170,contactDamage:3,speed:58,xp:2600,gold:{min:320,max:520},attackCooldownMs:1250,'
+ 'scale:1.55,bodySize:98,maxHp:170,contactDamage:3,speed:58,xp:2600,gold:{min:320,max:520},attackCooldownMs:1250,'
  'attacks:{SLAM:{damage:4,range:104,width:120,telegraphMs:620,recoverMs:520},CLAW:{damage:4,range:92,width:140,maxDist:140,telegraphMs:520,recoverMs:440},'
  'ROCKS:{damage:3,radius:56,count:4,spacing:84,staggerMs:220,telegraphMs:720,recoverMs:700},TAIL_SWEEP:{damage:4,radius:160,maxDist:180,telegraphMs:700,recoverMs:560},'
  'ROAR:{damage:2,radius:240,maxDist:270,telegraphMs:620,recoverMs:500,knockback:3},SHOCKWAVE:{damage:4,radius:200,telegraphMs:900,recoverMs:700},'

@@ -255,7 +255,7 @@ function __ljItemEntry(S, it, price, eq, extra = {}) {
   const UIs = this.ui, G = this.gs?.(); if (!G?.inventory || this.__ljOld) return SH.apply(this, arguments);
   this.built || this.build(); this.merchant = m; this.stock = this.buildStock(m); this.open = !0; this.root.setVisible(!1); UIs.game.events.emit("ui:inventory", !0);
   const self = this, eqOf = it => it.slot ? G.inventory.equipment?.[it.slot] : null;
-  this.__lj = __lojaAbrir(UIs, { title: __ljL("MERCADOR", "MERCHANT", "MERCADER"), sub: W("shop.quote"), cats: Object.entries(__LJ_CATS()).map(([id, [label, ic]]) => ({ id, label, ic })),
+  this.__lj = __lojaAbrir(UIs, { med: 1, dgn: 1, medMsg: 1, medNoLines: 1, medPor: { tex: "merchant-npc", frame: 0, crop: [40, 47, 40, 28] }, medName: String(W("hub.vendor")).toUpperCase(), medTitle: __ljL("MERCADOR", "MERCHANT", "MERCADER"), title: __ljL("MERCADOR", "MERCHANT", "MERCADER"), sub: W("shop.quote"), cats: Object.entries(__LJ_CATS()).map(([id, [label, ic]]) => ({ id, label, ic })),
     money: () => ({ n: G.stats.gold, ic: "lj-i-moeda" }),
     buy: { list: () => (self.stock || []).map(it => __ljItemEntry(G, it, is(it), eqOf(it), { q: 1 })) },
     sell: { list: () => G.inventory.items.filter(q => q && q.type !== "quest").map(it => { const forge = window.__isForgeItem?.(it); return __ljItemEntry(G, it, forge ? "" : wa(it), eqOf(it), { sell: 1, tag: forge ? "—" : "", lock: forge ? __ljL("A forja não compra de volta.", "The forge piece can't be sold.", "La pieza de forja no se vende.") : null }) }) },
@@ -303,7 +303,7 @@ const __ljAct = (buyFn, sell) => (e, q, tab) => tab === "sell" ? sell.act(e, q) 
 Fl.prototype.__hsOpen = function () {
   if (this.panel) return; const S = this, END = !this.fromForest, sell = __ljHubSell(S);
   const ks = END ? __HBK : ["c", ...__HBK];
-  __lojaAbrir(S, { hub: 1, med: 1, medTitle: "BOTICA DA SARAH", medName: "SARAH", title: "SARAH", sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
+  __lojaAbrir(S, { hub: 1, med: 1, medTitle: __ljL("HERBALISTA", "HERBALIST", "HERBOLARIA"), medName: "SARAH", title: "SARAH", sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
     cats: [{ id: "con", label: __ljL("Poções", "Potions", "Pociones"), ic: "lj-i-pocoes" }, ...Object.entries(__LJ_CATS()).filter(([k]) => k !== "con").map(([id, [label, ic]]) => ({ id, label, ic }))],
     money: () => { const B = __ljHubBank(S); return { n: B?.n() ?? 0, ic: B?.ic || "lj-i-moeda" } },
     buy: { list: () => { const H = S.__hbStore(); return ks.map(k => { const room = k === "c" ? Math.max(0, (H?.max ?? 0) - (H?.run ?? 0)) : 99, own = k === "c" ? H?.run ?? 0 : H?.h?.[k] ?? 0;
