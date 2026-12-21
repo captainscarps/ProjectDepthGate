@@ -359,7 +359,7 @@ function __ljPetAct(S, e) {
 }
 function __ljVendor(S, ids, cat0) {
   const sell = __ljHubSell(S), hasPets = typeof __PETS !== "undefined";
-  __lojaAbrir(S, { hub: 1, cat0, title: W("hub.vendor") !== "hub.vendor" ? String(W("hub.vendor")).toUpperCase() : __ljL("VENDEDOR", "MERCHANT", "VENDEDOR"),
+  __lojaAbrir(S, { hub: 1, med: 1, medMsg: 1, medNoLines: 1, medPor: { tex: "merchant-npc", frame: 0, crop: [40, 47, 40, 28] }, medName: String(W("hub.vendor")).toUpperCase(), medHello: ["Fortuna e suprimentos. O que vai ser?", "Fortune and supplies. What will it be?", "Fortuna y suministros. ¿Qué será?"], cat0, title: W("hub.vendor") !== "hub.vendor" ? String(W("hub.vendor")).toUpperCase() : __ljL("VENDEDOR", "MERCHANT", "VENDEDOR"),
     sub: S.fromForest ? __ljL("Ouro da sua campanha, mercadoria da boa.", "Your campaign gold, fine goods.", "Oro de tu campaña, buena mercancía.") : W("hub.vendorQuote"),
     cats: [{ id: "upg", label: __ljL("Melhorias", "Upgrades", "Mejoras"), ic: "lj-i-melhorias" }, ...(hasPets ? [{ id: "pet", label: __ljL("Pets", "Pets", "Mascotas"), ic: "lj-i-pets" }] : []),
       ...Object.entries(__LJ_CATS()).map(([id, [label, ic]]) => ({ id, label, ic }))],
@@ -394,7 +394,9 @@ Fl.prototype.__petShop = function () { if (this.panel) return; const a = this.__
   const tabs = [];
   !D.isCamp && tabs.push({ label: __ljL("Consertar", "Repair", "Reparar"), ic: "lj-i-cobalto", fn: () => S.__forgeRepairPanel(D.slot, [...D.weaponsList, ...D.armorsList, ...D.encList.filter(e => !e.special && !e.locked)], D.getCoins, D.setCoins) });
   tabs.push({ label: __ljL("Melhorias", "Upgrades", "Mejoras"), ic: "lj-i-melhorias", fn: () => S.openBlacksmith() });
-  __lojaAbrir(S, { hub: 1, cat0: mode === "arm" ? "def" : mode === "enc" ? "enc" : "all", title: __ljL("FORJA ANCESTRAL", "ANCIENT FORGE", "FORJA ANCESTRAL"),
+  __lojaAbrir(S, { hub: 1, med: 1, medMsg: 1, medNoLines: 1, medPor: "ferreiro", medName: __ljL("FERREIRO", "BLACKSMITH", "HERRERO"), medHello: ["Aço bom pede fogo paciente. Em que posso ajudar?", "Good steel needs patient fire. How can I help?", "El buen acero pide fuego paciente. ¿En qué te ayudo?"],
+    medPrev: e => e.cat === "def" && e.wp && !e.wp.locked ? e.wp.id : null, medEq: () => { try { if (D.isCamp) { const c = __cData(S); return { ...(c?.d?.player?.equipment || {}) } } const r = Nn(D.slot); return r.ok ? { ...(r.data.player?.equipment || {}) } : {} } catch (er) { return {} } },
+    cat0: mode === "arm" ? "def" : mode === "enc" ? "enc" : "all", title: __ljL("FORJA ANCESTRAL", "ANCIENT FORGE", "FORJA ANCESTRAL"),
     sub: __ljL("Forjadas em Pedra Cobalto, das Cavernas Dorf.", "Forged from Cobalt Stone, from the Dorf Caves.", "Forjadas en Piedra Cobalto de las Cavernas Dorf."),
     buyLabel: __ljL("Forjar", "Forge", "Forjar"), tabs,
     cats: [{ id: "arm", label: __ljL("Armas", "Weapons", "Armas"), ic: "lj-i-armas" }, ...(D.armorsList.length ? [{ id: "def", label: __ljL("Armaduras", "Armor", "Armaduras"), ic: "lj-i-armaduras" }] : []),

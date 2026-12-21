@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.377",
+   "data": "20/12/2026",
+   "titulo": "Ferreiro e Vendedor com visual medieval",
+   "linhas": [
+    "A Forja Ancestral e o Vendedor ganharam o mesmo visual da botica da Sarah, com o rosto de quem atende.",
+    "No ferreiro, ao escolher uma armadura, seu herói aparece vestindo a peça antes de você forjar.",
+    "Categorias viraram filtros no topo da prateleira, e o controle navega tudo com o direcional."
+   ]
+  },
+  {
    "v": "p216.376",
    "data": "20/12/2026",
    "titulo": "Nova loja da Sarah",
