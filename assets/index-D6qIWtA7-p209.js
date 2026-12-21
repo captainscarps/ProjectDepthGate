@@ -33412,6 +33412,7 @@ function __ljIcon(S, it) {   // [textura, quadro] do ícone de um item do jogo (
 }
 /* ── o painel ── */
 function __lojaAbrir(S, C) {
+  if (C.med && typeof __lojaMed === "function") { try { return __lojaMed(S, C) } catch (e) { console.warn("[loja-med]", e) } }
   const HUB = !!C.hub, W0 = 600, H0 = 336, PX = Math.round(_ / 2 - W0 / 2), PY = Math.round((st - H0) / 2);
   const o = HUB ? S.add.container(S.__ox || 0, S.__oy || 0).setDepth(9800).setScrollFactor(0).setScale(S.__us || 1) : S.add.container(0, 0).setDepth(730);
   const add = (...a) => { for (const x of a) { HUB && x.setScrollFactor?.(0); o.add(x) } return a[0] };   // na masmorra a câmera da interface já cuida (sem fixar)
@@ -33669,7 +33670,7 @@ const __ljAct = (buyFn, sell) => (e, q, tab) => tab === "sell" ? sell.act(e, q) 
 Fl.prototype.__hsOpen = function () {
   if (this.panel) return; const S = this, END = !this.fromForest, sell = __ljHubSell(S);
   const ks = END ? __HBK : ["c", ...__HBK];
-  __lojaAbrir(S, { hub: 1, title: "SARAH", sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
+  __lojaAbrir(S, { hub: 1, med: 1, medTitle: "BOTICA DA SARAH", medName: "SARAH", title: "SARAH", sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
     cats: [{ id: "con", label: __ljL("Poções", "Potions", "Pociones"), ic: "lj-i-pocoes" }, ...Object.entries(__LJ_CATS()).filter(([k]) => k !== "con").map(([id, [label, ic]]) => ({ id, label, ic }))],
     money: () => { const B = __ljHubBank(S); return { n: B?.n() ?? 0, ic: B?.ic || "lj-i-moeda" } },
     buy: { list: () => { const H = S.__hbStore(); return ks.map(k => { const room = k === "c" ? Math.max(0, (H?.max ?? 0) - (H?.run ?? 0)) : 99, own = k === "c" ? H?.run ?? 0 : H?.h?.[k] ?? 0;
@@ -36597,3 +36598,190 @@ try { window.__msDbg = { MS: __MS, setup: __msSetup, warp: __msWarp, boss: __msB
   };
 }
 /*__SARAH__*/
+/*__LOJAMED__*/
+/* ══ Loja medieval (p216.376) ═══════════════════════════════════════════════════════════════════════════════
+   Visual novo para as lojas do Refúgio (por enquanto, a botica da Sarah): moldura de carvalho e ferro, cartas de
+   pergaminho numa prateleira que desliza, pergaminho de detalhes, botão de madeira com lacre e a placa de pedra com o
+   rosto do vendedor, que fala e muda de expressão. Peças: assets/pixel-art/ui/loja-med/ (PixelLab; scripts/gerar_loja_med.py
+   → build_loja_med.py). Usa a mesma configuração do painel antigo (C.buy / C.sell / C.act / C.money), chamado por
+   __lojaAbrir quando C.med está ligado. Controle: o foco é o __fn do Refúgio (setas/D-pad/analógico, ENTER/A, ESC/B,
+   Q-E/LB-RB para as abas); o mouse clica e rola com a roda. Tudo é desenhado numa grade de 384×216 e ampliado. ══ */
+const __LM_PC = ["moldura", "carta", "carta-sel", "detalhe", "botao", "placa", "fala", "lacre", "i-vida", "i-escudo", "i-furia", "i-arcana"];
+{ const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
+  for (const n of __LM_PC) this.textures.exists("lm-" + n) || L.image("lm-" + n, `assets/pixel-art/ui/loja-med/${n}.png`);
+  L.setPath(op) } catch (e) {} return r } }
+const __LM_IC = { p: "lm-i-vida", v: "lm-i-escudo", d: "lm-i-furia", a: "lm-i-arcana" };
+const __LM_INK = "#34221a", __LM_GOLD = "#ecc460", __LM_PX = "PixelifySans, Georgia, serif";
+function __lojaMed(S, C) {
+  const __fit = (t, w) => { let f = parseInt(t.style.fontSize) || 8; t.setFontSize(f + "px"); while (t.width > w && f > 5) { f--; t.setFontSize(f + "px") } };
+  const L3 = __ljL, K = Math.min(_ / 384, st / 216), U = 384 * K, V = 216 * K, RES = Math.max(2, Math.ceil(K * (S.__us || 1) * 1.6));
+  const o = S.add.container(S.__ox || 0, S.__oy || 0).setDepth(9800).setScrollFactor(0).setScale(S.__us || 1);
+  const u = S.add.container((_ - U) / 2, (st - V) / 2).setScale(K); o.add(u);
+  const add = x => { u.add(x); return x };
+  const T = (x, y, s, sz = 8, col = __LM_INK, ex = {}) => add(S.add.text(x, y, s, { fontFamily: __LM_PX, fontSize: sz + "px", color: col, ...ex }).setResolution(RES));
+  const IM = (x, y, k, f) => add(S.add.image(x, y, S.textures.exists(k) ? k : "__DEFAULT", f));
+  const NS = (x, y, k, w, h, b) => { let n; try { n = S.add.nineslice(x, y, k, void 0, w, h, b, b, b, b).setOrigin(0) } catch (e) { n = S.add.image(x, y, k).setOrigin(0).setDisplaySize(w, h) } return add(n) };
+  const sfx = n => { try { S.game.audioEngine?.sfx?.(n) } catch (e) {} };
+  const N0 = 4, CX = j => 22 + j * 60, CY = 54, CW = 54, CH = 66;
+  const L = window.__ljLast = { o, C, tab: "buy", sel: 0, off: 0, q: 1, zone: "grid", zi: 0, ask: null, open: !0, shown: null };
+  const bg = add(S.add.rectangle(192, 108, 384 * 3, 216 * 3, 0x0a0604, .74).setInteractive());
+  // ── moldura, placa, dinheiro, abas, fechar ──
+  const mol = NS(8, 24, "lm-moldura", 262, 122, 20);
+  const plc = IM(72, -16, "lm-placa").setOrigin(0); const pTx = T(72 + 69, 13, C.medTitle || String(C.title || ""), 10, __LM_GOLD).setOrigin(.5, 0);
+  const mny = NS(4, 4, "lm-botao", 62, 20, 10); const mIc = IM(16, 14, "lj-i-moeda").setDisplaySize(9, 9), mTx = T(60, 7, "0", 9, __LM_GOLD).setOrigin(1, 0);
+  const tabs = [];
+  const mkTab = (id, lbl, x) => { const bgp = NS(x, 3, "lm-botao", 46, 20, 10), t = T(x + 23, 6, lbl, 9, "#8a7a5a").setOrigin(.5, 0), z = add(S.add.zone(x, 3, 46, 20).setOrigin(0).setInteractive({ useHandCursor: !0 }));
+    z.on("pointerdown", () => L.setTab(id)); const t0 = { id, bgp, t, z }; tabs.push(t0); return t0 };
+  mkTab("buy", C.buyLabel || L3("Comprar", "Buy", "Comprar"), 206); C.sell && mkTab("sell", L3("Vender", "Sell", "Vender"), 254);
+  const xB = add(S.add.zone(304, 4, 18, 18).setOrigin(0).setInteractive({ useHandCursor: !0 })); const xBg = NS(304, 4, "lm-botao", 18, 18, 8), xT = T(313, 6, "✕", 9, __LM_GOLD).setOrigin(.5, 0);
+  xB.on("pointerdown", () => L.close());
+  // ── pergaminho de detalhes ──
+  const scr = NS(274, 22, "lm-detalhe", 108, 126, 12), X = 292;
+  const dNm = T(X, 35, "", 9), dLn = add(S.add.rectangle(X, 47, 74, 1, 0x785a37).setOrigin(0));
+  const dBox = IM(X + 11, 62, "lm-carta").setDisplaySize(22, 26), dIc = IM(X + 11, 62, "lm-i-vida"), dTp = T(X + 26, 49, "", 7, "#6b4a2a"), dSt = T(X + 26, 58, "", 7, "#2f5a2a", { wordWrap: { width: 52 } });
+  const dDs = T(X, 75, "", 7, __LM_INK, { wordWrap: { width: 84 }, lineSpacing: 0 });
+  const qLb = T(X, 93, L3("Qtd.", "Qty", "Cant."), 7), qTx = T(X + 46, 90, "1", 9).setOrigin(.5, 0);
+  const mB = add(S.add.zone(X + 26, 89, 12, 12).setOrigin(0).setInteractive({ useHandCursor: !0 })), mBt = T(X + 32, 89, "−", 10, "#5a3a1a").setOrigin(.5, 0);
+  const pB = add(S.add.zone(X + 52, 89, 12, 12).setOrigin(0).setInteractive({ useHandCursor: !0 })), pBt = T(X + 58, 89, "+", 10, "#5a3a1a").setOrigin(.5, 0);
+  const tLb = T(X, 105, L3("Total", "Total", "Total"), 7), tIc = IM(X + 40, 110, "lj-i-moeda").setDisplaySize(8, 8), tTx = T(X + 46, 103, "", 9);
+  const bBg = NS(X - 4, 116, "lm-botao", 76, 26, 10), bTx = T(X + 34, 123, "", 9, __LM_GOLD).setOrigin(.5, 0), bZ = add(S.add.zone(X - 4, 116, 76, 26).setOrigin(0).setInteractive({ useHandCursor: !0 }));
+  const seal = IM(365, 121, "lm-lacre").setOrigin(.5);
+  mB.on("pointerdown", () => L.setQ(L.q - 1)); pB.on("pointerdown", () => L.setQ(L.q + 1)); bZ.on("pointerdown", () => L.ok());
+  bZ.on("pointerover", () => bBg.setTint(0xfff0c0)); bZ.on("pointerout", () => bBg.clearTint());
+  // ── placa de fala com o rosto ──
+  NS(6, 154, "lm-fala", 372, 56, 14);
+  add(S.add.rectangle(18, 164, 58, 40, 0x18100a).setOrigin(0).setStrokeStyle(1, 0xc9a24a));
+  const por = IM(0, 0, "herborista-p-talk").setOrigin(0).setScale(.5); por.setCrop(10, 2, 108, 80); const PX0 = 19 - 10 * .5, PY0 = 165 - 2 * .5; por.setPosition(PX0, PY0);
+  const pnm = T(86, 165, C.medName || "SARAH", 9, __LM_GOLD), pTxt = T(86, 177, "", 8, "#ece2cc", { wordWrap: { width: 280 }, lineSpacing: 2 });
+  const hint = T(192, 211, "", 6, "#c8b48a").setOrigin(.5, 0);
+  const arL = T(14, 80, "◀", 9, __LM_GOLD).setOrigin(.5), arR = T(264, 80, "▶", 9, __LM_GOLD).setOrigin(.5), dots = add(S.add.graphics());
+  const msgFx = [];
+  // ── prateleira (slots fixos + cartas que deslizam) ──
+  const slots = [];
+  for (let j = 0; j < N0; j++) { const z = add(S.add.zone(CX(j), CY, CW, CH).setOrigin(0).setInteractive({ useHandCursor: !0 })); z.on("pointerdown", () => L.pick(L.off + j)); slots.push(z) }
+  let cards = [];
+  const rawList = () => (L.tab === "sell" ? C.sell?.list?.() : C.buy.list()) || [];
+  L.list = () => L.cache || (L.cache = rawList()); L.cur = () => L.list()[L.sel] || null;
+  const icOf = e => (e.k in __LM_IC && S.textures.exists(__LM_IC[e.k])) ? [__LM_IC[e.k], void 0] : [S.textures.exists(e.ic) ? e.ic : "lm-i-vida", e.fr];
+  const money = () => C.money?.() || { n: 0 };
+  const buildCards = (anim) => {
+    for (const c of cards) { S.tweens.killTweensOf(c); c.destroy() } cards = [];
+    const all = L.list(), m = money();
+    all.forEach((e, i) => { const c = S.add.container(0, 0); u.add(c); const sel = i === L.sel;
+      const cd = S.add.image(27, 33, "lm-carta").setDisplaySize(CW, CH), cs = S.add.image(27, 33, "lm-carta-sel").setDisplaySize(CW + 2, CH + 2).setVisible(sel);
+      const [k, f] = icOf(e), ic = S.add.image(27, 20, S.textures.exists(k) ? k : "__DEFAULT", f); const sc = Math.min(26 / ic.width, 26 / ic.height); ic.setScale(Math.min(sc, 1.3)); e.tint != null && ic.setTint(e.tint); ic.setAlpha(e.lock ? .45 : 1);
+      const nm = S.add.text(27, 36, String(e.name || "").replace(/^Poção de /i, "").slice(0, 18), { fontFamily: __LM_PX, fontSize: "8px", color: __LM_INK }).setOrigin(.5, 0).setResolution(RES); __fit(nm, CW - 10);
+      const hasP = e.price != null && e.price !== "" && !isNaN(+e.price);
+      const pi = S.add.image(14, 52, e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setVisible(hasP), pt = S.add.text(20, 47, hasP ? String(e.price) : (e.tag || ""), { fontFamily: __LM_PX, fontSize: "9px", color: e.dim ? "#a0402a" : __LM_INK }).setResolution(RES);
+      hasP || pt.setX(27 - pt.width / 2);
+      const bd = S.add.text(CW - 3, 4, e.badge || "", { fontFamily: __LM_PX, fontSize: "7px", color: "#2f5a2a" }).setOrigin(1, 0).setResolution(RES);
+      c.add([cd, cs, ic, nm, pi, pt, bd]); c.cs = cs; c.ic = ic; c.__i = i; cards.push(c) });
+    place(anim);
+  };
+  const place = (anim) => {
+    cards.forEach((c, i) => { const j = i - L.off, vis = j >= 0 && j < N0, tx = CX(j), ty = CY + (i === L.sel && vis ? -3 : 0);
+      c.cs.setVisible(i === L.sel); c.__vis = vis;
+      if (anim === "pop") { c.setPosition(tx, ty + 10).setAlpha(0).setScale(.8); S.tweens.add({ targets: c, y: ty, alpha: vis ? 1 : 0, scale: 1, duration: 260, delay: 80 + Math.max(0, j) * 55, ease: "Back.easeOut" }) }
+      else if (anim) S.tweens.add({ targets: c, x: tx, y: ty, alpha: vis ? 1 : 0, duration: 150, ease: "Cubic.easeOut" });
+      else c.setPosition(tx, ty).setAlpha(vis ? 1 : 0).setScale(1) });
+    const n = L.list().length; arL.setVisible(L.off > 0); arR.setVisible(L.off + N0 < n);
+    dots.clear(); if (n > N0) { const pages = n, w = Math.min(120, pages * 5), x0 = 139 - w / 2; for (let i = 0; i < pages; i++) { dots.fillStyle(i === L.sel ? 0xecc460 : 0x6b4a2a, 1).fillRect(x0 + i * (w / pages), 133, Math.max(2, w / pages - 1), 3) } }
+    for (let j = 0; j < N0; j++) slots[j].input && (slots[j].input.enabled = L.off + j < n);
+  };
+  // ── fala do vendedor ──
+  let tw = null;
+  L.say = (s, expr) => {
+    if (expr && S.textures.exists("herborista-p-" + expr)) { por.setTexture("herborista-p-" + expr); por.setCrop(10, 2, 108, 80) }
+    tw?.remove(); const full = String(s || ""); let n = 0; pTxt.setText("");
+    const ev = S.time.addEvent({ delay: 18, loop: !0, callback: () => { n = Math.min(full.length, n + 2); pTxt.setText(full.slice(0, n)); if (n >= full.length) { ev.remove(); tw === ev && (tw = null) } } }); tw = ev;
+    S.tweens.killTweensOf(por); por.setPosition(PX0, PY0 + 3); S.tweens.add({ targets: por, y: PY0, duration: 200, ease: "Back.easeOut", onComplete: () => S.tweens.add({ targets: por, y: PY0 + 1.2, duration: 1200, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) });
+  };
+  const LINES = { c: ["A poção comum vai direto para o seu slot 1.", "The normal potion goes straight to your slot 1.", "La poción normal va directo a tu ranura 1.", "calm"],
+    p: ["A de vida plus cura o triplo da comum. Boa para emergências.", "The life plus heals triple the normal one. Great for emergencies.", "La de vida plus cura el triple de la normal. Ideal para emergencias.", "smile"],
+    v: ["A dourada protege, mas não dura. Use na hora certa.", "The golden one protects, but it doesn't last. Use it at the right moment.", "La dorada protege, pero no dura. Úsala en el momento justo.", "smug"],
+    d: ["A laranja acende a fúria. Cuidado para não se queimar.", "The orange one kindles fury. Careful not to get burned.", "La naranja enciende la furia. Cuidado con quemarte.", "aggression"],
+    a: ["A azul devolve a magia na hora. É o meu orgulho.", "The blue one restores your magic at once. My pride and joy.", "La azul devuelve la magia al instante. Mi orgullo.", "smile"] };
+  const entryLine = e => { if (!e) return [L3("Nada para vender por aqui.", "Nothing to sell here.", "Nada que vender aquí."), "sadness"].map((x, i) => i ? x : (L.tab === "sell" ? x : L3("Hoje não sobrou nada, desculpe.", "Nothing left today, sorry.", "Hoy no queda nada, perdón.")));
+    if (L.tab === "sell") return [L3(`Hmm, ${e.name}... posso dar ${e.price} por isso.`, `Hmm, ${e.name}... I can give ${e.price} for it.`, `Hmm, ${e.name}... puedo darte ${e.price}.`), "doubt"];
+    const l = LINES[e.k]; return l ? [L3(l[0], l[1], l[2]), l[3]] : [String(e.desc || ""), "talk"] };
+  L.speakEntry = () => { const [s, ex] = entryLine(L.cur()); L.say(s, ex) };
+  // ── ações ──
+  L.setTab = t => { if (L.tab === t || !tabs.some(x => x.id === t)) return; L.tab = t; L.sel = 0; L.off = 0; L.q = 1; L.ask = null; L.cache = null; sfx("sfx-ui-tab"); buildCards("pop"); L.focus("grid", 0); L.list().length || L.focus("tabs", tabs.findIndex(x => x.id === t));
+    L.say(t === "sell" ? L3("Tem algo para me vender? Pago em fragmentos.", "Got something to sell? I pay in fragments.", "¿Algo que venderme? Pago en fragmentos.") : L3("Do que você precisa?", "What do you need?", "¿Qué necesitas?"), t === "sell" ? "smug" : "smile"); L.draw() };
+  L.tabStep = d => { const ids = tabs.map(t => t.id); if (ids.length < 2) return; L.setTab(ids[((ids.indexOf(L.tab) + d) % ids.length + ids.length) % ids.length]) };
+  L.setQ = v => { const e = L.cur(); if (!e) return; const nq = Math.max(1, Math.min(e.q || 1, v)); if (nq !== L.q) { L.q = nq; L.ask = null; sfx("sfx-ui-move") } L.draw() };
+  L.pick = i => { const n = L.list().length; if (i < 0 || i >= n) return;
+    if (i === L.sel && !S.__fnByPad && L.zone === "grid") return L.ok();
+    const ch = i !== L.sel; L.sel = i; L.q = 1; L.ask = null; if (i < L.off) L.off = i; else if (i >= L.off + N0) L.off = i - N0 + 1;
+    L.focus("grid", i - L.off); place(!0); ch && sfx("sfx-ui-move"); ch && L.speakEntry(); L.draw(); if (S.__fnByPad) L.ok() };
+  L.burst = (c, col) => { for (let i = 0; i < 9; i++) { const a = Math.random() * 6.28, d = 10 + Math.random() * 16, p = S.add.rectangle(CX(L.sel - L.off) + 27, CY + 22, 2, 2, col); u.add(p);
+      S.tweens.add({ targets: p, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d - 6, alpha: 0, duration: 500, ease: "Cubic.easeOut", onComplete: () => p.destroy() }) } };
+  L.ok = () => {
+    const e = L.cur(); if (!e) return; const card = cards[L.sel];
+    if (e.lock) { L.say(e.lock, "calm"); sfx("sfx-door-locked"); card && S.tweens.add({ targets: card, x: card.x + 2, duration: 40, yoyo: !0, repeat: 3 }); return }
+    if (e.confirm && L.ask !== e.k) { L.ask = e.k; L.draw(); sfx("sfx-ui-tab"); return }
+    L.ask = null; let r = null; const q = L.q;
+    try { r = C.act(e, L.q, L.tab) } catch (err) { console.warn("[loja]", err); r = { ok: !1, msg: "!" } }
+    if (r?.ok) { sfx("sfx-item-pickup"); L.burst(card, L.tab === "sell" ? 0xffd24a : 0xc08cf0);
+      if (card) { S.tweens.add({ targets: card.ic, scale: card.ic.scale * 1.5, y: card.ic.y - 8, alpha: .2, duration: 260, yoyo: !0, ease: "Cubic.easeOut" }) }
+      S.tweens.add({ targets: [seal], scale: 1.5, duration: 120, yoyo: !0 }); S.tweens.add({ targets: mny, scaleX: 1.08, scaleY: 1.08, duration: 110, yoyo: !0 });
+      const ok = L3(["Boa escolha!", "Leve com cuidado.", "Que isso te mantenha de pé."][Math.floor(Math.random() * 3)], ["Good choice!", "Handle with care.", "May it keep you standing."][Math.floor(Math.random() * 3)], ["¡Buena elección!", "Llévalo con cuidado.", "Que te mantenga en pie."][Math.floor(Math.random() * 3)]);
+      L.say(q >= 5 ? L3("Tudo isso?! Você vai acabar com o meu estoque!", "All that?! You'll empty my stock!", "¡¿Todo eso?! ¡Vas a vaciar mi inventario!") : (L.tab === "sell" ? L3("Fechado. Foi um prazer negociar.", "Deal. A pleasure doing business.", "Trato hecho. Un placer.") : ok), q >= 5 ? "special" : "smile");
+      C.after?.(e); L.cache = null; const n = L.list().length; L.sel = Math.min(L.sel, Math.max(0, n - 1)); L.off = Math.max(0, Math.min(L.off, Math.max(0, n - N0))); if (L.sel < L.off) L.off = L.sel; if (L.sel >= L.off + N0) L.off = L.sel - N0 + 1; L.q = 1; buildCards(); L.zone === "grid" && (L.zi = L.sel - L.off);
+    } else { sfx("sfx-event-refuse"); card && S.tweens.add({ targets: card, x: card.x + 2, duration: 40, yoyo: !0, repeat: 3 }); L.say(r?.msg || L3("Não deu.", "Not this time.", "Esta vez no."), "sadness") }
+    L.draw();
+  };
+  L.close = () => { if (!L.open) return; L.open = !1; tw?.remove(); try { S.tweens.killTweensOf(por) } catch (e) {} S.tweens.add({ targets: o, alpha: 0, duration: 120, onComplete: () => { try { o.destroy() } catch (e) {} } });
+    S.panel === o && (S.panel = null); S.__fn = null; S.__busy = !1; S.__hs = null; S.refreshFragments?.(); C.onClose?.() };
+  // ── foco (teclado, controle, toque) ──
+  const zones = () => ({ tabs: [...tabs.map(t => t.z), xB], grid: slots.filter((z, j) => L.off + j < L.list().length), det: [mB, pB, bZ].filter(z => (z === bZ) || L.cur()?.q > 1) });
+  L.focus = (z, i) => { const Z = zones()[z]; if (!Z?.length) return; L.zone = z; L.zi = Math.max(0, Math.min(Z.length - 1, i)) };
+  L.lr = d => { const Z = zones(), n = L.list().length;
+    if (L.zone === "grid") { const t = L.sel + d; if (t < 0 || t >= n) { const c = cards[L.sel]; c && S.tweens.add({ targets: c, x: c.x + 2 * d, duration: 50, yoyo: !0 }); return } L.pick2(t); return }
+    if (L.zone === "tabs") L.zi = (L.zi + d + Z.tabs.length) % Z.tabs.length; else L.zi = Math.max(0, Math.min(Z.det.length - 1, L.zi + d)); sfx("sfx-ui-move"); L.draw() };
+  L.pick2 = t => { L.sel = t; L.q = 1; L.ask = null; if (t < L.off) L.off = t; else if (t >= L.off + N0) L.off = t - N0 + 1; L.zi = t - L.off; place(!0); sfx("sfx-ui-move"); L.speakEntry(); L.draw() };
+  L.ud = d => { const Z = zones();
+    if (L.zone === "grid") { if (d < 0) { L.focus("tabs", Math.max(0, tabs.findIndex(t => t.id === L.tab))) } else if (L.cur()) L.focus("det", 99); else return }
+    else if (L.zone === "tabs") { if (d > 0) L.focus("grid", L.sel - L.off); else return } else if (L.zone === "det") { if (d < 0) L.focus("grid", L.sel - L.off); else return }
+    sfx("sfx-ui-move"); L.draw() };
+  const syncFn = () => { if (!L.open) return; const Z = zones(), all = [...Z.tabs, ...Z.grid, ...Z.det], cur = Z[L.zone]?.[L.zi];
+    S.__fn = { o, items: all, sel: Math.max(0, all.indexOf(cur)), close: xB, lr: L.lr, ud: L.ud, tab: d => L.tabStep(d) };
+    if (!S.__fnHl?.active || S.__fnHl.parentContainer !== u) { try { S.__fnHl?.destroy() } catch (e) {} S.__fnHl = S.add.graphics().setScrollFactor(0); u.add(S.__fnHl) } else u.bringToTop(S.__fnHl);
+    S.__padPv = { a: !0, x: !0, s: !0, u: !0, d: !0, l: !0, r: !0 }; S.__fnDraw?.() };
+  const hintTxt = () => { try { return __navH(`✥ ${L3("navegar", "navigate", "navegar")}   ${__padL(0)} ${L3("comprar", "buy", "comprar")}   ${__padL(1)} ${L3("fechar", "close", "cerrar")}   ${__padL(4)}/${__padL(5)} ${L3("abas", "tabs", "pestañas")}`,
+      `←→ ${L3("escolher", "choose", "elegir")}   ENTER ${L3("comprar", "buy", "comprar")}   ESC ${L3("fechar", "close", "cerrar")}   Q/E ${L3("abas", "tabs", "pestañas")}`, L3("Toque num item para ver; de novo para comprar", "Tap an item to view; again to buy", "Toca un objeto para verlo; otra vez para comprar")) } catch (e) { return "" } };
+  hint.setText(hintTxt());
+  // ── desenho do que muda ──
+  L.draw = () => {
+    if (!L.open) return;
+    const m = money(); if (L.shown === null) { L.shown = m.n; mTx.setText(String(m.n)) } else if (L.shown !== m.n) { const from = L.shown ?? m.n; L.shown = m.n; S.tweens.addCounter({ from, to: m.n, duration: 350, onUpdate: tw2 => mTx.setText(String(Math.round(tw2.getValue()))) }) }
+    m.ic && mIc.setTexture(m.ic); mIc.setDisplaySize(9, 9).setTint(m.tint ?? 0xffffff);
+    for (const t of tabs) { const on = t.id === L.tab; t.t.setColor(on ? __LM_GOLD : "#8a7a5a"); t.bgp.setAlpha(on ? 1 : .7) }
+    const e = L.cur(), has = !!e;
+    for (const x of [dNm, dLn, dBox, dIc, dTp, dDs, dSt, qLb, qTx, mB, mBt, pB, pBt, tLb, tIc, tTx, bBg, bTx, bZ, seal]) x.setVisible(has);
+    if (has) {
+      const [k, f] = icOf(e); dIc.setTexture(S.textures.exists(k) ? k : "lm-i-vida", f); dIc.setScale(Math.min(20 / dIc.width, 22 / dIc.height, 1.2)); e.tint != null ? dIc.setTint(e.tint) : dIc.clearTint();
+      dNm.setText(String(e.name || "")); dNm.setFontSize("9px"); __fit(dNm, 76); dTp.setText(String(e.type || "").slice(0, 16)); dDs.setText(String(e.desc || "").slice(0, 58));
+      dSt.setText((e.stats || []).slice(0, 2).map(q => `${q[0]} ${q[1]}`).join("  ")); try { __fit(dSt, 78) } catch (er) {}
+      const qm = Math.max(1, e.q || 1), multi = qm > 1; L.q = Math.min(L.q, qm); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
+      qTx.setText(String(L.q)); mBt.setAlpha(L.q > 1 ? 1 : .4); pBt.setAlpha(L.q < qm ? 1 : .4);
+      const hp = e.price != null && e.price !== "" && !isNaN(+e.price); for (const x of [tLb, tIc, tTx]) x.setVisible(hp); tTx.setText(hp ? String(+e.price * L.q) : ""); tIc.setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setTint(e.pict ?? m.tint ?? 0xffffff); tIc.setX(tTx.x - 7);
+      const asking = L.ask === e.k; bTx.setText(asking ? L3("Confirmar?", "Confirm?", "¿Confirmar?") : e.btn || (L.tab === "sell" ? L3("VENDER", "SELL", "VENDER") : L3("COMPRAR", "BUY", "COMPRAR"))); bBg.setAlpha(e.lock || e.done ? .55 : 1); asking ? bBg.setTint(0xffb08a) : bBg.clearTint();
+    } else L.speakEntry();
+    if (L.zone === "det") { const Z = zones().det; L.zi = Math.min(L.zi, Z.length - 1) }
+    syncFn();
+  };
+  const wheel = (p, ob, dx, dy) => { if (!L.open) return; const n = L.list().length; if (n <= N0) return; L.off = Math.max(0, Math.min(n - N0, L.off + Math.sign(dy))); place(!0); sfx("sfx-ui-move") };
+  S.input.on("wheel", wheel); o.once("destroy", () => S.input.off("wheel", wheel));
+  // ── abertura animada ──
+  S.panel = o; S.panelRows = null; S.__busy = !0;
+  buildCards("pop"); L.focus("grid", 0);
+  bg.setAlpha(0); S.tweens.add({ targets: bg, alpha: .74, duration: 200 });
+  mol.setAlpha(0).setScale(.96); S.tweens.add({ targets: mol, alpha: 1, scale: 1, duration: 220, ease: "Cubic.easeOut" });
+  const py = plc.y, ptx = pTx.y; plc.y = py - 30; pTx.y = ptx - 30; S.tweens.add({ targets: plc, y: py, duration: 420, ease: "Bounce.easeOut", delay: 60 }); S.tweens.add({ targets: pTx, y: ptx, duration: 420, ease: "Bounce.easeOut", delay: 60 });
+  for (const x of [scr, dNm, dLn, dBox, dIc, dTp, dDs, dSt, qLb, qTx, mBt, pBt, tLb, tIc, tTx, bBg, bTx, seal]) { x.__dx = x.x; x.setX(x.x + 24); x.setAlpha(0); S.tweens.add({ targets: x, x: x.__dx, alpha: 1, duration: 300, delay: 120, ease: "Cubic.easeOut" }) }
+  S.__fixScroll?.(o);
+  L.say(L3("Do que você precisa?", "What do you need?", "¿Qué necesitas?"), "smile"); sfx("sfx-ui-open"); L.draw();
+  return L;
+}
+/*__LOJAMED__*/

@@ -45,6 +45,7 @@ function __ljIcon(S, it) {   // [textura, quadro] do ícone de um item do jogo (
 }
 /* ── o painel ── */
 function __lojaAbrir(S, C) {
+  if (C.med && typeof __lojaMed === "function") { try { return __lojaMed(S, C) } catch (e) { console.warn("[loja-med]", e) } }
   const HUB = !!C.hub, W0 = 600, H0 = 336, PX = Math.round(_ / 2 - W0 / 2), PY = Math.round((st - H0) / 2);
   const o = HUB ? S.add.container(S.__ox || 0, S.__oy || 0).setDepth(9800).setScrollFactor(0).setScale(S.__us || 1) : S.add.container(0, 0).setDepth(730);
   const add = (...a) => { for (const x of a) { HUB && x.setScrollFactor?.(0); o.add(x) } return a[0] };   // na masmorra a câmera da interface já cuida (sem fixar)
@@ -302,7 +303,7 @@ const __ljAct = (buyFn, sell) => (e, q, tab) => tab === "sell" ? sell.act(e, q) 
 Fl.prototype.__hsOpen = function () {
   if (this.panel) return; const S = this, END = !this.fromForest, sell = __ljHubSell(S);
   const ks = END ? __HBK : ["c", ...__HBK];
-  __lojaAbrir(S, { hub: 1, title: "SARAH", sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
+  __lojaAbrir(S, { hub: 1, med: 1, medTitle: "BOTICA DA SARAH", medName: "SARAH", title: "SARAH", sub: __ljL("Leve quantas precisar. O caldeirão nunca esvazia.", "Take as many as you need. The cauldron never runs dry.", "Lleva cuantas necesites. El caldero nunca se vacía."),
     cats: [{ id: "con", label: __ljL("Poções", "Potions", "Pociones"), ic: "lj-i-pocoes" }, ...Object.entries(__LJ_CATS()).filter(([k]) => k !== "con").map(([id, [label, ic]]) => ({ id, label, ic }))],
     money: () => { const B = __ljHubBank(S); return { n: B?.n() ?? 0, ic: B?.ic || "lj-i-moeda" } },
     buy: { list: () => { const H = S.__hbStore(); return ks.map(k => { const room = k === "c" ? Math.max(0, (H?.max ?? 0) - (H?.run ?? 0)) : 99, own = k === "c" ? H?.run ?? 0 : H?.h?.[k] ?? 0;

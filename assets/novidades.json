@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.376",
+   "data": "20/12/2026",
+   "titulo": "Nova loja da Sarah",
+   "linhas": [
+    "A botica da Sarah ganhou um visual medieval: prateleira de cartas, pergaminho de detalhes e o rosto dela falando com você.",
+    "Tudo funciona no controle (D-pad, A para comprar, LB/RB para trocar de aba), no teclado e no mouse.",
+    "A Sarah comenta cada poção e reage quando você compra, não tem moedas ou vende algo."
+   ]
+  },
+  {
    "v": "p216.375",
    "data": "20/12/2026",
    "titulo": "Novo rosto do Dan",

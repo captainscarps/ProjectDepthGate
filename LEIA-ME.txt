@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.375 · cache ded-web-v6.46.0-dan-rosto)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.376 · cache ded-web-v6.46.1-loja-medieval)
+
+P216.376 — Loja medieval da Sarah: moldura de carvalho e ferro, cartas de pergaminho que deslizam, pergaminho de detalhes, botão com lacre e placa com o rosto da Sarah que fala e muda de expressão. Peças PixelLab em assets/pixel-art/ui/loja-med/; código em scripts/source/loja-medieval.js (hook C.med em __lojaAbrir). Teclado, mouse e controle (D-pad, A comprar, B fechar, LB/RB abas).
 
 P216.375 — Dan com o rosto de fala do Rafael: 6 expressões (assets/pixel-art/heroes-p/dan-p-{talk,smile,aggression,calm,special,sadness}.png; a pensativa também serve de triste, a piscadela não é usada) ligadas em herois-infinito.js (antes todas usavam o mesmo retrato); foto redonda do HUD (dan-hud.png) refeita com esse rosto.
 
