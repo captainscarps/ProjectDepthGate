@@ -26,7 +26,7 @@ function __mlSetup(S) {
   for (const [x, y, w, h] of M?.windows || []) {
     if (x > 3600) { ML.warm.push({ x: x + w / 2, y: y + h / 2, w, h, g: glow(0xffb860, 8994) }); continue }   // fachada: acesa por dentro
     const im = S.add.image(x + w / 2, y + h - 6, "ml-moon").setOrigin(.5, 0).setBlendMode(j.BlendModes.ADD).setTint(0x8fb4ff).setDepth(8994).setVisible(!1);
-    im.setDisplaySize(w * 2.1, 132); ML.moons.push({ x: x + w / 2, y: y + h + 58, w, im, ph: Math.random() * 6.28 });
+    im.setDisplaySize(w * 2.1, 132); const pane = glow(0x9cc0ff, 8994); ML.moons.push({ x: x + w / 2, y: y + h + 58, w, im, pane, wy: y + h / 2, ph: Math.random() * 6.28 });
   }
   const orig = R.wins; ML.flashFn = () => { ML.surge = 1 };
   L.extra = (hole, out, v) => {
@@ -39,10 +39,12 @@ function __mlSetup(S) {
       c.g.setPosition(c.x, c.y).setScale(c.r * 1.55 / 64 * f).setAlpha(.27 * (1 - out) * f);
     }
     for (const m of ML.moons) {
-      const on = vis(m.x, m.y, 140); m.im.setVisible(on); if (!on) continue;
+      const on = vis(m.x, m.y, 140); m.im.setVisible(on); m.pane.setVisible(on); if (!on) continue;
+      /* p216.379: o luar vem de fora, então o apagão NÃO apaga as janelas — no escuro elas ficam ainda mais marcadas */
       const br = .78 + Math.sin(t * .0016 + m.ph) * .12 + ML.surge * .7;
-      hole(m.x, m.y, 74, Math.min(1, .55 * br) * (1 - out * .55));
-      m.im.setPosition(m.x, m.y - 58 + 0).setAlpha(Math.min(.8, .4 * br) * (1 - out * .35));
+      hole(m.x, m.y, 74 + 26 * out, Math.min(1, (.55 + .4 * out) * br));
+      m.im.setPosition(m.x, m.y - 58 + 0).setAlpha(Math.min(.9, .4 * br * (1 + .7 * out)));
+      m.pane.setPosition(m.x, m.wy).setScale(m.w * 1.5 / 64).setAlpha(Math.min(.8, (.22 + .3 * out) * br));
     }
     for (const w of ML.warm) { const on = vis(w.x, w.y, 120); w.g.setVisible(on); if (on) w.g.setPosition(w.x, w.y).setScale(1.6).setAlpha((.35 + Math.sin(t * .004 + w.x) * .05) * (1 - out)) }
   };
@@ -68,7 +70,7 @@ function __mlBlackout(S) {
   const ok = room && room !== "jardim" && room !== "lab" && !R.boss && !S.uiOpen && !R.warping && !S.transitioning;
   const mobs = () => B.mobs = B.mobs.filter(e => e.active && !e.dead);
   if (B.st === 0) { L.out = 0; if (ok && now >= B.t) { B.st = 1; B.s = now; B.spots = __mlSpots(S, 3 + (Math.random() < .5 ? 1 : 0) + (Math.random() < .3 ? 1 : 0));
-      try { __RM.play(S, "trovao", .18) } catch (e) {} } return }
+      try { __RM.play(S, "mansao-apagao", .8) } catch (e) {} } return }
   if (B.st === 1) {          // pisca e cai
     const k = now - B.s; L.out = k < 1300 ? (Math.floor(k / 95) % 2 ? .78 : (k > 600 ? .25 : 0)) : 1;
     if (k >= 1300) { B.st = 2; B.s = now; B.dur = 8500 + Math.random() * 3500 } return }
@@ -76,7 +78,7 @@ function __mlBlackout(S) {
     L.out += (1 - L.out) * .2; const k = now - B.s;
     if (!B.eyes.length && !B.spawned) for (const sp of B.spots || []) for (const dx of [-5, 5]) B.eyes.push(S.add.image(sp.x + dx, sp.y - 6, "lz-glow").setBlendMode(j.BlendModes.ADD).setTint(0xff2a1a).setScale(.07).setDepth(9005).setAlpha(0));
     for (const e of B.eyes) e.setAlpha(Math.min(1, k / 500) * (Math.sin(now * .02 + e.x) > -.85 ? .95 : .1));
-    if (!B.spawned && k > 1500) { B.spawned = 1;
+    if (!B.spawned && k > 1500) { B.spawned = 1; try { __RM.play(S, "mansao-sombras", .75) } catch (e) {}
       for (const e of B.eyes) S.tweens.add({ targets: e, alpha: 0, duration: 300, onComplete: () => e.destroy() }); B.eyes = [];
       for (const sp of B.spots || []) { const ph = Math.random();
         try { const e = S.spawnEnemy(ph < .65 ? "NECRO_SHADE" : "GHOST", Math.floor(sp.x / 32), Math.floor(sp.y / 32), { eliteRoll: !1 }); if (!e) continue;
@@ -86,9 +88,9 @@ function __mlBlackout(S) {
     return }
   if (B.st === 3) {          // a luz volta
     const k = now - B.s; L.out = k < 900 ? (Math.floor(k / 110) % 2 ? .2 : .85) * (1 - k / 1200) + .1 : 0;
-    if (k >= 900) { L.out = 0; for (const e of mobs()) { e.dead = !0; try { e.body.enable = !1 } catch (er) {}
+    if (k >= 900) { L.out = 0; try { B.lz || __RM.play(S, "mansao-luz", .6); B.lz = 1 } catch (e) {} for (const e of mobs()) { e.dead = !0; try { e.body.enable = !1 } catch (er) {}
         S.tweens.add({ targets: e, alpha: 0, duration: 600, onComplete: () => { try { e.hpBar?.destroy(); e.shadow?.destroy(); e.destroy() } catch (er) {} } }) }
-      B.mobs = []; B.spots = null; B.spawned = 0; B.st = 0; B.t = now + 24000 + Math.random() * 20000;
+      B.lz = 0; B.mobs = []; B.spots = null; B.spawned = 0; B.st = 0; B.t = now + 24000 + Math.random() * 20000;
       if (B.early) { try { S.effects?.floatText(p.x, p.y - 36, __MS.L3("A luz voltou!", "The light is back!", "¡La luz volvió!"), "#ffe9a8") } catch (e) {} } B.early = 0 }
   }
 }
@@ -111,7 +113,7 @@ function __mzSetup(S) {
     const dk = { i, s, r, west, cx: r[0] + r[2] / 2, sy: r[1] + r[3], key: "mansaoMez" + i };
     dk.chest = S.add.image(west ? r[0] + 44 : r[0] + r[2] - 44, r[1] + 64, "mb-props", "bauzinho").setOrigin(.5, 1).setDepth(r[1] + 64).setVisible(!1);
     MZ.decks.push(dk);
-    __msUse(S, dk.cx, dk.sy + 104, L3("Subir ao mezanino", "Climb to the mezzanine", "Subir al entresuelo"), () => __mzUp(S, i));
+    // p216.380: sem botão — sobe-se andando até o topo da escada (update, mais abaixo)
     __msUse(S, dk.chest.x, dk.chest.y - 10, L3("Abrir baú", "Open chest", "Abrir cofre"), () => {
       if (MZ.up !== i) return; const p = S.player;
       if (__stFlag(S, dk.key)) { S.effects?.floatText(p.x, p.y - 34, L3("Vazio.", "Empty.", "Vacío."), "#c8b8a0"); return }
@@ -140,7 +142,7 @@ function __mzUp(S, i) {
 }
 function __mzDown(S) {
   const MZ = S.__mz; if (!MZ || MZ.up < 0) return; const dk = MZ.decks[MZ.up]; MZ.up = -1;
-  dk.s.im.setDepth(9000); dk.chest.setVisible(!1);
+  MZ.cd = S.time.now + 900; dk.s.im.setDepth(9000); dk.chest.setVisible(!1);
   for (const o of MZ.hidden) o.active && o.setVisible(!0); MZ.hidden = [];
   for (const z of MZ.off) z.body && (z.body.enable = !0); MZ.off = [];
   for (const z of MZ.rails) { try { S.dungeon.solids.remove(z, !0, !0) } catch (e) {} } MZ.rails = [];
@@ -148,6 +150,9 @@ function __mzDown(S) {
 { const U1 = Sd.prototype.update;
   Sd.prototype.update = function () { const r = U1.apply(this, arguments);
     try { const MZ = this.__mz, p = this.player;
+      if (MZ && p && this.level?.id === "mansao" && MZ.up < 0 && !p.dead && !this.uiOpen && !this.__ms?.warping && this.time.now > (MZ.cd || 0) && p.y < (MZ.ly ?? p.y) - .15)
+        for (const dk of MZ.decks) if (Math.abs(p.x - dk.cx) < 46 && p.y > dk.sy + 6 && p.y < dk.sy + 46) { __mzUp(this, dk.i); break }   // p216.379: subir a escada ANDANDO até o topo
+      if (MZ && p) MZ.ly = p.y;
       if (MZ && p && this.level?.id === "mansao") { if (MZ.up >= 0) { const dk = MZ.decks[MZ.up]; dk.s.im.alpha = 1;
           if (p.dead || p.y > dk.sy + 14) __mzDown(this) } } } catch (e) {}
     return r } }

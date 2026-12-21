@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.380",
+   "data": "21/12/2026",
+   "titulo": "Mansão assombrada de ouvido e Refúgio em paz",
+   "linhas": [
+    "A mansão ganhou sons de terror: sussurros, passos no andar de cima, portas batendo e trovão abafado depois de cada raio.",
+    "O apagão tem seu próprio som, e as janelas continuam iluminadas pelo luar mesmo no escuro.",
+    "Para ir ao mezanino, agora é só subir a escada andando.",
+    "O Refúgio agora tem som de bosque tranquilo, sem o latido que se repetia."
+   ]
+  },
+  {
    "v": "p216.379",
    "data": "21/12/2026",
    "titulo": "A Maré ganhou mar de verdade",

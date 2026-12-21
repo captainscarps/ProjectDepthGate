@@ -98,8 +98,9 @@ function __msSetup(S) {
   S.__ms.snd = __RM.loop(S, "chuva", .25);
   S.cameras.main.fadeIn?.(900, 0, 0, 0);
   const bolt = () => { if (!S.scene.isActive()) return; const R = S.__ms; if (!R) return;
-    if (R.ext) __rmBolt(S); else { __msFlash(S); __RM.play(S, "trovao", .32) }
+    if (R.ext) __rmBolt(S); else { __msFlash(S); S.time.delayedCall(250 + Math.random() * 1300, () => S.scene.isActive() && __RM.play(S, "mansao-trovao-" + (1 + (Math.random() * 3 | 0)), .7 + Math.random() * .3)) }
     S.time.delayedCall(2600 + Math.random() * 6200, bolt) };
+  try { ["mansao-trovao-1", "mansao-trovao-2", "mansao-trovao-3", "mansao-apagao", "mansao-sombras", "mansao-luz"].forEach(n => __RM.play(S, n, 0)) } catch (e) {}
   S.time.delayedCall(1800, bolt);
   S.events.once("shutdown", () => { S.__ms?.snd?.stop(); S.__ms = null; S.__msOn = 0; S.__msBoss = 0 });
   __msObjects(S);

@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.379 · cache ded-web-v6.46.4-mare-agua)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.380 · cache ded-web-v6.46.5-mansao-som)
+
+P216.380 — Mansão: sons de terror pelo ElevenLabs (scripts/gerar_sons_mansao_refugio.py, build_sons_mansao.py; bioma ambiente 'mansao' + trovão abafado atrasado após o clarão, apagão, Sombras, luz de volta). Refúgio: ambiente 'hub' trocado por bosque tranquilo (saem latido, coruja e sino de vento). Mezanino: sobe-se ANDANDO até o topo da escada (mansao-luz.js). Janelas do luar continuam acesas no apagão.
 
 P216.379 — A Maré: água animada com arte do PixelLab (scripts/gerar_agua_opcoes.py, gerar_agua_pixellab.py, build_agua_art.py → rmb-mar-*, rmb-vort, rmb-surf, rmb-fall, rmb-mist; rio-mare.js __rmWater): mar bravo em ladrilho contínuo, redemoinho na poça da arena, espuma de arrebentação colada na costa que avança e recua, cachoeiras. Chão novo da arena (build_mare.py). Sons ambientes pelo ElevenLabs (scripts/gerar_sons_eleven.py; mare, chuva, vento, ondas, trovões). Rode build_agua_art.py depois de build_mare.py.
 
