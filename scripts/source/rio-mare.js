@@ -62,9 +62,13 @@ try { __LZ.rio2 = { d: .5, c: 0x030814, r: 190, a: null, g: 0xbfd8ff } } catch (
   Sd.prototype.preload = function () { const r = P0 ? P0.apply(this, arguments) : void 0;
     try { if ((this.scene?.settings?.data || {}).levelId === "rio2") { const L = this.load, B = "assets/pixel-art/newmaps/";
         for (let y = 0; y < 4; y++) for (let x = 0; x < 10; x++) this.textures.exists(`rmb-${x}-${y}`) || L.image(`rmb-${x}-${y}`, `${B}rmb-${x}-${y}.png`);
+        for (const n of ["cover", "seal", ...Array.from({ length: 9 }, (_, i) => "mar-" + i)]) this.textures.exists("rmb-" + n) || L.image("rmb-" + n, `${B}rmb-${n}.png`);
+        for (const n of ["vort", "surf"]) this.textures.exists("rmb-" + n) || L.spritesheet("rmb-" + n, `${B}rmb-${n}.png`, { frameWidth: 256, frameHeight: 256 });
+        this.textures.exists("rmb-fall") || L.spritesheet("rmb-fall", B + "rmb-fall.png", { frameWidth: 26, frameHeight: 80 });
+        this.textures.exists("rmb-mist") || L.spritesheet("rmb-mist", B + "rmb-mist.png", { frameWidth: 104, frameHeight: 52 });
         if (!this.cache.json.exists("rmb-meta")) { L.json("rmb-meta", B + "rmb-meta.json");
           L.once("filecomplete-json-rmb-meta", () => { for (const f of this.cache.json.get("rmb-meta").front || []) this.textures.exists(f[2]) || L.image(f[2], `${B}${f[2]}.png`) }) }
-        ["mare", "chuva", "trovao", "cthulhu-1", "cthulhu-2", "cthulhu-3"].forEach(n => __RM.play(this, n, 0)) } } catch (e) { console.warn("[mare] preload", e) }
+        ["mare", "chuva", "vento", "onda-1", "onda-2", "trovao", "trovao-longe", "cthulhu-1", "cthulhu-2", "cthulhu-3"].forEach(n => __RM.play(this, n, 0)) } } catch (e) { console.warn("[mare] preload", e) }
     return r } }
 function __rmRainTex(S) {
   if (S.textures.exists("rm-rain")) return;
@@ -82,8 +86,16 @@ function __rmSetup(S) {
     const G = S.dungeon?.solids;
     for (const [x, y, t, s, bw] of M.front || []) { if (!S.textures.exists(t)) continue; S.add.image(x, y, t).setOrigin(.5, 1).setDepth(y).setScale(s || 1);
       if (bw && G) { const z = S.add.zone(x, y - 5, bw, 10); S.physics.add.existing(z, !0); G.add(z) } } }
+  try { M?.ver >= 2 && __rmWater(S, M) } catch (e) { console.warn("[mare] água", e) }
   __LZ.rio2.d = .5;
-  S.__rm = { follow: [], storm: 0, bolts: 0, boss: null, foam: [], tide: __RM.loop(S, "mare", .5), rain: null, done: 0 };
+  S.__rm = { follow: [], storm: 0, bolts: 0, boss: null, foam: [], tide: __RM.loop(S, "mare", .5), wind: __RM.loop(S, "vento", .22), rain: null, done: 0 };
+  /* p216.379: ondas isoladas quebrando nos rochedos (mais seguidas e fortes na tempestade) e trovão distante */
+  const wave = () => { if (!S.__rm || !S.scene.isActive()) return; __RM.play(S, "onda-" + (1 + (Math.random() * 2 | 0)), S.__rm.storm ? .5 + Math.random() * .3 : .22 + Math.random() * .18);
+    S.time.delayedCall((S.__rm.storm ? 2500 : 5000) + Math.random() * 5000, wave) };
+  S.__rm.water = dt => S.__rmWaterUp?.(dt);
+  S.time.delayedCall(2500, wave);
+  const far = () => { if (!S.__rm || !S.scene.isActive()) return; S.__rm.storm || Math.random() < .5 ? __RM.play(S, "trovao-longe", .25 + Math.random() * .25) : 0; S.time.delayedCall(9000 + Math.random() * 12000, far) };
+  S.time.delayedCall(6000, far);
   const cam = S.cameras.main; cam.fadeIn?.(900, 0, 4, 12);
   // espuma da correnteza nos corredores (corre contra o herói)
   for (const c of __RM.CORR) for (let i = 0; i < 16; i++) { const horiz = c.fx !== 0, len = (horiz ? c.w : c.h) * 32;
@@ -92,8 +104,43 @@ function __rmSetup(S) {
     const run = () => { const t0 = Math.random() * len; o.setPosition(x0 + (horiz ? (c.fx < 0 ? len - t0 : t0) : 0), y0 + (horiz ? 0 : (c.fy > 0 ? t0 : len - t0)));
       S.tweens.add({ targets: o, x: horiz ? x0 + (c.fx < 0 ? 0 : len) : o.x, y: horiz ? o.y : y0 + (c.fy > 0 ? len : 0), alpha: { from: .6, to: 0 }, duration: 700 + Math.random() * 600, onComplete: run }) };
     run() }
-  S.events.once("shutdown", () => { S.__rm?.tide?.stop(); S.__rm?.rain?.stop(); S.__rm = null; S.__rmOn = 0; S.__rmExit = 0 });   // a cena é reaproveitada ao reiniciar
+  S.events.once("shutdown", () => { S.__rm?.tide?.stop(); S.__rm?.wind?.stop(); S.__rm?.rain?.stop(); S.__rm = null; S.__rmOn = 0; S.__rmExit = 0 });   // a cena é reaproveitada ao reiniciar
   __RM.banner(S, __RM.L3("A MARÉ", "THE TIDE", "LA MAREA"), "#9fd0ff");
+}
+/* ── 3b. água viva (p216.379): TODA a animação vem de arte do PixelLab (scripts/art-src/agua → build_agua_art.py): mar bravo em ladrilho que se move,
+   redemoinho na poça, espuma de arrebentação nas pedras da costa e cachoeiras. Por cima do mar corre a "cobertura" só com a terra (rmb-cover),
+   de modo que a água só aparece onde é mar. O selo de runas pulsa só em brilho. ═ */
+function __rmWater(S, M) {
+  const NEAR = j.Textures?.FilterMode?.NEAREST, ADD = j.BlendModes.ADD, cam = S.cameras.main, st = { t: 0, k: 1, fi: 0, ft: 0 };
+  try { for (const n of ["cover", "vort", "surf", "seal"]) S.textures.get("rmb-" + n)?.setFilter(NEAR); for (let i = 0; i < 9; i++) S.textures.get("rmb-mar-" + i)?.setFilter(NEAR) } catch (e) {}
+  const sea = S.add.tileSprite(0, 0, 1400, 800, "rmb-mar-0").setDepth(-1.9).setTileScale(2).setAlpha(.82);
+  const PP = [0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1];   // vai e volta: o primeiro e o último quadro do PixelLab não se emendam
+  const mk = (key, fps) => { const k = "rm-" + key; S.anims.exists(k) || S.anims.create({ key: k, frames: PP.map(f => ({ key: "rmb-" + key, frame: f })), frameRate: fps, repeat: -1 }); return k };
+  const vk = mk("vort", 9), sk = mk("surf", 8);
+  // surf: espuma que quebra nas pedras da costa
+  const surfs = []; for (const [x, y, a] of M.surf || []) { const f = S.add.sprite(x, y, "rmb-surf", 0).setDepth(-1.7).setScale(1.1).setAngle(a).setAlpha(.5); f.play({ key: sk, startFrame: Math.random() * 16 | 0 }); surfs.push(f);
+    // a espuma avança contra a pedra e recua, na direção da terra (a mesma que a imagem aponta: 45° + ângulo)
+    const r = (a + 45) * Math.PI / 180, d = 9 + Math.random() * 5, T = 2300 + Math.random() * 1200;
+    S.tweens.add({ targets: f, x: x + Math.cos(r) * d, y: y + Math.sin(r) * d, alpha: { from: .35, to: .85 }, scale: { from: .95, to: 1.2 }, duration: T, yoyo: !0, repeat: -1, ease: "Sine.easeInOut", delay: Math.random() * T }) }
+  S.add.image(0, 0, "rmb-cover").setOrigin(0).setScale(2).setDepth(-1.6);
+  // redemoinho da poça central (por cima do mar; a cobertura não o esconde porque a poça é água)
+  let vort = null; if (M.pool) { vort = S.add.sprite(M.pool[0], M.pool[1], "rmb-vort", 0).setDepth(-1.62).setScale(2).setAlpha(.96); vort.play(vk) }
+  // cachoeiras (arte do PixelLab: coluna d'água + respingo)
+  if (!S.anims.exists("rm-fall")) { const fr = (key) => [...Array(9).keys()].map(f => ({ key, frame: f }));
+    S.anims.create({ key: "rm-fall", frames: fr("rmb-fall"), frameRate: 12, repeat: -1, yoyo: !0 });
+    S.anims.create({ key: "rm-mist", frames: fr("rmb-mist"), frameRate: 8, repeat: -1, yoyo: !0 }) }
+  for (const [x, y, w] of M.falls || []) {
+    const f = S.add.sprite(x, y, "rmb-fall", 0).setOrigin(.5, 0).setDepth(-1.5).setScale(w > 1 ? 1.5 : 1, 1); f.play({ key: "rm-fall", startFrame: Math.random() * 9 | 0 });
+    const m = S.add.sprite(x, y + 76, "rmb-mist", 0).setOrigin(.5, .85).setDepth(-1.45).setBlendMode(ADD).setAlpha(.85).setScale(w > 1 ? 1.1 : .8); m.play({ key: "rm-mist", startFrame: Math.random() * 9 | 0 }) }
+  let seal = null; if (M.seal && S.textures.exists("rmb-seal")) seal = S.add.image(M.seal[0], M.seal[1], "rmb-seal").setScale(2).setDepth(-1.55).setBlendMode(ADD).setAlpha(.4);
+  st.upd = dt => {
+    const storm = S.__rm?.storm ? 1 : 0, k = st.k += ((storm ? 1.7 : 1) - st.k) * Math.min(1, dt * .8), v = cam.worldView, w = v.width + 96, h = v.height + 96;
+    st.t += dt; st.ft += dt * k; if (st.ft > .11) { st.ft = 0; st.fi = (st.fi + 1) % 16; sea.setTexture("rmb-mar-" + PP[st.fi]) }
+    if (sea.width !== (w | 0) || sea.height !== (h | 0)) sea.setSize(w | 0, h | 0); sea.setPosition(v.centerX, v.centerY);
+    sea.tilePositionX = (v.centerX - w / 2) / 2 + st.t * 7 * k; sea.tilePositionY = (v.centerY - h / 2) / 2 + st.t * 3 * k; sea.setAlpha(.82 + .18 * storm);
+    vort && (vort.anims.timeScale = k * 1.2); for (const f of surfs) f.anims.timeScale = k;
+    seal?.setAlpha(.26 + (.2 + .22 * storm) * (.5 + .5 * Math.sin(st.t * (1.3 + 1.6 * storm)))) };
+  S.__rmWaterSt = st; S.__rmWaterUp = st.upd;
 }
 function __rmFollowRect(S, col, a, depth) {
   const r = S.add.rectangle(0, 0, 4000, 3000, col, a).setDepth(depth).setScrollFactor(1); (S.__rm.follow ||= []).push(r); return r; }
@@ -103,12 +150,12 @@ function __rmStorm(S, on) {
   if (on && !R.storm) { R.storm = 1; __rmRainTex(S);
     const cam = S.cameras.main, mk = (a, d, sc) => { const t = S.add.tileSprite(0, 0, 3200, 2200, "rm-rain").setDepth(d).setAlpha(0).setTileScale(sc); R.follow.push(t); S.tweens.add({ targets: t, alpha: a, duration: 3200 }); return t };
     R.rainA = mk(.55, 9100, 1); R.rainB = mk(.38, 9101, 1.6);
-    R.tide?.to(.95, 3); R.rain = __RM.loop(S, "chuva", .7);
+    R.tide?.to(.95, 3); R.wind?.to(.7, 4); R.rain = __RM.loop(S, "chuva", .75);
     const bolt = () => { if (!R.storm || !S.scene.isActive()) return;
       __rmBolt(S); S.time.delayedCall(900 + Math.random() * 2600, bolt) };
     S.time.delayedCall(900, bolt);
   } else if (!on && R.storm) { R.storm = 0; [R.rainA, R.rainB].forEach(t => t && S.tweens.add({ targets: t, alpha: 0, duration: 4000, onComplete: () => t.destroy() }));
-    R.rain?.to(0, 3); setTimeout(() => R.rain?.stop(), 4000); R.tide?.to(.3, 4) }
+    R.rain?.to(0, 3); setTimeout(() => R.rain?.stop(), 4000); R.tide?.to(.3, 4); R.wind?.to(.15, 5) }
 }
 function __rmBolt(S) {
   const cam = S.cameras.main, v = cam.worldView, x = v.x + 40 + Math.random() * (v.width - 80), yEnd = v.y + v.height * (.35 + Math.random() * .5);
@@ -222,7 +269,7 @@ function __rmNight(S) {
 { const U0 = Sd.prototype.update;
   Sd.prototype.update = function (t, dt) { const r = U0.apply(this, arguments);
     try { const R = this.__rm; if (R && this.level?.id === "rio2") {
-        const cam = this.cameras.main, mx = cam.midPoint.x, my = cam.midPoint.y;
+        const cam = this.cameras.main, mx = cam.midPoint.x, my = cam.midPoint.y; R.water?.(dt / 1e3);
         for (const o of R.follow) if (o?.active) { o.setPosition(mx, my); if (o.tilePositionX != null) { const k = o === R.rainB ? 1.5 : 1; o.tilePositionX += dt * .05 * k; o.tilePositionY -= dt * .62 * k } }
         const p = this.player; if (p?.body && !p.dead && !this.uiOpen) {
           const c = Math.floor(p.x / 32), rw = Math.floor(p.y / 32); let inC = !1;

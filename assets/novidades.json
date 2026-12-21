@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.379",
+   "data": "21/12/2026",
+   "titulo": "A Maré ganhou mar de verdade",
+   "linhas": [
+    "O mar bravo agora se move de verdade, com ondas rolando e mais forte na tempestade.",
+    "A poça da arena virou um redemoinho, e a espuma bate nas pedras da costa e recua.",
+    "As cachoeiras dos penhascos foram refeitas, o chão da arena está novo e o som ambiente (mar, chuva, vento, trovão) ficou muito melhor."
+   ]
+  },
+  {
    "v": "p216.378",
    "data": "21/12/2026",
    "titulo": "Mansão assombrada de verdade",
