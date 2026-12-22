@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.383",
+   "data": "22/12/2026",
+   "titulo": "Chefes no ponto certo e Cthulhu de perfil",
+   "linhas": [
+    "A dificuldade dos chefes agora acompanha o seu nível e os seus itens: nem passeio, nem impossível.",
+    "Com itens fracos, os golpes dos chefes pesam menos e a luta não se arrasta; com itens fortes, o chefe aguenta mais.",
+    "Cthulhu foi redesenhado de lado e agora luta de frente para você."
+   ]
+  },
+  {
    "v": "p216.382",
    "data": "22/12/2026",
    "titulo": "Vulcão sem paredes invisíveis",

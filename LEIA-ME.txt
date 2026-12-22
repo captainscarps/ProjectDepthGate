@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.382 · cache ded-web-v6.46.7-vulcao-pontes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.383 · cache ded-web-v6.46.8-chefes-balanco)
+
+P216.383 — Chefes: calibragem final pelo poder real do herói (scripts/source/chefes-balanco.js, roda depois de todas as escalas): mede dano, velocidade de ataque, crítico, vida e defesa e puxa o chefe a ~50–110 s de luta e golpe médio de 7–20% da vida (85% rumo à meta, com limites); não mexe no Infinito, fendas, 1º encontro e Guardião Caído; debug: window.__cbDbg(S). Cthulhu refeito de perfil (PixelLab; scripts/gerar_cthulhu2_base.py, gerar_cthulhu2.py, build_cthulhu2.py; folha antiga de frente em scripts/art-src/cthulhu2/frente-antigo), escala 1.1 / hitbox 96.
 
 P216.382 — Vulcão de Cinzas: paredes invisíveis removidas. O piso de pedra das pontes (BRp) era maior que a área caminhável; 99 tiles liberados (scripts/patch_volcano_pontes_livres.py, também atualiza scripts/volcano_level.json). Fenda Ardente: o retângulo bloqueado no meio do piso (lago coberto pelo piso) agora é andável.
 
