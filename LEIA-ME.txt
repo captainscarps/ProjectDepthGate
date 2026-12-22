@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.380 · cache ded-web-v6.46.5-mansao-som)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.381 · cache ded-web-v6.46.6-chefes-hd)
+
+P216.381 — Chefes: vozes novas pelo ElevenLabs (29 chefes, vozes graves/monstruosas, scripts/vozes_chefes_eleven.py); câmera vai até o chefe e ele ruge antes da fala (chefes-fala.js); 14 chefes em HD 256 px com 12 quadros e rugido de entrada (chefes_hd.py, build_chefes_hd.py, chefes-hd.js); Franky refeito (PixelLab); Códice com heróis extras do modo Infinito e aba Extras (NPCs); Bestiário com Franky, Cthulhu, Golem de Ferro e Titã de Magma (codice-extras.js).
 
 P216.380 — Mansão: sons de terror pelo ElevenLabs (scripts/gerar_sons_mansao_refugio.py, build_sons_mansao.py; bioma ambiente 'mansao' + trovão abafado atrasado após o clarão, apagão, Sombras, luz de volta). Refúgio: ambiente 'hub' trocado por bosque tranquilo (saem latido, coruja e sino de vento). Mezanino: sobe-se ANDANDO até o topo da escada (mansao-luz.js). Janelas do luar continuam acesas no apagão.
 

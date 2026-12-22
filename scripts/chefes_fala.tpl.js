@@ -71,6 +71,40 @@
       S.events.once("shutdown", () => { if (!fin) { fin = true; try { window.__dubStop?.() } catch (e) {} cleanup(); done(true) } });
     }
 
+    /* o chefe precisa aparecer ANTES de falar: espera ele ficar visível e leva a câmera até ele; depois devolve ao herói */
+    function focus(S, b, cb) {
+      try {
+        const cam = S.cameras.main; let tries = 0;
+        if (!S.__bsCam) S.__bsCam = { f: cam._follow, lx: cam.lerp.x, ly: cam.lerp.y, ox: cam.followOffset.x, oy: cam.followOffset.y };
+        const go = () => {
+          if (!S.sys?.isActive?.() || !b.active || b.dead) return cb();
+          if ((b.visible === false || b.alpha < .5) && tries++ < 24) return setTimeout(go, 150);
+          const v = cam.worldView, mx = v.width * .2, my = v.height * .2;
+          if (b.x > v.x + mx && b.x < v.right - mx && b.y > v.y + my && b.y < v.bottom - my) return intro(S, b, cb);
+          cam.stopFollow(); cam.pan(b.x, b.y, 700, "Sine.easeInOut", true);
+          setTimeout(() => intro(S, b, cb), 800);
+        };
+        go();
+      } catch (e) { cb() }
+    }
+    /* rugido de entrada (chefes HD): toca a animação "intro" e só então começa a fala */
+    function intro(S, b, cb) {
+      try {
+        const a = S.anims.get(`${b.data_?.texture}-intro`);
+        if (!a || !a.frames.length || b.dead) return setTimeout(cb, 250);
+        const ms = a.frames.length / a.frameRate * 1e3;
+        b.play(a.key, true); b.__bgUntil = S.time.now + ms + 150;
+        setTimeout(cb, ms + 200);
+      } catch (e) { cb() }
+    }
+    function unfocus(S) {
+      try {
+        const c = S.__bsCam; if (!c) return; S.__bsCam = null;
+        const cam = S.cameras.main; cam.stopFollow(); cam.pan(S.player.x, S.player.y, 450, "Sine.easeInOut", true);
+        setTimeout(() => { try { cam.startFollow(c.f || S.player, cam.roundPixels, c.lx, c.ly, c.ox, c.oy) } catch (e) {} }, 480);
+      } catch (e) {}
+    }
+
     function run(S, list) {
       S.__bsBusy = true;
       const was = { ui: !!S.uiOpen, ph: !!S.physics?.world?.isPaused };
@@ -82,7 +116,7 @@
       S.uiOpen = true; try { S.physics.pause(); S.player.setVelocity(0, 0); list.forEach(b => b.setVelocity?.(0, 0)) } catch (e) {}
       try { S.game.events.emit("boss:speech", true) } catch (e) {}
       const end = (gone) => {
-        S.__bsBusy = false;
+        S.__bsBusy = false; unfocus(S);
         try { bars.forEach(r => { const up = r.y < 100; ui.tweens.add({ targets: r, y: up ? -r.height : r.y + r.height, duration: 300, onComplete: () => r.destroy() }) }) } catch (e) {}
         if (gone) return;
         S.uiOpen = was.ui; try { was.ph || S.physics.resume() } catch (e) {}
@@ -91,7 +125,7 @@
       const next = (i) => {
         if (i >= list.length) return end(false);
         const b = list[i]; if (!b || b.dead || !S.sys?.isActive?.()) return next(i + 1);
-        speakOne(S, b, (gone) => gone ? end(true) : next(i + 1));
+        focus(S, b, () => speakOne(S, b, (gone) => gone ? end(true) : next(i + 1)));
       };
       next(0);
     }

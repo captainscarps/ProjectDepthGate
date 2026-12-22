@@ -11,7 +11,7 @@ def rep(old, new):
     s = s.replace(old, new)
 rep('Yt.MAGMA_TITAN||(Yt.MAGMA_TITAN=',
     'Yt.FRANKY||(Yt.FRANKY={...Yt.LAVA_GOLEM,name:"Franky",subtitle:"A Criatura Costurada",texture:"boss-franky",'
-    'scale:.9,bodySize:40,maxHp:72,speed:60,phase2:{...Yt.LAVA_GOLEM.phase2,tint:13434828}});Yt.MAGMA_TITAN||(Yt.MAGMA_TITAN=')
+    'scale:.62,bodySize:44,maxHp:72,speed:60,phase2:{...Yt.LAVA_GOLEM.phase2,tint:13434828}});Yt.MAGMA_TITAN||(Yt.MAGMA_TITAN=')
 rep('this.load.spritesheet("boss-iron-golem","assets/pixel-art/bosses/boss-iron-golem.png",{frameWidth:256,frameHeight:256});',
     'this.load.spritesheet("boss-iron-golem","assets/pixel-art/bosses/boss-iron-golem.png",{frameWidth:256,frameHeight:256});'
     'this.load.spritesheet("boss-franky","assets/pixel-art/bosses/boss-franky.png",{frameWidth:256,frameHeight:256});')

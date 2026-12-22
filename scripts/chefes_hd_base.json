@@ -1,0 +1,114 @@
+{
+ "boss-reaper": {
+  "scale": 0.66,
+  "body": 42
+ },
+ "boss-ent": {
+  "scale": 1.15,
+  "body": 48
+ },
+ "boss-minotaur": {
+  "scale": 1.12,
+  "body": 44
+ },
+ "boss-gorgon": {
+  "scale": 0.65,
+  "body": 52
+ },
+ "boss-dragon3": {
+  "scale": 0.5,
+  "body": 120
+ },
+ "boss-icegolem": {
+  "scale": 1.72,
+  "body": 48
+ },
+ "boss-dg-esmeralda": {
+  "scale": 0.5,
+  "body": 120
+ },
+ "boss-dg-abissal": {
+  "scale": 0.5,
+  "body": 120
+ },
+ "boss-dg-safira": {
+  "scale": 0.5,
+  "body": 120
+ },
+ "boss-dg-dourado": {
+  "scale": 0.5,
+  "body": 120
+ },
+ "nf-anubis-v2": {
+  "scale": 1.32,
+  "body": 30
+ },
+ "boss-sereia-a": {
+  "scale": 1.15,
+  "body": 52
+ },
+ "boss-observer": {
+  "scale": 0.72,
+  "body": 44
+ },
+ "boss-gorgon-forest": {
+  "scale": 0.65,
+  "body": 44
+ },
+ "boss-anhanga": {
+  "scale": 1.45,
+  "body": 44
+ },
+ "boss-guardian-fallen": {
+  "scale": 0.68,
+  "body": 44
+ },
+ "boss-tengu": {
+  "scale": 1.25,
+  "body": 44
+ },
+ "boss-necro-queen": {
+  "scale": 0.52,
+  "body": 44
+ },
+ "boss-beholder": {
+  "scale": 0.68,
+  "body": 32
+ },
+ "boss-pale-dragon": {
+  "scale": 1.35,
+  "body": 58
+ },
+ "boss-cerberus": {
+  "scale": 0.75,
+  "body": 48
+ },
+ "boss-satyr-sister1": {
+  "scale": 0.5,
+  "body": 34
+ },
+ "boss-satyr-sister2": {
+  "scale": 0.5,
+  "body": 34
+ },
+ "boss-lava-golem-hd": {
+  "scale": 0.77,
+  "body": 60
+ },
+ "boss-iron-golem": {
+  "scale": 0.52,
+  "body": 64
+ },
+ "boss-franky": {
+  "scale": 0.62,
+  "body": 44
+ },
+ "boss-cthulhu": {
+  "scale": 1.55,
+  "body": 98
+ },
+ "boss-magma-titan": {
+  "scale": 1.75,
+  "body": 34
+ }
+}

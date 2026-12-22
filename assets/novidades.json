@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.381",
+   "data": "22/12/2026",
+   "titulo": "Chefes mais vivos: vozes, HD e entrada",
+   "linhas": [
+    "Os chefes ganharam vozes novas, graves e sem cara de robô: dragões e golens soam como monstros.",
+    "Antes de cada fala, a câmera vai até o chefe e ele ruge, para você ver quem está falando.",
+    "14 chefes foram redesenhados em alta resolução, com mais quadros de movimento.",
+    "Franky foi refeito.",
+    "O Códice mostra os heróis exclusivos do modo Infinito e uma aba Extras com os NPCs; o Bestiário ganhou novos chefes."
+   ]
+  },
+  {
    "v": "p216.380",
    "data": "21/12/2026",
    "titulo": "Mansão assombrada de ouvido e Refúgio em paz",
