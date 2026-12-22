@@ -1,4 +1,6 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.381 · cache ded-web-v6.46.6-chefes-hd)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.382 · cache ded-web-v6.46.7-vulcao-pontes)
+
+P216.382 — Vulcão de Cinzas: paredes invisíveis removidas. O piso de pedra das pontes (BRp) era maior que a área caminhável; 99 tiles liberados (scripts/patch_volcano_pontes_livres.py, também atualiza scripts/volcano_level.json). Fenda Ardente: o retângulo bloqueado no meio do piso (lago coberto pelo piso) agora é andável.
 
 P216.381 — Chefes: vozes novas pelo ElevenLabs (29 chefes, vozes graves/monstruosas, scripts/vozes_chefes_eleven.py); câmera vai até o chefe e ele ruge antes da fala (chefes-fala.js); 14 chefes em HD 256 px com 12 quadros e rugido de entrada (chefes_hd.py, build_chefes_hd.py, chefes-hd.js); Franky refeito (PixelLab); Códice com heróis extras do modo Infinito e aba Extras (NPCs); Bestiário com Franky, Cthulhu, Golem de Ferro e Titã de Magma (codice-extras.js).
 

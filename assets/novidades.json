@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.382",
+   "data": "22/12/2026",
+   "titulo": "Vulcão sem paredes invisíveis",
+   "linhas": [
+    "No Vulcão de Cinzas, o piso de pedra das pontes agora é todo andável: acabaram as paredes invisíveis nas bordas.",
+    "Na Fenda Ardente, o bloqueio no meio do piso foi removido."
+   ]
+  },
+  {
    "v": "p216.381",
    "data": "22/12/2026",
    "titulo": "Chefes mais vivos: vozes, HD e entrada",
