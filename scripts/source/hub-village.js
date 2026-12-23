@@ -536,6 +536,7 @@ __forgeWeaponsShop(fromSmith,mode){
   const armorsList=Object.entries(window.__FARM||{}).map(([id,a])=>({id,name:L3(...a.name),price:a.price,icon:Xt[id]?.icon||"icon-armor",tint:a.trim,stats:L3(a.st[0],a.st[1],a.st[1]),color:"#"+a.trim.toString(16).padStart(6,"0")}));
   // encomendas especiais: trancadas até o herói cumprir o feito (scripts/source/encomendas.js)
   const encList=(window.__encList?.(this)||[]).map(e=>({id:e.id,name:e.secret&&e.locked?"???":L3(...e.name),price:e.price,icon:e.icon,stats:e.locked?L3(...e.hint):L3(e.st[0],e.st[1],e.st[1]),color:e.locked?"#8a7f66":e.color,locked:e.locked,special:e.special,secret:e.secret,found:e.found}));
+  for(const q of[...weaponsList,...armorsList,...encList])if(!q.locked&&window.__abTxt)q.stats=window.__abTxt(q.id,q.stats);   // p216.388: números reais da peça
   const list=enc2?encList:arm?armorsList:weaponsList;
   if(DATA){const L3b=L3;this.__ljCat0=mode;return{weaponsList,armorsList,encList,isCamp,slot,getCoins,setCoins,
     ownTxt:wp=>{const MAXR=MX(wp.id),own=ownedForge().filter(f=>f.it.id===wp.id);if(!own.length)return isCamp?["",""]:[`${L3b("DURA","LASTS","DURA")} ${MAXR} ${L3b("RUNS NO INFINITO","RUNS IN ENDLESS","RUNS EN EL INFINITO")}`,"#9cc2ff"];const f=own.sort((a,b)=>a.used-b.used)[0],left=Math.max(0,MAXR-f.used);return left?[`${L3b("VOCÊ TEM","OWNED","TIENES")} · ${left}/${MAXR} ${L3b("runs","runs","runs")}`,"#9cc2ff"]:[L3b("QUEBRADA · CONSERTE","BROKEN · REPAIR","ROTA · REPARA"),"#f87171"]},

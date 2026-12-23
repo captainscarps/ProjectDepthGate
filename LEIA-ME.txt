@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.387 · cache ded-web-v6.47.2-horda)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.388 · cache ded-web-v6.47.3-armas)
+
+P216.388 — Bônus das armas do Ferreiro
+- Vida, velocidade, esquiva e alcance prometidos pelas armas do Ferreiro agora valem, com o número exato da descrição. Antes apareciam no texto e não entravam na conta do herói.
+- Cetro da Ruína Astral: recarga 20% menor, como prometido (cortava 50%).
+- A loja mostra os números reais das peças e todos os bônus de cada uma. Código: scripts/source/armas-bonus.js.
 
 P216.387 — Modo Horda no Coliseu, chão da Morada do Descanso e revisão de textos
 - Quadro de batalha com dois modos: Enfrente os chefes (inclui os exclusivos do Modo Infinito já derrotados) e Modo Horda.

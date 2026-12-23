@@ -39,8 +39,8 @@ function __hdStats(it) {
 /* só entram no cálculo do herói os atributos que o jogo usa: os "Add" viram o atributo de verdade, a recarga volta a ser fração, e o bloqueio
    só vale para quem usa escudo. Sem sorteio (semente 0): a mesma peça tem sempre os mesmos números. */
 function __hdItem(S, id) {
-  const it = S.lootSystem.makeItem(id, "UNIQUE", 0), t = it.stats, b = Xt[id].stats || {}, mv = (a, k) => { if (t[a]) { t[k] = (t[k] || 0) + t[a]; delete t[a] } };
-  mv("maxHpAdd", "maxHp"); mv("speedAdd", "speed"); if (b.cooldownReduction) t.cooldownReduction = Math.min(.5, b.cooldownReduction); delete t.dodgeChance; delete t.attackRangeAdd; if (!S.classDef.starterOffhand) delete t.blockChance; return it;
+  const it = S.lootSystem.makeItem(id, "UNIQUE", 0), t = it.stats, b = Xt[id].stats || {}, m = bt.LEGENDARY.mult;
+  if (b.maxHpAdd) t.maxHp = b.maxHpAdd * m; if (b.speedAdd) t.speed = b.speedAdd * m; delete t.recarga; if (b.cooldownReduction) t.cooldownReduction = Math.min(.5, b.cooldownReduction); delete t.dodgeChance; delete t.attackRangeAdd; if (!S.classDef.starterOffhand) delete t.blockChance; return it;
 }
 const __hdArms = { WARRIOR: "m", BERSERKER: "m", ROGUE: "m", ARCHER: "r", HUNTER: "r", SHAMAN: "r", MAGE: "g", NECROMANCER: "g", DRUID: "g" }, __hdForge = { m: ["cataclysm", "eclipse", "shadowfangs", "aegis"], r: ["starfall"], g: ["abyss_scepter"] };
 function __hdWeapons(S) {

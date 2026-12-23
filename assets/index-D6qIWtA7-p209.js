@@ -2386,6 +2386,7 @@ __forgeWeaponsShop(fromSmith,mode){
   const armorsList=Object.entries(window.__FARM||{}).map(([id,a])=>({id,name:L3(...a.name),price:a.price,icon:Xt[id]?.icon||"icon-armor",tint:a.trim,stats:L3(a.st[0],a.st[1],a.st[1]),color:"#"+a.trim.toString(16).padStart(6,"0")}));
   // encomendas especiais: trancadas até o herói cumprir o feito (scripts/source/encomendas.js)
   const encList=(window.__encList?.(this)||[]).map(e=>({id:e.id,name:e.secret&&e.locked?"???":L3(...e.name),price:e.price,icon:e.icon,stats:e.locked?L3(...e.hint):L3(e.st[0],e.st[1],e.st[1]),color:e.locked?"#8a7f66":e.color,locked:e.locked,special:e.special,secret:e.secret,found:e.found}));
+  for(const q of[...weaponsList,...armorsList,...encList])if(!q.locked&&window.__abTxt)q.stats=window.__abTxt(q.id,q.stats);   // p216.388: números reais da peça
   const list=enc2?encList:arm?armorsList:weaponsList;
   if(DATA){const L3b=L3;this.__ljCat0=mode;return{weaponsList,armorsList,encList,isCamp,slot,getCoins,setCoins,
     ownTxt:wp=>{const MAXR=MX(wp.id),own=ownedForge().filter(f=>f.it.id===wp.id);if(!own.length)return isCamp?["",""]:[`${L3b("DURA","LASTS","DURA")} ${MAXR} ${L3b("RUNS NO INFINITO","RUNS IN ENDLESS","RUNS EN EL INFINITO")}`,"#9cc2ff"];const f=own.sort((a,b)=>a.used-b.used)[0],left=Math.max(0,MAXR-f.used);return left?[`${L3b("VOCÊ TEM","OWNED","TIENES")} · ${left}/${MAXR} ${L3b("runs","runs","runs")}`,"#9cc2ff"]:[L3b("QUEBRADA · CONSERTE","BROKEN · REPAIR","ROTA · REPARA"),"#f87171"]},
@@ -33613,7 +33614,7 @@ function __lojaAbrir(S, C) {
 
 /* ══ adaptadores ══════════════════════════════════════════════════════════════════════════════════════════════ */
 /* item do save (id, raridade, semente) → item completo, para mostrar e vender no Refúgio */
-function __ljFull(s) { try { const it = Bh.prototype.__mk0.call({ scene: null }, s.id, s.rarity || "COMMON"); try { return { ...__itemUnique(it, s.seed), ...s, stats: s.stats || __itemUnique(it, s.seed).stats } } catch (e) { return { ...it, ...s } } } catch (e) { return { ...s, name: Xt[s.id]?.name || s.id, icon: Xt[s.id]?.icon, value: Xt[s.id]?.value || 1 } } }
+function __ljFull(s) { try { const it = Bh.prototype.__mk0.call({ scene: null }, s.id, s.rarity || "COMMON"); try { const u = __itemUnique(it, s.seed); return { ...u, ...s, stats: s.stats || u.stats } } catch (e) { return { ...it, ...s } } } catch (e) { return { ...s, name: Xt[s.id]?.name || s.id, icon: Xt[s.id]?.icon, value: Xt[s.id]?.value || 1 } } }
 const __ljRarCol = r => { try { return es(bt[r].color) } catch (e) { return "#3b2416" } };
 const __ljRarNm = r => { try { return St(`rar.${r}`, bt[r].name) } catch (e) { return r || "" } };
 const __ljDark = c => { try { const n = parseInt(String(c).slice(1), 16), rgb = [n >> 16 & 255, n >> 8 & 255, n & 255], lum = rgb[0] * .3 + rgb[1] * .59 + rgb[2] * .11, k = Math.min(.62, 95 / Math.max(1, lum));
@@ -36903,8 +36904,8 @@ function __lojaMed(S, C) {
       else { dBox.setPosition(X + 11, 62).setDisplaySize(22, 26); dIc.setPosition(X + 11, 62); dTp.setPosition(X + 26, 50).setWordWrapWidth(400); dSt.setPosition(X + 26, 59).setWordWrapWidth(60).setFontSize("8px") }
       if (pv) { pv.container.setVisible(!!pid); if (pid && L.pvId !== pid) { L.pvId = pid; try { const eq = { ...(C.medEq?.() || {}) }; eq.armor = { id: pid, rarity: "UNIQUE", uid: "pv-" + pid, seed: 1 }; pv.refreshEquipment({ equipment: eq }) } catch (er) {} } }
       dNm.setText(String(e.name || "")); dNm.setFontSize("10px"); __fit(dNm, 76); dTp.setText(String(e.type || "").slice(0, 40)); pid || __fit(dTp, 50); dDs.setText(String(e.desc || "").slice(0, 58));
-      dSt.setText((e.stats || []).slice(0, pid ? 3 : 2).map(q => `${q[0]} ${q[1]}`.trim()).join("\n")); dIc.setScale(Math.min((pid ? 14 : 20) / dIc.width, (pid ? 16 : 22) / dIc.height, 1.2));
-      const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(2, (e.stats || []).length); dDs.setY(Math.max(75, 59 + nst * 10 + 3)); L.q = Math.min(L.q, qm); dDs.setMaxLines(multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").slice(0, 90)); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
+      dSt.setText((e.stats || []).slice(0, pid ? 3 : 4).map(q => `${q[0]} ${q[1]}`.trim()).join("\n")); dIc.setScale(Math.min((pid ? 14 : 20) / dIc.width, (pid ? 16 : 22) / dIc.height, 1.2));
+      const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(4, (e.stats || []).length), few = nst < 3; pid || dSt.setFontSize(few ? "8px" : "7px").setLineSpacing(few ? 0 : -1); dDs.setFontSize(few ? "8px" : "7px").setScale(1).setWordWrapWidth(few ? 84 : 400).setY(few ? Math.max(75, 59 + nst * 10 + 3) : nst > 3 ? 92 : 86); L.q = Math.min(L.q, qm); dDs.setMaxLines(!few ? 1 : multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").slice(0, 90)); if (!few) { dDs.setText(dDs.text.trim()); dDs.setScale(Math.min(1, 76 / dDs.width)); dSt.setWordWrapWidth(400).setScale(Math.min(1, 52 / dSt.width)) } else dSt.setScale(1); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
       qTx.setText(String(L.q)); mBt.setAlpha(L.q > 1 ? 1 : .4); pBt.setAlpha(L.q < qm ? 1 : .4);
       const hp = e.price != null && e.price !== "" && !isNaN(+e.price); for (const x of [tLb, tIc, tTx]) x.setVisible(hp && !pid); tTx.setText(hp ? String(+e.price * L.q) : ""); tIc.setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setTint(e.pict ?? m.tint ?? 0xffffff); tIc.setX(tTx.x - 7);
       const asking = L.ask === e.k; bTx.setText(asking ? L3("Confirmar?", "Confirm?", "¿Confirmar?") : e.btn || (L.tab === "sell" ? L3("VENDER", "SELL", "VENDER") : L3("COMPRAR", "BUY", "COMPRAR"))); bBg.setAlpha(e.lock || e.done ? .55 : 1); asking ? bBg.setTint(0xffb08a) : bBg.clearTint();
@@ -38124,8 +38125,8 @@ function __hdStats(it) {
 /* só entram no cálculo do herói os atributos que o jogo usa: os "Add" viram o atributo de verdade, a recarga volta a ser fração, e o bloqueio
    só vale para quem usa escudo. Sem sorteio (semente 0): a mesma peça tem sempre os mesmos números. */
 function __hdItem(S, id) {
-  const it = S.lootSystem.makeItem(id, "UNIQUE", 0), t = it.stats, b = Xt[id].stats || {}, mv = (a, k) => { if (t[a]) { t[k] = (t[k] || 0) + t[a]; delete t[a] } };
-  mv("maxHpAdd", "maxHp"); mv("speedAdd", "speed"); if (b.cooldownReduction) t.cooldownReduction = Math.min(.5, b.cooldownReduction); delete t.dodgeChance; delete t.attackRangeAdd; if (!S.classDef.starterOffhand) delete t.blockChance; return it;
+  const it = S.lootSystem.makeItem(id, "UNIQUE", 0), t = it.stats, b = Xt[id].stats || {}, m = bt.LEGENDARY.mult;
+  if (b.maxHpAdd) t.maxHp = b.maxHpAdd * m; if (b.speedAdd) t.speed = b.speedAdd * m; delete t.recarga; if (b.cooldownReduction) t.cooldownReduction = Math.min(.5, b.cooldownReduction); delete t.dodgeChance; delete t.attackRangeAdd; if (!S.classDef.starterOffhand) delete t.blockChance; return it;
 }
 const __hdArms = { WARRIOR: "m", BERSERKER: "m", ROGUE: "m", ARCHER: "r", HUNTER: "r", SHAMAN: "r", MAGE: "g", NECROMANCER: "g", DRUID: "g" }, __hdForge = { m: ["cataclysm", "eclipse", "shadowfangs", "aegis"], r: ["starfall"], g: ["abyss_scepter"] };
 function __hdWeapons(S) {
@@ -38248,3 +38249,47 @@ try {
   { const Q0 = qr; qr = function (c) { const n = np(c); return n != null ? "NUM " + n : LONG[c] ? __L3(LONG[c][0], LONG[c][1], LONG[c][1]) : SHORT[c] ?? Q0(c) } }
 } catch (e) { console.warn("[teclas]", e) }
 /*__TECLAS__*/
+/*__ARMASB__*/
+/* ══ p216.388: bônus prometidos pelas armas do Ferreiro ═══════════════════════════════════════════════════════════════
+   Vida, velocidade, esquiva, alcance e recarga dessas armas estavam gravados com nomes que a conta do herói não lia (maxHpAdd, speedAdd…):
+   apareciam na descrição e não valiam nada. A recarga do Cetro (0,2) era arredondada para 1 e cortava 50%.
+   • Esses bônus valem agora o número exato da descrição, sem o 3x das peças únicas. Dano, defesa, crítico, poder mágico e mana não mudam.
+   • A loja mostra o valor real (3x) do que é multiplicado. Cada peça forjada ainda varia um pouco (de -15% a +20%).
+   Nas armas do Arsenal, o alcance já faz parte do tiro ou do golpe de cada uma; aqui só o Arco Estelar recebe os 40.
+   As peças são refeitas a partir do código e da semente, então as que o jogador já tem também são corrigidas. */
+const __AB_MUDOS = { maxHpAdd: "maxHp", speedAdd: "speed" };
+try {
+  const U0 = __itemUnique;
+  __itemUnique = function (it) {
+    const r = U0.apply(this, arguments), b = r && r.type === "weapon" && Xt[r.id]?.uniqueForge && Xt[r.id].stats, t = r?.stats; if (!b || r.__ab) return r;
+    Object.defineProperty(r, "__ab", { value: 1 });   // não enumerável: uma vez por peça
+    for (const [a, k] of Object.entries(__AB_MUDOS)) if (b[a]) { delete t[a]; t[k] = (t[k] || 0) + b[a] }
+    if (b.dodgeChance) t.dodgeChance = b.dodgeChance;
+    if (b.cooldownReduction) { delete t.cooldownReduction; t.recarga = Math.round(b.cooldownReduction * 100) }
+    if (b.attackRangeAdd) { if (window.__ARS?.[r.id]) delete t.attackRangeAdd; else t.attackRangeAdd = b.attackRangeAdd }
+    return r;
+  };
+  /* recarga em porcentagem → fração que as habilidades usam (teto de 50%, como sempre) */
+  const R0 = Eh.prototype.recompute;
+  Eh.prototype.recompute = function () { const r = R0.apply(this, arguments), t = this.total; if (t?.recarga && !t.__rec) { t.cooldownReduction = Math.min(.5, (t.cooldownReduction || 0) + t.recarga / 100); t.__rec = 1 } return r };
+  /* esquiva: chance de não levar o golpe, com um instante de proteção para o mesmo contato não sortear de novo a cada quadro */
+  const D0 = oh.prototype.takeDamage;
+  oh.prototype.takeDamage = function () {
+    const d = this.scene?.stats?.total?.dodgeChance || 0;
+    if (d > 0 && !this.dead && !(this.invuln > 0) && !(this.__shieldT > 0) && Math.random() * 100 < d) { this.__contactHit = !1; this.invuln = .35; this.scene.effects?.floatText?.(this.x, this.y - 18, W("g.dodge"), "#9a7fd0"); return !1 }
+    return D0.apply(this, arguments);
+  };
+  /* alcance: soma na distância da flecha do ataque básico */
+  const A0 = dh.prototype.deliverAttack;
+  dh.prototype.deliverAttack = function () {
+    const P = this.scene?.projectiles, n = this.scene?.stats?.total?.attackRangeAdd || 0; if (!P || !(n > 0)) return A0.apply(this, arguments);
+    const own = Object.hasOwn(P, "spawn"), s0 = P.spawn; P.spawn = function (o) { return s0.call(this, o && !o.hostile ? { ...o, maxDist: (o.maxDist || 0) + n } : o) };
+    try { return A0.apply(this, arguments) } finally { if (own) P.spawn = s0; else delete P.spawn }
+  };
+  /* nomes nos quadros de atributos */
+  Object.assign(Un, { "st.dodge": "Esquiva%", "st.rec": "Recarga mais rápida%", "st.range": "Alcance" }); for (const T of Object.values(Rs)) T !== Un && Object.assign(T, { "st.dodge": "Dodge%", "st.rec": "Faster cooldown%", "st.range": "Range" });
+  for (const T of [ni, Aa]) Object.assign(T, { dodgeChance: "st.dodge", recarga: "st.rec", attackRangeAdd: "st.range" });
+  /* texto da loja: multiplica por 3 só o que a peça multiplica */
+  window.__abTxt = (id, s) => { const w = Xt[id]?.type === "weapon", m = bt.LEGENDARY.mult; return String(s).split(" · ").map(p => w && /VIDA|HEALTH|\bVEL\b|SPEED|ESQUIVA|DODGE|ALCANCE|RANGE/.test(p) ? p : p.replace(/^\+(\d+)/, (_0, n) => "+" + Math.round(n * m))).join(" · ") };
+} catch (e) { console.warn("[bônus das armas]", e) }
+/*__ARMASB__*/

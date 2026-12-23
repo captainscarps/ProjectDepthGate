@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.388",
+   "data": "23/12/2026",
+   "titulo": "Armas do Ferreiro",
+   "linhas": [
+    "Os bônus de vida, velocidade, esquiva e alcance das armas do Ferreiro agora funcionam, inclusive nas que você já tem.",
+    "O Cetro da Ruína Astral agora reduz a recarga em 20%, como diz a descrição.",
+    "A loja mostra os números reais de cada peça. Os valores podem variar um pouco de uma peça forjada para outra."
+   ]
+  },
+  {
    "v": "p216.387",
    "data": "23/12/2026",
    "titulo": "Modo Horda no Coliseu",

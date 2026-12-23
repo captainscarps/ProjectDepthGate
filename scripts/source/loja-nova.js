@@ -238,7 +238,7 @@ function __lojaAbrir(S, C) {
 
 /* ══ adaptadores ══════════════════════════════════════════════════════════════════════════════════════════════ */
 /* item do save (id, raridade, semente) → item completo, para mostrar e vender no Refúgio */
-function __ljFull(s) { try { const it = Bh.prototype.__mk0.call({ scene: null }, s.id, s.rarity || "COMMON"); try { return { ...__itemUnique(it, s.seed), ...s, stats: s.stats || __itemUnique(it, s.seed).stats } } catch (e) { return { ...it, ...s } } } catch (e) { return { ...s, name: Xt[s.id]?.name || s.id, icon: Xt[s.id]?.icon, value: Xt[s.id]?.value || 1 } } }
+function __ljFull(s) { try { const it = Bh.prototype.__mk0.call({ scene: null }, s.id, s.rarity || "COMMON"); try { const u = __itemUnique(it, s.seed); return { ...u, ...s, stats: s.stats || u.stats } } catch (e) { return { ...it, ...s } } } catch (e) { return { ...s, name: Xt[s.id]?.name || s.id, icon: Xt[s.id]?.icon, value: Xt[s.id]?.value || 1 } } }
 const __ljRarCol = r => { try { return es(bt[r].color) } catch (e) { return "#3b2416" } };
 const __ljRarNm = r => { try { return St(`rar.${r}`, bt[r].name) } catch (e) { return r || "" } };
 const __ljDark = c => { try { const n = parseInt(String(c).slice(1), 16), rgb = [n >> 16 & 255, n >> 8 & 255, n & 255], lum = rgb[0] * .3 + rgb[1] * .59 + rgb[2] * .11, k = Math.min(.62, 95 / Math.max(1, lum));
