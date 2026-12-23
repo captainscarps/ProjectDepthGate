@@ -24,6 +24,10 @@
         const cx = (a + b) / 2;
         this.selectBtn.setPosition(Math.round(cx - need / 2 + wE / 2), bottom);
         this.startBtn.setPosition(Math.round(cx + need / 2 - wS / 2), bottom);
+      } else if (window.__pilulasEsq) {
+        /* coliseu: o alto da tela é do placar da horda e da barra do chefe; as pílulas ficam embaixo das barras do herói */
+        const x = 10 + (o.left || 0), y = 96 + (o.top || 0);
+        this.selectBtn.setPosition(Math.round(x + wE / 2), y); this.startBtn.setPosition(Math.round(x + wE + 8 + wS / 2), y);
       } else {
         const top = 16 + (o.top || 0);
         this.selectBtn.setPosition(Math.round(_ / 2 - need / 2 + wE / 2), top);

@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.389",
+   "data": "23/12/2026",
+   "titulo": "Chefes no Modo Horda",
+   "linhas": [
+    "Chefes sorteados agora podem aparecer no meio das hordas, a partir da terceira.",
+    "Ao escolher arma, armadura ou chefe no coliseu, toque para ver a ficha e confirme no botão.",
+    "O placar da horda não cobre mais os botões de inventário e pausa no celular."
+   ]
+  },
+  {
    "v": "p216.388",
    "data": "23/12/2026",
    "titulo": "Armas do Ferreiro",

@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.388 · cache ded-web-v6.47.3-armas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.389 · cache ded-web-v6.47.4-horda-chefes)
+
+P216.389 — Chefes no Modo Horda e ajustes de toque
+- De 2 a 4 hordas sorteadas (da 3ª em diante) trazem um chefe sorteado, sem repetir. Os chefes da história só entram depois de derrotados.
+- Placar da horda não cobre mais INVENTÁRIO e PAUSA: no coliseu, quando as pílulas não cabem embaixo, elas ficam sob as barras do herói.
+- Escolha de arma, armadura e chefe: tocar só mostra a ficha; quem confirma é o botão (ou Enter / A).
 
 P216.388 — Bônus das armas do Ferreiro
 - Vida, velocidade, esquiva e alcance prometidos pelas armas do Ferreiro agora valem, com o número exato da descrição. Antes apareciam no texto e não entravam na conta do herói.
