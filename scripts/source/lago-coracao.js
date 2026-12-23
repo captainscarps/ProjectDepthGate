@@ -5,7 +5,7 @@
      duas pontas com um escurecer de tela.
    • Cortar árvore: perto do tronco, Interagir. O herói usa a folha <classe>-chop.png (8 quadros, impacto no 4). A árvore treme,
      solta folhas, cai para o lado oposto e deixa o toco; cresce de novo depois de um tempo, longe do herói. Andar cancela.
-   • Encher o balde: na ponta do píer, folha <classe>-agua.png (enche no quadro 4).
+   • Encher o balde: no meio do píer, folha <classe>-agua.png (enche no quadro 4).
    • Armaduras únicas e cabeça descoberta ainda não têm essas folhas: usam a do herói base durante a ação.
    Mapa e dados: scripts/build_lago_coracao.py (gera este arquivo a partir de lago-coracao.tpl.js + lago-coracao.json). */
 const __LG = {"rect":[100,4,32,22],"cols":138,"walls":[[100,4,7,1],[125,4,7,1],[100,5,4,1],[115,5,1,1],[128,5,4,1],[100,6,2,1],[106,6,15,1],[130,6,2,1],[100,7,2,1],[104,7,18,1],[130,7,2,1],[100,8,1,1],[102,8,19,1],[131,8,1,1],[100,9,1,1],[102,9,17,1],[131,9,1,1],[102,10,20,1],[102,11,20,1],[102,12,20,1],[101,13,21,1],[101,14,21,1],[101,15,11,1],[113,15,9,1],[102,16,5,1],[108,16,3,1],[113,16,9,1],[103,17,4,1],[108,17,1,1],[113,17,9,1],[100,20,1,1],[131,20,1,1],[100,21,1,1],[131,21,1,1],[100,22,2,1],[130,22,2,1],[100,23,2,1],[130,23,2,1],[100,24,4,1],[128,24,4,1],[100,25,7,1],[125,25,7,1]],"cut":[[3982,390,"frt-0-0"],[4084,360,"frt-5-0"],[4046,478,"frt-1-0"],[4130,526,"frt-0-0"],[4000,694,"frt-5-0"],[4100,668,"frt-2-0"],[3900,740,"frt-1-0"],[3350,718,"frt-5-0"],[3530,768,"frt-0-0"]],"cabin":[3760,568],"door":[3748,568],"pier":[3440,620],"props":[["lenha",3935,576],["caixa",3632,590],["saco",3646,602]],"in":[3728,848]};
@@ -82,7 +82,7 @@ function __lgInit(S) {
       if (y > 600 && y < 1e3 && !G.seen) { G.seen = 1; try { __rtTitle(S, L3("Lago Sereno", "Serene Lake"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }
       S.time.delayedCall(450, () => { G.tp = 0 }) }) };
   S.events.on("postupdate", tick); S.events.once("shutdown", () => { S.events.off("postupdate", tick); S.__lg = null });
-  G.hop = hop; G.spot = spot; G.solid = solid; G.say = say;
+  G.hop = hop; G.spot = spot; G.solid = solid; G.say = say; G.stop = stop;
   /* ── árvores de corte ── */
   const leaf = (x, y, n, sp) => { for (let k = 0; k < n; k++) { const f = S.add.image(x + (Math.random() - .5) * sp, y + (Math.random() - .5) * sp * .7, "fl-px").setDisplaySize(3, 2).setTint([0x7fb08a, 0x5f8f74, 0xa8c98a][k % 3]).setDepth(9050).setRotation(Math.random() * 3);
       S.tweens.add({ targets: f, x: f.x + (Math.random() - .5) * 40, y: f.y + 30 + Math.random() * 40, rotation: f.rotation + 3, alpha: { from: .95, to: 0 }, duration: 700 + Math.random() * 700, onComplete: () => f.destroy() }) } };
@@ -105,8 +105,8 @@ function __lgInit(S) {
       S.tweens.add({ targets: o.im, rotation: { from: sg * 1.44, to: sg * 1.5 }, duration: 160 }); S.tweens.add({ targets: o.im, alpha: 0, delay: 900, duration: 700, onComplete: () => o.im.setVisible(!1) }) } }) };
   const grow = S.time.addEvent({ delay: 1e3, loop: !0, callback: () => { for (const o of G.trees) if (!o.up && (o.t -= 1) <= 0 && Math.hypot(S.player.x - o.x, S.player.y - o.y) > 150) { o.up = !0; o.hits = 0; o.st.setVisible(!1);
     o.im.setVisible(!0).setAlpha(1).setRotation(0).setScale(.15); S.tweens.add({ targets: o.im, scale: 1, duration: 900, ease: "Back.easeOut" }); S.tweens.add({ targets: o.sh, alpha: .38, duration: 900 }) } } });
-  /* ── balde na ponta do píer ── */
-  spot(px + 2, py - 92, () => L3("Encher o balde", "Fill the bucket"), () => start({ suf: "-agua", sg: 1, x: px + 6, y: py - 92, loops: 1, frames: [[0, 260], [1, 150], [2, 160], [3, 240], [4, 220], [5, 320], [6, 190], [7, 900]],
+  /* ── balde no meio do píer (a ponta é da pesca: lago-pesca.js) ── */
+  spot(px + 2, py - 48, () => L3("Encher o balde", "Fill the bucket"), () => start({ suf: "-agua", sg: 1, x: px + 6, y: py - 48, loops: 1, frames: [[0, 260], [1, 150], [2, 160], [3, 240], [4, 220], [5, 320], [6, 190], [7, 900]],
     on: f => { if (f === 2) snd("lago-balde", .6); if (f === 4) { const x = S.player.x + 16, y = S.player.y + 12; try { __flRing(S, x, y + 28, 12); __flDrops(S, x, y, 6) } catch (e) {} } } }));
 }
 window.__lgDbg = () => { const S = window.__DED_GAME?.scene?.getScene?.("Game"); return S?.__lg };

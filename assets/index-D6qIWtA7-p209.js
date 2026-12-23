@@ -32152,7 +32152,7 @@ function __uniSheet(eq, cls) {
 /*__LIMPEZA__*/
 /*__CONQUISTAS__*/
 /* ══ Conquistas (p216.307) ══
-   23 conquistas (p216.308: + Coração de Pedra e Feito Sob Encomenda), guardadas no navegador para o jogador inteiro (vale para todos os saves): depthgate:ach.
+   24 conquistas (p216.308: + Coração de Pedra e Feito Sob Encomenda; p216.385: + Senhor do Lago Sereno), guardadas no navegador para o jogador inteiro (vale para todos os saves): depthgate:ach.
    Contadores que somam entre saves (heróis que terminaram a campanha, poções usadas, descidas no Infinito):
    depthgate:ach:st. Os códigos (ACH_…) são os mesmos que serão cadastrados na Steam; quando o jogo rodar no app
    de computador, window.__achSteam(id) é chamado a cada conquista.
@@ -32180,7 +32180,8 @@ const __ACH = [
   { id: "ACH_SHIP", g: "q", n: ["Mar Revolto", "Rough Waters"], d: ["Conclua a missão do navio do Capitão Scarps.", "Complete Captain Scarps' ship quest."] },
   { id: "ACH_RELICS", g: "x", n: ["Guardião de Relíquias", "Keeper of Relics"], d: ["Encontre todos os colecionáveis.", "Find every collectible."] },
   { id: "ACH_PUZZLES", g: "x", n: ["Mente Afiada", "Sharp Mind"], d: ["Resolva todos os quebra-cabeças.", "Solve every puzzle."] },
-  { id: "ACH_FISH", g: "x", n: ["Mestre Pescador", "Master Angler"], d: ["Pesque todos os tipos de peixe.", "Catch every kind of fish."] },
+  { id: "ACH_FISH", g: "x", n: ["Mestre Pescador", "Master Angler"], d: ["Complete o Diário de Pesca da doca do Refúgio.", "Complete the Fishing Journal at the Refuge dock."] },
+  { id: "ACH_LAKE", g: "x", n: ["Senhor do Lago Sereno", "Lord of Serene Lake"], d: ["Pesque os 16 peixes mágicos do Lago Sereno.", "Catch the 16 magic fish of Serene Lake."] },
   { id: "ACH_POTIONS", g: "x", n: ["Provador de Alquimia", "Alchemy Taster"], d: ["Use cada tipo de poção pelo menos uma vez.", "Use every kind of potion at least once."] },
   { id: "ACH_CAVE_DANGER5", g: "x", n: ["Coração de Pedra", "Heart of Stone"], d: ["Sobreviva até o perigo 5 nas Cavernas Dorf.", "Survive until danger 5 in the Dorf Caves."] },
   { id: "ACH_LEVEL15", g: "p", n: ["Veterano", "Veteran"], d: ["Chegue ao nível 15.", "Reach level 15."] },
@@ -37433,7 +37434,7 @@ window.__cbDbg = (S) => { try { return { heroi: __cbHero(S), chefe: S.boss?.__cb
      duas pontas com um escurecer de tela.
    • Cortar árvore: perto do tronco, Interagir. O herói usa a folha <classe>-chop.png (8 quadros, impacto no 4). A árvore treme,
      solta folhas, cai para o lado oposto e deixa o toco; cresce de novo depois de um tempo, longe do herói. Andar cancela.
-   • Encher o balde: na ponta do píer, folha <classe>-agua.png (enche no quadro 4).
+   • Encher o balde: no meio do píer, folha <classe>-agua.png (enche no quadro 4).
    • Armaduras únicas e cabeça descoberta ainda não têm essas folhas: usam a do herói base durante a ação.
    Mapa e dados: scripts/build_lago_coracao.py (gera este arquivo a partir de lago-coracao.tpl.js + lago-coracao.json). */
 const __LG = {"rect":[100,4,32,22],"cols":138,"walls":[[100,4,7,1],[125,4,7,1],[100,5,4,1],[115,5,1,1],[128,5,4,1],[100,6,2,1],[106,6,15,1],[130,6,2,1],[100,7,2,1],[104,7,18,1],[130,7,2,1],[100,8,1,1],[102,8,19,1],[131,8,1,1],[100,9,1,1],[102,9,17,1],[131,9,1,1],[102,10,20,1],[102,11,20,1],[102,12,20,1],[101,13,21,1],[101,14,21,1],[101,15,11,1],[113,15,9,1],[102,16,5,1],[108,16,3,1],[113,16,9,1],[103,17,4,1],[108,17,1,1],[113,17,9,1],[100,20,1,1],[131,20,1,1],[100,21,1,1],[131,21,1,1],[100,22,2,1],[130,22,2,1],[100,23,2,1],[130,23,2,1],[100,24,4,1],[128,24,4,1],[100,25,7,1],[125,25,7,1]],"cut":[[3982,390,"frt-0-0"],[4084,360,"frt-5-0"],[4046,478,"frt-1-0"],[4130,526,"frt-0-0"],[4000,694,"frt-5-0"],[4100,668,"frt-2-0"],[3900,740,"frt-1-0"],[3350,718,"frt-5-0"],[3530,768,"frt-0-0"]],"cabin":[3760,568],"door":[3748,568],"pier":[3440,620],"props":[["lenha",3935,576],["caixa",3632,590],["saco",3646,602]],"in":[3728,848]};
@@ -37510,7 +37511,7 @@ function __lgInit(S) {
       if (y > 600 && y < 1e3 && !G.seen) { G.seen = 1; try { __rtTitle(S, L3("Lago Sereno", "Serene Lake"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }
       S.time.delayedCall(450, () => { G.tp = 0 }) }) };
   S.events.on("postupdate", tick); S.events.once("shutdown", () => { S.events.off("postupdate", tick); S.__lg = null });
-  G.hop = hop; G.spot = spot; G.solid = solid; G.say = say;
+  G.hop = hop; G.spot = spot; G.solid = solid; G.say = say; G.stop = stop;
   /* ── árvores de corte ── */
   const leaf = (x, y, n, sp) => { for (let k = 0; k < n; k++) { const f = S.add.image(x + (Math.random() - .5) * sp, y + (Math.random() - .5) * sp * .7, "fl-px").setDisplaySize(3, 2).setTint([0x7fb08a, 0x5f8f74, 0xa8c98a][k % 3]).setDepth(9050).setRotation(Math.random() * 3);
       S.tweens.add({ targets: f, x: f.x + (Math.random() - .5) * 40, y: f.y + 30 + Math.random() * 40, rotation: f.rotation + 3, alpha: { from: .95, to: 0 }, duration: 700 + Math.random() * 700, onComplete: () => f.destroy() }) } };
@@ -37533,8 +37534,8 @@ function __lgInit(S) {
       S.tweens.add({ targets: o.im, rotation: { from: sg * 1.44, to: sg * 1.5 }, duration: 160 }); S.tweens.add({ targets: o.im, alpha: 0, delay: 900, duration: 700, onComplete: () => o.im.setVisible(!1) }) } }) };
   const grow = S.time.addEvent({ delay: 1e3, loop: !0, callback: () => { for (const o of G.trees) if (!o.up && (o.t -= 1) <= 0 && Math.hypot(S.player.x - o.x, S.player.y - o.y) > 150) { o.up = !0; o.hits = 0; o.st.setVisible(!1);
     o.im.setVisible(!0).setAlpha(1).setRotation(0).setScale(.15); S.tweens.add({ targets: o.im, scale: 1, duration: 900, ease: "Back.easeOut" }); S.tweens.add({ targets: o.sh, alpha: .38, duration: 900 }) } } });
-  /* ── balde na ponta do píer ── */
-  spot(px + 2, py - 92, () => L3("Encher o balde", "Fill the bucket"), () => start({ suf: "-agua", sg: 1, x: px + 6, y: py - 92, loops: 1, frames: [[0, 260], [1, 150], [2, 160], [3, 240], [4, 220], [5, 320], [6, 190], [7, 900]],
+  /* ── balde no meio do píer (a ponta é da pesca: lago-pesca.js) ── */
+  spot(px + 2, py - 48, () => L3("Encher o balde", "Fill the bucket"), () => start({ suf: "-agua", sg: 1, x: px + 6, y: py - 48, loops: 1, frames: [[0, 260], [1, 150], [2, 160], [3, 240], [4, 220], [5, 320], [6, 190], [7, 900]],
     on: f => { if (f === 2) snd("lago-balde", .6); if (f === 4) { const x = S.player.x + 16, y = S.player.y + 12; try { __flRing(S, x, y + 28, 12); __flDrops(S, x, y, 6) } catch (e) {} } } }));
 }
 window.__lgDbg = () => { const S = window.__DED_GAME?.scene?.getScene?.("Game"); return S?.__lg };
@@ -37762,3 +37763,146 @@ function __cbBook(S, sel) {
           o.k && S.game.events.emit("ui:banner", __cbL("LÁ FORA: ", "OUTSIDE: ") + o.label.toUpperCase(), "#" + c.toString(16).padStart(6, "0")) } }) });
 }
 /*__CABANA__*/
+/*__LAGOPESCA__*/
+/* ══ Pesca do Lago Sereno (p216.385) ════════════════════════════════════════════════════════════════════════════════
+   • Dois pontos: a ponta do píer e a margem leste, atrás da cabana. Lança → espera a boia afundar → aperta no "!" → segura
+     para manter o peixe na faixa verde (mesma mecânica da doca do Refúgio, com a folha de pesca de cada herói).
+   • 16 peixes mágicos: três aparecem sempre; os outros dependem da hora e do clima (dia, noite, sol, outono, neve, chuva,
+     névoa e, o lendário, noite de tempestade). A cama da cabana troca dia e noite; o livro muda o clima.
+   • QUADRO ao lado do píer: miniatura de cada peixe pescado; Interagir abre as fichas.
+   • TROFÉU na cozinha da cabana: o pedestal fica vazio até pescar os 16. Também vale a conquista ACH_LAKE.
+   Guardado por herói e espaço: <chave da história>:lagopesca = { f: { id: { n, max } }, done }.
+   Arte: scripts/gerar_lago_peixes.py e build_lago_peixes.py (a ordem de __LP é a mesma da folha peixes.png). */
+const __LP = [   // id, nome pt/en, raridade, peso de sorteio, força (1–8), tamanho cm, quando, descrição pt/en
+  ["lambari", "Lambari-prateado", "Silver Minnow", 0, 20, 1, [9, 18], null, "O primeiro peixe de todo pescador. Brilha tanto que os corvos tentam roubá-lo.", "Every angler's first fish. It shines so much that crows try to steal it."],
+  ["musgo", "Carpa-de-Musgo", "Moss Carp", 0, 18, 2, [30, 65], null, "Dorme tantos anos no fundo que a floresta começa a crescer em cima dela.", "It sleeps on the lake bed for so many years that the forest starts growing on it."],
+  ["pedra", "Cascudo-Pedra", "Stone Catfish", 1, 11, 4, [25, 60], null, "Quem pisa nele acha que é uma pedra. Quem fisga acha que o anzol prendeu no fundo.", "Step on it and you think it's a rock. Hook it and you think your line is snagged."],
+  ["libelula", "Peixe-Libélula", "Dragonfly Fish", 1, 14, 3, [12, 24], "dia", "Nas manhãs calmas, sai da água e voa alguns metros antes de lembrar que é peixe.", "On calm mornings it leaves the water and flies a few meters before remembering it is a fish."],
+  ["vagalume", "Bagre-Vagalume", "Firefly Catfish", 1, 15, 3, [35, 80], "noite", "As luzes do corpo guiam os filhotes no escuro. Também guiam os pescadores.", "The lights on its body guide its young in the dark. They guide anglers too."],
+  ["lua", "Peixe-Crescente", "Crescent Fish", 2, 9, 5, [28, 55], "noite", "Só sobe quando a lua se reflete no lago. Dizem que tenta voltar para casa.", "It only rises when the moon is mirrored on the lake. They say it is trying to go home."],
+  ["solar", "Dourado-Solar", "Sun Dorado", 2, 10, 5, [40, 90], "sol", "Guarda o calor do meio-dia nas escamas. Esquenta as mãos de quem o segura.", "It keeps the heat of noon in its scales and warms the hands that hold it."],
+  ["vitral", "Peixe-Vitral", "Stained Glass Fish", 1, 13, 3, [18, 34], "sol", "Quando o sol bate nele, o fundo do lago fica colorido como uma capela.", "When the sun hits it, the lake bed lights up like a chapel."],
+  ["folha", "Truta-Folha", "Leaf Trout", 1, 17, 3, [26, 50], "outono", "Cai na água junto com as folhas do outono e ninguém sabe dizer qual é qual.", "It falls into the water with the autumn leaves, and no one can tell which is which."],
+  ["abobora", "Baiacu-Abóbora", "Pumpkin Puffer", 2, 10, 5, [15, 32], "outono", "Incha quando se assusta. Os moleiros antigos juram que já viram um rolar morro abaixo.", "It swells when frightened. Old millers swear they once saw one roll downhill."],
+  ["cristal", "Truta-de-Cristal", "Crystal Trout", 1, 17, 4, [30, 58], "neve", "O corpo é gelo que nunca derrete. Dá para ler um livro através dela.", "Its body is ice that never melts. You could read a book through it."],
+  ["geada", "Koi-da-Geada", "Frost Koi", 2, 10, 5, [40, 75], "neve", "Cada escama traz um floco de neve diferente. Nunca acharam duas iguais.", "Each scale carries a different snowflake. No two have ever matched."],
+  ["gota", "Peixe-Gota", "Droplet Fish", 1, 16, 2, [8, 16], "chuva", "Chega com a chuva e vai embora com ela. Alguns juram que cai das nuvens.", "It comes with the rain and leaves with it. Some swear it falls from the clouds."],
+  ["trovao", "Enguia-Trovão", "Thunder Eel", 2, 11, 6, [70, 140], "tempestade", "Atrai os raios para brincar. Solte a linha se sentir cócegas nos dedos.", "It calls lightning down to play. Let go of the line if your fingers start to tickle."],
+  ["fantasma", "Peixe-Fantasma", "Ghost Fish", 2, 16, 4, [20, 45], "nevoa", "Atravessa a rede, atravessa a pedra, mas não resiste a uma isca bem jogada.", "It swims through nets and through stone, but it can't resist a well-cast bait."],
+  ["guardiao", "Dragão do Lago", "Lake Dragon", 3, 5, 7, [180, 320], "noitetemp", "O guardião das águas. Só acorda nas noites de tempestade, para ver quem ainda tem coragem de pescar.", "The guardian of these waters. It wakes only on stormy nights, to see who still dares to fish."]];
+const __LPR = [["COMUM", "COMMON", "#cfe0ff", 4], ["INCOMUM", "UNCOMMON", "#9be27a", 9], ["RARO", "RARE", "#7ab8ff", 22], ["LENDÁRIO", "LEGENDARY", "#ffd24a", 120]];
+const __LPQ = { dia: ["de dia", "daytime"], noite: ["à noite", "at night"], sol: ["em dia de sol", "sunny days"], outono: ["em dia de outono", "autumn days"], neve: ["com neve", "snow"], chuva: ["com chuva ou tempestade", "rain or storm"], tempestade: ["na tempestade", "storms"], nevoa: ["com névoa", "fog"], noitetemp: ["em noite de tempestade", "stormy nights"] };
+const __lpKey = S => __stKey(S) + ":lagopesca";
+function __lpGet(S) { try { const d = JSON.parse(localStorage.getItem(__lpKey(S)) || "{}") || {}; d.f ??= {}; return d } catch (e) { return { f: {} } } }
+function __lpSet(S, d) { try { localStorage.setItem(__lpKey(S), JSON.stringify(d)) } catch (e) {} }
+function __lpNow(S) {
+  const w = S.__weatherManager?.weather || "clear", m = __cbMagic(S), n = !!__cbGet(S).n && m !== "sol" && m !== "outono", out = m === "outono", st_ = w === "storm";
+  return { noite: n, dia: !n, sol: !n && !out && w === "clear", outono: out, neve: w === "snow" || w === "blizzard", chuva: st_ || w === "drizzle", tempestade: st_, nevoa: w === "fog" || w === "dense_fog", noitetemp: n && st_ };
+}
+const __lpNowTxt = S => { const c = __lpNow(S), a = c.noite ? ["noite", "night"] : ["dia", "day"], b = c.outono ? [" de outono", ", autumn"] : c.tempestade ? [" de tempestade", ", storm"] : c.chuva ? [" de chuva", ", rain"] : c.neve ? [" de neve", ", snow"] : c.nevoa ? [" de névoa", ", fog"] : c.noite ? [" de céu limpo", ", clear sky"] : [" de sol", ", sunny"]; return __cbL("Agora: " + a[0] + b[0], "Now: " + a[1] + b[1]) };
+
+{ const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const r = P0.apply(this, arguments);
+  try { const D = this.scene.settings.data || {}, lv = D.levelId ?? D.restore?.campaign?.levelId; if (lv === "forest" && !D.endless) { const L = this.load, P = "assets/pixel-art/lago-pesca/", T = this.textures;
+      T.exists("lp-f") || L.spritesheet("lp-f", P + "peixes.png", { frameWidth: 72, frameHeight: 48 }); T.exists("lp-m") || L.spritesheet("lp-m", P + "minis.png", { frameWidth: 17, frameHeight: 11 });
+      for (const k of ["quadro", "quadro-sombra", "trofeu", "trofeu-sombra", "pedestal"]) T.exists("lp-" + k) || L.image("lp-" + k, P + k + ".png");
+      this.cache.json.exists("pq-hfish") || L.json("pq-hfish", "assets/pixel-art/characters/pesca-herois.json") } } catch (e) {}
+  return r } }
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+  try { this.levelId === "forest" && __cbCamp(this) && this.__lg && this.textures.exists("lp-f") && __lpInit(this) } catch (e) { console.warn("[pesca do lago]", e) } return r } }
+
+function __lpInit(S) {
+  const G = S.__lg, L3 = __cbL, rnd = Math.random, Z = S.__lp = { fig: [] }, ADD = j.BlendModes.ADD, snd = (f, v) => { try { __nvAmbC(S, f + ".mp3", v) } catch (e) {} };
+  /* quadro ao lado do píer */
+  const QX = 3552, QY = 632; { const w = S.textures.getFrame("lp-quadro"); S.add.image(QX, QY, "lp-quadro").setOrigin(.5, 1).setDepth(QY - 4); S.add.image(QX - w.width / 2, QY + 1 - w.height, "lp-quadro-sombra").setOrigin(0).setAlpha(.36).setDepth(.9); G.solid(QX - 33, QY - 7, 16, 12); G.solid(QX + 33, QY - 7, 16, 12);
+    Z.board = () => { Z.fig.forEach(q => q.destroy()); Z.fig = []; const d = __lpGet(S); __LP.forEach((s, i) => { const x = QX - w.width / 2 + 19 + 9 + i % 4 * 18, y = QY - w.height + 26 + 6 + (i / 4 | 0) * 11.4, q = S.add.image(Math.round(x), Math.round(y), "lp-m", i).setDepth(QY - 3); d.f[s[0]] || q.setTint(0xc3b78f).setTintMode(1); Z.fig.push(q) }) }; Z.board() }
+  G.spot(QX, QY + 4, () => L3("Ver o quadro de pesca", "View the fishing board"), () => __lpBoard(S));
+  /* troféu na cozinha da cabana */
+  const TX = 3602, TY = 2084, tr = S.add.image(TX, TY, "lp-pedestal").setOrigin(.5, 1).setDepth(TY - 8), ts = S.add.image(TX - S.textures.getFrame("lp-trofeu").width / 2, TY + 1 - S.textures.getFrame("lp-trofeu").height, "lp-trofeu-sombra").setOrigin(0).setAlpha(.34).setDepth(-.8), tg = S.add.image(TX, TY - 56, "light").setBlendMode(ADD).setTint(0xffd060).setScale(.55).setDepth(8989); G.solid(TX, TY - 9, 46, 16);
+  S.tweens.add({ targets: tg, alpha: { from: .16, to: .34 }, duration: 1500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
+  Z.trophy = () => { const ok = !!__lpGet(S).done; tr.setTexture(ok ? "lp-trofeu" : "lp-pedestal"); tg.setVisible(ok); ts.setVisible(ok) }; Z.trophy();
+  G.spot(TX, TY + 2, () => __lpGet(S).done ? L3("Troféu do Lago Sereno", "Serene Lake Trophy") : L3("Pedestal vazio", "Empty pedestal"), () => { const d = __lpGet(S), n = __LP.filter(s => d.f[s[0]]).length; G.say(TX, TY - (d.done ? 92 : 40), d.done ? L3("Os 16 peixes do lago são seus.", "All 16 fish of the lake are yours.") : L3(`Troféu da pesca: ${n} de 16 peixes`, `Fishing trophy: ${n} of 16 fish`)) });
+  /* folhas de pesca do herói: a base e, se houver, a da armadura única ou da cabeça descoberta */
+  const need = () => { const P = S.playerVisual?.animPrefix || "", cls = P.replace(/^mk4b-/, "").replace(/-.*$/, ""); if (!__PQH.includes(cls)) return [];
+    const u = __PQU.find(q => P.startsWith("mk4b-" + q)), nh = /-nh$/.test(P) && __PQV.includes(cls + "-nh"), a = [[`mk4b-${cls}-t0-fish`, cls]]; u && a.push([`mk4b-${u}-fish`, u]); nh && a.push([`mk4b-${cls}-nh-fish`, cls + "-nh"]); return a.filter(q => !S.textures.exists(q[0])) };
+  const ready = cb => { const L = S.load, a = need(); if (!a.length) return cb(); const op = L.path; let byp = 0; try { __hBypass++; byp = 1 } catch (e) {}
+    try { L.setPath(""); for (const [k, f] of a) L.spritesheet(k, `assets/pixel-art/characters/${f}-fish.png`, { frameWidth: 208, frameHeight: 208 }) } finally { L.setPath(op); if (byp) try { __hBypass-- } catch (e) {} }
+    let c = 0; const go = () => { c || (c = 1, S.sys.isActive() && cb()) }; L.once("complete", go); S.time.delayedCall(3500, go); L.isLoading() || L.start() };
+  const heroFish = () => { try { return __pqHeroFish(Object.create(S, { rig: { value: S.playerVisual } })) } catch (e) { return null } };
+  /* pontos de pesca, com ondinhas na água */
+  if (!S.textures.exists("pq-ring")) { const q = S.make.graphics({ x: 0, y: 0 }, !1); q.lineStyle(1, 0xffffff, 1).strokeEllipse(10, 4, 18, 6); q.generateTexture("pq-ring", 20, 8); q.destroy() }
+  const SPOTS = [{ at: [3442, 526], w: [3512, 482], sg: 1 }, { at: [3920, 240], w: [3846, 236], sg: -1 }];
+  for (const s of SPOTS) { for (const k of [0, 1]) { const r = S.add.image(s.w[0], s.w[1], "pq-ring").setTint(0xe8f8ff).setAlpha(0).setDepth(.6); S.tweens.add({ targets: r, scale: { from: .4, to: 1.6 }, alpha: { from: .7, to: 0 }, duration: 1700, repeat: -1, delay: k * 850 }) }
+    G.spot(s.at[0], s.at[1], () => L3("Pescar", "Fish"), () => begin(s)) }
+  /* ── a pescaria ── */
+  let F = null; const line = S.add.graphics(), bob = S.add.container(0, 0).setVisible(!1); { const g = S.add.graphics(); g.fillStyle(0xffffff, 1).fillCircle(0, -2, 2).fillStyle(0xe03a2a, 1).fillCircle(0, 0, 2.2).fillStyle(0x0a1a2a, .5).fillEllipse(0, 2.5, 6, 1.6); bob.add(g) }
+  const ring = (x, y, k = 1.8) => { const r = S.add.image(x, y, "pq-ring").setAlpha(.8).setDepth(.7); S.tweens.add({ targets: r, scale: k, alpha: 0, duration: 700, onComplete: () => r.destroy() }) };
+  const drops = (x, y, n) => { for (let k = 0; k < n; k++) { const f = S.add.rectangle(x, y, 2, 2, 0xd8f2ff, .95).setDepth(y + 30), dx = (rnd() - .5) * 34, h = 10 + rnd() * 16, c = { u: 0 }; S.tweens.add({ targets: c, u: 1, duration: 380 + rnd() * 200, onUpdate: () => f.setPosition(x + dx * c.u, y - Math.sin(c.u * Math.PI) * h), onComplete: () => f.destroy() }) } };
+  const say = (t, c) => { const P = S.player, o = S.add.text(P.x, P.y - 44, t, { ...Le, fontSize: "9px", color: c || "#f2e6c8", stroke: "#120c08", strokeThickness: 3, align: "center" }).setOrigin(.5, 1).setDepth(9200); S.tweens.add({ targets: o, y: o.y - 10, alpha: { from: 1, to: 0 }, delay: 1700, duration: 600, onComplete: () => o.destroy() }) };
+  const play = (row, fps, once, then) => { F.sp = { row, fps, once, then, t: 0 } };
+  const begin = s => { if (F || G.act || S.uiOpen || G.tp) return; G.act = { pesca: 1 }; S.uiOpen = !0; const P = S.player; P.setVelocity(0, 0); P.body.reset(s.at[0], s.at[1]); P.facing = { x: s.sg, y: 0 };
+    F = { s, st: 0, sp: null, tip: [P.x + s.sg * 24, P.y - 22], ten: 0, t0: performance.now(), hp: P.hp, down: new Set() }; window.__padUI = (window.__padUI || 0) + 1; window.addEventListener("keydown", kd, !0); window.addEventListener("keyup", ku, !0);
+    ready(() => { if (!F || F.s !== s) return; F.hf = heroFish(); F.saved = F.hf?.m.anims.currentAnim?.key; cast() }) };
+  const quit = ms => { const f = F; if (!f || f.out) return; f.out = 1; f.ev?.remove(); f.ex?.destroy(); S.tweens.killTweensOf(bob); S.time.delayedCall(ms || 0, () => { bob.setVisible(!1); line.clear(); F = null; G.act = null; window.removeEventListener("keydown", kd, !0); window.removeEventListener("keyup", ku, !0); window.__padUI = Math.max(0, (window.__padUI || 0) - 1);
+      try { const h = f.hf; if (h?.m?.active) { h.m.setTexture(h.V.animPrefix, 0); f.saved && h.m.play(f.saved) } } catch (e) {} S.uiOpen = !1; S.__uiClosedAt = performance.now(); S.__uiClosedF = S.game.loop.frame }) };
+  const roll = () => { const c = __lpNow(S), d = __lpGet(S), L = __LP.filter(s => !s[7] || c[s[7]]).map(s => [s, s[4] * (d.f[s[0]] ? 1 : 1.5)]); let t = L.reduce((a, b) => a + b[1], 0) * rnd(); for (const [s, w] of L) if ((t -= w) <= 0) return s; return L[0][0] };
+  const cast = () => { const s = F.s, f = F; f.st = 1; play(0, 14.3, !0, () => play(1, 5)); S.time.delayedCall(330, () => { if (F !== f || f.out) return; const [sx, sy] = f.tip, c = { u: 0 }; bob.setPosition(sx, sy).setAlpha(1).setVisible(!0).setDepth(Math.max(s.w[1], S.player.y) + 1);
+      S.tweens.add({ targets: c, u: 1, duration: 540, ease: "Sine.easeOut", onUpdate: () => bob.setPosition(sx + (s.w[0] - sx) * c.u, sy + (s.w[1] - sy) * c.u - Math.sin(Math.PI * c.u) * 26), onComplete: () => { if (F !== f || f.out) return; snd("lago-balde", .22); ring(s.w[0], s.w[1]); f.wet = 1; S.tweens.add({ targets: bob, y: s.w[1] + 1.2, duration: 700, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } }) });
+    f.ev = S.time.delayedCall(2400 + rnd() * 4200, () => { if (F !== f || f.st !== 1) return; f.st = 2; f.fish = roll(); play(2, 14); S.tweens.killTweensOf(bob); bob.y += 3; bob.setAlpha(.6); ring(bob.x, bob.y, 1.4); snd("lago-balde", .16); S.game.audioEngine?.sfx?.("sfx-ui-move");
+      f.ex = S.add.text(bob.x, bob.y - 14, "!", { ...Le, fontSize: "16px", color: "#ffe14a", stroke: "#120c08", strokeThickness: 4 }).setOrigin(.5).setDepth(9200); S.tweens.add({ targets: f.ex, scale: { from: .6, to: 1.2 }, duration: 160, yoyo: !0, repeat: 1 });
+      f.ev = S.time.delayedCall(1100, () => { if (F === f && f.st === 2) { f.st = 9; f.ex?.destroy(); play(1, 5); say(L3("Escapou… aperte assim que aparecer o !", "It got away… press as soon as the ! shows up"), "#ffb0a0"); quit(500) } }) }) };
+  const act = () => { const f = F; if (!f || f.out || performance.now() - f.t0 < 600) return; if (f.st === 1 && f.wet) { f.st = 9; say(L3("Puxou cedo demais! Espere a boia afundar.", "Too early! Wait for the bobber to sink."), "#ffb0a0"); quit(350) } else if (f.st === 2) { f.ev?.remove(); f.ex?.destroy(); f.st = 3; f.sp = { row: 2, fps: 9, t: 0 }; reel(f) } };
+  function kd(e) { if (!F) return; const k = e.key; if (/^F\d+$/.test(k)) return; e.stopImmediatePropagation(); e.preventDefault?.(); if (/^( |e|E|Enter|z|Z)$/.test(k)) { F.down.add(k.toLowerCase()); e.repeat || act() } else if (/^(Escape|Backspace|q|Q|Arrow\w+|[wasdWASD])$/.test(k) && !e.repeat && F.st === 1 && performance.now() - F.t0 > 600) { F.st = 9; quit(0) } }
+  function ku(e) { F?.down.delete(e.key.toLowerCase()) }
+  const click = () => act(); S.input.on("pointerdown", click);
+  const reel = f => { const ui = S.scene.get("UI"), fish = f.fish, lvl = fish[5], rar = __LPR[fish[3]], BH = 150, BX = _ - 74, BY = Math.round(st / 2 - BH / 2), zh = Math.max(24, 64 - lvl * 3), o = ui.add.container(0, 0).setDepth(9960), g = ui.add.graphics();
+    g.fillStyle(0x140d08, .95).fillRoundedRect(BX - 20, BY - 34, 74, BH + 62, 8).lineStyle(2, 0xc9a24a, .95).strokeRoundedRect(BX - 20, BY - 34, 74, BH + 62, 8).fillStyle(0x1c3a5a, 1).fillRect(BX - 8, BY, 22, BH).lineStyle(1, 0x5a8ab0, 1).strokeRect(BX - 8, BY, 22, BH).fillStyle(0x2a1c10, 1).fillRect(BX + 27, BY, 9, BH).lineStyle(1, 0x8a6a3a, 1).strokeRect(BX + 27, BY, 9, BH);
+    const zone = ui.add.rectangle(BX + 3, 0, 20, zh, 0x6fe07a, .55).setStrokeStyle(1, 0xb8ffb8, .9), fi = ui.add.image(BX + 3, 0, "lp-f", __LP.indexOf(fish)).setScale(.34).setTint(0x0a1420).setTintMode(1), mt = ui.add.rectangle(BX + 31.5, BY + BH - 1, 7, 1, 0xffd24a).setOrigin(.5, 1), T = (y, t, c, s) => ui.add.text(BX + 17, y, t, { ...Le, fontSize: s, color: c, stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5);
+    o.add([g, zone, fi, mt, T(BY - 18, fish[3] === 3 ? "!!!" : fish[3] === 2 ? "!!" : "!", rar[2], "14px"), T(BY + BH + 14, L3("SEGURE", "HOLD"), "#f2d9a0", "8px")]);
+    let zy = BY + BH - zh / 2, zv = 0, fy = BY + BH * .7, ft = fy, ftT = .8, prog = .32, grace = 1.2, tk = 0, done = !1; f.o = o;
+    const held = () => { if (F.down.size || S.input.activePointer?.isDown) return !0; try { const p = Array.from(navigator.getGamepads?.() ?? []).find(q => q && q.connected); return !!(p && (p.buttons[0]?.pressed || p.buttons[7]?.pressed)) } catch (e) { return !1 } };
+    f.upd = (t, ms) => { if (done) return; const dt = Math.min(.05, ms / 1e3), h = held(); zv = Math.max(-170, Math.min(190, zv + (h ? -430 : 340) * dt)); zy += zv * dt; const a = BY + zh / 2, b = BY + BH - zh / 2; if (zy < a) { zy = a; zv = 0 } if (zy > b) { zy = b; zv *= -.25 } zone.y = zy;
+      if ((ftT -= dt) <= 0) { ftT = .7 + rnd() * (1.6 - lvl * .08); ft = BY + 9 + rnd() * (BH - 18); if (rnd() < lvl * .04) ftT *= .5 } fy += (ft - fy) * Math.min(1, dt * (1.3 + lvl * .24)); fi.setPosition(BX + 3 + Math.sin(t / 90) * 1.2, fy);
+      const inz = Math.abs(fy - zy) < zh / 2; f.ten = Math.min(1, Math.abs(fy - zy) / (BH * .45) + (h ? .15 : 0)); grace -= dt; prog = Math.max(0, Math.min(1, prog + (inz ? .3 - lvl * .012 : grace > 0 ? 0 : -(.07 + lvl * .011)) * dt)); mt.height = Math.max(1, prog * (BH - 2)); mt.setOrigin(.5, 1); mt.fillColor = prog > .7 ? 0x8fff8a : prog > .35 ? 0xffd24a : 0xff7a5a; zone.fillColor = inz ? 0x6fe07a : 0x8aa070;
+      if ((tk -= dt) <= 0 && inz) { tk = .24; S.game.audioEngine?.sfx?.("sfx-ui-tab") } bob.x = f.s.w[0] + Math.sin(t / 70) * (2 + lvl * .4); if (rnd() < dt * 3) ring(bob.x, bob.y, 1.2);
+      if (prog >= 1 || prog <= 0) { done = !0; ui.tweens.add({ targets: o, alpha: 0, duration: 200, onComplete: () => o.destroy() }); f.st = 9; bob.setVisible(!1); if (prog >= 1) { play(3, 10, !0); caught(f); quit(1500) } else { play(1, 5); snd("lago-balde", .3); drops(f.s.w[0], f.s.w[1], 6); say(L3("A linha arrebentou… ele era forte!", "The line snapped… it was strong!"), "#ffb0a0"); quit(700) } } } };
+  const caught = f => { const s = f.fish, i = __LP.indexOf(s), d = __lpGet(S), [a, b] = s[6], cm = Math.round(a + (b - a) * Math.pow(rnd(), 1.6)), old = d.f[s[0]], rec = old && cm > old.max, r = __LPR[s[3]]; d.f[s[0]] = { n: (old?.n || 0) + 1, max: Math.max(old?.max || 0, cm) }; const all = __LP.every(q => d.f[q[0]]), first = all && !d.done; if (first) d.done = 1; __lpSet(S, d);
+    S.stats?.addGold?.(r[3] + (first ? 500 : 0)); S.requestSave?.(400); Z.board(); Z.trophy(); const [wx, wy] = f.s.w, P = S.player; snd("lago-balde", .5); ring(wx, wy, 2.4); drops(wx, wy, 14);
+    const im = S.add.image(wx, wy, "lp-f", i).setScale(.6).setFlipX(P.x < wx ? !1 : !0).setDepth(9100), c = { u: 0 }; S.tweens.add({ targets: c, u: 1, duration: 800, ease: "Sine.easeInOut", onUpdate: () => im.setPosition(wx + (P.x - wx) * c.u, wy + (P.y - 40 - wy) * c.u - Math.sin(Math.PI * c.u) * 46).setRotation(Math.sin(c.u * Math.PI * 3) * .5 * (1 - c.u)), onComplete: () => { S.effects?.burstTinted?.(im.x, im.y, Phaser_hex(r[2]), 12); S.tweens.add({ targets: im, alpha: 0, scale: .8, delay: 650, duration: 300, onComplete: () => im.destroy() }) } });
+    S.game.audioEngine?.sfx?.(s[3] >= 2 ? "sfx-epic-drop" : "sfx-item-pickup"); S.time.delayedCall(1250, () => card(s, i, cm, !old, rec, r));
+    first && S.time.delayedCall(4400, () => { S.game.events.emit("ui:banner", L3("OS 16 PEIXES DO LAGO! TROFÉU NA CABANA", "ALL 16 LAKE FISH! TROPHY IN THE CABIN"), "#ffd24a"); try { __achUnlock("ACH_LAKE") } catch (e) {} }) };
+  const card = (s, i, cm, novo, rec, r) => { const ui = S.scene.get("UI"); if (!ui) return; const w = 268, h = 84, x = Math.round(_ / 2 - w / 2), y = Math.round(st * .13), o = ui.add.container(0, 8).setDepth(9950).setAlpha(0), g = ui.add.graphics(), SER = "Georgia, 'Times New Roman', serif", T = (yy, t, c, z, b) => ui.add.text(x + 98, y + yy, t, { fontFamily: SER, fontSize: z, fontStyle: b ? "bold" : "normal", color: c, stroke: "#0a0604", strokeThickness: 2 });
+    g.fillStyle(0x140d08, .96).fillRoundedRect(x, y, w, h, 9).lineStyle(2, Phaser_hex(r[2]), .95).strokeRoundedRect(x, y, w, h, 9).fillStyle(0x24455c, 1).fillRoundedRect(x + 9, y + 11, 80, 62, 5).lineStyle(1, 0x6a9ab8, .8).strokeRoundedRect(x + 9, y + 11, 80, 62, 5);
+    o.add([g, ui.add.image(x + 49, y + 42, "lp-f", i), T(12, L3(s[1], s[2]), "#ffe9a8", "14px", 1), T(32, L3(r[0], r[1]), r[2], "9px", 1), T(46, `${cm} cm   +${r[3]} ${L3("ouro", "gold")}`, "#f3e8c8", "10px"), T(61, novo ? L3("Novo no quadro!", "New on the board!") : rec ? L3("Novo recorde de tamanho!", "New size record!") : "", "#9be27a", "9.5px")]);
+    ui.tweens.add({ targets: o, alpha: 1, y: 0, duration: 220 }); ui.tweens.add({ targets: o, alpha: 0, delay: 3e3, duration: 400, onComplete: () => o.destroy() }) };
+  /* quadro a quadro: herói com a vara e linha até a boia */
+  const post = (t, ms) => { const f = F; if (!f) return; const P = S.player; if (P.dead || P.hp < f.hp) { f.o?.destroy(); f.st = 9; quit(0); return } f.upd && f.st === 3 && f.upd(t, ms);
+    const h = f.hf, q = f.sp, m = h?.m; if (m?.active && q) { if (f.st === 3) q.fps = 8 + f.ten * 10; q.t += ms / 1e3; let k = Math.floor(q.t * q.fps); if (q.once) { if (k >= 8) { k = 7; if (q.then) { const th = q.then; q.then = null; th() } } } else k %= 8; const n = f.sp === q ? q.row * 8 + k : f.sp.row * 8;
+      m.anims.stop(); m.setTexture(h.key, n); const C = h.V.container; C.setScale(f.s.sg * Math.abs(C.scaleX), C.scaleY); const tp = h.tips[n] || h.tips[8], v = m.getWorldTransformMatrix().transformPoint(tp[0] - m.displayOriginX, tp[1] - m.displayOriginY); f.tip = [v.x, v.y] }
+    S.interactHint?.setVisible(!1); line.clear(); if (bob.visible) { const [x, y] = f.tip, bx = bob.x, by = bob.y, sag = f.st === 1 ? 9 : f.st === 3 ? 1.5 * (1 - f.ten) : 3, mx = (x + bx) / 2, my = (y + by) / 2 + sag; line.setDepth(P.y + 1.5).lineStyle(1, 0xeef4f8, .85).beginPath().moveTo(x, y); for (let i = 1; i <= 10; i++) { const u = i / 10, w = 1 - u; line.lineTo(w * w * x + 2 * w * u * mx + u * u * bx, w * w * y + 2 * w * u * my + u * u * by) } line.strokePath() } };
+  S.events.on("postupdate", post); S.events.once("shutdown", () => { S.events.off("postupdate", post); S.input.off("pointerdown", click); if (F) { window.removeEventListener("keydown", kd, !0); window.removeEventListener("keyup", ku, !0); window.__padUI = Math.max(0, (window.__padUI || 0) - 1); F = null } S.__lp = null });
+  Z.dbg = { LP: __LP, F: () => F, act, roll, caught, SPOTS };
+}
+
+/* ───── o quadro: 16 fichas à esquerda, detalhes à direita ───── */
+function __lpBoard(S) {
+  const ui = S.scene.get("UI"); if (!ui || S.__cbOpen) return; S.__cbOpen = 1; S.uiOpen = !0; S.physics?.pause?.(); S.player?.setVelocity?.(0, 0); S.game.audioEngine?.sfx?.("sfx-ui-open");
+  const L3 = __cbL, SER = "Georgia, 'Times New Roman', serif", d = __lpGet(S), n = __LP.filter(s => d.f[s[0]]).length, W = 560, H = 312, x0 = Math.round(_ / 2 - W / 2), y0 = Math.round(st / 2 - H / 2), CW = 78, CH = 56, gx = x0 + 18, gy = y0 + 46, dx = gx + CW * 4 + 14, dw = x0 + W - 18 - dx, dh = CH * 4 - 4, now = __lpNow(S);
+  const R = ui.add.container(0, 0).setDepth(9970), dim = ui.add.rectangle(_ / 2, st / 2, _ * 1.5, st * 1.5, 0x050403, .72).setInteractive(), bg = ui.add.graphics(), hl = ui.add.graphics(); R.add([dim, bg, hl]);
+  bg.fillStyle(0x2b1a0e, .99).fillRoundedRect(x0, y0, W, H, 9).lineStyle(2, 0xc9a24a, .95).strokeRoundedRect(x0, y0, W, H, 9).lineStyle(1, 0x5e4226, .9).strokeRoundedRect(x0 + 4, y0 + 4, W - 8, H - 8, 7).fillStyle(0xe6d3a4, 1).fillRoundedRect(dx, gy, dw, dh, 5).lineStyle(1, 0x8a6a3a, 1).strokeRoundedRect(dx, gy, dw, dh, 5).fillStyle(0x24455c, 1).fillRoundedRect(dx + 10, gy + 10, dw - 20, 66, 5).lineStyle(1, 0x6a9ab8, .8).strokeRoundedRect(dx + 10, gy + 10, dw - 20, 66, 5);
+  const tx = (x, y, s, o) => { const t = ui.add.text(x, y, s, { fontFamily: SER, fontSize: "9.5px", color: "#f3e8c8", stroke: "#0a0604", strokeThickness: 2, ...o }); R.add(t); return t };
+  tx(_ / 2, y0 + 10, L3("PEIXES DO LAGO SERENO", "FISH OF SERENE LAKE"), { fontStyle: "bold", fontSize: "14px", color: "#ffe9a8", strokeThickness: 3 }).setOrigin(.5, 0); tx(_ / 2, y0 + 29, __lpNowTxt(S) + L3(".  O ponto verde marca quem aparece agora.", ".  The green dot marks who appears now."), { fontSize: "9px", color: "#bfe0f0" }).setOrigin(.5, 0);
+  tx(_ / 2, y0 + H - 34, d.done ? L3("16 de 16. O troféu está na cozinha da cabana.", "16 of 16. The trophy is in the cabin kitchen.") : L3(`${n} de 16. Pesque todos para ganhar o troféu da cabana e 500 de ouro.`, `${n} of 16. Catch them all to win the cabin trophy and 500 gold.`), { fontSize: "9px", color: "#ffe0a0" }).setOrigin(.5, 0); tx(_ / 2, y0 + H - 19, L3("Setas: escolher     Esc / B: voltar", "Arrows: choose     Esc / B: back"), { fontSize: "8px", color: "#a8987a" }).setOrigin(.5, 0);
+  let sel = Math.max(0, __LP.findIndex(s => !d.f[s[0]] && s[7] && now[s[7]])), shut = !1; const lock = performance.now() + 350;
+  __LP.forEach((s, i) => { const x = gx + i % 4 * CW, y = gy + (i / 4 | 0) * CH, has = d.f[s[0]], on = !s[7] || now[s[7]]; bg.fillStyle(has ? 0x24455c : 0x1a120b, 1).fillRoundedRect(x, y, CW - 5, CH - 5, 4).lineStyle(1, has ? Phaser_hex(__LPR[s[3]][2]) : 0x6a4e2c, .9).strokeRoundedRect(x, y, CW - 5, CH - 5, 4);
+    const im = ui.add.image(x + (CW - 5) / 2, y + (CH - 5) / 2, "lp-f", i).setScale(.85); has || im.setTint(0x4a3822).setTintMode(1); R.add(im); on && bg.fillStyle(0x8fe08a, 1).fillCircle(x + CW - 12, y + 7, 2.5);
+    const z = ui.add.zone(x + (CW - 5) / 2, y + (CH - 5) / 2, CW - 5, CH - 5).setInteractive({ useHandCursor: !0 }); R.add(z); z.on("pointerover", () => { sel = i; draw() }); z.on("pointerdown", () => { sel = i; draw() }) });
+  const big = ui.add.image(dx + dw / 2, gy + 43, "lp-f", 0).setScale(1.25); R.add(big); const D = (y, z, c, o) => tx(dx + 12, gy + y, "", { fontSize: z, color: c, strokeThickness: 0, wordWrap: { width: dw - 24 }, ...o }), T1 = D(82, "13px", "#3a2210", { fontStyle: "bold" }), T2 = D(99, "9px", "#7a4a1a", { fontStyle: "italic" }), T3 = D(114, "9.5px", "#2e1c0e", { lineSpacing: 2 }), T4 = D(dh - 32, "9px", "#2a4a6a", { fontStyle: "bold" }), T5 = D(dh - 17, "9px", "#3a2210");
+
+  function draw() { sel = (sel + 16) % 16; window.__cbSel = ["quadro", sel, 16]; const s = __LP[sel], has = d.f[s[0]], r = __LPR[s[3]], x = gx + sel % 4 * CW, y = gy + (sel / 4 | 0) * CH; hl.clear().lineStyle(2, 0xffe9a8, 1).strokeRoundedRect(x - 1, y - 1, CW - 3, CH - 3, 5); big.setFrame(sel); has ? big.clearTint() : big.setTint(0x122838).setTintMode(1);
+    T1.setText(has ? L3(s[1], s[2]) : "???").setScale(1); T1.setScale(Math.min(1, (dw - 24) / T1.width)); T2.setText(L3(r[0], r[1])); T3.setText(has ? L3(s[8], s[9]) : L3("Ainda não pescado.", "Not caught yet.")); T4.setText((s[7] ? L3("Aparece: ", "Appears: ") + L3(...__LPQ[s[7]]) : L3("Aparece sempre", "Always around")) + (s[7] && now[s[7]] ? L3("  (agora!)", "  (now!)") : "")); T4.setScale(Math.min(1, (dw - 24) / T4.width)); T5.setText(has ? L3(`Maior: ${has.max} cm     Pescados: ${has.n}`, `Largest: ${has.max} cm     Caught: ${has.n}`) : "") }
+  function close() { if (shut) return; shut = !0; window.removeEventListener("keydown", key, !0); window.__padUI = Math.max(0, (window.__padUI || 0) - 1); R.destroy(); S.__cbOpen = 0; S.uiOpen = !1; S.physics?.resume?.(); S.__uiClosedAt = performance.now(); S.__uiClosedF = S.game.loop.frame }
+  function key(ev) { if (shut) return; const k = ev.key; if (/^F\d+$/.test(k)) return; ev.stopImmediatePropagation?.(); ev.preventDefault?.(); if (performance.now() < lock || ev.isTrusted === !1 && /^[qQeE]$/.test(k)) return;
+    const m = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1, ArrowUp: -4, w: -4, W: -4, ArrowDown: 4, s: 4, S: 4 }[k]; if (m) { sel += m; draw(); S.game.audioEngine?.sfx?.("sfx-ui-move") } else if (/^(Escape|Backspace|q|Q|e|E|Enter| )$/.test(k)) ev.repeat || close() }
+  dim.on("pointerdown", () => performance.now() > lock && close()); window.addEventListener("keydown", key, !0); window.__padUI = (window.__padUI || 0) + 1; ui.events.once("shutdown", close); draw();
+}
+/*__LAGOPESCA__*/

@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.385",
+   "data": "23/12/2026",
+   "titulo": "Pesca no Lago Sereno",
+   "linhas": [
+    "Pesque no Lago Sereno, na ponta do píer ou na margem atrás da cabana.",
+    "Encontre 16 peixes mágicos. Alguns só aparecem à noite, no sol, no outono, na neve, na chuva ou na névoa.",
+    "Use a cama e a magia do clima da cabana para atrair cada um. O lendário só surge em noite de tempestade.",
+    "Veja no quadro ao lado do píer quais você já pescou e quando os outros aparecem.",
+    "Pesque todos para ganhar 500 de ouro, um troféu na cozinha da cabana e uma conquista nova."
+   ]
+  },
+  {
    "v": "p216.384",
    "data": "23/12/2026",
    "titulo": "Lago Sereno e a cabana",

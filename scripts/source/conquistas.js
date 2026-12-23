@@ -1,5 +1,5 @@
 /* ══ Conquistas (p216.307) ══
-   23 conquistas (p216.308: + Coração de Pedra e Feito Sob Encomenda), guardadas no navegador para o jogador inteiro (vale para todos os saves): depthgate:ach.
+   24 conquistas (p216.308: + Coração de Pedra e Feito Sob Encomenda; p216.385: + Senhor do Lago Sereno), guardadas no navegador para o jogador inteiro (vale para todos os saves): depthgate:ach.
    Contadores que somam entre saves (heróis que terminaram a campanha, poções usadas, descidas no Infinito):
    depthgate:ach:st. Os códigos (ACH_…) são os mesmos que serão cadastrados na Steam; quando o jogo rodar no app
    de computador, window.__achSteam(id) é chamado a cada conquista.
@@ -27,7 +27,8 @@ const __ACH = [
   { id: "ACH_SHIP", g: "q", n: ["Mar Revolto", "Rough Waters"], d: ["Conclua a missão do navio do Capitão Scarps.", "Complete Captain Scarps' ship quest."] },
   { id: "ACH_RELICS", g: "x", n: ["Guardião de Relíquias", "Keeper of Relics"], d: ["Encontre todos os colecionáveis.", "Find every collectible."] },
   { id: "ACH_PUZZLES", g: "x", n: ["Mente Afiada", "Sharp Mind"], d: ["Resolva todos os quebra-cabeças.", "Solve every puzzle."] },
-  { id: "ACH_FISH", g: "x", n: ["Mestre Pescador", "Master Angler"], d: ["Pesque todos os tipos de peixe.", "Catch every kind of fish."] },
+  { id: "ACH_FISH", g: "x", n: ["Mestre Pescador", "Master Angler"], d: ["Complete o Diário de Pesca da doca do Refúgio.", "Complete the Fishing Journal at the Refuge dock."] },
+  { id: "ACH_LAKE", g: "x", n: ["Senhor do Lago Sereno", "Lord of Serene Lake"], d: ["Pesque os 16 peixes mágicos do Lago Sereno.", "Catch the 16 magic fish of Serene Lake."] },
   { id: "ACH_POTIONS", g: "x", n: ["Provador de Alquimia", "Alchemy Taster"], d: ["Use cada tipo de poção pelo menos uma vez.", "Use every kind of potion at least once."] },
   { id: "ACH_CAVE_DANGER5", g: "x", n: ["Coração de Pedra", "Heart of Stone"], d: ["Sobreviva até o perigo 5 nas Cavernas Dorf.", "Survive until danger 5 in the Dorf Caves."] },
   { id: "ACH_LEVEL15", g: "p", n: ["Veterano", "Veteran"], d: ["Chegue ao nível 15.", "Reach level 15."] },

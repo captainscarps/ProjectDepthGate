@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.384 · cache ded-web-v6.46.9-lago-cabana)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.385 · cache ded-web-v6.47.0-lago-pesca)
+
+P216.385 — PESCA NO LAGO SERENO
+- Dois pontos de pesca (ponta do píer e margem leste) com a folha de pesca de cada herói, inclusive armaduras únicas (scripts/source/lago-pesca.js).
+- 16 peixes mágicos novos: 3 sempre presentes e 13 que dependem da hora e do clima (dia, noite, sol, outono, neve, chuva, tempestade, névoa; o Dragão do Lago só em noite de tempestade).
+- Quadro de pesca ao lado do píer: miniaturas do que já foi pescado e fichas com descrição, tamanho e quando cada um aparece.
+- Troféu na cozinha da cabana, 500 de ouro e a conquista ACH_LAKE (Senhor do Lago Sereno) ao completar os 16. ACH_FISH passa a citar o Diário da doca.
+- O balde agora se enche no meio do píer. Arte: scripts/gerar_lago_peixes.py e build_lago_peixes.py.
 
 P216.384 — LAGO SERENO E CABANA
 - Área nova atrás do Coração da Floresta: lago grande, píer, árvores para cortar, balde d'água e a cabana (scripts/build_lago_coracao.py, scripts/source/lago-coracao.tpl.js).
