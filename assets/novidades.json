@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.384",
+   "data": "23/12/2026",
+   "titulo": "Lago Sereno e a cabana",
+   "linhas": [
+    "Descubra o Lago Sereno, uma área nova atrás do Coração da Floresta. Corte lenha, encha o balde e entre na cabana.",
+    "Durma na cama da cabana: 12 horas enchem a vida e as poções de vida (uma vez a cada portal concluído). 6 horas enchem a vida e trocam o dia pela noite.",
+    "Treine nos bonecos da sala de armas. Suas habilidades não custam nada ali, e cada boneco mostra o dano que você causa.",
+    "Leia no livro da sala de magia a história dos cristais e dos colecionáveis.",
+    "Use a magia do clima para trazer sol, tempestade, outono ou inverno por 5 minutos."
+   ]
+  },
+  {
    "v": "p216.383",
    "data": "22/12/2026",
    "titulo": "Chefes no ponto certo e Cthulhu de perfil",

@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.383 · cache ded-web-v6.46.8-chefes-balanco)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.384 · cache ded-web-v6.46.9-lago-cabana)
+
+P216.384 — LAGO SERENO E CABANA
+- Área nova atrás do Coração da Floresta: lago grande, píer, árvores para cortar, balde d'água e a cabana (scripts/build_lago_coracao.py, scripts/source/lago-coracao.tpl.js).
+- Animações de corte de lenha e de balde para os 9 heróis da campanha.
+- Interior da cabana com quatro salas (scripts/build_cabana_interior.py, scripts/source/cabana.tpl.js): cozinha, quarto, armas e treino, magia.
+- Cama: 12 h (vida e poções de vida cheias, uma vez por portal concluído) ou 6 h (vida cheia, troca dia e noite). A noite vale nas fases ao ar livre e no Refúgio.
+- Bonecos de treino com último golpe, total e dano por segundo; habilidades sem custo na sala.
+- Livro com 12 cristais, 11 colecionáveis e a magia do clima (sol, tempestade, outono, inverno por 5 minutos).
 
 P216.383 — Chefes: calibragem final pelo poder real do herói (scripts/source/chefes-balanco.js, roda depois de todas as escalas): mede dano, velocidade de ataque, crítico, vida e defesa e puxa o chefe a ~50–110 s de luta e golpe médio de 7–20% da vida (85% rumo à meta, com limites); não mexe no Infinito, fendas, 1º encontro e Guardião Caído; debug: window.__cbDbg(S). Cthulhu refeito de perfil (PixelLab; scripts/gerar_cthulhu2_base.py, gerar_cthulhu2.py, build_cthulhu2.py; folha antiga de frente em scripts/art-src/cthulhu2/frente-antigo), escala 1.1 / hitbox 96.
 
