@@ -21,7 +21,7 @@ const __lgOn = S => S.levelId === "forest" && !S.level?.endless && !S.isRift;
 { const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const r = P0.apply(this, arguments);
   try { const D = this.scene.settings.data || {}, lv = D.levelId ?? D.restore?.campaign?.levelId;
     if (lv === "forest" && !D.endless) { const L = this.load, FO = "assets/pixel-art/forest-open/";
-      for (let i = 6; i < 9; i++) for (let j = 0; j < 3; j++) this.textures.exists(`frb-${i}-${j}`) || L.image(`frb-${i}-${j}`, `${FO}frb-${i}-${j}.png`);
+      for (let i = 6; i < 9; i++) for (let j = 0; j < 3; j++) { const k = `frb-${i}-${j}`, u = FO + k + ".png", Z = window.__LAZY || (window.__LAZY = []); Z.some(q => q[0] === k) || Z.push([k, u]); /* na lista, o pedaço que falhar é pedido de novo (mapas-atrasados.js) */ this.textures.exists(k) || L.image(k, u) }
       for (const k of ["cabana", "lenha", "caixa", "saco", "sombra-0", "sombra-1", "sombra-2", "sombra-5"]) this.textures.exists("lago-" + k) || L.image("lago-" + k, `${FO}lago-${k}.png`);
       this.textures.exists("rp-pier") || L.image("rp-pier", "assets/pixel-art/river-prologue/rp-pier.png");
       this.textures.exists("lago-toco") || L.image("lago-toco", "assets/pixel-art/forest/fp-stump5.png");

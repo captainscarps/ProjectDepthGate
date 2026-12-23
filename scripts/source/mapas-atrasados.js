@@ -24,14 +24,14 @@ try { if (typeof __frBaked === "function") {
       if (M) { const Z = M.chunk, falta = [];
         for (let y = 0; y < M.rows; y++) for (let x = 0; x < M.cols; x++) { const k = `${P}-${x}-${y}`; d.textures.exists(k) || falta.push([k, x, y]) }
         if (falta.length) { console.warn("[mapa] pedaços faltando:", falta.length);
-          const U = new Map(window.__LAZY || []), ld = d.load, put = (k, x, y) => { try { d.sys.isActive() && d.textures.exists(k) && !d.children.list.some(o => o.texture?.key === k) && d.add.image(x * Z, y * Z, k).setOrigin(0).setDepth(-2) } catch (e) {} };
+          const U = new Map(window.__LAZY || []), ld = d.load, put = (k, x, y) => { try { d.sys.isActive() && d.textures.exists(k) && !d.children.list.some(o => o.texture?.key === k || o.__cb0 === k) && d.add.image(x * Z, y * Z, k).setOrigin(0).setDepth(-2) } catch (e) {} };
           for (const [k, x, y] of falta) { d.textures.once("addtexture-" + k, () => put(k, x, y)); U.has(k) && ld.image(k, U.get(k)) }
           ld.once("complete", () => { for (const [k, x, y] of falta) put(k, x, y) });
           ld.isLoading() || ld.start();
           /* rede de segurança: confere de novo a cada segundo (até 1 min) e encaixa o que tiver chegado */
           /* (relógio do navegador, não o da cena: o da cena fica pausado durante falas e menus) */
           let n = 0; const tm = setInterval(() => { let ok = 0; if (!d.sys.isActive() && d.sys.settings.status !== 5) { clearInterval(tm); return }
-            for (const [k, x, y] of falta) { put(k, x, y); d.children.list.some(o => o.texture?.key === k) && ok++ }
+            for (const [k, x, y] of falta) { put(k, x, y); d.children.list.some(o => o.texture?.key === k || o.__cb0 === k) && ok++ }
             /* p216.369: pedaço cujo download FALHOU (rede/cache do navegador no meio de uma atualização) nunca mais era pedido e ficava um
                buraco preto no chão. A cada 2 s, o que ainda falta é pedido de novo (com um sufixo para furar cache ruim). */
             if (ok < falta.length && n % 2 === 1 && !ld.isLoading()) { let q = 0;

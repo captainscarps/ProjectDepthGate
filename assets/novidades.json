@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.387",
+   "data": "23/12/2026",
+   "titulo": "Modo Horda no Coliseu",
+   "linhas": [
+    "O quadro de batalha agora tem dois modos: Enfrente os chefes e Modo Horda.",
+    "No Modo Horda, você começa no nível 1, escolhe uma arma e uma armadura do Ferreiro e enfrenta 10 hordas. A cada vitória, você sobe 3 níveis, e os inimigos ficam 2 vezes mais fortes.",
+    "No fim, veja seu tempo, até onde chegou e seu recorde.",
+    "Os chefes do Modo Infinito que você já derrotou também estão no quadro.",
+    "Corrigido o chão que desaparecia na Morada do Descanso.",
+    "Textos e falas da Guardiã revisados, e teclas do teclado numérico com o nome certo."
+   ]
+  },
+  {
    "v": "p216.386",
    "data": "23/12/2026",
    "titulo": "Coliseu da Guardiã",

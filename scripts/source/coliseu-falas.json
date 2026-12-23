@@ -1,11 +1,15 @@
 {
- "lago1": ["Aqui é onde separei para que você consiga descansar, treinar, aprender um pouco de magia e, claro, se quiser pescar, aqui tem os melhores peixes além do Refúgio.", "This is the place I set aside so you can rest, train, learn a little magic and, of course, if you feel like fishing, it has the best fish outside the Refuge."],
- "lago2": ["Aproveite! Mas não esqueça que temos trabalho a fazer.", "Enjoy it! But don't forget we have work to do."],
- "cab1": ["Aqui você pode dormir, e sua saúde e suas poções retornarão ao máximo.", "Here you can sleep, and your health and potions will be fully restored."],
- "cab2": ["Também pode treinar para afiar as técnicas, lutando contra as feras que já derrotou. Criarei com minha magia um local para que isso seja possível.", "You can also train to sharpen your skills, fighting the beasts you have already defeated. I will create a place for that with my magic."],
- "cab3": ["Mas não se preocupe: eu sempre te trarei de volta.", "But don't worry: I will always bring you back."],
- "cab4": ["E na sala de magia poderá até alterar o clima. Cuidado: magia dá, e também toma. Tenha cautela.", "And in the magic room you can even change the weather. Careful: magic gives, and it also takes. Be cautious."],
+ "lago1": ["Separei este lugar para você descansar, treinar, aprender um pouco de magia e, claro, pescar. Os melhores peixes fora do Refúgio estão aqui.", "I set this place aside for you to rest, train, learn a little magic and, of course, fish. The best fish outside the Refuge are here."],
+ "lago2": ["Aproveite! Só não se esqueça de que temos trabalho a fazer.", "Enjoy it! Just don't forget that we have work to do."],
+ "cab1": ["Dormindo uma noite inteira aqui, você recupera toda a sua vida e as suas poções.", "Sleep a full night here and you will recover all your health and your potions."],
+ "cab2": ["Também pode treinar e aprimorar suas técnicas enfrentando as feras que já derrotou. Vou criar, com a minha magia, um lugar para isso.", "You can also train and hone your skills against the beasts you have already defeated. With my magic, I will create a place for that."],
+ "cab3": ["Não se preocupe: eu sempre trarei você de volta.", "Don't worry: I will always bring you back."],
+ "cab4": ["Na sala de magia, você pode até mudar o clima. Mas tenha cautela: a magia dá, e também toma.", "In the magic room, you can even change the weather. But be careful: magic gives, and it also takes."],
  "col1": ["Que a luta comece!", "Let the fight begin!"],
  "col2": ["Respire. Aqui, cair também é aprender.", "Breathe. Here, falling is learning too."],
- "col3": ["Muito bem! Suas técnicas estão mais afiadas.", "Well done! Your skills are sharper."]
+ "col3": ["Muito bem! Suas técnicas estão mais afiadas.", "Well done! Your skills are sharper."],
+ "hd1": ["No Modo Horda, todos começam do zero. Escolha uma arma e uma armadura do Ferreiro: elas serão suas até o fim do desafio.", "In Horde Mode, everyone starts from nothing. Choose one weapon and one armor from the Blacksmith: they are yours until the challenge ends."],
+ "hd2": ["A cada horda vencida, você ficará mais forte. Os inimigos também.", "With every horde you defeat, you will grow stronger. So will your enemies."],
+ "hd3": ["Dez hordas, e você ainda está de pé. Que orgulho!", "Ten hordes, and you are still standing. I am so proud!"],
+ "hd4": ["Você lutou bem. Da próxima vez, irá ainda mais longe.", "You fought well. Next time, you will go even further."]
 }

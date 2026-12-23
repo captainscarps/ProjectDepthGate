@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.386 · cache ded-web-v6.47.1-coliseu)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.387 · cache ded-web-v6.47.2-horda)
+
+P216.387 — Modo Horda no Coliseu, chão da Morada do Descanso e revisão de textos
+- Quadro de batalha com dois modos: Enfrente os chefes (inclui os exclusivos do Modo Infinito já derrotados) e Modo Horda.
+- Modo Horda: herói no nível 1, uma arma e uma armadura do Ferreiro (só dentro do modo), 10 hordas, +3 níveis por horda, inimigos 2x mais fortes a cada uma (1,5x vida e 1,33x dano), sem saque; tela final com tempo, resultado e até onde chegou; recorde por herói. Código: scripts/source/horda.js.
+- Corrigido o chão que sumia na Morada do Descanso ao trocar o clima depois de visitar o Refúgio (as texturas originais eram apagadas da memória).
+- Textos da Morada do Descanso, da cabana, da pesca e do coliseu revistos; falas da Guardiã reescritas e regravadas em português e inglês.
+- Teclas do teclado numérico e outras teclas especiais agora aparecem com o nome certo (scripts/source/teclas-nomes.js).
 
 P216.386 — COLISEU DA GUARDIÃ E QUADRO DE BATALHA
 - Quadro de batalha na sala de armas da cabana: 33 chefes; libera os que já caíram (bestiário ou portal concluído).
