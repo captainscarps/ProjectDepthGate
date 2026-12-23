@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.385 · cache ded-web-v6.47.0-lago-pesca)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.386 · cache ded-web-v6.47.1-coliseu)
+
+P216.386 — COLISEU DA GUARDIÃ E QUADRO DE BATALHA
+- Quadro de batalha na sala de armas da cabana: 33 chefes; libera os que já caíram (bestiário ou portal concluído).
+- Fase "coliseu" (scripts/source/coliseu.tpl.js, cenário por mapa de alturas em scripts/build_coliseu.py): arena fechada com os outros heróis e a Guardiã sentados na arquibancada, torcida com som e falas.
+- Treino sem recompensa e sem risco: não grava, não conta em missão, bestiário ou conquista; vida, recurso, poções, nível e ouro voltam como estavam. Ao cair, a Guardiã levanta o herói. Recorde de vitórias e tempo por chefe.
+- A área do Lago Sereno passa a se chamar Morada do Descanso. A Guardiã aparece na primeira visita e fala na primeira entrada na cabana (dublagem PT e EN: scripts/gerar_coliseu_sons.py, falas em scripts/source/coliseu-falas.json).
+- Arte: scripts/gerar_coliseu.py.
 
 P216.385 — PESCA NO LAGO SERENO
 - Dois pontos de pesca (ponta do píer e margem leste) com a folha de pesca de cada herói, inclusive armaduras únicas (scripts/source/lago-pesca.js).

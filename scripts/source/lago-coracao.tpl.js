@@ -12,7 +12,7 @@ const __LG = /*DADOS*/null;
 try {
   const F = ki.forest, [x, y, w, h] = __LG.rect;
   F.world.cols = Math.max(F.world.cols, __LG.cols);
-  F.rooms.push({ id: "lago", name: "Lago Sereno", rect: { x, y, w, h }, ambient: .72, banner: null, walls: __LG.walls.map(([x, y, w, h]) => ({ x, y, w, h })), enemies: [], decor: [] });
+  F.rooms.push({ id: "lago", name: "Morada do Descanso", rect: { x, y, w, h }, ambient: .72, banner: null, walls: __LG.walls.map(([x, y, w, h]) => ({ x, y, w, h })), enemies: [], decor: [] });
   F.corridors.push({ x: 43, y: 2, w: 3, h: 4 }, { x: x + 15, y: y + h, w: 3, h: 4 });
   __FL_ROOMS.lago = { a: [["duck", 4], ["fish", 6], ["frog", 3], ["rabbit", 3], ["sparrow", 4], ["deer", 1], ["doe", 1]], f: [2, 4, 3, 1, 0], d: 1 };
 } catch (e) { console.warn("[lago]", e) }
@@ -79,7 +79,7 @@ function __lgInit(S) {
   const hop = (x, y, fx, fy) => { const cam = S.cameras.main, P = S.player; G.tp = 1; stop(); S.uiOpen = !0; P.setVelocity(0, 0); cam.fadeOut(320, 0, 0, 0);
     S.time.delayedCall(340, () => { P.body.reset(x, y); P.facing = { x: fx, y: fy }; for (const m of S.minions || []) m?.active && (m.body ? m.body.reset(x + 18, y + 10) : m.setPosition?.(x + 18, y + 10)); cam.centerOn(x, y); G.onHop?.(x, y); S.uiOpen = !1; cam.fadeIn(420, 0, 0, 0);
       if (y > 600 && y < 1e3) for (const f of ["-chop", "-agua"]) try { sheet(f, () => {}) } catch (e) {}
-      if (y > 600 && y < 1e3 && !G.seen) { G.seen = 1; try { __rtTitle(S, L3("Lago Sereno", "Serene Lake"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }
+      if (y > 600 && y < 1e3 && !G.seen) { G.seen = 1; try { __rtTitle(S, L3("Morada do Descanso", "Haven of Rest"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }
       S.time.delayedCall(450, () => { G.tp = 0 }) }) };
   S.events.on("postupdate", tick); S.events.once("shutdown", () => { S.events.off("postupdate", tick); S.__lg = null });
   G.hop = hop; G.spot = spot; G.solid = solid; G.say = say; G.stop = stop;

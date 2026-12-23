@@ -75,9 +75,10 @@ ca = np.array(cx("cauldron")); k = ca[..., 1].astype(int) > ca[..., 0].astype(in
 put("mesa", mv("mesa-1"), x + 6.3 * T, F + 4 * T - 10, (92, 26)); put("lenha", vh("logs"), x + 1.2 * T, F + 2.2 * T, (24, 12)); put("balde", cx("bucket"), x + 1.2 * T, F + 3.7 * T, (22, 12)); put("saco", vh("sack"), x + 12.2 * T, F + 22, (16, 8)); put("caixa", vh("crate-tall"), x + 11.9 * T, H - B - 10, (22, 12))
 # ── armas e treino ──
 x, y = XR, Y2; F = y + WH; rug(x + 5.6 * T, F + 2.3 * T, 5.6 * T, 2.9 * T, (52, 60, 82), (142, 146, 150), (82, 92, 118))
-for a, X, Yy in ((item("great_sword@COMMON", 44), 5.6, 12), (item("great_sword@COMMON", 44, 0, 1), 5.6, 12), (item("iron_shield@UNCOMMON", 28), 5.6, 20), (item("long_bow@COMMON", 46, 45), 7.2, 12), (item("axe@COMMON", 38), 8.4, 14), (item("tower_shield", 34), 9.7, 16),
+for a, X, Yy in ((item("long_bow@COMMON", 46, 45), 7.6, 12), (item("axe@COMMON", 38), 8.4, 14), (item("tower_shield", 34), 9.7, 16),
     (item("axe@COMMON", 38, 0, 1), 11.0, 14), (item("bow@COMMON", 42, 45), 12.1, 14), (item("dagger@COMMON", 26), 13.2, 12), (item("mace@COMMON", 30), 13.2, 38), (item("wooden_shield@COMMON", 28), 1.0, 18)): wall(a, x + X * T, y + Yy)
-put("suporte1", mv("suporte-1"), x + 7.8 * T, F + 46, (52, 14)); put("suporte2", mv("suporte-2"), x + 11.1 * T, F + 46, (62, 14)); put("alvo", mv("alvo-1"), x + 13.1 * T, F + 2.8 * T, (34, 12)); put("arcos", mv("arcos-1"), x + 1.4 * T, F + 2.4 * T, (46, 14))
+qd = trim(Image.open("scripts/art-src/coliseu/quadro-2.png").convert("RGBA")).convert("RGBa").resize((76, 67), Image.LANCZOS).convert("RGBA"); q_ = np.array(qd); q_[..., 3] = np.where(q_[..., 3] > 120, 255, 0); wall(Image.fromarray(q_), x + 5.75 * T, y + 3); ARENA = [GX + int(x + 5.75 * T), GY + F]
+put("suporte1", mv("suporte-1"), x + 8.4 * T, F + 46, (52, 14)); put("suporte2", mv("suporte-2"), x + 11.1 * T, F + 46, (62, 14)); put("alvo", mv("alvo-1"), x + 13.1 * T, F + 2.8 * T, (34, 12)); put("arcos", mv("arcos-1"), x + 1.4 * T, F + 2.4 * T, (46, 14))
 for n, s, r, fl, X, Yy in (("sword@COMMON", 38, -38, 0, 3.3, 2.9), ("wooden_shield@COMMON", 28, 20, 0, 2.2, 4.4), ("axe@COMMON", 36, 60, 0, 12.0, 4.5), ("iron_shield@COMMON", 28, -25, 0, 12.9, 5.4), ("dagger@COMMON", 24, 100, 0, 4.3, 5.2), ("bow@COMMON", 36, -60, 0, 11.9, 3.3), ("club@COMMON", 32, 30, 1, 3.4, 4.2)): flat(item(n, s, r, fl), x + X * T, F + Yy * T + 10)
 DUM = [[GX + int(x + q * T), GY + int(F + r * T)] for q, r in ((7.1, 4.4), (9.7, 4.2))]
 # ── magia ──
@@ -120,7 +121,7 @@ c = lambda X: C0 + (X - B) // T
 D = {"img": [GX, GY], "rooms": [["cab_quarto", C0, R0, WL, 9], ["cab_magia", C0 + WL + 1, R0, WR, 9], ["cab_cozinha", C0, R0 + 10, WL, 9], ["cab_armas", C0 + WL + 1, R0 + 10, WR, 9]],
      "walls": {"cab_quarto": [[C0, R0, WL, 2]], "cab_magia": [[C0 + WL + 1, R0, WR, 2]], "cab_cozinha": [[C0, R0 + 10, 9, 2], [C0 + 11, R0 + 10, 2, 2]], "cab_armas": [[C0 + WL + 1, R0 + 10, 2, 2], [C0 + WL + 5, R0 + 10, WR - 4, 2]]},
      "corr": [[C0 + 9, R0 + 9, 2, 1], [C0 + WL + 3, R0 + 9, 2, 1], [C0 + WL, R0 + 14, 1, 2], [C0 + 5, R0 + 19, 2, 1]], "in": [(C0 + 6) * T, (R0 + 18) * T], "out": [C0 + 5, R0 + 19],
-     "props": [[n, GX + X, GY + Yy, *(s or (0, 0))] for n, a, X, Yy, s in L], "bed": BED, "fire": FIRE, "win": WIN, "dum": DUM, "book": BOOK, "portal": [GX + AX + int(ox0), GY + AY + int(oy0), ow, oh, GX + PX, GY + PB], "tint": tint,
+     "props": [[n, GX + X, GY + Yy, *(s or (0, 0))] for n, a, X, Yy, s in L], "bed": BED, "fire": FIRE, "win": WIN, "dum": DUM, "book": BOOK, "arena": ARENA, "portal": [GX + AX + int(ox0), GY + AY + int(oy0), ow, oh, GX + PX, GY + PB], "tint": tint,
      "dest": [["Cidadela Glacial", "Glacial Citadel"], ["Vulcão de Cinzas", "Ash Volcano"], ["Ilhas", "Islands"], ["Floresta Morta", "Dead Forest"], ["Deserto Esquecido", "Forgotten Desert"], ["Castelo de Valdrak", "Valdrak Castle"]],
      "velas": [[GX + XL + int(4.5 * T), GY + f1 - 12], [GX + XL + int(8.5 * T), GY + f1 - 12], [GX + XR + 11 * T, GY + f1 + int(4.7 * T) - 44], [GX + XR + int(3.4 * T), GY + f1 + int(3.9 * T) - 52]]}
 D = json.loads(json.dumps(D, default=int)); json.dump(D, open("scripts/source/cabana.json", "w"), separators=(",", ":"))

@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.386",
+   "data": "23/12/2026",
+   "titulo": "Coliseu da Guardiã",
+   "linhas": [
+    "Use o quadro de batalha na sala de treino da cabana para enfrentar de novo qualquer chefe que você já derrotou, quantas vezes quiser.",
+    "Lute em um coliseu criado pela Guardiã, com ela e os outros heróis torcendo na arquibancada.",
+    "Treine sem medo: se você cair, a Guardiã levanta você. Vida, poções e ouro voltam como estavam, e o treino não dá recompensas.",
+    "Bata seus recordes: o quadro guarda suas vitórias e o melhor tempo contra cada chefe.",
+    "A região do lago agora se chama Morada do Descanso, e a Guardiã recebe você na primeira visita."
+   ]
+  },
+  {
    "v": "p216.385",
    "data": "23/12/2026",
    "titulo": "Pesca no Lago Sereno",

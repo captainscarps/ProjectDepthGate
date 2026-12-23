@@ -493,6 +493,7 @@ function __ambSetup(S) {
   const C0 = Sd.prototype.create;
   Sd.prototype.create = function () {
     const r = C0.apply(this, arguments);
+    if (this.levelId === "coliseu") return r;   // cenário próprio
     try { this.time.delayedCall(90, () => { try { __ambSetup(this) } catch (e) { console.warn("[ambiente]", e) } }) } catch (e) {}
     return r;
   };
