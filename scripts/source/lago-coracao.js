@@ -4,8 +4,8 @@
    • A clareira é a sala "lago", nas colunas novas da floresta (92→138): o mapa antigo não muda de lugar. A trilha liga as
      duas pontas com um escurecer de tela.
    • Cortar árvore: perto do tronco, Interagir. O herói usa a folha <classe>-chop.png (8 quadros, impacto no 4). A árvore treme,
-     solta folhas, cai para o lado oposto e deixa o toco; cresce de novo depois de um tempo, longe do herói. Andar cancela.
-   • Encher o balde: no meio do píer, folha <classe>-agua.png (enche no quadro 4).
+     solta folhas, cai para o lado oposto, deixa o toco e dá madeira; só volta depois que o herói dorme (materiais.js). Andar cancela.
+   • Encher o balde: no meio do píer, folha <classe>-agua.png (enche no quadro 4); cada balde dá uma água para a forja.
    • Armaduras únicas e cabeça descoberta ainda não têm essas folhas: usam a do herói base durante a ação.
    Mapa e dados: scripts/build_lago_coracao.py (gera este arquivo a partir de lago-coracao.tpl.js + lago-coracao.json). */
 const __LG = {"rect":[100,4,32,22],"cols":138,"walls":[[100,4,7,1],[125,4,7,1],[100,5,4,1],[115,5,1,1],[128,5,4,1],[100,6,2,1],[106,6,15,1],[130,6,2,1],[100,7,2,1],[104,7,18,1],[130,7,2,1],[100,8,1,1],[102,8,19,1],[131,8,1,1],[100,9,1,1],[102,9,17,1],[131,9,1,1],[102,10,20,1],[102,11,20,1],[102,12,20,1],[101,13,21,1],[101,14,21,1],[101,15,11,1],[113,15,9,1],[102,16,5,1],[108,16,3,1],[113,16,9,1],[103,17,4,1],[108,17,1,1],[113,17,9,1],[100,20,1,1],[131,20,1,1],[100,21,1,1],[131,21,1,1],[100,22,2,1],[130,22,2,1],[100,23,2,1],[130,23,2,1],[100,24,4,1],[128,24,4,1],[100,25,7,1],[125,25,7,1]],"cut":[[3982,390,"frt-0-0"],[4084,360,"frt-5-0"],[4046,478,"frt-1-0"],[4130,526,"frt-0-0"],[4000,694,"frt-5-0"],[4100,668,"frt-2-0"],[3900,740,"frt-1-0"],[3350,718,"frt-5-0"],[3530,768,"frt-0-0"]],"cabin":[3760,568],"door":[3748,568],"pier":[3440,620],"props":[["lenha",3935,576],["caixa",3632,590],["saco",3646,602]],"in":[3728,848]};
@@ -46,7 +46,7 @@ function __lgInit(S) {
   const [px, py] = __LG.pier; S.add.image(px, py + 6, "rp-pier").setOrigin(.5, 1).setDepth(.8);
   for (const f of S.__fl?.flowers || []) if (Math.abs(f.x - px) < 40 && f.y > py - 134 && f.y < py + 10) f.setScale(0);      // nada de flor nas tábuas
   if (S.textures.exists("light")) { const lp = S.add.image(px + 11, py - 110, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffc878).setScale(.18).setAlpha(.14).setDepth(9000); S.tweens.add({ targets: lp, alpha: { from: .1, to: .18 }, duration: 1300, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) }
-  const say = (x, y, t) => { const o = S.add.text(x, y, t, { ...Le, fontSize: "10px", color: "#f2e6c8", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5).setDepth(9200); S.tweens.add({ targets: o, y: y - 12, alpha: { from: 1, to: 0 }, delay: 900, duration: 700, onComplete: () => o.destroy() }) };
+  const say = (x, y, t, h = 900) => { const o = S.add.text(x, y, t, { ...Le, fontSize: "10px", color: "#f2e6c8", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5).setDepth(9200); S.tweens.add({ targets: o, y: y - 12, alpha: { from: 1, to: 0 }, delay: h, duration: 700, onComplete: () => o.destroy() }) };
   spot(__LG.door[0], __LG.door[1] + 10, () => L3("Entrar na cabana", "Enter the cabin"), () => { S.game.audioEngine?.sfx?.("sfx-door-open"); hop(__CABD.in[0], __CABD.in[1], 0, -1) });
   /* ── o herói em ação: a folha entra no lugar da animação dele e sai quando termina ou ele anda ── */
   const sheet = (suf, then) => { const V = S.playerVisual, m = V?.mk2, cls = (V?.animPrefix || "").replace(/^mk4b-/, "").replace(/-.*$/, "");
@@ -88,10 +88,12 @@ function __lgInit(S) {
       S.tweens.add({ targets: f, x: f.x + (Math.random() - .5) * 40, y: f.y + 30 + Math.random() * 40, rotation: f.rotation + 3, alpha: { from: .95, to: 0 }, duration: 700 + Math.random() * 700, onComplete: () => f.destroy() }) } };
   const chips = (x, y, sg) => { for (let k = 0; k < 7; k++) { const f = S.add.image(x, y, "fl-px").setDisplaySize(2 + Math.random() * 2, 2).setTint([0xe2c08a, 0xb98a56, 0x7a5236][k % 3]).setDepth(y + 20), dx = -sg * (8 + Math.random() * 22); const c = { u: 0 }, h = 8 + Math.random() * 14;
       S.tweens.add({ targets: c, u: 1, duration: 340 + Math.random() * 160, onUpdate: () => f.setPosition(x + dx * c.u, y - Math.sin(c.u * Math.PI) * h + 6 * c.u), onComplete: () => S.tweens.add({ targets: f, alpha: 0, delay: 500, duration: 400, onComplete: () => f.destroy() }) }) } };
+  const cutN = __mtGet(S).c; let ti = -1;
   for (const [x, y, tex] of __LG.cut) {
-    if (!S.textures.exists(tex)) continue;
-    const o = { x, y, up: !0, hits: 0, im: S.add.image(x, y, tex).setOrigin(.5, .985).setDepth(y), sh: S.add.image(x - S.textures.getFrame(tex).width / 2, y + 1 - S.textures.getFrame(tex).height, "lago-sombra-" + tex.split("-")[1]).setOrigin(0).setAlpha(.38).setDepth(.9), st: S.add.image(x, y + 1, "lago-toco").setOrigin(.5, .85).setScale(.6).setDepth(y - 1).setVisible(!1) };
+    ti++; if (!S.textures.exists(tex)) continue;
+    const o = { i: ti, x, y, up: !0, hits: 0, im: S.add.image(x, y, tex).setOrigin(.5, .985).setDepth(y), sh: S.add.image(x - S.textures.getFrame(tex).width / 2, y + 1 - S.textures.getFrame(tex).height, "lago-sombra-" + tex.split("-")[1]).setOrigin(0).setAlpha(.38).setDepth(.9), st: S.add.image(x, y + 1, "lago-toco").setOrigin(.5, .85).setScale(.6).setDepth(y - 1).setVisible(!1) };
     solid(x, y - 5, 12, 8); G.trees.push(o);
+    if (cutN.includes(o.i)) { o.up = !1; o.im.setVisible(!1); o.sh.setAlpha(0); o.st.setVisible(!0) }      // cortada numa visita anterior
     o.zone = spot(x, y - FOOT, () => o.up ? L3("Cortar árvore", "Chop tree") : null, () => {
       const P = S.player, wall = sx => S.dungeon.isWallAtWorld(sx, y - 6) || S.dungeon.isWallAtWorld(sx, y + 4); let sd = P.x <= x ? -1 : 1; if (wall(x + sd * 33)) sd = -sd;
       const sg = -sd;
@@ -99,14 +101,14 @@ function __lgInit(S) {
         on: f => { if (f !== 4) return; o.hits++; snd("lago-corte", .55); chips(x, y - 7, sg); leaf(x, y - o.im.height * .62, 7, 34); S.cameraSys?.shake?.(.0012, 70);
           S.tweens.killTweensOf(o.im); o.im.setRotation(0); S.tweens.add({ targets: o.im, rotation: { from: sg * .055, to: 0 }, duration: 380, ease: "Elastic.easeOut" });
           if (o.hits >= 4) fall(o, sg) } }) }) }
-  const fall = (o, sg) => { o.up = !1; o.t = 75 + Math.random() * 45; S.tweens.killTweensOf(o.im); snd("lago-queda", .6); o.st.setVisible(!0).setAlpha(1);
+  const fall = (o, sg) => { o.up = !1; { const c = __mtGet(S).c; c.includes(o.i) || __mtSet(S, { c: [...c, o.i] }) } S.tweens.killTweensOf(o.im); snd("lago-queda", .6); o.st.setVisible(!0).setAlpha(1);
     S.tweens.add({ targets: o.sh, alpha: 0, duration: 600 });
-    S.tweens.add({ targets: o.im, rotation: sg * 1.5, duration: 950, ease: "Quad.easeIn", onComplete: () => { S.cameraSys?.shake?.(.003, 140); leaf(o.x + sg * o.im.height * .6, o.y - 8, 22, 54);
+    S.tweens.add({ targets: o.im, rotation: sg * 1.5, duration: 950, ease: "Quad.easeIn", onComplete: () => { S.cameraSys?.shake?.(.003, 140); leaf(o.x + sg * o.im.height * .6, o.y - 8, 22, 54); __mtGain(S, "w", __MT_WOOD, o.x + sg * o.im.height * .4, o.y - 6);
+      if (!__mtGet(S).h) { __mtSet(S, { h: 1 }); S.time.delayedCall(2600, () => S.sys.isActive() && say(S.player.x, S.player.y - 52, L3("A árvore volta a crescer depois que você dormir", "The tree grows back after you sleep"), 3200)) }
       S.tweens.add({ targets: o.im, rotation: { from: sg * 1.44, to: sg * 1.5 }, duration: 160 }); S.tweens.add({ targets: o.im, alpha: 0, delay: 900, duration: 700, onComplete: () => o.im.setVisible(!1) }) } }) };
-  const grow = S.time.addEvent({ delay: 1e3, loop: !0, callback: () => { for (const o of G.trees) if (!o.up && (o.t -= 1) <= 0 && Math.hypot(S.player.x - o.x, S.player.y - o.y) > 150) { o.up = !0; o.hits = 0; o.st.setVisible(!1);
-    o.im.setVisible(!0).setAlpha(1).setRotation(0).setScale(.15); S.tweens.add({ targets: o.im, scale: 1, duration: 900, ease: "Back.easeOut" }); S.tweens.add({ targets: o.sh, alpha: .38, duration: 900 }) } } });
+  G.regrow = () => { for (const o of G.trees) { S.tweens.killTweensOf([o.im, o.sh]); o.up = !0; o.hits = 0; o.st.setVisible(!1); o.im.setVisible(!0).setAlpha(1).setRotation(0).setScale(1); o.sh.setAlpha(.38) } };   // chamado ao dormir
   /* ── balde no meio do píer (a ponta é da pesca: lago-pesca.js) ── */
   spot(px + 2, py - 48, () => L3("Encher o balde", "Fill the bucket"), () => start({ suf: "-agua", sg: 1, x: px + 6, y: py - 48, loops: 1, frames: [[0, 260], [1, 150], [2, 160], [3, 240], [4, 220], [5, 320], [6, 190], [7, 900]],
-    on: f => { if (f === 2) snd("lago-balde", .6); if (f === 4) { const x = S.player.x + 16, y = S.player.y + 12; try { __flRing(S, x, y + 28, 12); __flDrops(S, x, y, 6) } catch (e) {} } } }));
+    on: f => { if (f === 2) snd("lago-balde", .6); if (f === 6) __mtGain(S, "a", 1, S.player.x + 14, S.player.y - 4); if (f === 4) { const x = S.player.x + 16, y = S.player.y + 12; try { __flRing(S, x, y + 28, 12); __flDrops(S, x, y, 6) } catch (e) {} } } }));
 }
 window.__lgDbg = () => { const S = window.__DED_GAME?.scene?.getScene?.("Game"); return S?.__lg };

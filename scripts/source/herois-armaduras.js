@@ -21,6 +21,7 @@ function __haCtx(scene, key) {
 function __haLut(scene, srcKey, dstKey, glowKey) {
   scene.__haL = scene.__haL || {};
   const id = dstKey; if (scene.__haL[id]) return scene.__haL[id];
+  { const H = typeof __HM_FN !== "undefined" && __HM_FN[dstKey]; if (H) return (scene.__haL[id] = { fn: H.fn, glow: H.glow, cache: new Map() }) }
   const S = __haCtx(scene, srcKey).d.data, D = __haCtx(scene, dstKey).d.data, G = glowKey && scene.textures.exists(glowKey) ? __haCtx(scene, glowKey).d.data : null;
   const map = new Map(), bins = new Map();
   for (let i = 0; i < S.length; i += 4) {
@@ -36,6 +37,7 @@ function __haLut(scene, srcKey, dstKey, glowKey) {
 function __haLook(L, r, g, b) {
   const k = (r << 16) | (g << 8) | b;
   let v = L.cache.get(k); if (v !== undefined) return v;
+  if (L.fn) { v = L.fn(r, g, b); L.cache.set(k, v); return v }
   const e = L.map.get(k);
   if (e) v = e;
   else {
@@ -149,7 +151,7 @@ function __haGlowSync(V) {
   const gk = m.texture.key + "-glow";
   /* p216.109: o brilho copia também posição, escala, origem, espelho e giro do desenho — antes ficava 14 px acima do corpo
      e as manchas claras caíam fora do lugar (pareciam buracos/transparência na armadura) */
-  if (V.scene.textures.exists(gk)) { g.texture.key !== gk && g.setTexture(gk); g.setFrame(m.frame.name); g.setPosition(m.x, m.y).setScale(m.scaleX, m.scaleY).setOrigin(m.originX, m.originY).setFlipX(m.flipX).setRotation(m.rotation); g.alpha < .05 && g.setAlpha(.74) } else g.setAlpha(0);
+  if (V.scene.textures.exists(gk)) { g.texture.key !== gk && g.setTexture(gk); g.setFrame(m.frame.name); g.setPosition(m.x, m.y).setScale(m.scaleX, m.scaleY).setOrigin(m.originX, m.originY).setFlipX(m.flipX).setRotation(m.rotation); g.alpha < .02 && g.setAlpha(.24) } else g.setAlpha(0);
 }
 {const C0 = Sd.prototype.create; Sd.prototype.create = function () {
   if (!Qe.prototype.__haG) { const U0 = Qe.prototype.update; Qe.prototype.update = function () { const r = U0.apply(this, arguments); try { __haGlowSync(this) } catch (e) {} return r }; Qe.prototype.__haG = 1 }

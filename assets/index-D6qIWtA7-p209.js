@@ -5237,6 +5237,10 @@ function __openForge(invUi) {
   };
   dim.on("pointerdown", () => closeForge());
 
+  // materiais: quanto o herói tem (só na campanha) — materiais.js
+  const mOn = __mtOn(S), mIc = (o, x, y, k, h) => o.add(__mtImg(ui, x, y, k, h)), mTx = (o, x, y, s, c, z) => o.add(ui.add.text(x, y, s, { ...Le, fontStyle: "bold", fontSize: z || "9px", color: c, stroke: "#0a0604", strokeThickness: 2 }).setOrigin(0, .5));
+  const needMats = c => { tSub.setText(__mtMiss(S, c)).setColor("#ff9a7a"); S.audioRef?.play?.("sfx-door-locked") };
+
   // Botão fechar (X)
   const closeBtn = ui.add.text(x0 + W - 20, y0 + 10, "✕", {
     fontFamily: F_SERIF,
@@ -5294,6 +5298,7 @@ function __openForge(invUi) {
 
   const drawRows = () => {
     rowsContainer.removeAll(!0);
+    if (mOn) { const d = __mtGet(S); mIc(rowsContainer, x0 + 24, y0 + 20, "mat-w", 15); mTx(rowsContainer, x0 + 34, y0 + 20, String(d.w), "#ffe9a8", "10px"); mIc(rowsContainer, x0 + 62, y0 + 20, "mat-a", 15); mTx(rowsContainer, x0 + 72, y0 + 20, String(d.a), "#ffe9a8", "10px") }
 
     // Agrupa itens da mochila por raridade
     const bagItems = S.inventory.items.filter(Boolean);
@@ -5308,7 +5313,7 @@ function __openForge(invUi) {
     __FORGE_RARITIES.forEach((rar, idx) => {
       const ry = rowStartY + idx * rowH;
       const count = byRarity[rar.key].length;
-      const canForge = count >= 3;
+      const cost = mOn ? __MT_FUSE[rar.key] : null, canForge = count >= 3 && __mtHas(S, cost);
       const isSelected = selectedRow === idx;
 
       // Fundo da linha
@@ -5341,6 +5346,7 @@ function __openForge(invUi) {
         strokeThickness: 2
       }).setOrigin(0, 0.5);
       rowsContainer.add(tCount);
+      if (cost) { const d = __mtGet(S), my = ry + (rowH - 4) / 2; mIc(rowsContainer, x0 + 232, my, "mat-w", 12); mTx(rowsContainer, x0 + 240, my, String(cost[0]), d.w >= cost[0] ? "#e6d7b0" : "#ff8a6a"); mIc(rowsContainer, x0 + 256, my, "mat-a", 12); mTx(rowsContainer, x0 + 264, my, String(cost[1]), d.a >= cost[1] ? "#e6d7b0" : "#ff8a6a") }
 
       // Botão de Forjar
       const btnW = 110;
@@ -5440,6 +5446,7 @@ function __openForge(invUi) {
       }
     }
     if (matched.length < 3) return;
+    if (mOn && !__mtPay(S, __MT_FUSE[rarKey])) { needMats(__MT_FUSE[rarKey]); return }
 
     // Remove os 3 itens
     for (const it of matched) {
@@ -8817,33 +8824,65 @@ const __GARMENT = {
   archer: (h, s, v) => __in(h, 100, 178) && s > .2,                            // roupa verde
   mage: (h, s, v) => __in(h, 322, 14) && s > .4 && v < .82,                    // túnica vermelha
   rogue: (h, s, v) => __in(h, 355, 35) && s > .3 && v > .1 && v < .46,        // couro (arte nova p216.41)
-  necromancer: (h, s, v) => __in(h, 330, 50) && v > .05 && v < .45 && s > .08, // manto marrom (arte nova p216.41)
+  necromancer: (h, s, v) => __in(h, 330, 50) && v > .05 && v < .45 && s > .21, // manto marrom (arte nova p216.41)
   shaman: (h, s, v) => (__in(h, 80, 178) && s > .25) || (__in(h, 340, 12) && s > .55 && v > .4),  // tangas e tinta corporal
   hunter: (h, s, v) => __in(h, 10, 32) && s > .62 && v > .42,                  // capa de palha (arte nova p216.41)
   druid: (h, s, v) => __in(h, 70, 160) && s > .2,                            // manto verde
 };
+/* ── pintura harmoniosa (p216.392) ─────────────────────────────────────────────────────────────────────────────
+   Uma só conta para as armaduras com cor, as da forja e as variantes raras. Em cor perceptual (OKLab):
+   • o sombreado do desenho fica: o brilho de cada ponto muda junto, com limite (roupa escura não vira branca estourada);
+   • a saturação tem teto, as sombras puxam de leve para o frio e as luzes não passam do ponto;
+   • contorno e pele não mudam, e a passagem entre roupa e não roupa é gradual (sem chuvisco de pontos);
+   • é função só da cor, então as folhas de direções e golpes copiam a mesma pintura (herois-armaduras.js).        */
+const __okS = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, __okU = c => Math.round(255 * Math.max(0, Math.min(1, c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055)));
+function __ok(r, g, b) { r = __okS(r); g = __okS(g); b = __okS(b); const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+  return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s] }
+function __okRGB(L, A, B) { const l = (L + .3963377774 * A + .2158037573 * B) ** 3, m = (L - .1055613458 * A - .0638541728 * B) ** 3, s = (L - .0894841775 * A - 1.291485548 * B) ** 3;
+  return [__okU(4.0767416621 * l - 3.3077115913 * m + .2309699292 * s), __okU(-1.2684380046 * l + 2.6097574011 * m - .3413193965 * s), __okU(-.0041960863 * l - .7034186147 * m + 1.707614701 * s)] }
+const __hmS = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
+/* brilho típico de um grupo de pontos: [mediana, abertura] */
+function __hmStat(Ls) { if (!Ls.length) return [.45, .1]; Ls.sort((a, b) => a - b); const q = f => Ls[Math.min(Ls.length - 1, Math.floor(Ls.length * f))]; return [q(.5), Math.max(.035, (q(.88) - q(.12)) / 2)] }
+/* cor nova de um ponto [L,a,b] do grupo; col = cor da armadura, mul = quanto da saturação entra */
+function __hmPaint(stat, col, mul = 1, up = .36) {
+  const [md, sp] = stat, [tL, tA, tB] = __ok(col >> 16 & 255, col >> 8 & 255, col & 255), C = Math.hypot(tA, tB), C1 = Math.min(C * 1.02, .15) * mul, hu = Math.atan2(tB, tA);
+  const Lt = Math.max(.27, Math.min(.76, md + Math.max(-.19, Math.min(up, (tL - md) * .95)))), k = Math.max(.75, Math.min(1.15, .115 / sp));
+  return (L, a, b) => { const u = .42 + .58 * __hmS(md * .3, md * .8, L);   /* as dobras escuras da roupa também sobem um pouco */ let l = Lt + (L - md) * k; if (l > .8) l = .8 + .11 * (1 - Math.exp(-(l - .8) / .11)); l = Math.max(.12, l); l = L + (l - L) * u;
+    const c = C1 * Math.min(1, .25 + l / .5) * (1 - .45 * __hmS(.74, .92, l)); let d = -1.4 - hu; while (d < -Math.PI) d += 6.2832; while (d > Math.PI) d -= 6.2832; const cap = hu > 1 && hu < 1.9 ? .42 : .16, h = hu + Math.max(-cap, Math.min(cap, d)) * __hmS(0, .22, Lt - l), q = .9 * (.35 + .65 * u);
+    return [l, a * (1 - q) + Math.cos(h) * c * q, b * (1 - q) + Math.sin(h) * c * q] };
+}
+/* quanto a cor pertence à roupa da classe (0 a 1): o teste da classe, amaciado nas beiradas, menos a pele */
+function __hmGarment(scene, cls) {
+  const test = __GARMENT[cls], SK = cls === "hunter" ? [] : (typeof __avSkin === "function" ? __avSkin(scene, cls) : []).filter((q, i) => i % 2 === 0), W = new Map();
+  return (r, g, b) => { const k = r << 16 | g << 8 | b; let w = W.get(k); if (w !== void 0) return w; const [h, s, v] = __HSV(r, g, b); let n = 0;
+    for (const dh of [-7, 0, 7]) for (const ds of [-.05, 0, .05]) for (const dv of [-.04, 0, .04]) test((h + dh + 360) % 360, Math.max(0, Math.min(1, s + ds)), Math.max(0, Math.min(1, v + dv))) && n++;
+    w = test(h, s, v) ? .5 + n / 54 : n / 54; if (w > 0 && SK.length) { let d = 999; for (const q of SK) d = Math.min(d, Math.abs(q[0] - r) + Math.abs(q[1] - g) + Math.abs(q[2] - b)); w *= __hmS(10, 40, d) } W.set(k, w); return w };
+}
+/* folha repintada: { cv, gv } (gv = só o acabamento, para o brilho da forja) */
+const __HM_FN = {};   // folha pintada → a conta usada nela (as folhas de direções, golpes e cabeça descoberta usam a mesma)
+function __hmSheet(scene, img, cls, main, trim, key) {
+  const mk = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; return c }, cv = mk(), cx = cv.getContext("2d", { willReadFrequently: !0 }); cx.drawImage(img, 0, 0);
+  const D = cx.getImageData(0, 0, cv.width, cv.height), p = D.data, W = __hmGarment(scene, cls), Ls = [];
+  for (let i = 0; i < p.length; i += 28) if (p[i + 3] > 127 && W(p[i], p[i + 1], p[i + 2]) > .5) Ls.push(__ok(p[i], p[i + 1], p[i + 2])[0]);
+  const st = __hmStat(Ls), F = __hmPaint(st, main), tr = trim == null ? null : __ok(trim >> 16 & 255, trim >> 8 & 255, trim & 255), M = new Map(); let gv = null, gx, G; if (tr) { gv = mk(); gx = gv.getContext("2d"); G = gx.createImageData(cv.width, cv.height) }
+  const tC = tr ? Math.min(1, .13 / Math.max(.001, Math.hypot(tr[1], tr[2]))) : 0, t0 = st[0] + st[1] * .75, t1 = st[0] + st[1] * 1.7;
+  const fn = (r, g0, b) => { const k = r << 16 | g0 << 8 | b; let o = M.get(k);
+    if (o === void 0) { const w = W(r, g0, b); if (w < .04) o = null; else { const c = __ok(r, g0, b); let q = F(c[0], c[1], c[2]), g = 0;
+        if (tr) { g = __hmS(t0, t1, c[0]) * w; const e = g * .8, l = Math.min(.86, q[0] * .55 + Math.min(.84, tr[0]) * .45); q = [q[0] + (l - q[0]) * e, q[1] + (tr[1] * tC - q[1]) * e, q[2] + (tr[2] * tC - q[2]) * e] }
+        o = [...__okRGB(c[0] + (q[0] - c[0]) * w, c[1] + (q[1] - c[1]) * w, c[2] + (q[2] - c[2]) * w), g] } M.set(k, o) }
+    return o };
+  const gc = g => (g *= .8, Math.round((trim >> 16 & 255) * g) << 16 | Math.round((trim >> 8 & 255) * g) << 8 | Math.round((trim & 255) * g));
+  if (key) __HM_FN[key] = { glow: !!tr, fn: (r, g, b) => { const o = fn(r, g, b); return o && [o[0], o[1], o[2], tr && o[3] > .3 ? gc(o[3]) : -1] } };
+  for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 128) continue; const o = fn(p[i], p[i + 1], p[i + 2]);
+    if (!o) continue; p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; if (G && o[3] > .3) { const c = gc(o[3]); G.data[i] = c >> 16; G.data[i + 1] = c >> 8 & 255; G.data[i + 2] = c & 255; G.data[i + 3] = 255 } }
+  cx.putImageData(D, 0, 0); gx?.putImageData(G, 0, 0); return { cv, gv };
+}
 function __skinTex(scene, srcKey, cls, color) {
   const key = `${srcKey}-c${color.toString(16)}`;
   if (scene.textures.exists(key)) return key;
   const test = __GARMENT[cls]; if (!test || !scene.textures.exists(srcKey)) return null;
   const src = scene.textures.get(srcKey), img = src.getSourceImage();
-  const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
-  const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0);
-  const D = cx.getImageData(0, 0, cv.width, cv.height), p = D.data;
-  // brilho de referência da roupa original (mediana)
-  const vs = [];
-  for (let i = 0; i < p.length; i += 4 * 7) { if (p[i + 3] < 128) continue; const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]); test(h, s, v) && vs.push(v) }
-  vs.sort((a, b) => a - b); const ref = vs.length ? vs[vs.length >> 1] : .5;
-  const [th, ts, tv] = __HSV((color >> 16) & 255, (color >> 8) & 255, color & 255);
-  for (let i = 0; i < p.length; i += 4) {
-    if (p[i + 3] < 128) continue;
-    const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]);
-    if (!test(h, s, v)) continue;
-    const nv = Math.max(0, Math.min(1, v * (tv * .9 + .08) / Math.max(.12, ref)));
-    const ns = Math.min(1, ts * (s < .22 ? .62 : .75 + .25 * Math.min(1, s)));
-    const [r, g, b] = __RGB(th, ns, nv); p[i] = r; p[i + 1] = g; p[i + 2] = b;
-  }
-  cx.putImageData(D, 0, 0);
+  const cv = __hmSheet(scene, img, cls, color, null, key).cv;
   const t = scene.textures.addCanvas(key, cv);
   const fw = src.get(0)?.width ?? 128, fh = src.get(0)?.height ?? 128, n = Math.floor(img.width / fw);
   for (let i = 0; i < n; i++) t.add(i, 0, i * fw, 0, fw, fh);
@@ -17998,34 +18037,7 @@ function __farmTex(scene, srcKey, cls, A) {
   const test = __GARMENT[cls];
   if (!test || !scene.textures.exists(srcKey)) return null;
   const src = scene.textures.get(srcKey), img = src.getSourceImage();
-  const mk = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; return c; };
-  const cv = mk(), cx = cv.getContext("2d");
-  cx.drawImage(img, 0, 0);
-  const D = cx.getImageData(0, 0, cv.width, cv.height), p = D.data;
-  const gv = mk(), gx = gv.getContext("2d"), G = gx.createImageData(cv.width, cv.height), q = G.data;
-  const vs = [];
-  for (let i = 0; i < p.length; i += 4 * 7) { if (p[i + 3] < 128) continue; const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]); test(h, s, v) && vs.push(v); }
-  vs.sort((a, b) => a - b);
-  const ref = vs.length ? vs[vs.length >> 1] : .5, hi = vs.length ? vs[Math.floor(vs.length * .78)] : .8;
-  const [mh, ms, mv] = __HSV(A.main >> 16 & 255, A.main >> 8 & 255, A.main & 255);
-  const [th, ts, tv] = __HSV(A.trim >> 16 & 255, A.trim >> 8 & 255, A.trim & 255);
-  for (let i = 0; i < p.length; i += 4) {
-    if (p[i + 3] < 128) continue;
-    const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]);
-    if (!test(h, s, v)) continue;
-    if (v >= hi) {                                  // acabamento: as partes mais claras da roupa
-      const nv = Math.min(1, tv * (.75 + .35 * v / Math.max(.2, hi)));
-      const [r, g, b] = __RGB(th, Math.min(1, ts * .95), nv);
-      p[i] = r; p[i + 1] = g; p[i + 2] = b;
-      q[i] = r; q[i + 1] = g; q[i + 2] = b; q[i + 3] = 255;
-    } else {
-      const nv = Math.max(0, Math.min(1, v * (mv * .9 + .1) / Math.max(.12, ref)));
-      const [r, g, b] = __RGB(mh, Math.min(1, ms * (s < .22 ? .7 : .85 + .15 * Math.min(1, s))), nv);
-      p[i] = r; p[i + 1] = g; p[i + 2] = b;
-    }
-  }
-  cx.putImageData(D, 0, 0);
-  gx.putImageData(G, 0, 0);
+  const { cv, gv } = __hmSheet(scene, img, cls, A.main, A.trim, key);   // pintura harmoniosa (item-skins.js)
   const fw = src.get(0)?.width ?? 128, fh = src.get(0)?.height ?? 128, n = Math.floor(img.width / fw);
   for (const [k, c] of [[key, cv], [gk, gv]]) {
     const t = scene.textures.addCanvas(k, c);
@@ -18071,7 +18083,7 @@ function __farmFx(V, eq) {
   const gk = V.mk2.texture.key + "-glow";
   if (!S.textures.exists(gk)) return;
   if (!V.__fGlow) {
-    V.__fGlow = S.add.sprite(0, 0, gk).setBlendMode(j.BlendModes.ADD);
+    V.__fGlow = S.add.sprite(0, 0, gk).setBlendMode(j.BlendModes.ADD).setAlpha(.2);   // na prévia do inventário ninguém pulsa: fica neste valor
     const i = V.container.getIndex(V.mk2);
     V.container.addAt(V.__fGlow, i + 1);
   }
@@ -18112,7 +18124,7 @@ function __farmFx(V, eq) {
       g.setFrame(m.frame.name).setPosition(m.x, m.y).setScale(m.scaleX, m.scaleY).setOrigin(m.originX, m.originY)
         .setFlipX(m.flipX).setRotation(m.rotation);
       const t = (this.scene.time?.now ?? 0) / 1000 * (A?.pulse ?? 1);
-      g.setAlpha((.45 + .4 * Math.sin(t * Math.PI)) * m.alpha);
+      g.setAlpha((.2 + .16 * Math.sin(t * Math.PI)) * m.alpha);   // brilho discreto: não apaga o desenho
       // sombra: o herói deixa cópias de si ao andar
       if (A?.fx === "shadow" && !this.isPreview) {
         this.__fShT = (this.__fShT || 0) + (this.scene.game.loop.delta || 16);
@@ -23612,6 +23624,7 @@ function __haCtx(scene, key) {
 function __haLut(scene, srcKey, dstKey, glowKey) {
   scene.__haL = scene.__haL || {};
   const id = dstKey; if (scene.__haL[id]) return scene.__haL[id];
+  { const H = typeof __HM_FN !== "undefined" && __HM_FN[dstKey]; if (H) return (scene.__haL[id] = { fn: H.fn, glow: H.glow, cache: new Map() }) }
   const S = __haCtx(scene, srcKey).d.data, D = __haCtx(scene, dstKey).d.data, G = glowKey && scene.textures.exists(glowKey) ? __haCtx(scene, glowKey).d.data : null;
   const map = new Map(), bins = new Map();
   for (let i = 0; i < S.length; i += 4) {
@@ -23627,6 +23640,7 @@ function __haLut(scene, srcKey, dstKey, glowKey) {
 function __haLook(L, r, g, b) {
   const k = (r << 16) | (g << 8) | b;
   let v = L.cache.get(k); if (v !== undefined) return v;
+  if (L.fn) { v = L.fn(r, g, b); L.cache.set(k, v); return v }
   const e = L.map.get(k);
   if (e) v = e;
   else {
@@ -23740,7 +23754,7 @@ function __haGlowSync(V) {
   const gk = m.texture.key + "-glow";
   /* p216.109: o brilho copia também posição, escala, origem, espelho e giro do desenho — antes ficava 14 px acima do corpo
      e as manchas claras caíam fora do lugar (pareciam buracos/transparência na armadura) */
-  if (V.scene.textures.exists(gk)) { g.texture.key !== gk && g.setTexture(gk); g.setFrame(m.frame.name); g.setPosition(m.x, m.y).setScale(m.scaleX, m.scaleY).setOrigin(m.originX, m.originY).setFlipX(m.flipX).setRotation(m.rotation); g.alpha < .05 && g.setAlpha(.74) } else g.setAlpha(0);
+  if (V.scene.textures.exists(gk)) { g.texture.key !== gk && g.setTexture(gk); g.setFrame(m.frame.name); g.setPosition(m.x, m.y).setScale(m.scaleX, m.scaleY).setOrigin(m.originX, m.originY).setFlipX(m.flipX).setRotation(m.rotation); g.alpha < .02 && g.setAlpha(.24) } else g.setAlpha(0);
 }
 {const C0 = Sd.prototype.create; Sd.prototype.create = function () {
   if (!Qe.prototype.__haG) { const U0 = Qe.prototype.update; Qe.prototype.update = function () { const r = U0.apply(this, arguments); try { __haGlowSync(this) } catch (e) {} return r }; Qe.prototype.__haG = 1 }
@@ -24563,28 +24577,12 @@ function __avTex(scene, srcKey, P, cls) {
   /* p216.110: cor de cabelo só é protegida na altura da cabeça/ombros (couro escuro do corpo tem a mesma cor do cabelo) */
   const inHair = i => { const q = i >> 2, x = q % W, y = (q / W) | 0, cc = (x / FW) | 0, cr = (y / FW) | 0; return y - cr * FW <= hairY[cr * hcN + cc] };
   const inHead = i => { const q = i >> 2, x = q % W, y = (q / W) | 0, cc = (x / FW) | 0, cr = (y / FW) | 0; return y - cr * FW <= headY[cr * hcN + cc] };
-  const [sh, ss] = __HSV(P.sec >> 16 & 255, P.sec >> 8 & 255, P.sec & 255), [mh, ms, mv] = __HSV(P.main >> 16 & 255, P.main >> 8 & 255, P.main & 255);
-  /* p216.110: a cor PRINCIPAL também ganha o tom do padrão (antes só as secundárias mudavam e, em armaduras quase de uma
-     cor só — couro do Saqueador, tabardo do Templário —, a variante ficava igual à original). Cada pixel guarda o próprio
-     sombreado: o brilho é o do pixel relativo ao brilho médio da cor principal, levado ao brilho do padrão. */
-  let sv = 0, nv = 0;
-  for (let i = 0; i < p.length; i += 4 * 5) { if (p[i + 3] < 128) continue; const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]); if (v >= .1 && s > .18 && isPrim(BIN(h)) && !skin(h, s, v, p[i], p[i + 1], p[i + 2]) && !(hair(p[i], p[i + 1], p[i + 2]) && inHair(i)) && !inHead(i)) { sv += v; nv++ } }
-  const avgV = nv ? sv / nv : .5, kv = Math.max(.35, Math.min(2.2, Math.max(.16, mv) / Math.max(.08, avgV)));
-  /* partes quase sem cor (couro gasto, tabardo branco, placas de prata, manto preto) também ganham o padrão, mais leve:
-     sem isso as armaduras quase cinzentas ficavam iguais à original. O brilho vai na direção do padrão só em parte. */
-  let sl = 0, nl = 0;
-  for (let i = 0; i < p.length; i += 4 * 5) { if (p[i + 3] < 128) continue; const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]); if (v >= .14 && s <= .18 && !(hair(p[i], p[i + 1], p[i + 2]) && inHair(i)) && !inHead(i)) { sl += v; nl++ } }
-  const avgL = nl ? sl / nl : .5, kl = 1 + (Math.max(.3, Math.min(1.8, Math.max(.18, mv) / Math.max(.1, avgL))) - 1) * .7;
-  for (let i = 0; i < p.length; i += 4) {
-    if (p[i + 3] < 128) continue;
-    const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]);
-    if (v < .1 || skin(h, s, v, p[i], p[i + 1], p[i + 2]) || (hair(p[i], p[i + 1], p[i + 2]) && inHair(i)) || inHead(i)) continue;
-    if (s <= .18) { if (v < .14) continue; const o = __RGB(mh, Math.min(.6, ms * .55 + s * .3), Math.max(.08, Math.min(.96, v * kl))); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; continue }
-    const o = isPrim(BIN(h))
-      ? __RGB(mh, Math.min(.9, ms * .8 + s * .2), Math.max(.07, Math.min(.95, v * kv)))
-      : __RGB(sh, Math.min(.85, s * .55 + ss * .4), Math.min(.92, v));
-    p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2];
-  }
+  /* p216.392: três grupos (cor principal, partes quase sem cor, detalhes), cada um com a pintura harmoniosa de item-skins.js:
+     o sombreado de cada ponto fica e o brilho só anda até um limite. Pele, cabelo, cabeça e contorno não mudam. */
+  const kind = i => { if (p[i + 3] < 128) return 0; const r = p[i], g = p[i + 1], b = p[i + 2], [h, s, v] = __HSV(r, g, b); if (v < .1 || skin(h, s, v, r, g, b) || (hair(r, g, b) && inHair(i)) || inHead(i)) return 0; return s <= .18 ? (v < .14 ? 0 : 2) : isPrim(BIN(h)) ? 1 : 3 };
+  const LS = [0, [], [], []]; for (let i = 0; i < p.length; i += 20) { const q = kind(i); q && LS[q].push(__ok(p[i], p[i + 1], p[i + 2])[0]) }
+  const FN = [0, __hmPaint(__hmStat(LS[1]), P.main, .95, .1), __hmPaint(__hmStat(LS[2]), P.main, .5, .07), __hmPaint(__hmStat(LS[3]), P.sec, .9, .1)], MM = [0, new Map(), new Map(), new Map()];
+  for (let i = 0; i < p.length; i += 4) { const q = kind(i); if (!q) continue; const c = p[i] << 16 | p[i + 1] << 8 | p[i + 2]; let o = MM[q].get(c); if (!o) { const l = __ok(p[i], p[i + 1], p[i + 2]); MM[q].set(c, o = __okRGB(...FN[q](l[0], l[1], l[2]))) } p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2] }
   cx.putImageData(D, 0, 0);
   const t = TX.addCanvas(key, cv), fw = src.get(0)?.width ?? 128, fh = src.get(0)?.height ?? 128, cols = Math.floor(img.width / fw), rows = Math.floor(img.height / fh);
   for (let r = 0, n = 0; r < rows; r++) for (let c = 0; c < cols; c++, n++) t.add(n, 0, c * fw, r * fh, fw, fh);
@@ -24619,6 +24617,7 @@ function __avTex(scene, srcKey, P, cls) {
   } catch (e) {}
   return MP0.apply(this, arguments) }}
 window.__AV = __AV; window.__avTex = __avTex;
+window.__sk = { skin: (...a) => __skinFor(...a), tints: [...__TINTS.map(t => t[1]), 0x9aa4b4, 0xd8a030, 0x2f9a5a, 0x7a3fb0] };   // pranchas de conferência das cores
 /*__ARMVAR__*/
 /*__CHEFES__*/
 /* ══ Chefes: golpes refeitos (p216.78) ═══════════════════════════════════════════════════════════════════════════
@@ -33816,7 +33815,7 @@ Fl.prototype.__petShop = function () { if (this.panel) return; const a = this.__
     desc: (D.ownTxt?.(wp)?.[0] || "") + (D.isCamp ? "  " + __ljL("Quebra se morrer na run.", "Breaks if you die in the run.", "Se rompe si mueres.") : ""),
     stats: String(wp.stats || "").split(" · ").slice(0, 4).map(s => [s, "", ""]), price: wp.locked || wp.special ? "" : S.__alPrice(wp.price), pic: "lj-i-cobalto",
     tag: wp.locked ? "?" : wp.special ? "✓" : "", lock: wp.locked ? __ljL("Ainda não. Cumpra o feito e eu forjo.", "Not yet. Accomplish the deed and I'll forge it.", "Aún no. Cumple la hazaña y la forjo.") : wp.special ? __ljL("Já entregue pelo ferreiro.", "Already delivered by the blacksmith.", "Ya entregado por el herrero.") : null,
-    confirm: !wp.locked && !wp.special, btn: wp.locked || wp.special ? null : __ljL("Forjar", "Forge", "Forjar"), dim: D.getCoins() < S.__alPrice(wp.price) });
+    confirm: !wp.locked && !wp.special, btn: wp.locked ? __ljL("Trancada", "Locked", "Locked") : wp.special ? __ljL("Entregue", "Delivered", "Delivered") : __ljL("Forjar", "Forge", "Forjar"), mats: D.isCamp && !wp.locked && !wp.special ? __mtCost(wp.price) : null, dim: D.getCoins() < S.__alPrice(wp.price) || D.isCamp && !wp.locked && !wp.special && !__mtHas(S, __mtCost(wp.price)) });
   const tabs = [];
   !D.isCamp && tabs.push({ label: __ljL("Consertar", "Repair", "Reparar"), ic: "lj-i-cobalto", fn: () => S.__forgeRepairPanel(D.slot, [...D.weaponsList, ...D.armorsList, ...D.encList.filter(e => !e.special && !e.locked)], D.getCoins, D.setCoins) });
   tabs.push({ label: __ljL("Melhorias", "Upgrades", "Mejoras"), ic: "lj-i-melhorias", fn: () => S.openBlacksmith() });
@@ -33827,9 +33826,9 @@ Fl.prototype.__petShop = function () { if (this.panel) return; const a = this.__
     buyLabel: __ljL("Forjar", "Forge", "Forjar"), tabs,
     cats: [{ id: "arm", label: __ljL("Armas", "Weapons", "Armas"), ic: "lj-i-armas" }, ...(D.armorsList.length ? [{ id: "def", label: __ljL("Armaduras", "Armor", "Armaduras"), ic: "lj-i-armaduras" }] : []),
       ...(D.encList.length ? [{ id: "enc", label: __ljL("Encomendas", "Commissions", "Encargos"), ic: "lj-i-encomendas" }] : [])],
-    money: () => ({ n: D.getCoins(), ic: "lj-i-cobalto" }),
+    money: () => ({ n: D.getCoins(), ic: "lj-i-cobalto" }), mats: D.isCamp ? () => __mtGet(S) : null,
     buy: { list: () => [...D.weaponsList.map(w => ent(w, "arm")), ...D.armorsList.map(w => ent(w, "def")), ...D.encList.map(w => ent(w, "enc"))] },
-    sell, act: __ljAct(e => { const r = D.doBuy(e.wp); return r?.ok ? { ok: !0, msg: r.msg } : { ok: !1, msg: r?.msg || __ljL("Pedra Cobalto insuficiente!", "Not enough Cobalt Stone!", "¡Piedra Cobalto insuficiente!") } }, sell) });
+    sell, act: __ljAct(e => { if (e.mats && D.getCoins() >= S.__alPrice(e.wp.price) && !__mtHas(S, e.mats)) return { ok: !1, msg: __mtMiss(S, e.mats) }; const r = D.doBuy(e.wp); r?.ok && e.mats && __mtPay(S, e.mats); return r?.ok ? { ok: !0, msg: r.msg } : { ok: !1, msg: r?.msg || __ljL("Pedra Cobalto insuficiente!", "Not enough Cobalt Stone!", "¡Piedra Cobalto insuficiente!") } }, sell) });
 }}
 /*__LOJANOVA__*/
 /*__CONTROLETOTAL__*/
@@ -36803,6 +36802,9 @@ function __lojaMed(S, C) {
   const mB = add(S.add.zone(X + 26, 89, 12, 12).setOrigin(0).setInteractive({ useHandCursor: !0 })), mBt = T(X + 32, 89, "−", 10, "#5a3a1a").setOrigin(.5, 0);
   const pB = add(S.add.zone(X + 52, 89, 12, 12).setOrigin(0).setInteractive({ useHandCursor: !0 })), pBt = T(X + 58, 89, "+", 10, "#5a3a1a").setOrigin(.5, 0);
   const tLb = T(X, 105, L3("Total", "Total", "Total"), 8, "#24150e"), tIc = IM(X + 40, 110, "lj-i-moeda").setDisplaySize(8, 8), tTx = T(X + 46, 103, "", 9);
+  /* madeira e água: o custo da peça ao lado do preço, e o que o herói tem numa placa sob a prateleira (materiais.js) */
+  const mk = [["w", "mat-w", 22], ["a", "mat-a", 44]].map(([k, tx, dx]) => ({ k, i: add(__mtImg(S, X + dx + 4, 109, tx, 10)).setVisible(!1), t: T(X + dx + 11, 103, "", 9).setVisible(!1) }));
+  const mb = C.mats && [NS(14, 144, "lm-botao", 92, 16, 10), add(S.add.rectangle(60, 152, 62, 9, 0x140d09, 1)), ...[["w", "mat-w", 38], ["a", "mat-a", 68]].map(([k, tx, x]) => { add(__mtImg(S, x, 152, tx, 10)); const t = T(x + 8, 146.5, "0", 8.5, "#ffe9a8"); t.__k = k; return t })];
   const bBg = NS(X - 4, 116, "lm-botao", 76, 26, 10), bTx = T(X + 34, 123, "", 10, __LM_GOLD, { px: 1, ...__LM_ST }).setOrigin(.5, 0), bZ = add(S.add.zone(X - 4, 116, 76, 26).setOrigin(0).setInteractive({ useHandCursor: !0 }));
   const seal = IM(365, 121, "lm-lacre").setOrigin(.5);
   // ── herói de prévia: veste a armadura selecionada (ferreiro) ──
@@ -36826,7 +36828,7 @@ function __lojaMed(S, C) {
   const msgFx = [];
   // ── prateleira (slots fixos + cartas que deslizam) ──
   const slots = []; let DR = null;
-  for (let j = 0; j < N0; j++) { const z = add(S.add.zone(CX(j), CY, CW, CH).setOrigin(0).setInteractive({ useHandCursor: !0 })); z.on("pointerdown", (p, lx) => { DR = { x0: CX(j) + lx, last: CX(j) + lx, moved: !1 } });
+  for (let j = 0; j < N0; j++) { const z = add(S.add.zone(CX(j), CY, CW, CH).setOrigin(0).setInteractive({ useHandCursor: !0 })); z.on("pointerdown", (p, lx) => { if (S.__fnByPad) { L.pick(L.off + j); return } /* Enter e botão A: a carta só respondia ao soltar do toque */ DR = { x0: CX(j) + lx, last: CX(j) + lx, moved: !1 } });
     z.on("pointermove", (p, lx) => { if (!DR || !p.isDown || !L.open) return; const x = CX(j) + lx; if (Math.abs(x - DR.x0) > 7) DR.moved = !0; if (Math.abs(x - DR.last) >= 30) { L.scroll(x < DR.last ? 1 : -1); DR.last = x } });
     z.on("pointerup", () => { const mv = DR && DR.moved; DR = null; if (!mv) L.pick(L.off + j) }); slots.push(z) }
   let cards = [];
@@ -36888,7 +36890,7 @@ function __lojaMed(S, C) {
   L.tabStep = d => { const ids = tabs.filter(t => t.id !== "x").map(t => t.id); if (ids.length < 2) return; L.setTab(ids[((ids.indexOf(L.tab) + d) % ids.length + ids.length) % ids.length]) };
   L.setQ = v => { const e = L.cur(); if (!e) return; const nq = Math.max(1, Math.min(e.q || 1, v)); if (nq !== L.q) { L.q = nq; L.ask = null; sfx("sfx-ui-move") } L.draw() };
   L.pick = i => { const n = L.list().length; if (i < 0 || i >= n) return;
-    if (i === L.sel && !S.__fnByPad && L.zone === "grid") return L.ok();
+    if (i === L.sel && L.zone === "grid") return L.ok();
     const ch = i !== L.sel; L.sel = i; L.q = 1; L.ask = null; if (i < L.off) L.off = i; else if (i >= L.off + N0) L.off = i - N0 + 1;
     L.focus("grid", i - L.off); place(!0); ch && sfx("sfx-ui-move"); ch && L.speakEntry(); L.draw(); if (S.__fnByPad) L.ok() };
   L.burst = (c, col) => { for (let i = 0; i < 9; i++) { const a = Math.random() * 6.28, d = 10 + Math.random() * 16, p = S.add.rectangle(CX(L.sel - L.off) + CW / 2, CY + 26, 2, 2, col); u.add(p);
@@ -36959,8 +36961,12 @@ function __lojaMed(S, C) {
       const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(4, (e.stats || []).length), few = nst < 3; pid || dSt.setFontSize(few ? "8px" : "7px").setLineSpacing(few ? 0 : -1); dDs.setFontSize(few ? "8px" : "7px").setScale(1).setWordWrapWidth(few ? 84 : 400).setY(few ? Math.max(75, 59 + nst * 10 + 3) : nst > 3 ? 92 : 86); L.q = Math.min(L.q, qm); dDs.setMaxLines(!few ? 1 : multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").trim().slice(0, 90)); if (!few) { dDs.setText(dDs.text.trim()); dDs.setScale(Math.min(1, 76 / dDs.width)); dSt.setWordWrapWidth(400).setScale(Math.min(1, 52 / dSt.width)) } else dSt.setScale(Math.min(1, pid ? 1 : 49 / Math.max(1, dSt.width))); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
       qTx.setText(String(L.q)); mBt.setAlpha(L.q > 1 ? 1 : .4); pBt.setAlpha(L.q < qm ? 1 : .4);
       const hp = e.price != null && e.price !== "" && !isNaN(+e.price); for (const x of [tLb, tIc, tTx]) x.setVisible(hp && !pid); tTx.setText(hp ? String(+e.price * L.q) : ""); tIc.setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setTint(e.pict ?? m.tint ?? 0xffffff); tIc.setX(tTx.x - 7);
+      if (!pid && dSt.y + dSt.displayHeight > dDs.y + 1) dDs.setVisible(!1);   // texto longo (peça trancada): sem a segunda linha por cima
+      const mt = hp && e.mats && L.tab === "buy" ? e.mats : null, own = mt && C.mats?.(); for (const q of mk) { q.i.setVisible(!!mt); q.t.setVisible(!!mt); if (mt) { const v = mt[q.k === "w" ? 0 : 1]; q.t.setText(String(v)).setColor((own?.[q.k] ?? 0) < v ? "#9a2f1c" : "#24150e") } }
+      if (mt) { tLb.setVisible(!1); tIc.setVisible(!0).setX(X + 1); tTx.setVisible(!0).setX(X + 6).setFontSize("8px").setY(103.5) } else tTx.setX(X + 46).setFontSize("9px").setY(103);
       const asking = L.ask === e.k; bTx.setText(asking ? L3("Confirmar?", "Confirm?", "¿Confirmar?") : e.btn || (L.tab === "sell" ? L3("VENDER", "SELL", "VENDER") : L3("COMPRAR", "BUY", "COMPRAR"))); bBg.setAlpha(e.lock || e.done ? .55 : 1); asking ? bBg.setTint(0xffb08a) : bBg.clearTint();
-    } else { pv?.container.setVisible(!1); L.speakEntry() }
+    } else { for (const q of mk) { q.i.setVisible(!1); q.t.setVisible(!1) } pv?.container.setVisible(!1); L.speakEntry() }
+    if (mb) { const d = C.mats(); for (const t of mb.slice(2)) t.setText(String(d[t.__k] ?? 0)) }
     if (L.zone === "det") { const Z = zones().det; L.zi = Math.min(L.zi, Z.length - 1) } if (L.zone === "grid" && !L.list().length) L.focus("tabs", Math.max(0, tabs.findIndex(t => t.id === L.tab)));
     syncFn();
   };
@@ -36977,7 +36983,7 @@ function __lojaMed(S, C) {
   bg.setAlpha(0); S.tweens.add({ targets: bg, alpha: .74, duration: 200 });
   mol.setAlpha(0).setScale(.96); S.tweens.add({ targets: mol, alpha: 1, scale: 1, duration: 220, ease: "Cubic.easeOut" });
   const py = plc.y, ptx = pTx.y; plc.y = py - 30; pTx.y = ptx - 30; S.tweens.add({ targets: plc, y: py, duration: 420, ease: "Bounce.easeOut", delay: 60 }); S.tweens.add({ targets: pTx, y: ptx, duration: 420, ease: "Bounce.easeOut", delay: 60 });
-  for (const x of [scr, dNm, dLn, dBox, dIc, dTp, dDs, dSt, qLb, qTx, mBt, pBt, tLb, tIc, tTx, bBg, bTx, seal]) { x.__dx = x.x; x.setX(x.x + 24); x.setAlpha(0); S.tweens.add({ targets: x, x: x.__dx, alpha: 1, duration: 300, delay: 120, ease: "Cubic.easeOut" }) }
+  for (const x of [scr, dNm, dLn, dBox, dIc, dTp, dDs, dSt, qLb, qTx, mBt, pBt, tLb, tIc, tTx, bBg, bTx, seal]) { if (C.mats && (x === tIc || x === tTx)) continue; x.__dx = x.x; x.setX(x.x + 24); x.setAlpha(0); S.tweens.add({ targets: x, x: x.__dx, alpha: 1, duration: 300, delay: 120, ease: "Cubic.easeOut" }) }
   S.__fixScroll?.(o);
   L.say(hello(), "smile"); sfx("sfx-ui-open"); L.draw();
   return L;
@@ -37486,8 +37492,8 @@ window.__cbDbg = (S) => { try { return { heroi: __cbHero(S), chefe: S.boss?.__cb
    • A clareira é a sala "lago", nas colunas novas da floresta (92→138): o mapa antigo não muda de lugar. A trilha liga as
      duas pontas com um escurecer de tela.
    • Cortar árvore: perto do tronco, Interagir. O herói usa a folha <classe>-chop.png (8 quadros, impacto no 4). A árvore treme,
-     solta folhas, cai para o lado oposto e deixa o toco; cresce de novo depois de um tempo, longe do herói. Andar cancela.
-   • Encher o balde: no meio do píer, folha <classe>-agua.png (enche no quadro 4).
+     solta folhas, cai para o lado oposto, deixa o toco e dá madeira; só volta depois que o herói dorme (materiais.js). Andar cancela.
+   • Encher o balde: no meio do píer, folha <classe>-agua.png (enche no quadro 4); cada balde dá uma água para a forja.
    • Armaduras únicas e cabeça descoberta ainda não têm essas folhas: usam a do herói base durante a ação.
    Mapa e dados: scripts/build_lago_coracao.py (gera este arquivo a partir de lago-coracao.tpl.js + lago-coracao.json). */
 const __LG = {"rect":[100,4,32,22],"cols":138,"walls":[[100,4,7,1],[125,4,7,1],[100,5,4,1],[115,5,1,1],[128,5,4,1],[100,6,2,1],[106,6,15,1],[130,6,2,1],[100,7,2,1],[104,7,18,1],[130,7,2,1],[100,8,1,1],[102,8,19,1],[131,8,1,1],[100,9,1,1],[102,9,17,1],[131,9,1,1],[102,10,20,1],[102,11,20,1],[102,12,20,1],[101,13,21,1],[101,14,21,1],[101,15,11,1],[113,15,9,1],[102,16,5,1],[108,16,3,1],[113,16,9,1],[103,17,4,1],[108,17,1,1],[113,17,9,1],[100,20,1,1],[131,20,1,1],[100,21,1,1],[131,21,1,1],[100,22,2,1],[130,22,2,1],[100,23,2,1],[130,23,2,1],[100,24,4,1],[128,24,4,1],[100,25,7,1],[125,25,7,1]],"cut":[[3982,390,"frt-0-0"],[4084,360,"frt-5-0"],[4046,478,"frt-1-0"],[4130,526,"frt-0-0"],[4000,694,"frt-5-0"],[4100,668,"frt-2-0"],[3900,740,"frt-1-0"],[3350,718,"frt-5-0"],[3530,768,"frt-0-0"]],"cabin":[3760,568],"door":[3748,568],"pier":[3440,620],"props":[["lenha",3935,576],["caixa",3632,590],["saco",3646,602]],"in":[3728,848]};
@@ -37528,7 +37534,7 @@ function __lgInit(S) {
   const [px, py] = __LG.pier; S.add.image(px, py + 6, "rp-pier").setOrigin(.5, 1).setDepth(.8);
   for (const f of S.__fl?.flowers || []) if (Math.abs(f.x - px) < 40 && f.y > py - 134 && f.y < py + 10) f.setScale(0);      // nada de flor nas tábuas
   if (S.textures.exists("light")) { const lp = S.add.image(px + 11, py - 110, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffc878).setScale(.18).setAlpha(.14).setDepth(9000); S.tweens.add({ targets: lp, alpha: { from: .1, to: .18 }, duration: 1300, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) }
-  const say = (x, y, t) => { const o = S.add.text(x, y, t, { ...Le, fontSize: "10px", color: "#f2e6c8", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5).setDepth(9200); S.tweens.add({ targets: o, y: y - 12, alpha: { from: 1, to: 0 }, delay: 900, duration: 700, onComplete: () => o.destroy() }) };
+  const say = (x, y, t, h = 900) => { const o = S.add.text(x, y, t, { ...Le, fontSize: "10px", color: "#f2e6c8", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5).setDepth(9200); S.tweens.add({ targets: o, y: y - 12, alpha: { from: 1, to: 0 }, delay: h, duration: 700, onComplete: () => o.destroy() }) };
   spot(__LG.door[0], __LG.door[1] + 10, () => L3("Entrar na cabana", "Enter the cabin"), () => { S.game.audioEngine?.sfx?.("sfx-door-open"); hop(__CABD.in[0], __CABD.in[1], 0, -1) });
   /* ── o herói em ação: a folha entra no lugar da animação dele e sai quando termina ou ele anda ── */
   const sheet = (suf, then) => { const V = S.playerVisual, m = V?.mk2, cls = (V?.animPrefix || "").replace(/^mk4b-/, "").replace(/-.*$/, "");
@@ -37570,10 +37576,12 @@ function __lgInit(S) {
       S.tweens.add({ targets: f, x: f.x + (Math.random() - .5) * 40, y: f.y + 30 + Math.random() * 40, rotation: f.rotation + 3, alpha: { from: .95, to: 0 }, duration: 700 + Math.random() * 700, onComplete: () => f.destroy() }) } };
   const chips = (x, y, sg) => { for (let k = 0; k < 7; k++) { const f = S.add.image(x, y, "fl-px").setDisplaySize(2 + Math.random() * 2, 2).setTint([0xe2c08a, 0xb98a56, 0x7a5236][k % 3]).setDepth(y + 20), dx = -sg * (8 + Math.random() * 22); const c = { u: 0 }, h = 8 + Math.random() * 14;
       S.tweens.add({ targets: c, u: 1, duration: 340 + Math.random() * 160, onUpdate: () => f.setPosition(x + dx * c.u, y - Math.sin(c.u * Math.PI) * h + 6 * c.u), onComplete: () => S.tweens.add({ targets: f, alpha: 0, delay: 500, duration: 400, onComplete: () => f.destroy() }) }) } };
+  const cutN = __mtGet(S).c; let ti = -1;
   for (const [x, y, tex] of __LG.cut) {
-    if (!S.textures.exists(tex)) continue;
-    const o = { x, y, up: !0, hits: 0, im: S.add.image(x, y, tex).setOrigin(.5, .985).setDepth(y), sh: S.add.image(x - S.textures.getFrame(tex).width / 2, y + 1 - S.textures.getFrame(tex).height, "lago-sombra-" + tex.split("-")[1]).setOrigin(0).setAlpha(.38).setDepth(.9), st: S.add.image(x, y + 1, "lago-toco").setOrigin(.5, .85).setScale(.6).setDepth(y - 1).setVisible(!1) };
+    ti++; if (!S.textures.exists(tex)) continue;
+    const o = { i: ti, x, y, up: !0, hits: 0, im: S.add.image(x, y, tex).setOrigin(.5, .985).setDepth(y), sh: S.add.image(x - S.textures.getFrame(tex).width / 2, y + 1 - S.textures.getFrame(tex).height, "lago-sombra-" + tex.split("-")[1]).setOrigin(0).setAlpha(.38).setDepth(.9), st: S.add.image(x, y + 1, "lago-toco").setOrigin(.5, .85).setScale(.6).setDepth(y - 1).setVisible(!1) };
     solid(x, y - 5, 12, 8); G.trees.push(o);
+    if (cutN.includes(o.i)) { o.up = !1; o.im.setVisible(!1); o.sh.setAlpha(0); o.st.setVisible(!0) }      // cortada numa visita anterior
     o.zone = spot(x, y - FOOT, () => o.up ? L3("Cortar árvore", "Chop tree") : null, () => {
       const P = S.player, wall = sx => S.dungeon.isWallAtWorld(sx, y - 6) || S.dungeon.isWallAtWorld(sx, y + 4); let sd = P.x <= x ? -1 : 1; if (wall(x + sd * 33)) sd = -sd;
       const sg = -sd;
@@ -37581,15 +37589,15 @@ function __lgInit(S) {
         on: f => { if (f !== 4) return; o.hits++; snd("lago-corte", .55); chips(x, y - 7, sg); leaf(x, y - o.im.height * .62, 7, 34); S.cameraSys?.shake?.(.0012, 70);
           S.tweens.killTweensOf(o.im); o.im.setRotation(0); S.tweens.add({ targets: o.im, rotation: { from: sg * .055, to: 0 }, duration: 380, ease: "Elastic.easeOut" });
           if (o.hits >= 4) fall(o, sg) } }) }) }
-  const fall = (o, sg) => { o.up = !1; o.t = 75 + Math.random() * 45; S.tweens.killTweensOf(o.im); snd("lago-queda", .6); o.st.setVisible(!0).setAlpha(1);
+  const fall = (o, sg) => { o.up = !1; { const c = __mtGet(S).c; c.includes(o.i) || __mtSet(S, { c: [...c, o.i] }) } S.tweens.killTweensOf(o.im); snd("lago-queda", .6); o.st.setVisible(!0).setAlpha(1);
     S.tweens.add({ targets: o.sh, alpha: 0, duration: 600 });
-    S.tweens.add({ targets: o.im, rotation: sg * 1.5, duration: 950, ease: "Quad.easeIn", onComplete: () => { S.cameraSys?.shake?.(.003, 140); leaf(o.x + sg * o.im.height * .6, o.y - 8, 22, 54);
+    S.tweens.add({ targets: o.im, rotation: sg * 1.5, duration: 950, ease: "Quad.easeIn", onComplete: () => { S.cameraSys?.shake?.(.003, 140); leaf(o.x + sg * o.im.height * .6, o.y - 8, 22, 54); __mtGain(S, "w", __MT_WOOD, o.x + sg * o.im.height * .4, o.y - 6);
+      if (!__mtGet(S).h) { __mtSet(S, { h: 1 }); S.time.delayedCall(2600, () => S.sys.isActive() && say(S.player.x, S.player.y - 52, L3("A árvore volta a crescer depois que você dormir", "The tree grows back after you sleep"), 3200)) }
       S.tweens.add({ targets: o.im, rotation: { from: sg * 1.44, to: sg * 1.5 }, duration: 160 }); S.tweens.add({ targets: o.im, alpha: 0, delay: 900, duration: 700, onComplete: () => o.im.setVisible(!1) }) } }) };
-  const grow = S.time.addEvent({ delay: 1e3, loop: !0, callback: () => { for (const o of G.trees) if (!o.up && (o.t -= 1) <= 0 && Math.hypot(S.player.x - o.x, S.player.y - o.y) > 150) { o.up = !0; o.hits = 0; o.st.setVisible(!1);
-    o.im.setVisible(!0).setAlpha(1).setRotation(0).setScale(.15); S.tweens.add({ targets: o.im, scale: 1, duration: 900, ease: "Back.easeOut" }); S.tweens.add({ targets: o.sh, alpha: .38, duration: 900 }) } } });
+  G.regrow = () => { for (const o of G.trees) { S.tweens.killTweensOf([o.im, o.sh]); o.up = !0; o.hits = 0; o.st.setVisible(!1); o.im.setVisible(!0).setAlpha(1).setRotation(0).setScale(1); o.sh.setAlpha(.38) } };   // chamado ao dormir
   /* ── balde no meio do píer (a ponta é da pesca: lago-pesca.js) ── */
   spot(px + 2, py - 48, () => L3("Encher o balde", "Fill the bucket"), () => start({ suf: "-agua", sg: 1, x: px + 6, y: py - 48, loops: 1, frames: [[0, 260], [1, 150], [2, 160], [3, 240], [4, 220], [5, 320], [6, 190], [7, 900]],
-    on: f => { if (f === 2) snd("lago-balde", .6); if (f === 4) { const x = S.player.x + 16, y = S.player.y + 12; try { __flRing(S, x, y + 28, 12); __flDrops(S, x, y, 6) } catch (e) {} } } }));
+    on: f => { if (f === 2) snd("lago-balde", .6); if (f === 6) __mtGain(S, "a", 1, S.player.x + 14, S.player.y - 4); if (f === 4) { const x = S.player.x + 16, y = S.player.y + 12; try { __flRing(S, x, y + 28, 12); __flDrops(S, x, y, 6) } catch (e) {} } } }));
 }
 window.__lgDbg = () => { const S = window.__DED_GAME?.scene?.getScene?.("Game"); return S?.__lg };
 /*__LAGOCOR__*/
@@ -37718,7 +37726,14 @@ function __cbBuild(S) {
   glow(__CABD.fire[0], __CABD.fire[1], .62, 0xff8a30, .34, 260); for (const [x, y] of __CABD.velas) glow(x, y, .2, 0xffc070, .4, 340);
   for (const [x, y] of __CABD.win) C.panes.push(S.add.rectangle(x, y, 13, 24, 0x0c1a4a, .62).setDepth(-.9).setVisible(!1));
   /* por fora: janelas acesas à noite */
-  const [hx, hy] = __LG.cabin; for (const [dx, dy, s] of [[-78, -49, .16], [-51, -49, .16], [87, -80, .16], [0, -100, .2]]) { const q = glow(hx + dx, hy + dy, s, 0xffc060, .6, 700); C.lit.push(q); q.setVisible(!1) }
+  const [hx, hy] = __LG.cabin; for (const [dx, dy, s] of [[-83, -49, .13], [-55, -49, .13], [95, -81, .13], [-27, -105, .15]]) { const q = glow(hx + dx, hy + dy, s, 0xffb050, .3, 900); C.lit.push(q); q.setVisible(!1) }
+  /* os vidros acendem de verdade: só os pontos azuis das janelas do desenho, em luz quente (a madeira da janela continua escura) */
+  try { const VK = "lago-vidros"; if (!S.textures.exists(VK)) { const im = S.textures.get("lago-cabana").getSourceImage(), t = S.textures.createCanvas(VK, im.width, im.height), c = t.getContext("2d", { willReadFrequently: !0 }); c.drawImage(im, 0, 0); const I = c.getImageData(0, 0, im.width, im.height), p = I.data;
+      const W = [[58, 238, 72, 263], [86, 238, 100, 263], [236, 206, 250, 231], [104, 188, 137, 200]];
+      for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) { const i = (y * im.width + x) * 4, w = W.find(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]); if (!w || !(p[i + 2] > p[i] + 6 && p[i + 2] > p[i + 1] + 6)) { p[i + 3] = 0; continue }
+        const k = (y - w[1]) / (w[3] - w[1]), l = p[i + 2] > 135 ? 1 : .86; p[i] = 255 * l; p[i + 1] = (214 - 46 * k) * l; p[i + 2] = (128 - 62 * k) * l; p[i + 3] = 255 }
+      c.putImageData(I, 0, 0); t.refresh() }
+    const v = S.add.image(hx, hy, VK).setOrigin(.5, 1).setDepth(8991).setAlpha(.95).setVisible(!1); C.lit.push(v); S.tweens.add({ targets: v, alpha: .82, duration: 1300, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } catch (e) { console.warn("[cabana] vidros", e) }
   /* portal: o destino gira e troca devagar */
   const [px, py, pw, ph, ax, ay] = __CABD.portal, PK = "cab-portal"; S.textures.exists(PK) && S.textures.remove(PK); const tex = S.textures.createCanvas(PK, pw, ph), g = tex.getContext("2d", { willReadFrequently: !0 });
   const DD = (() => { const c = document.createElement("canvas"); c.width = pw * 6; c.height = ph; const q = c.getContext("2d", { willReadFrequently: !0 }); q.drawImage(S.textures.get("cab-destinos").getSourceImage(), 0, 0); return [0, 1, 2, 3, 4, 5].map(i => q.getImageData(i * pw, 0, pw, ph).data) })(), OUT = g.createImageData(pw, ph);
@@ -37788,11 +37803,11 @@ function __cbPanel(S, cfg) {
 function __cbBed(S) {
   const d = __cbGet(S), n = __cbDone(S), can = n > (d.s || 0), noite = !!d.n;
   __cbPanel(S, { id: "cama", sel: can ? 0 : 1, title: __cbL("DESCANSAR", "REST"), sub: noite ? __cbL("É noite lá fora.", "It is night outside.") : __cbL("É dia lá fora.", "It is day outside."),
-    items: [{ label: __cbL("Dormir 12 horas", "Sleep 12 hours"), off: !can, sub: can ? __cbL("Recupera toda a vida e as poções de vida, e acorda de manhã", "Restores all health and health potions, and you wake at dawn") : n ? __cbL("Conclua mais um portal para dormir 12 horas de novo", "Complete one more portal to sleep 12 hours again") : __cbL("Conclua um portal para poder dormir 12 horas", "Complete a portal to be able to sleep 12 hours") },
-      { label: __cbL("Dormir 6 horas", "Sleep 6 hours"), sub: noite ? __cbL("Recupera toda a vida e acorda de dia", "Restores all health and you wake in daylight") : __cbL("Recupera toda a vida e acorda à noite", "Restores all health and you wake at night") }, { label: __cbL("Ficar acordado", "Stay awake"), sub: "" }],
+    items: [{ label: __cbL("Dormir 12 horas", "Sleep 12 hours"), off: !can, sub: can ? __cbL("Recupera a vida e as poções, as árvores voltam e você acorda de manhã", "Restores health and potions, trees grow back and you wake at dawn") : n ? __cbL("Conclua mais um portal para dormir 12 horas de novo", "Complete one more portal to sleep 12 hours again") : __cbL("Conclua um portal para poder dormir 12 horas", "Complete a portal to be able to sleep 12 hours") },
+      { label: __cbL("Dormir 6 horas", "Sleep 6 hours"), sub: noite ? __cbL("Recupera a vida, as árvores voltam e você acorda de dia", "Restores health, trees grow back and you wake in daylight") : __cbL("Recupera a vida, as árvores voltam e você acorda à noite", "Restores health, trees grow back and you wake at night") }, { label: __cbL("Ficar acordado", "Stay awake"), sub: "" }],
     pick: i => { if (i > 1) return; const cam = S.cameras.main, P = S.player; S.uiOpen = !0; P.setVelocity(0, 0); cam.fadeOut(700, 0, 0, 0); S.game.audioEngine?.sfx?.("sfx-ui-close");
       const U = S.scene.get("UI"), tt = U?.add.text(Math.round(_ / 2), Math.round(st / 2), i ? __cbL("6 horas depois…", "6 hours later…") : __cbL("12 horas depois…", "12 hours later…"), { fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "16px", color: "#f2e0b0", stroke: "#000", strokeThickness: 3 }).setOrigin(.5).setDepth(9980).setAlpha(0); tt && U.tweens.add({ targets: tt, alpha: 1, delay: 650, duration: 400, hold: 900, yoyo: !0, onComplete: () => tt.destroy() });
-      S.time.delayedCall(2500, () => { P.hp = P.maxHp; S.game.events.emit("hud:hp", P.hp, P.maxHp); if (!i) { S.potions.count = S.potions.max; S.game.events.emit("hud:potions", S.potions.count, S.potions.max); __cbSet(S, { s: n, n: 0 }) } else __cbSet(S, { n: noite ? 0 : 1 });
+      S.time.delayedCall(2500, () => { __mtSleep(S); P.hp = P.maxHp; S.game.events.emit("hud:hp", P.hp, P.maxHp); if (!i) { S.potions.count = S.potions.max; S.game.events.emit("hud:potions", S.potions.count, S.potions.max); __cbSet(S, { s: n, n: 0 }) } else __cbSet(S, { n: noite ? 0 : 1 });
         S.__cbLk = null; __cbLight(S); cam.fadeIn(900, 0, 0, 0); S.uiOpen = !1; S.effects?.burstTinted?.(P.x, P.y - 8, 0x8ae0b0, 16); S.requestSave?.(400); const N = __cbGet(S).n; S.game.events.emit("ui:banner", N ? __cbL("A NOITE CAIU", "NIGHT HAS FALLEN") : __cbL("AMANHECEU", "MORNING HAS COME"), N ? "#9ab8ff" : "#ffd98a") }) } });
 }
 
@@ -38525,3 +38540,62 @@ function __eleTouch(S, t, A) {
       S.events.on("update", up); S.events.once("shutdown", () => { S.events.off("update", up); S.__eleZ = []; S.__eleSeta = [] });
     } catch (e) { console.warn("[elementais]", e) } return r } }
 /*__ELEM__*/
+/*__MATS__*/
+/* ══ Materiais da forja: madeira e água (p216.392) ═══════════════════════════════════════════════════════════════════
+   • Coleta na Morada do Descanso (lago-coracao.js): árvore derrubada = 2 madeiras, balde cheio = 1 água.
+   • A árvore cortada fica no toco, mesmo saindo do jogo, e só volta quando o herói dorme na cabana (12 h ou 6 h).
+   • Gasto, só na campanha (no Modo Infinito não existe o lago): peças do ferreiro (loja-nova.js) e a forja de
+     itens da mochila (forge.js).
+   • Onde se vê: quadro MATERIAIS DA FORJA no Inventário, placa na loja do ferreiro e topo da janela da forja.
+   Por herói, em depthgate:mat:<etiqueta>: { w: madeira, a: água, c: [árvores cortadas], h: dica já mostrada }.       */
+const __MT_WOOD = 2;
+const __mtKey = S => "depthgate:mat:" + __hmTag(S);   // a mesma etiqueta do martelo (vale na run, no Refúgio e no inventário aberto no Refúgio)
+const __mtOn = S => S?.__hubInv ? S.mode !== "endless" : !!S?.fromForest || (S?.game?.registry || S?.registry)?.get?.("mode") !== "endless";
+function __mtGet(S) { let d = {}; try { d = JSON.parse(localStorage.getItem(__mtKey(S)) || "{}") || {} } catch (e) {} return { w: d.w | 0, a: d.a | 0, c: Array.isArray(d.c) ? d.c : [], h: d.h | 0 } }
+function __mtSet(S, o) { const d = Object.assign(__mtGet(S), o); try { localStorage.setItem(__mtKey(S), JSON.stringify(d)) } catch (e) {} return d }
+const __mtHas = (S, c) => { if (!c || !__mtOn(S)) return !0; const d = __mtGet(S); return d.w >= c[0] && d.a >= c[1] };
+function __mtPay(S, c) { if (!c || !__mtOn(S)) return !0; if (!__mtHas(S, c)) return !1; const d = __mtGet(S); __mtSet(S, { w: d.w - c[0], a: d.a - c[1] }); return !0 }
+/* custo de uma peça do ferreiro, pelo preço cheio em cobalto; e da fusão, pela raridade dos 3 itens */
+const __mtCost = p => [Math.max(1, Math.round((+p || 0) / 50)), Math.max(1, Math.round((+p || 0) / 90))];
+const __MT_FUSE = { COMMON: [1, 1], UNCOMMON: [1, 1], RARE: [2, 1], EPIC: [3, 2], LEGENDARY: [4, 2], RELIC: [2, 1] };
+const __mtMiss = (S, c) => { const d = __mtGet(S), w = Math.max(0, c[0] - d.w), a = Math.max(0, c[1] - d.a), L = (p, e) => __L3(p, e, e);
+  const t = [w && `${w} ${L("de madeira", "wood")}`, a && `${a} ${L("de água", "water")}`].filter(Boolean).join(L(" e ", " and "));
+  return L(`Falta ${t}. Busque na Morada do Descanso.`, `You need ${t} more. Gather it at the Haven of Rest.`) };
+try { Object.assign(window, { __mtGet, __mtSet, __mtHas, __mtPay, __mtCost, __mtOn }) } catch (e) {}
+{ const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
+  for (const [k, f] of [["mat-w", "madeira"], ["mat-a", "agua"]]) this.textures.exists(k) || L.image(k, `assets/pixel-art/ui/materiais/${f}.png`); L.setPath(op) } catch (e) {} return r } }
+/* herói apagado ou jogo novo: o próximo começa sem materiais e com as árvores de pé */
+const __mtWipe = (mode, sl) => { const t = (mode === "endless" ? "e" : "") + sl; for (const k of ["depthgate:mat:" + t, "depthgate:story:" + t + ":cabana"]) try { localStorage.removeItem(k) } catch (e) {} };
+{ const K0 = Kr; Kr = function (c = 1, i = "campaign") { __mtWipe(i, c); return K0.apply(this, arguments) } }
+{ const N0 = $o.prototype.__startNewGame; if (N0) $o.prototype.__startNewGame = function () { try { __mtWipe("campaign", this.game.registry.get("save:slot") ?? 1) } catch (e) {} return N0.apply(this, arguments) } }
+/* imagem do material com altura h */
+const __mtImg = (S, x, y, k, h) => { const i = S.add.image(x, y, S.textures.exists(k) ? k : "__DEFAULT"); return i.setScale(h / Math.max(i.width, i.height)) };
+
+/* ───── coleta: o material salta do lugar até o herói e mostra o total ───── */
+function __mtGain(S, k, n, x, y) {
+  const d = __mtGet(S), v = (d[k] | 0) + n; __mtSet(S, { [k]: v }); const P = S.player;
+  for (let i = 0; i < n; i++) { const im = __mtImg(S, x + (i - (n - 1) / 2) * 12, y, "mat-" + k, 13).setDepth(9150), x0 = im.x, u = { t: 0 };
+    S.tweens.add({ targets: u, t: 1, delay: i * 110, duration: 520, ease: "Sine.easeInOut", onUpdate: () => im.active && im.setPosition(x0 + (P.x - x0) * u.t, y + (P.y - 14 - y) * u.t - Math.sin(u.t * Math.PI) * 26), onComplete: () => { im.destroy(); S.game.audioEngine?.sfx?.("sfx-item-pickup") } }) }
+  S.time.delayedCall(520 + n * 110, () => { if (!S.sys.isActive() || !P.active) return; const c = S.add.container(P.x, P.y - 46).setDepth(9210), t = S.add.text(0, 0, `+${n} ${k === "w" ? __L3("Madeira", "Wood", "Wood") : __L3("Água", "Water", "Water")}  (${v})`, { ...Le, fontSize: "10px", color: "#ffe9a8", stroke: "#120c08", strokeThickness: 3 }).setOrigin(0, .5), ic = __mtImg(S, 0, 0, "mat-" + k, 14);
+    const w = t.width + 18; ic.setX(-w / 2 + 7); t.setX(-w / 2 + 18); c.add([ic, t]); S.tweens.add({ targets: c, y: c.y - 14, alpha: { from: 1, to: 0 }, delay: 1100, duration: 700, onComplete: () => c.destroy(!0) }) });
+  S.requestSave?.(600);
+}
+/* dormiu: todas as árvores voltam */
+function __mtSleep(S) { __mtSet(S, { c: [] }); try { S.__lg?.regrow?.() } catch (e) {} }
+
+/* ───── quadro no Inventário ───── */
+function __mtInv(C) {
+  const S = C.gs?.(), ui = C.ui, on = !!S && C.__logicalTab === 0 && __mtOn(S) && !!C.root; let M = C.__mt;
+  if (!on) { M?.box?.active && M.box.setVisible(!1); return }
+  if (!M?.box?.active) {
+    const x0 = 336, y0 = 290, box = ui.add.container(0, 0), g = ui.add.graphics(); box.__noPaper = 1; C.root.add(box); box.add(g); M = C.__mt = { box, q: {} };
+    box.add(ui.add.text(x0, y0, __L3("MATERIAIS DA FORJA", "FORGE MATERIALS", "FORGE MATERIALS"), { ...Le, fontStyle: "bold", fontSize: "8px", color: "#8a1f1a" }));
+    [["w", "mat-w", __L3("Madeira", "Wood", "Wood")], ["a", "mat-a", __L3("Água", "Water", "Water")], ["c", "lj-i-cobalto", __L3("Cobalto", "Cobalt", "Cobalt")]].forEach(([k, tx, nm], i) => {
+      const x = x0 + i * 80, y = y0 + 12; g.fillStyle(0xdcc28e, 1).fillRoundedRect(x, y, 75, 28, 4).lineStyle(1, 0xa07a48, 1).strokeRoundedRect(x, y, 75, 28, 4);
+      const q = ui.add.text(x + 30, y + 3, "0", { ...Le, fontStyle: "bold", fontSize: "11px", color: "#3a2210" }); box.add([__mtImg(ui, x + 15, y + 14, tx, 22), q, ui.add.text(x + 30, y + 17, nm, { ...Le, fontSize: "7.5px", color: "#4a2f16" })]); M.q[k] = q });
+  }
+  const d = __mtGet(S); M.q.w.setText(String(d.w)); M.q.a.setText(String(d.a)); M.q.c.setText(String(window.__getForgeCoins?.(S) ?? 0)); M.box.setVisible(!0);
+}
+{ const T0 = __invTab; __invTab = function (C) { const r = T0.apply(this, arguments);
+  try { if (!C.__mtR) { C.__mtR = 1; const R0 = C.refresh; C.refresh = function () { const v = R0.apply(this, arguments); try { __mtInv(this) } catch (e) {} return v } } __mtInv(C) } catch (e) { console.warn("[materiais]", e) } return r } }
+/*__MATS__*/

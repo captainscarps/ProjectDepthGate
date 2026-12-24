@@ -94,28 +94,12 @@ function __avTex(scene, srcKey, P, cls) {
   /* p216.110: cor de cabelo só é protegida na altura da cabeça/ombros (couro escuro do corpo tem a mesma cor do cabelo) */
   const inHair = i => { const q = i >> 2, x = q % W, y = (q / W) | 0, cc = (x / FW) | 0, cr = (y / FW) | 0; return y - cr * FW <= hairY[cr * hcN + cc] };
   const inHead = i => { const q = i >> 2, x = q % W, y = (q / W) | 0, cc = (x / FW) | 0, cr = (y / FW) | 0; return y - cr * FW <= headY[cr * hcN + cc] };
-  const [sh, ss] = __HSV(P.sec >> 16 & 255, P.sec >> 8 & 255, P.sec & 255), [mh, ms, mv] = __HSV(P.main >> 16 & 255, P.main >> 8 & 255, P.main & 255);
-  /* p216.110: a cor PRINCIPAL também ganha o tom do padrão (antes só as secundárias mudavam e, em armaduras quase de uma
-     cor só — couro do Saqueador, tabardo do Templário —, a variante ficava igual à original). Cada pixel guarda o próprio
-     sombreado: o brilho é o do pixel relativo ao brilho médio da cor principal, levado ao brilho do padrão. */
-  let sv = 0, nv = 0;
-  for (let i = 0; i < p.length; i += 4 * 5) { if (p[i + 3] < 128) continue; const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]); if (v >= .1 && s > .18 && isPrim(BIN(h)) && !skin(h, s, v, p[i], p[i + 1], p[i + 2]) && !(hair(p[i], p[i + 1], p[i + 2]) && inHair(i)) && !inHead(i)) { sv += v; nv++ } }
-  const avgV = nv ? sv / nv : .5, kv = Math.max(.35, Math.min(2.2, Math.max(.16, mv) / Math.max(.08, avgV)));
-  /* partes quase sem cor (couro gasto, tabardo branco, placas de prata, manto preto) também ganham o padrão, mais leve:
-     sem isso as armaduras quase cinzentas ficavam iguais à original. O brilho vai na direção do padrão só em parte. */
-  let sl = 0, nl = 0;
-  for (let i = 0; i < p.length; i += 4 * 5) { if (p[i + 3] < 128) continue; const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]); if (v >= .14 && s <= .18 && !(hair(p[i], p[i + 1], p[i + 2]) && inHair(i)) && !inHead(i)) { sl += v; nl++ } }
-  const avgL = nl ? sl / nl : .5, kl = 1 + (Math.max(.3, Math.min(1.8, Math.max(.18, mv) / Math.max(.1, avgL))) - 1) * .7;
-  for (let i = 0; i < p.length; i += 4) {
-    if (p[i + 3] < 128) continue;
-    const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]);
-    if (v < .1 || skin(h, s, v, p[i], p[i + 1], p[i + 2]) || (hair(p[i], p[i + 1], p[i + 2]) && inHair(i)) || inHead(i)) continue;
-    if (s <= .18) { if (v < .14) continue; const o = __RGB(mh, Math.min(.6, ms * .55 + s * .3), Math.max(.08, Math.min(.96, v * kl))); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; continue }
-    const o = isPrim(BIN(h))
-      ? __RGB(mh, Math.min(.9, ms * .8 + s * .2), Math.max(.07, Math.min(.95, v * kv)))
-      : __RGB(sh, Math.min(.85, s * .55 + ss * .4), Math.min(.92, v));
-    p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2];
-  }
+  /* p216.392: três grupos (cor principal, partes quase sem cor, detalhes), cada um com a pintura harmoniosa de item-skins.js:
+     o sombreado de cada ponto fica e o brilho só anda até um limite. Pele, cabelo, cabeça e contorno não mudam. */
+  const kind = i => { if (p[i + 3] < 128) return 0; const r = p[i], g = p[i + 1], b = p[i + 2], [h, s, v] = __HSV(r, g, b); if (v < .1 || skin(h, s, v, r, g, b) || (hair(r, g, b) && inHair(i)) || inHead(i)) return 0; return s <= .18 ? (v < .14 ? 0 : 2) : isPrim(BIN(h)) ? 1 : 3 };
+  const LS = [0, [], [], []]; for (let i = 0; i < p.length; i += 20) { const q = kind(i); q && LS[q].push(__ok(p[i], p[i + 1], p[i + 2])[0]) }
+  const FN = [0, __hmPaint(__hmStat(LS[1]), P.main, .95, .1), __hmPaint(__hmStat(LS[2]), P.main, .5, .07), __hmPaint(__hmStat(LS[3]), P.sec, .9, .1)], MM = [0, new Map(), new Map(), new Map()];
+  for (let i = 0; i < p.length; i += 4) { const q = kind(i); if (!q) continue; const c = p[i] << 16 | p[i + 1] << 8 | p[i + 2]; let o = MM[q].get(c); if (!o) { const l = __ok(p[i], p[i + 1], p[i + 2]); MM[q].set(c, o = __okRGB(...FN[q](l[0], l[1], l[2]))) } p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2] }
   cx.putImageData(D, 0, 0);
   const t = TX.addCanvas(key, cv), fw = src.get(0)?.width ?? 128, fh = src.get(0)?.height ?? 128, cols = Math.floor(img.width / fw), rows = Math.floor(img.height / fh);
   for (let r = 0, n = 0; r < rows; r++) for (let c = 0; c < cols; c++, n++) t.add(n, 0, c * fw, r * fh, fw, fh);
@@ -150,3 +134,4 @@ function __avTex(scene, srcKey, P, cls) {
   } catch (e) {}
   return MP0.apply(this, arguments) }}
 window.__AV = __AV; window.__avTex = __avTex;
+window.__sk = { skin: (...a) => __skinFor(...a), tints: [...__TINTS.map(t => t[1]), 0x9aa4b4, 0xd8a030, 0x2f9a5a, 0x7a3fb0] };   // pranchas de conferência das cores

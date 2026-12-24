@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.392",
+   "data": "24/12/2026",
+   "titulo": "Madeira, água e novas cores",
+   "linhas": [
+    "Cortar árvores dá madeira e encher o balde dá água. Veja as quantidades no Inventário, em Materiais da Forja.",
+    "A forja agora usa madeira e água, no Ferreiro e na fusão de itens da campanha.",
+    "As árvores cortadas só voltam a crescer depois que o herói dorme na cabana.",
+    "Cores das armaduras refeitas em todos os heróis: tons harmoniosos, sem estourar.",
+    "As janelas da cabana acendem certinho à noite, e a loja voltou a aceitar compra pelo teclado e controle."
+   ]
+  },
+  {
    "v": "p216.391",
    "data": "24/12/2026",
    "titulo": "Jogo mais leve",

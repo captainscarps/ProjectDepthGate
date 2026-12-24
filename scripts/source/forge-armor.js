@@ -55,34 +55,7 @@ function __farmTex(scene, srcKey, cls, A) {
   const test = __GARMENT[cls];
   if (!test || !scene.textures.exists(srcKey)) return null;
   const src = scene.textures.get(srcKey), img = src.getSourceImage();
-  const mk = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; return c; };
-  const cv = mk(), cx = cv.getContext("2d");
-  cx.drawImage(img, 0, 0);
-  const D = cx.getImageData(0, 0, cv.width, cv.height), p = D.data;
-  const gv = mk(), gx = gv.getContext("2d"), G = gx.createImageData(cv.width, cv.height), q = G.data;
-  const vs = [];
-  for (let i = 0; i < p.length; i += 4 * 7) { if (p[i + 3] < 128) continue; const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]); test(h, s, v) && vs.push(v); }
-  vs.sort((a, b) => a - b);
-  const ref = vs.length ? vs[vs.length >> 1] : .5, hi = vs.length ? vs[Math.floor(vs.length * .78)] : .8;
-  const [mh, ms, mv] = __HSV(A.main >> 16 & 255, A.main >> 8 & 255, A.main & 255);
-  const [th, ts, tv] = __HSV(A.trim >> 16 & 255, A.trim >> 8 & 255, A.trim & 255);
-  for (let i = 0; i < p.length; i += 4) {
-    if (p[i + 3] < 128) continue;
-    const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]);
-    if (!test(h, s, v)) continue;
-    if (v >= hi) {                                  // acabamento: as partes mais claras da roupa
-      const nv = Math.min(1, tv * (.75 + .35 * v / Math.max(.2, hi)));
-      const [r, g, b] = __RGB(th, Math.min(1, ts * .95), nv);
-      p[i] = r; p[i + 1] = g; p[i + 2] = b;
-      q[i] = r; q[i + 1] = g; q[i + 2] = b; q[i + 3] = 255;
-    } else {
-      const nv = Math.max(0, Math.min(1, v * (mv * .9 + .1) / Math.max(.12, ref)));
-      const [r, g, b] = __RGB(mh, Math.min(1, ms * (s < .22 ? .7 : .85 + .15 * Math.min(1, s))), nv);
-      p[i] = r; p[i + 1] = g; p[i + 2] = b;
-    }
-  }
-  cx.putImageData(D, 0, 0);
-  gx.putImageData(G, 0, 0);
+  const { cv, gv } = __hmSheet(scene, img, cls, A.main, A.trim, key);   // pintura harmoniosa (item-skins.js)
   const fw = src.get(0)?.width ?? 128, fh = src.get(0)?.height ?? 128, n = Math.floor(img.width / fw);
   for (const [k, c] of [[key, cv], [gk, gv]]) {
     const t = scene.textures.addCanvas(k, c);
@@ -128,7 +101,7 @@ function __farmFx(V, eq) {
   const gk = V.mk2.texture.key + "-glow";
   if (!S.textures.exists(gk)) return;
   if (!V.__fGlow) {
-    V.__fGlow = S.add.sprite(0, 0, gk).setBlendMode(j.BlendModes.ADD);
+    V.__fGlow = S.add.sprite(0, 0, gk).setBlendMode(j.BlendModes.ADD).setAlpha(.2);   // na prévia do inventário ninguém pulsa: fica neste valor
     const i = V.container.getIndex(V.mk2);
     V.container.addAt(V.__fGlow, i + 1);
   }
@@ -169,7 +142,7 @@ function __farmFx(V, eq) {
       g.setFrame(m.frame.name).setPosition(m.x, m.y).setScale(m.scaleX, m.scaleY).setOrigin(m.originX, m.originY)
         .setFlipX(m.flipX).setRotation(m.rotation);
       const t = (this.scene.time?.now ?? 0) / 1000 * (A?.pulse ?? 1);
-      g.setAlpha((.45 + .4 * Math.sin(t * Math.PI)) * m.alpha);
+      g.setAlpha((.2 + .16 * Math.sin(t * Math.PI)) * m.alpha);   // brilho discreto: não apaga o desenho
       // sombra: o herói deixa cópias de si ao andar
       if (A?.fx === "shadow" && !this.isPreview) {
         this.__fShT = (this.__fShT || 0) + (this.scene.game.loop.delta || 16);

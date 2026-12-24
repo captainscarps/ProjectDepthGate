@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.391 · cache ded-web-v6.48.1-leve)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.392 · cache ded-web-v6.49.0-materiais)
+
+P216.392 — Madeira e água na forja, cores das armaduras e janelas da cabana
+- Materiais (scripts/source/materiais.js): árvore = 2 madeiras, balde = 1 água. Quadro no Inventário, saldo na loja do Ferreiro e na forja de itens. Só na campanha: peças do Ferreiro e fusão de itens gastam madeira e água.
+- As árvores cortadas ficam no toco (salvo por herói) e só voltam depois que o herói dorme.
+- Cores das armaduras refeitas em cor perceptual (__hmSheet, em item-skins.js): comuns com cor, da forja e variantes raras, em todas as folhas dos heróis.
+- Cabana à noite: os vidros das janelas acendem no lugar certo.
+- Loja: Enter e botão A do controle voltaram a comprar com o foco na carta; peças trancadas sem texto sobreposto.
+- scripts/patch_forja_materiais.py aplica o custo na janela da forja (dentro do bundle).
 
 P216.391 — Otimização
 - Recorte pela câmera vale também para formas, textos, partículas e a sombra das salas secretas; animações sem fim e emissores longe da vista ficam em pausa (scripts/source/limpeza-assets.js, __camCull; window.__noCull = 1 desliga).

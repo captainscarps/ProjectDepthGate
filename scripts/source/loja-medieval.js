@@ -59,6 +59,9 @@ function __lojaMed(S, C) {
   const mB = add(S.add.zone(X + 26, 89, 12, 12).setOrigin(0).setInteractive({ useHandCursor: !0 })), mBt = T(X + 32, 89, "−", 10, "#5a3a1a").setOrigin(.5, 0);
   const pB = add(S.add.zone(X + 52, 89, 12, 12).setOrigin(0).setInteractive({ useHandCursor: !0 })), pBt = T(X + 58, 89, "+", 10, "#5a3a1a").setOrigin(.5, 0);
   const tLb = T(X, 105, L3("Total", "Total", "Total"), 8, "#24150e"), tIc = IM(X + 40, 110, "lj-i-moeda").setDisplaySize(8, 8), tTx = T(X + 46, 103, "", 9);
+  /* madeira e água: o custo da peça ao lado do preço, e o que o herói tem numa placa sob a prateleira (materiais.js) */
+  const mk = [["w", "mat-w", 22], ["a", "mat-a", 44]].map(([k, tx, dx]) => ({ k, i: add(__mtImg(S, X + dx + 4, 109, tx, 10)).setVisible(!1), t: T(X + dx + 11, 103, "", 9).setVisible(!1) }));
+  const mb = C.mats && [NS(14, 144, "lm-botao", 92, 16, 10), add(S.add.rectangle(60, 152, 62, 9, 0x140d09, 1)), ...[["w", "mat-w", 38], ["a", "mat-a", 68]].map(([k, tx, x]) => { add(__mtImg(S, x, 152, tx, 10)); const t = T(x + 8, 146.5, "0", 8.5, "#ffe9a8"); t.__k = k; return t })];
   const bBg = NS(X - 4, 116, "lm-botao", 76, 26, 10), bTx = T(X + 34, 123, "", 10, __LM_GOLD, { px: 1, ...__LM_ST }).setOrigin(.5, 0), bZ = add(S.add.zone(X - 4, 116, 76, 26).setOrigin(0).setInteractive({ useHandCursor: !0 }));
   const seal = IM(365, 121, "lm-lacre").setOrigin(.5);
   // ── herói de prévia: veste a armadura selecionada (ferreiro) ──
@@ -82,7 +85,7 @@ function __lojaMed(S, C) {
   const msgFx = [];
   // ── prateleira (slots fixos + cartas que deslizam) ──
   const slots = []; let DR = null;
-  for (let j = 0; j < N0; j++) { const z = add(S.add.zone(CX(j), CY, CW, CH).setOrigin(0).setInteractive({ useHandCursor: !0 })); z.on("pointerdown", (p, lx) => { DR = { x0: CX(j) + lx, last: CX(j) + lx, moved: !1 } });
+  for (let j = 0; j < N0; j++) { const z = add(S.add.zone(CX(j), CY, CW, CH).setOrigin(0).setInteractive({ useHandCursor: !0 })); z.on("pointerdown", (p, lx) => { if (S.__fnByPad) { L.pick(L.off + j); return } /* Enter e botão A: a carta só respondia ao soltar do toque */ DR = { x0: CX(j) + lx, last: CX(j) + lx, moved: !1 } });
     z.on("pointermove", (p, lx) => { if (!DR || !p.isDown || !L.open) return; const x = CX(j) + lx; if (Math.abs(x - DR.x0) > 7) DR.moved = !0; if (Math.abs(x - DR.last) >= 30) { L.scroll(x < DR.last ? 1 : -1); DR.last = x } });
     z.on("pointerup", () => { const mv = DR && DR.moved; DR = null; if (!mv) L.pick(L.off + j) }); slots.push(z) }
   let cards = [];
@@ -144,7 +147,7 @@ function __lojaMed(S, C) {
   L.tabStep = d => { const ids = tabs.filter(t => t.id !== "x").map(t => t.id); if (ids.length < 2) return; L.setTab(ids[((ids.indexOf(L.tab) + d) % ids.length + ids.length) % ids.length]) };
   L.setQ = v => { const e = L.cur(); if (!e) return; const nq = Math.max(1, Math.min(e.q || 1, v)); if (nq !== L.q) { L.q = nq; L.ask = null; sfx("sfx-ui-move") } L.draw() };
   L.pick = i => { const n = L.list().length; if (i < 0 || i >= n) return;
-    if (i === L.sel && !S.__fnByPad && L.zone === "grid") return L.ok();
+    if (i === L.sel && L.zone === "grid") return L.ok();
     const ch = i !== L.sel; L.sel = i; L.q = 1; L.ask = null; if (i < L.off) L.off = i; else if (i >= L.off + N0) L.off = i - N0 + 1;
     L.focus("grid", i - L.off); place(!0); ch && sfx("sfx-ui-move"); ch && L.speakEntry(); L.draw(); if (S.__fnByPad) L.ok() };
   L.burst = (c, col) => { for (let i = 0; i < 9; i++) { const a = Math.random() * 6.28, d = 10 + Math.random() * 16, p = S.add.rectangle(CX(L.sel - L.off) + CW / 2, CY + 26, 2, 2, col); u.add(p);
@@ -215,8 +218,12 @@ function __lojaMed(S, C) {
       const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(4, (e.stats || []).length), few = nst < 3; pid || dSt.setFontSize(few ? "8px" : "7px").setLineSpacing(few ? 0 : -1); dDs.setFontSize(few ? "8px" : "7px").setScale(1).setWordWrapWidth(few ? 84 : 400).setY(few ? Math.max(75, 59 + nst * 10 + 3) : nst > 3 ? 92 : 86); L.q = Math.min(L.q, qm); dDs.setMaxLines(!few ? 1 : multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").trim().slice(0, 90)); if (!few) { dDs.setText(dDs.text.trim()); dDs.setScale(Math.min(1, 76 / dDs.width)); dSt.setWordWrapWidth(400).setScale(Math.min(1, 52 / dSt.width)) } else dSt.setScale(Math.min(1, pid ? 1 : 49 / Math.max(1, dSt.width))); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
       qTx.setText(String(L.q)); mBt.setAlpha(L.q > 1 ? 1 : .4); pBt.setAlpha(L.q < qm ? 1 : .4);
       const hp = e.price != null && e.price !== "" && !isNaN(+e.price); for (const x of [tLb, tIc, tTx]) x.setVisible(hp && !pid); tTx.setText(hp ? String(+e.price * L.q) : ""); tIc.setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setTint(e.pict ?? m.tint ?? 0xffffff); tIc.setX(tTx.x - 7);
+      if (!pid && dSt.y + dSt.displayHeight > dDs.y + 1) dDs.setVisible(!1);   // texto longo (peça trancada): sem a segunda linha por cima
+      const mt = hp && e.mats && L.tab === "buy" ? e.mats : null, own = mt && C.mats?.(); for (const q of mk) { q.i.setVisible(!!mt); q.t.setVisible(!!mt); if (mt) { const v = mt[q.k === "w" ? 0 : 1]; q.t.setText(String(v)).setColor((own?.[q.k] ?? 0) < v ? "#9a2f1c" : "#24150e") } }
+      if (mt) { tLb.setVisible(!1); tIc.setVisible(!0).setX(X + 1); tTx.setVisible(!0).setX(X + 6).setFontSize("8px").setY(103.5) } else tTx.setX(X + 46).setFontSize("9px").setY(103);
       const asking = L.ask === e.k; bTx.setText(asking ? L3("Confirmar?", "Confirm?", "¿Confirmar?") : e.btn || (L.tab === "sell" ? L3("VENDER", "SELL", "VENDER") : L3("COMPRAR", "BUY", "COMPRAR"))); bBg.setAlpha(e.lock || e.done ? .55 : 1); asking ? bBg.setTint(0xffb08a) : bBg.clearTint();
-    } else { pv?.container.setVisible(!1); L.speakEntry() }
+    } else { for (const q of mk) { q.i.setVisible(!1); q.t.setVisible(!1) } pv?.container.setVisible(!1); L.speakEntry() }
+    if (mb) { const d = C.mats(); for (const t of mb.slice(2)) t.setText(String(d[t.__k] ?? 0)) }
     if (L.zone === "det") { const Z = zones().det; L.zi = Math.min(L.zi, Z.length - 1) } if (L.zone === "grid" && !L.list().length) L.focus("tabs", Math.max(0, tabs.findIndex(t => t.id === L.tab)));
     syncFn();
   };
@@ -233,7 +240,7 @@ function __lojaMed(S, C) {
   bg.setAlpha(0); S.tweens.add({ targets: bg, alpha: .74, duration: 200 });
   mol.setAlpha(0).setScale(.96); S.tweens.add({ targets: mol, alpha: 1, scale: 1, duration: 220, ease: "Cubic.easeOut" });
   const py = plc.y, ptx = pTx.y; plc.y = py - 30; pTx.y = ptx - 30; S.tweens.add({ targets: plc, y: py, duration: 420, ease: "Bounce.easeOut", delay: 60 }); S.tweens.add({ targets: pTx, y: ptx, duration: 420, ease: "Bounce.easeOut", delay: 60 });
-  for (const x of [scr, dNm, dLn, dBox, dIc, dTp, dDs, dSt, qLb, qTx, mBt, pBt, tLb, tIc, tTx, bBg, bTx, seal]) { x.__dx = x.x; x.setX(x.x + 24); x.setAlpha(0); S.tweens.add({ targets: x, x: x.__dx, alpha: 1, duration: 300, delay: 120, ease: "Cubic.easeOut" }) }
+  for (const x of [scr, dNm, dLn, dBox, dIc, dTp, dDs, dSt, qLb, qTx, mBt, pBt, tLb, tIc, tTx, bBg, bTx, seal]) { if (C.mats && (x === tIc || x === tTx)) continue; x.__dx = x.x; x.setX(x.x + 24); x.setAlpha(0); S.tweens.add({ targets: x, x: x.__dx, alpha: 1, duration: 300, delay: 120, ease: "Cubic.easeOut" }) }
   S.__fixScroll?.(o);
   L.say(hello(), "smile"); sfx("sfx-ui-open"); L.draw();
   return L;

@@ -139,33 +139,65 @@ const __GARMENT = {
   archer: (h, s, v) => __in(h, 100, 178) && s > .2,                            // roupa verde
   mage: (h, s, v) => __in(h, 322, 14) && s > .4 && v < .82,                    // túnica vermelha
   rogue: (h, s, v) => __in(h, 355, 35) && s > .3 && v > .1 && v < .46,        // couro (arte nova p216.41)
-  necromancer: (h, s, v) => __in(h, 330, 50) && v > .05 && v < .45 && s > .08, // manto marrom (arte nova p216.41)
+  necromancer: (h, s, v) => __in(h, 330, 50) && v > .05 && v < .45 && s > .21, // manto marrom (arte nova p216.41)
   shaman: (h, s, v) => (__in(h, 80, 178) && s > .25) || (__in(h, 340, 12) && s > .55 && v > .4),  // tangas e tinta corporal
   hunter: (h, s, v) => __in(h, 10, 32) && s > .62 && v > .42,                  // capa de palha (arte nova p216.41)
   druid: (h, s, v) => __in(h, 70, 160) && s > .2,                            // manto verde
 };
+/* ── pintura harmoniosa (p216.392) ─────────────────────────────────────────────────────────────────────────────
+   Uma só conta para as armaduras com cor, as da forja e as variantes raras. Em cor perceptual (OKLab):
+   • o sombreado do desenho fica: o brilho de cada ponto muda junto, com limite (roupa escura não vira branca estourada);
+   • a saturação tem teto, as sombras puxam de leve para o frio e as luzes não passam do ponto;
+   • contorno e pele não mudam, e a passagem entre roupa e não roupa é gradual (sem chuvisco de pontos);
+   • é função só da cor, então as folhas de direções e golpes copiam a mesma pintura (herois-armaduras.js).        */
+const __okS = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, __okU = c => Math.round(255 * Math.max(0, Math.min(1, c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055)));
+function __ok(r, g, b) { r = __okS(r); g = __okS(g); b = __okS(b); const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+  return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s] }
+function __okRGB(L, A, B) { const l = (L + .3963377774 * A + .2158037573 * B) ** 3, m = (L - .1055613458 * A - .0638541728 * B) ** 3, s = (L - .0894841775 * A - 1.291485548 * B) ** 3;
+  return [__okU(4.0767416621 * l - 3.3077115913 * m + .2309699292 * s), __okU(-1.2684380046 * l + 2.6097574011 * m - .3413193965 * s), __okU(-.0041960863 * l - .7034186147 * m + 1.707614701 * s)] }
+const __hmS = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
+/* brilho típico de um grupo de pontos: [mediana, abertura] */
+function __hmStat(Ls) { if (!Ls.length) return [.45, .1]; Ls.sort((a, b) => a - b); const q = f => Ls[Math.min(Ls.length - 1, Math.floor(Ls.length * f))]; return [q(.5), Math.max(.035, (q(.88) - q(.12)) / 2)] }
+/* cor nova de um ponto [L,a,b] do grupo; col = cor da armadura, mul = quanto da saturação entra */
+function __hmPaint(stat, col, mul = 1, up = .36) {
+  const [md, sp] = stat, [tL, tA, tB] = __ok(col >> 16 & 255, col >> 8 & 255, col & 255), C = Math.hypot(tA, tB), C1 = Math.min(C * 1.02, .15) * mul, hu = Math.atan2(tB, tA);
+  const Lt = Math.max(.27, Math.min(.76, md + Math.max(-.19, Math.min(up, (tL - md) * .95)))), k = Math.max(.75, Math.min(1.15, .115 / sp));
+  return (L, a, b) => { const u = .42 + .58 * __hmS(md * .3, md * .8, L);   /* as dobras escuras da roupa também sobem um pouco */ let l = Lt + (L - md) * k; if (l > .8) l = .8 + .11 * (1 - Math.exp(-(l - .8) / .11)); l = Math.max(.12, l); l = L + (l - L) * u;
+    const c = C1 * Math.min(1, .25 + l / .5) * (1 - .45 * __hmS(.74, .92, l)); let d = -1.4 - hu; while (d < -Math.PI) d += 6.2832; while (d > Math.PI) d -= 6.2832; const cap = hu > 1 && hu < 1.9 ? .42 : .16, h = hu + Math.max(-cap, Math.min(cap, d)) * __hmS(0, .22, Lt - l), q = .9 * (.35 + .65 * u);
+    return [l, a * (1 - q) + Math.cos(h) * c * q, b * (1 - q) + Math.sin(h) * c * q] };
+}
+/* quanto a cor pertence à roupa da classe (0 a 1): o teste da classe, amaciado nas beiradas, menos a pele */
+function __hmGarment(scene, cls) {
+  const test = __GARMENT[cls], SK = cls === "hunter" ? [] : (typeof __avSkin === "function" ? __avSkin(scene, cls) : []).filter((q, i) => i % 2 === 0), W = new Map();
+  return (r, g, b) => { const k = r << 16 | g << 8 | b; let w = W.get(k); if (w !== void 0) return w; const [h, s, v] = __HSV(r, g, b); let n = 0;
+    for (const dh of [-7, 0, 7]) for (const ds of [-.05, 0, .05]) for (const dv of [-.04, 0, .04]) test((h + dh + 360) % 360, Math.max(0, Math.min(1, s + ds)), Math.max(0, Math.min(1, v + dv))) && n++;
+    w = test(h, s, v) ? .5 + n / 54 : n / 54; if (w > 0 && SK.length) { let d = 999; for (const q of SK) d = Math.min(d, Math.abs(q[0] - r) + Math.abs(q[1] - g) + Math.abs(q[2] - b)); w *= __hmS(10, 40, d) } W.set(k, w); return w };
+}
+/* folha repintada: { cv, gv } (gv = só o acabamento, para o brilho da forja) */
+const __HM_FN = {};   // folha pintada → a conta usada nela (as folhas de direções, golpes e cabeça descoberta usam a mesma)
+function __hmSheet(scene, img, cls, main, trim, key) {
+  const mk = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; return c }, cv = mk(), cx = cv.getContext("2d", { willReadFrequently: !0 }); cx.drawImage(img, 0, 0);
+  const D = cx.getImageData(0, 0, cv.width, cv.height), p = D.data, W = __hmGarment(scene, cls), Ls = [];
+  for (let i = 0; i < p.length; i += 28) if (p[i + 3] > 127 && W(p[i], p[i + 1], p[i + 2]) > .5) Ls.push(__ok(p[i], p[i + 1], p[i + 2])[0]);
+  const st = __hmStat(Ls), F = __hmPaint(st, main), tr = trim == null ? null : __ok(trim >> 16 & 255, trim >> 8 & 255, trim & 255), M = new Map(); let gv = null, gx, G; if (tr) { gv = mk(); gx = gv.getContext("2d"); G = gx.createImageData(cv.width, cv.height) }
+  const tC = tr ? Math.min(1, .13 / Math.max(.001, Math.hypot(tr[1], tr[2]))) : 0, t0 = st[0] + st[1] * .75, t1 = st[0] + st[1] * 1.7;
+  const fn = (r, g0, b) => { const k = r << 16 | g0 << 8 | b; let o = M.get(k);
+    if (o === void 0) { const w = W(r, g0, b); if (w < .04) o = null; else { const c = __ok(r, g0, b); let q = F(c[0], c[1], c[2]), g = 0;
+        if (tr) { g = __hmS(t0, t1, c[0]) * w; const e = g * .8, l = Math.min(.86, q[0] * .55 + Math.min(.84, tr[0]) * .45); q = [q[0] + (l - q[0]) * e, q[1] + (tr[1] * tC - q[1]) * e, q[2] + (tr[2] * tC - q[2]) * e] }
+        o = [...__okRGB(c[0] + (q[0] - c[0]) * w, c[1] + (q[1] - c[1]) * w, c[2] + (q[2] - c[2]) * w), g] } M.set(k, o) }
+    return o };
+  const gc = g => (g *= .8, Math.round((trim >> 16 & 255) * g) << 16 | Math.round((trim >> 8 & 255) * g) << 8 | Math.round((trim & 255) * g));
+  if (key) __HM_FN[key] = { glow: !!tr, fn: (r, g, b) => { const o = fn(r, g, b); return o && [o[0], o[1], o[2], tr && o[3] > .3 ? gc(o[3]) : -1] } };
+  for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 128) continue; const o = fn(p[i], p[i + 1], p[i + 2]);
+    if (!o) continue; p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; if (G && o[3] > .3) { const c = gc(o[3]); G.data[i] = c >> 16; G.data[i + 1] = c >> 8 & 255; G.data[i + 2] = c & 255; G.data[i + 3] = 255 } }
+  cx.putImageData(D, 0, 0); gx?.putImageData(G, 0, 0); return { cv, gv };
+}
 function __skinTex(scene, srcKey, cls, color) {
   const key = `${srcKey}-c${color.toString(16)}`;
   if (scene.textures.exists(key)) return key;
   const test = __GARMENT[cls]; if (!test || !scene.textures.exists(srcKey)) return null;
   const src = scene.textures.get(srcKey), img = src.getSourceImage();
-  const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
-  const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0);
-  const D = cx.getImageData(0, 0, cv.width, cv.height), p = D.data;
-  // brilho de referência da roupa original (mediana)
-  const vs = [];
-  for (let i = 0; i < p.length; i += 4 * 7) { if (p[i + 3] < 128) continue; const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]); test(h, s, v) && vs.push(v) }
-  vs.sort((a, b) => a - b); const ref = vs.length ? vs[vs.length >> 1] : .5;
-  const [th, ts, tv] = __HSV((color >> 16) & 255, (color >> 8) & 255, color & 255);
-  for (let i = 0; i < p.length; i += 4) {
-    if (p[i + 3] < 128) continue;
-    const [h, s, v] = __HSV(p[i], p[i + 1], p[i + 2]);
-    if (!test(h, s, v)) continue;
-    const nv = Math.max(0, Math.min(1, v * (tv * .9 + .08) / Math.max(.12, ref)));
-    const ns = Math.min(1, ts * (s < .22 ? .62 : .75 + .25 * Math.min(1, s)));
-    const [r, g, b] = __RGB(th, ns, nv); p[i] = r; p[i + 1] = g; p[i + 2] = b;
-  }
-  cx.putImageData(D, 0, 0);
+  const cv = __hmSheet(scene, img, cls, color, null, key).cv;
   const t = scene.textures.addCanvas(key, cv);
   const fw = src.get(0)?.width ?? 128, fh = src.get(0)?.height ?? 128, n = Math.floor(img.width / fw);
   for (let i = 0; i < n; i++) t.add(i, 0, i * fw, 0, fw, fh);
