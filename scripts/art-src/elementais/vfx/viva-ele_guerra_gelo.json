@@ -1,0 +1,443 @@
+{
+ "frames": [
+  {
+   "filename": "viva-ele-guerra-gelo 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 1.png",
+   "frame": {
+    "x": 95,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 2.png",
+   "frame": {
+    "x": 190,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 3.png",
+   "frame": {
+    "x": 285,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 4.png",
+   "frame": {
+    "x": 0,
+    "y": 109,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 5.png",
+   "frame": {
+    "x": 95,
+    "y": 109,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 6.png",
+   "frame": {
+    "x": 190,
+    "y": 109,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 7.png",
+   "frame": {
+    "x": 285,
+    "y": 109,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 8.png",
+   "frame": {
+    "x": 0,
+    "y": 218,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 9.png",
+   "frame": {
+    "x": 95,
+    "y": 218,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 10.png",
+   "frame": {
+    "x": 190,
+    "y": 218,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 11.png",
+   "frame": {
+    "x": 285,
+    "y": 218,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 12.png",
+   "frame": {
+    "x": 0,
+    "y": 327,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 13.png",
+   "frame": {
+    "x": 95,
+    "y": 327,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 14.png",
+   "frame": {
+    "x": 190,
+    "y": 327,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-guerra-gelo 15.png",
+   "frame": {
+    "x": 285,
+    "y": 327,
+    "w": 95,
+    "h": 109
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 109
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 109
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.7981651376146789
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "viva-ele-guerra-gelo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 380,
+   "h": 436
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 51,
+   "y": 87
+  },
+  "frameTags": [
+   {
+    "name": "viva-ele-guerra-gelo",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "viva-ele-guerra-arcano 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 77
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.961038961038961
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-guerra-arcano 1.png",
+   "frame": {
+    "x": 77,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 77
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.961038961038961
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-guerra-arcano 2.png",
+   "frame": {
+    "x": 154,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 77
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.961038961038961
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-guerra-arcano 3.png",
+   "frame": {
+    "x": 0,
+    "y": 77,
+    "w": 77,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 77
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.961038961038961
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-guerra-arcano 4.png",
+   "frame": {
+    "x": 77,
+    "y": 77,
+    "w": 77,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 77
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.961038961038961
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-guerra-arcano 5.png",
+   "frame": {
+    "x": 154,
+    "y": 77,
+    "w": 77,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 77
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.961038961038961
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-guerra-arcano 6.png",
+   "frame": {
+    "x": 0,
+    "y": 154,
+    "w": 77,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 77
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.961038961038961
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-guerra-arcano 7.png",
+   "frame": {
+    "x": 77,
+    "y": 154,
+    "w": 77,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 77
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.961038961038961
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "viva-ele-guerra-arcano.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 231,
+   "h": 231
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 38,
+   "y": 74
+  },
+  "frameTags": [
+   {
+    "name": "viva-ele-guerra-arcano",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

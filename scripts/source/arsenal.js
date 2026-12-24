@@ -173,7 +173,7 @@ window.__arsList = function (H) {
   try {
     const c = H?.classDef?.id; if (!c) return [];
     const en = (typeof __L3 === "function" ? __L3("p", "e", "e") : "p") !== "p";
-    return Object.entries(__ARS).filter(([, A]) => A.c === c).map(([id, A]) => ({ id, name: __L3(...A.n), price: A.price, icon: Xt[id]?.icon || "icon-sword",
+    return Object.entries(__ARS).filter(([, A]) => (A.cs || [A.c]).includes(c)).map(([id, A]) => ({ id, name: __L3(...A.n), price: A.price, icon: Xt[id]?.icon || "icon-sword",
       stats: __arsStats(A, en), color: "#" + A.col.toString(16).padStart(6, "0"), ars: !0 }));
   } catch (e) { return [] }
 };

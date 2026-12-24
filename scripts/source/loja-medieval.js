@@ -119,7 +119,8 @@ function __lojaMed(S, C) {
   let tw = null;
   L.say = (s, expr) => {
     expr && (PS ? 0 : (porSet(expr), por.setPosition(PX0, PY0)))
-    tw?.remove(); const full = String(s || ""); let n = 0; pTxt.setText("");
+    tw?.remove(); const full = String(s || ""); let n = 0;
+    pTxt.setWordWrapWidth(292).setFontSize("9px").setLineSpacing(2).setY(178).setText(full); if (pTxt.height > 16) pTxt.setFontSize("7px").setLineSpacing(-3).setY(175).setWordWrapWidth(284); pTxt.setText("");
     const ev = S.time.addEvent({ delay: 18, loop: !0, callback: () => { n = Math.min(full.length, n + 2); pTxt.setText(full.slice(0, n)); if (n >= full.length) { ev.remove(); tw === ev && (tw = null) } } }); tw = ev;
     if (!PS) { S.tweens.killTweensOf(por); por.setPosition(PX0, PY0 + 3); S.tweens.add({ targets: por, y: PY0, duration: 200, ease: "Back.easeOut", onComplete: () => S.tweens.add({ targets: por, y: PY0 + 1.2, duration: 1200, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) }) }
   };
@@ -134,7 +135,7 @@ function __lojaMed(S, C) {
     const l = !C.medNoLines && LINES[e.k]; if (l) return [L3(l[0], l[1], l[2]), l[3]];
     if (e.lock) return [e.lock, "calm"];
     const st = (e.stats || []).map(q => `${q[0]}${q[1] ? " " + q[1] : ""}`).slice(0, 3).join(" · ");
-    return [String(e.desc || e.type || "").trim() + (st ? "  " + st : ""), "talk"] };
+    return [e.pitch || String(e.desc || e.type || "").trim() + (st ? "  " + st : ""), "talk"] };
   L.speakEntry = () => { const [s, ex] = entryLine(L.cur()); L.say(s, ex) };
   // ── ações ──
   L.setTab = t => { if (L.tab === t || !tabs.some(x => x.id === t)) return; L.tab = t; L.sel = 0; L.off = 0; L.q = 1; L.ask = null; L.cache = null; L.cat = "all"; mkCats(); L.cache = null; sfx("sfx-ui-tab"); buildCards("pop"); L.focus("grid", 0); L.list().length || L.focus("tabs", tabs.findIndex(x => x.id === t));
@@ -211,7 +212,7 @@ function __lojaMed(S, C) {
       if (pv) { pv.container.setVisible(!!pid); if (pid && L.pvId !== pid) { L.pvId = pid; try { const eq = { ...(C.medEq?.() || {}) }; eq.armor = { id: pid, rarity: "UNIQUE", uid: "pv-" + pid, seed: 1 }; pv.refreshEquipment({ equipment: eq }) } catch (er) {} } }
       dNm.setText(String(e.name || "")); dNm.setFontSize("10px"); __fit(dNm, 76); dTp.setText(String(e.type || "").slice(0, 40)); pid || __fit(dTp, 50); dDs.setText(String(e.desc || "").slice(0, 58));
       dSt.setText((e.stats || []).slice(0, pid ? 3 : 4).map(q => `${q[0]} ${q[1]}`.trim()).join("\n")); dIc.setScale(Math.min((pid ? 14 : 20) / dIc.width, (pid ? 16 : 22) / dIc.height, 1.2));
-      const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(4, (e.stats || []).length), few = nst < 3; pid || dSt.setFontSize(few ? "8px" : "7px").setLineSpacing(few ? 0 : -1); dDs.setFontSize(few ? "8px" : "7px").setScale(1).setWordWrapWidth(few ? 84 : 400).setY(few ? Math.max(75, 59 + nst * 10 + 3) : nst > 3 ? 92 : 86); L.q = Math.min(L.q, qm); dDs.setMaxLines(!few ? 1 : multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").slice(0, 90)); if (!few) { dDs.setText(dDs.text.trim()); dDs.setScale(Math.min(1, 76 / dDs.width)); dSt.setWordWrapWidth(400).setScale(Math.min(1, 52 / dSt.width)) } else dSt.setScale(1); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
+      const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(4, (e.stats || []).length), few = nst < 3; pid || dSt.setFontSize(few ? "8px" : "7px").setLineSpacing(few ? 0 : -1); dDs.setFontSize(few ? "8px" : "7px").setScale(1).setWordWrapWidth(few ? 84 : 400).setY(few ? Math.max(75, 59 + nst * 10 + 3) : nst > 3 ? 92 : 86); L.q = Math.min(L.q, qm); dDs.setMaxLines(!few ? 1 : multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").trim().slice(0, 90)); if (!few) { dDs.setText(dDs.text.trim()); dDs.setScale(Math.min(1, 76 / dDs.width)); dSt.setWordWrapWidth(400).setScale(Math.min(1, 52 / dSt.width)) } else dSt.setScale(Math.min(1, pid ? 1 : 49 / Math.max(1, dSt.width))); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
       qTx.setText(String(L.q)); mBt.setAlpha(L.q > 1 ? 1 : .4); pBt.setAlpha(L.q < qm ? 1 : .4);
       const hp = e.price != null && e.price !== "" && !isNaN(+e.price); for (const x of [tLb, tIc, tTx]) x.setVisible(hp && !pid); tTx.setText(hp ? String(+e.price * L.q) : ""); tIc.setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setTint(e.pict ?? m.tint ?? 0xffffff); tIc.setX(tTx.x - 7);
       const asking = L.ask === e.k; bTx.setText(asking ? L3("Confirmar?", "Confirm?", "¿Confirmar?") : e.btn || (L.tab === "sell" ? L3("VENDER", "SELL", "VENDER") : L3("COMPRAR", "BUY", "COMPRAR"))); bBg.setAlpha(e.lock || e.done ? .55 : 1); asking ? bBg.setTint(0xffb08a) : bBg.clearTint();

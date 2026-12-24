@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "golpe-kusa-gelo 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.09375,
+    "y": 0.5208333333333334
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-gelo 1.png",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.09375,
+    "y": 0.5208333333333334
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-gelo 2.png",
+   "frame": {
+    "x": 256,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.09375,
+    "y": 0.5208333333333334
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-gelo 3.png",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.09375,
+    "y": 0.5208333333333334
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-gelo 4.png",
+   "frame": {
+    "x": 128,
+    "y": 48,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.09375,
+    "y": 0.5208333333333334
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-gelo 5.png",
+   "frame": {
+    "x": 256,
+    "y": 48,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.09375,
+    "y": 0.5208333333333334
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-gelo 6.png",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.09375,
+    "y": 0.5208333333333334
+   },
+   "duration": 56
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "golpe-kusa-gelo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 384,
+   "h": 144
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 12,
+   "y": 25
+  },
+  "frameTags": [
+   {
+    "name": "golpe-kusa-gelo",
+    "from": 0,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}

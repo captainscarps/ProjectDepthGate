@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "viva-ele-arco-fogo 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 1.png",
+   "frame": {
+    "x": 69,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 2.png",
+   "frame": {
+    "x": 138,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 3.png",
+   "frame": {
+    "x": 207,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 4.png",
+   "frame": {
+    "x": 0,
+    "y": 85,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 5.png",
+   "frame": {
+    "x": 69,
+    "y": 85,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 6.png",
+   "frame": {
+    "x": 138,
+    "y": 85,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 7.png",
+   "frame": {
+    "x": 207,
+    "y": 85,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 8.png",
+   "frame": {
+    "x": 0,
+    "y": 170,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 9.png",
+   "frame": {
+    "x": 69,
+    "y": 170,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 10.png",
+   "frame": {
+    "x": 138,
+    "y": 170,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-arco-fogo 11.png",
+   "frame": {
+    "x": 207,
+    "y": 170,
+    "w": 69,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 85
+   },
+   "pivot": {
+    "x": 0.4927536231884058,
+    "y": 0.9647058823529412
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "viva-ele-arco-fogo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 276,
+   "h": 255
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 34,
+   "y": 82
+  },
+  "frameTags": [
+   {
+    "name": "viva-ele-arco-fogo",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "viva-ele-kusa-raio 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9634146341463414
+   },
+   "duration": 125
+  },
+  {
+   "filename": "viva-ele-kusa-raio 1.png",
+   "frame": {
+    "x": 82,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9634146341463414
+   },
+   "duration": 125
+  },
+  {
+   "filename": "viva-ele-kusa-raio 2.png",
+   "frame": {
+    "x": 164,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9634146341463414
+   },
+   "duration": 125
+  },
+  {
+   "filename": "viva-ele-kusa-raio 3.png",
+   "frame": {
+    "x": 0,
+    "y": 82,
+    "w": 82,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9634146341463414
+   },
+   "duration": 125
+  },
+  {
+   "filename": "viva-ele-kusa-raio 4.png",
+   "frame": {
+    "x": 82,
+    "y": 82,
+    "w": 82,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9634146341463414
+   },
+   "duration": 125
+  },
+  {
+   "filename": "viva-ele-kusa-raio 5.png",
+   "frame": {
+    "x": 164,
+    "y": 82,
+    "w": 82,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9634146341463414
+   },
+   "duration": 125
+  },
+  {
+   "filename": "viva-ele-kusa-raio 6.png",
+   "frame": {
+    "x": 0,
+    "y": 164,
+    "w": 82,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9634146341463414
+   },
+   "duration": 125
+  },
+  {
+   "filename": "viva-ele-kusa-raio 7.png",
+   "frame": {
+    "x": 82,
+    "y": 164,
+    "w": 82,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9634146341463414
+   },
+   "duration": 125
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "viva-ele-kusa-raio.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 246,
+   "h": 246
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 41,
+   "y": 79
+  },
+  "frameTags": [
+   {
+    "name": "viva-ele-kusa-raio",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "rastro-fogo 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6764705882352942
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-fogo 1.png",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6764705882352942
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-fogo 2.png",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6764705882352942
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-fogo 3.png",
+   "frame": {
+    "x": 0,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6764705882352942
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-fogo 4.png",
+   "frame": {
+    "x": 44,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6764705882352942
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-fogo 5.png",
+   "frame": {
+    "x": 88,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6764705882352942
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-fogo 6.png",
+   "frame": {
+    "x": 0,
+    "y": 68,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6764705882352942
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-fogo 7.png",
+   "frame": {
+    "x": 44,
+    "y": 68,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6764705882352942
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "rastro-fogo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 132,
+   "h": 102
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 22,
+   "y": 23
+  },
+  "frameTags": [
+   {
+    "name": "rastro-fogo",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -387,6 +387,7 @@ Fl.prototype.__petShop = function () { if (this.panel) return; const a = this.__
   const ent = (wp, cat) => ({ k: cat + ":" + wp.id, wp, cat, ic: S.textures.exists("items-hd") && S.textures.get("items-hd").has(wp.id) ? "items-hd" : (S.textures.exists(wp.icon) ? wp.icon : "icon-sword"),
     fr: S.textures.exists("items-hd") && S.textures.get("items-hd").has(wp.id) ? wp.id : void 0, tint: wp.locked ? 0x000000 : (wp.tint != null && !/^farm-ic-/.test(wp.icon) ? wp.tint : null),
     name: wp.locked && wp.secret ? "???" : wp.name, col: __ljDark(wp.color || "#3b2416"), type: cat === "enc" ? __ljL("Encomenda", "Commission", "Encargo") : cat === "def" ? __ljL("Armadura da forja", "Forge armor", "Armadura de forja") : __ljL("Arma da forja", "Forge weapon", "Arma de forja"),
+    pitch: window.__ARS?.[wp.id]?.d ? __ljL(...window.__ARS[wp.id].d) : null,
     desc: (D.ownTxt?.(wp)?.[0] || "") + (D.isCamp ? "  " + __ljL("Quebra se morrer na run.", "Breaks if you die in the run.", "Se rompe si mueres.") : ""),
     stats: String(wp.stats || "").split(" · ").slice(0, 4).map(s => [s, "", ""]), price: wp.locked || wp.special ? "" : S.__alPrice(wp.price), pic: "lj-i-cobalto",
     tag: wp.locked ? "?" : wp.special ? "✓" : "", lock: wp.locked ? __ljL("Ainda não. Cumpra o feito e eu forjo.", "Not yet. Accomplish the deed and I'll forge it.", "Aún no. Cumple la hazaña y la forjo.") : wp.special ? __ljL("Já entregue pelo ferreiro.", "Already delivered by the blacksmith.", "Ya entregado por el herrero.") : null,

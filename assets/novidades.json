@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.390",
+   "data": "23/12/2026",
+   "titulo": "Armas elementais",
+   "linhas": [
+    "30 armas novas no Ferreiro: katanas, kusarigamas, sais, nunchakus, arcos e armas de guerra de fogo, gelo, raio, água e arcano.",
+    "Cada elemento tem animação, som e rastro próprios: chamas, cristais, faíscas, poças e runas no chão.",
+    "Cada região tem suas fraquezas: fogo derrete o gelo, gelo e água apagam o vulcão, magia assombra a mansão.",
+    "Cuidado com o elemento errado: no gelo e nos rios, armas de gelo e água deixam os inimigos mais fortes."
+   ]
+  },
+  {
    "v": "p216.389",
    "data": "23/12/2026",
    "titulo": "Chefes no Modo Horda",

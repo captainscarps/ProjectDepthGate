@@ -72,7 +72,7 @@ function __hdBtn(ui, R, bg, x, y, w, h, label, fn) {
 
 /* escolha de uma peça: grade à esquerda, ficha à direita */
 function __hdPick(S, cfg, pick, back) {
-  const L = cfg.list, N = L.length, C = N > 9 ? 4 : 3, CW = N > 9 ? 66 : 88, CH = N > 9 ? 56 : 68, rows = Math.ceil(N / C), W = 560, H = Math.max(316, 84 + rows * CH + 28);
+  const L = cfg.list, N = L.length, C = N > 16 ? 5 : N > 9 ? 4 : 3, CW = N > 16 ? 53 : N > 9 ? 66 : 88, CH = N > 16 ? 54 : N > 9 ? 56 : 68, rows = Math.ceil(N / C), W = 560, H = Math.max(316, 84 + rows * CH + 28);
   __hdWin(S, W, H, Q => { const { ui, R, bg, hl, x0, y0, tx } = Q, gx = x0 + 18, gy = y0 + 56, dx = gx + CW * C + 8, dw = x0 + W - 18 - dx, dh = H - 56 - 30; let sel = 0;
     tx(_ / 2, y0 + 10, cfg.title, { fontStyle: "bold", fontSize: "14px", color: "#ffe9a8", strokeThickness: 3 }).setOrigin(.5, 0); tx(_ / 2, y0 + 31, cfg.sub, { fontSize: "9px", color: "#e8c8a8" }).setOrigin(.5, 0);
     bg.fillStyle(0xe6d3a4, 1).fillRoundedRect(dx, gy, dw, dh, 5).lineStyle(1, 0x8a6a3a, 1).strokeRoundedRect(dx, gy, dw, dh, 5).fillStyle(0x3a1a18, 1).fillRoundedRect(dx + 10, gy + 10, 66, 66, 5).lineStyle(1, 0xa86a4a, .8).strokeRoundedRect(dx + 10, gy + 10, 66, 66, 5);

@@ -95,7 +95,7 @@ function __skhKey(V) { const k = V.animPrefix + "-sk"; try { if (!V.scene.textur
   try { const L = this.mk2Layout; if (L?.sk && this.scene.textures.exists(__skhKey(this))) {
     this.__atkE = 0; this.__atkD = Math.max(.12, ((a?.windupMs ?? 120) + (a?.hitMs ?? 80) + (a?.recoveryMs ?? 130)) / 1e3);
     const F = __SKH_FX[this.scene.classDef?.id]?._atk;
-    if (F) { const V = this; this.scene.time.delayedCall((a?.windupMs ?? 120) * .9, () => { try { __skhFx(V, F) } catch (e) {} }) }
+    if (F && !window.__eleOn?.(this.scene)) { const V = this; this.scene.time.delayedCall((a?.windupMs ?? 120) * .9, () => { try { __skhFx(V, F) } catch (e) {} }) }
   } } catch (e) {}
   return a }}
 /* golpe básico de quem ataca com magia (Maga, Necromante, Druida…): o jogo chama playCast; toca a linha "atk" */

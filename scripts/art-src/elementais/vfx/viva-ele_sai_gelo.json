@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "viva-ele-sai-gelo 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 95
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.9052631578947369
+   },
+   "duration": 167
+  },
+  {
+   "filename": "viva-ele-sai-gelo 1.png",
+   "frame": {
+    "x": 95,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 95
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.9052631578947369
+   },
+   "duration": 167
+  },
+  {
+   "filename": "viva-ele-sai-gelo 2.png",
+   "frame": {
+    "x": 190,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 95
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.9052631578947369
+   },
+   "duration": 167
+  },
+  {
+   "filename": "viva-ele-sai-gelo 3.png",
+   "frame": {
+    "x": 0,
+    "y": 95,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 95
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.9052631578947369
+   },
+   "duration": 167
+  },
+  {
+   "filename": "viva-ele-sai-gelo 4.png",
+   "frame": {
+    "x": 95,
+    "y": 95,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 95
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.9052631578947369
+   },
+   "duration": 167
+  },
+  {
+   "filename": "viva-ele-sai-gelo 5.png",
+   "frame": {
+    "x": 190,
+    "y": 95,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 95
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.9052631578947369
+   },
+   "duration": 167
+  },
+  {
+   "filename": "viva-ele-sai-gelo 6.png",
+   "frame": {
+    "x": 0,
+    "y": 190,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 95
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.9052631578947369
+   },
+   "duration": 167
+  },
+  {
+   "filename": "viva-ele-sai-gelo 7.png",
+   "frame": {
+    "x": 95,
+    "y": 190,
+    "w": 95,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 95
+   },
+   "pivot": {
+    "x": 0.5368421052631579,
+    "y": 0.9052631578947369
+   },
+   "duration": 167
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "viva-ele-sai-gelo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 285,
+   "h": 285
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 51,
+   "y": 86
+  },
+  "frameTags": [
+   {
+    "name": "viva-ele-sai-gelo",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

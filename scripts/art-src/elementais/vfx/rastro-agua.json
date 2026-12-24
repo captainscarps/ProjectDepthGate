@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "rastro-agua 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294117647058824
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-agua 1.png",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294117647058824
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-agua 2.png",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294117647058824
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-agua 3.png",
+   "frame": {
+    "x": 0,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294117647058824
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-agua 4.png",
+   "frame": {
+    "x": 44,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294117647058824
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-agua 5.png",
+   "frame": {
+    "x": 88,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294117647058824
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-agua 6.png",
+   "frame": {
+    "x": 0,
+    "y": 68,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294117647058824
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-agua 7.png",
+   "frame": {
+    "x": 44,
+    "y": 68,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5294117647058824
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "rastro-agua.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 132,
+   "h": 102
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 22,
+   "y": 18
+  },
+  "frameTags": [
+   {
+    "name": "rastro-agua",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

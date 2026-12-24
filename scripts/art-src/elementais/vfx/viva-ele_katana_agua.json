@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "viva-ele-katana-agua 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 89
+   },
+   "pivot": {
+    "x": 0.5063291139240507,
+    "y": 0.9662921348314607
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-katana-agua 1.png",
+   "frame": {
+    "x": 79,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 89
+   },
+   "pivot": {
+    "x": 0.5063291139240507,
+    "y": 0.9662921348314607
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-katana-agua 2.png",
+   "frame": {
+    "x": 158,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 89
+   },
+   "pivot": {
+    "x": 0.5063291139240507,
+    "y": 0.9662921348314607
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-katana-agua 3.png",
+   "frame": {
+    "x": 0,
+    "y": 89,
+    "w": 79,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 89
+   },
+   "pivot": {
+    "x": 0.5063291139240507,
+    "y": 0.9662921348314607
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-katana-agua 4.png",
+   "frame": {
+    "x": 79,
+    "y": 89,
+    "w": 79,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 89
+   },
+   "pivot": {
+    "x": 0.5063291139240507,
+    "y": 0.9662921348314607
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-katana-agua 5.png",
+   "frame": {
+    "x": 158,
+    "y": 89,
+    "w": 79,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 89
+   },
+   "pivot": {
+    "x": 0.5063291139240507,
+    "y": 0.9662921348314607
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-katana-agua 6.png",
+   "frame": {
+    "x": 0,
+    "y": 178,
+    "w": 79,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 89
+   },
+   "pivot": {
+    "x": 0.5063291139240507,
+    "y": 0.9662921348314607
+   },
+   "duration": 83
+  },
+  {
+   "filename": "viva-ele-katana-agua 7.png",
+   "frame": {
+    "x": 79,
+    "y": 178,
+    "w": 79,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 89
+   },
+   "pivot": {
+    "x": 0.5063291139240507,
+    "y": 0.9662921348314607
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "viva-ele-katana-agua.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 237,
+   "h": 267
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 40,
+   "y": 86
+  },
+  "frameTags": [
+   {
+    "name": "viva-ele-katana-agua",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

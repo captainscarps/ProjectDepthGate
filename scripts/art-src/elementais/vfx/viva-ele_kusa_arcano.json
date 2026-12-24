@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "viva-ele-kusa-arcano 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.96
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-kusa-arcano 1.png",
+   "frame": {
+    "x": 77,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.96
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-kusa-arcano 2.png",
+   "frame": {
+    "x": 154,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.96
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-kusa-arcano 3.png",
+   "frame": {
+    "x": 0,
+    "y": 75,
+    "w": 77,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.96
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-kusa-arcano 4.png",
+   "frame": {
+    "x": 77,
+    "y": 75,
+    "w": 77,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.96
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-kusa-arcano 5.png",
+   "frame": {
+    "x": 154,
+    "y": 75,
+    "w": 77,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.96
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-kusa-arcano 6.png",
+   "frame": {
+    "x": 0,
+    "y": 150,
+    "w": 77,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.96
+   },
+   "duration": 100
+  },
+  {
+   "filename": "viva-ele-kusa-arcano 7.png",
+   "frame": {
+    "x": 77,
+    "y": 150,
+    "w": 77,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 77,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 77,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.4935064935064935,
+    "y": 0.96
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "viva-ele-kusa-arcano.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 231,
+   "h": 225
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 38,
+   "y": 72
+  },
+  "frameTags": [
+   {
+    "name": "viva-ele-kusa-arcano",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

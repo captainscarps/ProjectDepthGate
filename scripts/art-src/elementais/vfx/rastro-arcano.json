@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "rastro-arcano 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6176470588235294
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-arcano 1.png",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6176470588235294
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-arcano 2.png",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6176470588235294
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-arcano 3.png",
+   "frame": {
+    "x": 0,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6176470588235294
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-arcano 4.png",
+   "frame": {
+    "x": 44,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6176470588235294
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-arcano 5.png",
+   "frame": {
+    "x": 88,
+    "y": 34,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6176470588235294
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-arcano 6.png",
+   "frame": {
+    "x": 0,
+    "y": 68,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6176470588235294
+   },
+   "duration": 83
+  },
+  {
+   "filename": "rastro-arcano 7.png",
+   "frame": {
+    "x": 44,
+    "y": 68,
+    "w": 44,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 34
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6176470588235294
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "rastro-arcano.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 132,
+   "h": 102
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 22,
+   "y": 21
+  },
+  "frameTags": [
+   {
+    "name": "rastro-arcano",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

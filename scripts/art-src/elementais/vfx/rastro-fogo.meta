@@ -1,0 +1,1 @@
+{"canvas": {"h": 34, "w": 44}, "frames": 8, "fps": 12, "loop": true, "anchor": {"x": 22, "y": 23, "kind": "origin"}, "effect_id": "e9d6794f-3d76-4a4c-afe7-b340f89c1473", "message": "Made a compact patch of low flames for a high three-quarter game view, on a transparent 44\u00d734 canvas. It loops seamlessly over 8 frames, with sliders for flame height and ground glow."}

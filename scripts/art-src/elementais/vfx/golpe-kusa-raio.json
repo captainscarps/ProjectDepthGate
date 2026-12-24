@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "golpe-kusa-raio 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.0625,
+    "y": 0.5
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-raio 1.png",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.0625,
+    "y": 0.5
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-raio 2.png",
+   "frame": {
+    "x": 256,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.0625,
+    "y": 0.5
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-raio 3.png",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.0625,
+    "y": 0.5
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-raio 4.png",
+   "frame": {
+    "x": 128,
+    "y": 48,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.0625,
+    "y": 0.5
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-raio 5.png",
+   "frame": {
+    "x": 256,
+    "y": 48,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.0625,
+    "y": 0.5
+   },
+   "duration": 56
+  },
+  {
+   "filename": "golpe-kusa-raio 6.png",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 128,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.0625,
+    "y": 0.5
+   },
+   "duration": 56
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "golpe-kusa-raio.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 384,
+   "h": 144
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 8,
+   "y": 24
+  },
+  "frameTags": [
+   {
+    "name": "golpe-kusa-raio",
+    "from": 0,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}
