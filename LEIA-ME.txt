@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.392 · cache ded-web-v6.49.0-materiais)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.393 · cache ded-web-v6.49.1-sem-falas)
+
+P216.393 — Chefes sem falas no treino e no Infinito
+- No coliseu (Chefes e Horda) e no Modo Infinito os chefes não falam: sem cena de abertura, frases no meio da luta ou últimas palavras (chefes-fala.js, ajustes.js). Na campanha nada muda.
+- Correção: sair da cena com um painel do coliseu ou da cabana aberto dava erro.
 
 P216.392 — Madeira e água na forja, cores das armaduras e janelas da cabana
 - Materiais (scripts/source/materiais.js): árvore = 2 madeiras, balde = 1 água. Quadro no Inventário, saldo na loja do Ferreiro e na forja de itens. Só na campanha: peças do Ferreiro e fusão de itens gastam madeira e água.

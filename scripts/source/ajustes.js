@@ -317,7 +317,7 @@ function __gsStart(S, b) {
     if (!S.sys?.isActive?.() || b.dead || S.__gsGone) return;
     S.__guardSeal = !0; S.__gsPot = !0; __gsBanner(S, !0);
     try { S.effects.burstTinted(S.player.x, S.player.y - 6, 0xa060ff, 22); S.effects.shockwaveRing?.(S.player.x, S.player.y, 26); S.cameras.main.flash(260, 120, 60, 200) } catch (e) {}
-    say(__GS_L1);   // p216.286: poções liberadas — saiu a fala "E não procure suas poções…"
+    S.__cl || S.levelId === "coliseu" || S.level?.endless || say(__GS_L1);   // sem fala no coliseu e no Infinito (o selo e o aviso continuam) · p216.286: poções liberadas — saiu a fala "E não procure suas poções…"
   }, 3200);
   // p216.283: a cada fase vencida ela enfraquece (recebe +15% de dano, causa −10%) e o selo afrouxa — habilidades
   // livres por 8 s com contagem na faixa; depois ela sela de novo. As poções seguem bloqueadas a luta inteira.

@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.393",
+   "data": "24/12/2026",
+   "titulo": "Direto para a luta",
+   "linhas": [
+    "No coliseu e no Modo Infinito os chefes não param mais a luta para falar.",
+    "Na campanha, as falas dos chefes continuam."
+   ]
+  },
+  {
    "v": "p216.392",
    "data": "24/12/2026",
    "titulo": "Madeira, água e novas cores",
