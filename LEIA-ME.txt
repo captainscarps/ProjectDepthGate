@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.395 · cache ded-web-v6.50.0-deserto)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.396 · cache ded-web-v6.50.1-piramide)
+
+P216.396 — Pirâmide de frente e sem porta
+- Arte nova (PixelLab) em vista frontal, sem portal nem escada, com areia escorrendo na base; sombra projetada e colisão refeitas para a nova silhueta (scripts/build_piramide.py).
 
 P216.395 — Pirâmide do Deserto, tamanho dos personagens, memórias e clima no Refúgio
 - Deserto: pirâmide nova (PixelLab) ~2,3x maior, com portal e topo dourado; sombra projetada na forma dela (scripts/build_piramide.py); colisão em faixas seguindo a silhueta (decor "rects"); praça semi-enterrada na areia; lajotas da vila removidas; estátuas de Anúbis de 6 para 3 e obeliscos fora da arena; "ctr" da sala define onde nasce chefe/portal/mercador.
