@@ -157,8 +157,8 @@ const __RIO_C = y => 3392 + 38 * Math.sin(y / 205 + .6) + 16 * Math.sin(y / 71 +
 /* p216.203: rastro molhado — ao rastejar, a Boiúna deixa marolas e respingos na grama */
 { const C2 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C2.apply(this, arguments);
-    try { const S = this; let lx = null, ly = null, t = 0;
-      const fn = (_, dt) => { const b = S.children.list.find(o => o.typeKey === "BOIUNA" && o.active && !o.dead); if (!b) { lx = null; return }
+    try { const S = this; let lx = null, ly = null, t = 0, bo = null, nf = 0;
+      const fn = (_, dt) => { if (!(bo?.active && !bo.dead)) { bo = null; if (++nf % 40 === 0) bo = S.children.list.find(o => o.typeKey === "BOIUNA" && o.active && !o.dead) } const b = bo; if (!b) { lx = null; return }
         const bb = b.getBounds(), x = bb.centerX, y = bb.bottom - 8; if (lx == null) { lx = x; ly = y; return }
         t += dt || 16; if (Math.hypot(x - lx, y - ly) < 22 || t < 120) return; t = 0; lx = x; ly = y;
         const w = bb.width * .7, rg = S.add.ellipse(x + (Math.random() - .5) * w * .5, y, w * .5, 10).setStrokeStyle(2, 0xbfe8ff, .6).setDepth(1.7);

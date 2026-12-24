@@ -122,4 +122,13 @@
     TW.createResource = function () { const r = C1.apply(this, arguments); try { this.webGLTexture && !this.isRenderTexture && live.add(this) } catch (e) {} return r };
   }
 }
-
+/* p216.391: flocos de neve e areia ao vento — eram ~250 formas geométricas criadas, animadas e destruídas sem parar.
+   Agora são imagens reaproveitadas (desenhadas juntas) movidas por uma só rotina. */
+function __fleck(S, x, y, w, h, col) {
+  const T = S.textures; if (!T.exists("fk-dot")) { const c = T.createCanvas("fk-dot", 16, 16), g = c.getContext(); g.fillStyle = "#fff"; g.beginPath(); g.arc(8, 8, 8, 0, 7); g.fill(); c.refresh(); const b = T.createCanvas("fk-bar", 4, 4), q = b.getContext(); q.fillStyle = "#fff"; q.fillRect(0, 0, 4, 4); b.refresh() }
+  if (!S.__fk) { const K = S.__fk = { on: [], off: [] }, up = (_, ms) => { const L = K.on; for (let i = L.length - 1; i >= 0; i--) { const c = L[i]; if (!c.active) { L[i] = L[L.length - 1]; L.pop(); continue } c.x += c.__vx * ms; c.y += c.__vy * ms; if ((c.__t -= ms) <= 0) { c.setVisible(!1); K.off.push(c); L[i] = L[L.length - 1]; L.pop() } } };
+    S.events.on("update", up); S.events.once("shutdown", () => { S.events.off("update", up); S.__fk = null }) }
+  let c; while ((c = S.__fk.off.pop()) && !c.active); if (!c) { c = S.add.image(0, 0, "fk-dot"); c.__lzSkip = 1 }
+  return c.setTexture(h ? "fk-bar" : "fk-dot").setPosition(x, y).setDisplaySize(h ? w : w * 2, h || w * 2).setTint(col).setRotation(0).setVisible(!0);
+}
+function __fleckGo(S, c, x, y, ms) { c.__vx = (x - c.x) / ms; c.__vy = (y - c.y) / ms; c.__t = ms; c.__culled = !1; S.__fk.on.push(c) }

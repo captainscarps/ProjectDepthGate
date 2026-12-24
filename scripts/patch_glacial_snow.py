@@ -85,8 +85,8 @@ FN = (r'function __gsBake(B){if(B.level?.id!=="glacial")return;const d=B.scene,M
       r'if(W&&E?.ctx){const ph=((E.ctx.currentTime-W.t0)%WD+WD)%WD;gv=WE.length?WE[Math.min(WE.length-1,Math.floor(ph*4))]:.5;W.g.gain.setTargetAtTime(inF*.95,E.ctx.currentTime,.8)}else gv=.45+.3*Math.sin(d.time.now/4e3);'
       r'lastIn+=(inF-lastIn)*.03;haze.setAlpha(lastIn*(.02+Math.max(0,gv-.35)*.2))};d.events.on("update",wt);d.events.once("shutdown",()=>d.events.off("update",wt));'
       r'const fl=()=>{if(!d.sys?.isActive?.())return;const V=d.cameras.main.worldView;if(lastIn>.05){const g=gv,n=Math.round((1+g*6)*lastIn),wx=140+g*420;for(let k=0;k<n;k++){const side=R()<.35,x=side?V.x-20:V.x+R()*V.width*1.1-V.width*.15,y=side?V.y+R()*V.height*.8:V.y-8,dur=(2600+R()*1600)*(1-g*.45),big=R()<.18,str=g>.6&&R()<.5;'
-      r'const c=str?d.add.rectangle(x,y,1,4+R()*4,16777215).setRotation(-Math.atan2(wx,V.height)):d.add.circle(x,y,big?1.6:.6+R()*.7,R()<.15?14018815:16777215);c.setAlpha((.45+R()*.45)*Math.min(1,lastIn*1.5)).setDepth(9e3);'
-      r'd.tweens.add({targets:c,x:x+wx*dur/2600+(R()-.5)*40,y:y+V.height+30,duration:dur,ease:"Linear",onComplete:()=>c.destroy()})}'
+      r'const c=str?__fleck(d,x,y,1,4+R()*4,16777215).setRotation(-Math.atan2(wx,V.height)):__fleck(d,x,y,big?1.6:.6+R()*.7,0,R()<.15?14018815:16777215);c.setAlpha((.45+R()*.45)*Math.min(1,lastIn*1.5)).setDepth(9e3);'
+      r'__fleckGo(d,c,x+wx*dur/2600+(R()-.5)*40,y+V.height+30,dur)}'
       # neve correndo rente ao chão nas rajadas (por baixo dos personagens)
       r'if(g>.5&&R()<g*.9){const p=d.player,y=p.y+(R()-.3)*160,x=V.x-30,w=30+R()*60,e=d.add.ellipse(x,y,w,2+R()*3,16777215).setAlpha(0).setDepth(.7);d.tweens.add({targets:e,alpha:.22+R()*.18,duration:400,yoyo:!0,hold:500});d.tweens.add({targets:e,x:x+V.width+120,y:y+(R()-.5)*20,duration:1500+R()*700,ease:"Sine.easeIn",onComplete:()=>e.destroy()})}}d.time.delayedCall(45,fl)};d.time.delayedCall(200,fl)}')
 put('special=r=>r.boss||r.final||r.crystal||r.hub||r.secret||', 'special=r=>r.boss||r.final||r.crystal||r.hub||r.secret||/^gs-/.test(r.id)||')

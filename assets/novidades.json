@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.391",
+   "data": "24/12/2026",
+   "titulo": "Jogo mais leve",
+   "linhas": [
+    "O jogo desenha e anima só o que está perto da câmera: mapas grandes ficaram bem mais leves.",
+    "As músicas ocupam muito menos memória, e o jogo baixa menos coisa ao abrir.",
+    "Corrigido um erro na sala do Golem de Lava, no Vulcão."
+   ]
+  },
+  {
    "v": "p216.390",
    "data": "23/12/2026",
    "titulo": "Armas elementais",

@@ -98,10 +98,13 @@ function __bossNeed(S, texs, ret) {   // texs: lista de texturas de chefe (null 
 /* o jogo cria as animações dos chefes no início, mesmo sem a folha: elas nascem vazias. Com a folha carregada, refaz
    só as vazias a partir da tabela do chefe (as que outros trechos já refizeram ficam como estão). */
 function __bossAnimFix(S) { try { const A = S.anims, T = S.textures;
-  for (const v of Object.values(Yt)) { const t = v?.texture; if (!t || !v.anims || !T.exists(t)) continue;
-    for (const [e, d] of Object.entries(v.anims)) { const k = `${t}-${e}`, a = A.get(k); if (a && a.frames.length) continue; a && A.remove(k);
+  // p216.391: inclui inimigos de elite que usam a folha antiga de um chefe já refeito em HD (Golem de Lava do Vulcão)
+  for (const v of [...Object.values(Yt), ...(typeof ee !== "undefined" ? Object.values(ee).filter(q => /^boss-/.test(q?.texture || "")) : [])]) { const t = v?.texture; if (!t || !v.anims || !T.exists(t)) continue;
+    for (const [e, d] of Object.entries(v.anims)) { if (d?.frames?.some(f => !T.get(t).has(f))) continue; const k = `${t}-${e}`, a = A.get(k); if (a && a.frames.length) continue; a && A.remove(k);
       d?.frames && A.create({ key: k, frames: d.frames.map(f => ({ key: t, frame: f })), frameRate: d.frameRate, repeat: d.repeat }) } } } catch (e) { console.warn("[chefes] animações", e) } }
 window.__bossNeed = __bossNeed;
+/* animação sem nenhum quadro (folha ainda não carregada): tocar derrubava a cena; agora só é ignorada */
+{ const AS = j.Animations.AnimationState.prototype, P0 = AS.play; AS.play = function (k) { const a = this.animationManager?.get?.(typeof k === "string" ? k : k?.key); return a && a.frames && !a.frames.length ? this.parent : P0.apply(this, arguments) } }
 function __bossOfLevel(d) {
   // p216.180: o navio não usa folhas de outros chefes (as Sereias das Profundezas têm folha própria, carregada pelo
   // navio.js na hora). "Continuar" no navio chega como campanha da floresta e só vira navio no create.
@@ -153,14 +156,46 @@ function __texFree(S, test) { try { const T = S.textures, A = S.anims, U = __tex
    O Phaser desenha todas as peças da cena a cada quadro, mesmo fora da tela (a floresta do prólogo tem ~2.700). A cada
    4 quadros, o que está longe da vista deixa de ser desenhado (não mexe em "visible": nada da lógica muda). Só peças
    soltas na cena (imagens e sprites, sem paralaxe); interface, contêineres e camadas ficam como estão. */
+/* p216.391: o mesmo recorte passa a valer para formas (retângulos, elipses, arcos), textos e partículas — eram centenas
+   desenhadas fora da tela — e só é refeito quando a câmera anda ou a cada 6 quadros. As animações sem fim (balanço,
+   brilho, piscar) e os emissores de partículas contínuos longe da vista ficam em pausa e voltam antes de aparecer.
+   window.__noCull = 1 desliga tudo. */
+const __ccT = new Set(["Image", "Sprite", "Rectangle", "Ellipse", "Arc", "Triangle", "Star", "Polygon", "Text", "TileSprite"]);
+const __ccK = new Set(["alpha", "scale", "scaleX", "scaleY", "angle", "rotation", "fillAlpha", "strokeAlpha", "x", "y"]);
+function __ccPatch() {
+  if (window.__ccP) return; window.__ccP = 1; const GO = j.GameObjects;
+  for (const n of [...__ccT, "ParticleEmitter", "Container"]) { const P = (GO[n] || GO.Particles?.[n])?.prototype; if (!P?.willRender) continue; const w0 = P.willRender; P.willRender = function (c) { return this.__culled && !window.__noCull ? !1 : w0.call(this, c) } }
+  const T = j.Tweens?.Tween?.prototype; if (T) { const u0 = T.update; T.update = function (d) { return this.__off && !window.__noCull && !this.isPendingRemove() && !this.isDestroyed() ? !1 : u0.call(this, d) } }
+  const E = (GO.ParticleEmitter || GO.Particles?.ParticleEmitter)?.prototype; if (E?.preUpdate) { const p0 = E.preUpdate; E.preUpdate = function () { if (this.__culled && !window.__noCull) return; return p0.apply(this, arguments) } }
+}
+/* 1 = animação sem fim, só visual e sem avisos: pode pausar · 0 = nunca · -1 = ainda não começou */
+function __ccTw(S, t) {
+  const D = t.data, O = t.targets; if (!Array.isArray(D) || !D.length || !O?.length || t.parent?.tweens === void 0 && t.parent !== S.tweens) return 0;
+  if (t.eventNames?.().length || t.callbacks && Object.values(t.callbacks).some(Boolean) || t.persist) return 0;
+  if (!O.every(o => o && __ccT.has(o.type) && !o.body)) return 0;
+  for (const d of D) { if (!(d.repeat === -1 || d.repeat > 1e5 || t.loop === -1 || t.loop > 1e5) || !__ccK.has(d.key)) return 0;
+    if (d.key === "x" || d.key === "y") { if (!t.hasStarted || typeof d.start !== "number" || typeof d.end !== "number" || d.isPendingRender?.()) return -1; if (Math.abs(d.end - d.start) > 120) return 0 } }
+  return 1;
+}
+/* caixa onde um emissor contínuo solta partículas (null = não dá para saber: fica sempre ligado) */
+function __ccEm(e) {
+  if (!(e.frequency >= 0) || !e.emitting || e.follow || e.stopAfter > 0 || e.duration > 0 || e.deathCallback || e.emitCallback) return null;
+  const R = p => { const v = p?.propertyValue; return typeof v === "number" ? [v, v] : v && typeof v.min === "number" && typeof v.max === "number" ? [v.min, v.max] : null }, X = R(e.ops?.x), Y = R(e.ops?.y); if (!X || !Y) return null;
+  let a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y);
+  for (const z of e.emitZones || []) { const s = z.source; if (typeof s?.x !== "number") return null; const w = s.width ?? s.radius, h = s.height ?? s.radius; if (typeof w !== "number") return null; const r = s.radius ? 1 : 0; a = Math.min(a, a + s.x - (r ? w : 0)); b = Math.max(b, b + s.x + w); c = Math.min(c, c + s.y - (r ? h : 0)); d = Math.max(d, d + s.y + h) }
+  return [a, b, c, d];
+}
 function __camCull(S) {
-  if (S.__ccOn) return; S.__ccOn = 1; const M = 260; let f = 0;
-  const wr = o => { if (o.__cw) return; o.__cw = 1; const w0 = o.willRender; o.willRender = function (c) { return !this.__culled && w0.call(this, c) } };
-  const run = () => { const cam = S.cameras?.main; if (!cam) return; const v = cam.worldView; if (!v.width) return; const x0 = v.x - M, y0 = v.y - M, x1 = v.right + M, y1 = v.bottom + M;
-    for (const o of S.children.list) { const t = o.type; if ((t !== "Image" && t !== "Sprite") || o.scrollFactorX !== 1 || o.scrollFactorY !== 1 || o.parentContainer) continue;
-      const w = o.displayWidth, h = o.displayHeight; if (w > 1600 || h > 1600) continue; wr(o);
-      const l = o.x - w * o.originX, tp = o.y - h * o.originY; o.__culled = l > x1 || l + w < x0 || tp > y1 || tp + h < y0 } };
-  const U = () => { (f++ & 3) || run() }; S.events.on("postupdate", U);
+  if (S.__ccOn) return; S.__ccOn = 1; __ccPatch(); const M = 260; let f = 99, px = 1e9, py = 1e9;
+  const run = v => { const x0 = v.x - M, y0 = v.y - M, x1 = v.right + M, y1 = v.bottom + M;
+    for (const o of S.children.list) { const t = o.type;
+      if (t === "ParticleEmitter") { let b = null; if (o.scrollFactorX === 1 && o.scrollFactorY === 1) b = __ccEm(o); o.__culled = !!b && (o.x + b[0] > x1 + 160 || o.x + b[1] < x0 - 160 || o.y + b[2] > y1 + 160 || o.y + b[3] < y0 - 160); continue }
+      if (t === "Container" && o.__bx) { const b = o.__bx, c = b[0] > x1 || b[2] < x0 || b[1] > y1 || b[3] < y0; if (c !== o.__culled) { o.__culled = c; for (const k of o.list) k.__culled = c } continue }   // sombra de sala secreta
+      if (!__ccT.has(t) || o.scrollFactorX !== 1 || o.scrollFactorY !== 1 || o.parentContainer) continue;
+      const w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight); if (w > 1600 || h > 1600) { o.__culled = !1; continue }
+      const g = o.rotation ? Math.max(w, h) : 0, l = o.x - w * o.originX, tp = o.y - h * o.originY; o.__culled = l - g > x1 || l + w + g < x0 || tp - g > y1 || tp + h + g < y0 }
+    for (const t of S.tweens.tweens || []) { let c = t.__cc; if (c === void 0 || c === -1) c = t.__cc = __ccTw(S, t); if (c !== 1) continue; let off = !0; for (const o of t.targets) if (!o || !o.active || !o.__culled) { off = !1; break } t.__off = off } };
+  const U = () => { const v = S.cameras?.main?.worldView; if (!v?.width) return; if (++f < 6 && Math.abs(v.x - px) + Math.abs(v.y - py) < 56) return; f = 0; px = v.x; py = v.y; run(v) }; S.events.on("postupdate", U);
   S.events.once("shutdown", () => { S.events.off("postupdate", U); S.__ccOn = 0; for (const o of S.children.list) o.__culled = !1 });
 }
 { const P = () => { const sc = window.__DED_GAME?.scene?.scenes; if (!sc?.length) return !1;

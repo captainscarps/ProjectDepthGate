@@ -21,7 +21,7 @@ function __asMan() {
 function __asLoad(E, f) {
   if (__AS.buf.has(f)) return __AS.buf.get(f);
   const p = fetch(__AS_DIR + f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(a => new Promise((ok, ko) => E.ctx.decodeAudioData(a, ok, ko))).catch(() => null);
-  __AS.buf.set(f, p); return p;
+  __AS.buf.set(f, p); if (__AS.buf.size > 16) __AS.buf.delete(__AS.buf.keys().next().value); return p;
 }
 function __asStop(fade = 1.2) {
   __AS.tok++; clearTimeout(__AS.timer); __AS.cur = null;

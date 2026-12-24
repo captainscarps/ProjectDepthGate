@@ -27,9 +27,9 @@ for(let i=0;i<n*1.3;i++){const[ex,ey]=at(R()*per),[px,py]=inw(ex,ey,18+R()*30);p
 for(let i=0;i<n;i++){const[ex,ey]=at(i/n*per+R()*10),[px,py]=inw(ex,ey,6+R()*26);const o=puff(px+(R()-.5)*20,py+(R()-.5)*20,.24+R()*.3,.9+R()*.1);TW.push(S.tweens.add({targets:o,x:o.x+(R()-.5)*22,y:o.y+(R()-.5)*18,scale:o.scale*(1.1+R()*.2),alpha:.7,duration:2800+R()*3200,yoyo:!0,repeat:-1,ease:"Sine.easeInOut",delay:R()*2e3}))}
 for(let i=0;i<n*.6;i++){const[ex,ey]=at(R()*per),[px,py]=inw(ex,ey,-4-R()*14);const o=puff(px,py,.16+R()*.18,.45+R()*.25);TW.push(S.tweens.add({targets:o,x:o.x+(R()-.5)*26,y:o.y+(R()-.5)*20,alpha:.15,duration:3e3+R()*3e3,yoyo:!0,repeat:-1,ease:"Sine.easeInOut",delay:R()*2e3}))}
 
-const U=(t,dt)=>{if(!ts1.active)return;ts1.tilePositionX+=dt*.004;ts1.tilePositionY+=dt*.0015;ts2.tilePositionX-=dt*.003;ts2.tilePositionY+=dt*.0025};S.events.on("update",U);
+const U=(t,dt)=>{if(!ts1.active||c.__culled)return;ts1.tilePositionX+=dt*.004;ts1.tilePositionY+=dt*.0015;ts2.tilePositionX-=dt*.003;ts2.tilePositionY+=dt*.0025};S.events.on("update",U);
 for(let i=0;i<Math.max(6,n/2);i++){const[ex,ey]=at(R()*per),[px,py]=inw(ex,ey,R()*20);const o=puff(px,py,.14+R()*.14,.14,4210764);TW.push(S.tweens.add({targets:o,x:o.x+(R()-.5)*40,y:o.y-8-R()*14,alpha:.03,scale:o.scale*1.4,duration:3200+R()*3e3,yoyo:!0,repeat:-1,ease:"Sine.easeInOut",delay:R()*2500}))}
-c.once("destroy",()=>{S.events.off("update",U);TW.forEach(t=>t.remove?.())});return c}''' + TAG
+c.once("destroy",()=>{S.events.off("update",U);TW.forEach(t=>t.remove?.())});c.__bx=[x-90,y-90,x+w+90,y+h+90];return c}''' + TAG
 OLD = 'rm.__darknessShroud=this.scene.add.rectangle(px+pw/2,py+ph/2,pw,ph,0x050403,1.0).setDepth(8400)'
 NEW = 'rm.__darknessShroud=__fogShroud(this.scene,px,py,pw,ph)'
 if OLD in s:

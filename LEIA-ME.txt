@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.390 · cache ded-web-v6.48.0-elementais)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.391 · cache ded-web-v6.48.1-leve)
+
+P216.391 — Otimização
+- Recorte pela câmera vale também para formas, textos, partículas e a sombra das salas secretas; animações sem fim e emissores longe da vista ficam em pausa (scripts/source/limpeza-assets.js, __camCull; window.__noCull = 1 desliga).
+- Músicas: só a atual e a anterior ficam decodificadas (~60 MB cada); não baixa mais todas ao abrir, só a que toca e a do chefe da fase.
+- Neve e areia ao vento: flocos reaproveitados e movidos por uma rotina só (__fleck, em desempenho.js).
+- Correção: o Golem de Lava de elite do Vulcão nascia com a animação vazia e derrubava a cena.
 
 P216.390 — Armas elementais e fraquezas por região
 - 30 armas novas no Ferreiro (fogo, gelo, raio, água e arcano): katanas e kusarigamas (Samurai), sais e nunchakus (Ladina), arcos (Arqueiro, Caçador e Xamã) e armas de guerra (Guerreiro). Ícones e animações do PixelLab, sons do ElevenLabs.

@@ -52,8 +52,8 @@ FN = (r'function __dsWind(B){if(B.level?.id!=="temple")return;const d=B.scene,R=
       r'const fl=()=>{if(!d.sys?.isActive?.())return;const V=d.cameras.main.worldView;if(lastIn>.05){const g=gv,n=Math.round((1+g*7)*lastIn),wx=V.width*(1.1+g*.9);'
       # grãos e riscos de areia no ar, da esquerda para a direita
       r'for(let k=0;k<n;k++){const x=V.x-20-R()*60,y=V.y+R()*V.height,dur=(1500+R()*900)*(1-g*.4),str=g>.55&&R()<.55;'
-      r'const c=str?d.add.rectangle(x,y,8+R()*14,1.2,COL[k%5]).setRotation(.08+R()*.1):d.add.circle(x,y,.7+R()*1.1,COL[(k+2)%5]);c.setAlpha((.5+R()*.45)*Math.min(1,lastIn*1.4)).setDepth(9e3);'
-      r'd.tweens.add({targets:c,x:x+wx+R()*80,y:y+V.height*(.06+R()*.12)+(R()-.5)*30,duration:dur,ease:"Linear",onComplete:()=>c.destroy()})}'
+      r'const c=str?__fleck(d,x,y,8+R()*14,1.2,COL[k%5]).setRotation(.08+R()*.1):__fleck(d,x,y,.7+R()*1.1,0,COL[(k+2)%5]);c.setAlpha((.5+R()*.45)*Math.min(1,lastIn*1.4)).setDepth(9e3);'
+      r'__fleckGo(d,c,x+wx+R()*80,y+V.height*(.06+R()*.12)+(R()-.5)*30,dur)}'
       # fitas de areia correndo rente ao chão (por baixo dos personagens)
       r'if(R()<.25+g*.65){const p=d.player,y=p.y+(R()-.4)*V.height*.8,x=V.x-60,w=40+R()*90,e=d.add.ellipse(x,y,w,1.5+R()*2.5,COL[R()<.6?0:4]).setAlpha(0).setDepth(.7);d.tweens.add({targets:e,alpha:.22+R()*.22+g*.15,duration:350,yoyo:!0,hold:700});'
       r'd.tweens.add({targets:e,x:x+V.width+160,y:y+(R()-.5)*16,scaleX:1.3,duration:(1300+R()*700)*(1-g*.3),ease:"Sine.easeIn",onComplete:()=>e.destroy()})}}d.time.delayedCall(45,fl)};d.time.delayedCall(200,fl);'
