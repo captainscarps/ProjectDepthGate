@@ -17,9 +17,21 @@
     } catch (e) {}
   };
   const go0 = Vd.prototype.onGameOver;
+  /* p216.394: na campanha, a tela de derrota oferece "VOLTAR À FLORESTA" também na Maré (Cthulhu) e nas fases de missão, e perde o
+     "TENTAR NOVAMENTE", que na verdade mandava para a seleção de herói (só fica se não houver save nem floresta para voltar). */
+  const FOR = ["rio2", "mansao", "templo", "cripta", "bruxa", "navio"];
   Vd.prototype.onGameOver = function () {
     clearUi(this);
-    return go0.apply(this, arguments);
+    const g = this.scene.get("Game"), R = this.result, id = g?.levelId;
+    if (this.game.registry.get("mode") === "endless" || !R?.show) return go0.apply(this, arguments);
+    const add = (FOR.includes(id) || g?.isNavio) && !__HUBD.includes(id), own = Object.prototype.hasOwnProperty.call(R, "show"), sh = R.show;
+    R.show = function (o) {
+      try { const re = W("over.retry"), me = W("over.menu"), B = o?.buttons;
+        if (o?.kind === "defeat" && B?.some(b => b.label !== re && b.label !== me)) { o.buttons = B.filter(b => b.label !== re); o.buttons.some(b => b.primary) || (o.buttons[0].primary = !0) } } catch (e) {}
+      return sh.apply(this, arguments);
+    };
+    if (add) __HUBD.push(id);
+    try { return go0.apply(this, arguments) } finally { if (add) { const i = __HUBD.lastIndexOf(id); i >= 0 && __HUBD.splice(i, 1) } if (own) R.show = sh; else delete R.show }
   };
   const st0 = Vd.prototype.onStoryShow;
   Vd.prototype.onStoryShow = function () {

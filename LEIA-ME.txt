@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.393 · cache ded-web-v6.49.1-sem-falas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.394 · cache ded-web-v6.49.2-derrota)
+
+P216.394 — Tela de derrota da campanha
+- "Voltar à Floresta" também na Maré (Cthulhu), no navio e nas fases de missão (cripta, bruxa, templo). A Maré continua aberta: entrar no rio leva direto a ela.
+- Saiu o "Tentar novamente" (mandava para a seleção de herói); só aparece se não houver save nem floresta para voltar.
+- Cair durante a fala do chefe não deixa mais as faixas de cinema por cima dos botões.
+- Código: death-guard.js e chefes-fala.js.
 
 P216.393 — Chefes sem falas no treino e no Infinito
 - No coliseu (Chefes e Horda) e no Modo Infinito os chefes não falam: sem cena de abertura, frases no meio da luta ou últimas palavras (chefes-fala.js, ajustes.js). Na campanha nada muda.

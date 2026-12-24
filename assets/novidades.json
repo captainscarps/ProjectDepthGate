@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.394",
+   "data": "24/12/2026",
+   "titulo": "Caminho de volta",
+   "linhas": [
+    "Caiu para o Cthulhu? Agora dá para voltar à floresta pela tela de derrota. O mesmo vale para o navio e as fases de missão.",
+    "O botão Tentar Novamente saiu da tela de derrota da campanha."
+   ]
+  },
+  {
    "v": "p216.393",
    "data": "24/12/2026",
    "titulo": "Direto para a luta",

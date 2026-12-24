@@ -18451,9 +18451,21 @@ function __capeDraw(g, P, D, cols, u, tail) {
     } catch (e) {}
   };
   const go0 = Vd.prototype.onGameOver;
+  /* p216.394: na campanha, a tela de derrota oferece "VOLTAR À FLORESTA" também na Maré (Cthulhu) e nas fases de missão, e perde o
+     "TENTAR NOVAMENTE", que na verdade mandava para a seleção de herói (só fica se não houver save nem floresta para voltar). */
+  const FOR = ["rio2", "mansao", "templo", "cripta", "bruxa", "navio"];
   Vd.prototype.onGameOver = function () {
     clearUi(this);
-    return go0.apply(this, arguments);
+    const g = this.scene.get("Game"), R = this.result, id = g?.levelId;
+    if (this.game.registry.get("mode") === "endless" || !R?.show) return go0.apply(this, arguments);
+    const add = (FOR.includes(id) || g?.isNavio) && !__HUBD.includes(id), own = Object.prototype.hasOwnProperty.call(R, "show"), sh = R.show;
+    R.show = function (o) {
+      try { const re = W("over.retry"), me = W("over.menu"), B = o?.buttons;
+        if (o?.kind === "defeat" && B?.some(b => b.label !== re && b.label !== me)) { o.buttons = B.filter(b => b.label !== re); o.buttons.some(b => b.primary) || (o.buttons[0].primary = !0) } } catch (e) {}
+      return sh.apply(this, arguments);
+    };
+    if (add) __HUBD.push(id);
+    try { return go0.apply(this, arguments) } finally { if (add) { const i = __HUBD.lastIndexOf(id); i >= 0 && __HUBD.splice(i, 1) } if (own) R.show = sh; else delete R.show }
   };
   const st0 = Vd.prototype.onStoryShow;
   Vd.prototype.onStoryShow = function () {
@@ -35772,7 +35784,8 @@ try { window.__fsDefs = { ONCA_COMPANION: Ye.ONCA_COMPANION, URSO_COMPANION: Ye.
       } catch (e) { voiced = false }
       const dur = (window.__dubDur?.(text) || 0) * 1000;
       tmr = setTimeout(() => finish(false), voiced ? Math.max(4000, dur + 3500) : Math.min(9000, 1800 + text.length * 55));
-      S.events.once("shutdown", () => { if (!fin) { fin = true; try { window.__dubStop?.() } catch (e) {} cleanup(); done(true) } });
+      const cut = () => { if (!fin) { fin = true; try { window.__dubStop?.() } catch (e) {} cleanup(); done(true) } };
+      S.events.once("shutdown", cut); S.game.events.once("state:gameover", cut);   // caiu no meio da fala: as faixas de cinema saem de cima dos botões
     }
 
     /* o chefe precisa aparecer ANTES de falar: espera ele ficar visível e leva a câmera até ele; depois devolve ao herói */
@@ -35827,6 +35840,7 @@ try { window.__fsDefs = { ONCA_COMPANION: Ye.ONCA_COMPANION, URSO_COMPANION: Ye.
         try { S.game.events.emit("boss:speech", false) } catch (e) {}
       };
       const next = (i) => {
+        if (S.state !== "playing" || S.player?.dead) return end(true);
         if (i >= list.length) return end(false);
         const b = list[i]; if (!b || b.dead || !S.sys?.isActive?.()) return next(i + 1);
         focus(S, b, () => speakOne(S, b, (gone) => gone ? end(true) : next(i + 1)));

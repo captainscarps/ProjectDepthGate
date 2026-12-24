@@ -70,7 +70,8 @@
       } catch (e) { voiced = false }
       const dur = (window.__dubDur?.(text) || 0) * 1000;
       tmr = setTimeout(() => finish(false), voiced ? Math.max(4000, dur + 3500) : Math.min(9000, 1800 + text.length * 55));
-      S.events.once("shutdown", () => { if (!fin) { fin = true; try { window.__dubStop?.() } catch (e) {} cleanup(); done(true) } });
+      const cut = () => { if (!fin) { fin = true; try { window.__dubStop?.() } catch (e) {} cleanup(); done(true) } };
+      S.events.once("shutdown", cut); S.game.events.once("state:gameover", cut);   // caiu no meio da fala: as faixas de cinema saem de cima dos botões
     }
 
     /* o chefe precisa aparecer ANTES de falar: espera ele ficar visível e leva a câmera até ele; depois devolve ao herói */
@@ -125,6 +126,7 @@
         try { S.game.events.emit("boss:speech", false) } catch (e) {}
       };
       const next = (i) => {
+        if (S.state !== "playing" || S.player?.dead) return end(true);
         if (i >= list.length) return end(false);
         const b = list[i]; if (!b || b.dead || !S.sys?.isActive?.()) return next(i + 1);
         focus(S, b, () => speakOne(S, b, (gone) => gone ? end(true) : next(i + 1)));
