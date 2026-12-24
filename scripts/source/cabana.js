@@ -23,9 +23,10 @@ const __cbKey = S => __stKey(S) + ":cabana";
 function __cbGet(S) { try { return JSON.parse(localStorage.getItem(__cbKey(S)) || "{}") } catch (e) { return {} } }
 function __cbSet(S, o) { const d = Object.assign(__cbGet(S), o); try { localStorage.setItem(__cbKey(S), JSON.stringify(d)) } catch (e) {} return d }
 const __cbCamp = S => S?.game?.registry?.get("mode") === "campaign" && !S.level?.endless && !S.isRift;
-const __cbIn = S => /^cab_/.test(S?.roomManager?.activeRoom?.id || "") || (S?.player?.y > 1440 && S?.player?.x > 3200 && S?.levelId === "forest");
+const __cbHub = S => S instanceof Fl;
+const __cbIn = S => __cbHub(S) ? S.area !== "out" : /^cab_/.test(S?.roomManager?.activeRoom?.id || "") || (S?.player?.y > 1440 && S?.player?.x > 3200 && S?.levelId === "forest");
 const __CB_OUT = ["forest", "bosque", "rio", "morta", "temple", "ruins", "glacial", "vulcao"];
-const __cbMagic = S => { const d = __cbGet(S); return d.m && d.u > Date.now() ? d.m : null };
+const __cbMagic = S => { if (__cbHub(S) && !S.fromForest) return null; const d = __cbGet(S); return d.m && d.u > Date.now() ? d.m : null };
 const __cbDone = S => __HUBD.filter(id => __isPortalDone(S, id)).length;
 
 /* ───── noite: azul multiplicado por cima do cenário (vale em qualquer qualidade gráfica) e um lampião suave no herói ───── */
@@ -45,9 +46,10 @@ function __cbPaint(S, key, mode) {
   const w = src.width, h = src.height, tex = S.textures.createCanvas(nk, w, h), g = tex.getContext("2d", { willReadFrequently: !0 }); g.drawImage(src, 0, 0);
   const I = g.getImageData(0, 0, w, h), d = I.data, cab = key === "lago-cabana", win = mode === "inverno";
   const [, bi, bj] = /-(\d+)-(\d+)$/.exec(key) || [0, 0, 0], ox = /^(frb|bqb)/.test(key) ? bi * 512 : key.length * 37, oy = /^(frb|bqb)/.test(key) ? bj * 512 : key.length * 53;
+  const built_ = /^(vh-|rf-deco)/.test(key);
   for (let i = 0, p = 0; i < d.length; i += 4, p++) {
     if (d[i + 3] < 8) continue; const r = d[i], gg = d[i + 1], b = d[i + 2], l = (r * .3 + gg * .59 + b * .11);
-    const straw = cab && (p / w | 0) < h * .66 && gg > b + 28 && r > 70 && r - gg < 26, water = !cab && b > gg + 3 && b > r + 26, tuft = r <= gg + 3 && gg > b + 24, leaf = !water && !cab && (gg > r + 5 && gg >= b - 5 || tuft && l < 150), grass = leaf && b < gg * .74, soil = !leaf && !water && !cab && r > gg + 14 && gg > b;
+    const straw = cab && (p / w | 0) < h * .66 && gg > b + 28 && r > 70 && r - gg < 26, water = !cab && b > gg + 3 && b > r + 26, tuft = r <= gg + 3 && gg > b + 24, leaf = !water && !cab && (gg > r + 5 && gg >= b - 5 || tuft && l < 150), grass = leaf && b < gg * .74, soil = !leaf && !water && !cab && !built_ && r > gg + 14 && gg > b;
     if (win) {
       if (straw) { const t = Math.min(1, Math.max(0, (l - 62) / 46)); d[i] = r + (222 - r) * t * .9; d[i + 1] = gg + (232 - gg) * t * .9; d[i + 2] = b + (246 - b) * t * .9 }
       else if (grass || tuft) { const k = 128 + l * .74; d[i] = k * .93; d[i + 1] = k * .985; d[i + 2] = Math.min(255, k * 1.07) }
@@ -60,7 +62,8 @@ function __cbPaint(S, key, mode) {
       else { const n = Math.sin(X * .043 + Math.sin(Y * .031) * 2.1) + Math.sin(Y * .057 + X * .017 + 1.3), a = n < -.55 ? [1.62, .56, .4] : n < .45 ? [1.72, .92, .36] : [1.66, 1.24, .42]; d[i] = Math.min(255, l * a[0] + 6); d[i + 1] = Math.min(255, l * a[1]); d[i + 2] = l * a[2] }
     }
   }
-  g.putImageData(I, 0, 0); tex.refresh(); return nk;
+  if (win && (key === "rf-ground" || built_)) for (let i = 0; i < d.length; i += 4) if (!built_ || d[i + 2] > 190) { d[i] *= .8; d[i + 1] *= .85; d[i + 2] *= .92 }   // o Refúgio tem muita luz de fogo por cima: neve menos estourada
+  g.putImageData(I, 0, 0); tex.refresh(); const T0 = S.textures.get(key); for (const n of T0.getFrameNames()) { const f = T0.get(n); tex.add(n, 0, f.cutX, f.cutY, f.cutWidth, f.cutHeight) } return nk;
 }
 /* devolve a textura original; se ela não estiver mais na memória, esconde o pedaço, baixa de novo e só então mostra */
 function __cbOrig(S, o) {
@@ -103,9 +106,7 @@ function __cbSky(S) {
       const up = (t, ms) => { try { S.__cbN?.l?.setPosition(S.player.x, S.player.y - 6); if ((b += ms) > 33) { b = 0; __cbSeason(S, __cbMagic(S)); const K = S.__cbK; if (K?.em) { const v = S.cameras.main.worldView; K.em.setPosition(v.x - 20, v.y - 90) } } if ((a += ms) > 300) { a = 0; __cbSky(S); __cbLight(S) } } catch (e) { S.__cbErr || (S.__cbErr = 1, console.warn("[clima]", e)) } };
       S.__cbLk = null; S.__cbN = null; S.__cbSe = null; S.__cbK = null; S.events.on("update", up); S.events.once("shutdown", () => { S.events.off("update", up); try { for (const k of S.textures.getTextureKeys()) /~(outono|inverno)$/.test(k) && S.textures.remove(k) } catch (e) {} });
       S.levelId === "forest" && __cbBuild(S) } } catch (e) { console.warn("[cabana]", e) } return r } }
-/* noite no Refúgio da campanha */
-{ const H0 = Fl.prototype.create; Fl.prototype.create = function () { const r = H0.apply(this, arguments);
-  try { const sl = this.retSlot; if (this.fromForest && __cbGet(this).n) { const l = (__cbVeil(this, 0x6c7cc0), __cbLamp(this)), P = () => this.player; this.events.on("update", () => P() && l.setPosition(P().x, P().y - 6)) } } catch (e) {} return r } }
+/* noite, clima e estações no Refúgio: scripts/source/refugio-clima.js */
 
 /* ───── texturas ───── */
 { const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const r = P0.apply(this, arguments);

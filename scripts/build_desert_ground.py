@@ -27,6 +27,33 @@ r, g, b = [orig[..., i].astype(np.int16) for i in range(3)]
 sand = (r > 160) & (r < 208) & (g > 105) & (g < 156) & (b > 34) & (b < 94) & ((g - b) >= 40) & ((r - g) >= 34) & ((r - g) <= 80)
 sand = cv2.morphologyEx(sand.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)).astype(bool)
 
+# --- 0) praça da pirâmide (p216.395): a pedra some aos poucos debaixo da areia soprada, sem a borda oval recortada, e fica no tom do deserto ---
+_yy, _xx = np.mgrid[0:H, 0:W]
+_e = np.sqrt(((_xx - 1328) / 291.0) ** 2 + ((_yy - 320) / 119.0) ** 2)
+_r2 = np.random.default_rng(216395)
+def _nz(s):
+    n = cv2.GaussianBlur(_r2.random((H, W)).astype(np.float32), (0, 0), s); return (n - n.mean()) / n.std()
+_rim = (orig[..., 0] < 100) & (orig[..., 0].astype(int) - orig[..., 2] >= 54) & (orig[..., 1] < 56)      # contorno do barranco: nunca pintar nele nem abaixo dele
+_low = np.zeros((H, W), bool)
+for _cx in range(1328 - 291, 1328 + 292):
+    _k = np.where(_rim[395:470, _cx])[0]
+    if _k.size: _low[395 + _k.min() - 1:, _cx] = True
+plaza = (_e < 1.02) & ~sand & ~_low
+_cov = plaza & ((_e + _nz(22) * .13 + _nz(5) * .045) > .74)          # montes grandes + franja miúda
+_cov |= plaza & (_nz(15) > 1.55)                                       # algumas línguas de areia no meio
+_src = orig[112:186, 1060:1400]; _src = np.vstack([_src, _src[::-1]]); _src = np.hstack([_src, _src[:, ::-1]])
+_tile = np.tile(_src, (H // _src.shape[0] + 1, W // _src.shape[1] + 1, 1))[:H, :W]
+f32[_cov] = _tile[_cov]
+_mix = (np.clip((1.22 - _e) / .22, 0, 1) * (sand & ~_low & (_e > .9)))[..., None]   # emenda macia com a areia em volta
+f32 = f32 * (1 - _mix) + _tile * _mix
+_stone = plaza & ~_cov
+_edge = _stone & cv2.dilate(_cov.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+for _a in (f32,):
+    _a[_stone] = _a[_stone] * np.array([1.10, 1.0, .84], np.float32)
+    _a[_edge] *= .72
+orig = np.clip(f32, 0, 255).astype(np.uint8)
+sand |= _cov
+
 ROOMS = {r_["id"]: r_["rect"] for r_ in LV["rooms"]}
 def rect_px(id_, pad=0):
     q = ROOMS[id_]
@@ -136,7 +163,7 @@ def slabs(x0t, y0t, wt, ht, sw=24, sh=14, damage=.28):
             jx = np.arange(max(xx, x0), min(xx + sw, x0 + wt * T)); put((jx, np.full_like(jx, yy + sh - 1)), (96, 80, 62), .9)
             put((jx, np.full_like(jx, yy)), (206, 190, 158), .6)
             jy = np.arange(yy, min(yy + sh, y0 + ht * T)); put((np.full_like(jy, xx + sw - 1), jy), (96, 80, 62), .9)
-slabs(4, 27, 5, 4, damage=.16); slabs(13, 30, 4, 3, damage=.3)
+# p216.395: os retângulos de lajota da vila saíram (pareciam colados sobre a areia) — pedido do Rafael
 # contorno de fundação (blocos) onde havia uma casa
 def foundation(x0t, y0t, wt, ht):
     x0, y0, x1, y1 = x0t * T, y0t * T, (x0t + wt) * T, (y0t + ht) * T

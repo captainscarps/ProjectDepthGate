@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.394 · cache ded-web-v6.49.2-derrota)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.395 · cache ded-web-v6.50.0-deserto)
+
+P216.395 — Pirâmide do Deserto, tamanho dos personagens, memórias e clima no Refúgio
+- Deserto: pirâmide nova (PixelLab) ~2,3x maior, com portal e topo dourado; sombra projetada na forma dela (scripts/build_piramide.py); colisão em faixas seguindo a silhueta (decor "rects"); praça semi-enterrada na areia; lajotas da vila removidas; estátuas de Anúbis de 6 para 3 e obeliscos fora da arena; "ctr" da sala define onde nasce chefe/portal/mercador.
+- Tamanhos: Olivia e meninos = 2/3 do herói (npc-tamanho.js, __HUB_KID_H); Mussarela proporcional.
+- Memórias: todos os fantasmas com a mesma altura visível (__memFit); o segundo herói, que não estava na memória, agora é baixado antes da cena (__memLoad).
+- Clima no Refúgio (refugio-clima.js): mesmo clima das fases (levado da Floresta e devolvido a ela), magias da cabana com neve/folhas e cenário repintado; some dentro da forja e da taverna.
 
 P216.394 — Tela de derrota da campanha
 - "Voltar à Floresta" também na Maré (Cthulhu), no navio e nas fases de missão (cripta, bruxa, templo). A Maré continua aberta: entrar no rio leva direto a ela.

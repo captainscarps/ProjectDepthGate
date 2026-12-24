@@ -307,17 +307,7 @@ function __rfSky(H) {
   // à noite os vaga-lumes e as lanternas ficam mais fortes; de dia os vaga-lumes somem
   const day = h >= 8 && h < 17;
   for (const f of H.__rfFF || []) f.o.setVisible(!day);
-  // chuva fina: um dia em cada ~7 (fixo para o dia, para não piscar entre visitas)
-  const d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
-  if ((seed * 9301 + 49297) % 233280 / 233280 < .15) {
-    const cam = H.cameras.main;
-    sh.setAlpha(Math.max(sh.alpha, .2)).setFillStyle(0x2a3448, 1); H.__rfSkyA = sh.alpha;
-    if (!H.textures.exists("rf-drop")) { const gg = H.make.graphics({ x: 0, y: 0 }, !1); gg.fillStyle(0xb8c8e8, 1).fillRect(0, 0, 1, 6); gg.generateTexture("rf-drop", 1, 6); gg.destroy() }
-    try {
-      const em = __rfKeep(H, H.add.particles(0, 0, "rf-drop", { x: { min: -40, max: 520 }, y: -10, speedY: { min: 380, max: 460 }, speedX: -70, rotate: 10, lifespan: 800, quantity: 1, frequency: 45, alpha: { start: .55, end: .2 }, maxParticles: 40 }).setDepth(9050));
-      __rfOnU(H, () => { if (!em.active) return; const v = cam.worldView; em.setPosition(v.x, v.y); em.emitting = H.area === "out" });
-    } catch (e) {}
-  }
+  // chuva: refugio-clima.js (mesmo clima das fases)
 }
 /* modo leve: se o aparelho não segura o Refúgio (abaixo de ~40 quadros/s), os enfeites animados (bichos soltos,
    borboletas, vaga-lumes, passarinhos, ondinhas, folhas, chuva, luzes extras) são desligados e a escolha fica

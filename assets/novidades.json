@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.395",
+   "data": "24/12/2026",
+   "titulo": "A grande pirâmide e o clima no Refúgio",
+   "linhas": [
+    "Deserto Esquecido: a pirâmide ficou muito maior e mais detalhada, com portal, escadaria e topo dourado, e a sombra dela agora cai no chão na forma da pirâmide.",
+    "A arena de Anúbis ficou mais aberta: menos estátuas no meio do caminho e a praça de pedra meio enterrada na areia. O piso de tijolos da vila saiu.",
+    "O clima chegou ao Refúgio: chuva com raios, garoa, neblina e as magias da cabana (sol, tempestade, outono e inverno, com neve no chão). Dentro da forja e da taverna você fica abrigado.",
+    "A Olivia agora tem tamanho de criança, bem menor que os heróis, dentro e fora da forja.",
+    "Memórias do passado: todos os personagens aparecem no mesmo tamanho, e o companheiro que às vezes não surgia na cena agora aparece."
+   ]
+  },
+  {
    "v": "p216.394",
    "data": "24/12/2026",
    "titulo": "Caminho de volta",

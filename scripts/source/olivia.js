@@ -45,7 +45,7 @@ function __olBuild(H) {
   const s = H.add.sprite(O.x, O.y, "olivia", 15).setOrigin(.5, 1).setScale(OUT.sc * __OL_K).setDepth(O.y - OUT.fo).play("olivia-idle");
   const sh = H.add.ellipse(O.x, O.y, 12, 4, 0, .25).setDepth(O.y - OUT.fo - 1);
   // Mussarela (lá fora) e Fumaça (dentro)
-  const D = { x: O.x - 18, y: O.y + 4, dir: "d", s: H.add.sprite(O.x - 18, O.y + 4, "mussarela", 32).setOrigin(.5, .88).setScale(.42).setDepth(O.y - 20).play("mz-i-d") };
+  const D = { x: O.x - 18, y: O.y + 4, dir: "d", s: H.add.sprite(O.x - 18, O.y + 4, "mussarela", 32).setOrigin(.5, .88).setScale(.36).setDepth(O.y - 20).play("mz-i-d") };
   const cs = H.add.sprite(IN.cx + 40, IN.cy, "gato-o", 0).setOrigin(.5, 1).setScale(.22).setDepth(IN.cy - IN.fo).play("gato-o-idle");
   const C = { x: cs.x, y: cs.y, tgt: null, t: 2, s: cs };
   const hearts = (x, y) => { for (let i = 0; i < 3; i++) { const h = H.add.text(x + (rnd() - .5) * 14, y, "♥", { fontFamily: "Georgia", fontSize: "9px", color: "#ff7a9a", stroke: "#3a0a14", strokeThickness: 2 }).setOrigin(.5).setScale(.6).setDepth(9200); H.tweens.add({ targets: h, y: y - 18 - rnd() * 8, alpha: 0, duration: 900 + rnd() * 300, delay: i * 120, onComplete: () => h.destroy() }) } };

@@ -560,16 +560,6 @@
     },
     {
      "type": "sprite",
-     "tex": "ds-estatua",
-     "col": 47,
-     "row": 45,
-     "solid": true,
-     "bw": 26,
-     "bh": 12,
-     "sc": 0.7
-    },
-    {
-     "type": "sprite",
      "tex": "ds-ruina-e",
      "col": 38.0625,
      "row": 46,
@@ -1289,16 +1279,6 @@
      "solid": true,
      "bw": 70,
      "bh": 20,
-     "sc": 0.8
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-estatua",
-     "col": 18,
-     "row": 22,
-     "solid": true,
-     "bw": 26,
-     "bh": 12,
      "sc": 0.8
     },
     {
@@ -2157,16 +2137,6 @@
     },
     {
      "type": "sprite",
-     "tex": "ds-estatua",
-     "col": 62,
-     "row": 47,
-     "solid": true,
-     "bw": 26,
-     "bh": 12,
-     "sc": 0.8
-    },
-    {
-     "type": "sprite",
      "tex": "ds-pilares",
      "col": 69,
      "row": 50,
@@ -2343,23 +2313,110 @@
    "decor": [
     {
      "type": "sprite",
+     "tex": "ds-pyramid-sombra",
+     "col": 43.66875,
+     "row": 3.9962500000000007,
+     "flat": true,
+     "sc": 0.86
+    },
+    {
+     "type": "sprite",
      "tex": "ds-pyramid",
-     "col": 41,
+     "col": 41.25,
+     "row": 7.3125,
+     "solid": true,
+     "bw": 120,
+     "bh": 16,
+     "baseUp": 6,
+     "sc": 0.86,
+     "rects": [
+      [
+       6,
+       -228,
+       52,
+       22
+      ],
+      [
+       9,
+       -206,
+       99,
+       22
+      ],
+      [
+       13,
+       -183,
+       146,
+       22
+      ],
+      [
+       14,
+       -161,
+       194,
+       22
+      ],
+      [
+       20,
+       -138,
+       243,
+       22
+      ],
+      [
+       22,
+       -116,
+       288,
+       22
+      ],
+      [
+       9,
+       -94,
+       301,
+       22
+      ],
+      [
+       -13,
+       -71,
+       297,
+       22
+      ],
+      [
+       -26,
+       -49,
+       274,
+       22
+      ],
+      [
+       -5,
+       -27,
+       203,
+       22
+      ],
+      [
+       18,
+       -11,
+       142,
+       9
+      ]
+     ]
+    },
+    {
+     "type": "sprite",
+     "tex": "ds-estatua",
+     "col": 32,
      "row": 5,
      "solid": true,
-     "bw": 150,
-     "bh": 44,
-     "baseUp": 4
+     "bw": 26,
+     "bh": 12,
+     "sc": 0.8
     },
     {
-     "type": "statue-fire",
-     "col": 34,
-     "row": 6
-    },
-    {
-     "type": "statue-fire",
-     "col": 48,
-     "row": 6
+     "type": "sprite",
+     "tex": "ds-estatua",
+     "col": 52.4,
+     "row": 6,
+     "solid": true,
+     "bw": 26,
+     "bh": 12,
+     "sc": 0.8
     },
     {
      "type": "brazier",
@@ -2382,46 +2439,6 @@
     },
     {
      "type": "sprite",
-     "tex": "ds-estatua",
-     "col": 37,
-     "row": 8,
-     "solid": true,
-     "bw": 26,
-     "bh": 12,
-     "sc": 0.8
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-estatua",
-     "col": 45,
-     "row": 8,
-     "solid": true,
-     "bw": 26,
-     "bh": 12,
-     "sc": 0.8
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-obelisco",
-     "col": 34,
-     "row": 11,
-     "solid": true,
-     "bw": 24,
-     "bh": 12,
-     "sc": 0.9
-    },
-    {
-     "type": "sprite",
-     "tex": "ds-obelisco",
-     "col": 47,
-     "row": 11,
-     "solid": true,
-     "bw": 24,
-     "bh": 12,
-     "sc": 0.9
-    },
-    {
-     "type": "sprite",
      "tex": "ds-pilares",
      "col": 30,
      "row": 8,
@@ -2440,6 +2457,10 @@
      "bh": 16,
      "sc": 0.7
     }
+   ],
+   "ctr": [
+    41,
+    10.6
    ]
   }
  ],
@@ -2907,7 +2928,8 @@
   "ds-tenda",
   "ds-thorn-h",
   "ds-thorn-v",
-  "ds-tower"
+  "ds-tower",
+  "ds-pyramid-sombra"
  ],
  "boss_anims": {
   "idle": {
