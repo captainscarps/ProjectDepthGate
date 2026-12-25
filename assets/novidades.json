@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.402",
+   "data": "25/12/2026",
+   "titulo": "Industrial City: um portal novo no Jardim Escondido",
+   "linhas": [
+    "Uma cidade inteira movida a vapor: estação de trem, praça do relógio, usina, fábricas, porto dos dirigíveis, bairro dos relojoeiros e a Grande Fundição. O portal fica logo acima do da Mansão.",
+    "Inimigo novo: a Caveira Mecânica, que flutua sobre um jato de fogo, cospe brasas e morde quem chega perto.",
+    "Abra as três válvulas de vapor espalhadas pela cidade para destravar o portão da Fundição e enfrentar o Golem de Ferro.",
+    "Quem vencer ganha a companhia da Fagulha, uma caveirinha mecânica."
+   ]
+  },
+  {
    "v": "p216.401",
    "data": "24/12/2026",
    "titulo": "Ziel, Dona Yonne e Sarah agora têm voz",

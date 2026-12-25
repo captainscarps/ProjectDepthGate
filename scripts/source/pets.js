@@ -23,6 +23,8 @@ const __PETS = {
     kind: ["Corvo", "Crow", "Cuervo"], rl: ["RASTREIO", "TRACKING", "RASTREO"] },
   fantasma: { tex: "pet-fantasma", fw: 176, fh: 136, sc: .3, hov: 12, ghost: 1, quest: "mansao", qTxt: ["Recompensa do cristal da Mansão Abandonada.", "Reward of the Abandoned Mansion crystal.", "Recompensa del cristal de la Mansión Abandonada."], a: { idle: [0, 7, 6], walk: [13, 10, 12], act: [26, 5, 13], spec: [39, 12, 7] }, role: "atk", price: 520, rar: "LEGENDARY", nm: "Espectro",
     kind: ["Cão fantasma", "Ghost hound", "Perro fantasma"], rl: ["ATAQUE", "ATTACK", "ATAQUE"] },
+  caveira: { tex: "pet-caveira", fw: 72, fh: 72, sc: .5, hov: 16, ghost: 1, quest: "industrial", qTxt: ["Recompensa do Golem de Ferro, na Industrial City.", "Reward of the Iron Golem, in Industrial City.", "Reward of the Iron Golem, in Industrial City."], a: { idle: [8, 8, 9], walk: [0, 8, 11], act: [16, 8, 13], spec: [8, 8, 7] }, role: "atk", price: 540, rar: "LEGENDARY", nm: "Fagulha",
+    kind: ["Caveirinha mecânica", "Little mechanical skull"], rl: ["ATAQUE", "ATTACK", "ATAQUE"] },
   oll: { tex: "gato-g", fw: 92, fh: 50, sc: .3, keys: { idle: "gato-g-idle", walk: "gato-g-walk", act: "gato-g-run", spec: "gato-g-hiss" }, role: "gold", quest: "gatos", rar: "LEGENDARY", nm: "Ollie",
     kind: ["Gato cinza rajado", "Grey tabby cat", "Gato gris atigrado"], rl: ["FARO DE OURO", "GOLD NOSE", "OLFATO DE ORO"] },
 };
@@ -33,7 +35,7 @@ const __PETS = {
      ouro (gatos): força = chance de achar · agilidade = quanto ouro             ovos (galinhas): força = cura do ovo · agilidade = chance de botar
    Folhas: scripts/build_fazenda_bichos.py. esp = espécie (o cercado onde é adotado). */
 { const LB = __PETS.lobo, CB = __PETS.cao, RB = __PETS.rato, AB = __PETS.corvo;
-  for (const [k, e] of [["lobo", "lobo"], ["cao", "cao"], ["rato", "rato"], ["corvo", "ave"], ["fantasma", "fantasma"], ["oll", "gato"]]) __PETS[k].esp = e;
+  for (const [k, e] of [["lobo", "lobo"], ["cao", "cao"], ["rato", "rato"], ["corvo", "ave"], ["fantasma", "fantasma"], ["caveira", "caveira"], ["oll", "gato"]]) __PETS[k].esp = e;
   const GA = { fw: 92, fh: 50, sc: .3, esp: "gato", role: "gold", a: { idle: [0, 7, 6], walk: [11, 11, 12], act: [22, 10, 16], spec: [33, 4, 5] }, rl: ["FARO DE OURO", "GOLD NOSE"] };
   const GL = { fw: 48, fh: 48, sc: .8, esp: "galinha", a: { idle: [0, 6, 4], walk: [6, 4, 9], act: [10, 4, 10], spec: [14, 6, 6] } };
   const PO = { fw: 96, fh: 72, sc: .72, esp: "porco", role: "col", a: { idle: [0, 6, 3], walk: [6, 4, 8], act: [10, 4, 8], spec: [14, 6, 5] }, rl: RB.rl };
@@ -61,7 +63,7 @@ const __PETS = {
   N(PO, "porc", "porco", "Toucinho", ["Porquinho rosa", "Pink pig"], "UNCOMMON", 300, [1, 1.2, .8]);
   N(PO, "porp", "porco-preto", "Trufa", ["Porco preto", "Black pig"], "RARE", 380, [1.4, 1.4, .6]);
 }
-const __PET_SHOP = ["lobo", "cao", "rato", "corvo", "fantasma"];
+const __PET_SHOP = ["lobo", "cao", "rato", "corvo", "fantasma", "caveira"];
 const __PET_FARM = Object.keys(__PETS).filter(k => __PETS[k].farm);
 const __PET_ORDER = ["oll", ...__PET_SHOP, ...__PET_FARM];
 const __PET_ALL = [...__PET_SHOP, ...__PET_FARM];                       // todos os que têm folha própria (o Ollie vem de quests2.js)
@@ -82,7 +84,7 @@ function __petSt(S) {
 }
 function __petSave(S, o) { try { localStorage.setItem(__petKey(S), JSON.stringify(o)) } catch (e) {} }
 /* Modo Infinito: pets também; a moeda é o fragmento e o lendário de missão (Ollie) é vendido caro */
-const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 450, oll: 650 };
+const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 450, caveira: 460, oll: 650 };
 for (const k of __PET_FARM) __PET_FRAG[k] = Math.round(__PETS[k].price * .34 / 5) * 5;
 function __petEnd(S) {
   try {
@@ -112,7 +114,7 @@ const __petGldP = (L, id) => Math.min(.85, .4 + (__PET_MULS[L - 1] - 1) * .3) * 
 const __petEggP = (L, id) => Math.min(.9, (.3 + .08 * L) * __petStt(id)[2]), __petEggH = (L, id) => Math.max(1, Math.round((L >= 5 ? 3 : L >= 3 ? 2 : 1.2) * __petStt(id)[1]));
 /* vida dos pets: os inimigos encostados neles batem; zerou, um portal os leva para o Refúgio e eles ficam
    CAÍDOS até o herói ir ao Treino de Pets recrutá-los de novo */
-const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, ave: 6, gato: 8, galinha: 8, porco: 14, fantasma: 12, oll: 8 };
+const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, ave: 6, gato: 8, galinha: 8, porco: 14, fantasma: 12, caveira: 12, oll: 8 };
 function __petMaxHp(id, L) { return Math.round((__PET_HP[id] ?? __PET_HP[__PETS[id]?.esp] ?? 8) * __petStt(id)[0] * (1 + .2 * (L - 1))) }
 function __petFallen(S, id, ps = __petSt(S)) { return !!ps.fall?.[id] }
 function __petPortalOut(S, x, y, tex, frame, sc, flip, nm) {

@@ -8,7 +8,7 @@
    Cenário e dados: scripts/build_coliseu.py (gera este arquivo a partir de coliseu.tpl.js). Falas: coliseu-falas.json. */
 const __CL = /*DADOS*/null;
 const __CLF = /*FALAS*/null;
-const __CL_INF = /^(BEHOLDER|CERBERUS|SATYR_SISTERS|IRON_GOLEM|REAPER|MAGMA_TITAN|DG_.*)$/;   // chefes que só existem no Modo Infinito
+const __CL_INF = /^(BEHOLDER|CERBERUS|SATYR_SISTERS|REAPER|MAGMA_TITAN|DG_.*)$/;   // chefes que só existem no Modo Infinito
 const __clT = k => __L3(__CLF[k][0], __CLF[k][1], __CLF[k][1]), __clG = (k, expr = "talk") => ({ who: "guardia", expr, name: __GN, text: __clT(k) });
 const __CLP = { ABYSS_GUARDIAN: "catacombs", ANUBIS: "temple", ANCIENT_COLOSSUS: "ruins", FROST_WARDEN: "glacial", DRAGON_ANCIENT: "fortress", ANHANGA: "bosque", WILD_ENT: "rio", FOX_WITCH: "morta", PALE_DRAGON: "vulcao" };
 try {

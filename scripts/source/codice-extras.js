@@ -233,12 +233,12 @@
   Object.assign(__BK_LORE, {
     FRANKY: "Um cientista que não soube parar. Franky costurou a si mesmo e aos servos com o que a mansão lhe deu, e agora arrasta o casaco rasgado pelo laboratório. Golpeia de perto, derruba o chão com um pisão e, quando se fere, fica ainda mais furioso.",
     CTHULHU: "O sonho que espera no abismo. Quando a maré subiu, ele subiu junto. Seus tentáculos varrem a arena inteira e o olhar dele faz o chão tremer; ninguém que o viu acordar voltou o mesmo.",
-    IRON_GOLEM: "O Senhor da Fenda: um colosso de ferro e engrenagens que sobreviveu ao fechamento da Cidade das Engrenagens. Esmaga com os punhos e levanta ondas de chão rachado.",
+    IRON_GOLEM: "O Senhor da Fenda: um colosso de ferro e engrenagens que tomou para si as fornalhas da Industrial City. Esmaga com os punhos e levanta ondas de chão rachado.",
     MAGMA_TITAN: "O Coração do Vulcão. Um titã de rocha derretida que levanta do fundo da caldeira. Cada passo racha o chão, e quando se enfurece, chove fogo ao redor."
   });
   Object.assign(__BK_EXTRA_WHERE, {
     FRANKY: "Mansão — Laboratório do Franky", CTHULHU: "A Maré — fim do mapa dos rios",
-    IRON_GOLEM: "Modo Infinito", MAGMA_TITAN: "Modo Infinito — Vulcão"
+    IRON_GOLEM: "Industrial City — Grande Fundição; também no Modo Infinito", MAGMA_TITAN: "Modo Infinito — Vulcão"
   });
   ["FRANKY", "CTHULHU", "IRON_GOLEM", "MAGMA_TITAN"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));
 }

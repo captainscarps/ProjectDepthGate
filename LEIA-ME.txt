@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.401 · cache ded-web-v6.51.3-vozes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.402 · cache ded-web-v6.52.0-industrial)
+
+P216.402 — Industrial City: fase nova, Caveira Mecânica e o Golem de Ferro na campanha
+- Portal no Jardim Escondido, acima do da Mansão. Fase "industrial" (scripts/source/industrial.js; dados em industrial-data.js), 120x104 blocos, sete
+  setores: Estação Central, Praça do Relógio, Usina a Vapor, Distrito das Fábricas, Porto dos Dirigíveis, Bairro dos Relojoeiros e Grande Fundição.
+- Mapa: CITY_PACK=<pasta do pacote Steampunk City> python3 scripts/build_industrial.py. O pacote original não fica no repositório; só a arte montada.
+- Três válvulas de vapor (Usina, Fábricas, Porto) abrem o portão da Fundição. Prédios altos ficam translúcidos quando o herói passa atrás.
+- MECH_SKULL (Caveira Mecânica): scripts/build_caveira_mecanica.py anima por partes a arte do PixelLab (folha 144 px, 8x5).
+- Chefe IRON_GOLEM na campanha (chama 3 caveiras com metade da vida; aura de fogo); passa a treinar no Coliseu depois de vencido.
+- Prêmio: pet lendário Fagulha (caveira). Sons: gerar_sons_industrial.py; música: gerar_musica_chefes.py musica_industrial.
 
 P216.401 — Vozes em inglês do Ziel, da Dona Yonne e da Sarah
 - scripts/gravar_fazenda.py: 30 falas do casal e 14 da Sarah no ElevenLabs (Bill, Bella e Jessica) e as 2 respostas do herói na fazenda com a voz de cada classe.

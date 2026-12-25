@@ -18453,7 +18453,7 @@ function __capeDraw(g, P, D, cols, u, tail) {
   const go0 = Vd.prototype.onGameOver;
   /* p216.394: na campanha, a tela de derrota oferece "VOLTAR À FLORESTA" também na Maré (Cthulhu) e nas fases de missão, e perde o
      "TENTAR NOVAMENTE", que na verdade mandava para a seleção de herói (só fica se não houver save nem floresta para voltar). */
-  const FOR = ["rio2", "mansao", "templo", "cripta", "bruxa", "navio"];
+  const FOR = ["rio2", "mansao", "templo", "cripta", "bruxa", "navio", "industrial"];
   Vd.prototype.onGameOver = function () {
     clearUi(this);
     const g = this.scene.get("Game"), R = this.result, id = g?.levelId;
@@ -18983,6 +18983,8 @@ const __PETS = {
     kind: ["Corvo", "Crow", "Cuervo"], rl: ["RASTREIO", "TRACKING", "RASTREO"] },
   fantasma: { tex: "pet-fantasma", fw: 176, fh: 136, sc: .3, hov: 12, ghost: 1, quest: "mansao", qTxt: ["Recompensa do cristal da Mansão Abandonada.", "Reward of the Abandoned Mansion crystal.", "Recompensa del cristal de la Mansión Abandonada."], a: { idle: [0, 7, 6], walk: [13, 10, 12], act: [26, 5, 13], spec: [39, 12, 7] }, role: "atk", price: 520, rar: "LEGENDARY", nm: "Espectro",
     kind: ["Cão fantasma", "Ghost hound", "Perro fantasma"], rl: ["ATAQUE", "ATTACK", "ATAQUE"] },
+  caveira: { tex: "pet-caveira", fw: 72, fh: 72, sc: .5, hov: 16, ghost: 1, quest: "industrial", qTxt: ["Recompensa do Golem de Ferro, na Industrial City.", "Reward of the Iron Golem, in Industrial City.", "Reward of the Iron Golem, in Industrial City."], a: { idle: [8, 8, 9], walk: [0, 8, 11], act: [16, 8, 13], spec: [8, 8, 7] }, role: "atk", price: 540, rar: "LEGENDARY", nm: "Fagulha",
+    kind: ["Caveirinha mecânica", "Little mechanical skull"], rl: ["ATAQUE", "ATTACK", "ATAQUE"] },
   oll: { tex: "gato-g", fw: 92, fh: 50, sc: .3, keys: { idle: "gato-g-idle", walk: "gato-g-walk", act: "gato-g-run", spec: "gato-g-hiss" }, role: "gold", quest: "gatos", rar: "LEGENDARY", nm: "Ollie",
     kind: ["Gato cinza rajado", "Grey tabby cat", "Gato gris atigrado"], rl: ["FARO DE OURO", "GOLD NOSE", "OLFATO DE ORO"] },
 };
@@ -18993,7 +18995,7 @@ const __PETS = {
      ouro (gatos): força = chance de achar · agilidade = quanto ouro             ovos (galinhas): força = cura do ovo · agilidade = chance de botar
    Folhas: scripts/build_fazenda_bichos.py. esp = espécie (o cercado onde é adotado). */
 { const LB = __PETS.lobo, CB = __PETS.cao, RB = __PETS.rato, AB = __PETS.corvo;
-  for (const [k, e] of [["lobo", "lobo"], ["cao", "cao"], ["rato", "rato"], ["corvo", "ave"], ["fantasma", "fantasma"], ["oll", "gato"]]) __PETS[k].esp = e;
+  for (const [k, e] of [["lobo", "lobo"], ["cao", "cao"], ["rato", "rato"], ["corvo", "ave"], ["fantasma", "fantasma"], ["caveira", "caveira"], ["oll", "gato"]]) __PETS[k].esp = e;
   const GA = { fw: 92, fh: 50, sc: .3, esp: "gato", role: "gold", a: { idle: [0, 7, 6], walk: [11, 11, 12], act: [22, 10, 16], spec: [33, 4, 5] }, rl: ["FARO DE OURO", "GOLD NOSE"] };
   const GL = { fw: 48, fh: 48, sc: .8, esp: "galinha", a: { idle: [0, 6, 4], walk: [6, 4, 9], act: [10, 4, 10], spec: [14, 6, 6] } };
   const PO = { fw: 96, fh: 72, sc: .72, esp: "porco", role: "col", a: { idle: [0, 6, 3], walk: [6, 4, 8], act: [10, 4, 8], spec: [14, 6, 5] }, rl: RB.rl };
@@ -19021,7 +19023,7 @@ const __PETS = {
   N(PO, "porc", "porco", "Toucinho", ["Porquinho rosa", "Pink pig"], "UNCOMMON", 300, [1, 1.2, .8]);
   N(PO, "porp", "porco-preto", "Trufa", ["Porco preto", "Black pig"], "RARE", 380, [1.4, 1.4, .6]);
 }
-const __PET_SHOP = ["lobo", "cao", "rato", "corvo", "fantasma"];
+const __PET_SHOP = ["lobo", "cao", "rato", "corvo", "fantasma", "caveira"];
 const __PET_FARM = Object.keys(__PETS).filter(k => __PETS[k].farm);
 const __PET_ORDER = ["oll", ...__PET_SHOP, ...__PET_FARM];
 const __PET_ALL = [...__PET_SHOP, ...__PET_FARM];                       // todos os que têm folha própria (o Ollie vem de quests2.js)
@@ -19042,7 +19044,7 @@ function __petSt(S) {
 }
 function __petSave(S, o) { try { localStorage.setItem(__petKey(S), JSON.stringify(o)) } catch (e) {} }
 /* Modo Infinito: pets também; a moeda é o fragmento e o lendário de missão (Ollie) é vendido caro */
-const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 450, oll: 650 };
+const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 450, caveira: 460, oll: 650 };
 for (const k of __PET_FARM) __PET_FRAG[k] = Math.round(__PETS[k].price * .34 / 5) * 5;
 function __petEnd(S) {
   try {
@@ -19072,7 +19074,7 @@ const __petGldP = (L, id) => Math.min(.85, .4 + (__PET_MULS[L - 1] - 1) * .3) * 
 const __petEggP = (L, id) => Math.min(.9, (.3 + .08 * L) * __petStt(id)[2]), __petEggH = (L, id) => Math.max(1, Math.round((L >= 5 ? 3 : L >= 3 ? 2 : 1.2) * __petStt(id)[1]));
 /* vida dos pets: os inimigos encostados neles batem; zerou, um portal os leva para o Refúgio e eles ficam
    CAÍDOS até o herói ir ao Treino de Pets recrutá-los de novo */
-const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, ave: 6, gato: 8, galinha: 8, porco: 14, fantasma: 12, oll: 8 };
+const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, ave: 6, gato: 8, galinha: 8, porco: 14, fantasma: 12, caveira: 12, oll: 8 };
 function __petMaxHp(id, L) { return Math.round((__PET_HP[id] ?? __PET_HP[__PETS[id]?.esp] ?? 8) * __petStt(id)[0] * (1 + .2 * (L - 1))) }
 function __petFallen(S, id, ps = __petSt(S)) { return !!ps.fall?.[id] }
 function __petPortalOut(S, x, y, tex, frame, sc, flip, nm) {
@@ -31404,7 +31406,7 @@ const __GORE_MAT = (k) => {
   k = String(k || "");
   if (/SKELETON|BONE_GOLEM|NECRO_SERVANT/.test(k)) return "bone";
   if (/GHOST|NECRO_SHADE|ASH_SPIRIT/.test(k)) return "spirit";
-  if (/COLOSSUS|GOLEM|STATUE|ELEMENTAL|CRYSTAL|METEORO|MAGMA|ABYSS_GUARDIAN|MIMIC/.test(k)) return "stone";
+  if (/COLOSSUS|GOLEM|STATUE|ELEMENTAL|CRYSTAL|METEORO|MECH_|MAGMA|ABYSS_GUARDIAN|MIMIC/.test(k)) return "stone";
   if (/CURSED_|WILD_ENT/.test(k)) return "plant";
   if (/SHADOW_DEMON|^DEMON|FROST_DEMON|DEMON_CASTER|SPY_EYE_VOID|BEHOLDER/.test(k)) return "ichor";
   return "flesh";
@@ -37506,12 +37508,12 @@ function __mzDown(S) {
   Object.assign(__BK_LORE, {
     FRANKY: "Um cientista que não soube parar. Franky costurou a si mesmo e aos servos com o que a mansão lhe deu, e agora arrasta o casaco rasgado pelo laboratório. Golpeia de perto, derruba o chão com um pisão e, quando se fere, fica ainda mais furioso.",
     CTHULHU: "O sonho que espera no abismo. Quando a maré subiu, ele subiu junto. Seus tentáculos varrem a arena inteira e o olhar dele faz o chão tremer; ninguém que o viu acordar voltou o mesmo.",
-    IRON_GOLEM: "O Senhor da Fenda: um colosso de ferro e engrenagens que sobreviveu ao fechamento da Cidade das Engrenagens. Esmaga com os punhos e levanta ondas de chão rachado.",
+    IRON_GOLEM: "O Senhor da Fenda: um colosso de ferro e engrenagens que tomou para si as fornalhas da Industrial City. Esmaga com os punhos e levanta ondas de chão rachado.",
     MAGMA_TITAN: "O Coração do Vulcão. Um titã de rocha derretida que levanta do fundo da caldeira. Cada passo racha o chão, e quando se enfurece, chove fogo ao redor."
   });
   Object.assign(__BK_EXTRA_WHERE, {
     FRANKY: "Mansão — Laboratório do Franky", CTHULHU: "A Maré — fim do mapa dos rios",
-    IRON_GOLEM: "Modo Infinito", MAGMA_TITAN: "Modo Infinito — Vulcão"
+    IRON_GOLEM: "Industrial City — Grande Fundição; também no Modo Infinito", MAGMA_TITAN: "Modo Infinito — Vulcão"
   });
   ["FRANKY", "CTHULHU", "IRON_GOLEM", "MAGMA_TITAN"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));
 }
@@ -38110,7 +38112,7 @@ function __lpBoard(S) {
    Cenário e dados: scripts/build_coliseu.py (gera este arquivo a partir de coliseu.tpl.js). Falas: coliseu-falas.json. */
 const __CL = {"walls":[[0,0,60,1],[0,1,60,1],[0,2,60,1],[0,3,60,1],[0,4,60,1],[0,5,60,1],[0,6,60,1],[0,7,60,1],[0,8,60,1],[0,9,60,1],[0,10,60,1],[0,11,60,1],[0,12,60,1],[0,13,60,1],[0,14,25,1],[35,14,25,1],[0,15,21,1],[39,15,21,1],[0,16,19,1],[41,16,19,1],[0,17,17,1],[43,17,17,1],[0,18,16,1],[44,18,16,1],[0,19,15,1],[45,19,15,1],[0,20,14,1],[46,20,14,1],[0,21,14,1],[46,21,14,1],[0,22,14,1],[46,22,14,1],[0,23,14,1],[46,23,14,1],[0,24,14,1],[46,24,14,1],[0,25,15,1],[45,25,15,1],[0,26,15,1],[45,26,15,1],[0,27,16,1],[44,27,16,1],[0,28,18,1],[42,28,18,1],[0,29,20,1],[40,29,20,1],[0,30,23,1],[37,30,23,1],[0,31,28,1],[32,31,28,1],[0,32,60,1],[0,33,60,1],[0,34,60,1],[0,35,60,1],[0,36,60,1],[0,37,60,1],[0,38,60,1],[0,39,60,1],[0,40,60,1],[0,41,60,1],[0,42,60,1],[0,43,60,1]],"c":[960,730,544,304],"size":[60,44],"seat":{"berserker":[512,427],"mage":[574,343],"warrior":[720,340],"rogue":[808,277],"guardia":[960,291],"archer":[1113,277],"druid":[1201,340],"hunter":[1347,343],"shaman":[1409,428],"necromancer":[423,444]},"ord":["archer","berserker","druid","guardia","hunter","mage","necromancer","rogue","shaman","warrior"],"fire":[[535,454],[781,358],[1140,358],[1385,455],[1497,584],[424,583]],"gate":[960,431],"ret":["ABYSS_GUARDIAN","ANUBIS","ANCIENT_COLOSSUS","FROST_WARDEN","DRAGON_ANCIENT","ANHANGA","BOIUNA","WILD_ENT","RIVER_TENGU","CTHULHU","FOX_WITCH","PALE_DRAGON","CERBERUS_ROT","WITCH_CRONE","SEREIA_A","SEREIA_B","FRANKY","GASPAR_CORVO","BISPO_CAIDO","ESPIRITO_LAMINA","BEHOLDER","CERBERUS","SATYR_SISTERS","LAVA_GOLEM","MAGMA_TITAN","IRON_GOLEM","REAPER","DG_ESMERALDA","DG_ABISSAL","DG_SAFIRA","DG_DOURADO","CASTLE_LORD","GUARDIAN_FALLEN"]};
 const __CLF = {"lago1": ["Separei este lugar para você descansar, treinar, aprender um pouco de magia e, claro, pescar. Os melhores peixes fora do Refúgio estão aqui.", "I set this place aside for you to rest, train, learn a little magic and, of course, fish. The best fish outside the Refuge are here."], "lago2": ["Aproveite! Só não se esqueça de que temos trabalho a fazer.", "Enjoy it! Just don't forget that we have work to do."], "cab1": ["Dormindo uma noite inteira aqui, você recupera toda a sua vida e as suas poções.", "Sleep a full night here and you will recover all your health and your potions."], "cab2": ["Também pode treinar e aprimorar suas técnicas enfrentando as feras que já derrotou. Vou criar, com a minha magia, um lugar para isso.", "You can also train and hone your skills against the beasts you have already defeated. With my magic, I will create a place for that."], "cab3": ["Não se preocupe: eu sempre trarei você de volta.", "Don't worry: I will always bring you back."], "cab4": ["Na sala de magia, você pode até mudar o clima. Mas tenha cautela: a magia dá, e também toma.", "In the magic room, you can even change the weather. But be careful: magic gives, and it also takes."], "col1": ["Que a luta comece!", "Let the fight begin!"], "col2": ["Respire. Aqui, cair também é aprender.", "Breathe. Here, falling is learning too."], "col3": ["Muito bem! Suas técnicas estão mais afiadas.", "Well done! Your skills are sharper."], "hd1": ["No Modo Horda, todos começam do zero. Escolha uma arma e uma armadura do Ferreiro: elas serão suas até o fim do desafio.", "In Horde Mode, everyone starts from nothing. Choose one weapon and one armor from the Blacksmith: they are yours until the challenge ends."], "hd2": ["A cada horda vencida, você ficará mais forte. Os inimigos também.", "With every horde you defeat, you will grow stronger. So will your enemies."], "hd3": ["Dez hordas, e você ainda está de pé. Que orgulho!", "Ten hordes, and you are still standing. I am so proud!"], "hd4": ["Você lutou bem. Da próxima vez, irá ainda mais longe.", "You fought well. Next time, you will go even further."]};
-const __CL_INF = /^(BEHOLDER|CERBERUS|SATYR_SISTERS|IRON_GOLEM|REAPER|MAGMA_TITAN|DG_.*)$/;   // chefes que só existem no Modo Infinito
+const __CL_INF = /^(BEHOLDER|CERBERUS|SATYR_SISTERS|REAPER|MAGMA_TITAN|DG_.*)$/;   // chefes que só existem no Modo Infinito
 const __clT = k => __L3(__CLF[k][0], __CLF[k][1], __CLF[k][1]), __clG = (k, expr = "talk") => ({ who: "guardia", expr, name: __GN, text: __clT(k) });
 const __CLP = { ABYSS_GUARDIAN: "catacombs", ANUBIS: "temple", ANCIENT_COLOSSUS: "ruins", FROST_WARDEN: "glacial", DRAGON_ANCIENT: "fortress", ANHANGA: "bosque", WILD_ENT: "rio", FOX_WITCH: "morta", PALE_DRAGON: "vulcao" };
 try {
@@ -38973,3 +38975,194 @@ function __fzShop(S, esp) {
 }
 window.__fzDbg = () => window.__DED_GAME?.scene?.getScene?.("Game")?.__fz;
 /*__FAZENDA__*/
+/*__INDDADOS__*/
+/* gerado por scripts/build_industrial.py — não editar à mão */
+const __IC = {"world":{"cols":120,"rows":104},"rooms":{"estacao":{"id":"estacao","name":"Estação Central","rect":{"x":44,"y":78,"w":32,"h":22}},"praca":{"id":"praca","name":"Praça do Relógio","rect":{"x":42,"y":38,"w":36,"h":28}},"usina":{"id":"usina","name":"Usina a Vapor","rect":{"x":4,"y":38,"w":32,"h":26}},"fabricas":{"id":"fabricas","name":"Distrito das Fábricas","rect":{"x":84,"y":38,"w":32,"h":26}},"porto":{"id":"porto","name":"Porto dos Dirigíveis","rect":{"x":4,"y":74,"w":34,"h":26}},"bairro":{"id":"bairro","name":"Bairro dos Relojoeiros","rect":{"x":82,"y":74,"w":34,"h":26}},"fundicao":{"id":"fundicao","name":"Grande Fundição","rect":{"x":42,"y":12,"w":36,"h":20}}},"corr":[{"x":56,"y":66,"w":8,"h":12},{"x":36,"y":50,"w":6,"h":6},{"x":78,"y":50,"w":6,"h":6},{"x":38,"y":86,"w":6,"h":6},{"x":76,"y":86,"w":6,"h":6},{"x":16,"y":64,"w":6,"h":10},{"x":98,"y":64,"w":6,"h":10},{"x":57,"y":32,"w":6,"h":6}],"pg":{"torre2":0,"fab6":0,"fab2":0,"fab5":0,"fab4":0,"fab1":0,"fab0":0,"dir0":0,"dir1":0,"dir2":0,"casa10":0,"casa2":0,"nav1":0,"gal5":0,"casa0":0,"gal6":0,"casa8":0,"dirigN":0,"gal3":0,"casaP":0,"gal2":0,"dirigV":0,"casa9":0,"loco3":0,"loco0":0,"loco2":0,"loco1":0,"prensa":0,"caldT":0,"relogio":0,"cald1":0,"lamp2":0,"lamp0":0,"lamp1":0,"lamp3":0,"portao1":0,"portao0":0,"caixac2":0,"caixac1":0,"placa1":0,"estatua1":0,"caixac0":0,"boil3":0,"estatua3":0,"mec5":0,"estatua0":0,"mec1":0,"mec0":0,"alamb1":0,"estatua2":0,"alamb0":0,"alamb4":0,"alamb2":0,"vap1":0,"maq4":0,"maq5":0,"mec4":0,"mec3":0,"bomba0":0,"dirig0":1,"galP":1,"tanque1":1,"tanque0":1,"vap2":1,"boil4":1,"placa2":1,"maq7":1,"boil5":1,"eng0":1,"valv":1,"eng6":1,"placa0":1,"eng8":1,"bomba1":1,"eng7":1,"bomba2":1,"eng2":1,"placa3":1,"eng1":1,"vap0":1,"vap3":1,"eng5":1,"eng3":1,"maq1":1,"mec2":1,"eng4":1,"maq6":1,"maq0":1,"maq2":1,"maq3":1,"mq4":1,"mq2":1,"mq5":1,"mq6":1,"mq9":1,"painel0":1,"mano":1,"painel1":1,"lixo1":1,"lixo2":1,"lixo0":1,"caixa0":1,"caixa3":1,"caixa4":1,"caixa2":1,"caixa5":1,"banco0":1,"painel3":1,"banco2":1,"caixa1":1,"cerca0":1,"cerca2":1,"caixa7":1,"caixa6":1},"o":[["gal3",1587,2563,0,1,2563],["gal5",2259,2563,0,1,2563],["loco2",1574,2704,0,1,2704],["loco0",2259,2704,0,1,2704],["relogio",1747,2605,0,1,2605],["relogio",2093,2605,0,1,2605],["lamp1",1773,2733,0,0,2733],["lamp1",2067,2733,0,0,2733],["lamp1",1773,2989,0,0,2989],["lamp1",2067,2989,0,0,2989],["lamp1",1536,2989,0,0,2989],["lamp1",2304,2989,0,0,2989],["lamp1",1536,3168,0,0,3168],["lamp1",2304,3168,0,0,3168],["banco0",1485,3091,0,0,3091],["banco0",1645,3091,0,0,3091],["banco0",2195,3091,0,0,3091],["banco0",2355,3091,0,0,3091],["caixa0",1453,2749,0,0,2749],["caixa2",1501,2750,0,0,2750],["caixa4",2394,2752,0,0,2752],["caixa1",2342,2752,0,0,2752],["placa3",1715,3040,0,0,3040],["lixo1",2125,3072,0,0,3072],["caixac0",1696,3168,0,0,3168],["caixa5",1446,3021,0,0,3021],["caixa3",2394,3021,0,0,3021],["estatua0",1600,3021,0,0,3021],["estatua3",2240,3021,0,0,3021],["torre2",1920,1734,0,1,1734],["casaP",1523,1283,0,1,1283],["galP",2342,1283,0,1,1283],["estatua0",1677,1555,0,0,1555],["estatua1",2163,1555,0,0,1555],["estatua2",1677,1907,0,0,1907],["estatua3",2163,1907,0,0,1907],["lamp3",1779,1363,0,0,1363],["lamp3",2061,1363,0,0,1363],["lamp3",1606,1600,0,0,1600],["lamp3",2234,1600,0,0,1600],["lamp3",1606,1843,0,0,1843],["lamp3",2234,1843,0,0,1843],["lamp3",1779,2080,0,0,2080],["lamp3",2061,2080,0,0,2080],["banco2",1728,1971,0,0,1971],["banco2",2112,1971,0,0,1971],["banco2",1472,1562,0,0,1562],["banco2",2368,1562,0,0,1562],["banco2",1472,1888,0,0,1888],["banco2",2368,1888,0,0,1888],["caixac2",1722,1325,0,0,1325],["lixo0",2118,1344,0,0,1344],["placa1",1722,2048,0,0,2048],["placa2",2125,2048,0,0,2048],["mq4",1408,2048,0,0,2048],["caixa6",1459,2074,0,0,2074],["caixa0",2445,2067,0,0,2067],["caixa2",2400,2086,0,0,2086],["relogio",1408,1555,0,1,1555],["bomba0",2445,1536,0,0,1536],["alamb0",1402,1971,0,0,1971],["mec2",2419,1984,0,0,1984],["cerca0",1408,2102,0,0,2102],["cerca0",1504,2102,0,0,2102],["cerca0",1600,2102,0,0,2102],["cerca0",2246,2102,0,0,2102],["cerca0",2342,2102,0,0,2102],["cerca0",2438,2102,0,0,2102],["fab1",301,1283,0,1,1283],["fab2",883,1283,0,1,1283],["tanque0",538,1277,0,1,1277],["tanque1",653,1277,0,1,1277],["tanque0",237,1498,0,1,1498],["alamb1",326,1510,0,0,1510],["tanque1",410,1498,0,1,1498],["boil4",832,1501,0,0,1501],["boil5",928,1507,0,0,1507],["boil3",1024,1501,0,0,1501],["caldT",230,1965,0,1,1965],["maq3",320,1971,0,0,1971],["alamb4",410,1958,0,0,1958],["tanque1",813,1965,0,1,1965],["maq2",909,1978,0,0,1978],["tanque0",1024,1965,0,1,1965],["lamp0",486,1574,0,0,1574],["lamp0",730,1574,0,0,1574],["lamp0",486,1837,0,0,1837],["lamp0",730,1837,0,0,1837],["lamp0",1114,1574,0,0,1574],["lamp0",154,1830,0,0,1830],["painel1",605,1389,0,0,1389],["caixa2",768,1363,0,0,1363],["mq9",1107,1840,0,0,1840],["caixa7",160,2029,0,0,2029],["caixa1",1114,2022,0,0,2022],["mec1",461,2029,0,0,2029],["mq5",749,2032,0,0,2032],["fab4",2893,1283,0,1,1283],["fab5",3501,1283,0,1,1283],["gal2",3213,1280,0,1,1280],["maq4",2816,1523,0,0,1523],["prensa",2918,1530,0,1,1530],["maq1",3014,1523,0,0,1523],["maq0",3424,1523,0,0,1523],["prensa",3526,1530,0,1,1530],["maq7",3622,1523,0,0,1523],["loco3",2867,1994,0,1,1994],["loco1",3552,1994,0,1,1994],["lamp1",3110,1574,0,0,1574],["lamp1",3354,1574,0,0,1574],["lamp1",3110,1843,0,0,1843],["lamp1",3354,1843,0,0,1843],["lamp1",2720,1574,0,0,1574],["lamp1",3686,1843,0,0,1843],["lamp1",2720,1875,0,0,1875],["caixa0",2752,1888,0,0,1888],["caixa3",2803,1894,0,0,1894],["caixa2",3053,1888,0,0,1888],["caixa1",3398,1888,0,0,1888],["caixa4",3674,1568,0,0,1568],["mec4",3680,1408,0,0,1408],["mec3",2733,1421,0,0,1421],["painel3",3104,1408,0,0,1408],["painel0",3322,1408,0,0,1408],["caixa5",3469,1882,0,0,1882],["mq2",3616,1888,0,0,1888],["bomba2",2995,1888,0,0,1888],["dir1",288,2435,0,1,2435],["gal6",909,2435,0,1,2435],["dir2",1056,3027,0,1,3027],["dir0",723,3027,0,1,3027],["nav1",371,3149,0,1,3149],["cerca0",198,3043,0,0,3043],["cerca0",298,3043,0,0,3043],["cerca0",467,3043,0,0,3043],["cerca0",563,3043,0,0,3043],["cerca0",890,3043,0,0,3043],["cerca0",1171,3043,0,0,3043],["lamp2",486,2675,0,0,2675],["lamp2",730,2675,0,0,2675],["lamp2",256,2957,0,0,2957],["lamp2",864,2963,0,0,2963],["lamp2",1178,2714,0,0,2714],["lamp2",595,2970,0,0,2970],["caixa0",173,2618,0,0,2618],["caixa1",224,2643,0,0,2643],["caixa3",166,2688,0,0,2688],["caixa2",781,2611,0,0,2611],["caixa4",1114,2605,0,0,2605],["caixa5",1165,2630,0,0,2630],["caixa0",1158,2995,0,0,2995],["caixa6",909,2995,0,0,2995],["caixa7",518,2995,0,0,2995],["mec5",787,2688,0,0,2688],["mq6",173,3008,0,0,3008],["alamb2",173,2950,0,0,2950],["placa0",448,2688,0,0,2688],["casa0",2822,2435,0,1,2435],["casa8",3475,2435,0,1,2435],["casa9",3075,2435,0,1,2435],["casa2",2886,3155,0,1,3155],["casa10",3526,3155,0,1,3155],["lamp1",2688,2685,0,0,2685],["lamp1",3104,2707,0,0,2707],["lamp1",3360,2707,0,0,2707],["lamp1",3667,2685,0,0,2685],["lamp1",2688,2995,0,0,2995],["lamp1",3110,2995,0,0,2995],["lamp1",3354,2995,0,0,2995],["lamp1",3667,2995,0,0,2995],["caixac0",2976,2579,0,0,2579],["caixac1",3610,2586,0,0,2586],["banco0",3034,3091,0,0,3091],["lixo2",2707,2579,0,0,2579],["bomba1",3360,2592,0,0,2592],["estatua1",3232,3155,0,0,3155],["banco0",3130,3162,0,0,3162],["banco0",3341,3162,0,0,3162],["relogio",3674,2573,0,1,2573],["caixa7",3680,3072,0,0,3072],["lixo0",3411,3078,0,0,3078],["cerca2",2720,3187,0,0,3187],["cerca2",3053,3190,0,0,3190],["cerca2",3411,3190,0,0,3190],["cerca2",3648,3190,0,0,3190],["tanque0",1440,451,0,1,451],["tanque1",1517,451,0,1,451],["fab6",1683,451,0,1,451],["fab0",2163,451,0,1,451],["tanque1",2336,451,0,1,451],["tanque0",2413,451,0,1,451],["maq6",1523,998,0,0,998],["maq5",2317,998,0,0,998],["mec0",1626,1005,0,0,1005],["boil4",2214,1005,0,0,1005],["lamp1",1779,1005,0,0,1005],["lamp1",2061,1005,0,0,1005]],"sol":[[1416,2496,343,61],[2088,2496,341,61],[1436,2649,276,55],[2119,2649,280,55],[1738,2595,18,10],[2084,2595,18,10],[1767,2725,12,8],[2061,2725,12,8],[1767,2981,12,8],[2061,2981,12,8],[1530,2981,12,8],[2298,2981,12,8],[1530,3160,12,8],[2298,3160,12,8],[1455,3079,61,12],[1615,3079,61,12],[2165,3079,61,12],[2325,3079,61,12],[1428,2736,50,13],[1476,2738,50,12],[2369,2740,51,12],[2317,2741,50,11],[1682,3022,67,18],[2106,3059,38,13],[1684,3158,24,10],[1422,3009,49,12],[2368,3009,52,12],[1577,3002,46,19],[2217,3002,46,19],[1855,1674,130,60],[1401,1216,244,61],[2206,1216,273,61],[1654,1536,46,19],[2139,1536,49,19],[1653,1888,48,19],[2140,1888,46,19],[1773,1355,12,8],[2055,1355,12,8],[1600,1592,12,8],[2228,1592,12,8],[1600,1835,12,8],[2228,1835,12,8],[1773,2072,12,8],[2055,2072,12,8],[1697,1959,63,12],[2081,1959,63,12],[1441,1550,63,12],[2337,1550,63,12],[1441,1876,63,12],[2337,1876,63,12],[1709,1315,27,10],[2099,1331,38,13],[1687,2029,71,19],[2090,2030,71,18],[1377,2033,63,15],[1433,2064,52,10],[2420,2054,50,13],[2375,2074,50,12],[1388,1524,40,31],[2432,1526,27,10],[1361,1952,82,19],[2379,1967,81,17],[1338,2094,140,8],[1434,2094,140,8],[1530,2094,140,8],[2176,2094,140,8],[2272,2094,140,8],[2368,2094,140,8],[153,1216,296,61],[735,1216,297,61],[498,1216,79,55],[614,1216,78,55],[199,1462,76,36],[290,1491,73,19],[373,1461,75,37],[793,1483,79,18],[897,1489,62,18],[992,1482,64,19],[197,1927,67,38],[281,1955,78,16],[380,1939,60,19],[776,1928,75,37],[874,1962,71,16],[986,1929,76,36],[480,1566,12,8],[724,1566,12,8],[480,1829,12,8],[724,1829,12,8],[1108,1566,12,8],[148,1822,12,8],[566,1376,79,13],[743,1351,50,12],[1076,1826,62,14],[133,2019,54,10],[1089,2011,50,11],[421,2010,81,19],[716,2017,66,15],[2716,1216,354,61],[3319,1216,364,61],[3044,1216,338,58],[2777,1504,78,19],[2878,1492,81,38],[2976,1506,77,17],[3392,1507,64,16],[3486,1492,81,38],[3582,1505,80,18],[2728,1939,278,55],[3414,1940,276,54],[3104,1566,12,8],[3348,1566,12,8],[3104,1835,12,8],[3348,1835,12,8],[2714,1566,12,8],[3680,1835,12,8],[2714,1867,12,8],[2727,1875,50,13],[2777,1882,52,12],[3028,1876,50,12],[3373,1877,50,11],[3649,1556,51,12],[3641,1389,79,19],[2695,1403,76,18],[3064,1396,80,12],[3283,1394,79,14],[3445,1870,49,12],[3594,1873,45,15],[2981,1878,28,10],[144,2368,289,61],[756,2368,307,61],[913,2967,286,60],[583,2967,280,60],[128,3040,1088,160],[480,2667,12,8],[724,2667,12,8],[250,2949,12,8],[858,2955,12,8],[1172,2706,12,8],[589,2962,12,8],[148,2605,50,13],[199,2632,50,11],[140,2676,52,12],[756,2599,50,12],[1089,2593,51,12],[1141,2618,49,12],[1133,2982,50,13],[883,2985,52,10],[491,2985,54,10],[748,2669,78,19],[143,2993,61,15],[137,2931,72,19],[418,2670,60,18],[2668,2368,309,61],[3323,2368,303,61],[2989,2368,171,61],[2741,3095,290,60],[3451,3095,150,60],[2682,2677,12,8],[3098,2699,12,8],[3354,2699,12,8],[3661,2677,12,8],[2682,2987,12,8],[3104,2987,12,8],[3348,2987,12,8],[3661,2987,12,8],[2964,2569,24,10],[3598,2576,24,10],[3004,3079,61,12],[2694,2569,27,10],[3347,2582,27,10],[3208,3136,49,19],[3100,3150,61,12],[3311,3150,61,12],[3654,2542,40,31],[3653,3062,54,10],[3392,3065,38,13],[2650,3179,140,8],[2983,3182,140,8],[3341,3182,140,8],[3578,3182,140,8],[1400,384,79,61],[1478,384,78,61],[1498,384,371,61],[1982,384,363,61],[2297,384,78,61],[2373,384,79,61],[1485,982,77,16],[2287,979,60,19],[1586,986,81,19],[2175,987,79,18],[1773,997,12,8],[2055,997,12,8],[1408,518,58,448],[2374,518,58,448]],"luz":[[1773,2615,150,16760944],[2067,2615,150,16760944],[1773,2871,150,16760944],[2067,2871,150,16760944],[1536,2871,150,16760944],[2304,2871,150,16760944],[1536,3050,150,16760944],[2304,3050,150,16760944],[1779,1237,150,16770740],[2061,1237,150,16770740],[1606,1474,150,16770740],[2234,1474,150,16770740],[1606,1717,150,16770740],[2234,1717,150,16770740],[1779,1954,150,16770740],[2061,1954,150,16770740],[486,1456,150,16764806],[730,1456,150,16764806],[486,1719,150,16764806],[730,1719,150,16764806],[1114,1456,150,16764806],[154,1712,150,16764806],[3110,1456,150,16760944],[3354,1456,150,16760944],[3110,1725,150,16760944],[3354,1725,150,16760944],[2720,1456,150,16760944],[3686,1725,150,16760944],[2720,1757,150,16760944],[486,2557,150,16764806],[730,2557,150,16764806],[256,2839,150,16764806],[864,2845,150,16764806],[1178,2596,150,16764806],[595,2852,150,16764806],[2688,2567,150,16760944],[3104,2589,150,16760944],[3360,2589,150,16760944],[3667,2567,150,16760944],[2688,2877,150,16760944],[3110,2877,150,16760944],[3354,2877,150,16760944],[3667,2877,150,16760944],[1779,887,150,16760944],[2061,887,150,16760944],[1437,576,190,16742952],[2403,576,190,16742952],[1437,736,190,16742952],[2403,736,190,16742952],[1437,896,190,16742952],[2403,896,190,16742952]],"vap":[[608,1690,1],[992,1696,1],[2912,1696,1],[3520,1702,1],[1920,2240,1],[1568,2848,1],[2272,2848,1],[608,2176,1],[3232,2208,1],[2848,2816,1],[384,2810,1],[928,2810,1],[1549,1696,1],[2291,1696,1],[1530,672,1],[2310,672,1]],"vt":[[3788,995],[3807,2047],[193,555],[957,2126],[2649,342],[593,477],[1285,3035],[3551,2065],[1386,1038],[3492,560],[2994,2154]],"gira":[["eng2",1920,339,0.5,1.5],["eng1",1843,307,-0.6,0.9],["eng3",2003,310,-0.6,0.9],["eng6",422,1171,0.8,1.0],["eng4",480,1190,-1,1.0],["eng2",1082,1165,0.5,1.0],["eng7",3059,1168,0.6,1.0],["eng5",3357,1171,-0.7,1.0],["eng8",1702,1171,0.5,1.0],["eng8",2138,1171,-0.5,1.0],["eng6",1760,2451,0.6,1.0],["eng4",2080,2451,-0.6,1.0],["eng2",493,2320,0.5,1.0],["eng7",3232,2323,-0.4,1.0]],"jan":[[1380,316],[1428,316],[1508,316],[1556,316],[1636,316],[1684,316],[1764,316],[1812,316],[1892,316],[1940,316],[2020,316],[2068,316],[2148,316],[2196,316],[2276,316],[2324,316],[2404,316],[2452,316],[164,1148],[212,1148],[292,1148],[340,1148],[420,1148],[468,1148],[548,1148],[596,1148],[676,1148],[724,1148],[804,1148],[852,1148],[932,1148],[980,1148],[1060,1148],[1108,1148],[1380,1148],[1428,1148],[1508,1148],[1556,1148],[1636,1148],[1684,1148],[2052,1148],[2100,1148],[2180,1148],[2228,1148],[2308,1148],[2356,1148],[2724,1148],[2772,1148],[2852,1148],[2900,1148],[2980,1148],[3028,1148],[3108,1148],[3156,1148],[3236,1148],[3284,1148],[3364,1148],[3412,1148],[3492,1148],[3540,1148],[3620,1148],[3668,1148],[1188,1532],[1236,1532],[2532,1532],[2580,1532],[164,2300],[212,2300],[292,2300],[340,2300],[420,2300],[468,2300],[740,2300],[788,2300],[868,2300],[916,2300],[996,2300],[1044,2300],[1124,2300],[1172,2300],[2660,2300],[2708,2300],[2788,2300],[2836,2300],[2916,2300],[2964,2300],[3044,2300],[3092,2300],[3364,2300],[3412,2300],[3492,2300],[3540,2300],[3620,2300],[3668,2300],[1444,2428],[1492,2428],[1572,2428],[1620,2428],[1700,2428],[1748,2428],[2084,2428],[2132,2428],[2212,2428],[2260,2428],[2340,2428],[2388,2428],[1252,2684],[1300,2684],[2468,2684],[2516,2684]]};
+/*__INDDADOS__*/
+/*__INDUSTRIAL__*/
+/* ══ Industrial City (p216.402) ═══════════════════════════════════════════════════════════════════════════════════════
+   • Portal novo no Jardim Escondido, acima do portal da Mansão. Fase "industrial": sete setores ligados por avenidas —
+     Estação Central (começo) → Praça do Relógio → Usina, Fábricas, Porto dos Dirigíveis e Bairro dos Relojoeiros →
+     Grande Fundição (chefe), fechada por um portão. Três válvulas de vapor (Usina, Fábricas e Porto) dão pressão ao portão.
+   • Inimigo novo: Caveira Mecânica (MECH_SKULL) — flutua, cospe fogo de longe, morde em investida. Folha: build_caveira_mecanica.py.
+   • Chefe: Golem de Ferro (arte do Rafael, já existia no Infinito); com metade da vida chama três caveiras.
+   • Prêmio: a Caveirinha (pet lendário "Fagulha"). Vencida, a cidade fica selada e a Guardiã reabre no menu de revisitas.
+   • Arte: scripts/build_industrial.py (pacote Steampunk City) → assets/pixel-art/industrial; dados em industrial-data.js (__IC).
+   • Sons: gerar_sons_industrial.py e gerar_musica_chefes.py musica_industrial. */
+const __ID = {
+  L(pt, en) { return typeof __L3 === "function" ? __L3(pt, en, en) : pt },
+  key(S) { return "depthgate:industrial:slot_" + __MS.slot(S) },
+  done(S) { try { return localStorage.getItem(this.key(S)) === "1" } catch (e) { return !1 } },
+  setDone(S) { try { localStorage.setItem(this.key(S), "1") } catch (e) {} },
+  GATE: { x: 60 * 32, y: 38 * 32 },
+  VALV: [["usina", 19 * 32, 46.6 * 32], ["fabricas", 101 * 32, 46.6 * 32], ["porto", 30 * 32, 83.6 * 32]],
+};
+try { __LZ.industrial = { d: .4, c: 0x140c10, r: 190, a: "ember", g: 0xffc070 } } catch (e) {}
+try { __MUSMAP.musica_industrial = "musica_industrial" } catch (e) { console.warn("[industrial] música", e) }
+/* ── Caveira Mecânica ── */
+try { const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), A = (f, frameRate, repeat) => ({ frames: f, frameRate, repeat });
+  ee.MECH_SKULL = { name: "Caveira Mecânica", texture: "enemy-caveira-mecanica", sizeClass: "small", bodySize: 20, speed: 88, maxHp: 7, damage: 2, hitFlashMs: 110, behavior: "chase", knockbackResist: .25,
+    ai: { movementMode: "flying", detectionRange: 270, loseTargetRange: 420, preferredRange: 130, retreatRange: 60, attackRange: 40, attacks: [
+      { type: "PROJECTILE", damage: 2, speed: 230, maxDist: 330, minRange: 70, maxRange: 300, castMs: 620, cooldownMs: 2300, texture: "nf-proj-fireball", damageType: "magical", status: { key: "BURN", duration: 1.5 }, sound: "sfx-ranged-enemy-attack" },
+      { type: "CHARGE", damage: 3, speed: 290, durationMs: 400, minRange: 60, maxRange: 190, telegraphMs: 520, cooldownMs: 4200 },
+      { type: "MELEE_SLASH", damage: 2, range: 40, width: 34, telegraphMs: 380, recoverMs: 460, cooldownMs: 1500, sound: "sfx-skeleton-attack" }] },
+    xp: 70, gold: { min: 5, max: 11, chance: .7 }, loot: { chance: .45, pools: ["club", "bow", "helmet", "armor", "ring", "potion"], rarities: { COMMON: 45, UNCOMMON: 36, RARE: 15, EPIC: 4 } },
+    anims: { idle: A(R(8, 15), 9, -1), walk: A(R(0, 7), 11, -1), run: A(R(0, 7), 14, -1), alert: A([8, 9], 6, 0), attack: A(R(16, 23), 12, 0), windup: A(R(16, 19), 9, 0), strike: A(R(20, 23), 13, 0), recover: A([23], 8, 0), hurt: A(R(24, 27), 12, 0), death: A(R(32, 39), 12, 0) } };
+  Si["enemy-caveira-mecanica"] = .42;
+  const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments);
+    try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("enemy-caveira-mecanica") || L.spritesheet("enemy-caveira-mecanica", "assets/pixel-art/enemies/v2/enemy-caveira-mecanica.png", { frameWidth: 144, frameHeight: 144 }); L.setPath(op) } catch (e) {}
+    return r };
+  __BK_LORE.MECH_SKULL = "Crânio de ferro rebitado com uma fornalha no lugar do cérebro. Os relojoeiros da Industrial City as faziam para vigiar as ruas à noite; quando o Golem acordou, elas passaram a obedecer a ele. Pairam sobre um jato de fogo, cospem brasas e mordem quem chega perto.";
+  Object.assign(__TR.en, { "Caveira Mecânica": "Mechanical Skull", "Estação Central": "Central Station", "Praça do Relógio": "Clock Square", "Usina a Vapor": "Steam Works", "Distrito das Fábricas": "Factory District", "Porto dos Dirigíveis": "Airship Harbor", "Bairro dos Relojoeiros": "Clockmakers' Quarter", "Grande Fundição": "Great Foundry",
+    [__BK_LORE.MECH_SKULL]: "A riveted iron skull with a furnace where the brain should be. The clockmakers of Industrial City built them to watch the streets at night; when the Golem woke, they began to obey it. They hover on a jet of fire, spit embers and bite anyone who gets close." });
+  for (const [p, n] of [["Estação Central", "Central Station"], ["Praça do Relógio", "Clock Square"], ["Usina a Vapor", "Steam Works"], ["Distrito das Fábricas", "Factory District"], ["Porto dos Dirigíveis", "Airship Harbor"], ["Bairro dos Relojoeiros", "Clockmakers' Quarter"], ["Grande Fundição", "Great Foundry"]]) _s["rn." + p] = n;
+} catch (e) { console.warn("[industrial] caveira", e) }
+/* ── 1. a fase ── */
+{
+  const E = { // [coluna, linha, elite]
+    estacao: [[50, 86], [70, 87], [47, 93]], praca: [[48, 46], [72, 46], [50, 53], [70, 58, 1], [55, 61], [66, 61]], usina: [[9, 50], [27, 50], [18, 53, 1], [30, 62], [11, 58], [21, 47]],
+    fabricas: [[93, 51], [109, 51], [101, 53, 1], [91, 47.5], [112, 57], [101, 60]], porto: [[10, 81], [27, 80], [19, 84, 1], [11, 91], [33, 87], [25, 88]], bairro: [[90, 82], [110, 82], [101, 85, 1], [88, 88], [111, 88], [100, 95]] };
+  const CH = { usina: [5, 57], fabricas: [86, 63], porto: [6, 78], bairro: [115, 80], praca: [44, 65] };
+  const rooms = Object.values(__IC.rooms).map(m => { const r = m.rect;
+    return { id: "ic-" + m.id, name: m.name, rect: { x: r.x, y: r.y, w: r.w, h: r.h }, ambient: .4, walls: [],
+      enemies: (E[m.id] || []).map(([c, l, e]) => ({ type: "MECH_SKULL", col: Math.floor(c), row: Math.floor(l), ...(e ? { elite: !0 } : {}) })),
+      decor: CH[m.id] ? [{ type: "chest", col: CH[m.id][0], row: CH[m.id][1], solid: !0 }] : [] } });
+  ki.industrial = { id: "industrial", name: "Industrial City", noCd: !0, theme: { ...ki.castle.theme, id: "industrial", name: "Industrial City", lights: { ...ki.castle.theme.lights, BOSS: { color: 0xff8a30, radius: 130, intensity: 1, flicker: .6 } }, music: { explore: "musica_industrial", boss: "boss-ambience" } },
+    world: { cols: __IC.world.cols, rows: __IC.world.rows }, rooms, corridors: __IC.corr.map(c => ({ ...c })), doors: [], playerSpawn: { col: 60, row: 96 }, next: null };
+  try { __RT_SUB.industrial = ["Onde o vapor nunca dorme", "Where the steam never sleeps", "Where the steam never sleeps"] } catch (e) {}
+}
+{ const B0 = __bossOfLevel; __bossOfLevel = function (d) { if (d?.levelId === "industrial" && !d.endless) return ["boss-iron-golem"]; return B0.apply(this, arguments) } }
+/* ── 2. carregamento ── */
+{ const P0 = Sd.prototype.preload;
+  Sd.prototype.preload = function () { const r = P0 ? P0.apply(this, arguments) : void 0;
+    try { if ((this.scene?.settings?.data || {}).levelId === "industrial") { const L = this.load, B = "assets/pixel-art/industrial/", op = L.path; L.setPath("");
+        for (let y = 0; y * 512 < __IC.world.rows * 32; y++) for (let x = 0; x * 512 < __IC.world.cols * 32; x++) this.textures.exists(`ci-${x}-${y}`) || L.image(`ci-${x}-${y}`, `${B}ci-${x}-${y}.png`);
+        for (let i = 0; i <= Math.max(...Object.values(__IC.pg)); i++) this.textures.exists("ci-p" + i) || L.atlas("ci-p" + i, `${B}ci-p${i}.png`, `${B}ci-p${i}.json`);
+        L.setPath(op); ["ci-valvula", "ci-portao", "ci-golem"].forEach(n => __RM.play(this, n, 0)) } } catch (e) { console.warn("[industrial] preload", e) }
+    return r } }
+/* ── 3. montagem ── */
+function __icSetup(S) {
+  if (S.__ic) return; const D = __IC, G = S.dungeon?.solids, L3 = __ID.L, pg = n => "ci-p" + D.pg[n];
+  const Z = S.__ic = { fade: [], gira: [], vap: [], v: 0, valv: [], gate: null, boss: null, done: 0, t: 0, dir: null, dirT: S.time.now + 6000 };
+  try { S.dungeon.groundLayer?.setVisible(!1); S.dungeon.wallLayer?.setVisible(!1) } catch (e) {}
+  S.cameras.main.setBackgroundColor(0x0c0808);
+  for (let y = 0; y * 512 < D.world.rows * 32; y++) for (let x = 0; x * 512 < D.world.cols * 32; x++) S.add.image(x * 512, y * 512, `ci-${x}-${y}`).setOrigin(0).setDepth(-2);
+  const solid = Z.solid = (x, y, w, h) => { if (!G) return null; const z = S.add.zone(x + w / 2, y + h / 2, w, h); S.physics.add.existing(z, !0); G.add(z); return z };
+  for (const [n, x, y, fl, f, dp] of D.o) { const im = S.add.image(x, y, pg(n), n).setOrigin(.5, 1).setDepth(dp); fl && im.setFlipX(!0); f && Z.fade.push({ im, x0: x - im.width * .46, x1: x + im.width * .46, y0: y - im.height, y1: y - 8 }) }
+  for (const [x, y, w, h] of D.sol) solid(x, y, w, h);
+  for (const [n, x, y, v, e] of D.gira) Z.gira.push({ im: S.add.image(x, y, pg(n), n).setScale(e).setDepth(y + 30), v });
+  for (const [x, y] of D.vap) Z.vap.push({ x, y, t: Math.random() * 3000, k: 0 }); for (const [x, y] of D.vt) Z.vap.push({ x, y, t: Math.random() * 3000, k: 1 });
+  S.time.delayedCall(500, () => { try { __icLuz(S) } catch (e) { console.warn("[industrial] luz", e) } });
+  /* portão da Fundição */
+  const g = __ID.GATE, a = S.add.image(g.x - 48, g.y + 2, pg("portao0"), "portao0").setOrigin(.5, 1).setDepth(g.y), b = S.add.image(g.x + 48, g.y + 2, pg("portao1"), "portao1").setOrigin(.5, 1).setDepth(g.y), done = __ID.done(S) && !S.__rv;
+  const zs = solid(g.x - 96, g.y - 26, 192, 26); Z.gate = { a, b, zs, ab: !1 };
+  const lp = Z.gate.lp = [0, 1, 2].map(i => S.add.circle(g.x - 20 + i * 20, g.y - a.height - 4, 5, 0x5a1a12).setStrokeStyle(2, 0x2a1a14).setDepth(g.y + 1));
+  __icUse(S, g.x, g.y + 12, L3("Examinar o portão", "Examine the gate"), () => { if (Z.gate.ab) return; __MS.banner(S, L3(`PORTÃO SEM PRESSÃO: ${Z.v}/3 VÁLVULAS ABERTAS`, `GATE HAS NO PRESSURE: ${Z.v}/3 VALVES OPEN`), "#ffcf9a") }, z => !Z.gate.ab);
+  /* válvulas */
+  __ID.VALV.forEach(([rm, x, y], i) => { const im = S.add.image(x, y, pg("valv"), "valv").setOrigin(.5, 1).setDepth(y), gl = S.add.image(x, y - 58, "light").setBlendMode(j.BlendModes.ADD).setTint(0xff5a30).setScale(.3).setAlpha(.7).setDepth(y + 1), V = { im, gl, x, y, on: !1 };
+    solid(x - 34, y - 26, 68, 24); S.tweens.add({ targets: gl, alpha: .3, duration: 800, yoyo: !0, repeat: -1 }); Z.valv.push(V);
+    __icUse(S, x, y + 6, L3("Abrir a válvula de vapor", "Open the steam valve"), z => { if (V.on) return; V.on = !0; Z.v++; z.interactLabel = null; const k = S.dungeon.objects.indexOf(z); k >= 0 && S.dungeon.objects.splice(k, 1);
+      __RM.play(S, "ci-valvula", .9); gl.setTint(0x7dffa0); S.cameraSys?.shake?.(.003, 260); for (let q = 0; q < 7; q++) S.time.delayedCall(q * 110, () => __icPuff(S, x + (Math.random() - .5) * 40, y - 50, 1.1));
+      lp[Z.v - 1]?.setFillStyle(0x7dffa0); __MS.banner(S, Z.v < 3 ? L3(`VÁLVULA ABERTA: ${Z.v}/3`, `VALVE OPEN: ${Z.v}/3`) : L3("PRESSÃO TOTAL! O PORTÃO DA FUNDIÇÃO SE ABRE", "FULL PRESSURE! THE FOUNDRY GATE OPENS"), Z.v < 3 ? "#ffcf9a" : "#ffe9a8"); Z.v >= 3 && S.time.delayedCall(900, () => __icGate(S)) }) });
+  S.events.once("shutdown", () => { S.__ic = null; S.__icExit = 0 });
+  if (done) S.time.delayedCall(100, () => __icGate(S, !0));
+  S.cameras.main.fadeIn?.(900, 0, 0, 0);
+  S.time.delayedCall(5200, () => S.__ic && !Z.v && !done && __MS.banner(S, L3("ABRA AS 3 VÁLVULAS DE VAPOR PARA CHEGAR À FUNDIÇÃO", "OPEN THE 3 STEAM VALVES TO REACH THE FOUNDRY"), "#ffcf9a"));
+}
+function __icUse(S, x, y, label, fn) { const z = S.add.zone(x, y, 50, 40); z.interactLabel = label; z.hintUp = 44; z.interact = () => { if (S.uiOpen || S.player?.dead) return; fn(z) }; S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) }); return z }
+function __icGate(S, quieto) {
+  const Z = S.__ic, g = Z?.gate; if (!g || g.ab) return; g.ab = !0; g.zs?.body && (g.zs.body.enable = !1); g.lp.forEach(o => o.setFillStyle(0x7dffa0));
+  if (!quieto) { __RM.play(S, "ci-portao", .9); S.cameraSys?.shake?.(.005, 900) }
+  S.tweens.add({ targets: g.a, scaleX: .16, x: g.a.x - 42, duration: quieto ? 1 : 1500, ease: "Quad.easeInOut" }); S.tweens.add({ targets: g.b, scaleX: .16, x: g.b.x + 42, duration: quieto ? 1 : 1500, ease: "Quad.easeInOut" });
+}
+function __icPuff(S, x, y, k = 1, esc) {
+  const n = "vap" + (Math.random() * 4 | 0), f = S.add.image(x, y, "ci-p" + __IC.pg[n], n).setDepth(y + 60).setAlpha(0).setScale(.12 * k); esc && f.setTint(0x8a7a78);
+  S.tweens.add({ targets: f, x: x + 10 + Math.random() * 22, y: y - 46 - Math.random() * 30, scale: .62 * k, duration: 2100, ease: "Sine.easeOut" }); S.tweens.add({ targets: f, alpha: { from: esc ? .5 : .62, to: 0 }, duration: 2100, ease: "Sine.easeIn", onComplete: () => f.destroy() });
+}
+/* luzes: lampiões, janelas acesas e metal derretido furam a escuridão */
+function __icLuz(S) {
+  const L = S.__lz, Z = S.__ic; if (!L || !Z || Z.lz) return; Z.lz = 1; const glow = c => S.add.image(0, 0, "lz-glow").setBlendMode(j.BlendModes.ADD).setTint(c).setDepth(8994).setVisible(!1);
+  const P = __IC.luz.map(([x, y, r, c]) => ({ x, y, r, c, ph: Math.random() * 6.28, g: glow(c) })), J = __IC.jan.map(([x, y]) => ({ x: x + 12, y: y + 16, r: 54, c: 0xffb860, ph: x, g: glow(0xffb860) }));
+  L.extra = (hole, out, v) => { const t = S.time.now;
+    for (const p of P) { const on = p.x > v.x - p.r && p.x < v.right + p.r && p.y > v.y - p.r && p.y < v.bottom + p.r; p.g.setVisible(on); if (!on) continue; const f = 1 + Math.sin(t * .009 + p.ph) * .04 + Math.sin(t * .027 + p.ph * 2) * .03; hole(p.x, p.y + 26, p.r * f, .92); p.g.setPosition(p.x, p.y).setScale(p.r * 1.1 / 64 * f).setAlpha(.34 * f) }
+    for (const p of J) { const on = p.x > v.x - 60 && p.x < v.right + 60 && p.y > v.y - 60 && p.y < v.bottom + 60; p.g.setVisible(on); if (on) { hole(p.x, p.y + 10, p.r, .6); p.g.setPosition(p.x, p.y).setScale(1.1).setAlpha(.3) } } };
+}
+/* ── 4. chefe ── */
+try { __BEL.IRON_GOLEM = "fire" } catch (e) {}
+function __icBoss(S) {
+  const Z = S.__ic; if (!Z || Z.boss || Z.done) return; const r = __IC.rooms.fundicao.rect, wx = (r.x + 18) * 32, wy = (r.y + 8) * 32, L3 = __ID.L; Z.boss = 1;
+  __MS.banner(S, L3("GRANDE FUNDIÇÃO", "GREAT FOUNDRY"), "#ffb070"); __RM.play(S, "ci-golem", 1); S.cameraSys?.shake?.(.005, 700);
+  /* o portão fecha atrás do herói durante a luta */
+  const g = Z.gate; S.tweens.killTweensOf([g.a, g.b]); g.a.setX(__ID.GATE.x - 48); g.b.setX(__ID.GATE.x + 48); S.tweens.add({ targets: [g.a, g.b], scaleX: 1, duration: 500 }); g.zs?.body && (g.zs.body.enable = !0);
+  S.time.delayedCall(900, () => { if (!S.scene.isActive() || !S.__ic) return;
+    const lv = S.levelId; S.levelId = "rio"; let b; try { b = S.spawnBoss("IRON_GOLEM", wx, wy, {}) } finally { S.levelId = lv }
+    Z.boss = b; try { if (b.maxHp) { b.maxHp = Math.round(b.maxHp * 1.25); b.hp = b.maxHp; S.game.events.emit("boss:hp", b.hp, b.maxHp, b.phase || 1) } } catch (e) {}
+    b.arenaBounds = { x1: (r.x + 4) * 32, y1: (r.y + 4) * 32, x2: (r.x + r.w - 4) * 32, y2: (r.y + r.h - 2) * 32 };
+    S.audioRef?.bossEntrance?.("boss-ambience"); S.game.events.emit("boss:spawned", b.data_.name, b.data_.subtitle); S.game.events.emit("boss:hp", b.hp, b.maxHp, b.phase || 1);
+    const on = bb => { if (bb?.typeKey !== "IRON_GOLEM") return; S.game.events.off("boss:defeated", on); __icWin(S, wx, wy + 40) };
+    S.game.events.on("boss:defeated", on); S.events.once("shutdown", () => S.game.events.off("boss:defeated", on)) });
+}
+function __icMeia(S, Z) { const b = Z.boss; if (Z.meia || !b?.maxHp || b.dead || b.hp > b.maxHp * .5) return; Z.meia = 1; __MS.banner(S, __ID.L("O GOLEM CHAMA AS CAVEIRAS!", "THE GOLEM CALLS THE SKULLS!"), "#ff9a60");
+  const r = __IC.rooms.fundicao.rect; [[7, 7], [29, 7], [18, 17]].forEach(([c, l], i) => S.time.delayedCall(250 * i, () => { if (!S.__ic || b.dead) return; __icPuff(S, (r.x + c) * 32, (r.y + l) * 32, 1.6); try { const e = S.spawnEnemy("MECH_SKULL", r.x + c, r.y + l, { eliteRoll: !1 }); if (e) { e.__summon = 1; (Z.inv ??= []).push(e) } } catch (e) { console.warn("[industrial] invocação", e) } })) }
+function __icWin(S, wx, wy) {
+  const Z = S.__ic; if (!Z || Z.done) return; Z.done = 1; __ID.setDone(S); S.requestSave?.(100); const L3 = __ID.L;
+  for (const e of Z.inv || []) try { e?.active && !e.dead && (e.takeDamage ? e.takeDamage(9999) : e.destroy()) } catch (x) {}
+  Z.gate.ab = !1; S.time.delayedCall(1200, () => S.__ic && __icGate(S));
+  const portal = () => { if (!S.scene.isActive() || !S.__ic) return;
+    __MS.banner(S, L3("A FORNALHA SE APAGA… UM PORTAL SE ABRE", "THE FURNACE GOES OUT… A PORTAL OPENS"), "#ffe9a8");
+    try { __PP.make(S, wx, wy + 30, "w", 1.25, 0xffc890, wy + 30) } catch (e) {}
+    S.effects?.shockwaveRing?.(wx, wy + 20, 140); S.cameraSys?.shake?.(.006, 400);
+    __icUse(S, wx, wy + 18, L3("Voltar à floresta", "Return to the forest"), () => { if (S.__icExit) return; S.__icExit = 1; S.game.events.emit("ui:banner", L3("RETORNANDO À FLORESTA...", "RETURNING TO THE FOREST..."), "#c9a0ff"); S.time.delayedCall(900, () => { S.__icExit = 0; S.scene.isActive() && __goLevel(S, "forest", { hubReturn: !0, fromLevel: "industrial" }) }) }) };
+  S.time.delayedCall(2400, () => { if (!S.scene.isActive() || !S.__ic) return; let has = !1; try { has = !!__petSt(S).own?.caveira } catch (e) {} if (has) return portal();
+    const x = wx, y = wy + 14, s = S.add.sprite(x, y - 26, "enemy-caveira-mecanica", 8).setScale(.26).setDepth(y + 2), gl = S.add.image(x, y - 22, "light").setScale(.8).setBlendMode(j.BlendModes.ADD).setTint(0xffa050).setAlpha(.6).setDepth(y + 1); try { s.play("enemy-caveira-mecanica-idle", !0) } catch (e) {}
+    S.tweens.add({ targets: s, y: y - 34, duration: 1200, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }); S.tweens.add({ targets: gl, alpha: .25, scale: 1.05, duration: 1300, yoyo: !0, repeat: -1 }); S.effects?.shockwaveRing?.(x, y, 90);
+    __MS.banner(S, L3("UMA CAVEIRINHA SAI DO PEITO DO GOLEM E TE OBSERVA", "A TINY SKULL FLOATS OUT OF THE GOLEM AND WATCHES YOU"), "#ffc890");
+    const z = __icUse(S, x, y - 4, L3("Adotar a Caveirinha", "Adopt the little skull"), () => { if (z.__got) return; z.__got = 1; try { const ps = __petSt(S); ps.own ??= {}; ps.mis ??= {}; ps.own.caveira = 1; ps.mis.caveira ??= 0; ps.act = "caveira"; __petSave(S, ps) } catch (e) { console.warn("[industrial] pet", e) }
+      S.effects?.burstTinted?.(x, y - 20, 0xffa050, 22); S.effects?.shockwaveRing?.(x, y - 10, 120); S.game.audioEngine?.sfx?.("sfx-portal"); s.destroy(); gl.destroy(); const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1);
+      __MS.banner(S, L3("FAGULHA, A CAVEIRINHA MECÂNICA, AGORA TE ACOMPANHA!", "FAGULHA, THE LITTLE MECHANICAL SKULL, NOW FOLLOWS YOU!"), "#ffe9a8"); try { window.__dgPets?.swap?.(S) } catch (e) {} S.requestSave?.(100); S.time.delayedCall(2600, portal) }); });
+}
+/* ── 5. ganchos da cena ── */
+{ const C0 = Sd.prototype.create;
+  Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { if (this.level?.id === "industrial") __icSetup(this); else if (this.level?.id === "forest") __icForest(this) } catch (e) { console.warn("[industrial] create", e) }
+    return r } }
+{ const U0 = Sd.prototype.update;
+  Sd.prototype.update = function (t, dt) { const r = U0.apply(this, arguments);
+    try { const Z = this.__ic; if (Z && this.level?.id === "industrial") { const p = this.player, v = this.cameras.main.worldView, k = Math.min(1, dt * .01);
+        for (const q of Z.gira) q.im.rotation += q.v * dt * .001;
+        for (const q of Z.vap) { q.t -= dt; if (q.t <= 0) { q.t = (q.k ? 1500 : 2400) + Math.random() * 2600; if (q.x > v.x - 60 && q.x < v.right + 60 && q.y > v.y - 20 && q.y < v.bottom + 90) { __icPuff(this, q.x, q.y, q.k ? .7 : 1, q.k); q.k || this.time.delayedCall(260, () => this.__ic && __icPuff(this, q.x + 4, q.y, .8)) } } }
+        if (p && !p.dead) {
+          for (const f of Z.fade) { const at = p.x > f.x0 && p.x < f.x1 && p.y > f.y0 + 20 && p.y < f.y1; if (at || f.im.alpha < 1) f.im.alpha += ((at ? .38 : 1) - f.im.alpha) * k }
+          const b = __IC.rooms.fundicao.rect; if (!Z.boss && !Z.done && !this.uiOpen && p.y < (b.y + b.h - 3) * 32 && p.x > b.x * 32 && p.x < (b.x + b.w) * 32) { if (!__ID.done(this) || this.__rv) __icBoss(this); else Z.boss = 1 }
+          Z.boss?.maxHp && __icMeia(this, Z);
+          /* dirigível cruzando o céu, com sombra no chão */
+          const luta = Z.boss && !Z.done || this.enemies?.getChildren?.().some(e => e.active && !e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 340);
+          if (luta && !Z.dir) Z.dirT = Math.max(Z.dirT, t + 2500);
+          if (!Z.dir && t > Z.dirT) { const d = Math.random() < .5 ? 1 : -1, n = ["dirigN", "dirigV"][Math.random() * 2 | 0], y = v.centerY - 60 - Math.random() * 90, im = this.add.image(d > 0 ? v.x - 260 : v.right + 260, y, "ci-p" + __IC.pg[n], n).setDepth(8900).setAlpha(.96).setFlipX(d > 0), sh = this.add.ellipse(im.x, y + 190, im.width * .8, 46, 0x000000, .24).setDepth(8890); Z.dir = { im, sh, d, y } }
+          if (Z.dir) { const q = Z.dir; q.im.x += q.d * dt * .055; q.im.y = q.y + Math.sin(t * .0012) * 6; q.sh.x = q.im.x; const perto = luta || Math.abs(q.im.x - p.x) < q.im.width * .6 && Math.abs(q.im.y - p.y) < 130; q.im.alpha += ((perto ? (luta ? .12 : .3) : .96) - q.im.alpha) * k; if (q.d > 0 ? q.im.x > v.right + 420 : q.im.x < v.x - 420) { q.im.destroy(); q.sh.destroy(); Z.dir = null; Z.dirT = t + 16000 + Math.random() * 18000 } } } } } catch (e) {}
+    return r } }
+/* ── 6. Coração da Floresta: portal no Jardim Escondido, acima do da Mansão ── */
+function __icForest(S) {
+  if (S.__icPortal) return; S.__icPortal = 1; const L3 = __ID.L, px = 67.4 * 32, py = 12.7 * 32; let o = null; try { o = __PP.make(S, px, py, "w", 1.05, 0xffa860, py) } catch (e) {}
+  /* a árvore luminosa que ficava aqui vai para o lado (a posição na fase não muda: é ela que impede o lago sorteado de nascer no jardim) */
+  try { const T = S.children.list.find(q => q.texture?.key === "fp-lumi4" && Math.abs(q.x - 2160) < 40 && Math.abs(q.y - 400) < 60); if (T) { const x0 = T.x, y0 = T.y; T.setPosition(x0 - 118, y0 - 26); T.depth > 10 && T.setDepth(T.depth - 26);
+    for (const c of S.dungeon?.solids?.getChildren?.() || []) if (c.body && Math.abs(c.body.center.x - x0) < 26 && Math.abs(c.body.center.y - y0) < 30 && c.body.width < 60) { c.setPosition(c.x - 118, c.y - 26); c.body.reset ? c.body.reset(c.x, c.y) : c.body.updateFromGameObject?.() } } } catch (e) {}
+  const gl = S.add.image(px, py - 34, "light").setScale(.5).setBlendMode(j.BlendModes.ADD).setTint(0xff9a40).setAlpha(.4).setDepth(py - 1); S.tweens.add({ targets: gl, alpha: .18, scale: .6, duration: 1500, yoyo: !0, repeat: -1 }); S.lighting?.addLight?.({ x: px, y: py - 30, radius: 130, flicker: .15, color: 0xff9a40 });
+  const z = S.add.zone(px, py - 6, 46, 46), sealed = __ID.done(S); z.interactLabel = sealed ? L3("Portal selado (concluído)", "Portal sealed (completed)") : L3("Entrar: Industrial City", "Enter: Industrial City");
+  if (sealed) try { o?.s?.anims?.pause?.(); o?.ov?.anims?.pause?.(); o?.s?.setTint?.(0x5a5a68); o?.ov?.setAlpha?.(0); gl.setAlpha(.08); S.tweens.killTweensOf(gl) } catch (e) {}
+  z.interact = () => { if (S.uiOpen || S.transitioning || S.__icGo) return; if (sealed) { try { S.effects.floatText(px, py - 40, L3("Selado — já concluído", "Sealed — already completed"), "#c9a24a") } catch (e) {} return }
+    S.__icGo = 1; S.game.audioEngine?.stinger?.("portal"); const go = () => { S.__icGo = 0; __goLevel(S, "industrial", {}) }; S.cameraSys?.fadeOut?.(600, go) || go() };
+  S.dungeon.objects.push(z); S.events.once("shutdown", () => { S.__icPortal = 0; const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
+}
+{ const RT = __hubReturnTalk; __hubReturnTalk = function (S, from) {
+    if (from === "industrial") { if (!S.__guard || S.__guard.intro) return; __gSay(S, [__WQ.G(__ID.L("O barulho das engrenagens parou… Aquela cidade trabalhava sem descanso para um senhor que não tinha coração. Agora ela pode dormir.", "The noise of the gears has stopped… That city toiled without rest for a master with no heart. Now it can sleep."), "smile")]); return }
+    return RT.apply(this, arguments) } }
+/* derrota: volta à floresta · save lá dentro continua na floresta · concluída: a Guardiã reabre */
+{ const G0 = Vd.prototype.onGameOver; Vd.prototype.onGameOver = function () { const g = this.scene.get("Game");
+    if (g?.levelId === "industrial" && !__HUBD.includes("industrial")) { __HUBD.push("industrial"); try { return G0.apply(this, arguments) } finally { const i = __HUBD.indexOf("industrial"); i >= 0 && __HUBD.splice(i, 1) } }
+    return G0.apply(this, arguments) } }
+{ const N1 = Dn; Dn = function () { const r = N1.apply(this, arguments); try { const c = r?.data?.campaign; if (c && c.levelId === "industrial") { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
+{ const PD = __isPortalDone; __isPortalDone = function (S, id) { if (id === "industrial") return __ID.done(S); return PD.apply(this, arguments) } }
+{ const RM = __revisitMenu; __revisitMenu = function (S) { if (S && !__HUBD.includes("industrial") && __ID.done(S)) { __HUBD.push("industrial"); try { return RM.apply(this, arguments) } finally { const i = __HUBD.indexOf("industrial"); i >= 0 && __HUBD.splice(i, 1) } } return RM.apply(this, arguments) } }
+try { window.__icDbg = { ID: __ID, boss: __icBoss, win: __icWin, gate: __icGate } } catch (e) {}
+/*__INDUSTRIAL__*/

@@ -19,7 +19,7 @@
   const go0 = Vd.prototype.onGameOver;
   /* p216.394: na campanha, a tela de derrota oferece "VOLTAR À FLORESTA" também na Maré (Cthulhu) e nas fases de missão, e perde o
      "TENTAR NOVAMENTE", que na verdade mandava para a seleção de herói (só fica se não houver save nem floresta para voltar). */
-  const FOR = ["rio2", "mansao", "templo", "cripta", "bruxa", "navio"];
+  const FOR = ["rio2", "mansao", "templo", "cripta", "bruxa", "navio", "industrial"];
   Vd.prototype.onGameOver = function () {
     clearUi(this);
     const g = this.scene.get("Game"), R = this.result, id = g?.levelId;
