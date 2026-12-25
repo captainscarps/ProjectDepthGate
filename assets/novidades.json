@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.403",
+   "data": "25/12/2026",
+   "titulo": "Portal da Industrial City mais visível",
+   "linhas": [
+    "O portal novo do Jardim Escondido agora brilha forte: a árvore luminosa que ficava em cima dele foi para o lado."
+   ]
+  },
+  {
    "v": "p216.402",
    "data": "25/12/2026",
    "titulo": "Industrial City: um portal novo no Jardim Escondido",

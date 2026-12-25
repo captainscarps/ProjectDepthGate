@@ -39143,10 +39143,15 @@ function __icWin(S, wx, wy) {
     return r } }
 /* ── 6. Coração da Floresta: portal no Jardim Escondido, acima do da Mansão ── */
 function __icForest(S) {
-  if (S.__icPortal) return; S.__icPortal = 1; const L3 = __ID.L, px = 67.4 * 32, py = 12.7 * 32; let o = null; try { o = __PP.make(S, px, py, "w", 1.05, 0xffa860, py) } catch (e) {}
+  if (S.__icPortal) return; S.__icPortal = 1; const L3 = __ID.L, px = 67.4 * 32, py = 12.7 * 32; let o = null;
   /* a árvore luminosa que ficava aqui vai para o lado (a posição na fase não muda: é ela que impede o lago sorteado de nascer no jardim) */
-  try { const T = S.children.list.find(q => q.texture?.key === "fp-lumi4" && Math.abs(q.x - 2160) < 40 && Math.abs(q.y - 400) < 60); if (T) { const x0 = T.x, y0 = T.y; T.setPosition(x0 - 118, y0 - 26); T.depth > 10 && T.setDepth(T.depth - 26);
-    for (const c of S.dungeon?.solids?.getChildren?.() || []) if (c.body && Math.abs(c.body.center.x - x0) < 26 && Math.abs(c.body.center.y - y0) < 30 && c.body.width < 60) { c.setPosition(c.x - 118, c.y - 26); c.body.reset ? c.body.reset(c.x, c.y) : c.body.updateFromGameObject?.() } } } catch (e) {}
+  try { const T = S.children.list.find(q => q.texture?.key === "fp-lumi4" && Math.abs(q.x - 2160) < 40 && Math.abs(q.y - 400) < 60); if (T) { const x0 = T.x, y0 = T.y, DX = -118, DY = -26, perto = q => q && Math.abs(q.x - x0) < 40 && Math.abs(q.y - y0) < 70;
+    const leva = q => { q.x += DX; q.y += DY; q.body?.reset && q.body.reset(q.x, q.y) };
+    for (const c of S.dungeon?.solids?.getChildren?.() || []) c !== T && c.body && perto(c) && c.body.width < 60 && leva(c);
+    for (const v of Object.values(S.lighting || {})) Array.isArray(v) && v.forEach(q => { const l = q && typeof q === "object" && !q.scene ? q : null; l && typeof l.x === "number" && perto(l) && (l.x += DX, l.y += DY); for (const g of l ? Object.values(l) : []) g?.scene && g !== S && g.setPosition && perto(g) && g.setPosition(g.x + DX, g.y + DY) });
+    for (const q of S.children.list) q !== T && q.texture?.key === "light" && perto(q) && q.setPosition(q.x + DX, q.y + DY);
+    leva(T); T.depth > 10 && T.setDepth(T.depth + DY) } } catch (e) { console.warn("[industrial] árvore", e) }
+  try { o = __PP.make(S, px, py, "w", 1.05, 0xffa860, py) } catch (e) {}
   const gl = S.add.image(px, py - 34, "light").setScale(.5).setBlendMode(j.BlendModes.ADD).setTint(0xff9a40).setAlpha(.4).setDepth(py - 1); S.tweens.add({ targets: gl, alpha: .18, scale: .6, duration: 1500, yoyo: !0, repeat: -1 }); S.lighting?.addLight?.({ x: px, y: py - 30, radius: 130, flicker: .15, color: 0xff9a40 });
   const z = S.add.zone(px, py - 6, 46, 46), sealed = __ID.done(S); z.interactLabel = sealed ? L3("Portal selado (concluído)", "Portal sealed (completed)") : L3("Entrar: Industrial City", "Enter: Industrial City");
   if (sealed) try { o?.s?.anims?.pause?.(); o?.ov?.anims?.pause?.(); o?.s?.setTint?.(0x5a5a68); o?.ov?.setAlpha?.(0); gl.setAlpha(.08); S.tweens.killTweensOf(gl) } catch (e) {}

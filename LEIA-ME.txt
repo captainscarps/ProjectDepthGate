@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.402 · cache ded-web-v6.52.0-industrial)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.403 · cache ded-web-v6.52.1-industrial)
+
+P216.403 — Portal da Industrial City mais nítido
+- A árvore luminosa do Jardim Escondido vai para o lado junto com a luz dela, que desbotava o portal (industrial.js, __icForest).
 
 P216.402 — Industrial City: fase nova, Caveira Mecânica e o Golem de Ferro na campanha
 - Portal no Jardim Escondido, acima do da Mansão. Fase "industrial" (scripts/source/industrial.js; dados em industrial-data.js), 120x104 blocos, sete
