@@ -4,7 +4,7 @@
    Agora a escala sai da altura VISÍVEL do desenho (pixels opacos do 1º quadro): adultos ≈ 46 px (altura da Guardiã e
    do herói), criança ≈ 34 px. Vale para todos os NPCs criados por __qNpc (Bispo, Freira, Menino, Carcereiro, Gaspar,
    Alline…) e para os moradores do Refúgio. */
-const __NPC_H = { bispo: 47, freira: 45, menino: 34, carcereiro: 47, gaspar: 46, alline: 44, paje: 46 };
+const __NPC_H = { bispo: 47, freira: 45, menino: 34, carcereiro: 47, gaspar: 46, alline: 44, paje: 46, ziel: 47, esposa: 44.5 };
 const __npcVis = {};
 function __npcVisH(scene, key, fr = 0) {
   if (__npcVis[key] != null) return __npcVis[key];

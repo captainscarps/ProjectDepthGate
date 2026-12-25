@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.399",
+   "data": "24/12/2026",
+   "titulo": "O Ziel chegou, e a esposa dele também",
+   "linhas": [
+    "O dono da Fazenda do Ziel agora está lá, na frente do celeiro, com a esposa na porta de casa. Fale com os dois: cada um tem o seu jeito e muita história para contar.",
+    "O Ziel também atende você quando for adotar um companheiro nos cercados.",
+    "A fazenda ganhou uma casa de verdade, com janelas acesas, flores e fumaça na chaminé, separada do celeiro por um caminho até a horta."
+   ]
+  },
+  {
    "v": "p216.398",
    "data": "24/12/2026",
    "titulo": "Fazenda do Ziel",

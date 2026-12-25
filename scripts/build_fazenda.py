@@ -90,17 +90,39 @@ def toras(w, h):                                                       # parede 
     strip = np.concatenate([row, row[:, ::-1]], 1); full = np.tile(strip, (h // row.shape[0] + 1, w // strip.shape[1] + 1, 1))[:h, :w]; o.paste(Image.fromarray(full))
     e = np.array(LOG.crop((144, 345, 168, 390))); e2 = np.array(LOG.crop((264, 345, 288, 390)))
     o.paste(Image.fromarray(np.tile(e, (h // 45 + 1, 1, 1))[:h]), (0, 0)); o.paste(Image.fromarray(np.tile(e2, (h // 45 + 1, 1, 1))[:h]), (w - 24, 0)); return o
-def predio(rx0, ry0, rx1, ry1, wh, doorn, vig, win=True):              # telhado (recorte do pacote) sobre parede de toras
+def predio(rx0, ry0, rx1, ry1, wh, doorn, vig, win=True, casa=False):              # telhado (recorte do pacote) sobre parede de toras
     roof = TS.crop((rx0, ry0, rx1, ry1)); ra = np.array(roof); w, h = roof.size; sol = ra[..., 3] > 200; ra2 = ra.copy(); ra2[~sol] = 0
     bw = w - 42; x0 = 21; top = int(np.nonzero(sol[:, w // 2])[0].max()); o = Image.new("RGBA", (w, h + wh)); wall = toras(bw, h + wh - top)
     wa = np.array(wall); yy, xx = np.mgrid[0:wa.shape[0], 0:bw]; low = np.array([np.nonzero(sol[:, x])[0].max() if sol[:, x].any() else h for x in range(w)]); wa[yy + top < low[x0:x0 + bw][None, :] - 6] = 0
     sh = (yy + top < low[x0:x0 + bw][None, :] + 16); wa[..., :3][sh] = wa[..., :3][sh] * .6                              # sombra do beiral
     o.alpha_composite(Image.fromarray(wa), (x0, top))
+    if casa: return grade(fachada(o, ra2, w, h + wh))
     cx, by = w // 2, h + wh; d = ch("!$Gate_Farm.png").crop((0, 0, 144, 144)); d = trim(d); o.alpha_composite(d, (cx - d.width // 2, by - d.height))
     if win: a = cv(34, 30); fil(a, 0, 0, 34, 30, OUTL); fil(a, 2, 2, 30, 26, LT); fil(a, 5, 5, 24, 20, (24, 18, 30)); fil(a, 16, 5, 2, 20, MD); o.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype("uint8")), (cx - 17, by - d.height - 44))
     f = P["feno"]; win and o.alpha_composite(f.crop((6, 4, 34, 18)), (cx - 14, by - d.height - 30))
     o.alpha_composite(Image.fromarray(ra2), (0, 0)); return grade(o)
-P["celeiro"] = trim(predio(402, 238, 654, 460, 62, 0, 0)); P["estabulo"] = trim(predio(402, 0, 654, 224, 44, 0, 0, False))
+def fachada(o, ra2, w, by):                                           # casa do Ziel: porta com degrau, duas janelas acesas com venezianas e floreiras, óculo no frontão e chaminé de pedra
+    cx = w // 2; I = lambda a: Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
+    a = cv(46, 66); fil(a, 0, 0, 46, 66, OUTL); fil(a, 1, 1, 44, 65, LT); fil(a, 1, 1, 44, 2, HI); fil(a, 5, 6, 36, 60, OUTL); a[7:, 6:40] = prancha(34, 59, 4, np.array((112, 74, 48.)), 8)
+    fil(a, 6, 16, 34, 4, (70, 72, 78)); fil(a, 6, 48, 34, 4, (70, 72, 78)); fil(a, 6, 16, 34, 1, (112, 114, 120)); fil(a, 6, 48, 34, 1, (112, 114, 120)); fil(a, 33, 34, 4, 5, (196, 164, 90)); fil(a, 34, 35, 2, 2, (240, 214, 140))
+    o.alpha_composite(I(a), (cx - 23, by - 66)); a = cv(60, 7); fil(a, 0, 0, 60, 7, OUTL); fil(a, 1, 1, 58, 3, (150, 148, 142)); fil(a, 1, 4, 58, 2, (112, 112, 112)); o.alpha_composite(I(a), (cx - 30, by - 6))
+    for sx in (cx - 66, cx + 66):
+        a = cv(58, 56); fil(a, 11, 0, 36, 36, OUTL); fil(a, 12, 1, 34, 34, LT); fil(a, 15, 4, 28, 28, (70, 44, 30)); fil(a, 16, 5, 26, 26, (244, 196, 104)); fil(a, 16, 5, 26, 9, (252, 222, 146)); fil(a, 16, 24, 26, 7, (222, 160, 78)); fil(a, 28, 4, 2, 28, MD); fil(a, 15, 17, 28, 2, MD)
+        for x in (0, 48): fil(a, x, 1, 10, 34, OUTL); fil(a, x + 1, 2, 8, 32, (70, 104, 96)); [fil(a, x + 1, y, 8, 1, (50, 78, 74)) for y in range(4, 34, 4)]; fil(a, x + 1, 2, 1, 32, (98, 136, 124))
+        fil(a, 7, 38, 44, 12, OUTL); fil(a, 8, 39, 42, 10, MD * 1.1); fil(a, 8, 39, 42, 2, HI)
+        q = np.random.RandomState(int(sx)); [fil(a, x, 34 + q.randint(3), 4, 5, ((58, 116, 76), (76, 138, 86))[q.randint(2)]) for x in range(8, 48, 3)]
+        for x in range(9, 48, 5): c_ = ((214, 70, 74), (240, 200, 96), (226, 128, 160))[q.randint(3)]; y = 32 + q.randint(5); fil(a, x, y, 4, 4, c_); fil(a, x + 1, y + 1, 1, 1, (255, 240, 190))
+        o.alpha_composite(I(a), (sx - 29, by - 66))
+    a = cv(26, 26); yy, xx = np.mgrid[0:26, 0:26]; d = np.hypot(xx - 12.5, yy - 12.5); a[d < 13] = [*OUTL, 255]; a[d < 12] = [*LT, 255]; a[d < 9] = [*OUTL, 255]; a[d < 8] = [246, 204, 116, 255]; a[12:14, 5:21] = [*MD, 255]; a[5:21, 12:14] = [*MD, 255]; o.alpha_composite(I(a), (cx - 13, by - 116))
+    o.alpha_composite(Image.fromarray(ra2), (0, 0))
+    a = cv(30, 62); fil(a, 0, 0, 30, 62, (38, 38, 44)); q = np.random.RandomState(8)                                      # chaminé saindo da água direita do telhado
+    for j, y in enumerate(range(8, 62, 8)):
+        x = 1 - (j % 2) * 5
+        while x < 29: w_ = q.randint(8, 12); b_ = np.array((118, 126, 126.)) * (.86 + q.rand() * .24) * (1 if x < 16 else .8); x0_, x1_ = max(1, x), min(29, x + w_ - 1); x1_ > x0_ and (fil(a, x0_, y, x1_ - x0_, 7, b_, j), fil(a, x0_, y, x1_ - x0_, 1, b_ * 1.2, j)); x += w_
+    fil(a, 0, 0, 30, 8, (38, 38, 44)); fil(a, 1, 1, 28, 5, (146, 154, 152)); fil(a, 7, 2, 16, 3, (24, 22, 28))
+    for x in range(30): y = 50 + x // 3 - 4; a[min(61, y + 8):, x] = 0
+    o.alpha_composite(I(a), (cx + 46, 44)); return o
+P["celeiro"] = trim(predio(402, 238, 654, 460, 62, 0, 0)); P["casa"] = trim(predio(402, 0, 654, 224, 58, 0, 0, False, True))
 # ── viveiro: estufa de ferro e vidro, com base de tábuas (ambiente controlado para as aves) ──
 VW, VD, VH = 372, 132, 104
 FE, FL, FD = np.array((46, 66, 66.)), np.array((92, 124, 118.)), np.array((28, 38, 42.))
@@ -146,14 +168,14 @@ P["letreiro"] = letreiro()
 # ═════════ planta da fazenda (px da sala) ═════════
 ROAD = 704; PENS = {"vaca": (96, 800, 560, 1004), "porco": (96, 1084, 560, 1262), "cao": (640, 800, 932, 1004), "lobo": (640, 1084, 932, 1262), "gato": (1028, 800, 1320, 1004), "rato": (1028, 1084, 1320, 1262), "galinha": (1416, 800, 1844, 1262)}
 VIV = (1196, 640)                                                        # canto esquerdo e base do viveiro
-PLACE = [("celeiro", 880, 520), ("estabulo", 1064, 494), ("monte", 1086, 590), ("feno", 1004, 612), ("carroca", 700, 590), ("barris", 996, 548), ("espantalho", 1464, 330), ("feno2", 762, 590),
+PLACE = [("casa", 664, 514), ("celeiro", 974, 520), ("monte", 1094, 604), ("feno", 1004, 622), ("carroca", 826, 640), ("barris", 868, 552), ("espantalho", 1464, 330), ("feno2", 884, 640),
   ("canil", 706, 902), ("canil", 850, 896), ("toca", 730, 1192), ("casagato", 1086, 912), ("casagato", 1262, 896), ("ratos", 1110, 1168), ("ratos", 1246, 1182),
   ("cocho-f", 200, 854), ("cocho-a", 330, 854), ("cocho-v", 420, 1136), ("cocho-a", 180, 1136), ("galinheiro", 1500, 1000), ("feno", 1590, 900), ("feno2", 1770, 960), ("cocho-f", 1744, 870), ("monte2", 1470, 1200),
   ("poleiro", VIV[0] + 84, VIV[1] - 44), ("banho", VIV[0] + 322, VIV[1] - 38), ("poleiro", VIV[0] + 300, VIV[1] - 94), ("espantalho", 652, 372), ("barris", 470, 566), ("monte2", 420, 560),
   # pomar atrás do celeiro, árvores de sombra, pedras, troncos e moitas
-  ("maca", 560, 180), ("maca2", 672, 150), ("maca", 1040, 170), ("maca2", 960, 130), ("maca", 800, 130), ("arvore", 110, 230), ("arvore2", 74, 400), ("arvore", 170, 500), ("arvore2", 500, 960), ("arvore", 1790, 1226), ("arvore2", 60, 1230), ("arvore2", 600, 1290), ("arvore", 1370, 1294),
+  ("maca", 508, 150), ("maca2", 402, 104), ("maca", 1050, 196), ("maca2", 1042, 104), ("maca", 262, 96), ("arvore", 110, 230), ("arvore2", 74, 400), ("arvore", 170, 500), ("arvore2", 500, 960), ("arvore", 1790, 1226), ("arvore2", 60, 1230), ("arvore2", 600, 1290), ("arvore", 1370, 1294),
   ("machado", 1168, 672), ("toco", 468, 230), ("tronco", 220, 966), ("tronco2", 1470, 1100), ("rocha", 56, 690), ("rocha2", 500, 650), ("rocha3", 900, 976), ("rocha", 1290, 1240), ("rocha2", 62, 1056), ("rocha3", 1700, 1236), ("rocha", 890, 1160),
-  ("arb", 610, 778), ("arb", 1006, 1066), ("arb", 1348, 784), ("arb", 1392, 1066), ("arb", 1180, 392), ("arb", 40, 900), ("arb", 1870, 540), ("arb", 380, 170), ("arb", 870, 160), ("arb", 1080, 96), ("arb", 758, 548), ("arb", 1284, 984), ("arb", 40, 580)]
+  ("arb", 610, 778), ("arb", 1006, 1066), ("arb", 1348, 784), ("arb", 1392, 1066), ("arb", 1180, 392), ("arb", 40, 900), ("arb", 1870, 540), ("arb", 336, 160), ("arb", 552, 560), ("arb", 1056, 268), ("arb", 1284, 984), ("arb", 40, 580)]
 MOI = (330, 540); ARCO = (1722, 652)
 
 # ───────── área andável ─────────
@@ -190,7 +212,7 @@ e = noise(H, W, 5, 11) * 2.6 + noise(H, W, 1.3, 12) * 1.2; e2 = noise(H, W, 24, 
 def pinta(f, tex, rim=.86):
     m = f + e > 0; img[m] = tex[m]; rr_ = m & (nd.distance_transform_edt(m) < 2.2); img[rr_] *= rim; return m
 nd_ = [seg([(2100, ROAD), (1700, ROAD + 4), (1300, ROAD - 4), (900, ROAD), (560, ROAD + 6), (150, ROAD)], 34), seg([(596, ROAD), (598, 1040), (592, 1230)], 24), seg([(980, ROAD), (978, 1040), (982, 1236)], 32), seg([(1368, ROAD), (1370, 1040), (1366, 1230)], 26),
-       seg([(120, 1044), (600, 1042), (980, 1040), (1370, 1044)], 24), ell(890, 612, 250, 92) + e2, ell(330, 596, 170, 66) + e2, seg([(1464, 330), (1466, 380), (1590, 392), (1604, 460), (1602, ROAD)], 20), box(VIV[0] + 140, 636, VIV[0] + 232, 700), seg([(330, 560), (330, ROAD)], 26)]
+       seg([(120, 1044), (600, 1042), (980, 1040), (1370, 1044)], 24), ell(890, 612, 250, 92) + e2, ell(330, 596, 170, 66) + e2, seg([(1464, 330), (1466, 380), (1590, 392), (1604, 460), (1602, ROAD)], 20), box(VIV[0] + 140, 636, VIV[0] + 232, 700), seg([(330, 560), (330, ROAD)], 26), seg([(664, 505), (664, ROAD)], 22), seg([(819, 640), (819, 520), (817, 400), (822, 268)], 17), seg([(610, 262), (1010, 266)], 13)]
 est = pinta(np.maximum.reduce(nd_), DT)
 x0, y0, x1, y1 = PENS["galinha"]; pinta(np.maximum(ell(1630, 1050, 190, 150) + e2, seg([(1630, ROAD), (1630, 1000)], 26)), DT)
 x0, y0, x1, y1 = PENS["vaca"]; pinta(ell(260, 868, 170, 30) + e2 * .6, DT); pinta(ell(1174, 926, 90, 30) + e2 * .5, DT); pinta(ell(790, 940, 96, 34) + e2 * .5, DT); pinta(ell(1180, 1215, 90, 28) + e2 * .5, DT); pinta(ell(820, 1206, 80, 32) + e2 * .5, DT)
@@ -216,11 +238,11 @@ def lavoura(im, x, y, cols, rows, st=48, nome=None, dens=1.):
 arada(1104, 100, 1440, 330); arada(1488, 100, 1824, 330)
 for x in range(1440, 1488, 48):
     for y in range(96, 336, 48): bake(RESTO.crop((0, 12, 48, 60)), x, y)
-P["muro2"] = Image.new("RGBA", (P["muro"].width * 2 - 2, P["muro"].height)); P["muro2"].paste(P["muro"]); P["muro2"].paste(P["muro"], (P["muro"].width - 2, 0)); objs.append(["muro2", 656, 252]); solids.append([562, 240, 190, 13])
+P["muro2"] = Image.new("RGBA", (P["muro"].width * 2 - 2, P["muro"].height)); P["muro2"].paste(P["muro"]); P["muro2"].paste(P["muro"], (P["muro"].width - 2, 0)); [(objs.append(["muro2", x, 90]), solids.append([x - 94, 78, 188, 13])) for x in (698, 888)]
 lavoura(TRIGO, 1104, 96, 7, 5); lavoura(TRIGO, 1488, 96, 7, 5)
 arada(1648, 424, 1840, 560); lavoura(MILHO, 1648, 424, 4, 3, nome="milho")
 arada(84, 566, 230, 650); lavoura(GIRA, 88, 584, 3, 1, nome="girassol")
-for i, (im, x, y, cc, rw) in enumerate([(ABOB, 560, 392, 4, 1), (REPO, 560, 440, 4, 1), (CENO, 560, 488, 4, 1), (UVA, 560, 262, 4, 1), (TOMA, 560, 314, 4, 1)]): lavoura(im, x, y, cc, rw, nome="uva" if im is UVA else None)
+for i, (im, x, y, cc, rw) in enumerate([(UVA, 604, 96, 8, 1), (TOMA, 604, 148, 4, 1), (ABOB, 796, 148, 4, 1), (REPO, 604, 200, 4, 1), (CENO, 796, 200, 4, 1)]): lavoura(im, x, y, cc, rw, nome="uva" if im is UVA else None)
 PLACE = [q for q in PLACE if not (q[0] == "espantalho" and q[1] == 652)]
 # ───────── cercas ─────────
 def hf(x0, x1, y, s=0, gap=None):
@@ -245,7 +267,7 @@ def somb(k, x, y, kx=.3, ky=.16, col=True):
     a = np.array(P[k]); m = cast(a, kx, ky, col); X, Y = int(ox + x - a.shape[1] / 2), int(oy + y - a.shape[0]); y1_, x1_ = min(H, Y + m.shape[0]), min(W, X + m.shape[1]); SM[max(0, Y):y1_, X:x1_] |= m[max(0, -Y):y1_ - Y, :x1_ - X]
 for k, x, y in objs: (k.startswith("cerca") or k == "muro2") and somb(k, x, y, .26, .2)
 for x, y0, y1, s in vs: SM[int(oy + y0 + 2):int(oy + y1 + 2), int(ox + x + 6):int(ox + x + 15)] = True
-for k, x, y in PLACE: somb(k, x, y, *((.16, .10) if k in ("celeiro",) else (.3, .16)), k not in ("poleiro", "espantalho") and not k.startswith(("maca", "arvore")))
+for k, x, y in PLACE: somb(k, x, y, *((.16, .10) if k in ("celeiro", "casa") else (.3, .16)), k not in ("poleiro", "espantalho") and not k.startswith(("maca", "arvore")))
 somb("letreiro", *ARCO, .2, .14); P["_torre"] = noshadow(limpa("!$Windmill2.png")); somb("_torre", MOI[0], MOI[1], .2, .1); del P["_torre"]
 SM[oy + VIV[1] - VD + 6:oy + VIV[1] + 10, ox + VIV[0] + VW - 2:ox + VIV[0] + VW + 26] = True
 img[SM] *= .66
@@ -262,7 +284,7 @@ def flores(cx, cy, n, sx, sy, cols):
         if _ % 3: img[y - 2:y, x - 2:x] = cc; img[y - 2:y, x + 1:x + 3] = cc * .94; img[y + 1:y + 3, x - 2:x] = cc * .9; img[y + 1:y + 3, x + 1:x + 3] = cc * .84; img[y, x - 1:x + 2] = cc; img[y - 1:y + 2, x] = cc; img[y:y + 1, x] = [244, 220, 128]
         else: img[y - 1, x] = img[y + 1, x] = img[y, x - 1] = img[y, x + 1] = cc; img[y, x] = [240, 214, 120]
 AZ, RO, AM = (128, 168, 214), (206, 116, 128), (230, 184, 92)
-for q in ((x0 + 50, y0 + 100, 14, 26, 9), (x0 + 330, y0 + 108, 12, 20, 8), (120, 740, 12, 30, 8), (1880, 740, 14, 30, 14), (1180, 600, 8, 10, 20), (560, 640, 14, 24, 10), (1560, 560, 8, 8, 40), (60, 1050, 14, 14, 60), (420, 960, 14, 60, 14), (180, 960, 10, 30, 12), (1290, 960, 8, 12, 10), (1040, 470, 12, 14, 14), (780, 380, 10, 14, 40), (150, 300, 24, 40, 60), (1000, 300, 22, 30, 70), (680, 1240, 7, 14, 6)): flores(*q, [AZ, RO, AM])
+for q in ((x0 + 50, y0 + 100, 14, 26, 9), (x0 + 330, y0 + 108, 12, 20, 8), (120, 740, 12, 30, 8), (1880, 740, 14, 30, 14), (1180, 600, 8, 10, 20), (560, 640, 14, 24, 10), (1560, 560, 8, 8, 40), (60, 1050, 14, 14, 60), (420, 960, 14, 60, 14), (180, 960, 10, 30, 12), (1290, 960, 8, 12, 10), (1040, 470, 12, 14, 14), (600, 540, 9, 24, 6), (740, 536, 9, 18, 6), (150, 300, 24, 40, 60), (1000, 300, 22, 30, 70), (680, 1240, 7, 14, 6)): flores(*q, [AZ, RO, AM])
 # palha solta no pátio
 pal = [np.array(q, float) for q in ((196, 158, 92), (164, 124, 70), (222, 190, 124))]
 for cx, cy, n, sx, sy in ((1050, 556, 90, 70, 12), (880, 560, 40, 60, 16), (1500, 1012, 50, 50, 12), (1470, 1206, 40, 50, 8), (200, 866, 40, 60, 8), (1630, 1060, 60, 120, 80), (1744, 884, 30, 50, 8), (1110, 1178, 26, 40, 8), (420, 566, 40, 50, 8)):
@@ -329,7 +351,7 @@ for r in range(RH):
             while q1 < RW and not walk[RY + r, RX - C0 + q1]: q1 += 1
             walls.append([RX + q, RY + r, q1 - q, 1]); q = q1
         else: q += 1
-FOOTW = {"celeiro": (208, 66), "estabulo": (208, 60), "monte": (160, 34), "carroca": (84, 18), "barris": (88, 20), "canil": (62, 26), "toca": (100, 34), "casagato": (44, 18), "ratos": (92, 24), "poleiro": (30, 10), "banho": (24, 10), "espantalho": (14, 8), "cocho-f": (80, 20), "cocho-a": (80, 20), "cocho-v": (80, 20),
+FOOTW = {"celeiro": (208, 66), "casa": (208, 60), "monte": (160, 34), "carroca": (84, 18), "barris": (88, 20), "canil": (62, 26), "toca": (100, 34), "casagato": (44, 18), "ratos": (92, 24), "poleiro": (30, 10), "banho": (24, 10), "espantalho": (14, 8), "cocho-f": (80, 20), "cocho-a": (80, 20), "cocho-v": (80, 20),
   "galinheiro": (90, 44), "monte2": (50, 12), "maca": (26, 12), "maca2": (26, 12), "arvore": (26, 12), "arvore2": (26, 12), "rocha": (42, 16), "rocha2": (42, 16), "rocha3": (42, 16), "tronco": (62, 14), "tronco2": (62, 14), "machado": (34, 14), "toco": (34, 14), "feno": (0, 0), "feno2": (0, 0), "arb": (30, 10)}
 for k, x, y in PLACE:
     w_, h_ = FOOTW[k]
@@ -338,7 +360,7 @@ solids += [[MOI[0] - 72, MOI[1] - 60, 144, 58], [VIV[0], VIV[1] - VD, VW, VD], [
 FLAT = ("feno", "feno2")
 data = dict(rect=[RX, RY, RW, RH], cols=COLS, org=[C0 * T, 0], ck=[ncx, ncy], walls=walls, solid=[[int(round(v)) for v in (x + w / 2 + X0, y + h / 2 + RY * T, w, h)] for x, y, w, h in solids],
   objs=[[k, *w0(x, y), 1 if k in FLAT else 0] for k, x, y in sorted(objs + PLACE, key=lambda q: q[2])], front=[[k, *w0(x, y)] for k, x, y in front], pens={k: w0(a, b) + w0(c_, d) for k, (a, b, c_, d) in PENS.items()},
-  viv=w0(VIV[0], VIV[1]) + [VW, VD, VH], moinho=w0(*MOI), letreiro=w0(*ARCO), ent=w0(RW * T - 40, ROAD), dono=w0(966, 606), lago=w0(VIV[0] + 196, VIV[1] - VD + 74))
+  viv=w0(VIV[0], VIV[1]) + [VW, VD, VH], moinho=w0(*MOI), letreiro=w0(*ARCO), ent=w0(RW * T - 40, ROAD), dono=w0(944, 588), esposa=w0(722, 560), fumaca=w0(664 + 61, 514 - 230), lago=w0(VIV[0] + 196, VIV[1] - VD + 74))
 json.dump(data, open(os.path.join(ROOT, "scripts/source/fazenda.json"), "w"), separators=(",", ":"))
 SR = os.path.join(ROOT, "scripts/source"); tp = os.path.join(SR, "fazenda.tpl.js")
 if os.path.exists(tp): open(os.path.join(SR, "fazenda.js"), "w", encoding="utf-8").write(open(tp, encoding="utf-8").read().replace("/*DADOS*/null", json.dumps(data, separators=(",", ":"))))

@@ -4,7 +4,8 @@
    • Animais da fazenda (só enfeite, cada um no seu espaço): galinhas, galo e pintinhos (seguem a galinha, ciscam, correm do herói), vacas e porcos.
    • Pets à venda passeiam nos cercados deles; a placa de cada cercado abre a loja com as raças daquela espécie (pets.js / loja-nova.js),
      paga com o ouro que o herói carrega, e o escolhido já sai andando com ele.
-   • O dono (Ziel) ainda não tem sprite: o lugar dele está em __FZ.dono, na frente do celeiro.
+   • p216.399: Ziel (na frente do celeiro) e a esposa (na porta de casa), com 10 rostos de fala cada — arte do Rafael, scripts/build_fazendeiros.py.
+     Na primeira conversa eles se apresentam; depois sorteiam as falas de __fzFalas. O retrato do Ziel também atende na loja dos cercados.
    • Tudo é baixado quando o herói chega à clareira do lago (nada pesa na entrada da floresta).
    Mapa e dados: scripts/build_fazenda.py (gera este arquivo a partir de fazenda.tpl.js + fazenda.json); bichos: scripts/build_fazenda_bichos.py. */
 const __FZ = /*DADOS*/null;
@@ -26,6 +27,40 @@ const __FZ_ESP = {
   galinha: { sg: [-66, 12], t: ["Galinhas", "Chickens"] }, porco: { sg: [0, 12], t: ["Porcos", "Pigs"] }, ave: { t: ["Aves", "Birds"] } };
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { __lgOn(this) && this.__lg && __fzInit(this) } catch (e) { console.warn("[fazenda]", e) } return r } }
 
+const __FZ_ROSTO = { ziel: ["talk", "special", "serio", "surpresa", "smug", "smile", "doubt", "aggression", "sadness", "calm"], esposa: ["talk", "special", "doubt", "surpresa", "smug", "calm", "sadness", "aggression", "smile", "amor"] };
+/* falas: [rosto, texto, 1 = quem fala é o herói] */
+const __fzFalas = T => ({
+  ziel: { intro: [
+      ["surpresa", T("Ora! Gente nova na trilha do lago. Faz tempo que ninguém aparece por estas bandas.", "Well now! A new face on the lake trail. It's been a while since anyone came this way.")],
+      ["talk", T("Que lugar tranquilo… nem parece que a masmorra fica logo ali.", "What a quiet place… you'd never guess the dungeon is right over there."), 1],
+      ["talk", T("Eu sou o Ziel, e esta é a minha fazenda. O que você vê aqui, cerquei com estas duas mãos.", "I'm Ziel, and this is my farm. Everything you see here, I fenced with these two hands.")],
+      ["calm", T("Cada bicho tem o seu cercado. As aves ficam no viveiro, que é para o vento não levar.", "Every animal has its own pen. The birds stay in the aviary, so the wind won't take them.")],
+      ["smug", T("Gostou de algum? Leia a placa do cercado e a gente se acerta. Bicho bom escolhe o dono, viu?", "Fancy one of them? Read the sign on the pen and we'll strike a deal. A good animal picks its owner, you know.")],
+      ["special", T("E dê um alô para a minha esposa, ali na porta de casa. Quem manda aqui é ela!", "And say hello to my wife, over by the house. She's the one in charge here!")]],
+    pool: [
+      [["doubt", T("Força, vida, agilidade… cada bicho puxa para um lado. Olhe bem antes de escolher.", "Strength, health, agility… each animal leans its own way. Look closely before you choose.")]],
+      [["aggression", T("Ei! Não corra no meio das galinhas! Elas ficam dois dias sem botar!", "Hey! No running among the hens! They won't lay for two days!")], ["special", T("Ha! Brincadeira. O galo é que fica ofendido.", "Ha! Just kidding. It's the rooster who gets offended.")]],
+      [["serio", T("À noite eu escuto coisas vindo dos portais. Os lobos escutam também.", "At night I hear things coming from the portals. The wolves hear them too.")], ["calm", T("Mas ninguém pula a minha cerca. Ninguém.", "But nobody jumps my fence. Nobody.")]],
+      [["sadness", T("Teve um tempo em que esta floresta inteira era lavoura. Depois os portais se abriram…", "There was a time when this whole forest was farmland. Then the portals opened…")], ["smile", T("Ainda bem que sobrou este pedaço. É por ele que eu levanto cedo.", "At least this patch was left. It's what gets me up early.")]],
+      [["smug", T("A bengala? É charme. E serve para apontar serviço para os outros.", "The cane? It's for charm. And for pointing out chores to other people.")]],
+      [["talk", T("O moinho anda rápido hoje. Vento bom: amanhã tem pão.", "The windmill is quick today. Good wind: there'll be bread tomorrow.")], ["calm", T("O dela é o melhor de Eldervale. Mas não conte que eu falei.", "Hers is the best in Eldervale. Don't tell her I said so, though.")]],
+      [["surpresa", T("Você enfrentou o quê, lá embaixo?! E voltou andando?", "You fought what, down there?! And walked back?")], ["smile", T("Então descanse um pouco. Aqui não tem monstro, só porco com fome.", "Then rest a while. No monsters here, just hungry pigs.")]]] },
+  esposa: { intro: [
+      ["surpresa", T("Ah, visita! E eu com a mesa ainda por arrumar!", "Oh, a visitor! And I haven't even set the table!")],
+      ["talk", T("Entre, a casa é sua. O Ziel cuida dos bichos, e eu cuido da horta, do pão e do Ziel.", "Welcome to our home. Ziel looks after the animals, and I look after the garden, the bread and Ziel.")],
+      ["smile", T("Que cheiro bom! Dá para sentir o forno desde a trilha.", "It smells wonderful! I could smell the oven from the trail."), 1],
+      ["special", T("Viu só? Eu digo a ele que é o meu pão que traz as pessoas, não os porcos!", "You see? I keep telling him it's my bread that brings people here, not the pigs!")],
+      ["sadness", T("Você vai voltar para a masmorra, não vai? Dá para ver no jeito de olhar.", "You're going back to the dungeon, aren't you? I can see it in your eyes.")],
+      ["amor", T("Então leve um companheiro com você. Ninguém devia andar sozinho lá embaixo.", "Then take a companion with you. No one should walk alone down there.")]],
+    pool: [
+      [["calm", T("De manhã cedo, com a neblina no trigal, este lugar parece um sonho.", "Early in the morning, with mist over the wheat, this place feels like a dream.")]],
+      [["doubt", T("As abóboras estão crescendo mais que o normal… será que é a água do lago?", "The pumpkins are growing bigger than usual… could it be the lake water?")], ["smug", T("Bom, no doce ninguém reclama.", "Well, nobody complains once they're in a pie.")]],
+      [["aggression", T("Ziel! Eu vi! Você deu pão para os porcos de novo!", "Ziel! I saw that! You gave bread to the pigs again!")], ["smile", T("…Desculpe. São quarenta anos assim. Eu não trocaria por nada.", "…Sorry. Forty years of this. I wouldn't trade it for anything.")]],
+      [["amor", T("Esta rosa foi ele quem me deu, na primeira colheita. Eu uso todos os dias.", "He gave me this rose at our first harvest. I wear it every day.")]],
+      [["sadness", T("Quando a terra treme, eu penso em quem está lá embaixo. Volte sempre inteiro, sim?", "When the ground shakes, I think of those down there. Always come back in one piece, will you?")]],
+      [["special", T("Um gato roubou o peixe da janela hoje. E o Ziel ainda disse que ele tem talento!", "A cat stole the fish from the window today. And Ziel said it has talent!")]],
+      [["talk", T("Se for levar um pássaro, abra a porta do viveiro devagar. Eles se assustam com gente apressada.", "If you're taking a bird, open the aviary door slowly. People in a hurry frighten them.")]]] } });
+
 function __fzInit(S) {
   const G = S.__lg, L3 = (p, e) => __L3(p, e, e), T = 32, [RX, RY, RW, RH] = __FZ.rect, Z = S.__fz = { on: 0, ready: 0, an: [], pets: [], labs: [] };
   const inRoom = () => S.roomManager?.activeRoom?.id === "fazenda" || S.player?.x > (RX - 2) * T;
@@ -38,6 +73,7 @@ function __fzInit(S) {
       for (let i = 0; i < __FZ.ck[0]; i++) for (let j = 0; j < __FZ.ck[1]; j++) im(`fz-chao-${i}-${j}`, `chao-${i}-${j}`);
       if (!X.exists("fz-pecas")) { n++; L.atlas("fz-pecas", __FZ_DIR + "pecas.png", __FZ_DIR + "pecas.json") }
       sh("fz-moinho", "moinho", 432, 432); sh("fz-abelhas", "abelhas", 48, 96); sh("fz-aves", "aves", 48, 48); sh("fz-vacas", "vacas", 112, 96); sh("fz-porcos", "porcos", 96, 72);
+      const NP = "assets/pixel-art/npc/"; for (const id in __FZ_ROSTO) { if (!X.exists(id)) { n++; L.spritesheet(id, NP + id + ".png", { frameWidth: 128, frameHeight: 192 }) } for (const e of __FZ_ROSTO[id]) { const k = `${id}-p-${e}`; if (!X.exists(k)) { n++; L.image(k, NP + k + ".png") } } }
     } finally { L.setPath(op); if (b) try { __hBypass-- } catch (e) {} }
     const fim = () => { if (Z.ready || !S.sys.isActive()) return; if (!X.exists("fz-pecas") || !X.exists("fz-chao-0-0")) { Z.ld = 0; S.time.delayedCall(1200, () => Z.load()); return } Z.ready = 1; try { build() } catch (e) { console.warn("[fazenda]", e) } Z.load() };
     if (!n) return S.time.delayedCall(10, fim); L.once("complete", fim); L.isLoading() || L.start() };
@@ -61,8 +97,20 @@ function __fzInit(S) {
       const id = __PET_BY(e)[0], q = __PETS[id]; if (X.exists(q.tex)) S.add.image(x, y - 28 - ({ cao: 3, lobo: 3, gato: 3, rato: 4, galinha: 2, porco: 3 }[e] || 0), q.tex, q.a.idle[0]).setScale(Math.min(30 / (q.fw * .72), 17 / (q.fh * .55), 1)).setDepth(dz + .1);
       p || G.solid(x, y - 4, 12, 6); G.spot(x, y + (p ? -30 : 12), () => L3(`Adotar: ${D.t[0]}`, `Adopt: ${D.t[1]}`), () => __fzShop(S, e)) }
     for (const id of __PET_ALL) __petAnims(S.anims, id);
-    bichos(); pets();
+    bichos(); pets(); gente(); fumaca();
   };
+
+  /* ── o casal da fazenda ── */
+  const gente = () => { Z.np = {}; const A = S.anims;
+    for (const id in __FZ_ROSTO) { if (!S.textures.exists(id)) continue; ["idle", "talk", "special"].forEach((a, i) => A.exists(`${id}-${a}`) || A.create({ key: `${id}-${a}`, frames: A.generateFrameNumbers(id, { start: i * 8, end: i * 8 + 7 }), frameRate: [5, 8, 8][i], repeat: a === "special" ? 1 : -1 }));
+      const [x, y] = id === "ziel" ? __FZ.dono : __FZ.esposa, N = __qNpc(S, id, x, y, { faceLeft: !0 }); if (!N) continue; N.spr.setOrigin(.5, 188 / 192); N.id = id; N.x = x; N.y = y; N.oi = 0; Z.np[id] = N; G.solid(x, y - 4, 20, 8);
+      G.spot(x, y + 10, () => id === "ziel" ? L3("Falar com o Ziel", "Talk to Ziel") : L3("Falar com a esposa do Ziel", "Talk to Ziel's wife"), () => fala(N)).hintUp = 68 } };
+  const gesto = N => { if (N.spr.__lock) return; N.spr.__lock = 1; N.spr.play(N.id + "-special"); S.time.delayedCall(2050, () => { N.spr.__lock = 0 }) };
+  const fala = N => { if (S.uiOpen) return; N.spr.__lock = 0; N.spr.setFlipX(S.player.x > N.x); const id = N.id, D = __fzFalas(L3)[id], k = "fz_" + id, met = __Q.get(S, k), nome = id === "ziel" ? "ZIEL" : L3("ESPOSA DO ZIEL", "ZIEL'S WIFE"); let q;
+    if (!met) { __Q.set(S, k, 1); q = D.intro } else { N.i = (N.i ?? (Math.random() * D.pool.length | 0)) + 1; q = D.pool[N.i % D.pool.length] }
+    __dlg(S, q.map(([e, t, h]) => h ? __Q.H(S, t, e) : { who: id, expr: e, name: nome, text: t }), () => { S.time.delayedCall(250, () => gesto(N)) }) };
+  /* fumaça da chaminé da casa */
+  const fumaca = () => { const [x, y] = __FZ.fumaca; for (let i = 0; i < 6; i++) { const f = S.add.image(x, y, "light").setTint(0xb9b6b4).setDepth(y + 400).setAlpha(0), go = d => S.tweens.add({ targets: f, x: { from: x, to: x + 26 + Math.random() * 14 }, y: { from: y, to: y - 74 }, alpha: { from: .3, to: 0 }, scale: { from: .05, to: .24 }, delay: d, duration: 5400, onComplete: () => S.sys.isActive() && go(0) }); go(i * 900) } };
 
   /* ── animais da fazenda ── */
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], snd = (f, v) => { try { __nvAmbC(S, "fz-" + f + ".mp3", v) } catch (e) {} };
@@ -123,6 +171,7 @@ function __fzInit(S) {
     if (S.__petId !== Z.act0) { Z.act0 = S.__petId; pets() }                            // adotou ou trocou: o cercado acompanha
     const near = o => o.x > v.x - 160 && o.x < v.right + 160 && o.y > v.y - 160 && o.y < v.bottom + 200;
     for (const b of Z.an) near(b) && anda(b, s, P); for (const p of Z.pets) near(p) && petU(p, s, P);
+    for (const k in Z.np) { const N = Z.np[k], d = Math.hypot(P.x - N.x, P.y - N.y); if (d < 130 && !N.oi && !S.uiOpen) { N.oi = 1; k === "esposa" && (N.spr.setFlipX(P.x > N.x), gesto(N)) } else if (d > 420) N.oi = 0 }
     const vv = __FZ.viv; Z.perto = Math.hypot(P.x - vv[0] - vv[2] / 2, P.y - vv[1]) < 330;
     if ((amb -= s) <= 0) { amb = rnd(2.5, 6.5); const L = Z.an.map(b => [b, Math.hypot(b.x - P.x, b.y - P.y)]).filter(q => q[1] < 420 && q[0].k !== "pinto"); const q = pick(L); if (q) { const vol = .34 * (1 - q[1] / 460); q[0].k === "vaca" ? Math.random() < .45 && snd("vaca", vol) : q[0].k === "galo" ? Math.random() < .5 && snd("galo", vol * .8) : snd(q[0].k === "porco" ? "porco" : "galinha", vol) } } };
   S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); S.__fz = null });
@@ -133,7 +182,7 @@ function __fzInit(S) {
 function __fzShop(S, esp) {
   const U = S.scene.get("UI"), B = U?.shopUI, D = __FZ_ESP[esp]; if (!B || B.open || S.uiOpen) return; B.built || B.build(); B.merchant = null; B.stock = []; B.open = !0; B.root.setVisible(!1); U.game.events.emit("ui:inventory", !0);
   const bank = { camp: !0, n: () => S.stats.gold, ic: "lj-i-moeda", pay: v => { if (S.stats.gold < v) return !1; S.stats.addGold(-v); return !0 } }, ids = () => [...__PET_BY(esp), ...(esp === "gato" && __petHasOll(S) ? ["oll"] : [])], nm = __ljL(...D.t), q = __PETS[__PET_BY(esp)[0]];
-  B.__lj = __lojaAbrir(U, { med: 1, dgn: 1, medMsg: 1, medNoLines: 1, medPor: { tex: q.tex, frame: q.a.idle[0], crop: [0, 0, q.fw, q.fh] }, medName: nm.toUpperCase(), medTitle: __ljL("FAZENDA DO ZIEL", "ZIEL'S FARM"), title: __ljL("FAZENDA DO ZIEL", "ZIEL'S FARM"), medHello: [`${D.t[0]}: cada um tem seu jeito. Escolha um companheiro.`, `${D.t[1]}: each has its own temper. Pick a companion.`],
+  B.__lj = __lojaAbrir(U, { med: 1, dgn: 1, medMsg: 1, medNoLines: 1, medPor: S.textures.exists("ziel-p-talk") ? "ziel" : { tex: q.tex, frame: q.a.idle[0], crop: [0, 0, q.fw, q.fh] }, medName: "ZIEL", medTitle: __ljL("FAZENDA DO ZIEL", "ZIEL'S FARM"), title: __ljL("FAZENDA DO ZIEL", "ZIEL'S FARM"), medHello: [`${D.t[0]}: cada um tem seu jeito. Escolha um companheiro.`, `${D.t[1]}: each has its own temper. Pick a companion.`],
     sub: __ljL("Cada um tem seu jeito. Escolha um companheiro.", "Each has its own temper. Pick a companion."), cats: [{ id: "pet", label: nm, ic: "lj-i-pets" }], cat0: "pet", buyLabel: __ljL("Adotar", "Adopt"),
     money: () => ({ n: S.stats.gold, ic: "lj-i-moeda" }), buy: { list: () => __ljPetEntries(S, ids(), bank) },
     act: e => { const r = __ljPetAct(S, e, bank); if (r?.ok) { S.requestSave?.(400); try { __petSwap(S) } catch (er) {} const n = __PETS[e.id].nm; r.msg = __ljL(`${n} agora anda com você!`, `${n} now walks with you!`) } return r },

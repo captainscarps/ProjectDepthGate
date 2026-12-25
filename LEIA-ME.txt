@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.398 · cache ded-web-v6.51.0-fazenda)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.399 · cache ded-web-v6.51.1-ziel)
+
+P216.399 — Ziel e a esposa na fazenda; casa separada do celeiro
+- Arte do Rafael (scripts/art-src/fazendeiros): corpo inteiro e 10 rostos de fala de cada um. scripts/build_fazendeiros.py recorta os rostos,
+  anima os corpos (parado, falando, rindo/acenando) e monta as folhas em assets/pixel-art/npc.
+- Conversa em português e inglês: apresentação na primeira vez e falas sorteadas depois. O Ziel atende na loja dos cercados.
+- O antigo estábulo, colado no celeiro, virou a casa do casal (porta, janelas acesas, floreiras, chaminé com fumaça), com um caminho entre os dois
+  prédios; horta e pomar foram para trás.
 
 P216.398 — Fazenda do Ziel
 - Área nova na floresta (sala "fazenda", colunas 154–214): trilha para a esquerda depois do píer da Morada do Descanso. Mapa em scripts/build_fazenda.py (→ assets/pixel-art/fazenda e scripts/source/fazenda.js), a partir do pacote Farm do Winlu, que fica FORA do repositório (a licença permite usar e editar no jogo, não redistribuir): FARM_PACK=<pasta>.
