@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.404 · cache ded-web-v6.53.0-dan)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.405 · cache ded-web-v6.53.1-dan)
+
+P216.405 — Dan espera na frente do portal
+- Depois do pedido de ajuda (sem pergunta de aceitar), o Dan anda sozinho até o portal do Jardim Escondido e fica lá (N.so em __danTick; q_dan = 1).
 
 P216.404 — O Engenheiro da Industrial City (missão do Dan), lasers animados, interiores e cenário refinado
 - industrial-dan.js: Dan pede ajuda no centro do Coração da Floresta (3+ cristais e sem outra missão ocupando o herói), guia até o portal e pela

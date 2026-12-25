@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.405",
+   "data": "25/12/2026",
+   "titulo": "O Dan espera por você",
+   "linhas": [
+    "Depois de pedir ajuda, o Dan vai para a frente do portal da Industrial City, no Jardim Escondido, e fica lá. Você decide quando ir.",
+    "Se você visitar outros portais antes, ele continua esperando no mesmo lugar.",
+    "Corrigido: vindo pelo portal da floresta, o Dan podia não aparecer na cidade."
+   ]
+  },
+  {
    "v": "p216.404",
    "data": "25/12/2026",
    "titulo": "O Engenheiro da Industrial City",

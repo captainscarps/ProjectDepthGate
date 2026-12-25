@@ -1,10 +1,10 @@
 /* ══ "O Engenheiro da Industrial City" — a missão do Dan (p216.404) ═══════════════════════════════════════════════════
    • Depois do 3º cristal (ou mais tarde, se houver outra missão que ocupe o herói) o Dan aparece no centro do Coração da
-     Floresta pedindo ajuda. Aceito, ele leva o herói até o portal do Jardim Escondido e entra junto.
+     Floresta pedindo ajuda. Depois vai sozinho para a frente do portal do Jardim Escondido e espera: o herói decide quando ir.
    • Na cidade ele GUIA: vai na frente até cada ponto (praça → usina → porto → casa dele → fábricas → portão → Fundição),
      espera o herói, comenta o caminho e luta ao lado dele. Quem entrar sem ter falado com ele o encontra na Estação.
    • Com metade da vida o Golem prende o Dan numa garra; vencer o Golem o solta e o libera no Modo Infinito (q_dan = 2).
-   q_dan: 0 nada · 1 missão aceita · 2 cidade salva. Antes disso o Dan vinha da missão do Brokk (quem já tinha, continua com ele). */
+   q_dan: 0 nada · 1 já pediu ajuda (espera no portal) · 2 cidade salva. Antes disso o Dan vinha da missão do Brokk (quem já tinha, continua com ele). */
 const __DAN = {
   get(S) { try { return __Q.get(S, "dan", 0) || 0 } catch (e) { return 0 } }, set(S, v) { try { __Q.set(S, "dan", v) } catch (e) {} },
   D: (t, e = "talk") => ({ who: "hero-dan", name: "DAN", expr: e, text: t }), H: (S, t, e) => __Q.H(S, t, e || "talk"),
@@ -34,7 +34,7 @@ function __danNasce(S, x, y, pronto) {
     N.poe = (px, py) => { const q = N.nav.perto(px, py, 8) || [px, py]; N.x = q[0]; N.y = q[1]; s.setPosition(N.x, N.y) };
     N.some = () => { S.events.off("update", U); for (const q of [s, sh, z]) q.destroy(); N.mira?.destroy(); const i = S.dungeon?.objects?.indexOf(z) ?? -1; i >= 0 && S.dungeon.objects.splice(i, 1); S.__danN = null };
     const U = (t, dt) => { try { __danTick(S, N, Math.min(dt || 16, 50)) } catch (e) { console.warn("[dan]", e) } }; S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); S.__danN = null }); pronto?.(N) };
-  if (S.textures.exists("mk4b-dan")) return cria();
+  if (S.textures.exists("mk4b-dan")) return void S.time.delayedCall(80, cria);   // dentro do create a cena ainda não está ativa: vindo da floresta, a folha já carregada fazia o Dan não aparecer na cidade
   const d = __HDEF.get("mk4b-dan"); try { __hBypass++; try { S.load.spritesheet("mk4b-dan", d.url, d.cfg) } finally { __hBypass-- } S.load.once("complete", cria); S.load.start() } catch (e) { console.warn("[dan] folha", e) }
 }
 function __danAnda(N, tx, ty, v, dt) { const dx = tx - N.x, dy = ty - N.y, d = Math.hypot(dx, dy); if (d < 2) return !1; const m = Math.min(d, v * dt / 1e3), sx = dx / d * m, sy = dy / d * m, L = N.nav.livre, preso = !L(N.x, N.y); let ok = !1;
@@ -50,8 +50,10 @@ function __danTick(S, N, dt) {
       N.cd = 950; N.bate = 400; s.play("dan-golpe"); S.time.delayedCall(170, () => { if (!s.active || !tg.active || tg.dead || Math.abs(tg.x - N.x) > al + 22) return; const bs = tg === S.boss, dm = Math.max(1, Math.round(Math.max(2, (S.stats?.total?.damage || 3) * .7) * (bs ? .5 : 1))); try { tg.takeDamage(dm, null, 0) } catch (e) {} S.effects?.burstTinted?.(tg.x, tg.y - 6, 0xffd070, 8); S.effects?.floatText?.(tg.x, tg.y - 30, `${dm}`, "#f0c070", 11); S.game.audioEngine?.sfx?.("sfx-hit") }); return sinc() }
     __danAnda(N, ex + ld * (al - 10), ey, 178, dt); return sinc() }
   if (N.modo === "guia" && S.boss?.active && !S.boss.dead) N.modo = "segue";
+  /* na floresta, depois do pedido: segue para o portal sem esperar o herói, e fica */
+  if (N.so && N.alvo) { if (Math.hypot(N.alvo.x - N.x, N.alvo.y - N.y) < 20) { N.so = 0; N.modo = "espera"; N.conversa = () => __danDiz(S, "jardim") } else { const q = N.campo.passo(N.x, N.y); q ? __danAnda(N, q[0], q[1], 128, dt) : N.poe(N.alvo.x, N.alvo.y) } return sinc() }
   /* ficou para trás */
-  if (dH > (N.modo === "guia" ? 620 : 420)) { const q = N.nav.perto(P.x + (P.flipX ? 44 : -44), P.y + 6, 5); if (q) { N.x = q[0]; N.y = q[1]; s.setAlpha(0); S.tweens.add({ targets: s, alpha: 1, duration: 260 }) } return sinc() }
+  if ((N.modo === "guia" || N.modo === "segue") && dH > (N.modo === "guia" ? 620 : 420)) { const q = N.nav.perto(P.x + (P.flipX ? 44 : -44), P.y + 6, 5); if (q) { N.x = q[0]; N.y = q[1]; s.setAlpha(0); S.tweens.add({ targets: s, alpha: 1, duration: 260 }) } return sinc() }
   if (N.modo === "guia" && N.alvo) { const a = N.alvo, dA = Math.hypot(a.x - N.x, a.y - N.y);
     if (dA < 20) { s.setFlipX(P.x < N.x); N.toca(a.conserta ? "dan-conserta" : "idle"); if (dH < 150 && !N.chegou) { N.chegou = 1; a.ao?.() } }
     else { const fD = N.campo.em(N.x, N.y), fP = N.campo.em(P.x, P.y), atras = fP >= 0 && fD >= 0 && fP < fD - 4; if (dH > 230 && !atras) { N.toca("idle"); s.setFlipX(P.x < N.x) } else { const q = N.campo.passo(N.x, N.y); q ? __danAnda(N, q[0], q[1], atras ? 205 : dH > 150 ? 104 : 142, dt) : N.toca("idle") } }
@@ -67,9 +69,8 @@ const __danT = (S) => { const L = __ID.L, D = __DAN.D, H = (pt, en) => __DAN.H(S
   pede: [D(L("Ei! Você aí, com cara de quem não foge de problema. Preciso de ajuda.", "Hey! You there, you look like someone who doesn't run from trouble. I need help.")), H("Quem é você?", "Who are you?"),
     D(L("Dan. Engenheiro. Eu mantinha as máquinas da Industrial City, a minha terra.", "Dan. Engineer. I kept the machines running in Industrial City, my hometown."), "calm"),
     D(L("Um golem de ferro tomou a fornalha. Agora as nossas caveiras-vigia atiram em quem mora lá.", "An iron golem took over the furnace. Now our own watch-skulls shoot at the people who live there."), "sadness"),
-    D(L("Eu conheço cada cano daquela cidade, mas não derrubo aquela lata velha sozinho. Vem comigo?", "I know every pipe in that city, but I can't bring down that old tin can alone. Will you come with me?"))],
-  aceita: [D(L("Sabia! O portal fica no Jardim Escondido, à direita daqui. Vem atrás de mim.", "I knew it! The portal is in the Hidden Garden, to the right of here. Follow me."), "smile")],
-  recusa: [D(L("Tudo bem. Eu espero aqui. A cidade é que não espera muito.", "All right. I'll wait here. The city won't wait long, though."), "sadness")],
+    D(L("Eu conheço cada cano daquela cidade, mas não derrubo aquela lata velha sozinho. Preciso de você.", "I know every pipe in that city, but I can't bring down that old tin can alone. I need you."))],
+  espera: [D(L("O portal fica no Jardim Escondido, à direita daqui. Vou te esperar na frente dele. Venha quando estiver pronto.", "The portal is in the Hidden Garden, to the right of here. I'll wait for you in front of it. Come when you're ready."), "smile")],
   jardim: [D(L("É este. Quando estiver pronto, entre. Eu vou logo atrás.", "This is it. Step in when you're ready. I'll be right behind you."))],
   acha: [D(L("Uma pessoa! De verdade! Você veio pelo portal do jardim?", "A person! A real one! Did you come through the garden portal?"), "special"), H("Vim. O que houve com este lugar?", "I did. What happened to this place?"),
     D(L("Sou o Dan, engenheiro daqui. Um golem de ferro tomou a fornalha e virou as nossas caveiras-vigia contra nós.", "I'm Dan, the engineer here. An iron golem took over the furnace and turned our watch-skulls against us."), "sadness"), D(L("Conheço cada cano desta cidade. Me ajuda a desligar aquela lata velha?", "I know every pipe in this city. Will you help me shut down that old tin can?")), H("Mostre o caminho.", "Lead the way.")],
@@ -92,12 +93,13 @@ const __danDiz = (S, k, fim) => __dlg(S, __danT(S)[k], () => fim?.());
 /* ── Coração da Floresta ── */
 function __danFloresta(S) {
   if (__DAN.get(S) >= 2 || !__Q.camp(S)) return; const L = __ID.L, PX = 67.4 * 32, PY = 12.7 * 32;
-  const jardim = N => { N.pose = null; N.vai(PX - 46, PY + 8, () => { S.__danJ || (S.__danJ = 1, __danDiz(S, "jardim")) }); N.conversa = () => __danDiz(S, "jardim") };
-  if (__DAN.get(S) === 1) { __danNasce(S, PX - 46, PY + 8, N => { N.poe(PX - 46, PY + 8); N.modo = "espera"; N.conversa = () => __danDiz(S, "jardim") }); return }
+  /* depois de pedir ajuda ele vai sozinho para a frente do portal e fica lá: quem decide quando ir é o herói */
+  const jardim = N => { N.pose = null; N.so = 1; N.vai(PX - 46, PY + 8); N.conversa = () => __danDiz(S, "espera") };
+  if (__DAN.get(S) === 1) { __danNasce(S, PX - 46, PY + 8, N => { N.poe(PX - 46, PY + 8); N.modo = "espera"; N.s.setFlipX(!1); N.conversa = () => __danDiz(S, "jardim") }); return }
   let n = 0; const ev = S.time.addEvent({ delay: 500, loop: !0, callback: () => { if (++n > 120) return ev.remove(); if (!S.__hubPortals || S.uiOpen || S.__danN) return; if (__Q.n(S) < 3 || __DAN.ocupado(S)) return; ev.remove();
     const [cx, cy] = __Q.hubPos(S, 0, 40), O = (S.dungeon.objects || []).filter(o => o && o.x), nav = __navGrade(S), ok = (x, y) => nav.livre(x, y) && nav.livre(x + 14, y) && nav.livre(x - 14, y) && O.every(o => Math.hypot(o.x - x, o.y - y) > 74); let p = null; for (let R = 0; R < 220 && !p; R += 22) for (let a = 0; a < 12 && !p; a++) { const x = cx + Math.cos(a * .5236) * R, y = cy + Math.sin(a * .5236) * R * .7; ok(x, y) && (p = [x, y]) } if (!p) return;
     __danNasce(S, p[0], p[1], N => { N.modo = "espera"; const ex = S.add.text(p[0], p[1] - 66, "!", { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "20px", color: "#ffd060", stroke: "#3a1c06", strokeThickness: 4 }).setOrigin(.5).setDepth(9e3); S.tweens.add({ targets: ex, y: ex.y - 5, duration: 620, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }); S.events.once("shutdown", () => ex.destroy());
-      let ja = 0; const pede = () => __dlg(S, ja++ ? __danT(S).pede.slice(-1) : __danT(S).pede, () => __wqAsk(S, [L("Eu vou com você", "I'll go with you"), L("Agora não", "Not now")], k => { if (k) return __danDiz(S, "recusa"); __DAN.set(S, 1); S.requestSave?.(50); ex.destroy(); __danDiz(S, "aceita", () => { __MS.banner(S, L("MISSÃO: O ENGENHEIRO DA INDUSTRIAL CITY — SIGA O DAN", "QUEST: THE ENGINEER OF INDUSTRIAL CITY — FOLLOW DAN"), "#ffcf7a"); jardim(N) }) })); N.conversa = pede;
+      const pede = () => __dlg(S, [...__danT(S).pede, ...__danT(S).espera], () => { __DAN.set(S, 1); S.requestSave?.(50); ex.destroy(); jardim(N) }); N.conversa = pede;
       S.game.events.emit("ui:banner", L("ALGUÉM PEDE AJUDA NO CENTRO DA CLAREIRA", "SOMEONE IS CALLING FOR HELP IN THE CLEARING"), "#ffcf7a") }) } });
 }
 /* ── Industrial City ── */
@@ -123,7 +125,7 @@ function __danFim(S, depois) { const Z = S.__ic, N = Z?.dan; if (!N) return depo
   const vai = () => { if (!S.__ic) return; if (S.uiOpen) return S.time.delayedCall(400, vai); __danDiz(S, "fim", () => { __DAN.set(S, 2); window.__danLiberar?.(); S.requestSave?.(50); __MS.banner(S, __ID.L("DAN, O TINKERER, LIBERADO NO MODO INFINITO!", "DAN THE TINKERER UNLOCKED IN ENDLESS MODE!"), "#ffd27a"); N.conversa = () => __danDiz(S, "fim"); S.time.delayedCall(1800, () => S.__ic && depois()) }) }; S.time.delayedCall(900, vai) }
 /* diário de missões */
 try { __QLIST.push({ id: "dan", title: "O Engenheiro da Industrial City", st: S => { const q = __DAN.get(S), L = __ID.L; if (!q) return null; if (q === 2) return ["done", L("A fornalha se calou. O Dan ficou para religar a cidade e agora luta com você no Modo Infinito.", "The furnace has fallen silent. Dan stayed to bring the city back to life, and now fights with you in Endless Mode.")];
-    const Z = S.__ic; return ["on", Z ? (Z.v < 3 ? L(`Siga o Dan e abra as válvulas de vapor: ${Z.v}/3.`, `Follow Dan and open the steam valves: ${Z.v}/3.`) : L("Enfrente o Golem de Ferro na Grande Fundição.", "Face the Iron Golem in the Great Foundry.")) : L("Entre no portal laranja do Jardim Escondido com o Dan.", "Enter the orange portal in the Hidden Garden with Dan.")] } });
+    const Z = S.__ic; return ["on", Z ? (Z.v < 3 ? L(`Siga o Dan e abra as válvulas de vapor: ${Z.v}/3.`, `Follow Dan and open the steam valves: ${Z.v}/3.`) : L("Enfrente o Golem de Ferro na Grande Fundição.", "Face the Iron Golem in the Great Foundry.")) : L("O Dan espera você na frente do portal laranja, no Jardim Escondido. Vá quando quiser.", "Dan is waiting for you in front of the orange portal in the Hidden Garden. Go whenever you like.")] } });
   Object.assign(__TR.en, { "O Engenheiro da Industrial City": "The Engineer of Industrial City" }) } catch (e) { console.warn("[dan] diário", e) }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { if (__Q.camp(this)) { if (this.level?.id === "industrial") __danCidade(this); else if (this.level?.id === "forest") this.time.delayedCall(700, () => { try { this.scene.isActive() && __danFloresta(this) } catch (e) { console.warn("[dan] floresta", e) } }) } } catch (e) { console.warn("[dan]", e) } return r } }
 try { window.__danDbg = { Q: __Q, nav: __navGrade, DAN: __DAN, fim: __danFim, preso: __danPreso, T: __danT } } catch (e) {}
