@@ -4,7 +4,7 @@
    • Animais da fazenda (só enfeite, cada um no seu espaço): galinhas, galo e pintinhos (seguem a galinha, ciscam, correm do herói), vacas e porcos.
    • Pets à venda passeiam nos cercados deles; a placa de cada cercado abre a loja com as raças daquela espécie (pets.js / loja-nova.js),
      paga com o ouro que o herói carrega, e o escolhido já sai andando com ele.
-   • p216.399: Ziel (na frente do celeiro) e a esposa (na porta de casa), com 10 rostos de fala cada — arte do Rafael, scripts/build_fazendeiros.py.
+   • p216.399: Ziel (na frente do celeiro) e a esposa, Dona Yonne (na porta de casa), com 10 rostos de fala cada — arte do Rafael, scripts/build_fazendeiros.py.
      Na primeira conversa eles se apresentam; depois sorteiam as falas de __fzFalas. O retrato do Ziel também atende na loja dos cercados.
    • Tudo é baixado quando o herói chega à clareira do lago (nada pesa na entrada da floresta).
    Mapa e dados: scripts/build_fazenda.py (gera este arquivo a partir de fazenda.tpl.js + fazenda.json); bichos: scripts/build_fazenda_bichos.py. */
@@ -31,12 +31,11 @@ const __FZ_ROSTO = { ziel: ["talk", "special", "serio", "surpresa", "smug", "smi
 /* falas: [rosto, texto, 1 = quem fala é o herói] */
 const __fzFalas = T => ({
   ziel: { intro: [
-      ["surpresa", T("Ora! Gente nova na trilha do lago. Faz tempo que ninguém aparece por estas bandas.", "Well now! A new face on the lake trail. It's been a while since anyone came this way.")],
-      ["talk", T("Que lugar tranquilo… nem parece que a masmorra fica logo ali.", "What a quiet place… you'd never guess the dungeon is right over there."), 1],
-      ["talk", T("Eu sou o Ziel, e esta é a minha fazenda. O que você vê aqui, cerquei com estas duas mãos.", "I'm Ziel, and this is my farm. Everything you see here, I fenced with these two hands.")],
-      ["calm", T("Cada bicho tem o seu cercado. As aves ficam no viveiro, que é para o vento não levar.", "Every animal has its own pen. The birds stay in the aviary, so the wind won't take them.")],
-      ["smug", T("Gostou de algum? Leia a placa do cercado e a gente se acerta. Bicho bom escolhe o dono, viu?", "Fancy one of them? Read the sign on the pen and we'll strike a deal. A good animal picks its owner, you know.")],
-      ["special", T("E dê um alô para a minha esposa, ali na porta de casa. Quem manda aqui é ela!", "And say hello to my wife, over by the house. She's the one in charge here!")]],
+      ["talk", T("Seja bem-vindo no nosso lote! Aqui não falta animal bonito pra cuidar…", "Welcome to our little plot! There's no shortage of pretty animals to care for here…")],
+      ["aggression", T("…mas não mexe com minhas galinhas que eu chuto você daqui!", "…but mess with my hens and I'll kick you right out of here!")],
+      ["talk", T("Entendido. Longe das galinhas.", "Understood. I'll stay away from the hens."), 1],
+      ["smug", T("Assim que eu gosto. Eu sou o Ziel. Gostou de algum bicho? Leia a placa do cercado e a gente se acerta.", "That's what I like to hear. I'm Ziel. Fancy one of the animals? Read the sign on the pen and we'll strike a deal.")],
+      ["special", T("E dê um alô para a Dona Yonne, ali na porta de casa. Quem manda aqui é ela!", "And say hello to Dona Yonne, over by the house. She's the one in charge here!")]],
     pool: [
       [["doubt", T("Força, vida, agilidade… cada bicho puxa para um lado. Olhe bem antes de escolher.", "Strength, health, agility… each animal leans its own way. Look closely before you choose.")]],
       [["aggression", T("Ei! Não corra no meio das galinhas! Elas ficam dois dias sem botar!", "Hey! No running among the hens! They won't lay for two days!")], ["special", T("Ha! Brincadeira. O galo é que fica ofendido.", "Ha! Just kidding. It's the rooster who gets offended.")]],
@@ -47,7 +46,7 @@ const __fzFalas = T => ({
       [["surpresa", T("Você enfrentou o quê, lá embaixo?! E voltou andando?", "You fought what, down there?! And walked back?")], ["smile", T("Então descanse um pouco. Aqui não tem monstro, só porco com fome.", "Then rest a while. No monsters here, just hungry pigs.")]]] },
   esposa: { intro: [
       ["surpresa", T("Ah, visita! E eu com a mesa ainda por arrumar!", "Oh, a visitor! And I haven't even set the table!")],
-      ["talk", T("Entre, a casa é sua. O Ziel cuida dos bichos, e eu cuido da horta, do pão e do Ziel.", "Welcome to our home. Ziel looks after the animals, and I look after the garden, the bread and Ziel.")],
+      ["talk", T("Eu sou a Yonne, a casa é sua. O Ziel cuida dos bichos, e eu cuido da horta, do pão e do Ziel.", "I'm Yonne, make yourself at home. Ziel looks after the animals, and I look after the garden, the bread and Ziel.")],
       ["smile", T("Que cheiro bom! Dá para sentir o forno desde a trilha.", "It smells wonderful! I could smell the oven from the trail."), 1],
       ["special", T("Viu só? Eu digo a ele que é o meu pão que traz as pessoas, não os porcos!", "You see? I keep telling him it's my bread that brings people here, not the pigs!")],
       ["sadness", T("Você vai voltar para a masmorra, não vai? Dá para ver no jeito de olhar.", "You're going back to the dungeon, aren't you? I can see it in your eyes.")],
@@ -104,9 +103,9 @@ function __fzInit(S) {
   const gente = () => { Z.np = {}; const A = S.anims;
     for (const id in __FZ_ROSTO) { if (!S.textures.exists(id)) continue; ["idle", "talk", "special"].forEach((a, i) => A.exists(`${id}-${a}`) || A.create({ key: `${id}-${a}`, frames: A.generateFrameNumbers(id, { start: i * 8, end: i * 8 + 7 }), frameRate: [5, 8, 8][i], repeat: a === "special" ? 1 : -1 }));
       const [x, y] = id === "ziel" ? __FZ.dono : __FZ.esposa, N = __qNpc(S, id, x, y, { faceLeft: !0 }); if (!N) continue; N.spr.setOrigin(.5, 188 / 192); N.id = id; N.x = x; N.y = y; N.oi = 0; Z.np[id] = N; G.solid(x, y - 4, 20, 8);
-      G.spot(x, y + 10, () => id === "ziel" ? L3("Falar com o Ziel", "Talk to Ziel") : L3("Falar com a esposa do Ziel", "Talk to Ziel's wife"), () => fala(N)).hintUp = 68 } };
+      G.spot(x, y + 10, () => id === "ziel" ? L3("Falar com o Ziel", "Talk to Ziel") : L3("Falar com a Dona Yonne", "Talk to Dona Yonne"), () => fala(N)).hintUp = 68 } };
   const gesto = N => { if (N.spr.__lock) return; N.spr.__lock = 1; N.spr.play(N.id + "-special"); S.time.delayedCall(2050, () => { N.spr.__lock = 0 }) };
-  const fala = N => { if (S.uiOpen) return; N.spr.__lock = 0; N.spr.setFlipX(S.player.x > N.x); const id = N.id, D = __fzFalas(L3)[id], k = "fz_" + id, met = __Q.get(S, k), nome = id === "ziel" ? "ZIEL" : L3("ESPOSA DO ZIEL", "ZIEL'S WIFE"); let q;
+  const fala = N => { if (S.uiOpen) return; N.spr.__lock = 0; N.spr.setFlipX(S.player.x > N.x); const id = N.id, D = __fzFalas(L3)[id], k = "fz2_" + id, met = __Q.get(S, k), nome = id === "ziel" ? "ZIEL" : "DONA YONNE"; let q;
     if (!met) { __Q.set(S, k, 1); q = D.intro } else { N.i = (N.i ?? (Math.random() * D.pool.length | 0)) + 1; q = D.pool[N.i % D.pool.length] }
     __dlg(S, q.map(([e, t, h]) => h ? __Q.H(S, t, e) : { who: id, expr: e, name: nome, text: t }), () => { S.time.delayedCall(250, () => gesto(N)) }) };
   /* fumaça da chaminé da casa */
