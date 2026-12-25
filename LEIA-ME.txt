@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.400 · cache ded-web-v6.51.2-yonne)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.401 · cache ded-web-v6.51.3-vozes)
+
+P216.401 — Vozes em inglês do Ziel, da Dona Yonne e da Sarah
+- scripts/gravar_fazenda.py: 30 falas do casal e 14 da Sarah no ElevenLabs (Bill, Bella e Jessica) e as 2 respostas do herói na fazenda com a voz de cada classe.
+- Corrigido: a fala da Sarah sobre a poção dourada tocava o áudio da laranja.
 
 P216.400 — Dona Yonne e a fala de boas-vindas do Ziel
 - A esposa do Ziel agora se chama Dona Yonne; a apresentação do Ziel abre com a fala escrita pelo Rafael (e toca de novo para quem já tinha conversado).

@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.401",
+   "data": "24/12/2026",
+   "titulo": "Ziel, Dona Yonne e Sarah agora têm voz",
+   "linhas": [
+    "As conversas com o Ziel e a Dona Yonne na fazenda agora são dubladas em inglês, e o seu herói responde com a voz dele.",
+    "A Sarah, no Refúgio, também ganhou voz em todas as falas."
+   ]
+  },
+  {
    "v": "p216.400",
    "data": "24/12/2026",
    "titulo": "Boas-vindas da Dona Yonne e do Ziel",
