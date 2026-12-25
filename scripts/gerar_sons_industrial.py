@@ -9,6 +9,10 @@ S = {(AMB, "industrial-bed"): ("Victorian steampunk factory city ambience at dus
  (AMB, "industrial-e4"): ("Blacksmith hammer striking metal three times in a far away foundry, echo" + NO, 3, False, -24), (AMB, "industrial-e5"): ("Airship propeller passing overhead slowly, soft low hum" + NO, 5, False, -24),
  (SFX, "ci-valvula"): ("Rusty iron valve wheel turning with squeaks, then pressurized steam rushing through big pipes and a metallic clank" + NO, 3, False, -17),
  (SFX, "ci-portao"): ("Huge iron gate unlocking: heavy gears grinding, chains rattling and the gates swinging open with a deep metallic boom" + NO, 4.5, False, -16),
+ (SFX, "ci-laser-carga"): ("Energy weapon charging up: furnace whine rising in pitch with crackling embers, tense" + NO, 1, False, -20),
+ (SFX, "ci-laser"): ("Short fiery laser beam blast: sharp ignition crack then a searing sizzling plasma beam that cuts off" + NO, 1, False, -17),
+ (SFX, "ci-sino"): ("Huge old clock tower bell struck three times slowly, inside the tower, gears starting to turn" + NO, 6, False, -16),
+ (SFX, "ci-porta"): ("Old wooden door with iron hinges opening and closing, short" + NO, 1.4, False, -19),
  (SFX, "ci-golem"): ("Giant iron golem waking up: furnace igniting with a whoosh, heavy metal joints creaking, one massive metallic footstep impact, steam blast" + NO, 4, False, -15)}
 for (D, n), (t, d, lp, vol) in S.items():
     f = f"{D}/{n}.mp3"

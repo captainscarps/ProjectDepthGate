@@ -113,7 +113,7 @@ for (const L of Object.values(__HI_SH)) for (const [k, f] of L) __HDEF.set(k, { 
   this.textures.exists("dan-torreta") || L.spritesheet("dan-torreta", "assets/pixel-art/characters/dan-torreta.png", { frameWidth: 128, frameHeight: 128 });
   this.textures.exists("dan-constructo") || L.spritesheet("dan-constructo", "assets/pixel-art/characters/dan-constructo.png", { frameWidth: 192, frameHeight: 192 });
   img("hero-scarps-hud", "assets/pixel-art/heroes-p/scarps-hud.png"); img("hero-dan-hud", "assets/pixel-art/heroes-p/dan-hud.png");
-  for (const e of __HPE) { img(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`); img(`hero-dan-p-${e}`, `assets/pixel-art/heroes-p/dan-p-${e}.png`) }
+  for (const e of __HPE) { img(`hero-scarps-p-${e}`, `assets/pixel-art/heroes-p/scarps-p-${e}.png`); img(`hero-dan-p-${e}`, `assets/pixel-art/heroes-p/dan-p-${e}.png`) } img("hero-dan-p-wink", "assets/pixel-art/heroes-p/dan-p-wink.png");
   for (const k of ["barril", "bala", "ancora"]) img("scarps-fx-" + k, `assets/pixel-art/characters/scarps-fx-${k}.png`);
   for (const ic of ["barril", "salva", "abordagem", "redemoinho", "semarmadura", "sede", "furia2", "ancora", "grito", "casco", "arrastao", "corrente", "furia", "rum", "w-ancora", "w-cutelo", "w-gancho", "w-arpao", "w-dupla", "w-machado", "w-ouro", "w-acorrentada", "papagaio", "canhao", "leme", "mare", "lastro"]) img("icon-scarps-" + ic, `assets/pixel-art/ui/icon-scarps-${ic}.png`);
   for (const ic of ["chave", "martelo", "cano", "boca", "manopla", "serra", "pistao", "eletrica", "ab-golpe", "ab-torreta", "ab-canhao", "ab-constructo", "ab-vapor", "ab-exo", "ab-bomba"]) img("icon-dan-" + ic, `assets/pixel-art/ui/icon-dan-${ic}.png`);
@@ -214,8 +214,8 @@ vi.SCARPS = "sc_ancora"; vi.DAN = "tool_wrench";
 const __DN_KEY = "depthgate:dan";
 const __dnLib = () => { try { return localStorage.getItem(__DN_KEY) === "1" } catch (e) { return !1 } };
 window.__danLiberar = () => { try { localStorage.setItem(__DN_KEY, "1") } catch (e) {} };
-function __dnRetro() {
-  if (__dnLib()) return !0;
+function __dnRetro() {   // p216.404: só uma vez por aparelho — quem já tinha o Dan pela regra antiga (Brokk) continua com ele
+  if (__dnLib()) return !0; try { if (localStorage.getItem("depthgate:danRetro") === "1") return !1; localStorage.setItem("depthgate:danRetro", "1") } catch (e) {}
   try { for (const k of Object.keys(localStorage)) { if (!k.startsWith("depthgate:")) continue; const v = localStorage.getItem(k);
     if (v && v.length < 3e6 && (/"classId":"DAN"/.test(v) || (k.startsWith("depthgate:apz:") && /"s":3/.test(v)))) { window.__danLiberar(); return !0 } } } catch (e) {}
   return !1;
@@ -681,7 +681,7 @@ function __dnRebuild(C, it, kind) {
   const r = R0.apply(this, arguments);
   try { const c = fe[this.selected]; if (__hiMine(c)) {
     const lk = __hiLock(c);
-    this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk && c === "DAN" ? "\n" + __hiL("Termine a missão do Brokk na campanha trazendo ele vivo.", "Finish Brokk's quest in the campaign bringing him back alive.", "Termina la misión de Brokk en la campaña trayéndolo con vida.") : lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
+    this.lockTxt?.setText(__hiL("★ HERÓI EXCLUSIVO DO MODO INFINITO ★", "★ ENDLESS MODE EXCLUSIVE HERO ★", "★ HÉROE EXCLUSIVO DEL MODO INFINITO ★") + (lk && c === "DAN" ? "\n" + __hiL("Salve a Industrial City com o Dan na campanha.", "Save Industrial City with Dan in the campaign.", "Save Industrial City with Dan in the campaign.") : lk ? "\n" + __hiL("Complete a missão do Corvo do Mar na campanha de primeira, sem morrer.", "Complete the Sea Raven mission in the campaign on your first try, without dying.", "Completa la misión del Cuervo del Mar en la campaña al primer intento, sin morir.") : "")).setColor(lk ? "#e8b070" : "#ffd27a");
   } } catch (e) {}
   try { __hiSkinUI(this) } catch (e) {}
   return r }}

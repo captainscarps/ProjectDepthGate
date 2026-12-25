@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.403 · cache ded-web-v6.52.1-industrial)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.404 · cache ded-web-v6.53.0-dan)
+
+P216.404 — O Engenheiro da Industrial City (missão do Dan), lasers animados, interiores e cenário refinado
+- industrial-dan.js: Dan pede ajuda no centro do Coração da Floresta (3+ cristais e sem outra missão ocupando o herói), guia até o portal e pela
+  cidade (busca de caminho em grade de 16 px), luta junto, é preso pela garra na metade da vida do Golem e é liberado no Infinito ao vencer. Estado: q_dan.
+- O Dan não vem mais da missão do Brokk; a varredura de saves antigos (__dnRetro) roda uma vez só e mantém quem já o tinha.
+- laser.js: __lsFire desenha carga, trava da mira, feixe e impacto a partir de um ponto do desenho (MOUTH_LASER nas caveiras, FURNACE_LASER no Golem).
+  No máximo dois feixes de caveira ao mesmo tempo. Folha: scripts/build_laser.py.
+- build_industrial.py: sombras projetadas da silhueta de cada peça, sprites em alta e seis interiores abaixo da cidade (portas em __IC.portas/int).
+- Achados únicos: Óculos do Engenheiro, Relógio de Bolso do Avô e Coração de Caldeira (uma vez por espaço de jogo).
+- O ambiente.js não pinta manchas nem poças nessa fase. Vozes em inglês: scripts/gravar_dan.py.
 
 P216.403 — Portal da Industrial City mais nítido
 - A árvore luminosa do Jardim Escondido vai para o lado junto com a luz dela, que desbotava o portal (industrial.js, __icForest).

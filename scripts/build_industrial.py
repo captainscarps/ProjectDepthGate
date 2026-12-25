@@ -89,7 +89,7 @@ for _ in range(420):
     x, y = rnd.randrange(PW), rnd.randrange(PH); y = y - 6 * T if CEU[y, x] else y; a = rnd.random() * 6.28
     for k in range(rnd.randrange(3, 9)): a += rnd.uniform(-.7, .7); nx, ny = int(x + math.cos(a) * 7), int(y + math.sin(a) * 6); cv2.line(cr, (x, y), (nx, ny), 1, 1); x, y = nx, ny
 cr = (cr > 0) & WK & ~LAVA; M[cr] *= .56; M[np.roll(cr, 1, 0) & ~cr & WK] *= 1.14
-for _ in range(70): x, y = rnd.randrange(PW), rnd.randrange(PH); m = np.zeros((PH, PW), np.uint8) if 0 else None; r = rnd.randrange(10, 26); ya, yb, xa, xb = max(0, y - r), min(PH, y + r), max(0, x - r * 2), min(PW, x + r * 2); s = np.hypot((XX[ya:yb, xa:xb] - x) / 1.8, YY[ya:yb, xa:xb] - y) + (N3[ya:yb, xa:xb] - .5) * r; k = (s < r * .7) & ~LAVA[ya:yb, xa:xb]; M[ya:yb, xa:xb][k] *= (.76, .74, .8)
+# (as manchas de óleo saíram na p216.404: pareciam sombras redondas soltas no chão)
 # ── fora das ruas: telhados de chapa com altura ──
 ids = np.zeros((H, W), np.int32)
 for y in range(H):
@@ -163,7 +163,8 @@ peca("bomba0", "L3", 12, 0, 1, 2); peca("bomba1", "L3", 10, 2, 2, 2); peca("bomb
 peca("tanque0", "L2", 0, 8, 2, 4); peca("tanque1", "L2", 2, 8, 2, 4)
 for i, (x, y) in enumerate([(0, 8), (2, 8), (6, 8), (0, 10), (2, 10)]): peca(f"alamb{i}", "L5", x, y, 2, 2)
 for i, (x, y) in enumerate([(4, 10), (6, 10), (8, 10), (14, 10), (2, 12), (4, 12)]): peca(f"mec{i}", "L5", x, y, 2, 2)
-peca("prensa", "L5", 12, 2, 2, 4); peca("caldT", "L5", 14, 2, 2, 4); peca("lanterna", "L5", 8, 8, 2, 2, .5)
+peca("prensa", "L5", 12, 2, 2, 4); peca("caldT", "L5", 14, 2, 2, 4); peca("lanterna", "L5", 8, 8, 2, 2, .5); peca("garra0", "L5", 8, 4, 2, 2); peca("garra1", "L5", 10, 4, 2, 2); peca("garraC", "L5", 10, 2, 2, 2, 1.2); [peca(f"relp{i}", "L3", x, y, 2, 2) for i, (x, y) in enumerate(((10, 0), (14, 0), (4, 4)))]
+peca("oculos", "L5", 4, 4, 2, 2); peca("bolso", "L5", 4, 6, 2, 2); peca("coracao", "L5", 2, 8, 2, 2)
 for i, (x, y) in enumerate([(8, 0), (10, 0), (12, 0), (10, 2), (12, 2), (8, 4), (10, 4), (8, 8), (10, 8), (14, 8)]): peca(f"eng{i}", "L2", x, y, 2, 2)
 for i, (x, y) in enumerate([(6, 0), (4, 2), (6, 2), (8, 2)]): peca(f"vap{i}", "L5", x, y, 2, 2)
 peca("dirig0", "H5", 8, 0, 4, 2, 1.); peca("dirig1", "H5", 0, 4, 4, 2, 1.); peca("dirigN", "H3", 14, 2, 2, 2, 1.5); peca("dirigV", "H3", 14, 12, 2, 2, 1.3)
@@ -176,22 +177,41 @@ def escala(im, s):                                                         # amp
         if s > 1: a = cv2.resize(a, None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST)
         a = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA); k = np.maximum(a[..., 3:], 1) / 255; a[..., :3] = np.clip(a[..., :3] / k, 0, 255); a = a.astype(np.uint8)
     a[a[..., 3] < 118] = 0; a[a[..., 3] > 0, 3] = 255; return Image.fromarray(a)
-IMG = {}
+IMG = {}; HD = {}                                                          # IMG = tamanho final (sombras, prévia) · HD[n] = (arte nítida, escala usada no jogo)
+FURA = ("ban", "loc", "tre", "boi", "tan", "maq", "ala", "cal", "pre", "mq", "est", "rel", "cer")   # peças em que o "chão claro" do pacote some
 for n, (s, x, y, w, h, e) in P.items():
-    c = 128 if s[0] == "H" else 48; im = SH[s].crop((x * c, y * c, (x + w) * c, (y + h) * c)); a = np.array(im); m = (a[..., 3] > 90).astype(np.uint8); k, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
-    if k > 2 and not n.startswith("vap"):                                  # tira sobras de peças vizinhas que tocam a borda do recorte
+    if s[0] == "L": s = "H" + s[1]; e *= .375                              # sempre da folha grande
+    c = 128; im = SH[s].crop((x * c, y * c, (x + w) * c, (y + h) * c)); a = np.array(im); m = (a[..., 3] > 90).astype(np.uint8); k, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8); vap = n.startswith("vap")
+    if k > 2 and not vap:                                                  # tira sobras de peças vizinhas que tocam a borda do recorte
         big = 1 + st[1:, 4].argmax()
         for i in range(1, k):
             bx, by, bw, bh, ar = st[i]
             if i != big and ar < st[big, 4] * .06 and (bx == 0 or by == 0 or bx + bw == im.width or by + bh == im.height): a[lab == i] = 0
-    bra = (a[..., :3].min(2) > 196) & (a[..., 3] < 255) & (a[..., 3] > 0) & (not n.startswith("vap")); a[bra] = 0; cor_ = np.arange(a.shape[0])[:, None] > a.shape[0] * .72; br2 = (a[..., :3].min(2) > 168) & (np.ptp(a[..., :3].astype(int), 2) < 34) & (a[..., 3] > 0) & cor_; n[:3] in ('fab', 'gal', 'loc', 'tre', 'boi', 'cas', 'dir', 'nav', 'ban', 'tan', 'tor') and a.__setitem__(br2, (52, 44, 50, 255)); im = escala(Image.fromarray(a), e); IMG[n] = im.crop(im.getchannel("A").getbbox())
+    if not vap:
+        bra = (a[..., :3].min(2) > 196) & (a[..., 3] < 255) & (a[..., 3] > 0); a[bra] = 0
+        base = np.arange(a.shape[0])[:, None] > a.shape[0] * (.5 if n.startswith("ban") else .7); cl = (a[..., :3].min(2) > (136 if n.startswith("ban") else 160)) & (np.ptp(a[..., :3].astype(int), 2) < 36) & (a[..., 3] > 0) & base   # chão claro desenhado junto da peça
+        k2, l2, s2, _ = cv2.connectedComponentsWithStats(cl.astype(np.uint8), connectivity=4)
+        for i in range(1, k2):
+            if s2[i, 4] > 70: a[l2 == i] = 0 if n[:3] in FURA or n[:2] == "mq" else (46, 38, 44, 255)
+    a[a[..., 3] < 118] = 0; cr = Image.fromarray(a); fs = 1 if e >= .8 else min(1, 2 * e); hd = escala(cr, fs) if fs < 1 else escala(cr, 1); HD[n] = (hd.crop(hd.getchannel("A").getbbox()), e / fs); im = escala(cr, e); IMG[n] = im.crop(im.getchannel("A").getbbox())
+MBF = json.load(open("assets/pixel-art/newmaps/mb-props.json"))["frames"]; MBI = op_ = Image.open("assets/pixel-art/newmaps/mb-props.png").convert("RGBA")
+for n, v in MBF.items(): f = v["frame"]; IMG["mb:" + n] = MBI.crop((f["x"], f["y"], f["x"] + f["w"], f["y"] + f["h"]))
+def sombra(im, X, Y, forte=1.):                                            # sombra projetada: a silhueta da própria peça deitada no chão, para a direita e um pouco à frente
+    h, w = im.height, im.width; ef = min(h, 96 + max(0, h - 96) * .26) / h; kx, ky = .62 * ef, .36 * ef; A = np.array(im.getchannel("A")).astype(np.float32) / 255
+    A *= np.linspace(.62, 1, h)[:, None]                                   # mais fraca longe do pé
+    W2, H2 = int(w + kx * h) + 8, int(ky * h) + 10; Mx = np.float32([[1, -kx, kx * h + 2], [0, -ky, ky * h + 2]]); d = cv2.warpAffine(A, Mx, (W2, H2), flags=cv2.INTER_AREA)
+    x0, y0 = X - w // 2 - 2, Y - 4; xa, ya, xb, yb = max(0, x0), max(0, y0), min(PW, x0 + W2), min(PH, y0 + H2)
+    if xb > xa and yb > ya: q = SOMB[ya:yb, xa:xb]; np.maximum(q, (d[ya - y0:yb - y0, xa - x0:xb - x0] * 255 * forte).clip(0, 255).astype(np.uint8), out=q)
+    pe = A[int(h * .9):].max(0) > .3; xs = np.nonzero(pe)[0]                # contato: só onde a peça encosta no chão
+    for v in xs: x = X - w // 2 + v; 0 <= x < PW and CONT.__setitem__((slice(max(0, Y - 5), min(PH, Y + 4)), x), 255)
+CONT = np.zeros((PH, PW), np.uint8)
 # colocação: (peça, x, y da base em blocos, {fl, s:(largura, altura do pé sólido em px), f: some quando o herói passa atrás})
 VT = []; O = []; SOL = []; LUZ = []; VAPOR = []; GIRA = []; SOMB = np.zeros((PH, PW), np.uint8)
 def pos(n, x, y, fl=0, s=None, f=None, dp=None, sm=1):
     im = IMG[n]; X, Y = round(x * T), round(y * T); big = im.height > 150; O.append([n, X, Y, fl, 1 if (f if f is not None else big) else 0, dp if dp is not None else Y])
     if s is None: s = (round(im.width * .86), max(10, min(60, round(im.height * .2)))) if im.width > 40 else (max(12, round(im.width * .7)), 10)
     if s: SOL.append([X - s[0] // 2, Y - s[1], s[0], s[1]])
-    if sm: w2 = im.width / 2; cv2.ellipse(SOMB, (X + round(w2 * .12), Y - 3), (max(6, round(w2 * .98)), max(4, round(min(w2 * .3, 22)))), 0, 0, 360, 255, -1); big and im.width > 120 and cv2.rectangle(SOMB, (X - round(w2 * .86), Y - 14), (X + round(w2 * 1.02), Y + 9), 255, -1)
+    if sm: sombra(im, X, Y)
     return X, Y, im
 LP = {"lamp0": (0, 118, 0xffcf86), "lamp1": (0, 118, 0xffc070), "lamp2": (0, 118, 0xffcf86), "lamp3": (0, 126, 0xffe6b4)}
 def lamp(i, x, y): n = f"lamp{i}"; X, Y, im = pos(n, x, y, s=(12, 8)); LUZ.append([X, Y - LP[n][1], 150, LP[n][2]])
@@ -234,16 +254,16 @@ TV = []; q = np.random.RandomState(5); C = ["tel0", "tel0", "tel1", "tel4", "tel
 for _ in range(2600):
     n = C[q.randint(len(C))]; im = IMG[n]; w, h = im.size; x, y = q.randint(8, PW - w - 8), q.randint(8, PH - h - 48)
     if not (fora & ~par & ~bd & ~j30)[y + h // 2:y + h + 3, x:x + w].all() or WK[max(0, y - 6):y + h, x:x + w].any() or par[y:y + h, x:x + w].any() or any(abs(x - a) < 118 and abs(y - b) < 92 for a, b in TV): continue
-    TV.append((x, y)); a = np.array(im); k = a[..., 3] > 0; v = float(np.clip(1.02 - max(0, dist[y + h // 2, x + w // 2] - 40) / 330, .3, .8)); sh_ = np.zeros((h, w), np.uint8); s2 = (slice(y, y + h), slice(x, x + w)); s3 = (slice(y + h - 9, y + h + 5), slice(x + 4, min(PW, x + w + 8))); M[s3] *= .62; M[s2][k] = a[..., :3][k] * v
+    TV.append((x, y)); a = np.array(im); k = a[..., 3] > 0; kk = np.roll(np.pad(k, ((0, 10), (0, 12))), (5, 7), (0, 1)); s4 = (slice(y, min(PH, y + h + 10)), slice(x, min(PW, x + w + 12))); kk = kk[:s4[0].stop - y, :s4[1].stop - x]; M[s4][kk] *= .6; v = float(np.clip(1.02 - max(0, dist[y + h // 2, x + w // 2] - 40) / 330, .3, .8)); sh_ = np.zeros((h, w), np.uint8); s2 = (slice(y, y + h), slice(x, x + w)); s3 = (slice(y + h - 9, y + h + 5), slice(x + 4, min(PW, x + w + 8)));  M[s2][k] = a[..., :3][k] * v
     n == "tel0" and VT.append([x + w // 2, y + 4])
 # engrenagens giratórias nas paredes, vapor e luz das janelas
 def gira(n, x, y, v, e=1.): GIRA.append([n, round(x * T), round(y * T), v, e])
-[gira(*q) for q in (("eng2", 60, 2.6, .5, 1.5), ("eng1", 57.6, 1.6, -.6, .9), ("eng3", 62.6, 1.7, -.6, .9), ("eng6", 13.2, 28.6, .8), ("eng4", 15, 29.2, -1), ("eng2", 33.8, 28.4, .5), ("eng7", 95.6, 28.5, .6), ("eng5", 104.9, 28.6, -.7), ("eng8", 53.2, 28.6, .5), ("eng8", 66.8, 28.6, -.5), ("eng6", 60 - 5, 68.6, .6), ("eng4", 65, 68.6, -.6), ("eng2", 15.4, 64.5, .5), ("eng7", 101, 64.6, -.4))]
+[gira(*q) for q in (("eng2", 60, 2.6, .5, 1.5), ("eng1", 57.6, 1.6, -.6, .9), ("eng3", 62.6, 1.7, -.6, .9), ("eng6", 13.2, 28.6, .8), ("eng4", 15, 29.2, -1), ("eng2", 33.8, 28.4, .5), ("eng7", 95.6, 28.5, .6), ("eng5", 104.9, 28.6, -.7), ("eng8", 53.2, 28.6, .5), ("eng8", 66.8, 28.6, -.5), ("eng2", 15.4, 64.5, .5))]
 VAPOR = [[round(x * T), round(y * T), k] for x, y, k in ((19, 44.8, 1), (31, 45, 1), (91, 45, 1), (110, 45.2, 1), (60, 62, 1), (49, 81, 1), (71, 81, 1), (19, 60, 1), (101, 61, 1), (89, 80, 1), (12, 79.8, 1), (29, 79.8, 1), (48.4, 45, 1), (71.6, 45, 1), (47.8, 13, 1), (72.2, 13, 1))]
 bu = SH["L4"].crop((8 * 48, 4 * 48, 10 * 48, 6 * 48)).crop((14, 14, 82, 82)); g = np.zeros((68, 68), bool); yy, xx = np.mgrid[0:68, 0:68]; g = np.hypot(xx - 34, yy - 34) < 33
 for x, y, _ in VAPOR:                                                      # bueiros
     a = np.array(bu)[..., :3].astype(np.float32); s = (slice(y - 34, y + 34), slice(x - 34, x + 34)); M[s][g] = a[g] * (1.02, .94, .86)
-S = cv2.GaussianBlur(SOMB, (0, 0), 4).astype(np.float32) / 255; M *= (1 - .5 * S)[..., None]
+S = cv2.GaussianBlur(SOMB, (0, 0), 1.1).astype(np.float32) / 255; C = cv2.GaussianBlur(CONT, (0, 0), 2.2).astype(np.float32) / 255; S = np.maximum(S * .54, C * .58); S[~WK | LAVA | CEU] = 0; M *= (1 - S)[..., None]
 M = np.clip(M * (1.03, 1., .97), 0, 255).astype(np.uint8)
 # ── 8 blocos a mais em cima (os prédios da Fundição não cabiam) ──
 DY = 8; pad = M[7 * T:15 * T].copy(); pad[:, 40 * T:80 * T] = pad[:, 0:40 * T][:, ::-1]; M = np.concatenate([pad, M]); H += DY; PH += DY * T; dy = DY * T
@@ -253,15 +273,50 @@ for l in (SOL, LUZ, VAPOR, VT):
     for o in l: o[1] += dy
 for o in GIRA: o[2] += dy
 JAN = [(x, y + dy) for x, y in JAN]
+# ── interiores: faixa preta abaixo da cidade, com seis lugares para explorar ──
+IH = 26; IY = H + 7; M = np.concatenate([M, np.zeros((IH * T, PW, 3), np.uint8)]); H += IH; PH += IH * T
+A4 = [op(n) for n in ("Auto-tile-A4-Walls-1.png", "Auto-tile-A4-walls-2.png", "Auto-tile-A4-walls-3.png")]; PISO = lambda s, r_, c, cor, k=1.: tinta(a2(s, r_, c), cor, k)
+LIG = []; INT = {}; SOMI = np.zeros((IH * T, PW), np.uint8)
+def tinta2(t, cor): return np.clip(t / t.mean() * np.array(cor, np.float32), 0, 255)
+def interior(id_, nome, x, w, h, piso, par_, cor_par, itens, luzes, porta=None):
+    y = IY; R[id_] = (x, y, w, h); NOME[id_] = nome; X0, Y0, X1, Y1 = x * T, y * T, (x + w) * T, (y + h) * T; g = M[Y0 - 3 * T:Y0, X0:X1]
+    hh, ww = g.shape[:2]; tw = par_.crop((0, 0, 96, 96)); t = np.array(tw.convert("RGB")).astype(np.float32); t = np.tile(t, (1, ww // 96 + 1, 1))[:96, :ww]; t = np.clip(t / t.mean() * np.array(cor_par), 0, 255); g[:] = (t * np.linspace(.66, 1.02, hh)[:, None, None]).clip(0, 255)
+    g[:7] = (62, 42, 34); g[7:9] = (34, 22, 20); g[-9:] = (70, 48, 38); g[-9] = (132, 94, 66); g[-1] = (24, 16, 16)
+    f = np.tile(np.array(piso.convert("RGB")).astype(np.float32), (h * T // piso.height + 1, w * T // piso.width + 1, 1))[:h * T, :w * T]; q = np.random.RandomState(x); n = cv2.resize(q.rand(h + 2, w + 2).astype(np.float32), (w * T, h * T), interpolation=cv2.INTER_CUBIC); f *= (.86 + .24 * n)[..., None]
+    f[:22] *= np.linspace(.6, 1, 22)[:, None, None]; f[:, :12] *= np.linspace(.62, 1, 12)[None, :, None]; f[:, -12:] *= np.linspace(1, .62, 12)[None, :, None]; M[Y0:Y1, X0:X1] = f.clip(0, 255)
+    for a, b, c, d in ((X0 - 12, Y0 - 3 * T - 10, X0, Y1 + 12), (X1, Y0 - 3 * T - 10, X1 + 12, Y1 + 12), (X0 - 12, Y0 - 3 * T - 10, X1 + 12, Y0 - 3 * T), (X0 - 12, Y1, X1 + 12, Y1 + 12)): M[b:d, a:c] = (58, 40, 34); M[b:b + 2, a:c] = (112, 78, 56); M[b:d, a:a + 2] = (92, 64, 48); M[d - 2:d, a:c] = (26, 18, 18)
+    px = (x + w / 2) * T; a, b = int(px - 34), int(px + 34); M[Y1:Y1 + 12, a:b] = (150, 118, 84); k = np.linspace(0, .5, 46)[:, None, None]; z = M[Y1 - 46:Y1, a - 4:b + 4]; z[:] = (z + (np.array((255, 206, 130)) - z) * k * .55).clip(0, 255).astype(np.uint8); m = M[Y1 - 20:Y1 - 2, a + 4:b - 4]; m[:] = (108, 52, 40); m[:2] = m[-2:] = (190, 140, 78); m[:, :2] = m[:, -2:] = (190, 140, 78)
+    for n, ix, iy, *o in itens:
+        o = o[0] if o else {}; im = IMG[n]; X, Y = round((x + ix) * T), round((y + iy) * T); par__ = iy <= 0; O.append([n, X, Y, o.get("fl", 0), 0, Y if not par__ else Y0 - 1000]); s_ = o.get("s", None if not par__ else False)
+        if s_ is None: s_ = (round(im.width * .9), max(12, min(34, round(im.height * .3))))
+        if s_: SOL.append([X - s_[0] // 2, Y - s_[1], s_[0], s_[1]])
+        if not par__ and o.get("sm", 1): SI.append((im, X, Y))
+    for lx, ly, rr, c in luzes: LUZ.append([round((x + lx) * T), round((y + ly) * T), rr, c])
+    INT[id_] = [round(px), Y1 - 26, round(px), Y1 - 8]
+SI = []; L_ = lambda i, r_, c: A4[i].crop((c * 96, r_ * 240 + 144, c * 96 + 96, r_ * 240 + 240)); P_ = lambda s, r_, c: Image.fromarray(np.array(A2[s].crop((c * 96 + 24, r_ * 144 + 72, c * 96 + 72, r_ * 144 + 120)).convert("RGB")))
+Q = 0xffc27a
+interior("i_dan", "Casa do Dan", 3, 15, 9, P_(3, 2, 4), L_(0, 0, 5), (120, 84, 58), [("mb:cama", 2, 3.4), ("mb:mesa_lateral", 3.7, 1.5), ("mb:vela_ouro", 3.7, .75, {"s": False, "sm": 0}), ("mb:estante_peq", 6.2, 1.2), ("mb:quadro_montanha", 9.4, -1), ("painel1", 12.2, 1.5), ("mb:mesa_longa", 4.6, 6.4), ("mec0", 4.1, 5.7, {"s": False, "sm": 0}), ("mb:cad_verd_costas", 4.6, 7.6), ("caixa0", 13.8, 4.2), ("mec1", 13.4, 7.6), ("mb:lareira", 9.4, 1.3), ("eng4", 14, -1.1)], [(3.7, .2, 120, Q), (9.4, .9, 190, 0xff9a40), (12, 5, 150, Q)])
+interior("i_relojoeiro", "Relojoaria", 22, 16, 9, P_(2, 0, 2), L_(1, 0, 4), (112, 72, 50), [("mb:relogio_pe", 1.2, 1.3), ("mb:relogio_pe", 2.6, 1.3), ("relp0", 5, -.9), ("relp1", 8, -.7), ("relp2", 11, -.9), ("mb:relogio_pe", 13.4, 1.3), ("mb:relogio_pe", 14.8, 1.3), ("mb:balcao_longo", 8, 4.4), ("mb:relogio_mesa", 6.7, 3.75, {"s": False, "sm": 0}), ("mb:relogio_mesa", 9.6, 3.75, {"s": False, "sm": 0}), ("mb:armario_vidro", 5, 1.4), ("mb:armario_vidro", 11, 1.4), ("mb:sofa_verde", 2.6, 7.2), ("mb:planta_verde", 14.8, 7.6), ("mec3", 13, 5.4)], [(8, 1.2, 210, Q), (2, 5, 150, Q), (14, 5, 150, Q)])
+interior("i_torre", "Mecanismo da Torre", 42, 16, 10, P_(3, 1, 3), L_(0, 1, 6), (110, 84, 66), [("mec4", 2.2, 1.7), ("prensa", 5, 1.6), ("cx0", 8, -.7), ("prensa", 11, 1.6), ("mec5", 13.8, 1.7), ("eng1", 2.6, -1), ("eng3", 13.4, -1), ("maq5", 3, 6.6), ("maq0", 13, 6.6), ("cald1", 1.1, 9), ("cald3", 14.9, 9), ("maq1", 8, 4.4)], [(8, .6, 220, 0xffb050), (3, 6, 150, Q), (13, 6, 150, Q)])
+interior("i_caldeiras", "Sala das Caldeiras", 62, 16, 10, P_(3, 1, 2), L_(0, 0, 3), (92, 74, 68), [("tanque0", 1.6, 1.9), ("tanque1", 4.2, 1.9), ("caldT", 6.8, 1.9), ("tanque0", 9.4, 1.9), ("tanque1", 12, 1.9), ("tanque0", 14.5, 1.9), ("boil4", 2, 6.4), ("boil5", 14, 6.4), ("maq3", 8, 5.6), ("mq5", 1.2, 9.2), ("caixa2", 14.8, 9.2)], [(1.6, 1.4, 170, 0xff7a2c), (6.8, 1.4, 170, 0xff7a2c), (12, 1.4, 170, 0xff7a2c), (8, 6, 140, 0xff9a40)])
+interior("i_oficina", "Oficina de Montagem", 82, 17, 10, P_(2, 1, 2), L_(1, 1, 7), (100, 96, 96), [("painel0", 2.2, 1.6), ("painel2", 5.4, 1.6), ("cx1", 8.6, -.7), ("painel3", 11.6, 1.6), ("painel4", 14.8, 1.6), ("garra0", 7, 4.4, {"s": (40, 14)}), ("garra1", 10.4, 4.4, {"s": (40, 14)}), ("maq6", 2.4, 6.6), ("maq2", 14.4, 6.6), ("caixa0", 1.2, 9.3), ("caixa1", 2.8, 9.3), ("maq4", 8.6, 7.1)], [(8.5, .6, 200, 0xbfe0ff), (2.4, 5, 150, Q), (14.4, 5, 150, Q)])
+interior("i_armazem", "Armazém do Porto", 103, 14, 9, P_(1, 2, 7), L_(0, 2, 5), (108, 82, 62), [("caixa0", 1.2, 1.5), ("caixa1", 2.9, 1.5), ("caixa3", 4.5, 1.5), ("caixa2", 12.8, 1.6), ("caixa4", 11.2, 1.5), ("caixa5", 1.3, 3.6), ("caixa0", 12.7, 4), ("caixa1", 12.6, 5.9), ("caixa6", 3, 4.2), ("caixa7", 5.2, 6), ("loco4", 7, -.4, {"s": False}) if 0 else ("eng2", 7, -1), ("lanterna", 3.2, 7.8, {"s": (14, 8)}), ("caixa3", 1.4, 7.6)], [(3.2, 7.2, 150, Q), (10.6, 2.6, 150, Q), (7, 1, 120, Q)])
+off = (H - IH) * T; CONT = np.zeros((PH, PW), np.uint8); SOMB = np.zeros((PH, PW), np.uint8)
+for im, X, Y in SI: sombra(im, X, Y, .9)
+S = np.maximum(cv2.GaussianBlur(SOMB[off:], (0, 0), 1.1) / 255. * .44, cv2.GaussianBlur(CONT[off:], (0, 0), 2.2) / 255. * .5); dentro = np.zeros((IH * T, PW), bool)
+for k, (x, y, w, h) in R.items(): k.startswith("i_") and dentro.__setitem__((slice(y * T - off, (y + h) * T - off), slice(x * T, (x + w) * T)), True)
+S[~dentro] = 0; M[off:] = (M[off:] * (1 - S)[..., None]).astype(np.uint8)
+def base_de(n, x0): o = next(o for o in O if o[0] == n and abs(o[1] - x0 * T) < 40); return o[1], o[2]
+PORTAS = [[id_, base_de(n, x0)[0] + dx, base_de(n, x0)[1]] for id_, n, x0, dx in (("i_dan", "casa8", 108.6, 41), ("i_relojoeiro", "casa0", 88.2, 0), ("i_torre", "torre2", 60, -4), ("i_caldeiras", "fab1", 9.4, -94), ("i_oficina", "gal2", 100.4, -48), ("i_armazem", "gal6", 28.4, -39))]
 # ── gravação ──
 json_kw = dict(separators=(",", ":")); chunks = []
 for f in os.listdir(OUT): f.startswith("ci-") and os.remove(os.path.join(OUT, f))
 for y in range(0, PH, 512):
     for x in range(0, PW, 512): c = M[y:y + 512, x:x + 512]; Image.fromarray(c).quantize(200, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f"{OUT}/ci-{x // 512}-{y // 512}.png"); chunks.append(f"{x // 512},{y // 512}")
-usa = {o[0] for o in O} | {g[0] for g in GIRA} | {f"vap{i}" for i in range(4)} | {"dirig0", "dirigN", "dirigV", "portao0", "portao1", "valv", "mano", "eng0", "cald1"}
-L = sorted(usa, key=lambda n: -IMG[n].height); pgs = []; pg = None
+usa = {o[0] for o in O} | {g[0] for g in GIRA} | {f"vap{i}" for i in range(4)} | {"garraC", "dirigN", "dirigV", "portao0", "portao1", "valv", "mano", "eng0", "cald1"}
+usa = {n for n in usa if not n.startswith("mb:")}; L = sorted(usa, key=lambda n: -HD[n][0].height); pgs = []; pg = None
 for n in L:
-    im = IMG[n]; w, h = im.width + 2, im.height + 2
+    im = HD[n][0]; w, h = im.width + 2, im.height + 2
     for pg in pgs + [None]:
         if pg is None: pg = {"im": Image.new("RGBA", (2048, 2048)), "x": 0, "y": 0, "rh": 0, "fr": {}}; pgs.append(pg)
         if pg["x"] + w > 2048:
@@ -272,8 +327,9 @@ for n in L:
 FR = {}
 for i, pg in enumerate(pgs): im = pg["im"].crop((0, 0, 2048, pg["y"] + pg["rh"])); im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f"{OUT}/ci-p{i}.png"); json.dump({"frames": pg["fr"], "meta": {"image": f"ci-p{i}.png", "size": {"w": im.width, "h": im.height}, "scale": "1"}}, open(f"{OUT}/ci-p{i}.json", "w"), **json_kw); FR |= {n: i for n in pg["fr"]}
 json.dump({"chunk": 512, "chunks": chunks, "pages": len(pgs)}, open(f"{OUT}/ci-meta.json", "w"), **json_kw)
-D = {"world": {"cols": W, "rows": H}, "rooms": {k: {"id": k, "name": NOME[k], "rect": dict(zip("xywh", v))} for k, v in R.items()}, "corr": [dict(zip("xywh", c)) for c in COR], "pg": FR, "o": O, "sol": SOL, "luz": LUZ, "vap": VAPOR, "vt": VT, "gira": GIRA, "jan": JAN}
+D = {"world": {"cols": W, "rows": H}, "rooms": {k: {"id": k, "name": NOME[k], "rect": dict(zip("xywh", v))} for k, v in R.items()}, "corr": [dict(zip("xywh", c)) for c in COR], "pg": FR, "sc": {n: round(HD[n][1], 4) for n in FR}, "int": INT, "portas": PORTAS, "city": H - IH, "o": O, "sol": SOL, "luz": LUZ, "vap": VAPOR, "vt": VT, "gira": GIRA, "jan": JAN}
 open("scripts/source/industrial-data.js", "w", encoding="utf-8").write("/* gerado por scripts/build_industrial.py — não editar à mão */\nconst __IC = " + json.dumps(D, ensure_ascii=False, **json_kw) + ";\n")
+for n, a in (("oculos", "oculos"), ("bolso", "relogio"), ("coracao", "caldeira")): im = HD[n][0].copy(); k = 30 / max(im.size); im = escala(im, k); t = Image.new("RGBA", (32, 32)); t.paste(im, ((32 - im.width) // 2, (32 - im.height) // 2)); t.save(f"{OUT}/icon-{a}.png")
 # prévia completa
 pv = Image.fromarray(M).convert("RGBA")
 for n, x, y, fl, f, dp in sorted(O, key=lambda o: o[5]): im = IMG[n]; pv.alpha_composite(im, (x - im.width // 2, max(0, y - im.height)))

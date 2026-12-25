@@ -66,8 +66,9 @@ def morte():
     return O
 L = [[quadro(k / 8, .06 + .05 * math.sin(k * .785), 1 + .18 * math.sin(k * 1.57), .5, 5, 0, 2 * math.sin(k * .785), 1, 1.35) for k in range(8)],
      [quadro(k / 8, .05 * max(0, math.sin(k * .785)), 1 + .15 * math.sin(k * .785), .4, 0, 0, 2 * math.sin(k * .785), 1, .9) for k in range(8)],
-     [quadro(k / 8, ab, ol, ca, inc, dx, dy, 1.2, 1.2) for k, (ab, ol, ca, inc, dx, dy) in enumerate([(.1, 1.1, .3, -3, -1, 0), (.22, 1.3, .5, -7, -3, -1), (.34, 1.5, .8, -9, -5, -2), (.42, 1.6, 1, -9, -5, -2), (.52, 1.7, 1, 7, 5, 1), (.48, 1.4, 1, 9, 7, 2), (.28, 1.1, .5, 4, 3, 1), (.1, 1, .3, 0, 0, 0)])],
-     [quadro(k / 8, ab, ol, .4, inc, dx, 0, 1, .5, br) for k, (ab, ol, inc, dx, br) in enumerate([(.3, .3, -12, -5, .8), (.35, .3, -14, -7, .35), (.2, .6, -7, -4, 0), (.08, .9, -2, -1, 0)])], morte()]
+     # ataque: 16–19 a boca abre e carrega · 20–23 atirando (boca toda aberta, tremendo com o recuo) · 28–31 fecha, soltando fumaça
+     [quadro(k / 8, ab, ol, ca, inc, dx, dy, 1.2, 1.2) for k, (ab, ol, ca, inc, dx, dy) in enumerate([(.16, 1.2, .35, -3, -1, 0), (.3, 1.4, .55, -6, -2, -1), (.44, 1.6, .8, -8, -3, -1), (.55, 1.8, 1, -9, -4, -2), (.62, 1.9, 1, 3, 1, 0), (.58, 1.7, 1, 2, -1, 1), (.63, 1.9, 1, 4, 0, 0), (.59, 1.7, 1, 2, -2, 1)])],
+     [quadro(k / 8, ab, ol, .4, inc, dx, 0, 1, .5, br) for k, (ab, ol, inc, dx, br) in enumerate([(.3, .3, -12, -5, .8), (.35, .3, -14, -7, .35), (.2, .6, -7, -4, 0), (.08, .9, -2, -1, 0)])] + [quadro(k / 8, ab, ol, ca, inc, dx, 0, 1.5, 1) for k, (ab, ol, ca, inc, dx) in enumerate([(.46, 1.2, .8, 2, -1), (.32, 1, .6, 1, 0), (.18, 1, .4, 0, 0), (.06, 1, .3, 0, 0)])], morte()]
 S = Image.new("RGBA", (F * 8, F * 5))
 for r, q in enumerate(L):
     for i, f in enumerate(q): S.paste(f, (i * F, r * F))

@@ -2,6 +2,20 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.404",
+   "data": "25/12/2026",
+   "titulo": "O Engenheiro da Industrial City",
+   "linhas": [
+    "Missão nova do Dan: depois do terceiro cristal ele aparece no centro do Coração da Floresta pedindo ajuda, e leva você até o portal da Industrial City.",
+    "O Dan vai com você: guia o caminho por toda a cidade, conta a história de cada lugar e luta ao seu lado. Salvar a cidade libera o Dan no Modo Infinito. Quem já tinha o Dan continua com ele.",
+    "Seis lugares para entrar e explorar: a casa do Dan, a relojoaria, o mecanismo da torre, a sala das caldeiras, a oficina e o armazém. Há baús, anotações, três acessórios únicos e um sino para fazer tocar.",
+    "As Caveiras Mecânicas agora abrem a boca, carregam a fornalha e só então disparam o laser. Quando a mira ficar clara, saia da frente.",
+    "O Golem de Ferro ganhou um feixe que sai da grade do peito e varre a arena atrás de você.",
+    "Cenário refeito: peças mais nítidas e sombras que seguem o desenho de cada prédio, poste e máquina.",
+    "Falas do Dan e do herói dubladas em inglês."
+   ]
+  },
+  {
    "v": "p216.403",
    "data": "25/12/2026",
    "titulo": "Portal da Industrial City mais visível",

@@ -349,9 +349,7 @@ function __apzOnExit(S, fell) {
   const a = S?.__apz; if (!a || !a.follow || a.dead || a.hp <= 0 || fell) return;
   const P = S.player; if (P && Math.hypot(a.spr.x - P.x, a.spr.y - P.y) > 320) return;
   __apzSet(S, { ...__apzGet(S), s: 3, thanks: 1, mourn: 0 });
-  // p216.339: trazer o Brokk vivo libera o Dan, o Tinkerer, no Modo Infinito
-  try { const ja = localStorage.getItem("depthgate:dan") === "1"; window.__danLiberar?.();
-    if (!ja) S.time?.delayedCall?.(1200, () => S.game?.events?.emit("ui:banner", (typeof __L3 === "function" ? __L3 : (pt) => pt)("DAN, O TINKERER, LIBERADO NO MODO INFINITO!", "DAN THE TINKERER UNLOCKED IN ENDLESS MODE!", "¡DAN, EL TINKERER, DESBLOQUEADO EN EL MODO INFINITO!"), "#ffd27a")) } catch (e) {}
+  // p216.404: o Dan agora é liberado na missão dele, na Industrial City (industrial-dan.js)
 }
 try { if (typeof window !== "undefined") Object.assign(window, { __apzGet, __apzSet }) } catch (e) {}
 
