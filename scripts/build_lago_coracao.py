@@ -28,6 +28,7 @@ for r in range(RH):
         u, v = (c + .5 - RW / 2) / (RW / 2), (r + .5 - RH / 2) / (RH / 2)
         walk[RY + r, RX - C0 + c] = (abs(u) ** 3.4 + abs(v) ** 3.4) < .98
 walk[RY + RH - 1:RY + RH + 5, 115 - C0:118 - C0] = True          # trilha de entrada (sul)
+walk[RY + 16:RY + 19, 1:RX - C0 + 4] = True                          # p216.398: trilha para a Fazenda do Ziel (oeste)
 nz = noise(H, W, 26, 5) * .055 + noise(H, W, 9, 6) * .014
 def ell(cx, cy, rx, ry): return 1 - np.sqrt(((LX - cx) / rx) ** 2 + ((LY - cy) / ry) ** 2)
 f = np.maximum.reduce([ell(238, 262, 206, 186), ell(150, 330, 118, 118), ell(420, 120, 330, 78), ell(330, 180, 170, 120)])
@@ -66,8 +67,9 @@ PIER = (240, 492)                                                     # píer: c
 ent = (16.5 * T, RH * T + 150)
 P1 = curve([ent, (528, 700), (536, 610), (556, 540), (DOOR[0], 446)]); P2 = curve([(548, 556), (470, 566), (380, 548), (300, 540), (PIER[0], 500)])
 P3 = curve([(552, 552), (640, 540), (720, 500), (790, 470)])
+P4 = curve([(330, 542), (240, 548), (150, 552), (60, 546), (-60, 542), (-180, 546), (-330, 544)])
 e = noise(H, W, 5, 11) * 2.6 + noise(H, W, 1.3, 12) * 1.2
-path = np.maximum.reduce([seg(P1, 23, LX, LY), seg(P2, 16, LX, LY), seg(P3, 15, LX, LY), ell(DOOR[0], 470, 62, 26) * 26, ell(PIER[0], 505, 74, 24) * 24]) + e > 0
+path = np.maximum.reduce([seg(P1, 23, LX, LY), seg(P2, 16, LX, LY), seg(P3, 15, LX, LY), seg(P4, 19, LX, LY), ell(DOOR[0], 470, 62, 26) * 26, ell(PIER[0], 505, 74, 24) * 24]) + e > 0
 path &= ~lake
 DT = tile(dirt, H, W); rim = path & (nd.distance_transform_edt(path) < 2.2)
 img[path] = DT[path]; img[rim] = img[rim] * .86
@@ -172,7 +174,7 @@ for gy in range(-10, H + 90, 21):
         x, y = gx + R.randint(-10, 11) + (gy // 21 % 2) * 15, gy + R.randint(-7, 8); cx, cy = min(W - 1, max(0, x)), min(H - 1, max(0, y))
         if not wm[cy, cx] or inn[cy, cx] < 5: continue
         near = (ox + 400 < x < ox + 660) and y > oy + RH * T - 6 and inn[cy, cx] < 14
-        if near: continue
+        if near or (x < ox + 40 and oy + 19 * T - 6 < y < oy + 19 * T + 34 and inn[cy, cx] < 14): continue        # copas não tapam a trilha do oeste
         trees.append((y, x, inn[cy, cx]))
 front = []
 for y, x, q in sorted(trees):
@@ -242,18 +244,19 @@ for r in range(RH):
         else: c += 1
 for k in (0, 1, 2, 5):                                                 # sombra das árvores de corte: imagem à parte (some com a queda)
     m = TS[f"frt-{k}-0"]; q = np.zeros((*m.shape, 4), "uint8"); q[m] = [20, 28, 18, 255]; Image.fromarray(q).save(os.path.join(FO, f"lago-sombra-{k}.png"), optimize=True)
-CUT = [(782, 262, 0), (884, 232, 5), (846, 350, 1), (930, 398, 0), (800, 566, 5), (900, 540, 2), (700, 612, 1), (150, 590, 5), (330, 640, 0)]
+CUT = [(782, 262, 0), (884, 232, 5), (846, 350, 1), (930, 398, 0), (800, 566, 5), (900, 540, 2), (700, 612, 1), (150, 622, 5), (330, 640, 0)]
 for x, y, k in CUT: assert not solid[y // T, x // T], ("árvore em parede", x, y)
 w0 = lambda x, y: [x + RX * T, y + RY * T]
 json.dump({"rect": [RX, RY, RW, RH], "cols": COLS, "walls": walls, "cut": [w0(x, y) + [f"frt-{k}-0"] for x, y, k in CUT], "cabin": w0(*CAB), "door": w0(*DOOR), "pier": w0(*PIER),
-           "props": [[n, *w0(x, y)] for n, x, y in PROPS], "in": w0(528, 720)},
+           "props": [[n, *w0(x, y)] for n, x, y in PROPS], "in": w0(528, 720), "oeste": w0(-150, 544), "seta": w0(56, 520)},
           open(os.path.join(ROOT, "scripts/source/lago-coracao.json"), "w"), separators=(",", ":"))
 SR = os.path.join(ROOT, "scripts/source"); open(os.path.join(SR, "lago-coracao.js"), "w", encoding="utf-8").write(open(os.path.join(SR, "lago-coracao.tpl.js"), encoding="utf-8").read().replace("/*DADOS*/null", open(os.path.join(SR, "lago-coracao.json")).read()))
 print("água", len(wtile), "paredes", len(walls), "frente", len(front), size)
+sg = op(os.path.join(ROOT, "scripts/art-src/fazenda/placa-7.png")).transpose(Image.FLIP_LEFT_RIGHT); a = np.array(sg); a[a[..., 3] < 128] = 0; sg = Image.fromarray(a); sg.crop(sg.getbbox()).save(os.path.join(FO, "lago-seta.png"), optimize=True)
 if __name__ == "__main__":                                              # prévia
     pv = Image.fromarray(out).convert("RGBA"); L = [(CAB[1], "lago-cabana", CAB[0], CAB[1])] + [(y, f"frt-{k}-0", x, y) for x, y, k in CUT] + [(448, "lago-lenha", 735, 448), (462, "lago-caixa", 432, 462), (474, "lago-saco", 446, 474)]
     pr = op(os.path.join(PA, "river-prologue/rp-pier.png")); pv.alpha_composite(pr, (ox + PIER[0] - pr.width // 2, oy + PIER[1] - pr.height + 6))
     for x, y, k in CUT: m = fr(f'lago-sombra-{k}'); m.putalpha(m.split()[3].point(lambda v: int(v * .38))); a = fr(f'frt-{k}-0'); pv.alpha_composite(m, (int(ox + x - a.width / 2), oy + y - a.height))
     for _, k, x, y in sorted(L): a = fr(k); pv.alpha_composite(a, (int(ox + x - a.width / 2), oy + y - a.height))
-    pv.crop((ox - 128, 0, ox + RW * T + 128, oy + RH * T + 190)).convert("RGB").save("/tmp/lago.png")
+    pv.crop((0, 0, ox + RW * T + 128, oy + RH * T + 190)).convert("RGB").save("/tmp/lago.png")
     Image.fromarray(np.clip(full[:640, 1024:1824], 0, 255).astype("uint8")).save("/tmp/trilha.png")

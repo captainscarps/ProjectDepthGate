@@ -13,7 +13,7 @@ try {
   const F = ki.forest, [x, y, w, h] = __LG.rect;
   F.world.cols = Math.max(F.world.cols, __LG.cols);
   F.rooms.push({ id: "lago", name: "Morada do Descanso", rect: { x, y, w, h }, ambient: .72, banner: null, walls: __LG.walls.map(([x, y, w, h]) => ({ x, y, w, h })), enemies: [], decor: [] });
-  F.corridors.push({ x: 43, y: 2, w: 3, h: 4 }, { x: x + 15, y: y + h, w: 3, h: 4 });
+  F.corridors.push({ x: 43, y: 2, w: 3, h: 4 }, { x: x + 15, y: y + h, w: 3, h: 4 }, { x: x - 7, y: y + 16, w: 8, h: 3 });   // a última é a trilha da fazenda (fazenda.js)
   __FL_ROOMS.lago = { a: [["duck", 4], ["fish", 6], ["frog", 3], ["rabbit", 3], ["sparrow", 4], ["deer", 1], ["doe", 1]], f: [2, 4, 3, 1, 0], d: 1 };
 } catch (e) { console.warn("[lago]", e) }
 const __LG_CLS = ["warrior", "archer", "mage", "necromancer", "druid", "shaman", "rogue", "berserker", "hunter"];
@@ -22,7 +22,7 @@ const __lgOn = S => S.levelId === "forest" && !S.level?.endless && !S.isRift;
   try { const D = this.scene.settings.data || {}, lv = D.levelId ?? D.restore?.campaign?.levelId;
     if (lv === "forest" && !D.endless) { const L = this.load, FO = "assets/pixel-art/forest-open/";
       for (let i = 6; i < 9; i++) for (let j = 0; j < 3; j++) { const k = `frb-${i}-${j}`, u = FO + k + ".png", Z = window.__LAZY || (window.__LAZY = []); Z.some(q => q[0] === k) || Z.push([k, u]); /* na lista, o pedaço que falhar é pedido de novo (mapas-atrasados.js) */ this.textures.exists(k) || L.image(k, u) }
-      for (const k of ["cabana", "lenha", "caixa", "saco", "sombra-0", "sombra-1", "sombra-2", "sombra-5"]) this.textures.exists("lago-" + k) || L.image("lago-" + k, `${FO}lago-${k}.png`);
+      for (const k of ["seta", "cabana", "lenha", "caixa", "saco", "sombra-0", "sombra-1", "sombra-2", "sombra-5"]) this.textures.exists("lago-" + k) || L.image("lago-" + k, `${FO}lago-${k}.png`);
       this.textures.exists("rp-pier") || L.image("rp-pier", "assets/pixel-art/river-prologue/rp-pier.png");
       this.textures.exists("lago-toco") || L.image("lago-toco", "assets/pixel-art/forest/fp-stump5.png");
       this.textures.exists("vh-smoke") || L.spritesheet("vh-smoke", "assets/pixel-art/hub/village/smoke.png", { frameWidth: 64, frameHeight: 80 }) } } catch (e) {}
@@ -75,11 +75,11 @@ function __lgInit(S) {
     /* passagem: as duas pontas da trilha */
     if (!G.tp && !P.dead && !S.uiOpen && !S.transitioning) {
       const c = P.x / T, r = P.y / T;
-      if (c > 42 && c < 47 && r < 3.3) hop(__LG.in[0], __LG.in[1] - 40, 0, -1); else if (r > __LG.rect[1] + __LG.rect[3] + 2.3 && c > __LG.rect[0] && r < 34) hop(1420, 178, 0, 1) } };
+      if (c > 42 && c < 47 && r < 3.3) hop(__LG.in[0], __LG.in[1] - 40, 0, -1); else if (r > __LG.rect[1] + __LG.rect[3] + 2.3 && c > __LG.rect[0] && c < __LG.rect[0] + __LG.rect[2] && r < 34) hop(1420, 178, 0, 1) } };
   const hop = (x, y, fx, fy) => { const cam = S.cameras.main, P = S.player; G.tp = 1; stop(); S.uiOpen = !0; P.setVelocity(0, 0); cam.fadeOut(320, 0, 0, 0);
     S.time.delayedCall(340, () => { P.body.reset(x, y); P.facing = { x: fx, y: fy }; for (const m of S.minions || []) m?.active && (m.body ? m.body.reset(x + 18, y + 10) : m.setPosition?.(x + 18, y + 10)); cam.centerOn(x, y); G.onHop?.(x, y); S.uiOpen = !1; cam.fadeIn(420, 0, 0, 0);
-      if (y > 600 && y < 1e3) for (const f of ["-chop", "-agua"]) try { sheet(f, () => {}) } catch (e) {}
-      if (y > 600 && y < 1e3 && !G.seen) { G.seen = 1; try { __rtTitle(S, L3("Morada do Descanso", "Haven of Rest"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }
+      if (y > 600 && y < 1e3 && x < 4400) for (const f of ["-chop", "-agua"]) try { sheet(f, () => {}) } catch (e) {}
+      if (y > 600 && y < 1e3 && x < 4400 && !G.seen) { G.seen = 1; try { __rtTitle(S, L3("Morada do Descanso", "Haven of Rest"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }
       S.time.delayedCall(450, () => { G.tp = 0 }) }) };
   S.events.on("postupdate", tick); S.events.once("shutdown", () => { S.events.off("postupdate", tick); S.__lg = null });
   G.hop = hop; G.spot = spot; G.solid = solid; G.say = say; G.stop = stop;

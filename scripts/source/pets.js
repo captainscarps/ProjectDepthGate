@@ -26,8 +26,48 @@ const __PETS = {
   oll: { tex: "gato-g", fw: 92, fh: 50, sc: .3, keys: { idle: "gato-g-idle", walk: "gato-g-walk", act: "gato-g-run", spec: "gato-g-hiss" }, role: "gold", quest: "gatos", rar: "LEGENDARY", nm: "Ollie",
     kind: ["Gato cinza rajado", "Grey tabby cat", "Gato gris atigrado"], rl: ["FARO DE OURO", "GOLD NOSE", "OLFATO DE ORO"] },
 };
+/* ─── p216.398: raças da Fazenda do Ziel ───
+   Cada espécie tem o papel de sempre; cada raça tem cor, nome e atributos próprios: st = [vida, força, agilidade], 1 = o pet comum da espécie.
+     ataque: força = dano da mordida · agilidade = intervalo e corrida          guarda: força = chance de bloquear · agilidade = recupera o bloqueio
+     coleta: força = moedas farejadas · agilidade = alcance e corrida            rastreio: força = alcance da visão · agilidade = voo
+     ouro (gatos): força = chance de achar · agilidade = quanto ouro             ovos (galinhas): força = cura do ovo · agilidade = chance de botar
+   Folhas: scripts/build_fazenda_bichos.py. esp = espécie (o cercado onde é adotado). */
+{ const LB = __PETS.lobo, CB = __PETS.cao, RB = __PETS.rato, AB = __PETS.corvo;
+  for (const [k, e] of [["lobo", "lobo"], ["cao", "cao"], ["rato", "rato"], ["corvo", "ave"], ["fantasma", "fantasma"], ["oll", "gato"]]) __PETS[k].esp = e;
+  const GA = { fw: 92, fh: 50, sc: .3, esp: "gato", role: "gold", a: { idle: [0, 7, 6], walk: [11, 11, 12], act: [22, 10, 16], spec: [33, 4, 5] }, rl: ["FARO DE OURO", "GOLD NOSE"] };
+  const GL = { fw: 48, fh: 48, sc: .8, esp: "galinha", a: { idle: [0, 6, 4], walk: [6, 4, 9], act: [10, 4, 10], spec: [14, 6, 6] } };
+  const PO = { fw: 96, fh: 72, sc: .72, esp: "porco", role: "col", a: { idle: [0, 6, 3], walk: [6, 4, 8], act: [10, 4, 8], spec: [14, 6, 5] }, rl: RB.rl };
+  const N = (B, id, tex, nm, kind, rar, price, st, x) => { __PETS[id] = { ...B, tex: "pet-" + tex, nm, kind, rar, price, st, farm: 1, ...x } };
+  N(LB, "lobob", "lobo-branco", "Geada", ["Lobo branco", "White wolf"], "RARE", 420, [1.4, .8, 1]);
+  N(LB, "loboc", "lobo-cinza", "Névoa", ["Lobo cinzento", "Grey wolf"], "RARE", 440, [.8, 1, 1.4]);
+  N(LB, "lobor", "lobo-rubro", "Brasa", ["Lobo rubro", "Red wolf"], "EPIC", 520, [.8, 1.4, .8]);
+  N(CB, "caod", "cao-dourado", "Pipoca", ["Cão dourado", "Golden dog"], "RARE", 340, [1.4, .8, .8]);
+  N(CB, "caop", "cao-preto", "Trovão", ["Cão preto e canela", "Black and tan dog"], "EPIC", 480, [1, 1.4, .8]);
+  N(CB, "caob", "cao-branco", "Floco", ["Cão branco", "White dog"], "RARE", 360, [.8, 1, 1.4]);
+  N(GA, "gatol", "gato-laranja", "Mingau", ["Gato laranja", "Orange cat"], "UNCOMMON", 260, [1, .8, 1.2]);
+  N(GA, "gatob", "gato-branco", "Nuvem", ["Gato branco", "White cat"], "RARE", 320, [1, 1.2, .8]);
+  N(GA, "gatos", "gato-siames", "Sião", ["Gato siamês", "Siamese cat"], "RARE", 380, [1, 1, 1.2], { fw: 100 });
+  N(GA, "gatop", "gato-preto", "Sombra", ["Gato preto", "Black cat"], "EPIC", 460, [1, 1.4, 1]);
+  N(RB, "ratom", "rato-marrom", "Pimenta", ["Rato marrom", "Brown rat"], "UNCOMMON", 260, [1, 1.4, .8]);
+  N(RB, "ratoc", "rato-cinza", "Fuligem", ["Rato cinza", "Grey rat"], "UNCOMMON", 260, [1, .8, 1.4]);
+  N(RB, "ratod", "rato-dourado", "Caju", ["Rato dourado", "Golden rat"], "RARE", 340, [1, 1.2, 1.2]);
+  N(AB, "aver", "ave-rubi", "Rubi", ["Arara vermelha", "Scarlet macaw"], "RARE", 380, [1, 1.4, .8]);
+  N(AB, "aven", "ave-neve", "Neve", ["Pomba branca", "White dove"], "UNCOMMON", 300, [1, .8, 1.4]);
+  N(AB, "aves", "ave-sol", "Sol", ["Canário", "Canary"], "UNCOMMON", 320, [1, 1, 1.2]);
+  N(AB, "avem", "ave-mata", "Limão", ["Papagaio verde", "Green parrot"], "RARE", 360, [1, 1.2, 1]);
+  N(GL, "galb", "gal-branca", "Branquinha", ["Galinha branca", "White hen"], "UNCOMMON", 240, [1, 1, 1], { role: "egg", rl: ["OVOS", "EGGS"] });
+  N(GL, "galp", "gal-preta", "Jabuticaba", ["Galinha preta", "Black hen"], "RARE", 340, [1, 1.4, .8], { role: "egg", rl: ["OVOS", "EGGS"] });
+  N(GL, "galo", "galo", "Alvorada", ["Galo de briga", "Fighting rooster"], "RARE", 360, [1, .8, 1.4], { role: "atk", rl: LB.rl, sc: .85 });
+  N(PO, "porc", "porco", "Toucinho", ["Porquinho rosa", "Pink pig"], "UNCOMMON", 300, [1, 1.2, .8]);
+  N(PO, "porp", "porco-preto", "Trufa", ["Porco preto", "Black pig"], "RARE", 380, [1.4, 1.4, .6]);
+}
 const __PET_SHOP = ["lobo", "cao", "rato", "corvo", "fantasma"];
-const __PET_ORDER = ["oll", "lobo", "cao", "rato", "corvo", "fantasma"];
+const __PET_FARM = Object.keys(__PETS).filter(k => __PETS[k].farm);
+const __PET_ORDER = ["oll", ...__PET_SHOP, ...__PET_FARM];
+const __PET_ALL = [...__PET_SHOP, ...__PET_FARM];                       // todos os que têm folha própria (o Ollie vem de quests2.js)
+const __PET_BY = (e) => __PET_ORDER.filter(k => __PETS[k].esp === e && k !== "fantasma" && k !== "oll");   // os que se adotam no cercado dessa espécie
+const __petStt = (id) => __PETS[id]?.st || [1, 1, 1];
+const __petPip = (v) => { const n = Math.max(1, Math.min(5, Math.round((v - .4) / .2))); return "●".repeat(n) + "○".repeat(5 - n) };
 const __PET_RAR = { UNCOMMON: ["INCOMUM", "UNCOMMON", "POCO COMÚN", "#3d8a3a"], RARE: ["RARO", "RARE", "RARO", "#2f6cc0"], EPIC: ["ÉPICO", "EPIC", "ÉPICO", "#7a3fc4"], LEGENDARY: ["LENDÁRIO · ÚNICO", "LEGENDARY · UNIQUE", "LEGENDARIO · ÚNICO", "#c46a12"] };
 const __PL3 = (a) => (typeof __L3 === "function" ? __L3(a[0], a[1], a[2] ?? a[1]) : a[0]);
 const __PL = (pt, en, es) => (typeof __L3 === "function" ? __L3(pt, en, es ?? en) : pt);
@@ -43,6 +83,7 @@ function __petSt(S) {
 function __petSave(S, o) { try { localStorage.setItem(__petKey(S), JSON.stringify(o)) } catch (e) {} }
 /* Modo Infinito: pets também; a moeda é o fragmento e o lendário de missão (Ollie) é vendido caro */
 const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 450, oll: 650 };
+for (const k of __PET_FARM) __PET_FRAG[k] = Math.round(__PETS[k].price * .34 / 5) * 5;
 function __petEnd(S) {
   try {
     if (S?.__hubInv) return S.mode === "endless";
@@ -62,12 +103,17 @@ function __petLv(n) { let l = 0; for (const t of __PET_TH) n >= t && l++; return
 function __petMulOf(S, id, ps = __petSt(S)) { return __PET_MULS[__petLv(ps.mis[id] | 0) - 1] }
 window.__petMul = (S, id) => { try { return __petMulOf(S, id) } catch (e) { return 1 } };
 /* o lobo ajuda, mas não carrega a luta: 20% do dano do herói no nível 1, 40% no 5 */
-function __petAtkPct(L) { return .2 + .05 * (L - 1) }
-function __petAtkCd(L) { return 3 / (1 + .1 * (L - 1)) }
+function __petAtkPct(L, id) { return (.2 + .05 * (L - 1)) * __petStt(id)[1] }
+function __petAtkCd(L, id) { return 3 / (1 + .1 * (L - 1)) / __petStt(id)[2] }
+const __petGrdP = (L, id) => Math.min(.45, (.1 + .04 * (L - 1)) * __petStt(id)[1]);
+const __petColR = (L, id) => (90 + 25 * L) * __petStt(id)[2], __petColP = (L, id) => .08 * L * __petStt(id)[1];
+const __petTrkR = (L, id) => L >= 5 ? 1e9 : [420, 600, 850, 1200][L - 1] * __petStt(id)[1];
+const __petGldP = (L, id) => Math.min(.85, .4 + (__PET_MULS[L - 1] - 1) * .3) * (id === "oll" ? 1 : .85 * __petStt(id)[1]), __petGldM = (L, id) => __PET_MULS[L - 1] * __petStt(id)[2];
+const __petEggP = (L, id) => Math.min(.9, (.3 + .08 * L) * __petStt(id)[2]), __petEggH = (L, id) => Math.max(1, Math.round((L >= 5 ? 3 : L >= 3 ? 2 : 1.2) * __petStt(id)[1]));
 /* vida dos pets: os inimigos encostados neles batem; zerou, um portal os leva para o Refúgio e eles ficam
    CAÍDOS até o herói ir ao Treino de Pets recrutá-los de novo */
-const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, fantasma: 12, oll: 8 };
-function __petMaxHp(id, L) { return Math.round(__PET_HP[id] * (1 + .2 * (L - 1))) }
+const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, ave: 6, gato: 8, galinha: 8, porco: 14, fantasma: 12, oll: 8 };
+function __petMaxHp(id, L) { return Math.round((__PET_HP[id] ?? __PET_HP[__PETS[id]?.esp] ?? 8) * __petStt(id)[0] * (1 + .2 * (L - 1))) }
 function __petFallen(S, id, ps = __petSt(S)) { return !!ps.fall?.[id] }
 function __petPortalOut(S, x, y, tex, frame, sc, flip, nm) {
   try {
@@ -89,7 +135,7 @@ function __petPortalOut(S, x, y, tex, frame, sc, flip, nm) {
 /* get() → { x, y, h, spr } do pet agora; onFall() tira o pet de cena (o portal anima uma cópia) */
 /* p216.75: os bichos pequenos recrutados (gatos, ratos e aves) nunca são alvo dos inimigos: não perdem vida nem
    caem pelo portal. As aves podem chamar a atenção dos inimigos, mas voam fora do alcance deles. */
-const __PET_SAFE = new Set(["oll", "rato", "corvo"]);
+const __PET_SAFE = new Set(__PET_ORDER.filter(k => /^(gato|rato|ave)$/.test(__PETS[k].esp) || __PETS[k].role === "egg"));
 function __petLife(S, id, L, get, onFall) {
   const max = __petMaxHp(id, L), cdm = new Map(), bar = S.add.graphics().setDepth(9001);
   let hp = max, gone = !1;
@@ -130,14 +176,26 @@ function __petLife(S, id, L, get, onFall) {
 }
 /* o que o pet faz em cada nível (texto do livro e da loja) */
 function __petEff(id, L) {
-  const m = __PET_MULS[L - 1];
   switch (__PETS[id].role) {
-    case "atk": { const pc = Math.round(__petAtkPct(L) * 100), c = __petAtkCd(L).toFixed(1); return __PL(`Morde o inimigo mais perto de você: ${pc}% do seu dano, a cada ${c} s.`, `Bites the enemy closest to you: ${pc}% of your damage, every ${c} s.`, `Muerde al enemigo más cercano: ${pc}% de tu daño, cada ${c} s.`) }
-    case "grd": return __PL(`${Math.round((.1 + .04 * (L - 1)) * 100)}% de chance de entrar na frente de um golpe e levar no seu lugar; cura ${L >= 5 ? 3 : L >= 3 ? 2 : 1} de vida a cada sala limpa.`, `${Math.round((.1 + .04 * (L - 1)) * 100)}% chance to jump in front of a hit and take it for you; heals ${L >= 5 ? 3 : L >= 3 ? 2 : 1} health per cleared room.`, `${Math.round((.1 + .04 * (L - 1)) * 100)}% de probabilidad de bloquear un golpe; cura ${L >= 5 ? 3 : L >= 3 ? 2 : 1} de vida por sala limpia.`);
-    case "col": return __PL(`Busca ouro e itens no chão até ${Math.round((90 + 25 * L) / 10)} passos de você; ${Math.round(8 * L)}% de chance de farejar moedas em cada sala limpa.`, `Fetches gold and items within ${Math.round((90 + 25 * L) / 10)} steps of you; ${Math.round(8 * L)}% chance to sniff out coins in each cleared room.`, `Recoge oro y objetos a ${Math.round((90 + 25 * L) / 10)} pasos de ti; ${Math.round(8 * L)}% de olfatear monedas por sala limpia.`);
-    case "trk": return L >= 5 ? __PL("Aponta objetivos de missões, baús e segredos em toda a área, e voa na frente para mostrar o caminho.", "Points out quest objectives, chests and secrets across the whole area, and flies ahead to show the way.", "Señala objetivos de misiones, cofres y secretos en toda el área, y vuela delante para mostrar el camino.")
-      : __PL(`Aponta objetivos de missões, baús e segredos até ${[42, 60, 85, 120][L - 1]} passos de você.`, `Points out quest objectives, chests and secrets within ${[42, 60, 85, 120][L - 1]} steps of you.`, `Señala objetivos de misiones, cofres y secretos a ${[42, 60, 85, 120][L - 1]} pasos de ti.`);
-    case "gold": return __PL(`${Math.round(Math.min(.85, .4 + (m - 1) * .3) * 100)}% de chance de farejar ouro em cada sala limpa (×${m} ouro).`, `${Math.round(Math.min(.85, .4 + (m - 1) * .3) * 100)}% chance to sniff out gold in each cleared room (×${m} gold).`, `${Math.round(Math.min(.85, .4 + (m - 1) * .3) * 100)}% de olfatear oro por sala limpia (×${m} oro).`);
+    case "atk": { const pc = Math.round(__petAtkPct(L, id) * 100), c = __petAtkCd(L, id).toFixed(1); return __PETS[id].esp === "galinha" ? __PL(`Bica o inimigo mais perto de você: ${pc}% do seu dano, a cada ${c} s.`, `Pecks the enemy closest to you: ${pc}% of your damage, every ${c} s.`) : __PL(`Morde o inimigo mais perto de você: ${pc}% do seu dano, a cada ${c} s.`, `Bites the enemy closest to you: ${pc}% of your damage, every ${c} s.`) }
+    case "grd": { const pc = Math.round(__petGrdP(L, id) * 100), h = L >= 5 ? 3 : L >= 3 ? 2 : 1; return __PL(`${pc}% de chance de entrar na frente de um golpe e levar no seu lugar; cura ${h} de vida a cada sala limpa.`, `${pc}% chance to jump in front of a hit and take it for you; heals ${h} health per cleared room.`) }
+    case "col": { const a = Math.round(__petColR(L, id) / 10), b = Math.round(__petColP(L, id) * 100); return __PL(`Busca ouro e itens no chão até ${a} passos de você; ${b}% de chance de farejar moedas em cada sala limpa.`, `Fetches gold and items within ${a} steps of you; ${b}% chance to sniff out coins in each cleared room.`) }
+    case "trk": return L >= 5 ? __PL("Aponta objetivos de missões, baús e segredos em toda a área, e voa na frente para mostrar o caminho.", "Points out quest objectives, chests and secrets across the whole area, and flies ahead to show the way.")
+      : __PL(`Aponta objetivos de missões, baús e segredos até ${Math.round(__petTrkR(L, id) / 10)} passos de você.`, `Points out quest objectives, chests and secrets within ${Math.round(__petTrkR(L, id) / 10)} steps of you.`);
+    case "gold": { const a = Math.round(__petGldP(L, id) * 100), b = (Math.round(__petGldM(L, id) * 10) / 10).toLocaleString(); return __PL(`${a}% de chance de farejar ouro em cada sala limpa (×${b} ouro).`, `${a}% chance to sniff out gold in each cleared room (×${b} gold).`) }
+    case "egg": { const a = Math.round(__petEggP(L, id) * 100), h = __petEggH(L, id); return __PL(`${a}% de chance de botar um ovo em cada sala limpa; o ovo cura ${h} de vida.`, `${a}% chance to lay an egg in each cleared room; the egg heals ${h} health.`) }
+  }
+  return "";
+}
+function __petCurto(id, L = 1) {                                   // resumo do papel, para a ficha da loja
+  const p = (v) => Math.round(v * 100) + "%", n = (v) => Math.round(v / 10);
+  switch (__PETS[id].role) {
+    case "atk": return __PL(`Ataca com ${p(__petAtkPct(L, id))} do seu dano a cada ${__petAtkCd(L, id).toFixed(1)} s`, `Attacks for ${p(__petAtkPct(L, id))} of your damage every ${__petAtkCd(L, id).toFixed(1)} s`);
+    case "grd": return __PL(`Bloqueia ${p(__petGrdP(L, id))} dos golpes e cura em sala limpa`, `Blocks ${p(__petGrdP(L, id))} of hits, heals in cleared rooms`);
+    case "col": return __PL(`Busca ouro e itens até ${n(__petColR(L, id))} passos`, `Fetches loot within ${n(__petColR(L, id))} steps`);
+    case "trk": return __PL(`Aponta baús e segredos até ${n(__petTrkR(L, id))} passos`, `Points out secrets within ${n(__petTrkR(L, id))} steps`);
+    case "gold": return __PL(`${p(__petGldP(L, id))} de chance de achar ouro em sala limpa`, `${p(__petGldP(L, id))} chance to find gold in cleared rooms`);
+    case "egg": return __PL(`${p(__petEggP(L, id))} de chance de botar um ovo que cura ${__petEggH(L, id)}`, `${p(__petEggP(L, id))} chance to lay an egg that heals ${__petEggH(L, id)}`);
   }
   return "";
 }
@@ -189,11 +247,11 @@ function __petSpawn(S) {
   const D = __PETS[id];
   if (!S.textures.exists(D.tex)) return;
   const K = __petAnims(S.anims, id), L = __petLv(ps.mis[id] | 0), P = S.player, L3 = __PL;
-  const hov = D.fly ? 26 : D.hov || 0;
+  const hov = D.fly ? 26 : D.hov || 0, AG = __petStt(id)[2];
   const body = { x: P.x - 26, y: P.y + 6, active: !0, setFlipX: (f) => s.setFlipX(f), setPosition(x, y) { this.x = x; this.y = y; return this } };   // p216.365: __qFollow teleporta o pet quando o herói some longe (portas da Mansão)
   const s = S.add.sprite(body.x, body.y - hov, D.tex, 0).setOrigin(.5, 1).setScale(D.sc).setDepth(P.y).play(K.idle);
   const sh = S.add.ellipse(body.x, body.y, D.fly ? 12 : D.fw * D.sc * .55, D.fly ? 4 : 6, 0, D.fly ? .18 : .28).setDepth(P.y - 1);
-  const fol = __qFollow(S, body, { gap: id === "cao" ? 28 : D.fly ? 40 : 36, walk: 100, run: 185 });
+  const fol = __qFollow(S, body, { gap: D.esp === "cao" ? 28 : D.fly ? 40 : 36, walk: 100, run: 185 });
   const fx = { burst: (x, y, c, n) => S.effects?.burstTinted?.(x, y, c, n), txt: (x, y, t, c, z = 10) => S.effects?.floatText?.(x, y, t, c, z) };
   let mode = "follow", tgt = null, tl = 0, cd = 1.2, busyT = 0, scan = 0, trk = null, lastTrk = null, ang = 0;
   const skip = new Set();
@@ -229,7 +287,7 @@ function __petSpawn(S) {
       // COLETA: o que está no chão perto do herói
       if (D.role === "col" && cd <= 0) {
         cd = .3;
-        let best = null, bd = 90 + 25 * L;
+        let best = null, bd = __petColR(L, id);
         for (const g of S.groundItems || []) { if (!g.active || skip.has(g)) continue; const d = Math.hypot(g.x - P2.x, g.y - P2.y); if (d < bd && los(g.x, g.y)) { bd = d; best = g } }
         if (best) { tgt = best; mode = "go"; tl = 3.5 }
       }
@@ -237,15 +295,15 @@ function __petSpawn(S) {
       tl -= sec;
       if (D.role === "atk") {
         if (!alive(tgt) || tl <= 0) { mode = "follow"; cd = .6; tgt = null; return post() }
-        const d = moveTo(tgt.x, tgt.y + 2, 235 + 15 * L, ms);
+        const d = moveTo(tgt.x, tgt.y + 2, (235 + 15 * L) * Math.sqrt(AG), ms);
         want("walk"); s.anims.timeScale = 1.6;
         if (d < 0) { mode = "follow"; cd = 1; tgt = null }
         else if (d < 24) {
           s.anims.timeScale = 1; s.setFlipX(tgt.x < body.x); s.play(K.act); busyT = .42; mode = "follow";
-          const e = tgt; tgt = null; cd = __petAtkCd(L);
+          const e = tgt; tgt = null; cd = __petAtkCd(L, id);
           S.time.delayedCall(170, () => {
             if (!alive(e) || !s.active) return;
-            const raw = (S.stats?.total?.damage || 2) * __petAtkPct(L) * (window.__petMult?.(S) || 1) /* p216.289: Caçador 3× */, dmg = Math.floor(raw) + (Math.random() < raw % 1 ? 1 : 0);
+            const raw = (S.stats?.total?.damage || 2) * __petAtkPct(L, id) * (window.__petMult?.(S) || 1) /* p216.289: Caçador 3× */, dmg = Math.floor(raw) + (Math.random() < raw % 1 ? 1 : 0);
             fx.burst(e.x, e.y - 6, 0xd8a070, dmg ? 6 : 3);
             if (!dmg) return;
             try { e.takeDamage(dmg, null, 0) } catch (er) {}
@@ -255,7 +313,7 @@ function __petSpawn(S) {
         }
       } else if (D.role === "col") {
         if (!tgt?.active || tl <= 0) { tgt && skip.add(tgt); mode = "follow"; tgt = null; return post() }
-        const d = moveTo(tgt.x, tgt.y + 2, 150 + 15 * L, ms);
+        const d = moveTo(tgt.x, tgt.y + 2, (150 + 15 * L) * AG, ms);
         want("walk");
         if (d < 0) { skip.add(tgt); mode = "follow"; tgt = null }
         else if (d < 8) {
@@ -269,7 +327,7 @@ function __petSpawn(S) {
       scan -= sec;
       if (scan <= 0) {
         scan = .8;
-        const R = [420, 600, 850, 1200, 1e9][L - 1], t0 = __petTargets(S).find(([, d]) => d < R);
+        const R = __petTrkR(L, id), t0 = __petTargets(S).find(([, d]) => d < R);
         trk = t0 ? t0[0] : null;
         if (trk && trk !== lastTrk) { fx.txt(body.x, body.y - hov - 22, L3("Crá!", "Caw!", "¡Cra!"), "#d8d0e8", 9); S.game.audioEngine?.sfx?.("sfx-ui-move") }
         lastTrk = trk;
@@ -285,7 +343,7 @@ function __petSpawn(S) {
         // o corvo vai um pedaço na direção do objetivo (no máximo 150 px do herói) e dá voltas ali
         ang += sec * 2.4;
         const k = Math.min(150, d * .7), ox = P2.x + ux * k + Math.cos(ang) * 14, oy = P2.y + uy * k + Math.sin(ang) * 8;
-        mode === "follow" && busyT <= 0 && (moveTo(ox, oy, 170, ms), want("walk"));
+        mode === "follow" && busyT <= 0 && (moveTo(ox, oy, 170 * AG, ms), want("walk"));
       }
     }
     s.setPosition(body.x, body.y - hov + (D.fly ? Math.sin(S.time.now / 260) * 3 : D.ghost ? Math.sin(S.time.now / 330) * 2.5 : 0)).setDepth(body.y + (D.fly ? 40 : 0));
@@ -297,7 +355,7 @@ function __petSpawn(S) {
     if (D.role === "grd") {
       const h = L >= 5 ? 3 : L >= 3 ? 2 : 1;
       if (S.player.hp < S.player.maxHp) { S.time.delayedCall(500, () => { if (!S.player || S.player.dead) return; S.player.heal(h); s.active && (s.play(K.spec), busyT = 1.2) }) }
-    } else if (D.role === "col" && Math.random() < .08 * L) {
+    } else if (D.role === "col" && Math.random() < __petColP(L, id)) {
       const a = Math.random() * Math.PI * 2, tx = S.player.x + Math.cos(a) * 46, ty = S.player.y + Math.sin(a) * 30;
       if (S.dungeon?.isWallAtWorld?.(tx, ty)) return;
       s.play(K.spec); busyT = 1.1;
@@ -305,10 +363,23 @@ function __petSpawn(S) {
       S.time.delayedCall(1100, () => { try { S.scene.isActive() && S.lootSystem?.spawnGold?.(tx, ty, 3 + __Q.n(S) * 2 + ((Math.random() * 4) | 0)) } catch (e) {} });
     }
   };
-  S.game.events.on("room:cleared", onClear);
+  const onExtra = () => {                                     // gatos farejam ouro; galinhas botam ovo
+    if (!s.active || !S.player || S.player.dead) return;
+    if (D.role === "gold" && Math.random() < __petGldP(L, id)) {
+      s.play(K.act); busyT = .6; fx.txt(body.x, body.y - 24, L3("*fareja*", "*sniff*"), "#e8d090", 8);
+      S.time.delayedCall(900, () => { if (!s.active || !S.scene.isActive()) return; const g = Math.round((8 + __Q.n(S) * 4 + ((Math.random() * 8) | 0)) * __petGldM(L, id)); S.stats?.addGold?.(g); S.game.audioEngine?.sfx?.("sfx-item-pickup"); fx.txt(body.x, body.y - 26, `+${g} ${L3("ouro", "gold")}`, "#ffd24a"); fx.burst(body.x, body.y - 6, 0xffd24a, 8) });
+    } else if (D.role === "egg" && Math.random() < __petEggP(L, id)) {
+      s.play(K.spec); busyT = 1; const ex = body.x, ey = body.y + 2;
+      S.time.delayedCall(700, () => { if (!s.active || !S.scene.isActive()) return; fx.txt(ex, ey - 26, L3("Có có có!", "Cluck!"), "#f2e6c8", 9);
+        const g = S.add.graphics({ x: ex, y: ey }).setDepth(ey + 1); g.fillStyle(0x4a3226, 1).fillEllipse(0, 0, 9, 11).fillStyle(0xf2dcbc, 1).fillEllipse(0, 0, 7, 9).fillStyle(0xfff6e6, 1).fillEllipse(-1, -2, 3, 3);
+        S.tweens.add({ targets: g, y: ey - 7, yoyo: !0, duration: 170, ease: "Quad.easeOut" });
+        const o = { u: 0 }; S.tweens.add({ targets: o, u: 1, delay: 700, duration: 420, ease: "Quad.easeIn", onUpdate: () => { const P4 = S.player; P4 && g.setPosition(ex + (P4.x - ex) * o.u, ey + (P4.y - 14 - ey) * o.u) }, onComplete: () => { g.destroy(); const P4 = S.player; if (P4 && !P4.dead) { P4.hp < P4.maxHp ? P4.heal(__petEggH(L, id)) : S.stats?.addGold?.(2); fx.burst(P4.x, P4.y - 12, 0xfff0c8, 8) } } }) });
+    }
+  };
+  S.game.events.on("room:cleared", onClear); S.game.events.on("room:cleared", onExtra);
   if (D.role === "grd") {
     S.__petGuard = {
-      p: .1 + .04 * (L - 1), cd: 0,
+      p: __petGrdP(L, id), rec: 700 / AG, cd: 0,
       block(src, n) {
         busyT = .5; s.active && s.play(K.act);
         life.hit(n);                                         // o golpe bloqueado acerta o cão
@@ -319,7 +390,7 @@ function __petSpawn(S) {
     };
   }
   S.events.on("update", U);
-  const kill = () => { S.events.off("update", U); S.game.events.off("room:cleared", onClear); if (S.__petObj === obj) { S.__petObj = null; S.__petId = null; S.__petGuard = null } };
+  const kill = () => { S.events.off("update", U); S.game.events.off("room:cleared", onClear); S.game.events.off("room:cleared", onExtra); if (S.__petObj === obj) { S.__petObj = null; S.__petId = null; S.__petGuard = null } };
   const obj = { id, s, destroy() { kill(); life.destroy(); s.destroy(); sh.destroy(); arrow?.destroy() } };
   const life = __petLife(S, id, L, () => (s.active ? { x: body.x, y: body.y, h: D.fh * D.sc * .75 + hov, spr: s } : null), () => { kill(); s.destroy(); sh.destroy(); arrow?.destroy() });
   S.events.once("shutdown", kill);
@@ -344,7 +415,7 @@ function __petSwap(S) {
     try {
       const S = this.scene, G = S?.__petGuard;
       if (G && this === S.player && !this.dead && !(this.invuln > 0) && i > 0 && S.time.now > G.cd && Math.random() < G.p) {
-        G.cd = S.time.now + 700; this.__contactHit = !1; G.block(t, i);
+        G.cd = S.time.now + (G.rec || 700); this.__contactHit = !1; G.block(t, i);
         return !1;
       }
     } catch (e) {}
@@ -376,7 +447,7 @@ function __petSwap(S) {
     const r = HS.apply(this, arguments);
     try {
       if (!__petOk(S) || S.isDorfCave) return r;
-      __PET_SHOP.forEach((id) => __petAnims(S.anims, id));
+      __PET_ALL.forEach((id) => __petAnims(S.anims, id));
       S.__petBossDone = !1;                                   // a cena é reaproveitada entre as áreas
       if (!S.__petObj && !S.__gtPet) { S.__petId = null; S.__petGuard = null }
       S.time.delayedCall(720, () => S.scene.isActive() && (__petEnd(S) && __petAct(S) === "oll" ? __gtPet(S) : __petSpawn(S)));
@@ -402,7 +473,7 @@ function __petSwap(S) {
     const r = P0.apply(this, arguments);
     try {
       const L = this.load, op = L.path; L.setPath("");
-      for (const id of __PET_SHOP) { const D = __PETS[id]; this.textures.exists(D.tex) || L.spritesheet(D.tex, `assets/pixel-art/pets/${D.tex}.png`, { frameWidth: D.fw, frameHeight: D.fh }) }
+      for (const id of __PET_ALL) { const D = __PETS[id]; this.textures.exists(D.tex) || L.spritesheet(D.tex, `assets/pixel-art/pets/${D.tex}.png`, { frameWidth: D.fw, frameHeight: D.fh }) }
       L.setPath(op);
     } catch (e) {}
     return r;
@@ -436,14 +507,14 @@ function __bkPetTab(C, on) {
     if (!S.textures.exists(D.tex)) ic.setVisible(!1);
     const fl = __petFallen(G, id, ps);
     fl && ic.setTint(0x8a7a6a);
-    const nm = add(S.add.text(lx + 40, y + 5, D.nm + (fl ? __PL("  · CAÍDO", "  · FALLEN", "  · CAÍDO") : id === act ? "  ✓" : ""), { fontFamily: PX, fontSize: "11px", color: fl ? "#8b1d16" : D.rar === "LEGENDARY" ? "#a8560e" : "#3b2416" }));
+    const n0 = objs.length - 1, nm = add(S.add.text(lx + 40, y + 5, D.nm + (fl ? __PL("  · CAÍDO", "  · FALLEN", "  · CAÍDO") : id === act ? "  ✓" : ""), { fontFamily: PX, fontSize: "11px", color: fl ? "#8b1d16" : D.rar === "LEGENDARY" ? "#a8560e" : "#3b2416" }));
     add(S.add.text(lx + 40, y + 20, `${__PL3(D.rl)} · ${"★".repeat(tr.L)}${"☆".repeat(5 - tr.L)}`, { fontFamily: PX, fontSize: "8px", color: "#6b4a2e" }));
     const z = add(S.add.zone(lx - 4, y, lw + 8, RH - 2).setOrigin(0).setInteractive({ useHandCursor: !0 }));
     z.on("pointerdown", () => pick(k, !0));
-    return { id, y, nm };
+    return { id, y0: y, y, nm, ob: objs.slice(n0) };
   });
   const hint = add(S.add.text(lx + lw / 2, ry0 + Math.max(1, rows.length) * RH + (rows.length ? 10 : 6), rows.length
-    ? __PL("Mais pets no TREINO DE PETS\ndo vendedor do Refúgio.", "More pets at the PET TRAINING\nstall of the Refuge vendor.", "Más mascotas en el ENTRENAMIENTO\ndel vendedor del Refugio.")
+    ? __PL("Mais pets com o vendedor do Refúgio\ne na Fazenda do Ziel.", "More pets at the Refuge vendor\nand at Ziel's Farm.", "Más mascotas en el ENTRENAMIENTO\ndel vendedor del Refugio.")
     : __PL("Nenhum pet ainda.\n\nCompre um no TREINO DE PETS do\nvendedor do Refúgio, ou ganhe um\nlendário em missões secundárias.", "No pets yet.\n\nBuy one at the Refuge vendor's\nPET TRAINING, or earn a legendary\none in side quests.", "Aún no tienes mascotas.\n\nCompra una en el ENTRENAMIENTO del\nvendedor del Refugio o gana una\nlegendaria en misiones."), { fontFamily: SER, fontSize: "9px", color: "#6b4a2e", align: "center", lineSpacing: 3 }).setOrigin(.5, 0));
   // página da direita
   const tT = add(S.add.text(rx + rw / 2, top - 2, "", { fontFamily: PX, fontSize: "15px", color: "#3b2416" }).setOrigin(.5, 0));
@@ -459,7 +530,12 @@ function __bkPetTab(C, on) {
   const btn = add(S.add.text(rx + rw / 2, B.y + B.h - 34, "", { fontFamily: PX, fontSize: "11px", color: "#f6e7c8", backgroundColor: "#6e3b22", padding: { x: 12, y: 4 } }).setOrigin(.5));
   const tS = add(S.add.text(lx + lw / 2, B.y + B.h - 26, "", { fontFamily: SER, fontSize: "9px", fontStyle: "italic", color: "#8b1d16", align: "center", lineSpacing: 2, wordWrap: { width: lw - 10 } }).setOrigin(.5, 1));   // na página da esquerda, embaixo da lista
   rows.length || [tT, tK, tR, tL, dv, tE, tN, btn, tS].forEach((o) => o.setVisible(!1));
+  // p216.398: com muitos pets a lista rola (setas/controle, roda do mouse ou arrastando)
+  const VIS = Math.max(3, Math.floor((B.y + B.h - 62 - ry0) / RH)); let off = 0;
+  const up = add(S.add.text(lx + lw / 2, ry0 - 7, "▲", { fontFamily: PX, fontSize: "8px", color: "#8b1d16" }).setOrigin(.5)), dn = add(S.add.text(lx + lw / 2, ry0 + VIS * RH + 3, "▼", { fontFamily: PX, fontSize: "8px", color: "#8b1d16" }).setOrigin(.5));
+  const scroll = (o2) => { off = Math.max(0, Math.min(rows.length - VIS, o2)); rows.forEach((r, k) => { const v = k >= off && k < off + VIS, d = r.y0 - off * RH - r.y; r.y += d; for (const q of r.ob) { q.y += d; q.setVisible(v && (q.type !== "Image" || S.textures.exists(__PETS[r.id].tex))) } }); up.setVisible(off > 0); dn.setVisible(off + VIS < rows.length); cur >= 0 && sel.setPosition(lx - 4, rows[cur].y).setVisible(cur >= off && cur < off + VIS) };
   let cur = -1;
+  if (rows.length > VIS) { const wh = (p, _o, _x, dy) => { hint.active && scroll(off + Math.sign(dy)) }; S.input.on("wheel", wh); up.once("destroy", () => S.input.off("wheel", wh)) }
   const pick = (k, flip) => {
     if (!rows.length) return;
     k = (k + rows.length) % rows.length;
@@ -467,8 +543,8 @@ function __bkPetTab(C, on) {
     flip && cur >= 0 && __bkFlip(S, C.root, k > cur);
     cur = k; C.__bkPet && (C.__bkPet.cur = k);
     const id = rows[k].id, D = __PETS[id], tr = __petTrain(ps.mis[id] | 0), rar = __PET_RAR[D.rar];
-    sel.setVisible(!0).setPosition(lx - 4, rows[k].y);
-    tT.setText(D.nm); tK.setText(`${__PL3(D.kind)} · ${__PL3(D.rl)}`); tR.setText(`${__PL3(rar)} · ♥ ${__petMaxHp(id, tr.L)}`).setColor(rar[3]);
+    scroll(k < off ? k : k >= off + VIS ? k - VIS + 1 : off); sel.setVisible(!0).setPosition(lx - 4, rows[k].y);
+    tT.setText(D.nm); tK.setText(`${__PL3(D.kind)} · ${__PL3(D.rl)}`); tR.setText(`${__PL3(rar)}${__PET_SAFE.has(id) ? "" : ` · ♥ ${__petMaxHp(id, tr.L)}`}`).setColor(rar[3]);
     if (S.textures.exists(D.tex)) {
       const K = __petAnims(S.anims, id);
       spr.setTexture(D.tex).setVisible(!0).setScale(Math.min(2.2, 96 / D.fw / .8, 70 / D.fh / .8)).setFlipX(!1);
@@ -478,9 +554,9 @@ function __bkPetTab(C, on) {
     const bw = rw - 60, bx = rx + 30, by = top + 132, pr = tr.nx == null ? 1 : (tr.n - __PET_TH[tr.L - 1]) / (tr.nx - __PET_TH[tr.L - 1]);
     bar.clear().fillStyle(0x3b2416, .25).fillRoundedRect(bx, by, bw, 7, 3).fillStyle(0xc46a12, .95).fillRoundedRect(bx, by, Math.max(4, bw * pr), 7, 3).lineStyle(1, 0x3b2416, .7).strokeRoundedRect(bx, by, bw, 7, 3);
     for (let i = 1; i <= 5; i++) bar.fillStyle(i <= tr.L ? 0xc46a12 : 0x8a7356, i <= tr.L ? 1 : .4).fillCircle(rx + rw / 2 + (i - 3) * 12, by + 15, 3);
-    tE.setText(__petEff(id, tr.L));
+    { const q = __petStt(id); tE.setText(`${__PL("Força", "Power")} ${__petPip(q[1])}   ${__PL("Agilidade", "Agility")} ${__petPip(q[2])}${__PET_SAFE.has(id) ? "" : `   ${__PL("Vida", "Health")} ${__petPip(q[0])}`}\n${__petEff(id, tr.L)}`) }
     tN.setY(tE.y + tE.height + 8).setText(tr.nx == null ? __PL("Treino completo: o vínculo de vocês é o mais forte possível.", "Training complete: your bond is as strong as it gets.", "Entrenamiento completo: su vínculo es el más fuerte posible.")
-      : __PL(`No nível ${tr.L + 1}: `, `At level ${tr.L + 1}: `, `En nivel ${tr.L + 1}: `) + __petEff(id, tr.L + 1));
+      : __PL(`No nível ${tr.L + 1}: `, `At level ${tr.L + 1}: `, `En nivel ${tr.L + 1}: `) + (__petCurto(id, tr.L + 1) || __petEff(id, tr.L + 1)));
     paintBtn();
   };
   const paintBtn = () => {
@@ -489,8 +565,8 @@ function __bkPetTab(C, on) {
     btn.setText(fl ? __PL("CAÍDO · NO REFÚGIO", "FALLEN · AT THE REFUGE", "CAÍDO · EN EL REFUGIO") : on ? __PL("✓ ACOMPANHANDO VOCÊ", "✓ TRAVELING WITH YOU", "✓ TE ACOMPAÑA") : __PL("DESCANSANDO NO REFÚGIO", "RESTING AT THE REFUGE", "DESCANSANDO EN EL REFUGIO"))
       .setBackgroundColor(fl ? "#7a2a20" : on ? "#2f5a2a" : "#5a4a3a");
     tS.setText(fl ? __PL("Caiu em combate e um portal o levou ao Refúgio. Vá ao Treino de Pets do vendedor para recrutá-lo.", "It fell in battle and a portal took it to the Refuge. Go to the vendor's Pet Training to recruit it.", "Cayó en combate y un portal lo llevó al Refugio. Ve al Entrenamiento del vendedor para reclutarlo.")
-      : on ? "" : __PL("Só dá para trocar de companheiro no Treino de Pets do Refúgio.", "You can only switch companions at the Refuge's Pet Training.", "Solo puedes cambiar de compañero en el Entrenamiento del Refugio."));
-    hint.setVisible(!tS.text || hint.y + hint.height < tS.y - tS.height - 6);
+      : on ? "" : __PL("Só dá para trocar de companheiro no Treino de Pets do Refúgio ou na Fazenda do Ziel.", "You can only switch companions at the Refuge's Pet Training or at Ziel's Farm.", "Solo puedes cambiar de compañero en el Entrenamiento del Refugio."));
+    hint.setVisible(rows.length <= VIS && (!tS.text || hint.y + hint.height < tS.y - tS.height - 6));
   };
   const take = () => {};                       // trocar no meio da missão não pode
   C.__bkPet = { objs, cur: -1, pick, take, n: rows.length };
@@ -784,11 +860,13 @@ function __petPenFill(H) {
   const P = __PEN, spot = H.__petPenSpot, ps = __petSt(H), act = __petAct(H, ps), own = __petOwned(H, ps);
   const inX = P.x + 14, inY = P.y + 30, inW = P.w - 28, inH = P.h - 38;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  own.forEach((id, n) => {
+  // com muitos pets, o cercado mostra o escolhido, os caídos e mais alguns (8 no total)
+  const show = own.length <= 8 ? own : own.filter(i => i === act || ps.fall?.[i]).concat(own.filter(i => i !== act && !ps.fall?.[i])).slice(0, 8);
+  show.forEach((id, n) => {
     const D = __PETS[id];
     if (!H.textures.exists(D.tex)) return;
     const K = __petAnims(H.anims, id), fall = !!ps.fall?.[id], out = !fall && id === act;
-    const sc = D.sc * .9, hov = D.fly ? 18 : 0;
+    const sc = D.sc * (/galinha|porco/.test(D.esp) ? .6 : .9), hov = D.fly ? 18 : 0;
     let x = out ? P.x + P.w / 2 + 14 : fall ? spot.hay[0] - 8 + n * 7 : rnd(inX, inX + inW), y = out ? P.y + P.h + 10 : fall ? spot.hay[1] - 3 : rnd(inY, inY + inH);
     if (D.fly && !out && !fall) [x, y] = [spot.kennel[0], spot.kennel[1] - 14];          // o corvo pousa no telhado da casinha
     const s = H.add.sprite(x, y, D.tex, 0).setOrigin(.5, 1).setScale(sc).setDepth(y);
@@ -830,7 +908,7 @@ function __petPenFill(H) {
         const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy), sp = (D.fly ? 70 : 34) * sec;
         if (d <= sp + .5) {
           s.setPosition(tx, ty);
-          if (mode === "goeat") { mode = "eating"; t = rnd(2.5, 4); s.setFlipX(!1); const k = id === "oll" ? K.idle : K.spec; H.anims.exists(k) && s.play(k) }
+          if (mode === "goeat") { mode = "eating"; t = rnd(2.5, 4); s.setFlipX(!1); const k = D.esp === "gato" ? K.idle : K.spec; H.anims.exists(k) && s.play(k) }
           else { mode = "idle"; t = rnd(1.5, 4.5); H.anims.exists(K.idle) && s.play(K.idle) }
         } else {
           s.setPosition(s.x + dx / d * sp, s.y + dy / d * sp); Math.abs(dx) > .5 && s.setFlipX(dx < 0);

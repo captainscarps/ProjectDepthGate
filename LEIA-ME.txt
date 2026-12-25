@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.397 · cache ded-web-v6.50.2-fundo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.398 · cache ded-web-v6.51.0-fazenda)
+
+P216.398 — Fazenda do Ziel
+- Área nova na floresta (sala "fazenda", colunas 154–214): trilha para a esquerda depois do píer da Morada do Descanso. Mapa em scripts/build_fazenda.py (→ assets/pixel-art/fazenda e scripts/source/fazenda.js), a partir do pacote Farm do Winlu, que fica FORA do repositório (a licença permite usar e editar no jogo, não redistribuir): FARM_PACK=<pasta>.
+- Peças que o pacote não traz: gerar_fazenda_pecas.py (PixelLab) e cercas/viveiro/placas desenhados no gerador. Sons: gerar_sons_fazenda.py.
+- Animais soltos (galinhas, galo, pintinhos, vacas, porcos) e pets à venda em cercados por espécie; aves no viveiro. Tudo só é baixado ao chegar na clareira do lago.
+- Pets: 22 raças novas com atributos próprios (st = vida, força, agilidade em pets.js), papéis novos (gatos: ouro; galinhas: ovos que curam), loja por cercado, lista do livro com rolagem.
+- O dono (Ziel) ainda não tem sprite: posição reservada em __FZ.dono.
 
 P216.397 — Pirâmide ao fundo da arena de Anúbis
 - A pirâmide recuou ~170 px e fica atrás da arena, sobre o paredão; o mapa continua 256 px para cima (ds-topo.png, gerado em build_desert_ground.py) e a câmera sobe até lá.

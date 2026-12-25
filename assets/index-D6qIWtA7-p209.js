@@ -18986,8 +18986,48 @@ const __PETS = {
   oll: { tex: "gato-g", fw: 92, fh: 50, sc: .3, keys: { idle: "gato-g-idle", walk: "gato-g-walk", act: "gato-g-run", spec: "gato-g-hiss" }, role: "gold", quest: "gatos", rar: "LEGENDARY", nm: "Ollie",
     kind: ["Gato cinza rajado", "Grey tabby cat", "Gato gris atigrado"], rl: ["FARO DE OURO", "GOLD NOSE", "OLFATO DE ORO"] },
 };
+/* ─── p216.398: raças da Fazenda do Ziel ───
+   Cada espécie tem o papel de sempre; cada raça tem cor, nome e atributos próprios: st = [vida, força, agilidade], 1 = o pet comum da espécie.
+     ataque: força = dano da mordida · agilidade = intervalo e corrida          guarda: força = chance de bloquear · agilidade = recupera o bloqueio
+     coleta: força = moedas farejadas · agilidade = alcance e corrida            rastreio: força = alcance da visão · agilidade = voo
+     ouro (gatos): força = chance de achar · agilidade = quanto ouro             ovos (galinhas): força = cura do ovo · agilidade = chance de botar
+   Folhas: scripts/build_fazenda_bichos.py. esp = espécie (o cercado onde é adotado). */
+{ const LB = __PETS.lobo, CB = __PETS.cao, RB = __PETS.rato, AB = __PETS.corvo;
+  for (const [k, e] of [["lobo", "lobo"], ["cao", "cao"], ["rato", "rato"], ["corvo", "ave"], ["fantasma", "fantasma"], ["oll", "gato"]]) __PETS[k].esp = e;
+  const GA = { fw: 92, fh: 50, sc: .3, esp: "gato", role: "gold", a: { idle: [0, 7, 6], walk: [11, 11, 12], act: [22, 10, 16], spec: [33, 4, 5] }, rl: ["FARO DE OURO", "GOLD NOSE"] };
+  const GL = { fw: 48, fh: 48, sc: .8, esp: "galinha", a: { idle: [0, 6, 4], walk: [6, 4, 9], act: [10, 4, 10], spec: [14, 6, 6] } };
+  const PO = { fw: 96, fh: 72, sc: .72, esp: "porco", role: "col", a: { idle: [0, 6, 3], walk: [6, 4, 8], act: [10, 4, 8], spec: [14, 6, 5] }, rl: RB.rl };
+  const N = (B, id, tex, nm, kind, rar, price, st, x) => { __PETS[id] = { ...B, tex: "pet-" + tex, nm, kind, rar, price, st, farm: 1, ...x } };
+  N(LB, "lobob", "lobo-branco", "Geada", ["Lobo branco", "White wolf"], "RARE", 420, [1.4, .8, 1]);
+  N(LB, "loboc", "lobo-cinza", "Névoa", ["Lobo cinzento", "Grey wolf"], "RARE", 440, [.8, 1, 1.4]);
+  N(LB, "lobor", "lobo-rubro", "Brasa", ["Lobo rubro", "Red wolf"], "EPIC", 520, [.8, 1.4, .8]);
+  N(CB, "caod", "cao-dourado", "Pipoca", ["Cão dourado", "Golden dog"], "RARE", 340, [1.4, .8, .8]);
+  N(CB, "caop", "cao-preto", "Trovão", ["Cão preto e canela", "Black and tan dog"], "EPIC", 480, [1, 1.4, .8]);
+  N(CB, "caob", "cao-branco", "Floco", ["Cão branco", "White dog"], "RARE", 360, [.8, 1, 1.4]);
+  N(GA, "gatol", "gato-laranja", "Mingau", ["Gato laranja", "Orange cat"], "UNCOMMON", 260, [1, .8, 1.2]);
+  N(GA, "gatob", "gato-branco", "Nuvem", ["Gato branco", "White cat"], "RARE", 320, [1, 1.2, .8]);
+  N(GA, "gatos", "gato-siames", "Sião", ["Gato siamês", "Siamese cat"], "RARE", 380, [1, 1, 1.2], { fw: 100 });
+  N(GA, "gatop", "gato-preto", "Sombra", ["Gato preto", "Black cat"], "EPIC", 460, [1, 1.4, 1]);
+  N(RB, "ratom", "rato-marrom", "Pimenta", ["Rato marrom", "Brown rat"], "UNCOMMON", 260, [1, 1.4, .8]);
+  N(RB, "ratoc", "rato-cinza", "Fuligem", ["Rato cinza", "Grey rat"], "UNCOMMON", 260, [1, .8, 1.4]);
+  N(RB, "ratod", "rato-dourado", "Caju", ["Rato dourado", "Golden rat"], "RARE", 340, [1, 1.2, 1.2]);
+  N(AB, "aver", "ave-rubi", "Rubi", ["Arara vermelha", "Scarlet macaw"], "RARE", 380, [1, 1.4, .8]);
+  N(AB, "aven", "ave-neve", "Neve", ["Pomba branca", "White dove"], "UNCOMMON", 300, [1, .8, 1.4]);
+  N(AB, "aves", "ave-sol", "Sol", ["Canário", "Canary"], "UNCOMMON", 320, [1, 1, 1.2]);
+  N(AB, "avem", "ave-mata", "Limão", ["Papagaio verde", "Green parrot"], "RARE", 360, [1, 1.2, 1]);
+  N(GL, "galb", "gal-branca", "Branquinha", ["Galinha branca", "White hen"], "UNCOMMON", 240, [1, 1, 1], { role: "egg", rl: ["OVOS", "EGGS"] });
+  N(GL, "galp", "gal-preta", "Jabuticaba", ["Galinha preta", "Black hen"], "RARE", 340, [1, 1.4, .8], { role: "egg", rl: ["OVOS", "EGGS"] });
+  N(GL, "galo", "galo", "Alvorada", ["Galo de briga", "Fighting rooster"], "RARE", 360, [1, .8, 1.4], { role: "atk", rl: LB.rl, sc: .85 });
+  N(PO, "porc", "porco", "Toucinho", ["Porquinho rosa", "Pink pig"], "UNCOMMON", 300, [1, 1.2, .8]);
+  N(PO, "porp", "porco-preto", "Trufa", ["Porco preto", "Black pig"], "RARE", 380, [1.4, 1.4, .6]);
+}
 const __PET_SHOP = ["lobo", "cao", "rato", "corvo", "fantasma"];
-const __PET_ORDER = ["oll", "lobo", "cao", "rato", "corvo", "fantasma"];
+const __PET_FARM = Object.keys(__PETS).filter(k => __PETS[k].farm);
+const __PET_ORDER = ["oll", ...__PET_SHOP, ...__PET_FARM];
+const __PET_ALL = [...__PET_SHOP, ...__PET_FARM];                       // todos os que têm folha própria (o Ollie vem de quests2.js)
+const __PET_BY = (e) => __PET_ORDER.filter(k => __PETS[k].esp === e && k !== "fantasma" && k !== "oll");   // os que se adotam no cercado dessa espécie
+const __petStt = (id) => __PETS[id]?.st || [1, 1, 1];
+const __petPip = (v) => { const n = Math.max(1, Math.min(5, Math.round((v - .4) / .2))); return "●".repeat(n) + "○".repeat(5 - n) };
 const __PET_RAR = { UNCOMMON: ["INCOMUM", "UNCOMMON", "POCO COMÚN", "#3d8a3a"], RARE: ["RARO", "RARE", "RARO", "#2f6cc0"], EPIC: ["ÉPICO", "EPIC", "ÉPICO", "#7a3fc4"], LEGENDARY: ["LENDÁRIO · ÚNICO", "LEGENDARY · UNIQUE", "LEGENDARIO · ÚNICO", "#c46a12"] };
 const __PL3 = (a) => (typeof __L3 === "function" ? __L3(a[0], a[1], a[2] ?? a[1]) : a[0]);
 const __PL = (pt, en, es) => (typeof __L3 === "function" ? __L3(pt, en, es ?? en) : pt);
@@ -19003,6 +19043,7 @@ function __petSt(S) {
 function __petSave(S, o) { try { localStorage.setItem(__petKey(S), JSON.stringify(o)) } catch (e) {} }
 /* Modo Infinito: pets também; a moeda é o fragmento e o lendário de missão (Ollie) é vendido caro */
 const __PET_FRAG = { rato: 70, corvo: 90, cao: 105, lobo: 125, fantasma: 450, oll: 650 };
+for (const k of __PET_FARM) __PET_FRAG[k] = Math.round(__PETS[k].price * .34 / 5) * 5;
 function __petEnd(S) {
   try {
     if (S?.__hubInv) return S.mode === "endless";
@@ -19022,12 +19063,17 @@ function __petLv(n) { let l = 0; for (const t of __PET_TH) n >= t && l++; return
 function __petMulOf(S, id, ps = __petSt(S)) { return __PET_MULS[__petLv(ps.mis[id] | 0) - 1] }
 window.__petMul = (S, id) => { try { return __petMulOf(S, id) } catch (e) { return 1 } };
 /* o lobo ajuda, mas não carrega a luta: 20% do dano do herói no nível 1, 40% no 5 */
-function __petAtkPct(L) { return .2 + .05 * (L - 1) }
-function __petAtkCd(L) { return 3 / (1 + .1 * (L - 1)) }
+function __petAtkPct(L, id) { return (.2 + .05 * (L - 1)) * __petStt(id)[1] }
+function __petAtkCd(L, id) { return 3 / (1 + .1 * (L - 1)) / __petStt(id)[2] }
+const __petGrdP = (L, id) => Math.min(.45, (.1 + .04 * (L - 1)) * __petStt(id)[1]);
+const __petColR = (L, id) => (90 + 25 * L) * __petStt(id)[2], __petColP = (L, id) => .08 * L * __petStt(id)[1];
+const __petTrkR = (L, id) => L >= 5 ? 1e9 : [420, 600, 850, 1200][L - 1] * __petStt(id)[1];
+const __petGldP = (L, id) => Math.min(.85, .4 + (__PET_MULS[L - 1] - 1) * .3) * (id === "oll" ? 1 : .85 * __petStt(id)[1]), __petGldM = (L, id) => __PET_MULS[L - 1] * __petStt(id)[2];
+const __petEggP = (L, id) => Math.min(.9, (.3 + .08 * L) * __petStt(id)[2]), __petEggH = (L, id) => Math.max(1, Math.round((L >= 5 ? 3 : L >= 3 ? 2 : 1.2) * __petStt(id)[1]));
 /* vida dos pets: os inimigos encostados neles batem; zerou, um portal os leva para o Refúgio e eles ficam
    CAÍDOS até o herói ir ao Treino de Pets recrutá-los de novo */
-const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, fantasma: 12, oll: 8 };
-function __petMaxHp(id, L) { return Math.round(__PET_HP[id] * (1 + .2 * (L - 1))) }
+const __PET_HP = { lobo: 10, cao: 14, rato: 6, corvo: 6, ave: 6, gato: 8, galinha: 8, porco: 14, fantasma: 12, oll: 8 };
+function __petMaxHp(id, L) { return Math.round((__PET_HP[id] ?? __PET_HP[__PETS[id]?.esp] ?? 8) * __petStt(id)[0] * (1 + .2 * (L - 1))) }
 function __petFallen(S, id, ps = __petSt(S)) { return !!ps.fall?.[id] }
 function __petPortalOut(S, x, y, tex, frame, sc, flip, nm) {
   try {
@@ -19049,7 +19095,7 @@ function __petPortalOut(S, x, y, tex, frame, sc, flip, nm) {
 /* get() → { x, y, h, spr } do pet agora; onFall() tira o pet de cena (o portal anima uma cópia) */
 /* p216.75: os bichos pequenos recrutados (gatos, ratos e aves) nunca são alvo dos inimigos: não perdem vida nem
    caem pelo portal. As aves podem chamar a atenção dos inimigos, mas voam fora do alcance deles. */
-const __PET_SAFE = new Set(["oll", "rato", "corvo"]);
+const __PET_SAFE = new Set(__PET_ORDER.filter(k => /^(gato|rato|ave)$/.test(__PETS[k].esp) || __PETS[k].role === "egg"));
 function __petLife(S, id, L, get, onFall) {
   const max = __petMaxHp(id, L), cdm = new Map(), bar = S.add.graphics().setDepth(9001);
   let hp = max, gone = !1;
@@ -19090,14 +19136,26 @@ function __petLife(S, id, L, get, onFall) {
 }
 /* o que o pet faz em cada nível (texto do livro e da loja) */
 function __petEff(id, L) {
-  const m = __PET_MULS[L - 1];
   switch (__PETS[id].role) {
-    case "atk": { const pc = Math.round(__petAtkPct(L) * 100), c = __petAtkCd(L).toFixed(1); return __PL(`Morde o inimigo mais perto de você: ${pc}% do seu dano, a cada ${c} s.`, `Bites the enemy closest to you: ${pc}% of your damage, every ${c} s.`, `Muerde al enemigo más cercano: ${pc}% de tu daño, cada ${c} s.`) }
-    case "grd": return __PL(`${Math.round((.1 + .04 * (L - 1)) * 100)}% de chance de entrar na frente de um golpe e levar no seu lugar; cura ${L >= 5 ? 3 : L >= 3 ? 2 : 1} de vida a cada sala limpa.`, `${Math.round((.1 + .04 * (L - 1)) * 100)}% chance to jump in front of a hit and take it for you; heals ${L >= 5 ? 3 : L >= 3 ? 2 : 1} health per cleared room.`, `${Math.round((.1 + .04 * (L - 1)) * 100)}% de probabilidad de bloquear un golpe; cura ${L >= 5 ? 3 : L >= 3 ? 2 : 1} de vida por sala limpia.`);
-    case "col": return __PL(`Busca ouro e itens no chão até ${Math.round((90 + 25 * L) / 10)} passos de você; ${Math.round(8 * L)}% de chance de farejar moedas em cada sala limpa.`, `Fetches gold and items within ${Math.round((90 + 25 * L) / 10)} steps of you; ${Math.round(8 * L)}% chance to sniff out coins in each cleared room.`, `Recoge oro y objetos a ${Math.round((90 + 25 * L) / 10)} pasos de ti; ${Math.round(8 * L)}% de olfatear monedas por sala limpia.`);
-    case "trk": return L >= 5 ? __PL("Aponta objetivos de missões, baús e segredos em toda a área, e voa na frente para mostrar o caminho.", "Points out quest objectives, chests and secrets across the whole area, and flies ahead to show the way.", "Señala objetivos de misiones, cofres y secretos en toda el área, y vuela delante para mostrar el camino.")
-      : __PL(`Aponta objetivos de missões, baús e segredos até ${[42, 60, 85, 120][L - 1]} passos de você.`, `Points out quest objectives, chests and secrets within ${[42, 60, 85, 120][L - 1]} steps of you.`, `Señala objetivos de misiones, cofres y secretos a ${[42, 60, 85, 120][L - 1]} pasos de ti.`);
-    case "gold": return __PL(`${Math.round(Math.min(.85, .4 + (m - 1) * .3) * 100)}% de chance de farejar ouro em cada sala limpa (×${m} ouro).`, `${Math.round(Math.min(.85, .4 + (m - 1) * .3) * 100)}% chance to sniff out gold in each cleared room (×${m} gold).`, `${Math.round(Math.min(.85, .4 + (m - 1) * .3) * 100)}% de olfatear oro por sala limpia (×${m} oro).`);
+    case "atk": { const pc = Math.round(__petAtkPct(L, id) * 100), c = __petAtkCd(L, id).toFixed(1); return __PETS[id].esp === "galinha" ? __PL(`Bica o inimigo mais perto de você: ${pc}% do seu dano, a cada ${c} s.`, `Pecks the enemy closest to you: ${pc}% of your damage, every ${c} s.`) : __PL(`Morde o inimigo mais perto de você: ${pc}% do seu dano, a cada ${c} s.`, `Bites the enemy closest to you: ${pc}% of your damage, every ${c} s.`) }
+    case "grd": { const pc = Math.round(__petGrdP(L, id) * 100), h = L >= 5 ? 3 : L >= 3 ? 2 : 1; return __PL(`${pc}% de chance de entrar na frente de um golpe e levar no seu lugar; cura ${h} de vida a cada sala limpa.`, `${pc}% chance to jump in front of a hit and take it for you; heals ${h} health per cleared room.`) }
+    case "col": { const a = Math.round(__petColR(L, id) / 10), b = Math.round(__petColP(L, id) * 100); return __PL(`Busca ouro e itens no chão até ${a} passos de você; ${b}% de chance de farejar moedas em cada sala limpa.`, `Fetches gold and items within ${a} steps of you; ${b}% chance to sniff out coins in each cleared room.`) }
+    case "trk": return L >= 5 ? __PL("Aponta objetivos de missões, baús e segredos em toda a área, e voa na frente para mostrar o caminho.", "Points out quest objectives, chests and secrets across the whole area, and flies ahead to show the way.")
+      : __PL(`Aponta objetivos de missões, baús e segredos até ${Math.round(__petTrkR(L, id) / 10)} passos de você.`, `Points out quest objectives, chests and secrets within ${Math.round(__petTrkR(L, id) / 10)} steps of you.`);
+    case "gold": { const a = Math.round(__petGldP(L, id) * 100), b = (Math.round(__petGldM(L, id) * 10) / 10).toLocaleString(); return __PL(`${a}% de chance de farejar ouro em cada sala limpa (×${b} ouro).`, `${a}% chance to sniff out gold in each cleared room (×${b} gold).`) }
+    case "egg": { const a = Math.round(__petEggP(L, id) * 100), h = __petEggH(L, id); return __PL(`${a}% de chance de botar um ovo em cada sala limpa; o ovo cura ${h} de vida.`, `${a}% chance to lay an egg in each cleared room; the egg heals ${h} health.`) }
+  }
+  return "";
+}
+function __petCurto(id, L = 1) {                                   // resumo do papel, para a ficha da loja
+  const p = (v) => Math.round(v * 100) + "%", n = (v) => Math.round(v / 10);
+  switch (__PETS[id].role) {
+    case "atk": return __PL(`Ataca com ${p(__petAtkPct(L, id))} do seu dano a cada ${__petAtkCd(L, id).toFixed(1)} s`, `Attacks for ${p(__petAtkPct(L, id))} of your damage every ${__petAtkCd(L, id).toFixed(1)} s`);
+    case "grd": return __PL(`Bloqueia ${p(__petGrdP(L, id))} dos golpes e cura em sala limpa`, `Blocks ${p(__petGrdP(L, id))} of hits, heals in cleared rooms`);
+    case "col": return __PL(`Busca ouro e itens até ${n(__petColR(L, id))} passos`, `Fetches loot within ${n(__petColR(L, id))} steps`);
+    case "trk": return __PL(`Aponta baús e segredos até ${n(__petTrkR(L, id))} passos`, `Points out secrets within ${n(__petTrkR(L, id))} steps`);
+    case "gold": return __PL(`${p(__petGldP(L, id))} de chance de achar ouro em sala limpa`, `${p(__petGldP(L, id))} chance to find gold in cleared rooms`);
+    case "egg": return __PL(`${p(__petEggP(L, id))} de chance de botar um ovo que cura ${__petEggH(L, id)}`, `${p(__petEggP(L, id))} chance to lay an egg that heals ${__petEggH(L, id)}`);
   }
   return "";
 }
@@ -19149,11 +19207,11 @@ function __petSpawn(S) {
   const D = __PETS[id];
   if (!S.textures.exists(D.tex)) return;
   const K = __petAnims(S.anims, id), L = __petLv(ps.mis[id] | 0), P = S.player, L3 = __PL;
-  const hov = D.fly ? 26 : D.hov || 0;
+  const hov = D.fly ? 26 : D.hov || 0, AG = __petStt(id)[2];
   const body = { x: P.x - 26, y: P.y + 6, active: !0, setFlipX: (f) => s.setFlipX(f), setPosition(x, y) { this.x = x; this.y = y; return this } };   // p216.365: __qFollow teleporta o pet quando o herói some longe (portas da Mansão)
   const s = S.add.sprite(body.x, body.y - hov, D.tex, 0).setOrigin(.5, 1).setScale(D.sc).setDepth(P.y).play(K.idle);
   const sh = S.add.ellipse(body.x, body.y, D.fly ? 12 : D.fw * D.sc * .55, D.fly ? 4 : 6, 0, D.fly ? .18 : .28).setDepth(P.y - 1);
-  const fol = __qFollow(S, body, { gap: id === "cao" ? 28 : D.fly ? 40 : 36, walk: 100, run: 185 });
+  const fol = __qFollow(S, body, { gap: D.esp === "cao" ? 28 : D.fly ? 40 : 36, walk: 100, run: 185 });
   const fx = { burst: (x, y, c, n) => S.effects?.burstTinted?.(x, y, c, n), txt: (x, y, t, c, z = 10) => S.effects?.floatText?.(x, y, t, c, z) };
   let mode = "follow", tgt = null, tl = 0, cd = 1.2, busyT = 0, scan = 0, trk = null, lastTrk = null, ang = 0;
   const skip = new Set();
@@ -19189,7 +19247,7 @@ function __petSpawn(S) {
       // COLETA: o que está no chão perto do herói
       if (D.role === "col" && cd <= 0) {
         cd = .3;
-        let best = null, bd = 90 + 25 * L;
+        let best = null, bd = __petColR(L, id);
         for (const g of S.groundItems || []) { if (!g.active || skip.has(g)) continue; const d = Math.hypot(g.x - P2.x, g.y - P2.y); if (d < bd && los(g.x, g.y)) { bd = d; best = g } }
         if (best) { tgt = best; mode = "go"; tl = 3.5 }
       }
@@ -19197,15 +19255,15 @@ function __petSpawn(S) {
       tl -= sec;
       if (D.role === "atk") {
         if (!alive(tgt) || tl <= 0) { mode = "follow"; cd = .6; tgt = null; return post() }
-        const d = moveTo(tgt.x, tgt.y + 2, 235 + 15 * L, ms);
+        const d = moveTo(tgt.x, tgt.y + 2, (235 + 15 * L) * Math.sqrt(AG), ms);
         want("walk"); s.anims.timeScale = 1.6;
         if (d < 0) { mode = "follow"; cd = 1; tgt = null }
         else if (d < 24) {
           s.anims.timeScale = 1; s.setFlipX(tgt.x < body.x); s.play(K.act); busyT = .42; mode = "follow";
-          const e = tgt; tgt = null; cd = __petAtkCd(L);
+          const e = tgt; tgt = null; cd = __petAtkCd(L, id);
           S.time.delayedCall(170, () => {
             if (!alive(e) || !s.active) return;
-            const raw = (S.stats?.total?.damage || 2) * __petAtkPct(L) * (window.__petMult?.(S) || 1) /* p216.289: Caçador 3× */, dmg = Math.floor(raw) + (Math.random() < raw % 1 ? 1 : 0);
+            const raw = (S.stats?.total?.damage || 2) * __petAtkPct(L, id) * (window.__petMult?.(S) || 1) /* p216.289: Caçador 3× */, dmg = Math.floor(raw) + (Math.random() < raw % 1 ? 1 : 0);
             fx.burst(e.x, e.y - 6, 0xd8a070, dmg ? 6 : 3);
             if (!dmg) return;
             try { e.takeDamage(dmg, null, 0) } catch (er) {}
@@ -19215,7 +19273,7 @@ function __petSpawn(S) {
         }
       } else if (D.role === "col") {
         if (!tgt?.active || tl <= 0) { tgt && skip.add(tgt); mode = "follow"; tgt = null; return post() }
-        const d = moveTo(tgt.x, tgt.y + 2, 150 + 15 * L, ms);
+        const d = moveTo(tgt.x, tgt.y + 2, (150 + 15 * L) * AG, ms);
         want("walk");
         if (d < 0) { skip.add(tgt); mode = "follow"; tgt = null }
         else if (d < 8) {
@@ -19229,7 +19287,7 @@ function __petSpawn(S) {
       scan -= sec;
       if (scan <= 0) {
         scan = .8;
-        const R = [420, 600, 850, 1200, 1e9][L - 1], t0 = __petTargets(S).find(([, d]) => d < R);
+        const R = __petTrkR(L, id), t0 = __petTargets(S).find(([, d]) => d < R);
         trk = t0 ? t0[0] : null;
         if (trk && trk !== lastTrk) { fx.txt(body.x, body.y - hov - 22, L3("Crá!", "Caw!", "¡Cra!"), "#d8d0e8", 9); S.game.audioEngine?.sfx?.("sfx-ui-move") }
         lastTrk = trk;
@@ -19245,7 +19303,7 @@ function __petSpawn(S) {
         // o corvo vai um pedaço na direção do objetivo (no máximo 150 px do herói) e dá voltas ali
         ang += sec * 2.4;
         const k = Math.min(150, d * .7), ox = P2.x + ux * k + Math.cos(ang) * 14, oy = P2.y + uy * k + Math.sin(ang) * 8;
-        mode === "follow" && busyT <= 0 && (moveTo(ox, oy, 170, ms), want("walk"));
+        mode === "follow" && busyT <= 0 && (moveTo(ox, oy, 170 * AG, ms), want("walk"));
       }
     }
     s.setPosition(body.x, body.y - hov + (D.fly ? Math.sin(S.time.now / 260) * 3 : D.ghost ? Math.sin(S.time.now / 330) * 2.5 : 0)).setDepth(body.y + (D.fly ? 40 : 0));
@@ -19257,7 +19315,7 @@ function __petSpawn(S) {
     if (D.role === "grd") {
       const h = L >= 5 ? 3 : L >= 3 ? 2 : 1;
       if (S.player.hp < S.player.maxHp) { S.time.delayedCall(500, () => { if (!S.player || S.player.dead) return; S.player.heal(h); s.active && (s.play(K.spec), busyT = 1.2) }) }
-    } else if (D.role === "col" && Math.random() < .08 * L) {
+    } else if (D.role === "col" && Math.random() < __petColP(L, id)) {
       const a = Math.random() * Math.PI * 2, tx = S.player.x + Math.cos(a) * 46, ty = S.player.y + Math.sin(a) * 30;
       if (S.dungeon?.isWallAtWorld?.(tx, ty)) return;
       s.play(K.spec); busyT = 1.1;
@@ -19265,10 +19323,23 @@ function __petSpawn(S) {
       S.time.delayedCall(1100, () => { try { S.scene.isActive() && S.lootSystem?.spawnGold?.(tx, ty, 3 + __Q.n(S) * 2 + ((Math.random() * 4) | 0)) } catch (e) {} });
     }
   };
-  S.game.events.on("room:cleared", onClear);
+  const onExtra = () => {                                     // gatos farejam ouro; galinhas botam ovo
+    if (!s.active || !S.player || S.player.dead) return;
+    if (D.role === "gold" && Math.random() < __petGldP(L, id)) {
+      s.play(K.act); busyT = .6; fx.txt(body.x, body.y - 24, L3("*fareja*", "*sniff*"), "#e8d090", 8);
+      S.time.delayedCall(900, () => { if (!s.active || !S.scene.isActive()) return; const g = Math.round((8 + __Q.n(S) * 4 + ((Math.random() * 8) | 0)) * __petGldM(L, id)); S.stats?.addGold?.(g); S.game.audioEngine?.sfx?.("sfx-item-pickup"); fx.txt(body.x, body.y - 26, `+${g} ${L3("ouro", "gold")}`, "#ffd24a"); fx.burst(body.x, body.y - 6, 0xffd24a, 8) });
+    } else if (D.role === "egg" && Math.random() < __petEggP(L, id)) {
+      s.play(K.spec); busyT = 1; const ex = body.x, ey = body.y + 2;
+      S.time.delayedCall(700, () => { if (!s.active || !S.scene.isActive()) return; fx.txt(ex, ey - 26, L3("Có có có!", "Cluck!"), "#f2e6c8", 9);
+        const g = S.add.graphics({ x: ex, y: ey }).setDepth(ey + 1); g.fillStyle(0x4a3226, 1).fillEllipse(0, 0, 9, 11).fillStyle(0xf2dcbc, 1).fillEllipse(0, 0, 7, 9).fillStyle(0xfff6e6, 1).fillEllipse(-1, -2, 3, 3);
+        S.tweens.add({ targets: g, y: ey - 7, yoyo: !0, duration: 170, ease: "Quad.easeOut" });
+        const o = { u: 0 }; S.tweens.add({ targets: o, u: 1, delay: 700, duration: 420, ease: "Quad.easeIn", onUpdate: () => { const P4 = S.player; P4 && g.setPosition(ex + (P4.x - ex) * o.u, ey + (P4.y - 14 - ey) * o.u) }, onComplete: () => { g.destroy(); const P4 = S.player; if (P4 && !P4.dead) { P4.hp < P4.maxHp ? P4.heal(__petEggH(L, id)) : S.stats?.addGold?.(2); fx.burst(P4.x, P4.y - 12, 0xfff0c8, 8) } } }) });
+    }
+  };
+  S.game.events.on("room:cleared", onClear); S.game.events.on("room:cleared", onExtra);
   if (D.role === "grd") {
     S.__petGuard = {
-      p: .1 + .04 * (L - 1), cd: 0,
+      p: __petGrdP(L, id), rec: 700 / AG, cd: 0,
       block(src, n) {
         busyT = .5; s.active && s.play(K.act);
         life.hit(n);                                         // o golpe bloqueado acerta o cão
@@ -19279,7 +19350,7 @@ function __petSpawn(S) {
     };
   }
   S.events.on("update", U);
-  const kill = () => { S.events.off("update", U); S.game.events.off("room:cleared", onClear); if (S.__petObj === obj) { S.__petObj = null; S.__petId = null; S.__petGuard = null } };
+  const kill = () => { S.events.off("update", U); S.game.events.off("room:cleared", onClear); S.game.events.off("room:cleared", onExtra); if (S.__petObj === obj) { S.__petObj = null; S.__petId = null; S.__petGuard = null } };
   const obj = { id, s, destroy() { kill(); life.destroy(); s.destroy(); sh.destroy(); arrow?.destroy() } };
   const life = __petLife(S, id, L, () => (s.active ? { x: body.x, y: body.y, h: D.fh * D.sc * .75 + hov, spr: s } : null), () => { kill(); s.destroy(); sh.destroy(); arrow?.destroy() });
   S.events.once("shutdown", kill);
@@ -19304,7 +19375,7 @@ function __petSwap(S) {
     try {
       const S = this.scene, G = S?.__petGuard;
       if (G && this === S.player && !this.dead && !(this.invuln > 0) && i > 0 && S.time.now > G.cd && Math.random() < G.p) {
-        G.cd = S.time.now + 700; this.__contactHit = !1; G.block(t, i);
+        G.cd = S.time.now + (G.rec || 700); this.__contactHit = !1; G.block(t, i);
         return !1;
       }
     } catch (e) {}
@@ -19336,7 +19407,7 @@ function __petSwap(S) {
     const r = HS.apply(this, arguments);
     try {
       if (!__petOk(S) || S.isDorfCave) return r;
-      __PET_SHOP.forEach((id) => __petAnims(S.anims, id));
+      __PET_ALL.forEach((id) => __petAnims(S.anims, id));
       S.__petBossDone = !1;                                   // a cena é reaproveitada entre as áreas
       if (!S.__petObj && !S.__gtPet) { S.__petId = null; S.__petGuard = null }
       S.time.delayedCall(720, () => S.scene.isActive() && (__petEnd(S) && __petAct(S) === "oll" ? __gtPet(S) : __petSpawn(S)));
@@ -19362,7 +19433,7 @@ function __petSwap(S) {
     const r = P0.apply(this, arguments);
     try {
       const L = this.load, op = L.path; L.setPath("");
-      for (const id of __PET_SHOP) { const D = __PETS[id]; this.textures.exists(D.tex) || L.spritesheet(D.tex, `assets/pixel-art/pets/${D.tex}.png`, { frameWidth: D.fw, frameHeight: D.fh }) }
+      for (const id of __PET_ALL) { const D = __PETS[id]; this.textures.exists(D.tex) || L.spritesheet(D.tex, `assets/pixel-art/pets/${D.tex}.png`, { frameWidth: D.fw, frameHeight: D.fh }) }
       L.setPath(op);
     } catch (e) {}
     return r;
@@ -19396,14 +19467,14 @@ function __bkPetTab(C, on) {
     if (!S.textures.exists(D.tex)) ic.setVisible(!1);
     const fl = __petFallen(G, id, ps);
     fl && ic.setTint(0x8a7a6a);
-    const nm = add(S.add.text(lx + 40, y + 5, D.nm + (fl ? __PL("  · CAÍDO", "  · FALLEN", "  · CAÍDO") : id === act ? "  ✓" : ""), { fontFamily: PX, fontSize: "11px", color: fl ? "#8b1d16" : D.rar === "LEGENDARY" ? "#a8560e" : "#3b2416" }));
+    const n0 = objs.length - 1, nm = add(S.add.text(lx + 40, y + 5, D.nm + (fl ? __PL("  · CAÍDO", "  · FALLEN", "  · CAÍDO") : id === act ? "  ✓" : ""), { fontFamily: PX, fontSize: "11px", color: fl ? "#8b1d16" : D.rar === "LEGENDARY" ? "#a8560e" : "#3b2416" }));
     add(S.add.text(lx + 40, y + 20, `${__PL3(D.rl)} · ${"★".repeat(tr.L)}${"☆".repeat(5 - tr.L)}`, { fontFamily: PX, fontSize: "8px", color: "#6b4a2e" }));
     const z = add(S.add.zone(lx - 4, y, lw + 8, RH - 2).setOrigin(0).setInteractive({ useHandCursor: !0 }));
     z.on("pointerdown", () => pick(k, !0));
-    return { id, y, nm };
+    return { id, y0: y, y, nm, ob: objs.slice(n0) };
   });
   const hint = add(S.add.text(lx + lw / 2, ry0 + Math.max(1, rows.length) * RH + (rows.length ? 10 : 6), rows.length
-    ? __PL("Mais pets no TREINO DE PETS\ndo vendedor do Refúgio.", "More pets at the PET TRAINING\nstall of the Refuge vendor.", "Más mascotas en el ENTRENAMIENTO\ndel vendedor del Refugio.")
+    ? __PL("Mais pets com o vendedor do Refúgio\ne na Fazenda do Ziel.", "More pets at the Refuge vendor\nand at Ziel's Farm.", "Más mascotas en el ENTRENAMIENTO\ndel vendedor del Refugio.")
     : __PL("Nenhum pet ainda.\n\nCompre um no TREINO DE PETS do\nvendedor do Refúgio, ou ganhe um\nlendário em missões secundárias.", "No pets yet.\n\nBuy one at the Refuge vendor's\nPET TRAINING, or earn a legendary\none in side quests.", "Aún no tienes mascotas.\n\nCompra una en el ENTRENAMIENTO del\nvendedor del Refugio o gana una\nlegendaria en misiones."), { fontFamily: SER, fontSize: "9px", color: "#6b4a2e", align: "center", lineSpacing: 3 }).setOrigin(.5, 0));
   // página da direita
   const tT = add(S.add.text(rx + rw / 2, top - 2, "", { fontFamily: PX, fontSize: "15px", color: "#3b2416" }).setOrigin(.5, 0));
@@ -19419,7 +19490,12 @@ function __bkPetTab(C, on) {
   const btn = add(S.add.text(rx + rw / 2, B.y + B.h - 34, "", { fontFamily: PX, fontSize: "11px", color: "#f6e7c8", backgroundColor: "#6e3b22", padding: { x: 12, y: 4 } }).setOrigin(.5));
   const tS = add(S.add.text(lx + lw / 2, B.y + B.h - 26, "", { fontFamily: SER, fontSize: "9px", fontStyle: "italic", color: "#8b1d16", align: "center", lineSpacing: 2, wordWrap: { width: lw - 10 } }).setOrigin(.5, 1));   // na página da esquerda, embaixo da lista
   rows.length || [tT, tK, tR, tL, dv, tE, tN, btn, tS].forEach((o) => o.setVisible(!1));
+  // p216.398: com muitos pets a lista rola (setas/controle, roda do mouse ou arrastando)
+  const VIS = Math.max(3, Math.floor((B.y + B.h - 62 - ry0) / RH)); let off = 0;
+  const up = add(S.add.text(lx + lw / 2, ry0 - 7, "▲", { fontFamily: PX, fontSize: "8px", color: "#8b1d16" }).setOrigin(.5)), dn = add(S.add.text(lx + lw / 2, ry0 + VIS * RH + 3, "▼", { fontFamily: PX, fontSize: "8px", color: "#8b1d16" }).setOrigin(.5));
+  const scroll = (o2) => { off = Math.max(0, Math.min(rows.length - VIS, o2)); rows.forEach((r, k) => { const v = k >= off && k < off + VIS, d = r.y0 - off * RH - r.y; r.y += d; for (const q of r.ob) { q.y += d; q.setVisible(v && (q.type !== "Image" || S.textures.exists(__PETS[r.id].tex))) } }); up.setVisible(off > 0); dn.setVisible(off + VIS < rows.length); cur >= 0 && sel.setPosition(lx - 4, rows[cur].y).setVisible(cur >= off && cur < off + VIS) };
   let cur = -1;
+  if (rows.length > VIS) { const wh = (p, _o, _x, dy) => { hint.active && scroll(off + Math.sign(dy)) }; S.input.on("wheel", wh); up.once("destroy", () => S.input.off("wheel", wh)) }
   const pick = (k, flip) => {
     if (!rows.length) return;
     k = (k + rows.length) % rows.length;
@@ -19427,8 +19503,8 @@ function __bkPetTab(C, on) {
     flip && cur >= 0 && __bkFlip(S, C.root, k > cur);
     cur = k; C.__bkPet && (C.__bkPet.cur = k);
     const id = rows[k].id, D = __PETS[id], tr = __petTrain(ps.mis[id] | 0), rar = __PET_RAR[D.rar];
-    sel.setVisible(!0).setPosition(lx - 4, rows[k].y);
-    tT.setText(D.nm); tK.setText(`${__PL3(D.kind)} · ${__PL3(D.rl)}`); tR.setText(`${__PL3(rar)} · ♥ ${__petMaxHp(id, tr.L)}`).setColor(rar[3]);
+    scroll(k < off ? k : k >= off + VIS ? k - VIS + 1 : off); sel.setVisible(!0).setPosition(lx - 4, rows[k].y);
+    tT.setText(D.nm); tK.setText(`${__PL3(D.kind)} · ${__PL3(D.rl)}`); tR.setText(`${__PL3(rar)}${__PET_SAFE.has(id) ? "" : ` · ♥ ${__petMaxHp(id, tr.L)}`}`).setColor(rar[3]);
     if (S.textures.exists(D.tex)) {
       const K = __petAnims(S.anims, id);
       spr.setTexture(D.tex).setVisible(!0).setScale(Math.min(2.2, 96 / D.fw / .8, 70 / D.fh / .8)).setFlipX(!1);
@@ -19438,9 +19514,9 @@ function __bkPetTab(C, on) {
     const bw = rw - 60, bx = rx + 30, by = top + 132, pr = tr.nx == null ? 1 : (tr.n - __PET_TH[tr.L - 1]) / (tr.nx - __PET_TH[tr.L - 1]);
     bar.clear().fillStyle(0x3b2416, .25).fillRoundedRect(bx, by, bw, 7, 3).fillStyle(0xc46a12, .95).fillRoundedRect(bx, by, Math.max(4, bw * pr), 7, 3).lineStyle(1, 0x3b2416, .7).strokeRoundedRect(bx, by, bw, 7, 3);
     for (let i = 1; i <= 5; i++) bar.fillStyle(i <= tr.L ? 0xc46a12 : 0x8a7356, i <= tr.L ? 1 : .4).fillCircle(rx + rw / 2 + (i - 3) * 12, by + 15, 3);
-    tE.setText(__petEff(id, tr.L));
+    { const q = __petStt(id); tE.setText(`${__PL("Força", "Power")} ${__petPip(q[1])}   ${__PL("Agilidade", "Agility")} ${__petPip(q[2])}${__PET_SAFE.has(id) ? "" : `   ${__PL("Vida", "Health")} ${__petPip(q[0])}`}\n${__petEff(id, tr.L)}`) }
     tN.setY(tE.y + tE.height + 8).setText(tr.nx == null ? __PL("Treino completo: o vínculo de vocês é o mais forte possível.", "Training complete: your bond is as strong as it gets.", "Entrenamiento completo: su vínculo es el más fuerte posible.")
-      : __PL(`No nível ${tr.L + 1}: `, `At level ${tr.L + 1}: `, `En nivel ${tr.L + 1}: `) + __petEff(id, tr.L + 1));
+      : __PL(`No nível ${tr.L + 1}: `, `At level ${tr.L + 1}: `, `En nivel ${tr.L + 1}: `) + (__petCurto(id, tr.L + 1) || __petEff(id, tr.L + 1)));
     paintBtn();
   };
   const paintBtn = () => {
@@ -19449,8 +19525,8 @@ function __bkPetTab(C, on) {
     btn.setText(fl ? __PL("CAÍDO · NO REFÚGIO", "FALLEN · AT THE REFUGE", "CAÍDO · EN EL REFUGIO") : on ? __PL("✓ ACOMPANHANDO VOCÊ", "✓ TRAVELING WITH YOU", "✓ TE ACOMPAÑA") : __PL("DESCANSANDO NO REFÚGIO", "RESTING AT THE REFUGE", "DESCANSANDO EN EL REFUGIO"))
       .setBackgroundColor(fl ? "#7a2a20" : on ? "#2f5a2a" : "#5a4a3a");
     tS.setText(fl ? __PL("Caiu em combate e um portal o levou ao Refúgio. Vá ao Treino de Pets do vendedor para recrutá-lo.", "It fell in battle and a portal took it to the Refuge. Go to the vendor's Pet Training to recruit it.", "Cayó en combate y un portal lo llevó al Refugio. Ve al Entrenamiento del vendedor para reclutarlo.")
-      : on ? "" : __PL("Só dá para trocar de companheiro no Treino de Pets do Refúgio.", "You can only switch companions at the Refuge's Pet Training.", "Solo puedes cambiar de compañero en el Entrenamiento del Refugio."));
-    hint.setVisible(!tS.text || hint.y + hint.height < tS.y - tS.height - 6);
+      : on ? "" : __PL("Só dá para trocar de companheiro no Treino de Pets do Refúgio ou na Fazenda do Ziel.", "You can only switch companions at the Refuge's Pet Training or at Ziel's Farm.", "Solo puedes cambiar de compañero en el Entrenamiento del Refugio."));
+    hint.setVisible(rows.length <= VIS && (!tS.text || hint.y + hint.height < tS.y - tS.height - 6));
   };
   const take = () => {};                       // trocar no meio da missão não pode
   C.__bkPet = { objs, cur: -1, pick, take, n: rows.length };
@@ -19744,11 +19820,13 @@ function __petPenFill(H) {
   const P = __PEN, spot = H.__petPenSpot, ps = __petSt(H), act = __petAct(H, ps), own = __petOwned(H, ps);
   const inX = P.x + 14, inY = P.y + 30, inW = P.w - 28, inH = P.h - 38;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  own.forEach((id, n) => {
+  // com muitos pets, o cercado mostra o escolhido, os caídos e mais alguns (8 no total)
+  const show = own.length <= 8 ? own : own.filter(i => i === act || ps.fall?.[i]).concat(own.filter(i => i !== act && !ps.fall?.[i])).slice(0, 8);
+  show.forEach((id, n) => {
     const D = __PETS[id];
     if (!H.textures.exists(D.tex)) return;
     const K = __petAnims(H.anims, id), fall = !!ps.fall?.[id], out = !fall && id === act;
-    const sc = D.sc * .9, hov = D.fly ? 18 : 0;
+    const sc = D.sc * (/galinha|porco/.test(D.esp) ? .6 : .9), hov = D.fly ? 18 : 0;
     let x = out ? P.x + P.w / 2 + 14 : fall ? spot.hay[0] - 8 + n * 7 : rnd(inX, inX + inW), y = out ? P.y + P.h + 10 : fall ? spot.hay[1] - 3 : rnd(inY, inY + inH);
     if (D.fly && !out && !fall) [x, y] = [spot.kennel[0], spot.kennel[1] - 14];          // o corvo pousa no telhado da casinha
     const s = H.add.sprite(x, y, D.tex, 0).setOrigin(.5, 1).setScale(sc).setDepth(y);
@@ -19790,7 +19868,7 @@ function __petPenFill(H) {
         const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy), sp = (D.fly ? 70 : 34) * sec;
         if (d <= sp + .5) {
           s.setPosition(tx, ty);
-          if (mode === "goeat") { mode = "eating"; t = rnd(2.5, 4); s.setFlipX(!1); const k = id === "oll" ? K.idle : K.spec; H.anims.exists(k) && s.play(k) }
+          if (mode === "goeat") { mode = "eating"; t = rnd(2.5, 4); s.setFlipX(!1); const k = D.esp === "gato" ? K.idle : K.spec; H.anims.exists(k) && s.play(k) }
           else { mode = "idle"; t = rnd(1.5, 4.5); H.anims.exists(K.idle) && s.play(K.idle) }
         } else {
           s.setPosition(s.x + dx / d * sp, s.y + dy / d * sp); Math.abs(dx) > .5 && s.setFlipX(dx < 0);
@@ -33787,26 +33865,30 @@ function __ljUpgBuy(S, e) {
     return { ok: !0, msg: e.id === "HAMMER" ? __ljL("Martelo comprado! Agora você pode forjar e desmontar itens.", "Hammer bought! You can now forge and dismantle items.", "¡Martillo comprado! Ya puedes forjar y desmontar objetos.") : W("hub.upgraded", { name: e.name }) } }
   return { ok: !1, msg: S.fromForest ? __ljL("Ouro da campanha insuficiente.", "Not enough campaign gold.", "Oro de campaña insuficiente.") : W("hub.noFrags") };
 }
-function __ljPetEntries(S) {
-  const END = !S.fromForest, price = id => END ? __PET_FRAG[id] : __PETS[id].price, B = __ljHubBank(S), money = B?.n() ?? 0;
-  return ["oll", ...__PET_SHOP].filter(id => __PETS[id]).map(id => { const D = __PETS[id], ps = __petSt(S), own = id === "oll" ? __petHasOll(S) : !!ps.own[id], fall = own && !!ps.fall?.[id],
+/* p216.398: a mesma lista serve à Fazenda do Ziel (S = fase): ids = as raças do cercado, bank = o ouro que o herói carrega */
+const __ljPetEnd = S => S.stats ? !1 : !S.fromForest;
+function __ljPetEntries(S, ids, bank) {
+  const END = __ljPetEnd(S), price = id => END ? __PET_FRAG[id] : __PETS[id].price, B = bank || __ljHubBank(S), money = B?.n() ?? 0, own0 = __petOwned(S);
+  return (ids || ["oll", ...__PET_SHOP, ...__PET_FARM.filter(id => own0.includes(id))]).filter(id => __PETS[id]).map(id => { const D = __PETS[id], ps = __petSt(S), own = id === "oll" ? __petHasOll(S) : !!ps.own[id], fall = own && !!ps.fall?.[id],
     act = !fall && __petAct(S, ps) === id, tr0 = __petTrain(ps.mis[id] | 0), quest = D.quest && !own && !END;
     let fr = 0; try { fr = D.keys ? 0 : D.a.idle[0] } catch (e) {}
     return { k: "p:" + id, id, cat: "pet", ic: D.tex, fr, ics: S.textures.exists(D.tex) ? Math.min(36 / (D.fw * .7), 32 / (D.fh * .7)) * .8 : null, tint: quest ? 0x202020 : null,
       name: D.nm, col: D.rar === "LEGENDARY" ? "#a0581a" : "#3b2416", type: `${__PL3(D.kind)} · ${__PL3(D.rl)}`,
       desc: fall ? __ljL("Caiu em combate: recrute para ele voltar a te acompanhar.", "Fell in battle: recruit it so it can travel with you again.", "Cayó en combate: recluta para que vuelva contigo.") : __petEff(id, own ? tr0.L : 1),
-      stats: own ? [[__ljL("TREINO", "TRAINING", "ENTRENAMIENTO"), tr0.txt, ""], ["♥", String(__petMaxHp?.(id, tr0.L) ?? ""), ""]] : [],
+      stats: [[__ljL("FORÇA", "POWER", "FUERZA"), __petPip(__petStt(id)[1]), ""], [__ljL("AGILIDADE", "AGILITY", "AGILIDAD"), __petPip(__petStt(id)[2]), ""],
+        [__ljL("VIDA", "HEALTH", "VIDA"), __PET_SAFE.has(id) ? __ljL("não é atacado", "never attacked", "no es atacado") : `${__petPip(__petStt(id)[0])} ${__petMaxHp(id, own ? tr0.L : 1)}`, ""]],
+      curto: own ? tr0.txt : __petCurto(id),
       price: own || quest ? "" : price(id), tag: quest ? __ljL("MISSÃO", "QUEST", "MISIÓN") : act ? __ljL("COM VOCÊ", "WITH YOU", "CONTIGO") : fall ? __ljL("CAÍDO", "FALLEN", "CAÍDO") : own ? `${__ljL("Nv", "Lv", "Nv")} ${tr0.L}` : "",
       badge: act ? "✓" : "", dim: !own && !quest && money < price(id), confirm: !own && !quest, done: act,
       btn: fall ? __ljL("Recrutar", "Recruit", "Reclutar") : act ? __ljL("Com você", "With you", "Contigo") : own ? __ljL("Levar comigo", "Take with me", "Llevar conmigo") : quest ? __ljL("Missão", "Quest", "Misión") : __ljL("Adotar", "Adopt", "Adoptar"),
       lock: quest ? (D.qTxt ? __ljL("Lendário e único: " + D.qTxt[0].toLowerCase(), "Legendary and unique: " + D.qTxt[1].toLowerCase(), "Legendario y único: " + D.qTxt[2].toLowerCase()) : __ljL("Lendário e único: recompensa da missão Os Gatos da Alline.", "Legendary and unique: reward of the quest Alline's Cats.", "Legendario y único: recompensa de la misión Los Gatos de Alline.")) : act ? __ljL("Já está com você.", "Already with you.", "Ya está contigo.") : null } });
 }
-function __ljPetAct(S, e) {
-  const id = e.id, D = __PETS[id], ps = __petSt(S), END = !S.fromForest, own = id === "oll" ? __petHasOll(S) : !!ps.own[id];
+function __ljPetAct(S, e, bank) {
+  const id = e.id, D = __PETS[id], ps = __petSt(S), END = __ljPetEnd(S), own = id === "oll" ? __petHasOll(S) : !!ps.own[id];
   const fin = t => { __petSave(S, ps); S.__petPenSpot && __petPenFill(S); try { S.__glow?.(S.playerX, S.playerY - 10, .4, 0xffd24a, .5, 500) } catch (er) {} return { ok: !0, msg: t } };
   if (own && ps.fall?.[id]) { delete ps.fall[id]; ps.act = id; return fin(__ljL(`${D.nm} está recuperado e vai com você na próxima saída!`, `${D.nm} has recovered and will go with you on your next trip!`, `¡${D.nm} se recuperó e irá contigo!`)) }
   if (own) { ps.act = id; return fin(__ljL(`${D.nm} vai com você na próxima saída.`, `${D.nm} will go with you on your next trip.`, `${D.nm} irá contigo en la próxima salida.`)) }
-  const B = __ljHubBank(S), pr = END ? __PET_FRAG[id] : D.price;
+  const B = bank || __ljHubBank(S), pr = END ? __PET_FRAG[id] : D.price;
   if (!B || !B.pay(pr)) return { ok: !1, msg: END ? __ljL("Fragmentos insuficientes.", "Not enough fragments.", "Fragmentos insuficientes.") : __ljL("Ouro da campanha insuficiente.", "Not enough campaign gold.", "Oro de campaña insuficiente.") };
   const p2 = __petSt(S); p2.own[id] = 1; p2.mis[id] ??= 0; p2.act = id; __petSave(S, p2); S.__petPenSpot && __petPenFill(S);
   return { ok: !0, msg: __ljL(`${D.nm} agora é seu e vai com você na próxima saída!`, `${D.nm} is yours and will go with you on your next trip!`, `¡${D.nm} es tuyo e irá contigo!`) };
@@ -36993,6 +37075,7 @@ function __lojaMed(S, C) {
       dNm.setText(String(e.name || "")); dNm.setFontSize("10px"); __fit(dNm, 76); dTp.setText(String(e.type || "").slice(0, 40)); pid || __fit(dTp, 50); dDs.setText(String(e.desc || "").slice(0, 58));
       dSt.setText((e.stats || []).slice(0, pid ? 3 : 4).map(q => `${q[0]} ${q[1]}`.trim()).join("\n")); dIc.setScale(Math.min((pid ? 14 : 20) / dIc.width, (pid ? 16 : 22) / dIc.height, 1.2));
       const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(4, (e.stats || []).length), few = nst < 3; pid || dSt.setFontSize(few ? "8px" : "7px").setLineSpacing(few ? 0 : -1); dDs.setFontSize(few ? "8px" : "7px").setScale(1).setWordWrapWidth(few ? 84 : 400).setY(few ? Math.max(75, 59 + nst * 10 + 3) : nst > 3 ? 92 : 86); L.q = Math.min(L.q, qm); dDs.setMaxLines(!few ? 1 : multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").trim().slice(0, 90)); if (!few) { dDs.setText(dDs.text.trim()); dDs.setScale(Math.min(1, 76 / dDs.width)); dSt.setWordWrapWidth(400).setScale(Math.min(1, 52 / dSt.width)) } else dSt.setScale(Math.min(1, pid ? 1 : 49 / Math.max(1, dSt.width))); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
+      if (e.curto) dDs.setFontSize("7px").setScale(1).setWordWrapWidth(80).setMaxLines(2).setY(86).setText(e.curto);   // pets: resumo legível em duas linhas (o texto todo é dito embaixo)
       qTx.setText(String(L.q)); mBt.setAlpha(L.q > 1 ? 1 : .4); pBt.setAlpha(L.q < qm ? 1 : .4);
       const hp = e.price != null && e.price !== "" && !isNaN(+e.price); for (const x of [tLb, tIc, tTx]) x.setVisible(hp && !pid); tTx.setText(hp ? String(+e.price * L.q) : ""); tIc.setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setTint(e.pict ?? m.tint ?? 0xffffff); tIc.setX(tTx.x - 7);
       if (!pid && dSt.y + dSt.displayHeight > dDs.y + 1) dDs.setVisible(!1);   // texto longo (peça trancada): sem a segunda linha por cima
@@ -37530,12 +37613,12 @@ window.__cbDbg = (S) => { try { return { heroi: __cbHero(S), chefe: S.boss?.__cb
    • Encher o balde: no meio do píer, folha <classe>-agua.png (enche no quadro 4); cada balde dá uma água para a forja.
    • Armaduras únicas e cabeça descoberta ainda não têm essas folhas: usam a do herói base durante a ação.
    Mapa e dados: scripts/build_lago_coracao.py (gera este arquivo a partir de lago-coracao.tpl.js + lago-coracao.json). */
-const __LG = {"rect":[100,4,32,22],"cols":138,"walls":[[100,4,7,1],[125,4,7,1],[100,5,4,1],[115,5,1,1],[128,5,4,1],[100,6,2,1],[106,6,15,1],[130,6,2,1],[100,7,2,1],[104,7,18,1],[130,7,2,1],[100,8,1,1],[102,8,19,1],[131,8,1,1],[100,9,1,1],[102,9,17,1],[131,9,1,1],[102,10,20,1],[102,11,20,1],[102,12,20,1],[101,13,21,1],[101,14,21,1],[101,15,11,1],[113,15,9,1],[102,16,5,1],[108,16,3,1],[113,16,9,1],[103,17,4,1],[108,17,1,1],[113,17,9,1],[100,20,1,1],[131,20,1,1],[100,21,1,1],[131,21,1,1],[100,22,2,1],[130,22,2,1],[100,23,2,1],[130,23,2,1],[100,24,4,1],[128,24,4,1],[100,25,7,1],[125,25,7,1]],"cut":[[3982,390,"frt-0-0"],[4084,360,"frt-5-0"],[4046,478,"frt-1-0"],[4130,526,"frt-0-0"],[4000,694,"frt-5-0"],[4100,668,"frt-2-0"],[3900,740,"frt-1-0"],[3350,718,"frt-5-0"],[3530,768,"frt-0-0"]],"cabin":[3760,568],"door":[3748,568],"pier":[3440,620],"props":[["lenha",3935,576],["caixa",3632,590],["saco",3646,602]],"in":[3728,848]};
+const __LG = {"rect":[100,4,32,22],"cols":138,"walls":[[100,4,7,1],[125,4,7,1],[100,5,4,1],[115,5,1,1],[128,5,4,1],[100,6,2,1],[106,6,15,1],[130,6,2,1],[100,7,2,1],[104,7,18,1],[130,7,2,1],[100,8,1,1],[102,8,19,1],[131,8,1,1],[100,9,1,1],[102,9,17,1],[131,9,1,1],[102,10,20,1],[102,11,20,1],[102,12,20,1],[101,13,21,1],[101,14,21,1],[101,15,11,1],[113,15,9,1],[102,16,5,1],[108,16,3,1],[113,16,9,1],[103,17,4,1],[108,17,1,1],[113,17,9,1],[131,20,1,1],[131,21,1,1],[130,22,2,1],[100,23,2,1],[130,23,2,1],[100,24,4,1],[128,24,4,1],[100,25,7,1],[125,25,7,1]],"cut":[[3982,390,"frt-0-0"],[4084,360,"frt-5-0"],[4046,478,"frt-1-0"],[4130,526,"frt-0-0"],[4000,694,"frt-5-0"],[4100,668,"frt-2-0"],[3900,740,"frt-1-0"],[3350,750,"frt-5-0"],[3530,768,"frt-0-0"]],"cabin":[3760,568],"door":[3748,568],"pier":[3440,620],"props":[["lenha",3935,576],["caixa",3632,590],["saco",3646,602]],"in":[3728,848],"oeste":[3050,672],"seta":[3256,648]};
 try {
   const F = ki.forest, [x, y, w, h] = __LG.rect;
   F.world.cols = Math.max(F.world.cols, __LG.cols);
   F.rooms.push({ id: "lago", name: "Morada do Descanso", rect: { x, y, w, h }, ambient: .72, banner: null, walls: __LG.walls.map(([x, y, w, h]) => ({ x, y, w, h })), enemies: [], decor: [] });
-  F.corridors.push({ x: 43, y: 2, w: 3, h: 4 }, { x: x + 15, y: y + h, w: 3, h: 4 });
+  F.corridors.push({ x: 43, y: 2, w: 3, h: 4 }, { x: x + 15, y: y + h, w: 3, h: 4 }, { x: x - 7, y: y + 16, w: 8, h: 3 });   // a última é a trilha da fazenda (fazenda.js)
   __FL_ROOMS.lago = { a: [["duck", 4], ["fish", 6], ["frog", 3], ["rabbit", 3], ["sparrow", 4], ["deer", 1], ["doe", 1]], f: [2, 4, 3, 1, 0], d: 1 };
 } catch (e) { console.warn("[lago]", e) }
 const __LG_CLS = ["warrior", "archer", "mage", "necromancer", "druid", "shaman", "rogue", "berserker", "hunter"];
@@ -37544,7 +37627,7 @@ const __lgOn = S => S.levelId === "forest" && !S.level?.endless && !S.isRift;
   try { const D = this.scene.settings.data || {}, lv = D.levelId ?? D.restore?.campaign?.levelId;
     if (lv === "forest" && !D.endless) { const L = this.load, FO = "assets/pixel-art/forest-open/";
       for (let i = 6; i < 9; i++) for (let j = 0; j < 3; j++) { const k = `frb-${i}-${j}`, u = FO + k + ".png", Z = window.__LAZY || (window.__LAZY = []); Z.some(q => q[0] === k) || Z.push([k, u]); /* na lista, o pedaço que falhar é pedido de novo (mapas-atrasados.js) */ this.textures.exists(k) || L.image(k, u) }
-      for (const k of ["cabana", "lenha", "caixa", "saco", "sombra-0", "sombra-1", "sombra-2", "sombra-5"]) this.textures.exists("lago-" + k) || L.image("lago-" + k, `${FO}lago-${k}.png`);
+      for (const k of ["seta", "cabana", "lenha", "caixa", "saco", "sombra-0", "sombra-1", "sombra-2", "sombra-5"]) this.textures.exists("lago-" + k) || L.image("lago-" + k, `${FO}lago-${k}.png`);
       this.textures.exists("rp-pier") || L.image("rp-pier", "assets/pixel-art/river-prologue/rp-pier.png");
       this.textures.exists("lago-toco") || L.image("lago-toco", "assets/pixel-art/forest/fp-stump5.png");
       this.textures.exists("vh-smoke") || L.spritesheet("vh-smoke", "assets/pixel-art/hub/village/smoke.png", { frameWidth: 64, frameHeight: 80 }) } } catch (e) {}
@@ -37597,11 +37680,11 @@ function __lgInit(S) {
     /* passagem: as duas pontas da trilha */
     if (!G.tp && !P.dead && !S.uiOpen && !S.transitioning) {
       const c = P.x / T, r = P.y / T;
-      if (c > 42 && c < 47 && r < 3.3) hop(__LG.in[0], __LG.in[1] - 40, 0, -1); else if (r > __LG.rect[1] + __LG.rect[3] + 2.3 && c > __LG.rect[0] && r < 34) hop(1420, 178, 0, 1) } };
+      if (c > 42 && c < 47 && r < 3.3) hop(__LG.in[0], __LG.in[1] - 40, 0, -1); else if (r > __LG.rect[1] + __LG.rect[3] + 2.3 && c > __LG.rect[0] && c < __LG.rect[0] + __LG.rect[2] && r < 34) hop(1420, 178, 0, 1) } };
   const hop = (x, y, fx, fy) => { const cam = S.cameras.main, P = S.player; G.tp = 1; stop(); S.uiOpen = !0; P.setVelocity(0, 0); cam.fadeOut(320, 0, 0, 0);
     S.time.delayedCall(340, () => { P.body.reset(x, y); P.facing = { x: fx, y: fy }; for (const m of S.minions || []) m?.active && (m.body ? m.body.reset(x + 18, y + 10) : m.setPosition?.(x + 18, y + 10)); cam.centerOn(x, y); G.onHop?.(x, y); S.uiOpen = !1; cam.fadeIn(420, 0, 0, 0);
-      if (y > 600 && y < 1e3) for (const f of ["-chop", "-agua"]) try { sheet(f, () => {}) } catch (e) {}
-      if (y > 600 && y < 1e3 && !G.seen) { G.seen = 1; try { __rtTitle(S, L3("Morada do Descanso", "Haven of Rest"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }
+      if (y > 600 && y < 1e3 && x < 4400) for (const f of ["-chop", "-agua"]) try { sheet(f, () => {}) } catch (e) {}
+      if (y > 600 && y < 1e3 && x < 4400 && !G.seen) { G.seen = 1; try { __rtTitle(S, L3("Morada do Descanso", "Haven of Rest"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }
       S.time.delayedCall(450, () => { G.tp = 0 }) }) };
   S.events.on("postupdate", tick); S.events.once("shutdown", () => { S.events.off("postupdate", tick); S.__lg = null });
   G.hop = hop; G.spot = spot; G.solid = solid; G.say = say; G.stop = stop;
@@ -37677,14 +37760,14 @@ function __cbLight(S) {
 }
 
 /* ───── estações: cópias repintadas das texturas da floresta ───── */
-const __CB_FOL = /^(frb-\d|frt-|fr-tree|fr-bush|lago-cabana|fp-(tree|fern|flower|moss|oval|curved|mega|autumn))/;
+const __CB_FOL = /^(frb-\d|frt-|fr-tree|fr-bush|lago-cabana|fz-(chao|pecas)|fp-(tree|fern|flower|moss|oval|curved|mega|autumn))/;
 function __cbPaint(S, key, mode) {
   const nk = key + "~" + mode; if (S.textures.exists(nk)) return nk;
   const src = S.textures.get(key)?.getSourceImage?.(); if (!src?.width) return null;
   const w = src.width, h = src.height, tex = S.textures.createCanvas(nk, w, h), g = tex.getContext("2d", { willReadFrequently: !0 }); g.drawImage(src, 0, 0);
   const I = g.getImageData(0, 0, w, h), d = I.data, cab = key === "lago-cabana", win = mode === "inverno";
-  const [, bi, bj] = /-(\d+)-(\d+)$/.exec(key) || [0, 0, 0], ox = /^(frb|bqb)/.test(key) ? bi * 512 : key.length * 37, oy = /^(frb|bqb)/.test(key) ? bj * 512 : key.length * 53;
-  const built_ = /^(vh-|rf-deco)/.test(key);
+  const [, bi, bj] = /-(\d+)-(\d+)$/.exec(key) || [0, 0, 0], ox = /^(frb|bqb|fz-chao)/.test(key) ? bi * 512 : key.length * 37, oy = /^(frb|bqb|fz-chao)/.test(key) ? bj * 512 : key.length * 53;
+  const built_ = /^(vh-|rf-deco|fz-pecas)/.test(key);
   for (let i = 0, p = 0; i < d.length; i += 4, p++) {
     if (d[i + 3] < 8) continue; const r = d[i], gg = d[i + 1], b = d[i + 2], l = (r * .3 + gg * .59 + b * .11);
     const straw = cab && (p / w | 0) < h * .66 && gg > b + 28 && r > 70 && r - gg < 26, water = !cab && b > gg + 3 && b > r + 26, tuft = r <= gg + 3 && gg > b + 24, leaf = !water && !cab && (gg > r + 5 && gg >= b - 5 || tuft && l < 150), grass = leaf && b < gg * .74, soil = !leaf && !water && !cab && !built_ && r > gg + 14 && gg > b;
@@ -37705,8 +37788,8 @@ function __cbPaint(S, key, mode) {
 }
 /* devolve a textura original; se ela não estiver mais na memória, esconde o pedaço, baixa de novo e só então mostra */
 function __cbOrig(S, o) {
-  const k = o.__cb0; o.__cb0 = null; if (S.textures.exists(k)) { o.setTexture(k); return }
-  o.setVisible(!1); const L = S.load, op = L.path, u = new Map(window.__LAZY || []).get(k) || `assets/pixel-art/forest-open/${k}.png`; let n = 0;
+  const k = o.__cb0; o.__cb0 = null; if (S.textures.exists(k)) { o.setTexture(k, o.frame.name); return }
+  o.setVisible(!1); const L = S.load, op = L.path, u = new Map(window.__LAZY || []).get(k) || (/^fz-/.test(k) ? `assets/pixel-art/fazenda/${k.slice(3)}.png` : `assets/pixel-art/forest-open/${k}.png`); let n = 0;
   const put = () => { if (o.active && !o.__cb0) o.setTexture(k).setVisible(!0) }; S.textures.once("addtexture-" + k, () => setTimeout(put, 0));   // relógio do navegador: o da cena para durante falas e menus
   const ask = () => { if (!S.sys.isActive() || S.textures.exists(k) || n++ > 30) return; let b = 0; try { __hBypass++; b = 1 } catch (e) {} try { L.setPath(""); L.image(k, u + (n > 1 ? "?rt=" + n : "")) } finally { L.setPath(op); if (b) try { __hBypass-- } catch (e) {} } L.isLoading() || L.start(); setTimeout(ask, 2500) }; ask();
 }
@@ -37718,7 +37801,7 @@ function __cbSeason(S, mode, now) {
   if (!mode || __cbIn(S) && !now) return;
   const t0 = performance.now(), L = []; for (const o of S.children.list) { if (o.__cb0 || o.type !== "Image" || !o.texture || !__CB_FOL.test(o.texture.key)) continue;
     const x = o.x - o.displayOriginX, y = o.y - o.displayOriginY, dx = Math.max(v.x - x - o.width, x - v.right, 0), dy = Math.max(v.y - y - o.height, y - v.bottom, 0), k = dx + dy; k < 520 && L.push([k, o]) }
-  L.sort((a, b) => a[0] - b[0]); for (const [k, o] of L) { if (performance.now() - t0 > (now ? 400 : 7) && !(k === 0 && !now && performance.now() - t0 < 24)) break; const key = o.texture.key, nk = __cbPaint(S, key, mode); if (nk) { o.__cb0 = key; o.setTexture(nk) } }
+  L.sort((a, b) => a[0] - b[0]); for (const [k, o] of L) { if (performance.now() - t0 > (now ? 400 : 7) && !(k === 0 && !now && performance.now() - t0 < 24)) break; const key = o.texture.key, nk = __cbPaint(S, key, mode); if (nk) { o.__cb0 = key; o.setTexture(nk, o.frame.name) } }
 }
 
 /* ───── clima por magia ───── */
@@ -38698,3 +38781,147 @@ function __rcTick(H) {
       const ev = S.time.addEvent({ delay: 500, loop: !0, callback: () => { const M = S.__weatherManager; M && !__cbIn(S) && !S.__cbK?.f && __rcSave(S, M.weather) } }); S.events.once("shutdown", () => ev.remove()) } } catch (e) { console.warn("[clima]", e) }
   return r } }
 /*__REFCLIMA__*/
+/*__FAZENDA__*/
+/* ══ Fazenda do Ziel (p216.398) ═══════════════════════════════════════════════════════════════════════════════════════
+   • A trilha nova que sai da Morada do Descanso para a esquerda (depois do píer) leva à fazenda: moinho girando, celeiro e estábulo,
+     trigal, milharal, horta, pomar e um cercado para cada tipo de animal; as aves ficam num viveiro de ferro e vidro.
+   • Animais da fazenda (só enfeite, cada um no seu espaço): galinhas, galo e pintinhos (seguem a galinha, ciscam, correm do herói), vacas e porcos.
+   • Pets à venda passeiam nos cercados deles; a placa de cada cercado abre a loja com as raças daquela espécie (pets.js / loja-nova.js),
+     paga com o ouro que o herói carrega, e o escolhido já sai andando com ele.
+   • O dono (Ziel) ainda não tem sprite: o lugar dele está em __FZ.dono, na frente do celeiro.
+   • Tudo é baixado quando o herói chega à clareira do lago (nada pesa na entrada da floresta).
+   Mapa e dados: scripts/build_fazenda.py (gera este arquivo a partir de fazenda.tpl.js + fazenda.json); bichos: scripts/build_fazenda_bichos.py. */
+const __FZ = {"rect":[154,2,60,42],"cols":224,"org":[4608,0],"ck":[5,4],"walls":[[154,2,5,1],[209,2,5,1],[154,3,2,1],[212,3,2,1],[154,4,1,1],[213,4,1,1],[154,5,1,1],[213,5,1,1],[154,40,1,1],[213,40,1,1],[154,41,1,1],[213,41,1,1],[154,42,2,1],[212,42,2,1],[154,43,5,1],[209,43,5,1]],"solid":[[5585,310,190,13],[6200,278,336,236],[6584,278,336,236],[6672,558,192,140],[5088,670,144,44],[5584,478,192,44],[5584,526,192,44],[5584,574,192,44],[5584,348,192,44],[5584,400,192,44],[5256,860,464,11],[5256,1064,464,11],[5030,964,10,208],[5482,964,10,208],[5256,1144,464,11],[5256,1322,464,11],[5030,1235,10,182],[5482,1235,10,182],[5714,860,292,11],[5714,1064,292,11],[5574,964,10,208],[5854,964,10,208],[5714,1144,292,11],[5714,1322,292,11],[5574,1235,10,182],[5854,1235,10,182],[6102,860,292,11],[6102,1064,292,11],[5962,964,10,208],[6242,964,10,208],[6102,1144,292,11],[6102,1322,292,11],[5962,1235,10,182],[6242,1235,10,182],[6434,860,180,11],[6682,860,180,11],[6558,1322,428,11],[6350,1093,10,466],[6766,1093,10,466],[6194,412,348,11],[6590,412,348,11],[5088,724,152,11],[5808,550,208,65],[5992,528,208,59],[6014,636,160,33],[5628,644,84,17],[5924,602,88,19],[6392,390,14,7],[5634,952,62,25],[5778,946,62,25],[5658,1238,100,33],[6014,966,44,17],[6190,950,44,17],[6038,1220,92,23],[6174,1234,92,23],[5128,908,80,19],[5258,908,80,19],[5348,1190,80,19],[5108,1190,80,19],[6428,1042,90,43],[6672,924,80,19],[6398,1258,50,11],[6208,654,30,9],[6446,660,24,9],[6424,604,30,9],[5398,620,88,19],[5348,618,50,11],[5488,238,26,11],[5600,208,26,11],[5968,228,26,11],[5888,188,26,11],[5728,188,26,11],[5038,288,26,11],[5002,458,26,11],[5098,558,26,11],[5428,1018,26,11],[6718,1284,26,11],[4988,1288,26,11],[5528,1348,26,11],[6298,1352,26,11],[6096,728,34,13],[5396,286,34,13],[5148,1022,62,13],[6398,1156,62,13],[4984,746,42,15],[5428,706,42,15],[5828,1032,42,15],[6218,1296,42,15],[4990,1112,42,15],[6628,1292,42,15],[5818,1216,42,15],[5538,836,30,9],[5934,1124,30,9],[6276,842,30,9],[6320,1124,30,9],[6108,450,30,9],[4968,958,30,9],[6798,598,30,9],[5308,228,30,9],[5798,218,30,9],[6008,154,30,9],[5686,606,30,9],[6212,1042,30,9],[4968,638,30,9],[5258,573,144,58],[6310,638,372,132],[6557,711,22,10],[6743,711,22,10]],"objs":[["arb",6008,160,0],["maca2",5888,194,0],["maca",5728,194,0],["maca2",5600,214,0],["arb",5798,224,0],["maca",5968,234,0],["arb",5308,234,0],["maca",5488,244,0],["arvore",5038,294,0],["toco",5396,294,0],["muro2",5584,316,0],["uva-4",5584,374,0],["espantalho",6392,394,0],["cerca-348-0",6194,416,0],["cerca-348-1",6590,416,0],["arb",6108,456,0],["arvore2",5002,464,0],["milho-4",6672,536,0],["estabulo",5992,558,0],["arvore",5098,564,0],["celeiro",5808,584,0],["arb",6798,604,0],["poleiro",6424,610,0],["barris",5924,612,0],["arb",5686,612,0],["monte2",5348,624,0],["barris",5398,630,0],["arb",4968,644,0],["monte",6014,654,0],["carroca",5628,654,0],["feno2",5690,654,1],["poleiro",6208,660,0],["banho",6446,666,0],["feno",5932,676,1],["girassol-3",5088,696,0],["rocha2",5428,714,0],["cerca-152-0",5088,728,0],["machado",6096,736,0],["rocha",4984,754,0],["arb",5538,842,0],["arb",6276,848,0],["cerca-464-0",5256,864,0],["cerca-292-0",5714,864,0],["cerca-292-0",6102,864,0],["cerca-180-0",6434,864,0],["cerca-180-0",6682,864,0],["cocho-f",5128,918,0],["cocho-a",5258,918,0],["cocho-f",6672,934,0],["canil",5778,960,0],["casagato",6190,960,0],["feno",6518,964,1],["arb",4968,964,0],["canil",5634,966,0],["casagato",6014,976,0],["feno2",6698,1024,1],["arvore2",5428,1024,0],["tronco",5148,1030,0],["rocha3",5828,1040,0],["arb",6212,1048,0],["galinheiro",6428,1064,0],["cerca-464-1",5256,1068,0],["cerca-292-1",5714,1068,0],["cerca-292-1",6102,1068,0],["rocha2",4990,1120,0],["arb",5934,1130,0],["arb",6320,1130,0],["cerca-464-1",5256,1148,0],["cerca-292-1",5714,1148,0],["cerca-292-1",6102,1148,0],["tronco2",6398,1164,0],["cocho-v",5348,1200,0],["cocho-a",5108,1200,0],["rocha",5818,1224,0],["ratos",6038,1232,0],["ratos",6174,1246,0],["toca",5658,1256,0],["monte2",6398,1264,0],["arvore",6718,1290,0],["arvore2",4988,1294,0],["rocha3",6628,1300,0],["rocha",6218,1304,0],["cerca-464-0",5256,1326,0],["cerca-292-0",5714,1326,0],["cerca-292-0",6102,1326,0],["cerca-428-1",6558,1326,0],["arvore2",5528,1354,0],["arvore",6298,1358,0]],"front":[["frt-2-0",6801,115],["frt-1-0",4973,116],["frt-0-0",4950,144],["frt-2-835",6828,151],["frt-1-0",4954,156],["frt-0-422",4935,159],["frt-1-835",6838,184],["frt-0-0",4914,227],["frt-0-0",4903,236],["frt-5-0",6862,237],["frt-4-0",6862,263],["frt-0-0",4920,266],["frt-1-0",4908,277],["frt-0-422",6860,279],["frt-5-0",6857,327],["frt-0-0",4920,340],["frt-4-0",6853,363],["frt-5-422",6874,370],["frt-0-422",6859,389],["frt-0-0",4914,396],["frt-1-0",4899,406],["frt-3-0",4916,434],["frt-1-835",6864,438],["frt-5-0",4909,473],["frt-5-835",6875,476],["frt-1-0",6856,489],["frt-1-0",4917,510],["frt-5-0",6861,511],["frt-0-0",4916,556],["frt-2-835",6868,558],["frt-0-0",6854,577],["frt-0-422",4906,580],["frt-5-0",4917,598],["frt-5-0",6859,614],["frt-5-0",4912,636],["frt-0-0",6860,647],["frt-5-0",6861,660],["frt-4-0",4910,676],["frt-1-0",6860,690],["frt-1-0",4903,711],["frt-5-0",6877,718],["frt-1-835",4909,720],["frt-2-0",4912,752],["frt-0-0",4911,766],["frt-1-0",4913,844],["frt-0-422",6890,849],["frt-0-0",7018,850],["frt-0-422",7115,850],["frt-0-422",6863,851],["frt-1-0",6984,851],["frt-2-0",7044,852],["frt-3-0",7081,853],["frt-0-0",7164,853],["frt-1-422",6933,858],["frt-2-835",6954,858],["frt-5-0",6868,894],["frt-5-0",6857,910],["frt-0-0",6859,928],["frt-0-422",4912,962],["frt-1-835",4916,973],["frt-2-0",6863,999],["frt-1-835",4920,1012],["frt-1-835",4905,1036],["frt-5-0",6863,1039],["frt-1-0",4919,1056],["frt-5-0",4912,1080],["frt-2-0",6859,1089],["frt-2-0",4917,1105],["frt-5-0",6874,1105],["frt-4-0",4909,1125],["frt-3-0",4912,1139],["frt-0-422",6866,1141],["frt-1-0",6871,1188],["frt-0-422",4906,1201],["frt-3-0",6856,1205],["frt-4-0",4917,1233],["frt-1-0",6868,1233],["frt-4-0",6861,1244],["frt-2-0",4907,1251],["frt-4-0",6862,1268],["frt-1-0",4919,1274],["frt-1-0",4953,1287],["frt-1-0",4935,1292],["frt-4-0",6823,1292],["frt-2-835",6856,1296],["frt-1-835",4942,1310],["frt-5-0",6842,1320],["frt-2-835",4953,1328],["frt-1-0",4938,1335],["frt-2-0",6821,1341],["frt-4-0",4954,1354],["frt-2-835",6800,1355],["frt-2-835",4986,1358],["frt-1-422",4953,1372],["frt-0-0",6800,1381],["frt-5-0",5023,1382],["frt-5-0",5042,1390],["frt-2-835",5070,1391],["frt-0-0",6773,1391],["frt-2-835",6800,1391],["frt-5-0",6756,1394],["frt-4-0",4998,1395],["frt-3-835",6721,1402],["frt-4-0",5380,1412],["frt-1-0",6034,1412],["frt-2-835",6243,1412],["frt-1-0",6519,1412],["frt-0-0",6651,1412],["frt-3-422",5059,1413],["frt-1-0",5202,1413],["frt-1-835",5887,1413],["frt-1-0",6071,1413],["frt-4-0",6670,1413],["frt-5-0",5705,1414],["frt-4-0",5288,1415],["frt-1-0",5647,1415],["frt-5-0",5961,1415],["frt-2-0",6020,1415],["frt-5-0",6170,1415],["frt-0-0",6289,1415],["frt-0-422",6483,1415],["frt-1-835",5599,1416],["frt-0-0",5613,1416],["frt-2-0",6579,1417],["frt-1-835",5090,1418],["frt-3-0",5111,1418],["frt-5-0",5534,1418],["frt-3-0",5556,1418],["frt-0-422",5922,1418],["frt-0-0",6436,1418],["frt-3-0",6697,1418],["frt-4-0",5827,1419],["frt-2-835",6370,1419],["frt-2-0",5175,1420],["frt-0-0",5412,1420],["frt-0-0",5684,1420],["frt-1-835",6614,1420],["frt-0-422",5262,1421],["frt-2-835",6184,1421],["frt-5-0",6402,1421],["frt-1-835",5809,1422],["frt-1-0",5866,1422],["frt-1-0",5227,1423],["frt-0-0",5324,1423],["frt-0-422",5433,1423],["frt-0-0",5741,1423],["frt-1-0",6558,1423],["frt-0-422",5464,1424],["frt-1-0",5498,1424],["frt-5-0",6345,1424],["frt-2-0",5144,1425],["frt-1-0",5979,1425],["frt-1-835",6101,1425],["frt-4-0",6225,1425],["frt-3-0",6313,1425],["frt-1-0",6462,1425],["frt-5-0",5332,1432],["frt-5-0",5511,1432],["frt-1-835",6169,1432],["frt-3-0",6379,1432],["frt-1-835",5394,1433],["frt-3-0",5421,1433],["frt-4-0",6001,1433],["frt-5-422",5223,1434],["frt-4-835",5674,1434],["frt-3-835",6116,1434],["frt-5-0",6322,1434],["frt-2-0",6363,1434],["frt-2-422",6474,1434],["frt-2-835",6590,1434],["frt-4-0",5845,1435],["frt-1-835",6308,1435],["frt-1-835",6501,1435],["frt-1-422",6658,1435],["frt-4-835",5702,1436],["frt-1-0",5615,1437],["frt-2-422",6032,1437],["frt-3-422",6244,1437]],"pens":{"vaca":[5024,864,5488,1068],"porco":[5024,1148,5488,1326],"cao":[5568,864,5860,1068],"lobo":[5568,1148,5860,1326],"gato":[5956,864,6248,1068],"rato":[5956,1148,6248,1326],"galinha":[6344,864,6772,1326]},"viv":[6124,704,372,132,104],"moinho":[5258,604],"letreiro":[6650,716],"ent":[6808,768],"dono":[5894,670],"lago":[6320,646]};
+try {
+  const F = ki.forest, [x, y, w, h] = __FZ.rect;
+  F.world.cols = Math.max(F.world.cols, __FZ.cols);
+  F.rooms.push({ id: "fazenda", name: "Fazenda do Ziel", rect: { x, y, w, h }, ambient: .8, banner: null, walls: __FZ.walls.map(([x, y, w, h]) => ({ x, y, w, h })), enemies: [], decor: [] });
+  F.corridors.push({ x: x + w - 2, y: y + 21, w: 7, h: 3 });
+} catch (e) { console.warn("[fazenda]", e) }
+{ const R0 = __safeRoomId; __safeRoomId = function (c) { const r = R0.apply(this, arguments); return r === "fazenda" ? "coracao" : r } }
+{ const Q0 = __calmNow; __calmNow = function (S) { return S?.roomManager?.activeRoom?.id === "fazenda" ? !1 : Q0.apply(this, arguments) } }
+/* minimapa: a fazenda só entra na conta quando o herói está nela (senão o mapa da floresta encolheria) */
+{ const M0 = rh.prototype.getMinimapData; rh.prototype.getMinimapData = function () { const d = M0.apply(this, arguments);
+  try { if (this.level?.id === "forest" && d.world && d.activeRoomId !== "fazenda") { d.world = { ...d.world, cols: Math.min(d.world.cols, __LG.cols) }; d.rooms = d.rooms.filter(r => r.id !== "fazenda") } } catch (e) {} return d } }
+const __FZ_DIR = "assets/pixel-art/fazenda/";
+/* espécies com adoção: cercado, onde fica a placa e o título da loja */
+const __FZ_ESP = {
+  cao: { sg: [0, 12], t: ["Cães", "Dogs"] }, lobo: { sg: [0, 12], t: ["Lobos", "Wolves"] }, gato: { sg: [0, 12], t: ["Gatos", "Cats"] }, rato: { sg: [0, 12], t: ["Ratos", "Rats"] },
+  galinha: { sg: [-66, 12], t: ["Galinhas", "Chickens"] }, porco: { sg: [0, 12], t: ["Porcos", "Pigs"] }, ave: { t: ["Aves", "Birds"] } };
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { __lgOn(this) && this.__lg && __fzInit(this) } catch (e) { console.warn("[fazenda]", e) } return r } }
+
+function __fzInit(S) {
+  const G = S.__lg, L3 = (p, e) => __L3(p, e, e), T = 32, [RX, RY, RW, RH] = __FZ.rect, Z = S.__fz = { on: 0, ready: 0, an: [], pets: [], labs: [] };
+  const inRoom = () => S.roomManager?.activeRoom?.id === "fazenda" || S.player?.x > (RX - 2) * T;
+  /* ── download: começa na clareira do lago ── */
+  Z.load = cb => {
+    if (cb) (Z.cb = Z.cb || []).push(cb); if (Z.ready) { const q = Z.cb || []; Z.cb = []; q.forEach(f => f()); return } if (Z.ld) return; Z.ld = 1;
+    const L = S.load, op = L.path, X = S.textures; let b = 0, n = 0; try { __hBypass++; b = 1 } catch (e) {}
+    try { L.setPath("");
+      const im = (k, f) => { if (!X.exists(k)) { n++; L.image(k, __FZ_DIR + f + ".png") } }, sh = (k, f, w, h) => { if (!X.exists(k)) { n++; L.spritesheet(k, __FZ_DIR + f + ".png", { frameWidth: w, frameHeight: h }) } };
+      for (let i = 0; i < __FZ.ck[0]; i++) for (let j = 0; j < __FZ.ck[1]; j++) im(`fz-chao-${i}-${j}`, `chao-${i}-${j}`);
+      if (!X.exists("fz-pecas")) { n++; L.atlas("fz-pecas", __FZ_DIR + "pecas.png", __FZ_DIR + "pecas.json") }
+      sh("fz-moinho", "moinho", 432, 432); sh("fz-abelhas", "abelhas", 48, 96); sh("fz-aves", "aves", 48, 48); sh("fz-vacas", "vacas", 112, 96); sh("fz-porcos", "porcos", 96, 72);
+    } finally { L.setPath(op); if (b) try { __hBypass-- } catch (e) {} }
+    const fim = () => { if (Z.ready || !S.sys.isActive()) return; if (!X.exists("fz-pecas") || !X.exists("fz-chao-0-0")) { Z.ld = 0; S.time.delayedCall(1200, () => Z.load()); return } Z.ready = 1; try { build() } catch (e) { console.warn("[fazenda]", e) } Z.load() };
+    if (!n) return S.time.delayedCall(10, fim); L.once("complete", fim); L.isLoading() || L.start() };
+
+  /* ── cenário ── */
+  const E = __FZ.pens, build = () => {
+    const at = (k, x, y, d) => S.add.image(x, y, "fz-pecas", k).setOrigin(.5, 1).setDepth(d ?? y);
+    for (let i = 0; i < __FZ.ck[0]; i++) for (let j = 0; j < __FZ.ck[1]; j++) S.textures.exists(`fz-chao-${i}-${j}`) && S.add.image(__FZ.org[0] + i * 512, __FZ.org[1] + j * 512, `fz-chao-${i}-${j}`).setOrigin(0).setDepth(-1.2);
+    for (const [k, x, y, f] of __FZ.objs) at(k, x, y, f ? .9 : y);
+    for (const [k, x, y] of __FZ.front) S.textures.exists(k) && S.add.image(x, y, k).setOrigin(.5, 1).setDepth(y + 8);
+    for (const [x, y, w, h] of __FZ.solid) G.solid(x, y, w, h);
+    const A = S.anims, X = S.textures; A.exists("fz-moinho") || A.create({ key: "fz-moinho", frames: A.generateFrameNumbers("fz-moinho", {}), frameRate: 9, repeat: -1 }); A.exists("fz-abelhas") || A.create({ key: "fz-abelhas", frames: A.generateFrameNumbers("fz-abelhas", {}), frameRate: 8, repeat: -1 });
+    const [mx, my] = __FZ.moinho; S.add.sprite(mx, my, "fz-moinho", 0).setOrigin(.5, 1).setDepth(my).play("fz-moinho");
+    const mc = __FZ.objs.filter(o => o[0] === "maca"); for (const o of mc.slice(0, 2)) S.add.sprite(o[1] + 22, o[2] - 26, "fz-abelhas", 0).setOrigin(.5, 1).setScale(.75).setDepth(o[2] + 1).play("fz-abelhas");
+    /* viveiro e placa grande */
+    const [vx, vy, vw, vd, vh] = __FZ.viv; at("viveiro", vx + vw / 2, vy, vy);
+    const [lx, ly] = __FZ.letreiro; at("letreiro", lx, ly); const TF = { fontFamily: "PixelifySans, Georgia, serif", color: "#e9cf9a", stroke: "#2a1a10", strokeThickness: 3 };
+    S.add.text(lx, ly - 61, L3("Fazenda do Ziel", "Ziel's Farm"), { ...TF, fontSize: "15px", resolution: 3 }).setOrigin(.5).setDepth(ly + .1);
+    /* placas de adoção */
+    for (const e in __FZ_ESP) { const D = __FZ_ESP[e], p = E[e], x = p ? (p[0] + p[2]) / 2 + D.sg[0] : vx + 118, y = p ? p[1] + D.sg[1] : vy + 16, dz = p ? p[1] + .5 : y; at("placa", x, y, dz);   // pendurada na cerca
+      const id = __PET_BY(e)[0], q = __PETS[id]; if (X.exists(q.tex)) S.add.image(x, y - 28 - ({ cao: 3, lobo: 3, gato: 3, rato: 4, galinha: 2, porco: 3 }[e] || 0), q.tex, q.a.idle[0]).setScale(Math.min(30 / (q.fw * .72), 17 / (q.fh * .55), 1)).setDepth(dz + .1);
+      p || G.solid(x, y - 4, 12, 6); G.spot(x, y + (p ? -30 : 12), () => L3(`Adotar: ${D.t[0]}`, `Adopt: ${D.t[1]}`), () => __fzShop(S, e)) }
+    for (const id of __PET_ALL) __petAnims(S.anims, id);
+    bichos(); pets();
+  };
+
+  /* ── animais da fazenda ── */
+  const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], snd = (f, v) => { try { __nvAmbC(S, "fz-" + f + ".mp3", v) } catch (e) {} };
+  /* retângulo de passeio e obstáculos (casinhas, cochos, árvores) dentro dele */
+  const area = (p, m = [20, 34, 20, 10]) => { const r = { x0: p[0] + m[0], y0: p[1] + m[1], x1: p[2] - m[2], y1: p[3] - m[3] }; r.ob = __FZ.solid.filter(([x, y, w, h]) => x > r.x0 - 10 && x < r.x1 + 10 && y > r.y0 - 12 && y < r.y1 + 6 && w > 12 && h > 7 && w < 200).map(([x, y, w, h]) => [x - w / 2 - 9, y - h / 2 - 5, x + w / 2 + 9, y + h / 2 + 6]); return r };
+  const livre = (r, x, y) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1 && !r.ob.some(o => x > o[0] && x < o[2] && y > o[1] && y < o[3]);
+  const ponto = r => { for (let k = 0; k < 30; k++) { const x = rnd(r.x0, r.x1), y = rnd(r.y0, r.y1); if (livre(r, x, y)) return [x, y] } return [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2] };
+  const passo = (o, r, tx, ty, sp, s) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < sp * s + .6) { o.x = tx; o.y = ty; return 0 } const nx = o.x + dx / d * sp * s, ny = o.y + dy / d * sp * s;
+    if (livre(r, nx, ny)) { o.x = nx; o.y = ny } else if (livre(r, nx, o.y) && Math.abs(dx) > 1) o.x = nx; else if (livre(r, o.x, ny) && Math.abs(dy) > 1) o.y = ny; else return livre(r, o.x, o.y) ? 0 : (o.x = nx, o.y = ny, d); return d };
+  const bicho = (tex, row, cols, r, o) => { const [x, y] = o.at || ponto(r), s = S.add.sprite(x, y, tex, row * cols + 1).setOrigin(.5, o.oy ?? .94).setScale(o.sc || 1).setDepth(y); const b = { s, x, y, r, row, cols, m: "idle", t: rnd(.3, 4), dir: 2, f: 0, tx: x, ty: y, ...o }; Z.an.push(b); return b };
+  const bichos = () => {
+    const g = area(E.galinha, [22, 40, 24, 12]), v = area(E.vaca, [44, 58, 44, 8]), p = area(E.porco, [34, 48, 34, 8]);
+    const hens = [0, 1, 2, 3, 0, 1, 3, 2, 1].map(k => bicho("fz-aves", k, 15, g, { k: "gal", sp: 26, sc: .85, fuga: 44 })); bicho("fz-aves", 4, 15, g, { k: "galo", sp: 24, sc: .95, fuga: 0 });
+    for (let i = 0; i < 6; i++) bicho("fz-aves", 5, 15, g, { k: "pinto", sp: 34, sc: .85, mae: hens[i % 2 ? 5 : 0], fuga: 34 });
+    for (const k of [0, 1, 2, 0]) bicho("fz-vacas", k, 15, v, { k: "vaca", sp: 13, oy: .95, com: 1 }); for (const k of [0, 0, 1, 2, 0]) bicho("fz-porcos", k, 15, p, { k: "porco", sp: 17, oy: .95, com: 1 }) };
+  const quadro = b => { const c = b.m === "eat" ? 12 + [0, 1, 2, 1, 0, 1, 1, 0][(b.f | 0) % 8] : [0, 3, 6, 9][b.dir] + (b.m === "walk" ? [0, 1, 2, 1][(b.f | 0) % 4] : 1); b.s.setFrame(b.row * b.cols + c).setFlipX(b.m === "eat" && b.esq) };
+  const anda = (b, s, P) => {
+    b.t -= s; let sp = b.sp;
+    const dh = b.fuga && P ? Math.hypot(P.x - b.x, P.y - b.y) : 1e9;
+    if (dh < b.fuga && !(b.sus > 0)) { b.sus = 1.1; const a = Math.atan2(b.y - P.y, b.x - P.x) + rnd(-.6, .6); let k = 0, x, y; do { const q = a + k * .5 * (k % 2 ? 1 : -1); x = b.x + Math.cos(q) * 74; y = b.y + Math.sin(q) * 54 } while (!livre(b.r, x, y) && ++k < 9); if (k < 9) { b.tx = x; b.ty = y; b.m = "walk"; b.k === "gal" && Math.random() < .5 && snd("galinha", .3); pena(b) } }
+    if (b.sus > 0) { b.sus -= s; sp *= 3.1 }
+    if (b.m !== "walk" && b.t <= 0) {
+      if (b.m === "idle" && Math.random() < (b.com ? .5 : .62)) { b.m = "eat"; b.t = b.com ? rnd(3, 7) : rnd(1.2, 3); b.esq = b.dir === 1 || b.dir !== 2 && Math.random() < .5; b.f = 0 }
+      else { b.m = "walk"; const M = b.mae; [b.tx, b.ty] = M ? [M.x + rnd(-26, 26), M.y + rnd(-14, 18)] : ponto(b.r); if (!M) { const d = Math.hypot(b.tx - b.x, b.ty - b.y), k = Math.min(1, (b.com ? 170 : 110) / d); b.tx = b.x + (b.tx - b.x) * k; b.ty = b.y + (b.ty - b.y) * k } if (!livre(b.r, b.tx, b.ty)) [b.tx, b.ty] = [b.x, b.y]; b.lim = 9 } }
+    if (b.m === "walk") { const x0 = b.x, y0 = b.y, d = passo(b, b.r, b.tx, b.ty, sp, s), dx = b.x - x0, dy = b.y - y0; b.lim -= s; if (!d || b.lim < 0) { b.m = "idle"; b.t = b.mae ? rnd(.3, 1.6) : rnd(.8, 3.6) } else { const h = Math.abs(dx) > Math.abs(dy) * .8; b.dir = h ? dx < 0 ? 1 : 2 : dy < 0 ? 3 : 0 } b.f += s * sp * (b.com ? .32 : .28) }
+    else b.f += s * (b.com ? 2.2 : 6);
+    quadro(b); b.s.setPosition(Math.round(b.x * 2) / 2, Math.round(b.y * 2) / 2).setDepth(b.y) };
+  const pena = b => { if (b.k === "pinto") return; for (let i = 0; i < 3; i++) { const f = S.add.image(b.x + rnd(-6, 6), b.y - 14, "fl-px").setDisplaySize(3, 2).setTint([0xf2ece0, 0xb98a5a, 0x4a4a5a, 0xc87840][b.row] || 0xd8a870).setDepth(b.y + 6); S.tweens.add({ targets: f, x: f.x + rnd(-16, 16), y: f.y + rnd(8, 16), rotation: rnd(-3, 3), alpha: { from: 1, to: 0 }, duration: 700, onComplete: () => f.destroy() }) } };
+
+  /* ── pets à venda (e os seus que não estão com você) passeando no cercado da espécie ── */
+  const pets = Z.fill = () => {
+    for (const p of Z.pets) { p.s.destroy(); p.sh.destroy(); p.lb.destroy() } Z.pets = []; const ps = __petSt(S), act = S.__petId || __petAct(S, ps), own = __petOwned(S, ps), [vx, vy, vw, vd, vh] = __FZ.viv;
+    /* poleiros do viveiro: pontas dos galhos das duas árvores, a banheira e as travessas */
+    const tr = __FZ.objs.filter(o => o[0] === "poleiro"), POL = tr.flatMap(o => [[-34, -62], [-14, -84], [16, -88], [36, -66], [4, -52]].map(([a, b]) => [o[1] + a, o[2] + b, o[2] + 2])).concat([[vx + 196, vy - 26, vy - 24], [vx + 150, vy - 18, vy - 16], [vx + 250, vy - 22, vy - 20]]);
+    for (const e in __FZ_ESP) { const ids = __PET_BY(e).filter(id => id !== act), r = E[e] && area(E[e], e === "galinha" ? [22, 40, 24, 12] : [26, 42, 26, 10]);
+      ids.forEach((id, n) => { const D = __PETS[id]; if (!S.textures.exists(D.tex)) return; const K = __petAnims(S.anims, id), fly = e === "ave", sc = fly ? 1.5 : D.sc * ({ cao: 1.35, lobo: 1.4, gato: 1.5, rato: 1.35 }[e] || 1), [x, y] = fly ? POL[(n * 3 + 1) % POL.length] : ponto(r), dono = own.includes(id);
+        const s = S.add.sprite(x, y, D.tex, D.a.idle[0]).setOrigin(.5, fly ? .8 : 1).setScale(sc).setDepth(y).play(K.idle), sh = S.add.ellipse(x, y, fly ? 9 : Math.min(34, D.fw * sc * .5), fly ? 3 : 5, 0, fly ? 0 : .26).setDepth(.95);
+        const lb = S.add.text(x, y, D.nm, { ...Le, fontSize: "9px", color: dono ? "#a8e08a" : "#f6e2b0", stroke: "#1a100a", strokeThickness: 3, resolution: 3 }).setOrigin(.5, 1).setDepth(9100).setAlpha(0);
+        Z.pets.push({ id, D, K, s, sh, lb, r, x, y, fly, POL, m: "idle", t: rnd(.5, 4), tx: x, ty: y, z: y, u: 1, sp: (e === "rato" ? 40 : e === "gato" ? 34 : e === "galinha" ? 26 : e === "porco" ? 18 : 38) * __petStt(id)[2] ** .5, hh: D.fh * sc * (fly ? .5 : .72) + 4 }) }) } };
+  const petU = (p, s, P) => {
+    p.t -= s; const K = p.K, S1 = p.s;
+    if (p.fly) { if (p.m === "idle" && p.t <= 0) { const q = pick(p.POL.filter(q => !Z.pets.some(o => o.fly && Math.hypot(o.tx - q[0], o.ty - q[1]) < 12))) || pick(p.POL); p.x0 = p.x; p.y0 = p.y; p.z0 = p.z; [p.tx, p.ty, p.z1] = q; p.u = 0; p.d = Math.max(.7, Math.hypot(p.tx - p.x, p.ty - p.y) / (84 * __petStt(p.id)[2])); p.m = "fly"; S1.play(K.walk); S1.setFlipX(p.tx < p.x); Math.random() < .25 && Z.perto && snd("ave", .16) }
+      if (p.m === "fly") { p.u = Math.min(1, p.u + s / p.d); const e = p.u; p.x = p.x0 + (p.tx - p.x0) * e; p.y = p.y0 + (p.ty - p.y0) * e - Math.sin(e * Math.PI) * 18; p.z = Math.max(p.z0, p.z1); if (e >= 1) { p.m = "idle"; p.t = rnd(2, 7); p.z = p.z1; S1.play(K.idle) } }
+      S1.setPosition(p.x, p.y).setDepth(p.z) }
+    else { if (p.m !== "walk" && p.t <= 0) { if (p.m === "idle" && Math.random() < .34 && p.D.esp !== "gato") { p.m = "eat"; p.t = rnd(1.5, 3); S1.play(K.spec) } else { p.m = "walk"; [p.tx, p.ty] = ponto(p.r); p.lim = 8; S1.play(K.walk) } }
+      if (p.m === "walk") { const x0 = p.x, d = passo(p, p.r, p.tx, p.ty, p.sp, s); p.lim -= s; Math.abs(p.x - x0) > .05 && S1.setFlipX(p.x < x0); if (!d || p.lim < 0) { p.m = "idle"; p.t = rnd(1.2, 5); S1.play(K.idle) } }
+      S1.setPosition(p.x, p.y).setDepth(p.y); p.sh.setPosition(p.x, p.y) }
+    const dh = P ? Math.hypot(P.x - p.x, P.y - p.y) : 1e9; p.lb.setPosition(p.x, p.y - p.hh).setAlpha(Math.max(0, Math.min(1, (130 - dh) / 40))) };
+
+  /* ── a cada quadro (só com o herói na fazenda) ── */
+  let amb = 3; const U = (t, ms) => { const P = S.player; if (!P) return; const c = P.x / T, r = P.y / T, R = S.roomManager?.activeRoom?.id;
+    if (!Z.ld && (R === "lago" || c > __LG.rect[0] - 8 && r < 30)) Z.load();
+    if (!G.tp && !P.dead && !S.uiOpen && !S.transitioning) {
+      if (c > 90 && c < 94.4 && r > __LG.rect[1] + 15 && r < __LG.rect[1] + 20) { if (Z.ready) G.hop(__FZ.ent[0], __FZ.ent[1], -1, 0); else if (!Z.wait) { Z.wait = 1; S.uiOpen = !0; P.setVelocity(0, 0); S.cameras.main.fadeOut(320, 0, 0, 0); Z.load(() => { Z.wait = 0; S.uiOpen = !1; G.hop(__FZ.ent[0], __FZ.ent[1], -1, 0) }) } }
+      else if (c > RX + RW + 1.6 && c < RX + RW + 9) G.hop(__LG.oeste[0], __LG.oeste[1], 1, 0) }
+    if (!Z.ready || !inRoom()) return; const s = Math.min(.06, ms / 1e3), v = S.cameras.main.worldView;
+    if (!Z.seen) { Z.seen = 1; S.time.delayedCall(700, () => { try { __rtTitle(S, L3("Fazenda do Ziel", "Ziel's Farm"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }) }
+    if (S.__petId !== Z.act0) { Z.act0 = S.__petId; pets() }                            // adotou ou trocou: o cercado acompanha
+    const near = o => o.x > v.x - 160 && o.x < v.right + 160 && o.y > v.y - 160 && o.y < v.bottom + 200;
+    for (const b of Z.an) near(b) && anda(b, s, P); for (const p of Z.pets) near(p) && petU(p, s, P);
+    const vv = __FZ.viv; Z.perto = Math.hypot(P.x - vv[0] - vv[2] / 2, P.y - vv[1]) < 330;
+    if ((amb -= s) <= 0) { amb = rnd(2.5, 6.5); const L = Z.an.map(b => [b, Math.hypot(b.x - P.x, b.y - P.y)]).filter(q => q[1] < 420 && q[0].k !== "pinto"); const q = pick(L); if (q) { const vol = .34 * (1 - q[1] / 460); q[0].k === "vaca" ? Math.random() < .45 && snd("vaca", vol) : q[0].k === "galo" ? Math.random() < .5 && snd("galo", vol * .8) : snd(q[0].k === "porco" ? "porco" : "galinha", vol) } } };
+  S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); S.__fz = null });
+  /* placa de direção na clareira do lago */
+  if (S.textures.exists("lago-seta") && __LG.seta) { const [x, y] = __LG.seta; S.add.image(x, y, "lago-seta").setOrigin(.5, 1).setDepth(y); G.solid(x, y - 4, 10, 6); G.spot(x, y + 12, () => L3("Ler a placa", "Read the sign"), () => G.say(x, y - 50, L3("Fazenda do Ziel", "Ziel's Farm"), 2200)) }
+}
+/* loja do cercado: o painel das lojas do jogo, com as raças da espécie e o ouro que o herói carrega */
+function __fzShop(S, esp) {
+  const U = S.scene.get("UI"), B = U?.shopUI, D = __FZ_ESP[esp]; if (!B || B.open || S.uiOpen) return; B.built || B.build(); B.merchant = null; B.stock = []; B.open = !0; B.root.setVisible(!1); U.game.events.emit("ui:inventory", !0);
+  const bank = { camp: !0, n: () => S.stats.gold, ic: "lj-i-moeda", pay: v => { if (S.stats.gold < v) return !1; S.stats.addGold(-v); return !0 } }, ids = () => [...__PET_BY(esp), ...(esp === "gato" && __petHasOll(S) ? ["oll"] : [])], nm = __ljL(...D.t), q = __PETS[__PET_BY(esp)[0]];
+  B.__lj = __lojaAbrir(U, { med: 1, dgn: 1, medMsg: 1, medNoLines: 1, medPor: { tex: q.tex, frame: q.a.idle[0], crop: [0, 0, q.fw, q.fh] }, medName: nm.toUpperCase(), medTitle: __ljL("FAZENDA DO ZIEL", "ZIEL'S FARM"), title: __ljL("FAZENDA DO ZIEL", "ZIEL'S FARM"), medHello: [`${D.t[0]}: cada um tem seu jeito. Escolha um companheiro.`, `${D.t[1]}: each has its own temper. Pick a companion.`],
+    sub: __ljL("Cada um tem seu jeito. Escolha um companheiro.", "Each has its own temper. Pick a companion."), cats: [{ id: "pet", label: nm, ic: "lj-i-pets" }], cat0: "pet", buyLabel: __ljL("Adotar", "Adopt"),
+    money: () => ({ n: S.stats.gold, ic: "lj-i-moeda" }), buy: { list: () => __ljPetEntries(S, ids(), bank) },
+    act: e => { const r = __ljPetAct(S, e, bank); if (r?.ok) { S.requestSave?.(400); try { __petSwap(S) } catch (er) {} const n = __PETS[e.id].nm; r.msg = __ljL(`${n} agora anda com você!`, `${n} now walks with you!`) } return r },
+    onClose: () => { B.__lj = null; B.open = !1; B.root?.setVisible(!1); U.game.events.emit("ui:inventory", !1) } });
+}
+window.__fzDbg = () => window.__DED_GAME?.scene?.getScene?.("Game")?.__fz;
+/*__FAZENDA__*/

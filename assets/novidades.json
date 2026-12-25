@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.398",
+   "data": "24/12/2026",
+   "titulo": "Fazenda do Ziel",
+   "linhas": [
+    "Lugar novo: siga a trilha à esquerda da Morada do Descanso, depois do píer, e chegue à Fazenda do Ziel, com moinho girando, celeiro, trigal, horta e pomar.",
+    "Os animais andam soltos nos seus espaços: galinhas ciscando com os pintinhos, galo, vacas no pasto e porcos na lama.",
+    "22 pets novos para adotar, cada espécie no seu cercado e as aves num viveiro: cães, lobos, gatos, ratos, aves, galinhas e porcos, com cores e atributos diferentes de força, agilidade e vida.",
+    "Gatos farejam ouro e galinhas botam ovos que curam. Leia a placa do cercado para adotar: o escolhido já sai andando com você.",
+    "A aba PETS do livro mostra os atributos de cada companheiro e agora rola quando você tem muitos."
+   ]
+  },
+  {
    "v": "p216.397",
    "data": "24/12/2026",
    "titulo": "Arena de Anúbis livre",

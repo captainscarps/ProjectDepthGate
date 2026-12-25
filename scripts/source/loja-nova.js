@@ -333,26 +333,30 @@ function __ljUpgBuy(S, e) {
     return { ok: !0, msg: e.id === "HAMMER" ? __ljL("Martelo comprado! Agora você pode forjar e desmontar itens.", "Hammer bought! You can now forge and dismantle items.", "¡Martillo comprado! Ya puedes forjar y desmontar objetos.") : W("hub.upgraded", { name: e.name }) } }
   return { ok: !1, msg: S.fromForest ? __ljL("Ouro da campanha insuficiente.", "Not enough campaign gold.", "Oro de campaña insuficiente.") : W("hub.noFrags") };
 }
-function __ljPetEntries(S) {
-  const END = !S.fromForest, price = id => END ? __PET_FRAG[id] : __PETS[id].price, B = __ljHubBank(S), money = B?.n() ?? 0;
-  return ["oll", ...__PET_SHOP].filter(id => __PETS[id]).map(id => { const D = __PETS[id], ps = __petSt(S), own = id === "oll" ? __petHasOll(S) : !!ps.own[id], fall = own && !!ps.fall?.[id],
+/* p216.398: a mesma lista serve à Fazenda do Ziel (S = fase): ids = as raças do cercado, bank = o ouro que o herói carrega */
+const __ljPetEnd = S => S.stats ? !1 : !S.fromForest;
+function __ljPetEntries(S, ids, bank) {
+  const END = __ljPetEnd(S), price = id => END ? __PET_FRAG[id] : __PETS[id].price, B = bank || __ljHubBank(S), money = B?.n() ?? 0, own0 = __petOwned(S);
+  return (ids || ["oll", ...__PET_SHOP, ...__PET_FARM.filter(id => own0.includes(id))]).filter(id => __PETS[id]).map(id => { const D = __PETS[id], ps = __petSt(S), own = id === "oll" ? __petHasOll(S) : !!ps.own[id], fall = own && !!ps.fall?.[id],
     act = !fall && __petAct(S, ps) === id, tr0 = __petTrain(ps.mis[id] | 0), quest = D.quest && !own && !END;
     let fr = 0; try { fr = D.keys ? 0 : D.a.idle[0] } catch (e) {}
     return { k: "p:" + id, id, cat: "pet", ic: D.tex, fr, ics: S.textures.exists(D.tex) ? Math.min(36 / (D.fw * .7), 32 / (D.fh * .7)) * .8 : null, tint: quest ? 0x202020 : null,
       name: D.nm, col: D.rar === "LEGENDARY" ? "#a0581a" : "#3b2416", type: `${__PL3(D.kind)} · ${__PL3(D.rl)}`,
       desc: fall ? __ljL("Caiu em combate: recrute para ele voltar a te acompanhar.", "Fell in battle: recruit it so it can travel with you again.", "Cayó en combate: recluta para que vuelva contigo.") : __petEff(id, own ? tr0.L : 1),
-      stats: own ? [[__ljL("TREINO", "TRAINING", "ENTRENAMIENTO"), tr0.txt, ""], ["♥", String(__petMaxHp?.(id, tr0.L) ?? ""), ""]] : [],
+      stats: [[__ljL("FORÇA", "POWER", "FUERZA"), __petPip(__petStt(id)[1]), ""], [__ljL("AGILIDADE", "AGILITY", "AGILIDAD"), __petPip(__petStt(id)[2]), ""],
+        [__ljL("VIDA", "HEALTH", "VIDA"), __PET_SAFE.has(id) ? __ljL("não é atacado", "never attacked", "no es atacado") : `${__petPip(__petStt(id)[0])} ${__petMaxHp(id, own ? tr0.L : 1)}`, ""]],
+      curto: own ? tr0.txt : __petCurto(id),
       price: own || quest ? "" : price(id), tag: quest ? __ljL("MISSÃO", "QUEST", "MISIÓN") : act ? __ljL("COM VOCÊ", "WITH YOU", "CONTIGO") : fall ? __ljL("CAÍDO", "FALLEN", "CAÍDO") : own ? `${__ljL("Nv", "Lv", "Nv")} ${tr0.L}` : "",
       badge: act ? "✓" : "", dim: !own && !quest && money < price(id), confirm: !own && !quest, done: act,
       btn: fall ? __ljL("Recrutar", "Recruit", "Reclutar") : act ? __ljL("Com você", "With you", "Contigo") : own ? __ljL("Levar comigo", "Take with me", "Llevar conmigo") : quest ? __ljL("Missão", "Quest", "Misión") : __ljL("Adotar", "Adopt", "Adoptar"),
       lock: quest ? (D.qTxt ? __ljL("Lendário e único: " + D.qTxt[0].toLowerCase(), "Legendary and unique: " + D.qTxt[1].toLowerCase(), "Legendario y único: " + D.qTxt[2].toLowerCase()) : __ljL("Lendário e único: recompensa da missão Os Gatos da Alline.", "Legendary and unique: reward of the quest Alline's Cats.", "Legendario y único: recompensa de la misión Los Gatos de Alline.")) : act ? __ljL("Já está com você.", "Already with you.", "Ya está contigo.") : null } });
 }
-function __ljPetAct(S, e) {
-  const id = e.id, D = __PETS[id], ps = __petSt(S), END = !S.fromForest, own = id === "oll" ? __petHasOll(S) : !!ps.own[id];
+function __ljPetAct(S, e, bank) {
+  const id = e.id, D = __PETS[id], ps = __petSt(S), END = __ljPetEnd(S), own = id === "oll" ? __petHasOll(S) : !!ps.own[id];
   const fin = t => { __petSave(S, ps); S.__petPenSpot && __petPenFill(S); try { S.__glow?.(S.playerX, S.playerY - 10, .4, 0xffd24a, .5, 500) } catch (er) {} return { ok: !0, msg: t } };
   if (own && ps.fall?.[id]) { delete ps.fall[id]; ps.act = id; return fin(__ljL(`${D.nm} está recuperado e vai com você na próxima saída!`, `${D.nm} has recovered and will go with you on your next trip!`, `¡${D.nm} se recuperó e irá contigo!`)) }
   if (own) { ps.act = id; return fin(__ljL(`${D.nm} vai com você na próxima saída.`, `${D.nm} will go with you on your next trip.`, `${D.nm} irá contigo en la próxima salida.`)) }
-  const B = __ljHubBank(S), pr = END ? __PET_FRAG[id] : D.price;
+  const B = bank || __ljHubBank(S), pr = END ? __PET_FRAG[id] : D.price;
   if (!B || !B.pay(pr)) return { ok: !1, msg: END ? __ljL("Fragmentos insuficientes.", "Not enough fragments.", "Fragmentos insuficientes.") : __ljL("Ouro da campanha insuficiente.", "Not enough campaign gold.", "Oro de campaña insuficiente.") };
   const p2 = __petSt(S); p2.own[id] = 1; p2.mis[id] ??= 0; p2.act = id; __petSave(S, p2); S.__petPenSpot && __petPenFill(S);
   return { ok: !0, msg: __ljL(`${D.nm} agora é seu e vai com você na próxima saída!`, `${D.nm} is yours and will go with you on your next trip!`, `¡${D.nm} es tuyo e irá contigo!`) };

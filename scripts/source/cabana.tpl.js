@@ -39,14 +39,14 @@ function __cbLight(S) {
 }
 
 /* ───── estações: cópias repintadas das texturas da floresta ───── */
-const __CB_FOL = /^(frb-\d|frt-|fr-tree|fr-bush|lago-cabana|fp-(tree|fern|flower|moss|oval|curved|mega|autumn))/;
+const __CB_FOL = /^(frb-\d|frt-|fr-tree|fr-bush|lago-cabana|fz-(chao|pecas)|fp-(tree|fern|flower|moss|oval|curved|mega|autumn))/;
 function __cbPaint(S, key, mode) {
   const nk = key + "~" + mode; if (S.textures.exists(nk)) return nk;
   const src = S.textures.get(key)?.getSourceImage?.(); if (!src?.width) return null;
   const w = src.width, h = src.height, tex = S.textures.createCanvas(nk, w, h), g = tex.getContext("2d", { willReadFrequently: !0 }); g.drawImage(src, 0, 0);
   const I = g.getImageData(0, 0, w, h), d = I.data, cab = key === "lago-cabana", win = mode === "inverno";
-  const [, bi, bj] = /-(\d+)-(\d+)$/.exec(key) || [0, 0, 0], ox = /^(frb|bqb)/.test(key) ? bi * 512 : key.length * 37, oy = /^(frb|bqb)/.test(key) ? bj * 512 : key.length * 53;
-  const built_ = /^(vh-|rf-deco)/.test(key);
+  const [, bi, bj] = /-(\d+)-(\d+)$/.exec(key) || [0, 0, 0], ox = /^(frb|bqb|fz-chao)/.test(key) ? bi * 512 : key.length * 37, oy = /^(frb|bqb|fz-chao)/.test(key) ? bj * 512 : key.length * 53;
+  const built_ = /^(vh-|rf-deco|fz-pecas)/.test(key);
   for (let i = 0, p = 0; i < d.length; i += 4, p++) {
     if (d[i + 3] < 8) continue; const r = d[i], gg = d[i + 1], b = d[i + 2], l = (r * .3 + gg * .59 + b * .11);
     const straw = cab && (p / w | 0) < h * .66 && gg > b + 28 && r > 70 && r - gg < 26, water = !cab && b > gg + 3 && b > r + 26, tuft = r <= gg + 3 && gg > b + 24, leaf = !water && !cab && (gg > r + 5 && gg >= b - 5 || tuft && l < 150), grass = leaf && b < gg * .74, soil = !leaf && !water && !cab && !built_ && r > gg + 14 && gg > b;
@@ -67,8 +67,8 @@ function __cbPaint(S, key, mode) {
 }
 /* devolve a textura original; se ela não estiver mais na memória, esconde o pedaço, baixa de novo e só então mostra */
 function __cbOrig(S, o) {
-  const k = o.__cb0; o.__cb0 = null; if (S.textures.exists(k)) { o.setTexture(k); return }
-  o.setVisible(!1); const L = S.load, op = L.path, u = new Map(window.__LAZY || []).get(k) || `assets/pixel-art/forest-open/${k}.png`; let n = 0;
+  const k = o.__cb0; o.__cb0 = null; if (S.textures.exists(k)) { o.setTexture(k, o.frame.name); return }
+  o.setVisible(!1); const L = S.load, op = L.path, u = new Map(window.__LAZY || []).get(k) || (/^fz-/.test(k) ? `assets/pixel-art/fazenda/${k.slice(3)}.png` : `assets/pixel-art/forest-open/${k}.png`); let n = 0;
   const put = () => { if (o.active && !o.__cb0) o.setTexture(k).setVisible(!0) }; S.textures.once("addtexture-" + k, () => setTimeout(put, 0));   // relógio do navegador: o da cena para durante falas e menus
   const ask = () => { if (!S.sys.isActive() || S.textures.exists(k) || n++ > 30) return; let b = 0; try { __hBypass++; b = 1 } catch (e) {} try { L.setPath(""); L.image(k, u + (n > 1 ? "?rt=" + n : "")) } finally { L.setPath(op); if (b) try { __hBypass-- } catch (e) {} } L.isLoading() || L.start(); setTimeout(ask, 2500) }; ask();
 }
@@ -80,7 +80,7 @@ function __cbSeason(S, mode, now) {
   if (!mode || __cbIn(S) && !now) return;
   const t0 = performance.now(), L = []; for (const o of S.children.list) { if (o.__cb0 || o.type !== "Image" || !o.texture || !__CB_FOL.test(o.texture.key)) continue;
     const x = o.x - o.displayOriginX, y = o.y - o.displayOriginY, dx = Math.max(v.x - x - o.width, x - v.right, 0), dy = Math.max(v.y - y - o.height, y - v.bottom, 0), k = dx + dy; k < 520 && L.push([k, o]) }
-  L.sort((a, b) => a[0] - b[0]); for (const [k, o] of L) { if (performance.now() - t0 > (now ? 400 : 7) && !(k === 0 && !now && performance.now() - t0 < 24)) break; const key = o.texture.key, nk = __cbPaint(S, key, mode); if (nk) { o.__cb0 = key; o.setTexture(nk) } }
+  L.sort((a, b) => a[0] - b[0]); for (const [k, o] of L) { if (performance.now() - t0 > (now ? 400 : 7) && !(k === 0 && !now && performance.now() - t0 < 24)) break; const key = o.texture.key, nk = __cbPaint(S, key, mode); if (nk) { o.__cb0 = key; o.setTexture(nk, o.frame.name) } }
 }
 
 /* ───── clima por magia ───── */
