@@ -242,6 +242,25 @@ keep = ~sand
 # o tom por sala vale também nas bordas (muros/estrada) para não ficar um recorte
 final = np.where(sand[..., None], out, np.clip(orig.astype(np.float32) * mulmap, 0, 255).astype(np.uint8))
 # painéis pintados (pasto/lajotas/rachaduras) caem sobre a areia; o resto mantém o original com a grade de cor
+# --- 8) p216.397: o planalto continua para CIMA do mapa (ds-topo.png, 256 px), para a pirâmide ficar ao fundo, atrás da arena, sem ser cortada ---
+TP = 256; P_ = 128                                                      # a areia do planalto é um azulejo de 128 px: recupera pela mediana das cópias
+_b = [full[y:y + P_, x:x + P_] for y in (0, 128, 256, 384) for x in list(range(0, 384, P_)) + list(range(2176, W, P_))] + [full[0:P_, x:x + P_] for x in list(range(384, 768, P_)) + list(range(1920, 2176, P_))]
+_b = np.stack(_b).astype(np.float32)
+_ok = _b.copy(); _top = [i for i in range(len(_b)) if i < 6 or i >= len(_b) - 5]  # as cópias da primeira linha têm a borda escura do mapa: não valem nas 4 primeiras linhas
+_ok[_top, 0:4] = np.nan; tile = np.nanmedian(_ok, axis=0)
+strip = np.tile(tile, (TP // P_, W // P_, 1)) * mulmap[6:7]
+final[0:4] = np.clip(np.tile(tile, (1, W // P_, 1))[0:4] * mulmap[0:4], 0, 255).astype(np.uint8)   # some a linha escura que marcava o fim do mapa
+topo = Image.fromarray(np.clip(strip, 0, 255).astype(np.uint8)).convert("RGBA")
+def poe(tex, x, y, sc=1.0):                                              # (x, y) = pé do objeto; sombra macia para a direita, como no resto do mapa
+    q = Image.open(f"{OUT}/{tex}.png").convert("RGBA"); q = q.resize((round(q.width * sc), round(q.height * sc)), Image.NEAREST)
+    sh = np.zeros((TP, W), np.uint8); cv2.ellipse(sh, (x + q.width // 8, y - 4), (int(q.width * .5), max(5, q.height // 9)), 0, 0, 360, 95, -1)
+    sh = cv2.GaussianBlur(sh, (0, 0), 3); k = np.zeros((TP, W, 4), np.uint8); k[..., :3] = (60, 30, 12); k[..., 3] = sh
+    topo.alpha_composite(Image.fromarray(k)); topo.alpha_composite(q, (x - q.width // 2, y - q.height))
+for o in sorted([("ds-mesa", 960, 150), ("ds-mesa2", 1720, 170), ("ds-mesa3", 700, 215), ("ds-mesa", 2010, 120), ("ds-mesa2", 420, 130), ("ds-boulder", 1090, 205), ("ds-boulder2", 1590, 90), ("ds-cactus", 1060, 110),
+                 ("ds-cactus3", 1610, 215), ("ds-cactus2", 840, 85), ("ds-deadtree3", 1850, 225), ("ds-boulder4", 860, 235), ("ds-rockpile", 1500, 60), ("ds-boulder5", 1180, 70), ("ds-cactus4", 560, 215), ("ds-boulder3", 2160, 225)], key=lambda o: o[2]):
+    poe(*o)
+topo.convert("RGB").save(f"{OUT}/ds-topo.png")
+
 for y in range(META["rows"]):
     for x in range(META["cols"]):
         Image.fromarray(final[y * CH:(y + 1) * CH, x * CH:(x + 1) * CH]).save(f"{OUT}/dsb-{x}-{y}.png")

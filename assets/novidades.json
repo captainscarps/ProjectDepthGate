@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.397",
+   "data": "24/12/2026",
+   "titulo": "Arena de Anúbis livre",
+   "linhas": [
+    "Deserto Esquecido: a pirâmide foi para o fundo do cenário e a arena de Anúbis ficou toda livre para a batalha.",
+    "Ninguém mais atravessa a pirâmide: ela barra o herói, Anúbis, fantasmas, projéteis e habilidades de teleporte."
+   ]
+  },
+  {
    "v": "p216.396",
    "data": "24/12/2026",
    "titulo": "Pirâmide de frente",

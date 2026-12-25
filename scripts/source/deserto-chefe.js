@@ -38,3 +38,15 @@ function __golemElite() { try { // Golem de Lava de elite (mesma arte do chefe; 
   } } catch (e) { console.warn("[golem elite]", e) } }
 window.__golemElite = __golemElite; __golemElite();
 
+
+/* p216.397 — a pirâmide foi para o fundo, atrás da arena: o cenário continua acima do limite do mapa (ds-topo.png) e a câmera pode subir até lá.
+   Na arena a câmera olha um pouco mais para cima, para a pirâmide aparecer durante a luta. */
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments), S = this;
+  try { if (S.levelId === "temple" && S.textures.exists("ds-topo") && S.textures.exists("dsb-0-0") && S.roomManager?.byId?.get?.("deserto-piramide")) {
+    S.add.image(0, -256, "ds-topo").setOrigin(0).setDepth(-2);
+    for (const o of S.children.list) o.texture?.key === "ds-pyramid" && o.setDepth(60);   // ninguém passa por trás dela: quem encosta na base fica sempre na frente
+    const W = S.dungeon.cols * dt, H = S.dungeon.rows * dt; S.cameras.main.setBounds(0, -190, W, H + 190);
+    let on = !1; const ev = S.time.addEvent({ delay: 250, loop: !0, callback: () => { const P = S.player, c = S.cameras.main; if (!P?.active) return;
+      const q = P.y < 460 && P.x > 860 && P.x < 1800; if (q !== on) { on = q; S.tweens.add({ targets: c.followOffset, y: q ? 46 : 0, duration: 900, ease: "Sine.easeInOut" }) } } });
+    S.events.once("shutdown", () => { ev.remove(); try { S.cameras.main?.followOffset?.set(0, 0) } catch (e) {} }) } } catch (e) { console.warn("[deserto topo]", e) }
+  return r } }

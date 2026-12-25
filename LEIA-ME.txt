@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.396 · cache ded-web-v6.50.1-piramide)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.397 · cache ded-web-v6.50.2-fundo)
+
+P216.397 — Pirâmide ao fundo da arena de Anúbis
+- A pirâmide recuou ~170 px e fica atrás da arena, sobre o paredão; o mapa continua 256 px para cima (ds-topo.png, gerado em build_desert_ground.py) e a câmera sobe até lá.
+- Física: a base virou parede do mapa (walls da sala), que barra herói, chefe, fantasmas, voadores, projéteis e teleportes; antes era só objeto sólido, ignorado por vários deles.
 
 P216.396 — Pirâmide de frente e sem porta
 - Arte nova (PixelLab) em vista frontal, sem portal nem escada, com areia escorrendo na base; sombra projetada e colisão refeitas para a nova silhueta (scripts/build_piramide.py).
