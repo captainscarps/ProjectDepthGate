@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.407",
+   "data": "26/12/2026",
+   "titulo": "Revisão das direções de todos os heróis",
+   "linhas": [
+    "Conferimos os heróis, as armaduras únicas e as cores andando e correndo em todas as direções.",
+    "Samurai com armadura lendária: andava de lado ao descer e subir, e girava no meio do passo. Agora anda de frente, de costas e na diagonal como deve.",
+    "Caçador e Samurai: sumiram os riscos claros soltos acima do chapéu e do elmo.",
+    "Druida e Necromante: sumiram as faíscas e os anéis cortados que apareciam só ao mudar de direção."
+   ]
+  },
+  {
    "v": "p216.406",
    "data": "25/12/2026",
    "titulo": "O Dan anda em todas as direções",

@@ -151,7 +151,8 @@ function __haGlowSync(V) {
   const gk = m.texture.key + "-glow";
   /* p216.109: o brilho copia também posição, escala, origem, espelho e giro do desenho — antes ficava 14 px acima do corpo
      e as manchas claras caíam fora do lugar (pareciam buracos/transparência na armadura) */
-  if (V.scene.textures.exists(gk)) { g.texture.key !== gk && g.setTexture(gk); g.setFrame(m.frame.name); g.setPosition(m.x, m.y).setScale(m.scaleX, m.scaleY).setOrigin(m.originX, m.originY).setFlipX(m.flipX).setRotation(m.rotation); g.alpha < .02 && g.setAlpha(.24) } else g.setAlpha(0);
+  if (V.scene.textures.exists(gk) && V.scene.textures.get(gk).has(m.frame.name)) {   /* p216.407: folha de brilho sem as linhas de corrida → sem brilho nesse quadro (antes pegava um quadro errado) */
+    g.texture.key !== gk && g.setTexture(gk); g.setFrame(m.frame.name); g.setPosition(m.x, m.y).setScale(m.scaleX, m.scaleY).setOrigin(m.originX, m.originY).setFlipX(m.flipX).setRotation(m.rotation); g.alpha < .02 && g.setAlpha(.24) } else g.setAlpha(0);
 }
 {const C0 = Sd.prototype.create; Sd.prototype.create = function () {
   if (!Qe.prototype.__haG) { const U0 = Qe.prototype.update; Qe.prototype.update = function () { const r = U0.apply(this, arguments); try { __haGlowSync(this) } catch (e) {} return r }; Qe.prototype.__haG = 1 }

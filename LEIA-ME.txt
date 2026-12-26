@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.406 · cache ded-web-v6.53.2-dan)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.407 · cache ded-web-v6.53.3-direcoes)
+
+P216.407 — Revisão das folhas de direções de todos os heróis
+- 49 folhas "-dirs" conferidas (8 linhas × 9 quadros). scripts/corrigir_direcoes_herois.py conserta berserker-nh (linhas 0, 1 e 3 refeitas com o corpo
+  de berserker-pack e a cabeça descoberta), berserker-pack, hunter-pack, druid-nh, necromancer-nh e necromancer-pack; originais em
+  scripts/art-src/direcoes-orig. Brilho da forja sem o quadro de corrida deixa de mostrar um quadro errado (herois-armaduras.js).
 
 P216.406 — Dan com todas as direções na missão
 - industrial-dan.js usa também dan-pack-dirs (frente, costas, diagonais; andar e correr) e dan-pack-sk (golpes e conserto): __danRumo escolhe a
