@@ -99,3 +99,59 @@ def necro(n, linhas, cor):
 druida()
 necro("necromancer-nh-dirs.png", (0, 1, 3, 4, 5, 7), lambda R, G, B: (R > 118) & (R < 172) & (G > 50) & (G < 84) & (B > 82) & (B < 124))
 necro("necromancer-pack-dirs.png", (1, 3, 5, 7), lambda R, G, B: (R > 135) & (G < 78) & (R > G * 2.1))
+
+# ── p216.408: ciclos de costas que não fechavam (quadros novos de gerar_direcoes_faltantes.py)
+NV = "scripts/art-src/direcoes-novas/"
+def eixo(q):
+    m = q[..., 3] > 40; y = np.nonzero(m)[0]; t = y.min(); f = m[t:t + 26]; return int(round(np.median(np.nonzero(f)[1]))), y.max()
+def move(q, dx, dy):
+    o = np.zeros_like(q); o[max(0, dy):128 + min(0, dy), max(0, dx):128 + min(0, dx)] = q[max(0, -dy):128 + min(0, -dy), max(0, -dx):128 + min(0, -dx)]; return o
+def espelha(q, cx):
+    o = np.zeros_like(q); xs = np.arange(128); s = 2 * cx - xs; ok = (s >= 0) & (s < 128); o[:, xs[ok]] = q[:, s[ok]]; return o
+def fonte(k): return np.array(Image.open(NV + k + ".png").convert("RGBA"))
+def poe(a, r, quadros, zero=None):
+    if zero is not None: cel(a, r, 0)[:] = zero
+    for i, q in enumerate(quadros): cel(a, r, i + 1)[:] = q
+def serie(k, ordem, alvo):
+    """quadros da fonte na mesma posição da pose parada (a fonte parte dela, então o deslocamento é único)"""
+    s = fonte(k); x0, y0 = eixo(s[:, :128]); x1, y1 = eixo(alvo); return [move(s[:, i * 128:i * 128 + 128], x1 - x0, y1 - y0) for i in ordem]
+a = le("rogue-esmeralda-dirs.png")
+poe(a, 1, serie("rogue-esmeralda-1", range(1, 9), cel(a, 1, 0))); poe(a, 3, serie("rogue-esmeralda-3", range(1, 9), cel(a, 3, 0)))
+poe(a, 5, serie("rogue-esmeralda-5", (4, 5, 6, 7, 8, 7, 6, 5), cel(a, 1, 0))); grava("rogue-esmeralda-dirs.png", a)
+a = le("warrior-templario-dirs.png"); poe(a, 5, serie("warrior-templario-5", range(1, 9), cel(a, 1, 0)))
+def verm(q): v = q.astype(int); return (q[..., 3] > 60) & (v[..., 0] > 150) & (v[..., 1] < 75) & (v[..., 2] < 75)
+b = cel(a, 1, 4); L, k = nd.label(verm(b), np.ones((3, 3))); sz = nd.sum(L > 0, L, range(1, k + 1)); g = L == int(np.argmax(sz)) + 1; ys, xs = np.nonzero(g); V = b.astype(int); g = np.zeros_like(g); Q = (slice(ys.min() - 2, ys.max() + 3), slice(xs.min() - 1, xs.max() + 2)); g[Q] = ((V[..., 0] > 120) & (V[..., 0] - V[..., 1] > 70) & (V[..., 0] - V[..., 2] > 70))[Q]; ys, xs = np.nonzero(g); ty_ = 0; bx, by = eixo(b); ty = np.nonzero(b[..., 3] > 40)[0].min()
+for r, cs in ((1, (0,)), (5, range(9))):                 # a cruz das costas, igual à da caminhada
+    for c in cs:
+        q = cel(a, r, c); qx, _ = eixo(q); t = np.nonzero(q[..., 3] > 40)[0].min(); Y, X = ys - ty + t, xs - bx + qx; v = q[Y, X].astype(int); ok = (v[:, 3] > 60) & (v[:, :3].min(1) > 120); q[Y[ok], X[ok]] = b[ys[ok], xs[ok]]
+grava("warrior-templario-dirs.png", a)
+# xamã: anda de costas com a lança; parada = perna de apoio espelhada
+a = le("shaman-pack-dirs.png"); ref = cel(a, 5, 6).copy(); s = fonte("shaman-pack-1"); dy = 118 - max(eixo(s[:, i * 128:i * 128 + 128])[1] for i in range(1, 9)); f = [move(s[:, i * 128:i * 128 + 128], 0, dy) for i in range(9)]
+q = f[1].copy(); cx = int(round(np.nonzero(q[52 + dy:58 + dy, 44:84, 3] > 40)[1].mean())) + 44; yc = 76 + dy
+leg = q[yc:, :cx + 1].copy(); xs = np.nonzero((leg[14:, :, 3] > 40).any(0))[0]; l0, l1 = xs.min(), xs.max() + 1           # perna de apoio (esquerda)
+m = q[yc:, :, 3] > 40; q[yc:, l1:cx + 13] = 0                                                                           # sai a perna erguida, fica a lança
+per = leg[:, max(0, l0 - 2):l1][:, ::-1]; x0 = 2 * cx - l1 + 2; alvo = q[yc:, x0:x0 + per.shape[1]]; k = per[..., 3] > 40; alvo[k] = per[k]
+poe(a, 1, f[1:9], q); cel(a, 5, 0)[:] = q; grava("shaman-pack-dirs.png", a)
+# javali: quadros de costas certos e o espelho deles (a outra pata)
+a = le("druid-javali-dirs.png"); b = [cel(a, 1, i).copy() for i in range(3)]; cx = int(round(np.mean(np.nonzero((b[0][..., 3] > 40).any(0))[0][[0, -1]])))
+e1, e2 = espelha(b[1], cx), espelha(b[2], cx); poe(a, 1, [b[0], b[1], b[2], b[1], b[0], e1, e2, e1]); grava("druid-javali-dirs.png", a)
+# necromante de ossos: tracinhos brancos soltos em volta do capuz
+a = le("necromancer-ossos-dirs.png")
+for r in range(8):
+    for c in range(9):
+        q = cel(a, r, c); L, k = nd.label(q[..., 3] > 20, np.ones((3, 3))); w = claro(q, 140, 70); sz = nd.sum(L > 0, L, range(1, k + 1)); g = int(np.argmax(sz)) + 1
+        for i in range(1, k + 1):
+            if i != g and sz[i - 1] < 40 and w[L == i].mean() > .4: q[L == i] = 0
+        w = claro(q, 185, 60); w[40:] = False; L, k = nd.label(w, np.ones((3, 3)))
+        for i in range(1, k + 1):
+            z = L == i
+            if z.sum() < 14 and (nd.binary_dilation(z, np.ones((3, 3))) & (q[..., 3] <= 20)).any(): q[z] = 0             # encosta no vazio: resto do tracinho
+grava("necromancer-ossos-dirs.png", a)
+a = le("mage-pack-dirs.png"); q = cel(a, 1, 5); w = claro(q, 95, 40); w[:90] = False; q[w] = 0; grava("mage-pack-dirs.png", a)
+# guerreiros: diagonal de costas (borrão nas costas / escudo que virava capa)
+for n in ("warrior-nh", "warrior-dh"):
+    a = le(n + "-dirs.png"); z = cel(a, 1, 8).copy(); poe(a, 3, serie(n + "-3", range(1, 9), z), z); cel(a, 7, 0)[:] = z; grava(n + "-dirs.png", a)
+# exoesqueleto do Dan: diagonal de frente só com os quadros nítidos, ida e volta
+a = le("dan-exo-dirs.png")
+for r in (2, 6): f = [cel(a, r, i).copy() for i in range(9)]; poe(a, r, [f[i] for i in (4, 5, 6, 7, 8, 7, 6, 5)])
+grava("dan-exo-dirs.png", a)

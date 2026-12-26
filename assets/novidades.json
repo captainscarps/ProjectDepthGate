@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.408",
+   "data": "26/12/2026",
+   "titulo": "Heróis andando certo para cima",
+   "linhas": [
+    "Ladina com as Sedas de Esmeralda: caminhada e corrida para cima refeitas, com as duas pernas alternando. Vale também para as cores Jade e Sangue.",
+    "Xamã: ao subir andando, agora aparece de costas.",
+    "Guerreiro lendário, Caçador de Dragões e Templário: escudo, capa e rosto não somem nem trocam mais ao subir.",
+    "Forma de Javali do Druida: sobe reto, sem virar de lado.",
+    "Exoesqueleto do Dan e Necromante de Ossos: quadros borrados e riscos brancos retirados."
+   ]
+  },
+  {
    "v": "p216.407",
    "data": "26/12/2026",
    "titulo": "Revisão das direções de todos os heróis",

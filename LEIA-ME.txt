@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.407 · cache ded-web-v6.53.3-direcoes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.408 · cache ded-web-v6.53.4-direcoes)
+
+P216.408 — Ciclos de caminhada para cima e nas diagonais
+- Revisão quadro a quadro das 8 linhas de todas as folhas. scripts/gerar_direcoes_faltantes.py gerou 7 ciclos (rogue-esmeralda 1/3/5, shaman-pack 1,
+  warrior-templario 5, warrior-nh 3, warrior-dh 3); fontes em scripts/art-src/direcoes-novas. corrigir_direcoes_herois.py monta as folhas e
+  conserta druid-javali, dan-exo, necromancer-ossos e mage-pack. Xamã: andar para cima passa a 8 quadros em hero-dirs.js.
 
 P216.407 — Revisão das folhas de direções de todos os heróis
 - 49 folhas "-dirs" conferidas (8 linhas × 9 quadros). scripts/corrigir_direcoes_herois.py conserta berserker-nh (linhas 0, 1 e 3 refeitas com o corpo
