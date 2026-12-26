@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.408 · cache ded-web-v6.53.4-direcoes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.409 · cache ded-web-v6.53.5-direcoes)
+
+P216.409 — Passo completo da Xamã ao subir
+- __HDIRS.shaman (8 quadros na linha 1) aplicado no pacote. hero-dirs.js NÃO entra pelo patch_book_ui.py: mudou lá, troque também o bloco
+  __HERODIRS__ do pacote no mesmo lugar (patch_hero_dirs.py joga o bloco para o fim do arquivo).
 
 P216.408 — Ciclos de caminhada para cima e nas diagonais
 - Revisão quadro a quadro das 8 linhas de todas as folhas. scripts/gerar_direcoes_faltantes.py gerou 7 ciclos (rogue-esmeralda 1/3/5, shaman-pack 1,

@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.409",
+   "data": "26/12/2026",
+   "titulo": "Passo da Xamã",
+   "linhas": [
+    "A caminhada nova da Xamã para cima agora usa o passo completo, alternando as duas pernas."
+   ]
+  },
+  {
    "v": "p216.408",
    "data": "26/12/2026",
    "titulo": "Heróis andando certo para cima",
