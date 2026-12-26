@@ -109,9 +109,9 @@ setTimeout(() => {
   // página com texto demais (chefe com muitos ataques e lugares): refaz mais compacta até caber acima do número da página
   P.T = function (c, x, y, s, size = 9, color, o = {}) { const k = this.__cmp || 0; if (k && c === this.R) { size -= .45 * k; o = { ...o, ls: Math.max(0, (o.ls ?? 2) - k) } } return T1.call(this, c, x, y, s, size, color, o) };
   // nomes dos golpes das sereias no jeito delas (as duas usam os golpes das Górgonas)
-  const SER = { SLAM: "Golpe de garras", ROCKS: "Chuva do abismo", SHOCKWAVE: "Grito das profundezas", CHARGE: "Bote da cauda", PROJECTILE: "Canto que fere", AREA_BLAST: "Redemoinho" };
+  const SER = { SLAM: ["Golpe de garras", "Claw strike"], ROCKS: ["Chuva do abismo", "Abyssal rain"], SHOCKWAVE: ["Grito das profundezas", "Scream of the depths"], CHARGE: ["Bote da cauda", "Tail lunge"], PROJECTILE: ["Canto que fere", "Wounding song"], AREA_BLAST: ["Redemoinho", "Whirlpool"] };
   P.pageEntryR = function (e) {
-    if (/^SEREIA_/.test(e?.k || "") && !this.__ser) { const old = {}; for (const k in SER) { old[k] = __BK_ATK[k]; __BK_ATK[k] = SER[k] } this.__ser = 1;
+    if (/^SEREIA_/.test(e?.k || "") && !this.__ser) { const old = {}; for (const k in SER) { old[k] = __BK_ATK[k]; __BK_ATK[k] = __L3(SER[k][0], SER[k][1], SER[k][1]) } this.__ser = 1;
       try { return P.pageEntryR.apply(this, arguments) } finally { Object.assign(__BK_ATK, old); this.__ser = 0 } }
     this.__cmp = 0; const n0 = this.R.list.length; let r = PR.apply(this, arguments);
     for (let k = 1; k <= 4 && this.__overflow; k++) { for (const o of this.R.list.slice(n0)) o.destroy(); this.__cmp = k; r = PR.apply(this, arguments) }

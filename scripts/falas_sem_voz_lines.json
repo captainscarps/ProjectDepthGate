@@ -25,14 +25,6 @@
    ],
    "voice": "bram"
   },
-  "freira": {
-   "name": [
-    "IRMÃ",
-    "SISTER",
-    "HERMANA"
-   ],
-   "voice": "mae"
-  },
   "menino": {
    "name": [
     "MENINO",
@@ -229,18 +221,6 @@
     "Senta, curumim. Uma história curta antes da próxima viagem.",
     "Sit, young one. A short story before your next journey.",
     "Siéntate, pequeño. Una historia corta antes del próximo viaje."
-   ],
-   [
-    "freira",
-    "Eu acendo uma vela no santuário para cada herói que volta.",
-    "I light a candle at the shrine for every hero who returns.",
-    "Enciendo una vela en el santuario por cada héroe que vuelve."
-   ],
-   [
-    "freira",
-    "O olho bordado no manto… nunca mais. Aqui só há luz.",
-    "The eye stitched on the robe… never again. Here there is only light.",
-    "El ojo bordado en el manto… nunca más. Aquí solo hay luz."
    ],
    [
     "menino",

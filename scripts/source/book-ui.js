@@ -11,7 +11,7 @@
 const __BKP = "pixel-art/book/";   // o carregador da cena de abertura já começa em assets/
 /* retrato de quem pediu cada missão do diário */
 const __QGIVER_IMG = {
-  "qp-velha": "pixel-art/npc/velha-face.png", "qp-paje": "pixel-art/npc/paje-p-calm.png", "qp-bispo": "pixel-art/npc/bispo-p-calm.png",
+  "qp-velha": "pixel-art/npc/velha-face.png", "qp-paje": "pixel-art/npc/paje-p-calm.png",
   "qp-guardia": "pixel-art/story/guardia-p-calm.png", "qp-menino": "pixel-art/npc/menino-p-calm.png", "qp-alline": "pixel-art/npc/alline-p-calm.png",
   "qp-ferreiro": "pixel-art/npc/ferreiro-p-calm.png", "qp-carcereiro": "pixel-art/npc/carcereiro-p-calm.png", "qp-farias": "pixel-art/npc/farias-p-calm.png", "qp-h-archer": "pixel-art/heroes-p/archer-p-calm.png", "qp-h-berserker": "pixel-art/heroes-p/berserker-p-calm.png",
 };
@@ -19,7 +19,7 @@ function __qGiver(q, G) {
   const L = (p, e) => __L3(p, e, p);
   const M = {
     bruxa: ["qp-guardia", L("A Guardiã", "The Guardian")], cerbero: ["qp-guardia", L("A Guardiã", "The Guardian")], paje: ["qp-paje", L("O Pajé", "The Shaman Elder")],
-    bispo: ["qp-bispo", L("O Bispo", "The Bishop")], lamina: ["qp-guardia", L("A Guardiã", "The Guardian")],
+    lamina: ["qp-guardia", L("A Guardiã", "The Guardian")],
     crianca: ["qp-menino", L("O menino perdido", "The lost boy")], gatos: ["qp-alline", "Alline"],
     aprendiz: ["qp-ferreiro", L("O Ferreiro", "The Blacksmith")], carcereiro: ["qp-carcereiro", L("Durgan, o carcereiro", "Durgan, the jailer")], espada: ["qp-farias", L("Farias, o taverneiro", "Farias, the innkeeper")],
   };

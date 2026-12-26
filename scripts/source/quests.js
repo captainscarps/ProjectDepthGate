@@ -1,7 +1,7 @@
 /* ══ Missões secundárias da campanha + contratos do modo infinito + Diário ══
    1. Laço dos Irmãos (só Akihiro e Hayato) — carta do irmão, Templo dos Irmãos, os dois contra o Tengu
    2. O Último Pajé (todos; versão completa com a Araí) — três objetos sagrados espalhados nas masmorras
-   3. O Bispo e a Freira — em quem acreditar? confronto com o bispo ou a bênção vira maldição
+   3. (retirada na p216.410)
    4. A Lâmina Faminta — arma amaldiçoada que cresce a cada morte e começa a sussurrar
    5. A Criança Perdida — escolta numa masmorra; se ela cair, volta como fantasma
    6. Contratos do Abismo (modo infinito) — desafio a cada profundidade, paga em cristais do Refúgio
@@ -23,10 +23,6 @@ const __QBRO = { BERSERKER: "ARCHER", ARCHER: "BERSERKER" };
 /* ─── NPC genérico: sprite animado que olha para o herói e mexe a boca quando há diálogo perto ─── */
 function __qAnims(S) {
   const A = S.anims, mk = (k, tex, a, n, fr, rep = -1) => { if (!A.exists(k) && S.textures.exists(tex)) A.create({ key: k, frames: A.generateFrameNumbers(tex, { start: a, end: a + n - 1 }), frameRate: fr, repeat: rep }) };
-  mk("bispo-idle", "bispo", 0, 6, 6); mk("bispo-walk", "bispo", 12, 12, 10); mk("bispo-attack", "bispo", 24, 8, 12, 0); mk("bispo-strike", "bispo", 28, 4, 12, 0);
-  mk("bispo-windup", "bispo", 24, 4, 9, 0); mk("bispo-special", "bispo", 36, 4, 7); mk("bispo-phase", "bispo", 36, 4, 7, 0); mk("bispo-talk", "bispo", 48, 10, 8);
-  mk("bispo-hurt", "bispo", 24, 1, 8, 0); mk("bispo-death", "bispo", 36, 4, 4, 0);
-  mk("freira-idle", "freira", 0, 8, 6); mk("freira-walk", "freira", 12, 12, 10); mk("freira-talk", "freira", 24, 8, 7);
   mk("menino-idle", "menino", 0, 6, 7); mk("menino-walk", "menino", 12, 12, 13); mk("menino-run", "menino", 24, 12, 16); mk("menino-hurt", "menino", 36, 3, 10, 0);
   mk("paje-sit", "paje", 8, 7, 8, 0); mk("paje-talk", "paje", 16, 4, 3); mk("paje-walk", "paje", 0, 8, 9); mk("paje-idle", "paje", 24, 2, 2);
 }
@@ -59,7 +55,6 @@ const __QLIST = [
   { id: "bruxa", title: "A Velha da Cabana", st: (S) => !(__WQ.f(S, "wqRev") || __WQ.f(S, "wqCure")) ? null : __WQ.f(S, "wqCure") ? ["done", "A bruxa caiu e o feitiço da fruta se desfez."] : ["on", "A senhora da cabana era uma bruxa e te envenenou com a fruta. Derrote a Bruxa das Sepulturas na porta da casa dela."] },
   { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado no Templo."] : __Q.get(S, "irm") === 1 ? ["on", "Encontre seu irmão no Templo dos Irmãos."] : null },
   { id: "paje", title: "O Último Pajé", st: (S) => { if (__Q.cls(S) !== "SHAMAN") return null; const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
-  { id: "bispo", title: "O Bispo e a Freira", st: (S) => { const s = __Q.get(S, "bp"); return !s ? null : s === 9 ? ["done", "O bispo mostrou quem era. A freira está em paz."] : s === 8 ? ["done", "Você confiou no bispo… e pagou o preço."] : ["on", "Fale com o bispo e com a freira no Coração da Floresta."] } },
   { id: "lamina", quiet: 1, title: "A Lâmina Faminta", st: (S) => { const s = __Q.get(S, "mc"); if (!s) return null; const k = __Q.get(S, "mcK"); return s === 3 ? ["done", "A lâmina se curvou à sua vontade."] : s === 4 ? ["done", "A lâmina foi purificada."] : ["on", `Mortes alimentadas: ${k}. ${k >= 80 ? "Ela sussurra… fale com a Guardiã." : "A lâmina cresce a cada morte."}`] } },
   { id: "crianca", title: "A Criança Perdida", st: (S) => { const s = __Q.get(S, "ck"); return !s ? null : s === 3 ? ["done", "O menino voltou para casa."] : s === 2 ? ["on", "O menino caiu… o fantasma dele vaga pelo Coração da Floresta."] : s === 4 ? ["done", "O menino não sobreviveu… o fantasma dele encontrou paz."] : ["on", "Leve o menino em segurança até o fim da masmorra."] } },
 ];
@@ -124,9 +119,7 @@ function __qDiaryBtn(S) {
       const t = this.total, n = __Q.n(S); let dm = 1, hp = 1;
       if (__Q.get(S, "irm") === 2) dm *= 1.08;
       if (__Q.get(S, "pj") === 3) hp *= 1.12;
-      if (__Q.get(S, "bpBless", -1) === n) dm *= 1.2;
-      if (__Q.get(S, "bpCurse", -1) === n) hp *= .85;
-      if (__Q.get(S, "bp") === 9) t.critChance = (t.critChance ?? 0) + 5;
+      if (__Q.get(S, "bp") === 9) t.critChance = (t.critChance ?? 0) + 5;   // bênção de uma missão antiga (retirada na p216.410): quem já tinha continua com ela
       const mc = __Q.get(S, "mc"); if (mc) dm *= 1 + (mc === 3 ? .4 : mc === 4 ? .1 : Math.min(40, __Q.get(S, "mcK") / 2) / 100);
       if (dm !== 1) { t.damage = Math.max(1, Math.round(t.damage * dm)); t.magicDamage = Math.round((t.magicDamage ?? 0) * dm) }
       if (hp !== 1) t.maxHp = Math.max(1, Math.round(t.maxHp * hp));
@@ -289,71 +282,6 @@ function __qPajeLevel(S) {
     S.game.events.emit("ui:banner", `OBJETO SAGRADO: ${name.toUpperCase()}`, "#9fe0a8");
     __dlg(S, [{ name, text: desc + " (Leve ao pajé no Coração da Floresta.)" }]);
   };
-}
-/* ═════ 3. O Bispo e a Freira ═════ */
-function __qBispoHub(S) {
-  const s = __Q.get(S, "bp"); if (s >= 8) return;
-  const [bx, by] = __Q.hubPos(S, -170, 60), [fx, fy] = __Q.hubPos(S, -235, 72);
-  const B = (t, e = "talk") => __Q.N("bispo", "O BISPO", t, e), Fr = (t, e = "talk") => __Q.N("freira", "A FREIRA", t, e);
-  const bispo = __qNpc(S, "bispo", bx, by, { scale: .62, label: "Falar com o bispo", onTalk: () => {
-    const st = __Q.get(S, "bp");
-    if (st === 0) { __Q.set(S, "bp", 1); __dlg(S, [B("Filho das Profundezas… a fé pode guiar sua lâmina.", "smile"), B("Por uma pequena oferta de 40 moedas, abençoo seu próximo portal. Seus golpes cairão como a ira divina.")], () => offer()); return }
-    offer();
-  } });
-  const offer = () => {
-    const n = __Q.n(S);
-    if (__Q.get(S, "bpBless", -1) === n) { __dlg(S, [B("A bênção já está com você. Vá.", "calm")]); return }
-    __wqAsk(S, ["Pagar 40 de ouro pela bênção", "Agora não"], (k) => {
-      if (k) return;
-      if ((S.stats?.gold ?? 0) < 40) { __dlg(S, [B("A fé não aceita bolsos vazios.", "calm")]); return }
-      S.stats.addGold(-40); __Q.set(S, "bpBless", n); S.stats.recompute(); S.requestSave?.(10);
-      S.game.events.emit("ui:banner", "BÊNÇÃO DO BISPO: +20% DE DANO NO PRÓXIMO PORTAL", "#ffe6a0");
-      __dlg(S, [B("Que a luz caminhe ao seu lado.", "smile")]);
-    });
-  };
-  const freira = __qNpc(S, "freira", fx, fy, { scale: .8, label: "Falar com a freira", onTalk: () => {
-    const st = __Q.get(S, "bp");
-    if (st < 1) { __dlg(S, [Fr("…", "calm")]); return }
-    __dlg(S, [
-      Fr("(sussurrando) Não fale alto. Ele escuta tudo.", "sadness"),
-      Fr("Aquele não é um homem de fé. Vi o olho bordado por dentro do manto dele. O mesmo olho do castelo.", "aggression"),
-      Fr("Cada bênção que ele vende amarra a sua alma a alguém que observa. Em quem você acredita?", "talk"),
-    ], () => __wqAsk(S, ["Acreditar na freira e confrontar o bispo", "Acreditar no bispo"], (k) => {
-      if (k === 1) {
-        __Q.set(S, "bp", 8); __Q.set(S, "bpCurse", __Q.n(S)); S.stats.recompute(); S.requestSave?.(10);
-        __dlg(S, [B("Sábia escolha, filho. Ela vai deixar o templo hoje mesmo.", "smile")], () => {
-          freira && S.tweens.add({ targets: [freira.spr, freira.sh], alpha: 0, duration: 900, onComplete: () => freira.destroy() });
-          S.time.delayedCall(1200, () => { if (!S.scene.isActive()) return; __dlg(S, [B("Hehehe… o Observador agradece a sua confiança.", "aggression")], () => { S.game.events.emit("ui:banner", "MALDIÇÃO: −15% DE VIDA ATÉ O PRÓXIMO SELO", "#e05a4a"); S.tweens.add({ targets: [bispo.spr, bispo.sh], alpha: 0, duration: 900, onComplete: () => bispo.destroy() }) }) });
-        });
-        return;
-      }
-      __dlg(S, [__Q.H(S, "Bispo! Mostre o que está bordado no seu manto."), B("…Menina tola. Então que vejam o olho de verdade!", "aggression")], () => __qBispoFight(S, bispo, freira));
-    }));
-  } });
-}
-function __qBispoFight(S, bispo, freira) {
-  const x = bispo.spr.x, y = bispo.spr.y;
-  try { __FX.tex(S); __FX.impact(S, x, y - 30, "holy", 2.2); __FX.ring(S, x, y, 0xffe6a0, 120, 600, y + 4) } catch (e) {}
-  S.cameraSys?.shake?.(.012, 400);
-  bispo.destroy();
-  if (!Yt.BISPO_CAIDO) {
-    Yt.BISPO_CAIDO = { ...Yt.ABYSS_GUARDIAN, name: "Bispo do Olho", subtitle: "Servo do Observador", texture: "bispo", scale: 1, bodySize: 26, maxHp: 95, contactDamage: 2, speed: 58, xp: 700, gold: { min: 90, max: 160 }, summons: !0, attackCooldownMs: 1500,
-      attacks: { SLAM: { damage: 3, range: 62, width: 74, telegraphMs: 600, recoverMs: 520 }, SHOCKWAVE: { damage: 3, radius: 118, telegraphMs: 800, recoverMs: 650 } },
-      phase2: { hpRatio: .5, speedMult: 1.3, cooldownMult: .62, damageMult: 1.3, radiusMult: 1.3, tint: 0xffd27a },
-      anims: { idle: {}, walk: {}, attack: {}, strike: {}, windup: {}, hurt: {}, death: {}, phase: {} } };
-  }
-  const b = S.spawnBoss("BISPO_CAIDO", x, y, {});
-  try { const hr = [...S.roomManager.byId.values()].find((r) => r.def?.hub); hr && (b.arenaBounds = S.roomManager.arenaBoundsFor(hr)) } catch (e) {}
-  S.game.events.emit("boss:spawned", b.data_.name, b.data_.subtitle);
-  const on = (bb) => {
-    if (bb?.typeKey !== "BISPO_CAIDO") return;
-    S.game.events.off("boss:defeated", on);
-    __Q.set(S, "bp", 9); S.stats.recompute(); S.requestSave?.(10);
-    S.time.delayedCall(1500, () => S.scene.isActive() && __dlg(S, [
-      __Q.N("freira", "A FREIRA", "Você acreditou em mim… obrigada. Que a verdadeira luz guie seus golpes.", "smile"),
-    ], () => { S.game.events.emit("ui:banner", "BÊNÇÃO DA FREIRA: +5% DE CRÍTICO", "#ffe6a0"); freira && S.tweens.add({ targets: [freira.spr, freira.sh], alpha: 0, duration: 1200, onComplete: () => freira.destroy() }) }));
-  };
-  S.game.events.on("boss:defeated", on); S.events.once("shutdown", () => S.game.events.off("boss:defeated", on));
 }
 /* ═════ 4. A Lâmina Faminta ═════ */
 function __qMercHub(S) {
@@ -536,9 +464,9 @@ function __qContract(S) {
     try {
       const L = this.load, op = L.path, D = "assets/pixel-art/npc/"; L.setPath("");
       const sh = (k, f, w, h) => this.textures.exists(k) || L.spritesheet(k, D + f, { frameWidth: w, frameHeight: h });
-      sh("bispo", "bispo.png", 128, 128); sh("freira", "freira.png", 72, 72); sh("menino", "menino.png", 64, 77); sh("paje", "paje.png", 47, 60);
+      sh("menino", "menino.png", 64, 77); sh("paje", "paje.png", 47, 60);
       this.textures.exists("paje-logs") || L.spritesheet("paje-logs", D + "paje-logs.png", { frameWidth: 46, frameHeight: 19 });
-      for (const nm of ["bispo", "freira", "menino", "paje", "elf-1", "elf-2", "elf-3", "peasant-1", "peasant-2", "peasant-3", "peasant-4"]) for (const ex of ["talk", "calm", "smile", "sadness", "aggression", "special"]) this.textures.exists(`${nm}-p-${ex}`) || L.image(`${nm}-p-${ex}`, `${D}${nm}-p-${ex}.png`);
+      for (const nm of ["menino", "paje", "elf-1", "elf-2", "elf-3", "peasant-1", "peasant-2", "peasant-3", "peasant-4"]) for (const ex of ["talk", "calm", "smile", "sadness", "aggression", "special"]) this.textures.exists(`${nm}-p-${ex}`) || L.image(`${nm}-p-${ex}`, `${D}${nm}-p-${ex}.png`);
       L.setPath(op);
     } catch (e) {}
     return r;
@@ -559,7 +487,6 @@ function __qContract(S) {
         if (!S.scene.isActive() || !S.__hubPortals) return;
         const n = __Q.n(S);
         if ((__Q.get(S, "pj") || n >= 2) && __Q.cls(S) === "SHAMAN") __qPajeHub(S);
-        if (n >= 4) __qBispoHub(S);
         if (n >= 5) __qMercHub(S);
         __qKidGhost(S);
       });
@@ -574,8 +501,6 @@ function __qContract(S) {
       if (!__Q.camp(S) || !__HUBD.includes(from)) return r;
       const n = __Q.n(S);
       if (__QBRO[__Q.cls(S)] && !__Q.get(S, "irm") && n >= 3) S.time.delayedCall(400, () => S.scene.isActive() && __qIrmStart(S));
-      if (__Q.get(S, "bpCurse", -1) === n - 1) S.stats.recompute();
-      if (__Q.get(S, "bpBless", -1) === n - 1) S.stats.recompute();
     } catch (e) {}
     return r;
   };
@@ -594,5 +519,5 @@ function __qContract(S) {
   const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments); if (!wired) { wired = !0; this.game.events.on("enemy:died", onKill) } return r };
 }
-window.__dgQ = { Q: __Q, diary: (S) => __qDiary(S), list: __QLIST, paje: __qPajeHub, bispo: __qBispoHub, merc: __qMercHub, ghost: __qKidGhost, kid: __qKidLevel, irm: __qIrmStart, templo: __qTemplo, pjLevel: __qPajeLevel, contract: __qContract, mercGuard: __qMercGuard };
+window.__dgQ = { Q: __Q, diary: (S) => __qDiary(S), list: __QLIST, paje: __qPajeHub, merc: __qMercHub, ghost: __qKidGhost, kid: __qKidLevel, irm: __qIrmStart, templo: __qTemplo, pjLevel: __qPajeLevel, contract: __qContract, mercGuard: __qMercGuard };
 

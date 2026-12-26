@@ -30,8 +30,6 @@ hero_quest_lines = [
     "Quem é o senhor?",
     "O Observador…",
     
-    # quests.js - O Bispo e a Freira
-    "Bispo! Mostre o que está bordado no seu manto.",
     
     # quests.js - A Criança Perdida
     "Fique perto de mim. Vou te tirar daqui.",

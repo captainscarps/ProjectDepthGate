@@ -1,5 +1,5 @@
 /* ══ Conquistas (p216.307) ══
-   24 conquistas (p216.308: + Coração de Pedra e Feito Sob Encomenda; p216.385: + Senhor do Lago Sereno), guardadas no navegador para o jogador inteiro (vale para todos os saves): depthgate:ach.
+   23 conquistas (p216.308: + Coração de Pedra e Feito Sob Encomenda; p216.385: + Senhor do Lago Sereno), guardadas no navegador para o jogador inteiro (vale para todos os saves): depthgate:ach.
    Contadores que somam entre saves (heróis que terminaram a campanha, poções usadas, descidas no Infinito):
    depthgate:ach:st. Os códigos (ACH_…) são os mesmos que serão cadastrados na Steam; quando o jogo rodar no app
    de computador, window.__achSteam(id) é chamado a cada conquista.
@@ -23,7 +23,6 @@ const __ACH = [
   { id: "ACH_KID_ALIVE", g: "q", h: 1, n: ["O Menino Voltou para Casa", "The Boy Came Home"], d: ["Termine a missão do menino perdido com ele vivo.", "Finish the lost boy's quest with him alive."] },
   { id: "ACH_BROKK", g: "q", n: ["O Veio Mais Puro", "The Purest Vein"], d: ["Resgate Brokk nas cavernas.", "Rescue Brokk from the caves."] },
   { id: "ACH_FIRST_BLADE", g: "q", n: ["A Primeira Espada", "The First Blade"], d: ["Resolva o enigma da Primeira Espada.", "Solve the riddle of the First Blade."] },
-  { id: "ACH_NUN", g: "q", h: 1, n: ["Fé na Escuridão", "Faith in the Dark"], d: ["Confie na freira.", "Trust the nun."] },
   { id: "ACH_SHIP", g: "q", n: ["Mar Revolto", "Rough Waters"], d: ["Conclua a missão do navio do Capitão Scarps.", "Complete Captain Scarps' ship quest."] },
   { id: "ACH_RELICS", g: "x", n: ["Guardião de Relíquias", "Keeper of Relics"], d: ["Encontre todos os colecionáveis.", "Find every collectible."] },
   { id: "ACH_PUZZLES", g: "x", n: ["Mente Afiada", "Sharp Mind"], d: ["Resolva todos os quebra-cabeças.", "Solve every puzzle."] },
@@ -82,7 +81,6 @@ function __achQuests(S) {
   done("espada") && __achUnlock("ACH_FIRST_BLADE");
   try { (window.__apzGet?.(S) || {}).s === 3 && __achUnlock("ACH_BROKK") } catch (e) {}
   try { __Q.get(S, "ck") === 3 && __achUnlock("ACH_KID_ALIVE") } catch (e) {}       // o menino voltou para casa vivo
-  try { __Q.get(S, "bp") === 9 && __achUnlock("ACH_NUN") } catch (e) {}            // confiou na freira (o bispo se revelou)
   // todas as missões: as que valem para este herói (Laço dos Irmãos só Samurai/Arqueiro; Último Pajé só a Xamã)
   try { const cls = S.classDef?.id || ""; const L = __QLIST.filter(q => !(q.id === "irmaos" && !(cls === "BERSERKER" || cls === "ARCHER")) && !(q.id === "paje" && cls !== "SHAMAN"));
     L.length && L.every(q => done(q.id)) && __achUnlock("ACH_SIDEQUESTS") } catch (e) {}

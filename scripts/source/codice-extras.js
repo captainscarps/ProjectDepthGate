@@ -6,12 +6,12 @@
   /* ── 1. Heróis extras na seção HERÓIS ── */
   const mkHero = (o) => ({
     id: o.id, extra: true, spriteKey: o.spriteKey,
-    get name() { return o.name }, get subtitle() { return T3(o.sub) }, get era() { return T3(o.era) },
+    get name() { return Array.isArray(o.name) ? T3(o.name) : o.name }, get subtitle() { return T3(o.sub) }, get era() { return T3(o.era) },
     get dimension() { return T3(o.dim) }, get role() { return T3(o.role) }, get weapon() { return T3(o.weapon) },
     get lore() { return T3(o.lore) }, get motivation() { return T3(o.mot) }, get abilities() { return o.ab.map(T3) }
   });
   __CODEX_HEROES.some(h => h.id === "SCARPS") || __CODEX_HEROES.push(mkHero({
-    id: "SCARPS", name: "Capitão Scarps", spriteKey: "mk4b-scarps",
+    id: "SCARPS", name: ["Capitão Scarps", "Captain Scarps"], spriteKey: "mk4b-scarps",
     sub: ["Corsário & Âncora Pesada", "Corsair & Heavy Anchor"],
     era: ["Os mares do Corvo do Mar", "The seas of the Sea Raven"],
     dim: ["Modo Infinito — herói exclusivo", "Endless Mode — exclusive hero"],
@@ -27,14 +27,14 @@
   __CODEX_HEROES.some(h => h.id === "DAN") || __CODEX_HEROES.push(mkHero({
     id: "DAN", name: "Dan", spriteKey: "mk4b-dan",
     sub: ["Mecânico & Inventor", "Mechanic & Inventor"],
-    era: ["Oficinas do Refúgio", "The Refuge workshops"],
+    era: ["Industrial City", "Industrial City"],
     dim: ["Modo Infinito — herói exclusivo", "Endless Mode — exclusive hero"],
     role: ["Construtor: torretas, constructo & exoesqueleto", "Builder: turrets, construct & exoskeleton"],
     weapon: ["Chave inglesa, bombas, metralhadora de torreta & Vapor", "Wrench, bombs, turret gatling & Steam"],
     lore: ["Se quebrou, ele conserta. Se não quebrou, ele melhora. Dan não luta sozinho: monta torretas no meio do combate, ergue um constructo de aço e, no auge, veste um exoesqueleto a vapor. A sucata que move tudo isso vem de desmontar equipamentos.",
       "If it broke, he fixes it. If it didn't, he improves it. Dan never fights alone: he builds turrets mid-fight, raises a steel construct and, at his peak, climbs into a steam exoskeleton. The scrap that fuels it all comes from dismantling gear.",
       "Si se rompió, lo arregla. Si no, lo mejora. Dan nunca lucha solo: monta torretas en pleno combate, levanta un constructo de acero y, en su apogeo, se enfunda un exoesqueleto de vapor. La chatarra que lo mueve todo sale de desmontar equipo."],
-    mot: ["Liberado ao trazer Brokk de volta vivo das Cavernas de Dorf, na campanha.", "Unlocked by bringing Brokk back alive from the Dorf Caves in the campaign."],
+    mot: ["Salvar a cidade onde nasceu. Quem vence o Golem de Ferro ao lado dele na Industrial City o leva para o Modo Infinito.", "To save the city where he was born. Those who beat the Iron Golem beside him in Industrial City take him into Endless Mode."],
     ab: [["Chave Certeira: golpe pesado de chave inglesa em arco.", "Sure Wrench: a heavy wrench swing in an arc."],
       ["Torreta Gatling: instala uma torreta de tiro rápido (gasta sucata).", "Gatling Turret: sets up a rapid-fire turret (costs scrap)."],
       ["Constructo: ergue um autômato de aço que luta ao seu lado (gasta sucata).", "Construct: raises a steel automaton to fight beside you (costs scrap)."]]
@@ -42,12 +42,12 @@
 
   /* ── 2. Aba EXTRAS: NPCs ── */
   const NPC = [
-    { id: "ferreiro", n: ["O Ferreiro", "The Blacksmith"], r: ["Mestre da forja do Refúgio", "Forge master of the Refuge"],
+    { id: "ferreiro", n: ["Rafael, o Ferreiro", "Rafael the Blacksmith"], r: ["Mestre da forja do Refúgio, filho do Farias", "Forge master of the Refuge, son of Farias"],
       w: ["Forja do Refúgio", "The Refuge forge"], q: ["—", "—"],
       l: ["Quem bate o martelo na forja do Refúgio. Conserta e melhora o equipamento de quem volta das profundezas e formou o aprendiz Brokk.", "The one swinging the hammer at the Refuge forge. He mends and improves the gear of those who return from the depths, and he trained the apprentice Brokk."] },
     { id: "aprendiz", n: ["Brokk", "Brokk"], r: ["Aprendiz do ferreiro", "The blacksmith's apprentice"],
-      w: ["Perdido nas Cavernas de Dorf", "Lost in the Dorf Caves"], q: ["Resgate de Brokk — recompensa: Martelo Rúnico de Brokk, e libera o herói Dan", "Rescue Brokk — reward: Brokk's Runic Hammer, and unlocks the hero Dan"],
-      l: ["O aprendiz do ferreiro sumiu nas cavernas de Dorf atrás de minério. Quem o traz de volta vivo ganha o martelo dele, e abre a porta para um mecânico novo no Modo Infinito.", "The smith's apprentice vanished into the Dorf caves chasing ore. Whoever brings him back alive earns his hammer, and opens the door to a new mechanic in Endless Mode."] },
+      w: ["Perdido nas Cavernas de Dorf", "Lost in the Dorf Caves"], q: ["Resgate de Brokk — recompensa: Martelo Rúnico de Brokk", "Rescue Brokk — reward: Brokk's Runic Hammer"],
+      l: ["O aprendiz do ferreiro sumiu nas cavernas de Dorf atrás de minério. Quem o traz de volta vivo ganha o martelo dele e a gratidão do mestre.", "The smith's apprentice vanished into the Dorf caves chasing ore. Whoever brings him back alive earns his hammer, and his master's gratitude."] },
     { id: "herborista", n: ["Sarah", "Sarah"], r: ["Herborista do Refúgio", "Herbalist of the Refuge"],
       w: ["Refúgio", "The Refuge"], q: ["—", "—"],
       l: ["Cuida das ervas e dos feridos do Refúgio. Reconhece uma folha pelo cheiro e uma ferida pelo olhar.", "Tends the herbs and the wounded of the Refuge. She knows a leaf by its smell and a wound by a glance."] },
@@ -57,9 +57,9 @@
     { id: "maria", n: ["Maria", "Maria"], r: ["Garçonete da taverna", "Tavern waitress"],
       w: ["Taverna do Refúgio", "The Refuge tavern"], q: ["—", "—"],
       l: ["Corre entre as mesas da taverna com a bandeja cheia e os ouvidos abertos. Sabe de tudo o que se fala no Refúgio.", "She darts between tavern tables with a full tray and open ears. She knows everything said in the Refuge."] },
-    { id: "gaspar", n: ["Gaspar", "Gaspar"], r: ["Antigo sócio de Farias", "Farias's former partner"],
-      w: ["Refúgio", "The Refuge"], q: ["A Primeira Espada", "The First Sword"],
-      l: ["Lutou ao lado de Farias nos tempos de mercenário. Os dois se separaram, e nenhum dos dois conta direito por quê.", "He fought beside Farias in the mercenary days. The two parted ways, and neither tells quite why."] },
+    { id: "gaspar", n: ["Gaspar", "Gaspar"], r: ["Antigo parceiro do Farias", "Farias's former partner"],
+      w: ["Lago Congelado, na Cidadela Glacial", "The Frozen Lake, in the Glacial Citadel"], q: ["A Primeira Espada", "The First Sword"],
+      l: ["Lutou ao lado do Farias nos tempos de mercenário e ficou para trás numa descida que deu errado. Guarda a espada que o ferreiro forjou quando menino, à espera de quem a venha buscar.", "He fought beside Farias in the mercenary days and was left behind in a descent that went wrong. He keeps the sword the blacksmith forged as a boy, waiting for someone to come for it."] },
     { id: "olivia", n: ["Olivia", "Olivia"], r: ["A menina da forja", "The girl at the forge"],
       w: ["Ao redor da forja", "Around the forge"], q: ["—", "—"],
       l: ["Brinca em volta da forja com Mussarela, o cachorro branco, e Fumaça, a gata cinzenta. Ri alto até quando o Refúgio está em silêncio.", "She plays around the forge with Mussarela, the white dog, and Fumaça, the grey cat. She laughs out loud even when the Refuge is silent."] },
@@ -72,15 +72,18 @@
     { id: "paje", n: ["O Pajé", "The Shaman"], r: ["O Último Xamã", "The Last Shaman"],
       w: ["Refúgio", "The Refuge"], q: ["Três objetos sagrados espalhados nas masmorras", "Three sacred objects scattered through the dungeons"],
       l: ["Último guardião de um povo antigo. Pede que lhe tragam os três objetos sagrados perdidos nas masmorras, antes que o ritual se apague para sempre.", "The last keeper of an ancient people. He asks for the three sacred objects lost in the dungeons, before the ritual is forgotten for good."] },
-    { id: "bispo", n: ["O Bispo", "The Bishop"], r: ["Autoridade da capela", "Chapel authority"],
-      w: ["Refúgio", "The Refuge"], q: ["Em quem confiar: o Bispo ou a Freira", "Whom to trust: the Bishop or the Nun"],
-      l: ["Fala com voz mansa e olhar que mede. Diz que a fé do Refúgio passa por ele, e pede que você acredite nisso.", "He speaks softly, with a measuring gaze. He says the faith of the Refuge runs through him, and asks you to believe it."] },
-    { id: "freira", n: ["A Freira", "The Nun"], r: ["Servidora da capela", "Chapel servant"],
-      w: ["Refúgio", "The Refuge"], q: ["Em quem confiar — quem confia nela recebe a bênção: +5% de crítico", "Whom to trust — those who trust her get her blessing: +5% crit"],
-      l: ["Cuida da capela em silêncio e desconfia do Bispo. Quem ficar do lado dela leva uma bênção que afia a mira.", "She tends the chapel in silence and distrusts the Bishop. Those who side with her carry a blessing that sharpens their aim."] },
     { id: "menino", n: ["O Menino", "The Boy"], r: ["A criança perdida", "The lost child"],
       w: ["Perdido nas masmorras", "Lost in the dungeons"], q: ["Escolta: leve o menino em segurança", "Escort: bring the boy safely out"],
-      l: ["Se perdeu longe de casa e não sabe voltar. Quem o escolta tem de protegê-lo: se ele cair, volta como um fantasma.", "He wandered far from home and cannot find the way back. Whoever escorts him must protect him: if he falls, he returns as a ghost."] }
+      l: ["Se perdeu longe de casa e não sabe voltar. Quem o escolta tem de protegê-lo: se ele cair, volta como um fantasma.", "He wandered far from home and cannot find the way back. Whoever escorts him must protect him: if he falls, he returns as a ghost."] },
+    { id: "ziel", n: ["Ziel", "Ziel"], r: ["Fazendeiro", "Farmer"],
+      w: ["Fazenda do Ziel, depois do lago", "Ziel's Farm, past the lake"], q: ["Cuida dos pets que procuram um dono", "Looks after the pets that need an owner"],
+      l: ["Planta, colhe e conversa com os bichos como se fossem vizinhos. Nas placas dos cercados ele deixa escolher um companheiro de viagem, desde que o bicho concorde.", "He plants, harvests and talks to the animals as if they were neighbours. The signs on the pens let you choose a travelling companion, as long as the animal agrees."] },
+    { id: "esposa", n: ["Dona Yonne", "Dona Yonne"], r: ["Esposa do Ziel", "Ziel's wife"],
+      w: ["Na porta de casa, na fazenda", "At the farmhouse door"], q: ["—", "—"],
+      l: ["Manda na casa, na horta e, quando preciso, no Ziel. Ninguém passa pela porta dela sem ouvir um conselho.", "She runs the house, the garden and, when needed, Ziel himself. No one passes her door without hearing some advice."] },
+    { id: "dan", img: "assets/pixel-art/heroes-p/dan-p-calm.png", n: ["Dan", "Dan"], r: ["Engenheiro da Industrial City", "Engineer from Industrial City"],
+      w: ["Coração da Floresta, em frente ao portal do Jardim Escondido", "Heart of the Forest, in front of the Hidden Garden portal"], q: ["O Engenheiro da Industrial City — recompensa: libera o herói Dan no Modo Infinito", "The Engineer of Industrial City — reward: unlocks the hero Dan in Endless Mode"],
+      l: ["Atravessou o portal para pedir ajuda e ficou esperando na frente dele. Conhece cada rua da cidade e luta ao lado de quem topar voltar.", "He crossed the portal to ask for help and stayed waiting in front of it. He knows every street of the city and fights beside whoever agrees to go back."] }
   ];
   const NSP = Math.ceil(NPC.length / 2);
   const TABCOL = 0x6a4a8a;
@@ -141,7 +144,7 @@
       this.__exLoad ||= {};
       if (!this.__exLoad[id]) {
         this.__exLoad[id] = 1;
-        this.load.image(key, `assets/pixel-art/npc/${id}-p-calm.png`);
+        this.load.image(key, NPC.find(q => q.id === id)?.img || `assets/pixel-art/npc/${id}-p-calm.png`);
         this.load.once("complete", () => { if (this.sys?.isActive?.() && this.spread >= this.EXTRAS_START) this.render() });
         this.load.start();
       }

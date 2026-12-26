@@ -1,10 +1,10 @@
 /* ══ p216.244: NPCs no mesmo tamanho dos heróis ══════════════════════════════════════════════════════════════════════════
-   Cada NPC de missão tinha uma escala chutada para o tamanho da folha dele, e as folhas têm molduras diferentes (o Bispo
-   ocupa pouco do quadro de 128 px, a Freira quase todo o de 72 px…): uns ficavam bem maiores que o herói e a Guardiã.
+   Cada NPC de missão tinha uma escala chutada para o tamanho da folha dele, e as folhas têm molduras diferentes
+   (umas ocupam pouco do quadro, outras quase todo): uns ficavam bem maiores que o herói e a Guardiã.
    Agora a escala sai da altura VISÍVEL do desenho (pixels opacos do 1º quadro): adultos ≈ 46 px (altura da Guardiã e
-   do herói), criança ≈ 34 px. Vale para todos os NPCs criados por __qNpc (Bispo, Freira, Menino, Carcereiro, Gaspar,
+   do herói), criança ≈ 34 px. Vale para todos os NPCs criados por __qNpc (Menino, Carcereiro, Gaspar,
    Alline…) e para os moradores do Refúgio. */
-const __NPC_H = { bispo: 47, freira: 45, menino: 34, carcereiro: 47, gaspar: 46, alline: 44, paje: 46, ziel: 47, esposa: 44.5 };
+const __NPC_H = { menino: 34, carcereiro: 47, gaspar: 46, alline: 44, paje: 46, ziel: 47, esposa: 44.5 };
 const __npcVis = {};
 function __npcVisH(scene, key, fr = 0) {
   if (__npcVis[key] != null) return __npcVis[key];
@@ -41,7 +41,7 @@ window.__npcH = __npcVisH; window.__ECOT = (S, r) => __echo(S, r);
    Vendedor da barraca ficava menor (24 px). Agora a altura visível de cada adulto = 28 px (um tico abaixo do herói, como
    nas fases); crianças e bichos continuam como estão. Confere a cada 0,5 s porque alguns entram depois (Scarps, moradores). */
 const __HUB_ADULT_H = 28;
-const __hubAdult = k => /^(ferreiro|farias|maria|alline|nv-scarps|merchant-npc|elf-1|herborista|ivone|gaspar|paje|bispo|freira|carcereiro)$/.test(k) ||
+const __hubAdult = k => /^(ferreiro|farias|maria|alline|nv-scarps|merchant-npc|elf-1|herborista|ivone|gaspar|paje|carcereiro)$/.test(k) ||
   (/^vkv-/.test(k) && !/menino|menina|crian|kid|child/.test(k));
 /* p216.395 — crianças: a Olivia estava na lista dos adultos (28 px, a altura do herói). Criança = 2/3 do herói, dentro e fora da forja. */
 const __HUB_KID_H = 19.5, __hubKid = k => k === "olivia" || /^vkv-.*(menino|menina|crian|kid|child)/.test(k);

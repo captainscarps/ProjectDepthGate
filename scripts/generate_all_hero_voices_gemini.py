@@ -142,7 +142,6 @@ HERO_LINES = [
     ("26838783", "Avô? O senhor é… um dos pajés do igapó?", "Grandfather? Are you… one of the shamans of the igapó?", "Puck", "com respeito e assombro espiritual", "with deep spiritual respect and wonder"),
     ("8660d473", "Quem é o senhor?", "Who are you, sir?", "Puck", "com tom respeitoso e curioso", "with polite inquiry"),
     ("b88eb3cb", "O Observador…", "The Beholder…", "Fenrir", "com sussurro temeroso e sombrio", "with an ominous and hushed whisper"),
-    ("89a9e18e", "Bispo! Mostre o que está bordado no seu manto.", "Bishop! Show what is embroidered on your mantle.", "Fenrir", "com autoridade e confronto imponente", "with stern authority and demand"),
     ("458b00a2", "Fique perto de mim. Vou te tirar daqui.", "Stay close to me. I will get you out of here.", "Fenrir", "com tom protetor, firme e acolhedor", "with a protective and reassuring tone"),
     ("951675a6", "Me perdoe. Eu não fui rápido o bastante.", "Forgive me. I was not fast enough.", "Fenrir", "com dor, remorso e pesar profundo", "with deep sorrow and remorse"),
     ("5b30a0d1", "Uma senhora… na Floresta da Cripta. Ela me deu uma fruta e insistiu que eu comesse.", "An old lady… in the Crypt Forest. She gave me a fruit and insisted that I eat it.", "Puck", "com tom reflexivo e desconfiado", "with suspicious recollection"),

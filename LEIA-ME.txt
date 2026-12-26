@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.409 · cache ded-web-v6.53.5-direcoes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.410 · cache ded-web-v6.54.0-livros)
+
+P216.410 — Bispo e Freira fora do jogo; Códice e Bestiário em dia
+- Saíram: a missão "O Bispo e a Freira", o chefe Bispo do Olho (floresta, Coliseu e Horda), a Freira do Refúgio, a conquista ACH_NUN (agora 23), as páginas do Códice, artes e falas. Quem já tinha ganho a bênção (+5% de crítico) continua com ela; os efeitos temporários do Bispo acabam.
+- Bestiário (scripts/source/livros-dados.js): + Cérbero da Podridão, Bruxa das Sepulturas, Gaspar, Espírito da Lâmina e Ceifador da Morte; Golem de Lava como elite; "onde encontrar" revisto; livro inteiro em inglês.
+- Códice: 8 regiões novas (A Maré, Templo dos Irmãos, Mansão, Cavernas Dorf, Corvo do Mar, Industrial City, Coliseu, Morada do Descanso), chefes e inimigos corrigidos nas 13 antigas, + Ziel, Dona Yonne e Dan nos moradores. Ilustrações: scripts/gerar_mapas_codice.py.
 
 P216.409 — Passo completo da Xamã ao subir
 - __HDIRS.shaman (8 quadros na linha 1) aplicado no pacote. hero-dirs.js NÃO entra pelo patch_book_ui.py: mudou lá, troque também o bloco
@@ -692,7 +697,7 @@ P216.307 — CONQUISTAS
   (soma entre saves) · ACH_ALL_HEROES A Companhia Completa.
   Missões: ACH_SIDEQUESTS Nenhuma Ponta Solta (todas as do Diário que valem para o herói) · ACH_CATS Patas a Salvo ·
   ACH_KID_ALIVE O Menino Voltou para Casa (oculta, ck=3) · ACH_BROKK O Veio Mais Puro · ACH_FIRST_BLADE A Primeira
-  Espada · ACH_NUN Fé na Escuridão (oculta, bp=9) · ACH_SHIP Mar Revolto (navio do Capitão Scarps).
+  Espada · ACH_SHIP Mar Revolto (navio do Capitão Scarps).
   Coleção: ACH_RELICS Guardião de Relíquias · ACH_PUZZLES Mente Afiada (Relicário aberto nas 8 fases + Cidadela
   Glacial) · ACH_FISH Mestre Pescador · ACH_POTIONS Provador de Alquimia (comum, Vida Plus, Invulnerabilidade, Fúria,
   Arcana). Herói: ACH_LEVEL15 Veterano · ACH_LEGENDARY Lenda Encarnada (todos os espaços com lendário/relíquia/único;

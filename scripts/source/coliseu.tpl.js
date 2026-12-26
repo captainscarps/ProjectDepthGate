@@ -22,7 +22,6 @@ function __clDefs(S) {
   try { __wqDefs() } catch (e) {} try { __nvSerDefs() } catch (e) {} try { __dgDefs() } catch (e) {} try { window.__boiDefs?.() } catch (e) {}
   const A = { idle: {}, walk: {}, attack: {}, strike: {}, windup: {}, hurt: {}, death: {}, phase: {} };
   if (!Yt.GASPAR_CORVO) Yt.GASPAR_CORVO = { ...Yt.ABYSS_GUARDIAN, name: "Gaspar, o Corvo", subtitle: "O Contrato Inacabado", texture: "gaspar", scale: .44, bodySize: 20, maxHp: 115, contactDamage: 2, speed: 62, xp: 750, gold: { min: 90, max: 170 }, attackCooldownMs: 1400, attacks: { SLAM: { damage: 3, range: 66, width: 78, telegraphMs: 560, recoverMs: 480 }, SHOCKWAVE: { damage: 3, radius: 112, telegraphMs: 760, recoverMs: 620 } }, phase2: { hpRatio: .5, speedMult: 1.3, cooldownMult: .65, damageMult: 1.25, radiusMult: 1.25, tint: 0x9fdcff }, anims: A };
-  if (!Yt.BISPO_CAIDO) Yt.BISPO_CAIDO = { ...Yt.ABYSS_GUARDIAN, name: "Bispo do Olho", subtitle: "Servo do Observador", texture: "bispo", scale: 1, bodySize: 26, maxHp: 95, contactDamage: 2, speed: 58, xp: 700, gold: { min: 90, max: 160 }, summons: !0, attackCooldownMs: 1500, attacks: { SLAM: { damage: 3, range: 62, width: 74, telegraphMs: 600, recoverMs: 520 }, SHOCKWAVE: { damage: 3, radius: 118, telegraphMs: 800, recoverMs: 650 } }, phase2: { hpRatio: .5, speedMult: 1.3, cooldownMult: .62, damageMult: 1.3, radiusMult: 1.3, tint: 0xffd27a }, anims: A };
   if (!Yt.ESPIRITO_LAMINA && Yt.REAPER) Yt.ESPIRITO_LAMINA = { ...Yt.REAPER, name: "Espírito da Lâmina", subtitle: "A Fome", maxHp: 85, xp: 600 };
 }
 const __clKills = () => { try { return __bkKills() } catch (e) { return {} } };
@@ -77,7 +76,7 @@ function __clBack(S) {
   try { const D = this.scene.settings.data || {}, lv = D.levelId ?? D.restore?.campaign?.levelId, L = this.load, T = this.textures, P = "assets/pixel-art/coliseu/"; if (D.endless) return r;
     if (lv === "forest" || lv === "coliseu") T.exists("col-ret") || L.spritesheet("col-ret", P + "retratos.png", { frameWidth: 96, frameHeight: 96 });
     if (lv === "coliseu") { T.exists("col-arena") || L.image("col-arena", P + "arena.png"); T.exists("col-pl") || L.spritesheet("col-pl", P + "plateia.png", { frameWidth: 64, frameHeight: 64 }); T.exists("col-trono") || L.image("col-trono", P + "trono.png");
-      for (const n of ["gaspar", "bispo"]) T.exists(n) || L.spritesheet(n, "assets/pixel-art/npc/" + n + ".png", { frameWidth: 128, frameHeight: 128 }) } } catch (e) {}
+      for (const n of ["gaspar"]) T.exists(n) || L.spritesheet(n, "assets/pixel-art/npc/" + n + ".png", { frameWidth: 128, frameHeight: 128 }) } } catch (e) {}
   return r } }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments);
   try { if (this.levelId === "coliseu") __clArena(this); else if (this.levelId === "forest" && this.__cb && this.__lg) __clCabin(this) } catch (e) { console.warn("[coliseu]", e) } return r } }
@@ -126,7 +125,7 @@ function __clArena(S) {
   /* cair não é morrer */
   P.die = () => { if (Z.state === "caiu" || Z.hd?.st === "fim") return; P.hp = 1; P.invuln = 30; Z.hd ? Z.hd.die() : lose() };
   /* ── a luta ── */
-  const load = (key, cb) => { const d = Yt[key], tx = [d.texture]; if (key === "SATYR_SISTERS") tx.push(Yt.SATYR_SISTER_1?.texture, Yt.SATYR_SISTER_2?.texture); if (key === "WITCH_CRONE") try { __wqTex(S) } catch (e) {} if (key === "GASPAR_CORVO") try { __feAnims(S) } catch (e) {} if (key === "BISPO_CAIDO") try { __qAnims(S) } catch (e) {}
+  const load = (key, cb) => { const d = Yt[key], tx = [d.texture]; if (key === "SATYR_SISTERS") tx.push(Yt.SATYR_SISTER_1?.texture, Yt.SATYR_SISTER_2?.texture); if (key === "WITCH_CRONE") try { __wqTex(S) } catch (e) {} if (key === "GASPAR_CORVO") try { __feAnims(S) } catch (e) {}
     const miss = tx.filter(t => t && !S.textures.exists(t)); if (!miss.length) return cb(); let c = 0; const go = () => { if (c) return; c = 1; S.scene.isActive() && S.time.delayedCall(60, cb) };
     const n = __bossNeed(S, miss); if (!n) return go(); S.load.once("complete", go); S.time.delayedCall(12e3, go); S.load.isLoading() || S.load.start() };
   const lights = () => { const L = S.lighting; if (!L?.lights) return; L.lights = L.lights.filter(q => { if (!(q.follow instanceof hh)) return !0; q.glow?.destroy(); return !1 }) };   // a luz que segue o chefe estoura as cores num lugar já claro

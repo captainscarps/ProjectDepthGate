@@ -132,7 +132,7 @@ function __hdRun(S, Z, K) {
     /* desce para não cobrir INVENTÁRIO e PAUSA (toque) nem a barra do chefe */
     let y = 12; try { const U = S.scene.get("UI"), T = U.touchControls; if (T?.visible) for (const q of [T.startBtn?.text, T.selectBtn?.text]) if (q?.visible) { const r = q.getBounds(); r.y < 80 && r.right > _ / 2 - 96 && (y = Math.max(y, r.bottom + 14)) } const B = U.bossBar; if (B?.visible) y = Math.max(y, B.subtitle ? 64 : 54) } catch (e) {} Math.abs(H.hud.y - y) > .5 && H.hud.setY(H.hud.y + (y - H.hud.y) * .3) };
   /* ── chefes: de 2 a 4 hordas sorteadas (da 3ª em diante) trazem um chefe sorteado, sem repetir. Os da história só depois de derrotados ── */
-  const pool = __CL.ret.filter(k => Yt[k] && !/^(GUARDIAN_FALLEN|SATYR_SISTERS)$/.test(k) && (!/^(CASTLE_LORD|CTHULHU|GASPAR_CORVO|BISPO_CAIDO|ESPIRITO_LAMINA|WITCH_CRONE|SEREIA_[AB]|CERBERUS_ROT)$/.test(k) || __clBeat(S, k))).sort(() => Math.random() - .5);
+  const pool = __CL.ret.filter(k => Yt[k] && !/^(GUARDIAN_FALLEN|SATYR_SISTERS)$/.test(k) && (!/^(CASTLE_LORD|CTHULHU|GASPAR_CORVO|ESPIRITO_LAMINA|WITCH_CRONE|SEREIA_[AB]|CERBERUS_ROT)$/.test(k) || __clBeat(S, k))).sort(() => Math.random() - .5);
   H.boss = {}; H.rdy = {}; H.bk = 0; [3, 4, 5, 6, 7, 8, 9, 10].sort(() => Math.random() - .5).slice(0, 2 + (Math.random() * 3 | 0)).forEach((n, i) => { pool[i] && (H.boss[n] = pool[i]) });
   const prep = n => { const k = H.boss[n]; k && !H.rdy[k] && K.load(k, () => { H.rdy[k] = 1 }) };
   const bossIn = () => { const k = H.boss[H.n], d = Yt[k]; if (!S.textures.exists(d.texture)) return; const n0 = H.n - 1, L = K.bossAt(k), b = L[0]; if (!b) return;

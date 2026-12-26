@@ -5,7 +5,7 @@
      (E / A / toque). Peixe vale ouro na campanha e fragmentos no modo infinito; 5 por visita.
    • O Refúgio cresce com a campanha (regiões seladas): bandeirolas na praça (1+), lanternas de papel (3+),
      estátua da Guardiã (5+), estandartes dourados no fim. E quem você ajudou nas missões vem morar aqui:
-     o Pajé senta na fogueira, a Freira cuida do santuário, o menino brinca perto do Canto dos Pets e o Durgan
+     o Pajé senta na fogueira, o menino brinca perto do Canto dos Pets e o Durgan
      fica de olho na forja.
    • Dia e noite pelo relógio do aparelho (amanhecer, dia, entardecer, noite) e, às vezes, chuva fina. */
 {
@@ -277,9 +277,6 @@ function __rfResidents(H) {
   if (q("pj") === 3) add("paje", "paje-sit", C[0] - 30, C[1] + 22, .5, [
     L3("O fogo daqui é manso. Lembra o igapó antes da sombra.", "The fire here is gentle. It reminds me of the igapó before the shadow.", "El fuego aquí es manso. Recuerda al igapó antes de la sombra."),
     L3("Senta, curumim. Uma história curta antes da próxima viagem.", "Sit, young one. A short story before your next journey.", "Siéntate, pequeño. Una historia corta antes del próximo viaje.")], { name: L3("PAJÉ", "SHAMAN ELDER", "CHAMÁN"), h: 40 });
-  if (q("bp") === 9) add("freira", "freira-idle", 792, 300, .55, [
-    L3("Eu acendo uma vela no santuário para cada herói que volta.", "I light a candle at the shrine for every hero who returns.", "Enciendo una vela en el santuario por cada héroe que vuelve."),
-    L3("O olho bordado no manto… nunca mais. Aqui só há luz.", "The eye stitched on the robe… never again. Here there is only light.", "El ojo bordado en el manto… nunca más. Aquí solo hay luz.")], { name: L3("IRMÃ", "SISTER", "HERMANA"), flip: !0 });
   if (q("ck") === 3 && H.textures.exists("menino")) {
     const kid = add("menino", "menino-idle", 244, 562, .36, [
       L3("O Caramelo deixa eu fazer carinho! O lobo ainda não…", "Caramelo lets me pet him! The wolf, not yet…", "¡Caramelo me deja acariciarlo! El lobo, todavía no…"),

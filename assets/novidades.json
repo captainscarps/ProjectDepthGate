@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.410",
+   "data": "26/12/2026",
+   "titulo": "Códice e Bestiário em dia",
+   "linhas": [
+    "O Bispo e a Freira deixaram o jogo, junto com a missão e a conquista deles. Quem já tinha a bênção da Freira continua com os +5% de crítico.",
+    "Códice com oito regiões novas, cada uma com ilustração própria: A Maré, Templo dos Irmãos, Mansão Abandonada, Cavernas da Montanha Dorf, Corvo do Mar, Industrial City, Coliseu da Guardiã e Morada do Descanso.",
+    "As regiões antigas agora mostram os chefes e inimigos que você realmente encontra nelas.",
+    "Ziel, Dona Yonne e Dan ganharam página entre os moradores.",
+    "Bestiário com cinco chefes que faltavam: Cérbero da Podridão, Bruxa das Sepulturas, Gaspar, Espírito da Lâmina e Ceifador da Morte.",
+    "O Bestiário inteiro agora também aparece em inglês."
+   ]
+  },
+  {
    "v": "p216.409",
    "data": "26/12/2026",
    "titulo": "Passo da Xamã",

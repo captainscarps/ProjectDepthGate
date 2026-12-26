@@ -23,8 +23,8 @@ FILES = [
 TAG_NPC = "/*__NEW_NPCS_REGISTRY__*/"
 
 # 1. Preload patch
-PRELOAD_OLD_ANCHOR = 'for (const nm of ["bispo", "freira", "menino", "paje"])'
-PRELOAD_NEW_REPLACEMENT = 'for (const nm of ["bispo", "freira", "menino", "paje", "elf-1", "elf-2", "elf-3", "peasant-1", "peasant-2", "peasant-3", "peasant-4"])'
+PRELOAD_OLD_ANCHOR = 'for (const nm of ["menino", "paje"])'
+PRELOAD_NEW_REPLACEMENT = 'for (const nm of ["menino", "paje", "elf-1", "elf-2", "elf-3", "peasant-1", "peasant-2", "peasant-3", "peasant-4"])'
 
 SHEETS_PRELOAD_ANCHOR = 'sh("paje", "paje.png", 47, 60);'
 SHEETS_PRELOAD_INJECTION = (
@@ -58,7 +58,7 @@ ANIMS_INJECTION = (
 
 HELPER_INJECTION = (
     TAG_NPC
-    + 'window.__AVAILABLE_NPCS=["bispo","freira","menino","paje","elf-1","elf-2","elf-3","peasant-1","peasant-2","peasant-3","peasant-4"];'
+    + 'window.__AVAILABLE_NPCS=["menino","paje","elf-1","elf-2","elf-3","peasant-1","peasant-2","peasant-3","peasant-4"];'
     + 'window.__spawnNpc=function(S,key,x,y,o){return __qNpc(S,key,x,y,o)};'
     + TAG_NPC
 )
