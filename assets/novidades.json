@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.406",
+   "data": "25/12/2026",
+   "titulo": "O Dan anda em todas as direções",
+   "linhas": [
+    "Na missão da Industrial City, o Dan agora se move de frente, de costas, de lado e nas diagonais, andando e correndo, e se vira para você quando conversa.",
+    "Ele bate com a chave inglesa e, a cada três golpes, dá uma martelada pesada no chão.",
+    "Ao seguir você, ele contorna bancos e muros em vez de ficar preso neles."
+   ]
+  },
+  {
    "v": "p216.405",
    "data": "25/12/2026",
    "titulo": "O Dan espera por você",

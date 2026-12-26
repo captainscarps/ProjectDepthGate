@@ -25,29 +25,42 @@ function __navGrade(S) { const D = S.dungeon, W = D.cols * 2, H = D.rows * 2, B 
 /* ── o Dan em cena: corpo, sombra pela silhueta, luta e guia ── */
 function __danNasce(S, x, y, pronto) {
   const cria = () => { if (!S.sys?.isActive?.() || S.__danN) return; try { __hiAnims(S, "mk4b-dan", "dan") } catch (e) {}
-    const A = S.anims, T = "mk4b-dan", mk = (k, f, r, rp) => A.exists(k) || A.create({ key: k, frames: f.map(frame => ({ key: T, frame })), frameRate: r, repeat: rp }); mk("dan-golpe", [18, 19, 20, 21, 22], 13, 0); mk("dan-preso", [27, 28], 3, -1); mk("dan-conserta", [31, 32, 33, 32], 6, -1);
+    const A = S.anims, T = "mk4b-dan", mk = (k, f, r, rp) => A.exists(k) || A.create({ key: k, frames: f.map(frame => ({ key: T, frame })), frameRate: r, repeat: rp }); mk("dan-preso", [27, 28], 3, -1);
+    const K = "mk4b-dan-t0-sk", mg = (k, f, r, rp) => A.exists(k) || A.create({ key: k, frames: f.map(frame => S.textures.exists(K) ? { key: K, frame } : { key: T, frame: frame < 8 ? 18 + Math.min(4, frame) : 31 + Math.min(2, frame - 8) }), frameRate: r, repeat: rp }); mg("dan-golpe", [0, 1, 2, 3, 4, 5], 15, 0); mg("dan-pesado", [1, 8, 9, 10, 11, 12, 13], 15, 0); mg("dan-conserta", [8, 9, 10, 11, 12, 11, 10, 11, 12], 8, -1);
     const sc = .488, s = S.add.sprite(x, y, T, 0).setOrigin(.5, 118 / 128).setScale(sc).setDepth(y), sh = S.add.sprite(x, y, T, 0).setOrigin(.5, 118 / 128).setScale(sc, -sc * .42).setTint(0x000000).setAlpha(.3).setAngle(-9).setDepth(1);
     const N = S.__danN = { s, sh, nav: __navGrade(S), alvo: null, campo: null, modo: "espera", cd: 0, v: 0, x, y, mira: null };
     const z = N.z = S.add.zone(x, y, 40, 40); z.interactLabel = null; z.hintUp = 66; z.interact = () => { if (!S.uiOpen && !S.player?.dead) N.conversa?.() }; S.dungeon.objects.push(z);
-    N.toca = k => { const q = k.startsWith("dan-") ? k : "mk4b-dan-" + k; s.anims.currentAnim?.key !== q && A.exists(q) && s.play(q) }; N.toca("idle");
+    N.toca = k => { const q = k.startsWith("dan-") ? k : "mk4b-dan-" + k; N.hd = null; s.anims.timeScale = 1; (s.anims.currentAnim?.key !== q || !s.anims.isPlaying) && A.exists(q) && s.play(q) }; N.toca("idle");
+    N.olha = (px, py) => { const t = S.time.now; if (t > (N.olhaT || 0)) { N.olhaT = t + 220; N.rumo = __danRumo(N.rumo, px - N.x, py - N.y) } __danPara(N) };
     N.vai = (gx, gy, ao) => { N.campo = N.nav.campo(gx, gy); N.alvo = N.campo ? { x: N.campo.x, y: N.campo.y, ao } : null; N.modo = "guia"; N.chegou = 0 };
     N.poe = (px, py) => { const q = N.nav.perto(px, py, 8) || [px, py]; N.x = q[0]; N.y = q[1]; s.setPosition(N.x, N.y) };
     N.some = () => { S.events.off("update", U); for (const q of [s, sh, z]) q.destroy(); N.mira?.destroy(); const i = S.dungeon?.objects?.indexOf(z) ?? -1; i >= 0 && S.dungeon.objects.splice(i, 1); S.__danN = null };
     const U = (t, dt) => { try { __danTick(S, N, Math.min(dt || 16, 50)) } catch (e) { console.warn("[dan]", e) } }; S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); S.__danN = null }); pronto?.(N) };
-  if (S.textures.exists("mk4b-dan")) return void S.time.delayedCall(80, cria);   // dentro do create a cena ainda não está ativa: vindo da floresta, a folha já carregada fazia o Dan não aparecer na cidade
-  const d = __HDEF.get("mk4b-dan"); try { __hBypass++; try { S.load.spritesheet("mk4b-dan", d.url, d.cfg) } finally { __hBypass-- } S.load.once("complete", cria); S.load.start() } catch (e) { console.warn("[dan] folha", e) }
+  const F = ["mk4b-dan", "mk4b-dan-t0-dirs", "mk4b-dan-t0-sk"], falta = F.filter(k => !S.textures.exists(k));
+  if (!falta.length) return void S.time.delayedCall(80, cria);   // dentro do create a cena ainda não está ativa: vindo da floresta, a folha já carregada fazia o Dan não aparecer na cidade
+  try { __hBypass++; try { for (const k of falta) { const d = __HDEF.get(k); S.load.spritesheet(k, d.url, d.cfg) } } finally { __hBypass-- } S.load.once("complete", cria); S.load.start() } catch (e) { console.warn("[dan] folha", e) }
 }
-function __danAnda(N, tx, ty, v, dt) { const dx = tx - N.x, dy = ty - N.y, d = Math.hypot(dx, dy); if (d < 2) return !1; const m = Math.min(d, v * dt / 1e3), sx = dx / d * m, sy = dy / d * m, L = N.nav.livre, preso = !L(N.x, N.y); let ok = !1;
+function __danAnda(N, tx, ty, v, dt) { const dx = tx - N.x, dy = ty - N.y, d = Math.hypot(dx, dy); if (d < 2) return !1; const m = Math.min(d, v * dt / 1e3), sx = dx / d * m, sy = dy / d * m, L = N.nav.livre, preso = !L(N.x, N.y), X0 = N.x, Y0 = N.y; let ok = !1;
   if (preso || L(N.x + sx, N.y + sy)) { N.x += sx; N.y += sy; ok = !0 } else if (L(N.x + sx, N.y)) { N.x += sx; ok = Math.abs(sx) > .1 } else if (L(N.x, N.y + sy)) { N.y += sy; ok = Math.abs(sy) > .1 }
-  Math.abs(dx) > 3 && N.s.setFlipX(dx < 0); N.toca(v > 135 ? "run" : "walk"); return ok }
+  const ax = N.x - X0, ay = N.y - Y0, pd = Math.hypot(ax, ay); if (ok && pd > .05) { const k = Math.min(1, dt / 110); N.vx = (N.vx || 0) + (ax / pd - (N.vx || 0)) * k; N.vy = (N.vy || 0) + (ay / pd - (N.vy || 0)) * k; N.rumo = __danRumo(N.rumo, N.vx, N.vy); __danPasso(N, pd, v) }
+  return ok }
+/* direções (folha dan-pack-dirs, a mesma do Dan jogável): linhas 0 frente, 1 costas, 2 diagonal de frente, 3 diagonal de costas; +4 correndo.
+   row null = perfil. As folgas evitam que ele pisque entre duas direções. */
+function __danRumo(R, vx, vy) { const n = Math.hypot(vx, vy); if (n < .2) return R || { row: null, sg: 1 }; const ax = Math.abs(vx) / n, pr = R ? R.row : null, wV = pr === 0 || pr === 1, wD = pr === 2 || pr === 3, vert = ax < (wV ? .47 : .36), side = ax > (wD ? .95 : R && pr == null ? .84 : .9);
+  return vert ? { row: vy > 0 ? 0 : 1, sg: R?.sg ?? 1 } : { row: side ? null : vy > 0 ? 2 : 3, sg: ax < .12 ? R?.sg ?? 1 : vx < 0 ? -1 : 1 } }
+const __danDirs = (N, f) => { const s = N.s, k = "mk4b-dan-t0-dirs"; if (!s.scene.textures.exists(k)) return !1; s.anims.stop(); s.setTexture(k, f); s.setFlipX(N.rumo.sg < 0); return !0 };
+function __danPasso(N, pd, v) { const corre = v > (N.corre ? 128 : 136), R = N.rumo; N.corre = corre;
+  if (R.row == null || !N.s.scene.textures.exists("mk4b-dan-t0-dirs")) { N.toca(corre ? "run" : "walk"); N.s.anims.timeScale = corre ? v / 215 : v / 118; N.s.setFlipX(R.sg < 0); return }
+  if (N.hd !== R.row) { N.hd == null && (N.passo = 0); N.hd = R.row } N.passo = (N.passo || 0) + pd; __danDirs(N, (R.row + (corre ? 4 : 0)) * 9 + 1 + Math.floor(N.passo / (corre ? 15 : 10)) % 8) }
+function __danPara(N) { const R = N.rumo ||= { row: null, sg: 1 }; N.vx = N.vy = 0; if (R.row == null) { N.toca("idle"); N.s.setFlipX(R.sg < 0); return } N.hd = R.row; __danDirs(N, R.row * 9) || N.toca("idle") }
 function __danTick(S, N, dt) {
-  const P = S.player, s = N.s; if (!P || !s.active) return; const dH = Math.hypot(P.x - N.x, P.y - N.y), sinc = () => { s.setPosition(N.x, N.y - (N.alto || 0)).setDepth(N.y); N.sh.setPosition(N.x + 1, N.y - 1).setFrame(s.frame.name).setFlipX(s.flipX).setVisible(s.visible); N.sh.alpha = .3 * s.alpha; N.z.setPosition(N.x, N.y); N.z.interactLabel = N.conversa && N.modo !== "preso" ? __ID.L("Falar com o Dan", "Talk to Dan") : null };
-  N.mira?.setVisible(!1); if (N.modo === "preso") { N.toca("dan-preso"); return sinc() } if (S.uiOpen || P.dead) { N.bate > 0 || N.toca("idle"); s.setFlipX(P.x < N.x); return sinc() }
+  const P = S.player, s = N.s; if (!P || !s.active) return; const dH = Math.hypot(P.x - N.x, P.y - N.y), sinc = () => { s.setPosition(N.x, N.y - (N.alto || 0)).setDepth(N.y); N.sh.setPosition(N.x, N.y - 5).setTexture(s.texture.key, s.frame.name).setFlipX(s.flipX).setVisible(s.visible); N.sh.alpha = .3 * s.alpha; N.z.setPosition(N.x, N.y); N.z.interactLabel = N.conversa && N.modo !== "preso" ? __ID.L("Falar com o Dan", "Talk to Dan") : null };
+  N.mira?.setVisible(!1); if (N.modo === "preso") { N.toca("dan-preso"); return sinc() } if (S.uiOpen || P.dead) { N.bate > 0 || N.olha(P.x, P.y); return sinc() }
   if (N.bate > 0) { N.bate -= dt; return sinc() } N.cd -= dt;
   /* luta */
   let tg = null, bd = 1e9; for (const e of [...(S.enemies?.getChildren?.() || []), S.boss]) { if (!e?.active || e.dead || (e.hp ?? 1) <= 0) continue; const a = Math.hypot(e.x - P.x, e.y - P.y), d = Math.hypot(e.x - N.x, e.y - N.y); if (a < 230 && d < 260 && d < bd) { bd = d; tg = e } }
-  if (tg) { const al = tg === S.boss ? 62 : 44, ld = N.x < tg.x ? -1 : 1, ex = tg.x, ey = tg.y + (tg.isFlying ? 10 : 6); if (Math.abs(ex - N.x) < al && Math.abs(ey - N.y) < 26) { s.setFlipX(ex < N.x); if (N.cd > 0) { N.toca("idle"); return sinc() }
-      N.cd = 950; N.bate = 400; s.play("dan-golpe"); S.time.delayedCall(170, () => { if (!s.active || !tg.active || tg.dead || Math.abs(tg.x - N.x) > al + 22) return; const bs = tg === S.boss, dm = Math.max(1, Math.round(Math.max(2, (S.stats?.total?.damage || 3) * .7) * (bs ? .5 : 1))); try { tg.takeDamage(dm, null, 0) } catch (e) {} S.effects?.burstTinted?.(tg.x, tg.y - 6, 0xffd070, 8); S.effects?.floatText?.(tg.x, tg.y - 30, `${dm}`, "#f0c070", 11); S.game.audioEngine?.sfx?.("sfx-hit") }); return sinc() }
+  if (tg) { const al = tg === S.boss ? 62 : 44, ld = N.x < tg.x ? -1 : 1, ex = tg.x, ey = tg.y + (tg.isFlying ? 10 : 6); if (Math.abs(ex - N.x) < al && Math.abs(ey - N.y) < 26) { N.rumo = { row: null, sg: ex < N.x ? -1 : 1 }; if (N.cd > 0) { __danPara(N); return sinc() }
+      N.cd = 950; N.golpes = (N.golpes || 0) + 1; const forte = N.golpes % 3 === 0; N.bate = forte ? 470 : 400; N.hd = null; s.anims.timeScale = 1; s.setFlipX(ex < N.x); s.play(forte ? "dan-pesado" : "dan-golpe"); S.time.delayedCall(170, () => { if (!s.active || !tg.active || tg.dead || Math.abs(tg.x - N.x) > al + 22) return; const bs = tg === S.boss, dm = Math.max(1, Math.round(Math.max(2, (S.stats?.total?.damage || 3) * .7) * (bs ? .5 : 1))); try { tg.takeDamage(dm, null, 0) } catch (e) {} S.effects?.burstTinted?.(tg.x, tg.y - 6, 0xffd070, 8); S.effects?.floatText?.(tg.x, tg.y - 30, `${dm}`, "#f0c070", 11); S.game.audioEngine?.sfx?.("sfx-hit") }); return sinc() }
     __danAnda(N, ex + ld * (al - 10), ey, 178, dt); return sinc() }
   if (N.modo === "guia" && S.boss?.active && !S.boss.dead) N.modo = "segue";
   /* na floresta, depois do pedido: segue para o portal sem esperar o herói, e fica */
@@ -55,14 +68,17 @@ function __danTick(S, N, dt) {
   /* ficou para trás */
   if ((N.modo === "guia" || N.modo === "segue") && dH > (N.modo === "guia" ? 620 : 420)) { const q = N.nav.perto(P.x + (P.flipX ? 44 : -44), P.y + 6, 5); if (q) { N.x = q[0]; N.y = q[1]; s.setAlpha(0); S.tweens.add({ targets: s, alpha: 1, duration: 260 }) } return sinc() }
   if (N.modo === "guia" && N.alvo) { const a = N.alvo, dA = Math.hypot(a.x - N.x, a.y - N.y);
-    if (dA < 20) { s.setFlipX(P.x < N.x); N.toca(a.conserta ? "dan-conserta" : "idle"); if (dH < 150 && !N.chegou) { N.chegou = 1; a.ao?.() } }
-    else { const fD = N.campo.em(N.x, N.y), fP = N.campo.em(P.x, P.y), atras = fP >= 0 && fD >= 0 && fP < fD - 4; if (dH > 230 && !atras) { N.toca("idle"); s.setFlipX(P.x < N.x) } else { const q = N.campo.passo(N.x, N.y); q ? __danAnda(N, q[0], q[1], atras ? 205 : dH > 150 ? 104 : 142, dt) : N.toca("idle") } }
+    if (dA < 20) { a.conserta ? (N.toca("dan-conserta"), s.setFlipX(P.x < N.x), N.rumo = { row: null, sg: P.x < N.x ? -1 : 1 }) : N.olha(P.x, P.y); if (dH < 150 && !N.chegou) { N.chegou = 1; a.ao?.() } }
+    else { const fD = N.campo.em(N.x, N.y), fP = N.campo.em(P.x, P.y), atras = fP >= 0 && fD >= 0 && fP < fD - 4; if (dH > 230 && !atras) N.olha(P.x, P.y); else { const q = N.campo.passo(N.x, N.y); q ? __danAnda(N, q[0], q[1], atras ? 205 : dH > 150 ? 104 : 142, dt) || __danPara(N) : __danPara(N) } }
     /* seta dourada em volta do herói quando o Dan ou o destino estão longe da vista */
     if (dH > 190 || dA < 20 && dH > 150) { const m = N.mira ??= S.add.graphics().setDepth(8950), q = N.campo.passo(P.x, P.y) || [N.x, N.y], an = Math.atan2(q[1] - P.y, q[0] - P.x), R = 40 + Math.sin(S.time.now * .008) * 3; m.setVisible(!0).clear().setPosition(P.x + Math.cos(an) * R, P.y - 6 + Math.sin(an) * R).setRotation(an); m.fillStyle(0x3a1e08, .9).fillTriangle(10, 0, -6, -8, -6, 8); m.fillStyle(0xffc860, 1).fillTriangle(7, 0, -4, -5, -4, 5) }
     return sinc() }
   /* segue */
-  if (N.modo === "segue") { if (dH > 62) { const lado = P.flipX ? 1 : -1; __danAnda(N, P.x + lado * 40, P.y + 6, dH > 120 ? 190 : 128, dt) || N.toca("idle") } else { N.toca("idle"); s.setFlipX(P.x < N.x) } return sinc() }
-  N.toca(N.pose || "idle"); s.setFlipX(P.x < N.x); sinc();
+  if (N.modo === "segue") { if (dH > 62) { const lado = P.flipX ? 1 : -1, v = dH > 120 ? 190 : 128, x0 = N.x, y0 = N.y; let q = [P.x + lado * 40, P.y + 6];
+      /* obstáculo no meio (banco, muro): contorna pelo caminho livre em vez de ficar empurrando */
+      if (N.volta > 0) { N.volta -= dt; if (!N.cP || (N.cPT -= dt) <= 0) { N.cP = N.nav.campo(P.x, P.y); N.cPT = 500 } q = N.cP?.passo(N.x, N.y) || q }
+      __danAnda(N, q[0], q[1], v, dt) || __danPara(N); if (Math.hypot(N.x - x0, N.y - y0) < v * dt / 1e3 * .5) { N.trava = (N.trava || 0) + dt; if (N.trava > 160) { N.trava = 0; N.volta = 1400; N.cP = null } } else N.trava = 0 } else N.olha(P.x, P.y); return sinc() }
+  N.pose ? (N.toca(N.pose), s.setFlipX(P.x < N.x)) : N.olha(P.x, P.y); sinc();
 }
 /* ── falas ── */
 const __danT = (S) => { const L = __ID.L, D = __DAN.D, H = (pt, en) => __DAN.H(S, L(pt, en)); return {
@@ -128,4 +144,4 @@ try { __QLIST.push({ id: "dan", title: "O Engenheiro da Industrial City", st: S 
     const Z = S.__ic; return ["on", Z ? (Z.v < 3 ? L(`Siga o Dan e abra as válvulas de vapor: ${Z.v}/3.`, `Follow Dan and open the steam valves: ${Z.v}/3.`) : L("Enfrente o Golem de Ferro na Grande Fundição.", "Face the Iron Golem in the Great Foundry.")) : L("O Dan espera você na frente do portal laranja, no Jardim Escondido. Vá quando quiser.", "Dan is waiting for you in front of the orange portal in the Hidden Garden. Go whenever you like.")] } });
   Object.assign(__TR.en, { "O Engenheiro da Industrial City": "The Engineer of Industrial City" }) } catch (e) { console.warn("[dan] diário", e) }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { if (__Q.camp(this)) { if (this.level?.id === "industrial") __danCidade(this); else if (this.level?.id === "forest") this.time.delayedCall(700, () => { try { this.scene.isActive() && __danFloresta(this) } catch (e) { console.warn("[dan] floresta", e) } }) } } catch (e) { console.warn("[dan]", e) } return r } }
-try { window.__danDbg = { Q: __Q, nav: __navGrade, DAN: __DAN, fim: __danFim, preso: __danPreso, T: __danT } } catch (e) {}
+try { window.__danDbg = { anda: __danAnda, Q: __Q, nav: __navGrade, DAN: __DAN, fim: __danFim, preso: __danPreso, T: __danT } } catch (e) {}
