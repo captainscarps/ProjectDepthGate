@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.414 · cache ded-web-v6.55.0-cenario-vivo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.415 · cache ded-web-v6.55.1-gelo)
+
+P216.415 — Lago congelado
+- glacial-r.webp vazio de propósito: a margem é neve lisa e o reflexo dela aparecia em blocos claros. Herói e objetos continuam refletidos.
 
 P216.414 — Cenário vivo (reflexos, luz e sombras)
 - scripts/source/cenario-vivo.js (bloco __CENVIVO__): reflexos na água e no gelo, fachos de luz com poeira, bruma em volta das tochas e névoa

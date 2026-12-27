@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.415",
+   "data": "27/12/2026",
+   "titulo": "Lago congelado mais limpo",
+   "linhas": [
+    "O reflexo no lago congelado da Cidadela Glacial não mostra mais blocos claros na margem."
+   ]
+  },
+  {
    "v": "p216.414",
    "data": "27/12/2026",
    "titulo": "Cenários com mais vida",
