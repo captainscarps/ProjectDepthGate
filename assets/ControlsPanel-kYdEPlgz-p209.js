@@ -30,7 +30,7 @@ class S{constructor(t){this.scene=t,this.mgr=t.game.inputManager,this.capturing=
    zk=t.add.zone(this.kx,y0,112,RH).setInteractive({useHandCursor:!0}),zg=t.add.zone(this.gx,y0,112,RH).setInteractive({useHandCursor:!0});
    zk.on("pointerover",()=>{this.capturing||(this.row=k,this.col=0,this.refresh())}),zg.on("pointerover",()=>{this.capturing||(this.row=k,this.col=1,this.refresh())});
    zk.on("pointerdown",()=>{if(this.capturing)return;this.row=k,this.col=0,this.start()}),zg.on("pointerdown",()=>{if(this.capturing)return;this.row=k,this.col=1,this.start()});
-   this.root.add([lab,kb,gp,zk,zg]);this.cells.push({action:a,lab,kb,gp,y:y0})});
+   kb.__ctIn=1;/* coluna do teclado: "ESC" não vira o botão B quando se usa o controle */this.root.add([lab,kb,gp,zk,zg]);this.cells.push({action:a,lab,kb,gp,y:y0})});
   /* restaurar padrão (última linha navegável) */
   const yr=Y0+this.cells.length*RH+8;this.resetY=yr;
   this.resetT=t.add.text(320,yr,L3("RESTAURAR PADRÃO","RESTORE DEFAULTS","RESTAURAR VALORES"),{fontFamily:FF,fontStyle:"bold",fontSize:"9px",color:"#ffffff",padding:{x:14,y:4}}).setOrigin(.5).setInteractive({useHandCursor:!0});

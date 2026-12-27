@@ -494,8 +494,7 @@
         return !0;
       }
       if (key === "Escape" || key === "b" || key === "B" || key === "CANCEL" || key === "x" || key === "X") {
-        this.confirmChoice(this.selectedIdx);
-        return !0;
+        return !0;   // p216.411: voltar não pode escolher o portal; a escolha é obrigatória e só o A / Enter confirma
       }
 
       return !1;

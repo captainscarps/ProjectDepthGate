@@ -194,7 +194,7 @@ function __camCull(S) {
       if (!__ccT.has(t) || o.scrollFactorX !== 1 || o.scrollFactorY !== 1 || o.parentContainer) continue;
       const w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight); if (w > 1600 || h > 1600) { o.__culled = !1; continue }
       const g = o.rotation ? Math.max(w, h) : 0, l = o.x - w * o.originX, tp = o.y - h * o.originY; o.__culled = l - g > x1 || l + w + g < x0 || tp - g > y1 || tp + h + g < y0 }
-    for (const t of S.tweens.tweens || []) { let c = t.__cc; if (c === void 0 || c === -1) c = t.__cc = __ccTw(S, t); if (c !== 1) continue; let off = !0; for (const o of t.targets) if (!o || !o.active || !o.__culled) { off = !1; break } t.__off = off } };
+    for (const t of S.tweens.tweens || []) { let c = t.__cc; if (c === void 0 || c === -1) c = t.__cc = __ccTw(S, t); if (c !== 1 || !Array.isArray(t.targets)) continue; let off = !0; for (const o of t.targets) if (!o || !o.active || !o.__culled) { off = !1; break } t.__off = off } };
   const U = () => { const v = S.cameras?.main?.worldView; if (!v?.width) return; if (++f < 6 && Math.abs(v.x - px) + Math.abs(v.y - py) < 56) return; f = 0; px = v.x; py = v.y; run(v) }; S.events.on("postupdate", U);
   S.events.once("shutdown", () => { S.events.off("postupdate", U); S.__ccOn = 0; for (const o of S.children.list) o.__culled = !1 });
 }

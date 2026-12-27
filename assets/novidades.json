@@ -2,6 +2,21 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.411",
+   "data": "27/12/2026",
+   "titulo": "Controle revisado",
+   "linhas": [
+    "Um botão que você já estava segurando não aciona mais nada quando uma janela abre ou fecha.",
+    "Fechar o diário, um pergaminho ou uma pergunta com B não abre mais a pausa por trás.",
+    "Pausa e mochila não abrem mais por cima de conversas e escolhas.",
+    "A alavanca nos menus anda um item por empurrão.",
+    "Descartar item com X agora só funciona na aba Equipamento e pede para apertar de novo.",
+    "Se o controle desligar ou descarregar, o jogo pausa sozinho.",
+    "Y abre as Novidades no menu principal, e B pula os diálogos do prólogo.",
+    "A pesca não trava mais o jogo enquanto mostra o peixe."
+   ]
+  },
+  {
    "v": "p216.410",
    "data": "26/12/2026",
    "titulo": "Códice e Bestiário em dia",

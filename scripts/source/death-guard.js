@@ -115,7 +115,7 @@
      • laço do jogo dormindo com a página visível → acordado (relógio do navegador, fora do laço). */
   const OVER = ["ValdrakAntiga", "BestiaryBook", "CollectiblesBook", "CodexBook", "ReturnJourney", "ArcticPrologue", "Traversal"];
   const tick2 = (G, dt) => {
-    const over = OVER.some(k => G.scene.isActive(k));
+    const over = OVER.some(k => G.scene.isActive(k)) || !!__ctOv.hub;
     for (const k of KEYS) {
       const s = G.scene.getScene(k); if (!s?.sys) continue;
       const W = s.__bkW2 || (s.__bkW2 = { fl: 0, hard: 0, fin: 0, finP: -1, held: 0 });
@@ -162,7 +162,7 @@
     const W_ = typeof _ !== "undefined" ? _ : 480, H_ = typeof st !== "undefined" ? st : 270;
     const S = G.scene.getScene("Game");
     if (S?.sys?.isActive?.() && S.uiOpen && S.state === "playing" && !S.transitioning && !S.finished) {
-      const ui = G.scene.getScene("UI"), open = !!document.getElementById("hb-scroll") || ui?.__dlgOpen || S.__portalModalOpen || S.__riftModalOpen || S.pendingEvent || S.__ppGoing || S.__bsBusy || bigOpen(ui, W_, H_) || bigOpen(S, W_, H_);
+      const ui = G.scene.getScene("UI"), open = !!document.getElementById("hb-scroll") || ui?.__dlgOpen || S.__portalModalOpen || S.__riftModalOpen || S.pendingEvent || S.__ppGoing || S.__bsBusy || (window.__padUI || 0) > 0 || !!__ctOv.game || bigOpen(ui, W_, H_) || bigOpen(S, W_, H_);
       if (ui) { if (ui.__dlgOpen) ui.__dgWasDlg = 1; else if (ui.__dgWasDlg) { ui.__dgWasDlg = 0; S.__dgFast = 1 } }
       S.__dgUi = open ? 0 : (S.__dgUi || 0) + dt;
       if (open) S.__dgFast = 0;
@@ -175,7 +175,7 @@
       /* p216.118: o livro (inventário) aberto no Refúgio também deixa ocupado — antes, depois de 4 s o vigia "destravava"
          a vila com o livro aberto e o botão INVENTÁRIO voltava por cima das abas; o pergaminho de missão também conta */
       const HU = G.scene.getScene("HubUI"), bookOpen = !!HU?.__hiInv?.open || !!document.getElementById("hb-scroll");
-      const stuck = Hb.__busy && !Hb.panel && !Hb.__hubDlgO && !Hb.__pqReel && !Hb.__pqJ && !moving && !bookOpen;
+      const stuck = Hb.__busy && !Hb.panel && !Hb.__hubDlgO && !Hb.__pqReel && !Hb.__pqJ && !moving && !bookOpen && !__ctOv.hub;
       Hb.__dgBusy = stuck ? (Hb.__dgBusy || 0) + dt : 0;
       if (Hb.__dgBusy > 4000) { Hb.__dgBusy = 0; Hb.__busy = !1; console.warn("[anti-trava] Refúgio destravado (ocupado sem nada aberto)") }
     }

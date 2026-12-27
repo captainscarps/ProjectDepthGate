@@ -95,7 +95,7 @@ function __qDiary(S) {
     try {
       const g = Array.from(navigator.getGamepads?.() ?? []).find((q) => q && q.connected); if (!g) { pv14 = false; return }
       const on = !!(g.buttons[14]?.pressed || (g.buttons[14]?.value ?? 0) > 0.5);
-      if (on && !pv14) { const S = window.__DED_GAME?.scene?.getScene("Game"); if (S?.scene?.isActive() && S.state === "playing" && __Q.camp(S) && !S.uiOpen) __qDiary(S) }
+      if (on && !pv14) { const S = window.__DED_GAME?.scene?.getScene("Game"); if (S?.scene?.isActive() && S.state === "playing" && __Q.camp(S) && !S.uiOpen && (window.__cgPorta?.diario?.() ?? !0)) __qDiary(S) }
       pv14 = on;
     } catch (e) {}
   };

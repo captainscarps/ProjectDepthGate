@@ -31,14 +31,15 @@ function __ctToPad(s) {
     .replace(/\bQ ?\/ ?E\b/g, `${LB}/${RB}`)
     .replace(/\[E\]/g, `[${A}]`)
     .replace(/Ⓐ/g, A).replace(/Ⓑ/g, B).replace(/Ⓧ/g, X).replace(/Ⓨ/g, Y)
-    .replace(/↑ ?↓ ?← ?→|↑ ?↓|← ?→/g, m => __CT_HINTY.test(s) ? "✥" : m);
+    .replace(/↑ ?↓ ?← ?→|↑ ?↓|← ?→/g, m => __CT_HINTY.test(s) ? "✥" : m)
+    .replace(/(^|[\s([])([^\s\d/]{1,5}) ?\/ ?\2(?=[\s:)\]]|$)/g, "$1$2");   // "Esc / B" virava "B / B"
 }
 function __ctToKb(s) {
   return s
     .replace(/A ou START no controle · /g, "").replace(/A or START on the controller · /g, "").replace(/A o START en el mando · /g, "")
     .replace(/Ⓐ/g, "Enter").replace(/Ⓑ/g, "Esc").replace(/Ⓧ/g, "X").replace(/Ⓨ/g, "Y")
     .replace(/\b(Enter|ENTER) ?\/ ?A ?\/ ?/g, "$1 / ").replace(/\bA ?\/ ?(ENTER|Enter) ?\/ ?/g, "$1 / ")
-    .replace(/\b(ENTER|Enter) ?\/ ?A\b/g, "$1").replace(/\bLB ?\/ ?RB\b/g, "Q/E").replace(/✥ ?/g, "↑↓←→ ");
+    .replace(/\b(ENTER|Enter) ?\/ ?A\b/g, "$1").replace(/\b(ESC|Esc) ?\/ ?B\b/g, "$1").replace(/\bLB ?\/ ?RB\b/g, "Q/E").replace(/✥ ?/g, "↑↓←→ ");
 }
 /* textos inteiros com versão própria por aparelho */
 const __ctL3 = (a, e, s) => { try { return __L3(a, e, s) } catch (er) { return a } };
@@ -84,7 +85,7 @@ function __ctDomGlyphs() {
     const d = __CT_DEV(), b = document.querySelector("#dm-btn i"), h = document.getElementById("dm-hint");
     if (b) { if (d === "gamepad") { b.textContent = __ctG(0); b.style.display = ""; b.style.fontSize = ""; b.style.width = "" } else if (d === "keyboard") { b.textContent = "ENTER"; b.style.display = ""; b.style.fontSize = "9px"; b.style.width = "auto"; b.style.padding = "0 5px" } else b.style.display = "none" }
     if (h) { const L = (a, e, s) => { try { return __L3(a, e, s) } catch (er) { return a } };
-      h.textContent = d === "gamepad" ? L(`${__ctG(0)} ou ${__ctG(9)} para continuar`, `${__ctG(0)} or ${__ctG(9)} to continue`, `${__ctG(0)} o ${__ctG(9)} para continuar`)
+      h.textContent = d === "gamepad" ? L(`${__ctG(0)} para continuar`, `${__ctG(0)} to continue`, `${__ctG(0)} para continuar`)
         : d === "keyboard" ? L("Enter ou clique no botão para continuar", "Enter or click the button to continue", "Enter o haz clic en el botón para continuar") : "" }
     const ov = document.getElementById("depthgate-cinematic-overlay");
     if (ov) { const L = (a, e, s) => { try { return __L3(a, e, s) } catch (er) { return a } };

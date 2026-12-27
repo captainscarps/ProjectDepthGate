@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.410 · cache ded-web-v6.54.0-livros)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.411 · cache ded-web-v6.54.1-controle)
+
+P216.411 — Controle revisado de ponta a ponta
+- scripts/source/controle-porta.js (último bloco, __CTPORTA__) embrulha navigator.getGamepads: a cada troca de tela o botão preso só volta a valer
+  depois de solto; alavanca com histerese e um eixo por vez nos menus; vários controles (vale o último usado, o fantasma é ignorado); LB/RB só onde
+  há abas; pausa e mochila não abrem por trás de janelas; pausa ao desconectar; descarte só na aba EQUIPAMENTO e com confirmação.
+  Tela nova: se o controle anda nela, entra em P.tela() como jogada; se é janela, precisa aparecer em P.janela().
+- quests.js, death-guard.js e limpeza-assets.js foram mudados na fonte E no pacote (não entram pelo patch_book_ui.py).
 
 P216.410 — Bispo e Freira fora do jogo; Códice e Bestiário em dia
 - Saíram: a missão "O Bispo e a Freira", o chefe Bispo do Olho (floresta, Coliseu e Horda), a Freira do Refúgio, a conquista ACH_NUN (agora 23), as páginas do Códice, artes e falas. Quem já tinha ganho a bênção (+5% de crítico) continua com ela; os efeitos temporários do Bispo acabam.
