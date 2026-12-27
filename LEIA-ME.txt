@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.412 · cache ded-web-v6.54.2-cenarios)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.413 · cache ded-web-v6.54.3-ceifador)
+
+P216.413 — Ceifador da Morte
+- takeDamage dos chefes: chefe sem phase2 (REAPER) dava erro a cada golpe e cortava o resto do quadro. Mudado direto no pacote.
 
 P216.412 — QA de desempenho e de cenários
 - Prólogo e viagem de volta entram no recorte pela câmera (desempenho.js + __camCull): ~2.700 peças por quadro viraram ~170.

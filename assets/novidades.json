@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.413",
+   "data": "27/12/2026",
+   "titulo": "Ceifador da Morte corrigido",
+   "linhas": [
+    "A luta contra o Ceifador da Morte não falha mais a cada golpe que você acerta nele."
+   ]
+  },
+  {
    "v": "p216.412",
    "data": "27/12/2026",
    "titulo": "Cenários mais limpos e jogo mais leve",
