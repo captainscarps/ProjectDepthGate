@@ -95,7 +95,8 @@ function __ambTex(S) {
 function __ambPaint(S, C, R) {
   const D = S.dungeon, T = dt, cols = D.cols, rows = D.rows, G = D.grid;
   const solid = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || G[r][c] !== 0;
-  const K = .5, W = Math.ceil(cols * T * K), H = Math.ceil(rows * T * K);
+  const pronto = /^(castle|vulcao)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
+  const K = .5, W = pronto ? 4 : Math.ceil(cols * T * K), H = pronto ? 4 : Math.ceil(rows * T * K);
   const key = "amb-floor-" + (D.level?.id || "x");
   if (S.textures.exists(key)) S.textures.remove(key);
   const tex = S.textures.createCanvas(key, W, H), g = tex.getContext(), t = T * K;
@@ -107,7 +108,7 @@ function __ambPaint(S, C, R) {
     if (D.level?.id === "ruins" && r >= (D.__rfRow ?? 49) - 1) continue;
     // p216.246: Castelo de Valdrak (fora e dentro) já vem com a sombra das paredes pintada no cenário montado
     // (scripts/castle/build_castle.py); por cima disso estas manchas e meias-luas ficavam sem sentido
-    if (D.level?.id === "castle") continue;
+    if (pronto) continue;
     const x = c * t, y = r * t;
     // contato com as paredes: em cima (a face da parede faz sombra comprida), dos lados e embaixo
     const ink = C.frost ? "70,100,160" : C.ink || "0,0,0", fk = C.frost ? .55 : C.soft ? .6 : 1;      // na neve a sombra é azul
@@ -206,10 +207,12 @@ function __ambPaint(S, C, R) {
   }
   tex.refresh();
   const im = S.add.image(0, 0, key).setOrigin(0).setScale(1 / K).setDepth(.5);
-  im.__lzSkip = 1;
+  im.__lzSkip = 1; pronto && im.setVisible(!1);
+  // p216.412: a pintura do chão ficava na memória depois de sair da fase (até 18 MB cada; no Infinito, uma por profundidade)
+  S.events.once("shutdown", () => { const X = S.textures, velhas = [key, key + "-lava"].map((k) => [k, X.exists(k) ? X.get(k) : null]); setTimeout(() => { for (const [k, t] of velhas) try { t && X.exists(k) && X.get(k) === t && X.remove(k) } catch (e) {} }, 1200) });
   // fortaleza: veios de lava nas rachaduras (camada ADD que pulsa) e pontos de luz
   let lava = null; const lavaPts = [];
-  if (C.lava) {
+  if (C.lava && !pronto) {
     const lk = key + "-lava";
     if (S.textures.exists(lk)) S.textures.remove(lk);
     const lt = S.textures.createCanvas(lk, W, H), lg = lt.getContext();

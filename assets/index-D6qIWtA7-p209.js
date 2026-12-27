@@ -2153,7 +2153,7 @@ else{const X=M.interior.door;Math.abs(this.playerX-X[0])<14&&this.playerY>X[1]-8
 this.rig.container.setPosition(this.playerX,this.playerY).setDepth(this.playerY);this.rig.update(e,{x:this.playerX,y:this.playerY,facing:this.facing,body:this.fakeBody,dead:!1,invuln:0,moveRatio:this.__dashT>0?null:(this.fakeBody.velocity.x||this.fakeBody.velocity.y)?(this.__mr||1):0});
 this.__smithTick(e);this.__hunterTick(e);this.__herbTick(e);this.__dogTick(e);this.__heroesTick(e);
 /* dica e balão de interação */
-const o=this.panel||this.__hubDlgO?null:this.nearestStation();if(o){const tt=o.dyn?.(),x=tt?tt.x:o.x,y=tt?tt.y:o.y,key=inp?.device==="touch"?__L3("toque","tap","toca"):inp?.label?.("INTERACT")||"[E]";this.prompt.setText(`${key} ${o.desc}`).setPosition(x,y-(o.id==="door"?30:o.id==="portal"?92:o.id==="smith"?40:o.id==="herb"?60:46)).setVisible(!0);this.hint.setText(`${o.label} — ${o.desc}`)}else{this.prompt.setVisible(!1);this.hint.setText(this.area==="in"?(this.__tv?__L3("Converse com o Farias e a Maria ou saia pela porta","Talk to Farias and Maria or leave through the door","Habla con Farias y María o sal por la puerta"):__L3("Converse com o ferreiro ou saia pela porta","Talk to the blacksmith or leave through the door","Habla con el herrero o sal por la puerta")):__L3("Ande pela vila e chegue perto de algo para interagir","Walk around the village and get close to something to interact","Camina por la aldea y acércate a algo para interactuar"))}
+const o=this.panel||this.__hubDlgO?null:this.nearestStation();if(o){const tt=o.dyn?.(),x=tt?tt.x:o.x,y=tt?tt.y:o.y,key=inp?.device==="touch"?__L3("toque","tap","toca"):inp?.label?.("INTERACT")||"[E]";this.prompt.setText(`${key} ${o.desc}`).setPosition(x,Math.max(y-(o.id==="door"?30:o.id==="portal"?92:o.id==="smith"?40:o.id==="herb"?60:46),this.cameras.main.worldView.y+this.cameras.main.worldView.height*.255)).setVisible(!0);this.hint.setText(`${o.label} — ${o.desc}`)}else{this.prompt.setVisible(!1);this.hint.setText(this.area==="in"?(this.__tv?__L3("Converse com o Farias e a Maria ou saia pela porta","Talk to Farias and Maria or leave through the door","Habla con Farias y María o sal por la puerta"):__L3("Converse com o ferreiro ou saia pela porta","Talk to the blacksmith or leave through the door","Habla con el herrero o sal por la puerta")):__L3("Ande pela vila e chegue perto de algo para interagir","Walk around the village and get close to something to interact","Camina por la aldea y acércate a algo para interactuar"))}
 for(const l of this.labels){const d=Math.hypot(l.x-this.playerX,l.y-this.playerY);l.setAlpha(d<70?0:d<200?.95:.6)}}
 /* ── combate de treino: ataque básico, 4 habilidades, esquiva e números de dano ── */
 __abil(){return(this.classDef.abilities||[]).slice(0,4).map(id=>Ye[id]).filter(Boolean)}
@@ -16580,7 +16580,8 @@ function __qContract(S) {
     return r;
   };
   // p216.83: com o cronômetro de DESAFIO na tela, o contrato desce para baixo dele (nunca um texto sobre o outro)
-  const lay = () => { if (!txt?.active) return; const ch = ui?.challengeText, y = ch?.visible && ch.text ? ch.y + ch.height / 2 + 4 : 52; txt.y !== y && txt.setY(y) };
+  const lay = () => { if (!txt?.active) return; const ch = ui?.challengeText, y = ch?.visible && ch.text ? ch.y + ch.height / 2 + 4 : 52; txt.y !== y && txt.setY(y);
+    if (ui.scene && !ui.touchControls?.visible) { txt.x !== 338 && txt.setX(338); txt.displayWidth > 292 && txt.setScale(290 / txt.width) } };   // p216.412: cabe entre a barra de vida e o placar do canto
   ui?.events?.on("update", lay);
   S.events.once("shutdown", () => { S.game.events.off("enemy:died", onDie); ui?.events?.off("update", lay); txt?.destroy() });
 }
@@ -22425,6 +22426,7 @@ const __LZ = {
   rift: { d: .62, c: 0x0c0418, r: 130, a: "spark", g: 0xb07cff },
   ruins: { d: .2, c: 0x041008, r: 170, a: "spore", g: 0xd8ff9a },
   morta: { d: .42, c: 0x0a0c12, r: 150, a: "spore", g: 0xc8e0ff },
+  cripta: { d: .4, c: 0x0a0a14, r: 170, a: "spore", g: 0xc8d0ff },    // mata aberta à noite (caía na regra das masmorras e ficava quase preta)
   bosque: { d: 0, c: 0x03120a, r: 170, a: "spore", g: 0xd8ffa0 },
   forest: { d: 0, c: 0x061006, r: 190, a: "spore", g: 0xfff0b0 },
   rio: { d: 0, c: 0x041018, r: 200, a: null, g: 0xfff0c0 },
@@ -22704,7 +22706,8 @@ function __ambTex(S) {
 function __ambPaint(S, C, R) {
   const D = S.dungeon, T = dt, cols = D.cols, rows = D.rows, G = D.grid;
   const solid = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || G[r][c] !== 0;
-  const K = .5, W = Math.ceil(cols * T * K), H = Math.ceil(rows * T * K);
+  const pronto = /^(castle|vulcao)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
+  const K = .5, W = pronto ? 4 : Math.ceil(cols * T * K), H = pronto ? 4 : Math.ceil(rows * T * K);
   const key = "amb-floor-" + (D.level?.id || "x");
   if (S.textures.exists(key)) S.textures.remove(key);
   const tex = S.textures.createCanvas(key, W, H), g = tex.getContext(), t = T * K;
@@ -22716,7 +22719,7 @@ function __ambPaint(S, C, R) {
     if (D.level?.id === "ruins" && r >= (D.__rfRow ?? 49) - 1) continue;
     // p216.246: Castelo de Valdrak (fora e dentro) já vem com a sombra das paredes pintada no cenário montado
     // (scripts/castle/build_castle.py); por cima disso estas manchas e meias-luas ficavam sem sentido
-    if (D.level?.id === "castle") continue;
+    if (pronto) continue;
     const x = c * t, y = r * t;
     // contato com as paredes: em cima (a face da parede faz sombra comprida), dos lados e embaixo
     const ink = C.frost ? "70,100,160" : C.ink || "0,0,0", fk = C.frost ? .55 : C.soft ? .6 : 1;      // na neve a sombra é azul
@@ -22815,10 +22818,12 @@ function __ambPaint(S, C, R) {
   }
   tex.refresh();
   const im = S.add.image(0, 0, key).setOrigin(0).setScale(1 / K).setDepth(.5);
-  im.__lzSkip = 1;
+  im.__lzSkip = 1; pronto && im.setVisible(!1);
+  // p216.412: a pintura do chão ficava na memória depois de sair da fase (até 18 MB cada; no Infinito, uma por profundidade)
+  S.events.once("shutdown", () => { const X = S.textures, velhas = [key, key + "-lava"].map((k) => [k, X.exists(k) ? X.get(k) : null]); setTimeout(() => { for (const [k, t] of velhas) try { t && X.exists(k) && X.get(k) === t && X.remove(k) } catch (e) {} }, 1200) });
   // fortaleza: veios de lava nas rachaduras (camada ADD que pulsa) e pontos de luz
   let lava = null; const lavaPts = [];
-  if (C.lava) {
+  if (C.lava && !pronto) {
     const lk = key + "-lava";
     if (S.textures.exists(lk)) S.textures.remove(lk);
     const lt = S.textures.createCanvas(lk, W, H), lg = lt.getContext();
@@ -26413,7 +26418,7 @@ function __fogoFlame() {
     } catch (e) {}
     g.events.on("poststep", (time, d) => {
       if ((t -= d) > 0) return; t = 400;
-      for (const k of ["Game", "Hub"]) { try { const S = g.scene.getScene(k); S?.sys?.isActive() && scan(S) } catch (e) {} }
+      for (const k of ["Game", "Hub", "ArcticPrologue", "ReturnJourney", "Traversal"]) { try { const S = g.scene.getScene(k); if (S?.sys?.isActive()) { scan(S); /Prologue|Journey/.test(k) && __camCull(S) } } catch (e) {} }   // p216.412: prólogo e volta também (desenhavam ~2.700 peças por quadro)
     });
   };
   hook();
@@ -27051,6 +27056,17 @@ window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } cat
       const pick = on.find(([Q]) => { try { return Q.here?.(g) } catch (e) { return !1 } }) || on.find(([Q]) => Q.id === foc) || on[on.length - 1];
       K.q = pick ? [pick[0].title, pick[1][1]] : null;
     }
+    // p216.412: vinha depois do teste da missão; sem missão na tela, o nome do local ficava por baixo da barra do chefe
+    const W = typeof _ !== "undefined" ? _ : 640;
+    // p216.175: com a barra de chefe na tela, o painel desce abaixo do "FASE n" e o nome/local do canto cabem à direita dela
+    const bb = S.bossBar, pt = bb?.phaseText, bbOn = !!(pt && pt.visible && pt.alpha > .05 && bb.nameText?.visible);
+    // p216.180: nome comprido do chefe ("SEREIAS DAS PROFUNDEZAS") encostava nos números de vida — reduz até caber
+    if (bbOn && bb.numTxt?.visible) { const nt = bb.nameText; nt.setScale(1); const room = 2 * Math.min(bb.numTxt.getBounds().x - 6 - nt.x, nt.x - (bb.subText?.x ?? nt.x) + 120); nt.width > room && room > 20 && nt.setScale(room / nt.width) }
+    for (const t of [S.hud?.roomText, S.hud?.statusText]) { if (!t) continue;
+      if (bbOn && t.visible && t.text) { t.__bbAdj || (t.__bx = t.x, t.__bbAdj = 1); t.setScale(1);
+        const L = Math.max(pt.x + 14, this.mode === "mob" ? 0 : (bb.__hk ? 508 : 0)), R = W - 6, w = t.width, av = R - L;
+        if (w > av) { t.setScale(av / w); t.x = L + av * t.originX } else t.x = Math.min(Math.max(t.__bx, L + w * t.originX), R - w * (1 - t.originX)) }
+      else if (t.__bbAdj) { t.x = t.__bx; t.setScale(1); t.__bbAdj = 0 } }
     if (!K.q) { K.C.setVisible(!1); return r }
     const [t1, t2] = K.q, key = t1 + "|" + t2;
     if (K.k !== key) {
@@ -27059,16 +27075,6 @@ window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } cat
       const w = 152, h = 12 + K.t2.height + 4; K.g.clear().fillStyle(0x1e0c0c, .85).fillRoundedRect(0, 0, w, h, 4).lineStyle(1, 0xb08446, 1).strokeRoundedRect(0, 0, w, h, 4);
       K.t1.setPosition(6, 3); K.t2.setPosition(6, 13); K.w = w;
     }
-    const W = typeof _ !== "undefined" ? _ : 640;
-    // p216.175: com a barra de chefe na tela, o painel desce abaixo do "FASE n" e o nome/local do canto cabem à direita dela
-    const bb = S.bossBar, pt = bb?.phaseText, bbOn = !!(pt && pt.visible && pt.alpha > .05 && bb.nameText?.visible);
-    // p216.180: nome comprido do chefe ("SEREIAS DAS PROFUNDEZAS") encostava nos números de vida — reduz até caber
-    if (bbOn && bb.numTxt?.visible) { const nt = bb.nameText; nt.setScale(1); const room = 2 * Math.min(bb.numTxt.getBounds().x - 6 - nt.x, nt.x - (bb.subText?.x ?? nt.x) + 120); nt.width > room && room > 20 && nt.setScale(room / nt.width) }
-    for (const t of [S.hud?.roomText, S.hud?.statusText]) { if (!t) continue;
-      if (bbOn && t.visible && t.text) { t.__bbAdj || (t.__bx = t.x, t.__bbAdj = 1); t.setScale(1);
-        const L = pt.x + 14, R = W - 6, w = t.width, av = R - L;
-        if (w > av) { t.setScale(av / w); t.x = L + av * t.originX } else t.x = Math.min(Math.max(t.__bx, L + w * t.originX), R - w * (1 - t.originX)) }
-      else if (t.__bbAdj) { t.x = t.__bx; t.setScale(1); t.__bbAdj = 0 } }
     K.C.setPosition(W - K.w - 8, Math.max(this.mode === "mob" ? 52 : 56, bbOn ? Math.ceil(pt.y + pt.height + 3) : 0)).setVisible(!0);
   } catch (e) {}
   return r }}
@@ -33427,7 +33433,10 @@ function __iaFront(sc, sp, tries = 0) {
    (linha clara sem função) foi tirada das folhas walltop-*.png (scripts/limpar_walltop.py). */
 function __iaWallTops(S) {
   try { for (const o of S.children.list) { if (o.type !== "Image" || !/^walltop-/.test(o.texture?.key || "")) continue;
-    const f = +o.frame?.name; if (f & 10) o.setDepth(9e3) } } catch (e) {}
+    const f = +o.frame?.name; const c = Math.floor(o.x / 32), r = Math.floor(o.y / 32), D = S.dungeon;
+    /* p216.412: se logo abaixo há a face de uma parede (que tem 2 blocos de altura e cobre este), o topo por cima virava um quadrado liso ao lado das portas */
+    const face = D?.isWallTile?.(c, r + 1) && !D.isWallTile(c, r + 2);
+    if (f & 10 && !face) o.setDepth(9e3); else if (face && o.depth === 9e3) o.setDepth(2) } } catch (e) {}
 }
 {const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { __iaWallTops(this); this.time.delayedCall(50, () => __iaWallTops(this)) } catch (e) {} return r }}
 /*__INVAJUSTES__*/
@@ -36447,7 +36456,8 @@ function __msSetup(S) {
   for (const c of M?.chunks || []) { const [x, y] = c.split(",").map(Number); S.textures.exists(`mb-${x}-${y}`) && S.add.image(x * Z, y * Z, `mb-${x}-${y}`).setOrigin(0).setDepth(-2) }
   const solid = (x, y, w, h) => { if (!G) return; const z = S.add.zone(x, y, w, h); S.physics.add.existing(z, !0); G.add(z) };
   for (const [x, y, n, s, bw, bh, fl, dp] of __MB.props) {
-    const im = S.add.image(x, y, "mb-props", n).setOrigin(.5, 1).setDepth(dp ?? y); fl && im.setFlipX(!0);
+    const im = S.add.image(x, y, "mb-props", n).setOrigin(.5, 1).setDepth(dp ?? y); fl && im.setFlipX(!0); n === "bancada_branca" && im.setTint(0xa89f94);   // mármore claro estourava em branco puro sob a luz
+
     if (bw) solid(x, y - bh / 2, bw, bh);
   }
   for (const [x, y] of __MB.pillars) solid(x, y - 6, 22, 14)

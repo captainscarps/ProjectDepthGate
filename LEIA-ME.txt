@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.411 · cache ded-web-v6.54.1-controle)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.412 · cache ded-web-v6.54.2-cenarios)
+
+P216.412 — QA de desempenho e de cenários
+- Prólogo e viagem de volta entram no recorte pela câmera (desempenho.js + __camCull): ~2.700 peças por quadro viraram ~170.
+- ambiente.js: a pintura do chão da fase sai da memória ao trocar de mapa; nos cenários montados (castelo, vulcao) ela não é mais feita.
+- Vulcão: linha escura a cada 28 px tirada da arte (scripts/limpar_linhas_vulcao.py, rodar depois de build_volcano_map.py).
+- inventario-ajustes.js (__iaWallTops): o topo da parede não cobre mais a face ao lado das portas (quadrado liso, branco na Cidadela Glacial).
+- luz.js: a Floresta da Cripta tem luz própria (caía na regra das masmorras). mansao.js: bancada da cozinha sem estourar em branco.
+- HUD: nome do local cabe ao lado da barra do chefe mesmo sem missão; contrato do Infinito cabe entre a vida e o placar; aviso do Refúgio abaixo do título.
+- quests.js e hub-village.js mudados na fonte E no pacote.
 
 P216.411 — Controle revisado de ponta a ponta
 - scripts/source/controle-porta.js (último bloco, __CTPORTA__) embrulha navigator.getGamepads: a cada troca de tela o botão preso só volta a valer

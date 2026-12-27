@@ -2,6 +2,20 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.412",
+   "data": "27/12/2026",
+   "titulo": "Cenários mais limpos e jogo mais leve",
+   "linhas": [
+    "O prólogo do rio e a viagem de volta ficaram bem mais leves.",
+    "Sessões longas gastam menos memória, principalmente no Modo Infinito.",
+    "Cidadela Glacial e masmorras: sumiram os quadrados lisos ao lado das portas.",
+    "Vulcão: sumiram as linhas no chão e as manchas quadradas em volta das poças de lava.",
+    "Floresta da Cripta mais visível: ela estava quase preta.",
+    "O nome do lugar não fica mais por baixo da barra de vida do chefe.",
+    "O contrato do Modo Infinito e os avisos do Refúgio não ficam mais em cima de outros textos."
+   ]
+  },
+  {
    "v": "p216.411",
    "data": "27/12/2026",
    "titulo": "Controle revisado",

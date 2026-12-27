@@ -64,7 +64,7 @@
     } catch (e) {}
     g.events.on("poststep", (time, d) => {
       if ((t -= d) > 0) return; t = 400;
-      for (const k of ["Game", "Hub"]) { try { const S = g.scene.getScene(k); S?.sys?.isActive() && scan(S) } catch (e) {} }
+      for (const k of ["Game", "Hub", "ArcticPrologue", "ReturnJourney", "Traversal"]) { try { const S = g.scene.getScene(k); if (S?.sys?.isActive()) { scan(S); /Prologue|Journey/.test(k) && __camCull(S) } } catch (e) {} }   // p216.412: prólogo e volta também (desenhavam ~2.700 peças por quadro)
     });
   };
   hook();

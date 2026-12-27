@@ -69,7 +69,8 @@ function __msSetup(S) {
   for (const c of M?.chunks || []) { const [x, y] = c.split(",").map(Number); S.textures.exists(`mb-${x}-${y}`) && S.add.image(x * Z, y * Z, `mb-${x}-${y}`).setOrigin(0).setDepth(-2) }
   const solid = (x, y, w, h) => { if (!G) return; const z = S.add.zone(x, y, w, h); S.physics.add.existing(z, !0); G.add(z) };
   for (const [x, y, n, s, bw, bh, fl, dp] of __MB.props) {
-    const im = S.add.image(x, y, "mb-props", n).setOrigin(.5, 1).setDepth(dp ?? y); fl && im.setFlipX(!0);
+    const im = S.add.image(x, y, "mb-props", n).setOrigin(.5, 1).setDepth(dp ?? y); fl && im.setFlipX(!0); n === "bancada_branca" && im.setTint(0xa89f94);   // mármore claro estourava em branco puro sob a luz
+
     if (bw) solid(x, y - bh / 2, bw, bh);
   }
   for (const [x, y] of __MB.pillars) solid(x, y - 6, 22, 14)

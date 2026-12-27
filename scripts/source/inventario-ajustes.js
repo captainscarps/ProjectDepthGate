@@ -37,6 +37,9 @@ function __iaFront(sc, sp, tries = 0) {
    (linha clara sem função) foi tirada das folhas walltop-*.png (scripts/limpar_walltop.py). */
 function __iaWallTops(S) {
   try { for (const o of S.children.list) { if (o.type !== "Image" || !/^walltop-/.test(o.texture?.key || "")) continue;
-    const f = +o.frame?.name; if (f & 10) o.setDepth(9e3) } } catch (e) {}
+    const f = +o.frame?.name; const c = Math.floor(o.x / 32), r = Math.floor(o.y / 32), D = S.dungeon;
+    /* p216.412: se logo abaixo há a face de uma parede (que tem 2 blocos de altura e cobre este), o topo por cima virava um quadrado liso ao lado das portas */
+    const face = D?.isWallTile?.(c, r + 1) && !D.isWallTile(c, r + 2);
+    if (f & 10 && !face) o.setDepth(9e3); else if (face && o.depth === 9e3) o.setDepth(2) } } catch (e) {}
 }
 {const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { __iaWallTops(this); this.time.delayedCall(50, () => __iaWallTops(this)) } catch (e) {} return r }}

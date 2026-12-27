@@ -242,6 +242,17 @@ window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } cat
       const pick = on.find(([Q]) => { try { return Q.here?.(g) } catch (e) { return !1 } }) || on.find(([Q]) => Q.id === foc) || on[on.length - 1];
       K.q = pick ? [pick[0].title, pick[1][1]] : null;
     }
+    // p216.412: vinha depois do teste da missão; sem missão na tela, o nome do local ficava por baixo da barra do chefe
+    const W = typeof _ !== "undefined" ? _ : 640;
+    // p216.175: com a barra de chefe na tela, o painel desce abaixo do "FASE n" e o nome/local do canto cabem à direita dela
+    const bb = S.bossBar, pt = bb?.phaseText, bbOn = !!(pt && pt.visible && pt.alpha > .05 && bb.nameText?.visible);
+    // p216.180: nome comprido do chefe ("SEREIAS DAS PROFUNDEZAS") encostava nos números de vida — reduz até caber
+    if (bbOn && bb.numTxt?.visible) { const nt = bb.nameText; nt.setScale(1); const room = 2 * Math.min(bb.numTxt.getBounds().x - 6 - nt.x, nt.x - (bb.subText?.x ?? nt.x) + 120); nt.width > room && room > 20 && nt.setScale(room / nt.width) }
+    for (const t of [S.hud?.roomText, S.hud?.statusText]) { if (!t) continue;
+      if (bbOn && t.visible && t.text) { t.__bbAdj || (t.__bx = t.x, t.__bbAdj = 1); t.setScale(1);
+        const L = Math.max(pt.x + 14, this.mode === "mob" ? 0 : (bb.__hk ? 508 : 0)), R = W - 6, w = t.width, av = R - L;
+        if (w > av) { t.setScale(av / w); t.x = L + av * t.originX } else t.x = Math.min(Math.max(t.__bx, L + w * t.originX), R - w * (1 - t.originX)) }
+      else if (t.__bbAdj) { t.x = t.__bx; t.setScale(1); t.__bbAdj = 0 } }
     if (!K.q) { K.C.setVisible(!1); return r }
     const [t1, t2] = K.q, key = t1 + "|" + t2;
     if (K.k !== key) {
@@ -250,16 +261,6 @@ window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } cat
       const w = 152, h = 12 + K.t2.height + 4; K.g.clear().fillStyle(0x1e0c0c, .85).fillRoundedRect(0, 0, w, h, 4).lineStyle(1, 0xb08446, 1).strokeRoundedRect(0, 0, w, h, 4);
       K.t1.setPosition(6, 3); K.t2.setPosition(6, 13); K.w = w;
     }
-    const W = typeof _ !== "undefined" ? _ : 640;
-    // p216.175: com a barra de chefe na tela, o painel desce abaixo do "FASE n" e o nome/local do canto cabem à direita dela
-    const bb = S.bossBar, pt = bb?.phaseText, bbOn = !!(pt && pt.visible && pt.alpha > .05 && bb.nameText?.visible);
-    // p216.180: nome comprido do chefe ("SEREIAS DAS PROFUNDEZAS") encostava nos números de vida — reduz até caber
-    if (bbOn && bb.numTxt?.visible) { const nt = bb.nameText; nt.setScale(1); const room = 2 * Math.min(bb.numTxt.getBounds().x - 6 - nt.x, nt.x - (bb.subText?.x ?? nt.x) + 120); nt.width > room && room > 20 && nt.setScale(room / nt.width) }
-    for (const t of [S.hud?.roomText, S.hud?.statusText]) { if (!t) continue;
-      if (bbOn && t.visible && t.text) { t.__bbAdj || (t.__bx = t.x, t.__bbAdj = 1); t.setScale(1);
-        const L = pt.x + 14, R = W - 6, w = t.width, av = R - L;
-        if (w > av) { t.setScale(av / w); t.x = L + av * t.originX } else t.x = Math.min(Math.max(t.__bx, L + w * t.originX), R - w * (1 - t.originX)) }
-      else if (t.__bbAdj) { t.x = t.__bx; t.setScale(1); t.__bbAdj = 0 } }
     K.C.setPosition(W - K.w - 8, Math.max(this.mode === "mob" ? 52 : 56, bbOn ? Math.ceil(pt.y + pt.height + 3) : 0)).setVisible(!0);
   } catch (e) {}
   return r }}

@@ -443,7 +443,8 @@ function __qContract(S) {
     return r;
   };
   // p216.83: com o cronômetro de DESAFIO na tela, o contrato desce para baixo dele (nunca um texto sobre o outro)
-  const lay = () => { if (!txt?.active) return; const ch = ui?.challengeText, y = ch?.visible && ch.text ? ch.y + ch.height / 2 + 4 : 52; txt.y !== y && txt.setY(y) };
+  const lay = () => { if (!txt?.active) return; const ch = ui?.challengeText, y = ch?.visible && ch.text ? ch.y + ch.height / 2 + 4 : 52; txt.y !== y && txt.setY(y);
+    if (ui.scene && !ui.touchControls?.visible) { txt.x !== 338 && txt.setX(338); txt.displayWidth > 292 && txt.setScale(290 / txt.width) } };   // p216.412: cabe entre a barra de vida e o placar do canto
   ui?.events?.on("update", lay);
   S.events.once("shutdown", () => { S.game.events.off("enemy:died", onDie); ui?.events?.off("update", lay); txt?.destroy() });
 }

@@ -23,6 +23,7 @@ const __LZ = {
   rift: { d: .62, c: 0x0c0418, r: 130, a: "spark", g: 0xb07cff },
   ruins: { d: .2, c: 0x041008, r: 170, a: "spore", g: 0xd8ff9a },
   morta: { d: .42, c: 0x0a0c12, r: 150, a: "spore", g: 0xc8e0ff },
+  cripta: { d: .4, c: 0x0a0a14, r: 170, a: "spore", g: 0xc8d0ff },    // mata aberta à noite (caía na regra das masmorras e ficava quase preta)
   bosque: { d: 0, c: 0x03120a, r: 170, a: "spore", g: 0xd8ffa0 },
   forest: { d: 0, c: 0x061006, r: 190, a: "spore", g: 0xfff0b0 },
   rio: { d: 0, c: 0x041018, r: 200, a: null, g: 0xfff0c0 },
