@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.414",
+   "data": "27/12/2026",
+   "titulo": "Cenários com mais vida",
+   "linhas": [
+    "A água, as poças e o gelo agora refletem o herói, os inimigos e as margens.",
+    "Raios de luz atravessam as copas e as ruínas, com poeira no ar, e a luz das tochas se espalha na névoa.",
+    "Árvores, pedras e estruturas projetam sombra com o próprio contorno, e o chão ficou menos repetido.",
+    "A esquiva deixa um rastro contínuo com as cores do herói. Investidas rápidas dos inimigos também.",
+    "A Cidadela Glacial não estoura mais em branco, e as poças do Bosque ganharam cor de água de mata.",
+    "Se o jogo pesar no seu aparelho, a qualidade gráfica baixa desliga quase todos esses efeitos."
+   ]
+  },
+  {
    "v": "p216.413",
    "data": "27/12/2026",
    "titulo": "Ceifador da Morte corrigido",

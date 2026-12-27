@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.413 · cache ded-web-v6.54.3-ceifador)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.414 · cache ded-web-v6.55.0-cenario-vivo)
+
+P216.414 — Cenário vivo (reflexos, luz e sombras)
+- scripts/source/cenario-vivo.js (bloco __CENVIVO__): reflexos na água e no gelo, fachos de luz com poeira, bruma em volta das tochas e névoa
+  rasteira, sombra com a silhueta do objeto, variação do chão e rastro do dash. window.__cvOff=1 antes de entrar na fase desliga tudo (para comparar).
+  Qualidade baixa = só o rastro; média = sem bruma, poeira nem reflexo de objetos; alta = tudo.
+- assets/pixel-art/agua: máscaras da água de cada mapa (-m.png) e margem refletida (-r.webp). Mapa com água nova precisa das duas e de uma linha em __CV_AGUA.
+- ambiente.js: poças e lençóis de gelo com forma irregular. Cidadela Glacial: luzes contidas (estouravam em branco), também em glacial-puzzles.js
+  (entra por scripts/patch_glacial_puzzles.py). Poças do Bosque com cor de água de mata.
+- Direto no pacote: saiu o fantasma antigo do dash (peça escura sobre o herói) e spawnAfterimage nasce na altura certa.
 
 P216.413 — Ceifador da Morte
 - takeDamage dos chefes: chefe sem phase2 (REAPER) dava erro a cada golpe e cortava o resto do quadro. Mudado direto no pacote.

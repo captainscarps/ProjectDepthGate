@@ -434,7 +434,7 @@ function __tpProps(S, B, M, niches, special) {
     if (M.fire[k]) { fire(k, x, y, sol !== !1); continue }
     const q = M.props[k]; if (!q) continue;
     if (special.get(c + "," + r) === "water") continue;
-    const o = S.add.image(x, y, "tpd-atlas", k).setOrigin(.5, 1).setScale(2).setDepth(k === "hatch" ? 0.95 : y);
+    const o = S.add.image(x, y, "tpd-atlas", k).setOrigin(.5, 1).setScale(2).setDepth(k === "hatch" ? 0.95 : y); k === "hatch" && o.setTint(0x8c8894);      // moldura clara estourava na luz do herói
     if (sol !== !1 && !/^gold|hatch|ladder/.test(k)) solid(x, y - Math.min(q[3], 14), q[2] * 2 - 6, Math.min(q[3] * 2, 26));
   }
   // velas nos nichos das paredes

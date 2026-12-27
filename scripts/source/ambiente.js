@@ -32,7 +32,7 @@ const __AMB = {
   },
   frozen: {
     tiles: "tiles-frozen", top: "walltop-frozen", face: "wallface-frozen",
-    amb: 0x627494, hero: 0xffe0b8, heroI: .4, torchI: .55, torch: 0xffb070, stain: "150,190,230", wet: "190,225,255", crack: "60,90,130",
+    amb: 0x627494, hero: 0xffe0b8, heroI: .14, torchI: .16, torch: 0xffb070, stain: "150,190,230", wet: "190,225,255", crack: "60,90,130",
     webs: 0, drips: 0, dust: 0, frost: 1, ice: 1, breath: 1, fog: 1,
   },
   /* deserto (p216.83): céu aberto — sem relevo de tocha, sem musgo nem fachos; sombras de contato macias e quentes,
@@ -164,6 +164,25 @@ function __ambPaint(S, C, R) {
     }
     if (C.drips && !solid(c, r - 1) && !solid(c, r + 1) && !solid(c - 1, r) && !solid(c + 1, r) && R() < .012) puddles.push({ x: (c + .2 + R() * .6) * T, y: (r + .2 + R() * .6) * T, s: .7 + R() * .6 });
   }
+  // p216.414: gelo e poças viram espelho (cenario-vivo.js): máscara branca do tamanho da pintura
+  let espelho = null; const marca = (blobs, ey, tipo) => { if (!espelho) { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; espelho = { cv, g: cv.getContext("2d", { willReadFrequently: true }), t: tipo } } const m = espelho.g; m.fillStyle = "#fff"; for (const [x, y, rr] of blobs) { m.beginPath(); m.ellipse(x, y, rr, rr * ey, 0, 0, Math.PI * 2); m.fill() } };
+  // poças grandes, de forma irregular (Catacumbas e Ruínas)
+  if ((C.drips || C.moss) && !pronto) {
+    for (let r = 2; r < rows - 2; r += 3) for (let c = 2; c < cols - 2; c += 3) {
+      if (solid(c, r) || (D.level?.id === "ruins" && r >= (D.__rfRow ?? 49) - 2) || R() > .16) continue;
+      const cx = (c + .5) * t, cy = (r + .5) * t, blobs = [];
+      for (let k = 0; k < 4 + R() * 4; k++) blobs.push([cx + (R() - .5) * t * 2, cy + (R() - .5) * t * 1.1, t * (.22 + R() * .42)]);
+      if (!blobs.every(([x, y, rr]) => [[0, 0], [rr, 0], [-rr, 0], [0, rr], [0, -rr]].every(([a, b]) => !solid(Math.floor((x + a) / t), Math.floor((y + b) / t))))) continue;
+      /* forma: soma das manchas + ondulação, pixel a pixel; a pedra continua aparecendo no fundo da água */
+      const x0 = Math.floor(cx - t * 2.2), y0 = Math.floor(cy - t * 1.6), w2 = Math.ceil(t * 4.4), h2 = Math.ceil(t * 3.2), f1 = R() * 9, f2 = R() * 9, M2 = new Uint8Array(w2 * h2);
+      for (let b = 0; b < h2; b++) for (let a = 0; a < w2; a++) { let v = 0; const X = x0 + a, Y = y0 + b; for (const [x, y, rr] of blobs) { const q = ((X - x) / rr) ** 2 + ((Y - y) / (rr * .55)) ** 2; if (q < 2.4) v += (1 - q / 2.4) ** 2 } v += (Math.sin(X * .55 + f1) + Math.sin(Y * .8 + f2 + X * .2) + Math.sin(X * .23 - Y * .5 + f1)) * .035; if (v > .3 && !solid(Math.floor(X / t), Math.floor(Y / t))) M2[b * w2 + a] = v > .42 ? 2 : 1 }
+      const em = (a, b) => a >= 0 && b >= 0 && a < w2 && b < h2 && M2[b * w2 + a]; marca([], 1, "poca"); espelho.g.fillStyle = "#fff";
+      for (let b = 0; b < h2; b++) for (let a = 0; a < w2; a++) { const X = x0 + a, Y = y0 + b, m = em(a, b);
+        if (!m) { if (em(a, b + 1) || em(a, b - 1)) { g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(X, Y, 1, 1) } continue }
+        g.fillStyle = C.moss ? (m > 1 ? "rgba(8,24,22,.62)" : "rgba(12,30,22,.5)") : (m > 1 ? "rgba(8,13,22,.66)" : "rgba(12,15,20,.52)"); g.fillRect(X, Y, 1, 1);
+        if (!em(a, b + 1)) { g.fillStyle = C.moss ? "rgba(170,205,170,.3)" : "rgba(190,205,225,.3)"; g.fillRect(X, Y, 1, 1) } else espelho.g.fillRect(X, Y, 1, 1) }
+    }
+  }
   // glacial: lençóis de gelo liso (formas irregulares que atravessam vários quadros) e dunas de neve
   if (C.ice) {
     for (let r = 2; r < rows - 2; r += 3) for (let c = 2; c < cols - 2; c += 3) {
@@ -172,17 +191,17 @@ function __ambPaint(S, C, R) {
       for (let k = 0; k < 3 + R() * 4; k++) blobs.push([cx + (R() - .5) * t * 2.4, cy + (R() - .5) * t * 1.6, t * (.5 + R() * .7)]);
       const ok = blobs.every(([x, y, rr]) => !solid(Math.floor(x / t), Math.floor(y / t)) && !solid(Math.floor((x + rr) / t), Math.floor(y / t)) && !solid(Math.floor((x - rr) / t), Math.floor(y / t)) && !solid(Math.floor(x / t), Math.floor((y + rr * .6) / t)) && !solid(Math.floor(x / t), Math.floor((y - rr * .6) / t)));
       if (!ok) continue;
-      const path = () => { g.beginPath(); for (const [x, y, rr] of blobs) { g.moveTo(x + rr, y); g.ellipse(x, y, rr, rr * .62, 0, 0, Math.PI * 2) } };
-      g.save(); path(); g.clip();
-      const q = g.createLinearGradient(cx - t * 2, cy - t, cx + t * 2, cy + t);
-      q.addColorStop(0, "rgba(160,205,240,.92)"); q.addColorStop(.5, "rgba(118,170,226,.92)"); q.addColorStop(1, "rgba(96,148,212,.92)");
-      g.fillStyle = q; g.fillRect(cx - t * 3, cy - t * 3, t * 6, t * 6);
-      g.strokeStyle = "rgba(240,250,255,.55)"; g.lineWidth = 1.4;                       // reflexo em faixas
-      for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx - t * 2 + k * 7, cy + t * 1.5); g.lineTo(cx + t * .5 + k * 7, cy - t * 1.5); g.stroke() }
-      g.strokeStyle = "rgba(235,248,255,.8)"; g.lineWidth = .5;                       // rachaduras
-      for (let k = 0; k < 3; k++) { let px = cx + (R() - .5) * t * 1.5, py = cy + (R() - .5) * t; g.beginPath(); g.moveTo(px, py); for (let n = 0; n < 5; n++) { px += (R() - .5) * 6; py += (R() - .5) * 4; g.lineTo(px, py) } g.stroke() }
-      g.restore();
-      g.strokeStyle = "rgba(245,252,255,.9)"; g.lineWidth = .8; path(); g.stroke();      // borda de neve
+      if (D.level?.id === "glacial" && D.groundLayer?.getTileAt?.(c, r) == null) continue;      // na mata nevada o lago já é gelo
+      /* p216.414: forma única e irregular (antes eram elipses com o contorno aparecendo por dentro) */
+      const x0 = Math.floor(cx - t * 2.6), y0 = Math.floor(cy - t * 2), w2 = Math.ceil(t * 5.2), h2 = Math.ceil(t * 4), f1 = R() * 9, f2 = R() * 9, M2 = new Uint8Array(w2 * h2);
+      for (let b = 0; b < h2; b++) for (let a = 0; a < w2; a++) { let v = 0; const X = x0 + a, Y = y0 + b; for (const [x, y, rr] of blobs) { const q = ((X - x) / rr) ** 2 + ((Y - y) / (rr * .62)) ** 2; if (q < 2) v += (1 - q / 2) ** 2 } v += (Math.sin(X * .45 + f1) + Math.sin(Y * .7 + f2 + X * .15) + Math.sin(X * .2 - Y * .4 + f1)) * .04; if (v > .26 && !solid(Math.floor(X / t), Math.floor(Y / t))) M2[b * w2 + a] = 1 }
+      const em = (a, b) => a >= 0 && b >= 0 && a < w2 && b < h2 && M2[b * w2 + a]; marca([], 1, "gelo"); espelho.g.fillStyle = "#fff";
+      for (let b = 0; b < h2; b++) for (let a = 0; a < w2; a++) { const X = x0 + a, Y = y0 + b;
+        if (!em(a, b)) { if (em(a, b + 1) || em(a, b - 1) || em(a - 1, b) || em(a + 1, b)) { g.fillStyle = "rgba(236,247,255,.5)"; g.fillRect(X, Y, 1, 1) } continue }
+        const u = (a + b * 2) / (w2 + h2 * 2), d1 = (X + Y * 1.3 + f1 * 5) % 23, fx = d1 < 1.6 || (d1 > 4 && d1 < 4.8);
+        g.fillStyle = !em(a, b - 1) ? "rgba(70,112,170,.9)" : fx ? "rgba(214,236,252,.75)" : `rgba(${150 - u * 50 | 0},${198 - u * 44 | 0},${238 - u * 24 | 0},.8)`; g.fillRect(X, Y, 1, 1); espelho.g.fillRect(X, Y, 1, 1) }
+      g.strokeStyle = "rgba(235,248,255,.75)"; g.lineWidth = .5;                       // rachaduras
+      for (let k = 0; k < 2; k++) { let px = cx + (R() - .5) * t, py = cy + (R() - .5) * t * .5; g.beginPath(); g.moveTo(px, py); for (let n = 0; n < 5; n++) { px += (R() - .5) * 6; py += (R() - .5) * 4; if (em(Math.floor(px) - x0, Math.floor(py) - y0)) g.lineTo(px, py) } g.stroke() }
     }
     for (let k = 0; k < cols * rows / 14; k++) {                                          // dunas: sombra azul macia
       const c = (R() * cols) | 0, r = (R() * rows) | 0; if (solid(c, r)) continue;
@@ -234,7 +253,7 @@ function __ambPaint(S, C, R) {
     lava.__lzSkip = 1;
     S.tweens.add({ targets: lava, alpha: { from: .65, to: 1 }, duration: 1600, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
   }
-  return { im, puddles, key, lava, lavaPts };
+  return { im, puddles, key, lava, lavaPts, espelho };
 }
 
 function __ambSetup(S) {
@@ -251,7 +270,7 @@ function __ambSetup(S) {
 
   // 1) chão: contato, manchas, poças
   const P = __ambPaint(S, C, R);
-  A.objs.push(P.im);
+  A.objs.push(P.im); A.agua = P.espelho;
   if (P.lava) A.objs.push(P.lava);
   A.extraLights = P.lavaPts.slice(0, 40).map((p) => ({ ...p, col: 0xff5a18, r: 120, i: .9 }));
 
@@ -267,8 +286,8 @@ function __ambSetup(S) {
     for (const rm of (D.level?.rooms || [])) {
       const rc = rm.rect || rm.def?.rect || rm; if (!rc || rc.w < 6 || rc.h < 5 || R() > .7) continue;
       const fx = (rc.x + rc.w * (.3 + R() * .4)) * T, fy = (rc.y + rc.h * (.4 + R() * .3)) * T;
-      const sh = S.add.image(fx, fy, "amb-shaft").setOrigin(.5, 1).setBlendMode(j.BlendModes.ADD).setAlpha(.4).setDepth(9002).setRotation(-.18).setScale(1.2, 1.4);
-      sh.__lzSkip = 1; A.objs.push(sh);
+      const sh = S.add.image(fx, fy, "amb-shaft").setOrigin(.5, 1).setBlendMode(j.BlendModes.ADD).setAlpha(.4).setVisible(!!window.__cvOff).setDepth(9002).setRotation(-.18).setScale(1.2, 1.4);
+      sh.__lzSkip = 1; window.__cvOff ? A.objs.push(sh) : sh.setScale(.01);   // p216.414: os feixes agora são do cenario-vivo.js
       S.tweens.add({ targets: sh, alpha: { from: .28, to: .42 }, duration: 3000 + R() * 2000, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       A.extraLights.push({ x: fx, y: fy - 10, col: 0xfff2d0, r: 170, i: .8, type: "SUN" });
     }
@@ -448,7 +467,7 @@ function __ambSetup(S) {
         const ord = A.lights.slice().sort((a, b) => ((a.x - px) ** 2 + (a.y - py) ** 2) - ((b.x - px) ** 2 + (b.y - py) ** 2));
         ord.forEach((L, i) => { L.visible = i < 4 && (L.x - px) ** 2 + (L.y - py) ** 2 < 520 * 520 });
       }
-      for (const L of A.lights) if (!L.__steady) L.intensity = L.__b + Math.sin(t * .013 + L.__f) * .12 + Math.sin(t * .031 + L.__f) * .06;
+      for (const L of A.lights) if (!L.__steady) L.intensity = L.__b + (Math.sin(t * .013 + L.__f) * .12 + Math.sin(t * .031 + L.__f) * .06) * Math.min(1, L.__b);
     }
     if (A.fog) {
       const v = S.cameras.main.worldView;
