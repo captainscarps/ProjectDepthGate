@@ -779,8 +779,8 @@ function __nvMate(S) {
     const ally = S.textures.exists("nv-scarps-ally"); ally && __nvScAnims(S);
     const put = (x, y) => {
       const sh = S.add.ellipse(x, y, 26, 7, 0, .32).setDepth(y - 1);
-      if (ally) { const m = S.add.sprite(x, y, "nv-scarps-ally", 0).setOrigin(.5, .97).setScale(.56).setDepth(y).play("nvsc-idle"); return { m, sh } }
-      const m = S.add.image(x, y, "nv-scarps").setOrigin(.5, .95).setScale(.56).setDepth(y).setTint(0xeadcd2).setAngle(-3);
+      if (ally) { const m = S.add.sprite(x, y, "nv-scarps-ally", 0).setOrigin(.5, .97).setScale(.47).setDepth(y).play("nvsc-idle"); return { m, sh } }
+      const m = S.add.image(x, y, "nv-scarps").setOrigin(.5, .95).setScale(.52).setDepth(y).setTint(0xeadcd2).setAngle(-3);
       S.tweens.add({ targets: m, scaleY: m.scaleY * 1.025, duration: 1100, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
       return { m, sh };
     };

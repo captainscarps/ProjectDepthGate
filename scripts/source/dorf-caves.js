@@ -277,7 +277,7 @@ function __apzCave(S, B) {
   const cand = nodes.filter((n) => ports.every((p) => Math.hypot(n.cx * T - p.x, n.cy * T - p.y) > 7 * T)).sort((a, b) => dS(a) - dS(b));
   const nd = cand[Math.floor(cand.length * 0.7)] || nodes.sort((a, b) => dS(b) - dS(a))[0]; if (!nd) return;
   const bc = Math.round(nd.cx), br = Math.round(nd.cy), x = bc * T + T / 2, y = br * T + T / 2;
-  const s = S.add.sprite(x, y, "aprendiz", 0).setOrigin(.5, 1).setScale(.55).setDepth(y);
+  const s = S.add.sprite(x, y, "aprendiz", 0).setOrigin(.5, 1).setScale(.82).setDepth(y);
   S.anims.exists("aprendiz-scared") && s.play("aprendiz-scared");
   const sh = S.add.ellipse(x, y, 22, 6, 0, .3).setDepth(y - 1);
   const bar = S.add.graphics().setDepth(9001);
@@ -332,7 +332,7 @@ function __apzCave(S, B) {
       S.effects?.floatText?.(s.x, s.y - 34, `-${e.__isDorfCaveBoss ? 2 : 1}`, "#ff8080", 9);
       break;
     }
-    bar.fillStyle(0x000000, .6).fillRect(s.x - 14, s.y - 46, 28, 4); bar.fillStyle(0x7fb2ff, 1).fillRect(s.x - 13, s.y - 45, 26 * Math.max(0, a.hp) / a.max, 2);
+    bar.fillStyle(0x000000, .6).fillRect(s.x - 14, s.y - 60, 28, 4); bar.fillStyle(0x7fb2ff, 1).fillRect(s.x - 13, s.y - 59, 26 * Math.max(0, a.hp) / a.max, 2);
     if (a.hp <= 0) {
       a.dead = !0; a.follow = !1; bar.clear(); a.pot?.();
       __apzSet(S, { ...__apzGet(S), s: 4, mourn: 1, thanks: 0 });

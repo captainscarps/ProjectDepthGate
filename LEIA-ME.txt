@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.415 · cache ded-web-v6.55.1-gelo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.416 · cache ded-web-v6.55.2-brokk)
+
+P216.416 — Proporção do Brokk e do Capitão Scarps
+- O Brokk só aparece na forja com a missão cumprida (depthgate:apz = 3), por isso escapou da auditoria da p216.372: media 35 px no Refúgio (adulto = 28)
+  e só 31 px nas Cavernas Dorf (herói = 49). Entrou em __hubAdult (npc-tamanho.js) e a escala da caverna foi para .82 (47 px).
+- Scarps aliado no Corvo do Mar: 59 px → 50 px. Para revisar proporção, medir com os estados de missão feitos, não só com jogo novo.
 
 P216.415 — Lago congelado
 - glacial-r.webp vazio de propósito: a margem é neve lisa e o reflexo dela aparecia em blocos claros. Herói e objetos continuam refletidos.

@@ -41,7 +41,7 @@ window.__npcH = __npcVisH; window.__ECOT = (S, r) => __echo(S, r);
    Vendedor da barraca ficava menor (24 px). Agora a altura visível de cada adulto = 28 px (um tico abaixo do herói, como
    nas fases); crianças e bichos continuam como estão. Confere a cada 0,5 s porque alguns entram depois (Scarps, moradores). */
 const __HUB_ADULT_H = 28;
-const __hubAdult = k => /^(ferreiro|farias|maria|alline|nv-scarps|merchant-npc|elf-1|herborista|ivone|gaspar|paje|carcereiro)$/.test(k) ||
+const __hubAdult = k => /^(ferreiro|farias|maria|alline|nv-scarps|merchant-npc|elf-1|herborista|ivone|gaspar|paje|carcereiro|aprendiz)$/.test(k) ||
   (/^vkv-/.test(k) && !/menino|menina|crian|kid|child/.test(k));
 /* p216.395 — crianças: a Olivia estava na lista dos adultos (28 px, a altura do herói). Criança = 2/3 do herói, dentro e fora da forja. */
 const __HUB_KID_H = 19.5, __hubKid = k => k === "olivia" || /^vkv-.*(menino|menina|crian|kid|child)/.test(k);

@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.416",
+   "data": "27/12/2026",
+   "titulo": "Personagens na proporção certa",
+   "linhas": [
+    "O Brokk não é mais um gigante na forja: agora tem a altura do ferreiro e do herói.",
+    "Nas Cavernas Dorf ele aparecia pequeno demais e também foi corrigido.",
+    "O Capitão Scarps ficou da altura do herói no Corvo do Mar."
+   ]
+  },
+  {
    "v": "p216.415",
    "data": "27/12/2026",
    "titulo": "Lago congelado mais limpo",
