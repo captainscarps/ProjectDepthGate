@@ -22508,7 +22508,7 @@ function __lzSetup(S) {
 
   const apply = () => {
     const q = Q();
-    L.on = q >= 1 && C.d > .02;
+    L.on = (q >= 1 || C.sempre) && C.d > .02;      // p216.417: "sempre" = o escuro faz parte da fase (apagões da mansão), fica até na qualidade baixa
     rt.setVisible(L.on);
     for (const g of glows) g.setVisible(L.on && !!g.__src);
     heroGlow?.setVisible(L.on && q >= 2 && C.d >= .4);
@@ -22562,6 +22562,7 @@ function __lzSetup(S) {
     if (L.amb) { const v = cam.worldView; L.amb.setPosition(v.x - 40, v.y - 40) }
     if (!L.on) return;
     if ((L.scanT -= dtMs) <= 0) { L.scanT = Q() >= 2 ? 150 : 300; scan() }
+    if (Q() < 1 && (L.par = !L.par)) return;      // qualidade baixa: metade das atualizações
     const v = cam.worldView, sx = W / v.width, sy = H / v.height;
     rt.setPosition(cam.width / 2, cam.height / 2).setDisplaySize(cam.width / cam.zoom, cam.height / cam.zoom);
     ctx.globalCompositeOperation = "copy"; ctx.globalAlpha = Math.min(.98, C.d + (.98 - C.d) * (L.out || 0)); ctx.fillStyle = fillCss; ctx.fillRect(0, 0, W, H);
@@ -28478,7 +28479,8 @@ function __nvLanterns(S) {
     S.game.audioEngine?.sfx?.("sfx-mage-fireball"); __nvObj(S, "o_lanternas", ` (${st.lit}/3)`);
     if (st.lit >= 3) { clearInterval(st.waveT); S.game.events.emit("ui:banner", __L3("CONVÉS SEGURO", "DECK SECURED", "CUBIERTA SEGURA"), "#9cf29c"); st.p = 4; __nvCp(S, 4); S.time.delayedCall(2500, () => __nvBow(S)) } }) });
   // enquanto as lanternas não acendem, os esqueletos continuam subindo
-  st.waveT = setInterval(() => { if (!S.scene.isActive() || st.p !== 3) return clearInterval(st.waveT); __nvAlive(st.wx) < 3 && (st.wx = __nvWave(S, 3, 56, 118)) }, 11000);
+  clearInterval(st.waveT); const wt = st.waveT = setInterval(() => { if (!S.scene.isActive() || st.p !== 3 || st.waveT !== wt || !S.isNavio) return clearInterval(wt);      // p216.417: ligado duas vezes, o primeiro ficava solto e seguia na fase seguinte
+    __nvAlive(st.wx) < 3 && (st.wx = __nvWave(S, 3, 56, 118)) }, 11000);
   S.events.once("shutdown", () => clearInterval(st.waveT));
 }
 
@@ -36527,19 +36529,23 @@ function __msWarp(S, x, y, then) {
     try { cam.stopFollow(); cam.centerOn(x, y); cam.startFollow(p, !0, typeof Ze !== "undefined" ? Ze.LERP : .08, typeof Ze !== "undefined" ? Ze.LERP : .08) } catch (e) {}
     R.cool = S.time.now + 900; cam.fadeIn(300, 0, 0, 0); R.warping = 0; then?.() });
 }
-function __msUse(S, x, y, label, fn) {
+/* enc = [x central, meia largura, base do móvel]: o botão só aparece com o herói encostado, e acompanha ele ao longo do móvel */
+function __msUse(S, x, y, label, fn, enc) {
   const z = S.add.zone(x, y, 44, 44); z.interactLabel = label; z.interact = () => { if (S.uiOpen || S.player?.dead || S.__ms?.warping) return; fn() };
-  S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
+  S.dungeon.objects.push(z);
+  if (enc) { const [cx, mw, by] = enc, f = () => { const p = S.player; if (!p) return; const on = Math.abs(p.x - cx) < mw + 8 && p.y > by - 4 && p.y < by + 26; z.interactLabel = on ? label : null; z.setPosition(j.Math.Clamp(p.x, cx - mw, cx + mw), by - 6) };
+    f(); S.events.on("update", f); S.events.once("shutdown", () => S.events.off("update", f)) }
+  S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
 }
 function __msObjects(S) {
   const L3 = __MS.L3, A = __MS.at;
   // estante da biblioteca <-> gabinete secreto
   const b = A("biblioteca", 23.6, 7.3), g = A("gabinete", 4, 6.8), gb = A("gabinete", 5.1, 6.9);
-  __msUse(S, b.x, b.y, L3("Examinar a estante", "Examine the bookcase", "Examinar el estante"), () => { __MS.banner(S, L3("UMA PASSAGEM SECRETA SE ABRE…", "A SECRET PASSAGE OPENS…", "SE ABRE UN PASAJE SECRETO…"), "#ffe9a8"); __msWarp(S, gb.x, gb.y) });
-  __msUse(S, g.x, g.y, L3("Voltar à biblioteca", "Back to the library", "Volver a la biblioteca"), () => __msWarp(S, b.x, b.y + 30));
+  __msUse(S, b.x, b.y, L3("Examinar a estante", "Examine the bookcase", "Examinar el estante"), () => { __MS.banner(S, L3("UMA PASSAGEM SECRETA SE ABRE…", "A SECRET PASSAGE OPENS…", "SE ABRE UN PASAJE SECRETO…"), "#ffe9a8"); __msWarp(S, gb.x, gb.y) }, [953, 62, 1488]);
+  __msUse(S, g.x, g.y, L3("Voltar à biblioteca", "Back to the library", "Volver a la biblioteca"), () => __msWarp(S, b.x, b.y + 30), [326, 62, 2320]);
   // guarda-roupa do quarto de hóspedes <-> câmara dos retratos
   const w = A("hospedes", 27.4, 7.6), cm = A("camara", 3.4, 7.3), cb = A("camara", 3, 6.8);
-  __msUse(S, w.x, w.y, L3("Entrar no guarda-roupa", "Enter the wardrobe", "Entrar al armario"), () => { __MS.banner(S, L3("O FUNDO DO ARMÁRIO SE ABRE…", "THE BACK OF THE WARDROBE OPENS…", "EL FONDO DEL ARMARIO SE ABRE…"), "#ffe9a8"); __msWarp(S, cm.x, cm.y) });
+  __msUse(S, w.x, w.y, L3("Entrar no guarda-roupa", "Enter the wardrobe", "Entrar al armario"), () => { __MS.banner(S, L3("O FUNDO DO ARMÁRIO SE ABRE…", "THE BACK OF THE WARDROBE OPENS…", "EL FONDO DEL ARMARIO SE ABRE…"), "#ffe9a8"); __msWarp(S, cm.x, cm.y) }, [2284, 38, 272]);
   __msUse(S, cb.x, cb.y, L3("Voltar pelo guarda-roupa", "Back through the wardrobe", "Volver por el armario"), () => __msWarp(S, w.x, w.y + 40));
   // portas e escadas por toque (teste a cada quadro no update)
   const J = __MB.rooms.jardim.rect, H = __MB.rooms.hall.rect, K = __MB.rooms.cozinha.rect, D = __MB.rooms.adega.rect;
@@ -37067,7 +37073,7 @@ function __lojaMed(S, C) {
    • Apagões: de tempos em tempos (só dentro da casa, fora do chefe) a luz pisca, cai e a casa fica quase no breu, só com
      o luar e a tocha do herói encolhida. Olhos vermelhos surgem na borda da escuridão e Sombras avançam. Quando a luz
      volta, as que sobraram se dissipam (matar na escuridão rende ouro extra).  */
-try { __LZ.mansao = { d: .74, c: 0x050818, r: 170, a: "dust", g: 0xffd8a0 } } catch (e) {}
+try { __LZ.mansao = { d: .74, c: 0x050818, r: 170, a: "dust", g: 0xffd8a0, sempre: 1 } } catch (e) {}
 function __mlTex(S) {
   if (S.textures.exists("ml-moon")) return;
   const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
@@ -40060,3 +40066,60 @@ function __cvSetup(S, hub) {
   const H0 = Fl.prototype.create; Fl.prototype.create = function () { const r = H0.apply(this, arguments); try { this.time.delayedCall(130, () => { try { __cvSetup(this, !0) } catch (e) { console.warn("[cenário vivo] refúgio", e) } }) } catch (e) {} return r };
 }
 /*__CENVIVO__*/
+/*__MESAS__*/
+/* ══ Mesas sólidas por inteiro (p216.417) ═══════════════════════════════════════════════════════════════════════════
+   As mesas só tinham colisão numa faixa junto dos pés. Vindo de cima, o herói descia até essa faixa e o tampo cobria o
+   corpo dele. Agora o tampo inteiro é sólido, em todas as fases: o herói para na borda de cima, de corpo inteiro.
+   Mesa nova: ponha a chave (textura|quadro) em __MESAS. A borda do tampo sai do desenho (primeira linha larga), então
+   velas e livros em cima da mesa não contam. A varredura se repete porque algumas entram depois (navio, Valdrak). */
+const __MESAS = [/^mb-props\|(mesa|escrivaninha|bancada|balcao|cama)/, /^cab-moveis\|(mesa|escrivaninha)/, /^cf-p-(keytable|banquet|bier)\|/, /^vd-banquete\|/, /^nvt?-table\|/, /^wh-props\|(potions-table|round-table)/];
+const __mesaBox = {};
+function __mesaForma(o, id) {      // [esquerda, topo do tampo, direita, base] em pixels do quadro
+  if (__mesaBox[id]) return __mesaBox[id]; const f = o.frame, w = f.cutWidth, h = f.cutHeight;
+  try { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(f.source.image, f.cutX, f.cutY, w, h, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, L = []; let mx = 0;
+    for (let y = 0; y < h; y++) { let a = -1, b = -1; for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 90) { a < 0 && (a = i); b = i } L.push([a, b]); a >= 0 && (mx = Math.max(mx, b - a + 1)) }
+    const cheia = ([a, b]) => a >= 0 && b - a + 1 >= mx * .6, t = L.findIndex(cheia); let b = h - 1; while (b > t && L[b][0] < 0) b--;
+    const xs = L.filter(cheia); return __mesaBox[id] = [Math.min(...xs.map(v => v[0])), t, Math.max(...xs.map(v => v[1])) + 1, b + 1] } catch (e) { return __mesaBox[id] = [0, 0, w, h] } }
+function __mesasSetup(S) {
+  const G = S.dungeon?.solids; if (!G || S.__mesas) return; const M = S.__mesas = new Map();
+  const passo = () => { const P = S.player; if (!S.sys.isActive() || !P) return;
+    for (const [o, z] of M) if (!o.active) { try { G.remove(z, !0, !0) } catch (e) {} M.delete(o) }
+    for (const o of S.children.list) {
+      if (o.type !== "Image" || M.has(o) || !o.texture || o.originY !== 1 || o.scaleY < 0 || o.flipY || o.depth < 5) continue;      // depth < 5: sombra no chão
+      const id = o.texture.key + "|" + (o.frame?.name ?? ""); if (!__MESAS.some(r => r.test(id))) continue;
+      const [a, t, b, f] = __mesaForma(o, id), k = o.scaleY, W = o.displayWidth, x0 = o.x - W * o.originX, e = o.flipX ? o.frame.cutWidth - b : a;
+      const x = x0 + e * k + 2, w = (b - a) * k - 4, y = o.y - (o.frame.cutHeight - t) * k + 2, h = (f - t) * k - 4; if (w < 8 || h < 8) continue;
+      const B = P.body; if (B && B.right > x && B.x < x + w && B.bottom > y && B.y < y + h && !P.dead) continue;      // herói em cima agora: espera ele sair
+      const z = S.add.zone(x + w / 2, y + h / 2, w, h); S.physics.add.existing(z, !0); G.add(z); /keytable/.test(id) && (z.__vd = 1);      // a mesa das chaves continua à vista no Castelo de Valdrak: valdrak.js não desliga a colisão dela
+      M.set(o, z) } };
+  passo(); S.time.addEvent({ delay: 1500, loop: !0, callback: () => { try { passo() } catch (e) {} } });
+  S.events.once("shutdown", () => { S.__mesas = null });
+}
+{ const C0 = Sd.prototype.create;
+  Sd.prototype.create = function () { const r = C0.apply(this, arguments);
+    try { this.time.delayedCall(350, () => { try { __mesasSetup(this) } catch (e) { console.warn("[mesas]", e) } }) } catch (e) {}
+    return r } }
+/* Refúgio (forja e taverna): lá a colisão é uma grade do espaço da posição do herói (pés = y + feetOff). Onde o pé pisaria em
+   cima de um móvel que é desenhado NA FRENTE do herói, o quadradinho vira sólido (antes a mesa redonda da taverna e a
+   bancada de armaduras da forja escondiam o herói inteiro). A saída fica sempre livre. */
+function __mesasGrade(rows, g, FO, w, h, pinta, livres) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true }); pinta(x); const d = x.getImageData(0, 0, w, h).data;
+  const novo = rows.map((r, gy) => { let s = ""; for (let gx = 0; gx < r.length; gx++) { if (r[gx] !== "0") { s += r[gx]; continue } let n = 0;
+    for (let j = 1; j < g; j += 2) for (let i = 1; i < g; i += 2) { const X = gx * g + i, Y = gy * g + j + FO; X < w && Y < h && d[(Y * w + X) * 4 + 3] > 120 && n++ }
+    s += n >= g * g / 8 && !livres.some(([a, b]) => Math.abs(gx * g + g / 2 - a) < 22 && Math.abs(gy * g + g / 2 - b) < 26) ? "1" : "0" } return s });
+  /* o que ficou sem caminho até a entrada vira sólido também: ninguém entra em bolso fechado */
+  const fila = [], v = new Set(), [a, b] = livres[0], s0 = [Math.floor(a / g), Math.floor(b / g)]; for (let k = 0; k < 8 && !fila.length; k++) for (const e of [-k, k]) if (novo[s0[1] + e]?.[s0[0]] === "0") { fila.push([s0[0], s0[1] + e]); break }
+  if (!fila.length) return rows; v.add(fila[0].join()); while (fila.length) { const [p, q] = fila.pop(); for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = [p + i, q + k]; if (novo[t[1]]?.[t[0]] === "0" && !v.has(t.join())) { v.add(t.join()); fila.push(t) } } }
+  return novo.map((r, gy) => [...r].map((e, gx) => e === "0" && !v.has(gx + "," + gy) ? "1" : e).join("")) }
+{ const C1 = Fl.prototype.create;
+  Fl.prototype.create = function () { const r = C1.apply(this, arguments);
+    try { const M = this.M, I = M?.interior, FO = M?.feetOff ?? 24;
+      if (I?.coll && !I.__mesas && this.textures.exists("vh-intf")) { I.__mesas = 1; const f = this.textures.getFrame("vh-intf", 0);
+        I.coll = __mesasGrade(I.coll, M.g, FO, I.w, I.h, x => { x.drawImage(f.source.image, f.cutX + 116, f.cutY + 168, 204, 36, 116, 168, 204, 36); x.fillRect(104, 118, 32, 16); x.fillRect(208, 126, 16, 30)/* tina e bancada de ferramentas: o herói subia nelas */ }/* só os móveis: nem a parede de baixo nem as tochas */, [[I.spawn[0] - I.x, I.spawn[1] - I.y], [I.door[0] - I.x, I.door[1] - I.y]]);
+        for (const i of this.inters || []) if (i.area === "in" && (i.id === "rack" || i.id === "tub")) i.r = Math.max(i.r, 46) }
+      const J = this.cache.json.get("tv-map"), T = this.__tvI;
+      if (T?.coll && J?.props && this.textures.exists("tv-props")) T.coll = __mesasGrade(J.coll, J.g || M.g, J.feetOff || 0, J.w, J.h, x => { for (const [k, px, py] of J.props) { const f = this.textures.getFrame("tv-props", k); f && x.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, Math.round(px - f.cutWidth / 2), py - f.cutHeight, f.cutWidth, f.cutHeight) } }, [J.spawn, J.door])
+    } catch (e) { console.warn("[mesas] refúgio", e) }
+    return r } }
+/*__MESAS__*/

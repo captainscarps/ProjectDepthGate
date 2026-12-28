@@ -105,7 +105,7 @@ function __lzSetup(S) {
 
   const apply = () => {
     const q = Q();
-    L.on = q >= 1 && C.d > .02;
+    L.on = (q >= 1 || C.sempre) && C.d > .02;      // p216.417: "sempre" = o escuro faz parte da fase (apagões da mansão), fica até na qualidade baixa
     rt.setVisible(L.on);
     for (const g of glows) g.setVisible(L.on && !!g.__src);
     heroGlow?.setVisible(L.on && q >= 2 && C.d >= .4);
@@ -159,6 +159,7 @@ function __lzSetup(S) {
     if (L.amb) { const v = cam.worldView; L.amb.setPosition(v.x - 40, v.y - 40) }
     if (!L.on) return;
     if ((L.scanT -= dtMs) <= 0) { L.scanT = Q() >= 2 ? 150 : 300; scan() }
+    if (Q() < 1 && (L.par = !L.par)) return;      // qualidade baixa: metade das atualizações
     const v = cam.worldView, sx = W / v.width, sy = H / v.height;
     rt.setPosition(cam.width / 2, cam.height / 2).setDisplaySize(cam.width / cam.zoom, cam.height / cam.zoom);
     ctx.globalCompositeOperation = "copy"; ctx.globalAlpha = Math.min(.98, C.d + (.98 - C.d) * (L.out || 0)); ctx.fillStyle = fillCss; ctx.fillRect(0, 0, W, H);

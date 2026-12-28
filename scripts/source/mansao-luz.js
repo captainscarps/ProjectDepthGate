@@ -5,7 +5,7 @@
    • Apagões: de tempos em tempos (só dentro da casa, fora do chefe) a luz pisca, cai e a casa fica quase no breu, só com
      o luar e a tocha do herói encolhida. Olhos vermelhos surgem na borda da escuridão e Sombras avançam. Quando a luz
      volta, as que sobraram se dissipam (matar na escuridão rende ouro extra).  */
-try { __LZ.mansao = { d: .74, c: 0x050818, r: 170, a: "dust", g: 0xffd8a0 } } catch (e) {}
+try { __LZ.mansao = { d: .74, c: 0x050818, r: 170, a: "dust", g: 0xffd8a0, sempre: 1 } } catch (e) {}
 function __mlTex(S) {
   if (S.textures.exists("ml-moon")) return;
   const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");

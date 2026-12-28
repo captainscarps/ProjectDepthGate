@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.416 · cache ded-web-v6.55.2-brokk)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.417 · cache ded-web-v6.55.3-mesas)
+
+P216.417 — Mesas sólidas e apagões da Mansão
+- scripts/source/mesas.js (bloco __MESAS__): o tampo inteiro das mesas tem colisão em todas as fases; mesa nova = chave em __MESAS. No Refúgio, a grade
+  da forja e da taverna fecha onde o pé pisaria num móvel desenhado na frente do herói (__mesasGrade).
+- Mansão: os apagões dependem da camada de escuridão (luz.js), que desligava na qualidade baixa — e o celular cai para ela sozinho. __LZ.mansao.sempre = 1
+  mantém a camada (com metade das atualizações na baixa).
+- Mansão: __msUse(..., [x, meia largura, base]) só mostra o botão com o herói encostado (estante, guarda-roupa, volta do gabinete).
+- navio.js: o relógio das ondas (st.waveT) podia ser ligado duas vezes; o primeiro seguia na fase seguinte e dava erro.
 
 P216.416 — Proporção do Brokk e do Capitão Scarps
 - O Brokk só aparece na forja com a missão cumprida (depthgate:apz = 3), por isso escapou da auditoria da p216.372: media 35 px no Refúgio (adulto = 28)

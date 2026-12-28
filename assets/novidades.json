@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.417",
+   "data": "27/12/2026",
+   "titulo": "Mesas firmes e apagões de volta",
+   "linhas": [
+    "O herói não entra mais embaixo das mesas: ele para na borda, em todas as fases e no Refúgio.",
+    "Os apagões da Mansão Abandonada voltaram a acontecer no celular, com a escuridão e as sombras.",
+    "Na Mansão, a estante e o guarda-roupa secretos só respondem quando você encosta neles.",
+    "Sair do Corvo do Mar no meio de uma onda não causa mais erro na fase seguinte."
+   ]
+  },
+  {
    "v": "p216.416",
    "data": "27/12/2026",
    "titulo": "Personagens na proporção certa",

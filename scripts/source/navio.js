@@ -466,7 +466,8 @@ function __nvLanterns(S) {
     S.game.audioEngine?.sfx?.("sfx-mage-fireball"); __nvObj(S, "o_lanternas", ` (${st.lit}/3)`);
     if (st.lit >= 3) { clearInterval(st.waveT); S.game.events.emit("ui:banner", __L3("CONVÉS SEGURO", "DECK SECURED", "CUBIERTA SEGURA"), "#9cf29c"); st.p = 4; __nvCp(S, 4); S.time.delayedCall(2500, () => __nvBow(S)) } }) });
   // enquanto as lanternas não acendem, os esqueletos continuam subindo
-  st.waveT = setInterval(() => { if (!S.scene.isActive() || st.p !== 3) return clearInterval(st.waveT); __nvAlive(st.wx) < 3 && (st.wx = __nvWave(S, 3, 56, 118)) }, 11000);
+  clearInterval(st.waveT); const wt = st.waveT = setInterval(() => { if (!S.scene.isActive() || st.p !== 3 || st.waveT !== wt || !S.isNavio) return clearInterval(wt);      // p216.417: ligado duas vezes, o primeiro ficava solto e seguia na fase seguinte
+    __nvAlive(st.wx) < 3 && (st.wx = __nvWave(S, 3, 56, 118)) }, 11000);
   S.events.once("shutdown", () => clearInterval(st.waveT));
 }
 

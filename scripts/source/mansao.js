@@ -121,19 +121,23 @@ function __msWarp(S, x, y, then) {
     try { cam.stopFollow(); cam.centerOn(x, y); cam.startFollow(p, !0, typeof Ze !== "undefined" ? Ze.LERP : .08, typeof Ze !== "undefined" ? Ze.LERP : .08) } catch (e) {}
     R.cool = S.time.now + 900; cam.fadeIn(300, 0, 0, 0); R.warping = 0; then?.() });
 }
-function __msUse(S, x, y, label, fn) {
+/* enc = [x central, meia largura, base do móvel]: o botão só aparece com o herói encostado, e acompanha ele ao longo do móvel */
+function __msUse(S, x, y, label, fn, enc) {
   const z = S.add.zone(x, y, 44, 44); z.interactLabel = label; z.interact = () => { if (S.uiOpen || S.player?.dead || S.__ms?.warping) return; fn() };
-  S.dungeon.objects.push(z); S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
+  S.dungeon.objects.push(z);
+  if (enc) { const [cx, mw, by] = enc, f = () => { const p = S.player; if (!p) return; const on = Math.abs(p.x - cx) < mw + 8 && p.y > by - 4 && p.y < by + 26; z.interactLabel = on ? label : null; z.setPosition(j.Math.Clamp(p.x, cx - mw, cx + mw), by - 6) };
+    f(); S.events.on("update", f); S.events.once("shutdown", () => S.events.off("update", f)) }
+  S.events.once("shutdown", () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1) });
 }
 function __msObjects(S) {
   const L3 = __MS.L3, A = __MS.at;
   // estante da biblioteca <-> gabinete secreto
   const b = A("biblioteca", 23.6, 7.3), g = A("gabinete", 4, 6.8), gb = A("gabinete", 5.1, 6.9);
-  __msUse(S, b.x, b.y, L3("Examinar a estante", "Examine the bookcase", "Examinar el estante"), () => { __MS.banner(S, L3("UMA PASSAGEM SECRETA SE ABRE…", "A SECRET PASSAGE OPENS…", "SE ABRE UN PASAJE SECRETO…"), "#ffe9a8"); __msWarp(S, gb.x, gb.y) });
-  __msUse(S, g.x, g.y, L3("Voltar à biblioteca", "Back to the library", "Volver a la biblioteca"), () => __msWarp(S, b.x, b.y + 30));
+  __msUse(S, b.x, b.y, L3("Examinar a estante", "Examine the bookcase", "Examinar el estante"), () => { __MS.banner(S, L3("UMA PASSAGEM SECRETA SE ABRE…", "A SECRET PASSAGE OPENS…", "SE ABRE UN PASAJE SECRETO…"), "#ffe9a8"); __msWarp(S, gb.x, gb.y) }, [953, 62, 1488]);
+  __msUse(S, g.x, g.y, L3("Voltar à biblioteca", "Back to the library", "Volver a la biblioteca"), () => __msWarp(S, b.x, b.y + 30), [326, 62, 2320]);
   // guarda-roupa do quarto de hóspedes <-> câmara dos retratos
   const w = A("hospedes", 27.4, 7.6), cm = A("camara", 3.4, 7.3), cb = A("camara", 3, 6.8);
-  __msUse(S, w.x, w.y, L3("Entrar no guarda-roupa", "Enter the wardrobe", "Entrar al armario"), () => { __MS.banner(S, L3("O FUNDO DO ARMÁRIO SE ABRE…", "THE BACK OF THE WARDROBE OPENS…", "EL FONDO DEL ARMARIO SE ABRE…"), "#ffe9a8"); __msWarp(S, cm.x, cm.y) });
+  __msUse(S, w.x, w.y, L3("Entrar no guarda-roupa", "Enter the wardrobe", "Entrar al armario"), () => { __MS.banner(S, L3("O FUNDO DO ARMÁRIO SE ABRE…", "THE BACK OF THE WARDROBE OPENS…", "EL FONDO DEL ARMARIO SE ABRE…"), "#ffe9a8"); __msWarp(S, cm.x, cm.y) }, [2284, 38, 272]);
   __msUse(S, cb.x, cb.y, L3("Voltar pelo guarda-roupa", "Back through the wardrobe", "Volver por el armario"), () => __msWarp(S, w.x, w.y + 40));
   // portas e escadas por toque (teste a cada quadro no update)
   const J = __MB.rooms.jardim.rect, H = __MB.rooms.hall.rect, K = __MB.rooms.cozinha.rect, D = __MB.rooms.adega.rect;
