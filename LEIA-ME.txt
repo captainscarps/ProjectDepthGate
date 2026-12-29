@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.424 · cache ded-web-v6.59.2-kagoshima-reage)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.425 · cache ded-web-v6.59.3-kagoshima-interiores)
+
+P216.425 — KAGOSHIMA: INTERIORES NA MEDIDA E BÚSSOLA PELA MISSÃO DO QUADRO
+- Móveis e objetos: tabelas ESC (rua) e ESCI (interiores) em build_kagoshima.py, com 28 px = 1 metro (morador de 48 px). O 7º campo de cada
+  objeto em __KG.o é a escala; sombra e pé sólido já saem do tamanho certo. As nove salas foram remontadas (mesa(): louça sobre o tampo).
+- Bússola: alvo() segue window.__qNow (missão do quadro do HUD, hud-kit.js); passoSec() dá o passo atual de cada secundária.
+- Irmão com as folhas de direção do herói (isPreview desligado depois de criado) e sombra em silhueta no lugar da elipse.
 
 P216.424 — KAGOSHIMA: IRMÃO COM CORPO, MORADORES QUE REAGEM
 - Irmão: corpo físico 18×18 com os mesmos colisores do herói (wallLayer, solids, doorsGroup); o mapa livre só escolhe o caminho. Os pés são

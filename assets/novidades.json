@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.425",
+   "data": "29/12/2026",
+   "titulo": "Casas na medida e bússola certa",
+   "linhas": [
+    "Os interiores de Kagoshima foram refeitos na medida dos personagens: mesas, cadeiras, estantes, camas, barris e caixas. As salas ganharam mais móveis, louça nas mesas e cantos arrumados.",
+    "A seta dourada aponta para o passo atual da missão que está no quadro do canto, principal ou secundária. Ao aceitar um pedido, ela já vai para ele. Troque a missão pelo Diário.",
+    "Seu irmão agora anda de frente, de costas e na diagonal, com a sombra presa aos pés."
+   ]
+  },
+  {
    "v": "p216.424",
    "data": "29/12/2026",
    "titulo": "Kagoshima reage",

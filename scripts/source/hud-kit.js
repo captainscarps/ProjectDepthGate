@@ -240,7 +240,7 @@ window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } cat
       if (F.prev) for (const [Q, s] of on) { const p = F.prev[Q.id]; if (!Q.quiet && p !== s[1]) { foc = Q.id; window.__qFocusSet(g, foc) } }
       F.prev = Object.fromEntries(on.map(([Q, s]) => [Q.id, s[1]]));
       const pick = on.find(([Q]) => { try { return Q.here?.(g) } catch (e) { return !1 } }) || on.find(([Q]) => Q.id === foc) || on[on.length - 1];
-      K.q = pick ? [pick[0].title, pick[1][1]] : null;
+      K.q = pick ? [pick[0].title, pick[1][1]] : null; window.__qNow = pick ? pick[0].id : null;
     }
     // p216.412: vinha depois do teste da missão; sem missão na tela, o nome do local ficava por baixo da barra do chefe
     const W = typeof _ !== "undefined" ? _ : 640;

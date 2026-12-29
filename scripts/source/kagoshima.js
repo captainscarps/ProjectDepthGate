@@ -63,7 +63,7 @@ function __kgSetup(S) {
   const poe = (o, x, y) => { const k = (x >> 9) + "," + (y >> 9); let q = Z.cel.get(k); q || Z.cel.set(k, q = []); q.push(o); o.removeFromDisplayList(); return o };
   for (const [x, y] of D.ch) poe(S.add.image(x * 512, y * 512, `kg-${x}-${y}`).setOrigin(0).setDepth(-2), x * 512 + 256, y * 512 + 256).__chao = 1;
   Z.solid = (x, y, w, h) => { if (!G) return null; const z = S.add.zone(x + w / 2, y + h / 2, w, h); S.physics.add.existing(z, !0); G.add(z); return z };
-  for (const [n, x, y, fl, f, dp] of D.o) { const b = bal.has(n), fr = b ? n + "#0" : n, im = S.add.image(x, y, pg(fr), fr).setOrigin(.5, 1).setDepth(dp); im.__cvS = 1; fl && im.setFlipX(!0); poe(im, x, y); if (b) { im.__bal = [n, (Math.random() * 6) | 0, n === "roda" ? 3 : 6]; n === "roda" && (Z.rodaIm = im) } if (f) { im.__fd = [x - im.width * .46, x + im.width * .46, y - im.height + 14, y - 40] } }
+  for (const [n, x, y, fl, f, dp, e] of D.o) { const b = bal.has(n), fr = b ? n + "#0" : n, im = S.add.image(x, y, pg(fr), fr).setOrigin(.5, 1).setDepth(dp); im.__cvS = 1; fl && im.setFlipX(!0); e && im.setScale(e); poe(im, x, y); if (b) { im.__bal = [n, (Math.random() * 6) | 0, n === "roda" ? 3 : 6]; n === "roda" && (Z.rodaIm = im) } if (f) { im.__fd = [x - im.width * .46, x + im.width * .46, y - im.height + 14, y - 40] } }
   for (const [x, y, w, h] of D.sol) Z.solid(x, y, w, h);
   __kgBarcos(S, Z); __kgPortas(S, Z);
   S.time.delayedCall(500, () => { try { __kgLuz(S) } catch (e) { console.warn("[kagoshima] luz", e) } });
