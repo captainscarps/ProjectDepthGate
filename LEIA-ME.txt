@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.419 · cache ded-web-v6.56.1-agua-viva)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.420 · cache ded-web-v6.57.0-vozes-limpas)
+
+P216.420 — VOZES LIMPAS, RIO REFEITO E NOMES NO LUGAR
+- Vozes: 1.951 arquivos em inglês, 621 nativos e 1.547 em português transcritos e comparados com a legenda. 30 falas em inglês
+  (e 1 em português) liam em voz alta a instrução de interpretação ("Say exactly this line…", "With deep sorrow…"): regravadas ou
+  cortadas. Os geradores antigos que mandavam a instrução junto com a fala saíram do projeto.
+- Vozes trocadas: várias falas de moradores do Refúgio tocavam o áudio de outra frase (códigos embaralhados no gerador antigo);
+  mapa refeito e 5 falas que nunca tinham sido gravadas agora existem.
+- scripts/source/nomes.js: o nome do personagem fica sempre acima do topo visível da cabeça (medido no desenho). No Refúgio, os
+  nomes dos heróis desceram para perto deles.
+- Rio (scripts/refina_rio.py): píer novo ligado à trilha, pedras da corredeira dentro da água com espuma própria (o barco desvia),
+  ponte em ruínas sem recorte quadrado, riscos de espuma apagados da margem.
+- "Pular diálogo" só aparece enquanto a voz da caixa está falando; "Desembarcar" não fica mais por baixo dele.
 
 P216.419 — Templo: paredes coerentes e água viva em todas as qualidades
 - Cascata só passa por cima do muro se houver água atrás (senão sai de um túnel, e na represa é recusada com aviso no console). Muro das portas contínuo.

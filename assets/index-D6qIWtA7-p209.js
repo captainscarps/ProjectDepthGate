@@ -2221,7 +2221,7 @@ SHAMAN:["bosque",[262,352],L3("Araí, do Rio Negro. A mata dos meus avós está 
 NECROMANCER:["morta",[452,620],L3("Valthor, da Floresta de Białowieża. Os mortos me contam segredos que os vivos preferiram esquecer.","Valthor, of the Białowieża Forest. The dead tell me secrets the living chose to forget.","Valthor, del bosque de Białowieża. Los muertos me cuentan secretos que los vivos prefirieron olvidar."),L3("Você atravessou a Floresta Morta. Os sussurros diminuíram… por enquanto.","You crossed the Dead Forest. The whispers have quieted… for now.","Cruzaste el Bosque Muerto. Los susurros se calmaron… por ahora.")],
 HUNTER:["glacial",[822,522],L3("Kael, do Yukon, nas terras geladas do norte. Meu lobo sente falta da neve.","Kael, of the Yukon, in the frozen north. My wolf misses the snow.","Kael, del Yukón, en las tierras heladas del norte. Mi lobo extraña la nieve."),L3("Você derrubou o Golem de Gelo. Os lobos do norte voltaram a uivar — eu ouvi daqui.","You toppled the Ice Golem. The northern wolves howl again — I heard it from here.","Derribaste al Gólem de Hielo. Los lobos del norte volvieron a aullar — lo oí desde aquí.")]};
 this.heroes=[];for(const id of fe){if(id===me||!H[id]||!pe[id])continue;const[home,pos,about,after]=H[id];let[x,y]=pos;for(let r=0;r<40&&!this.__free(x,y);r+=4){x+=r%8?4:-4;y+=2}
-const rig=new Qe(this,pe[id],{x,y,scale:.6,isPreview:!0});rig.container.setDepth(y);const name=(__HN[id]??W(`class.${id}`)).toUpperCase(),col=__clsCol?.[id]??"#e8c873";const lb=this.add.text(x,y-34,name,{...Le,fontSize:"8px",color:col,stroke:"#120c08",strokeThickness:3}).setOrigin(.5,1).setScale(.62).setDepth(9100);this.labels.push(lb);
+const rig=new Qe(this,pe[id],{x,y,scale:.6,isPreview:!0});rig.container.setDepth(y);const name=(__HN[id]??W(`class.${id}`)).toUpperCase(),col=__clsCol?.[id]??"#e8c873";const lb=this.add.text(x,y-13,name,{...Le,fontSize:"8px",color:col,stroke:"#120c08",strokeThickness:3}).setOrigin(.5,1).setScale(.62).setDepth(9100);this.labels.push(lb);
 const visited=home==="castle"?fin:done.includes(home);const h={id,x,y,rig,face:{x:0,y:1},about,after,visited,n:0,body:{velocity:{x:0,y:0}}};this.heroes.push(h);
 this.inters.push({area:"out",id:"hero-"+id,x,y,ay:y+14,r:30,label:name,desc:L3("Conversar","Talk","Hablar"),act:()=>this.__heroTalk(h)})}}
 __heroTalk(h){const L3=__L3,first=h.n++%2===0,t=h.visited?(first?h.after:h.about):h.about;h.face={x:Math.sign(this.playerX-h.x)||1,y:0};this.__say(h.x,h.y-40,`${(__HN[h.id]??h.id).toUpperCase()}: ${t}`,3600,h.visited&&first?"#b8f0a0":"#fff3c4",/ROGUE|MAGE|SHAMAN/.test(h.id)?"female":"male")}
@@ -34895,7 +34895,7 @@ const __RPA=["river-flow","river-rapids","river-wind","boat-glide","boat-sfx"];
 const __BARCO=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC=.6;
 /* p216.140: barco em 16 direções (barco16-<classe>.png, quadros de 128: 9 linhas e, ese, se, sse, s, ene, ne, nne, n × 13 quadros;
    0 parado, 1–12 remada; oeste = espelho). Classes com a folha nova: __BARCO16. scripts/gerar_barco16.py + build_barco16.py */
-const __BARCO16=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC16=__BSC*168/128,__BSCC=.74,__BTOPO=.45,__BDOCKX=-46,__BDOCKY=-14,__B16=[[0,0],[1,0],[2,0],[3,0],[4,0],[3,1],[2,1],[1,1],[0,1],[5,1],[6,1],[7,1],[8,0],[7,0],[6,0],[5,0]];
+const __BARCO16=["warrior","archer","mage","necromancer","druid","shaman","rogue","berserker","hunter"],__BSC16=__BSC*168/128,__BSCC=.74,__BTOPO=.45,__BDOCKX=-41,__BDOCKY=-12,__B16=[[0,0],[1,0],[2,0],[3,0],[4,0],[3,1],[2,1],[1,1],[0,1],[5,1],[6,1],[7,1],[8,0],[7,0],[6,0],[5,0]];
 function __barco16Frame(S,B,row,dt){let d=S.bang*180/Math.PI;while(d>180)d-=360;while(d<=-180)d+=360;
  /* setor de 16 direções (22,5°) com folga: só troca quando passa 16° do meio do setor atual */
  const raw=((Math.round(d/22.5)%16)+16)%16;if(S.bsec==null||S.bsec>15)S.bsec=raw;else if(raw!==S.bsec){let off=d-S.bsec*22.5;while(off>180)off-=360;while(off<-180)off+=360;Math.abs(off)>16&&(S.bsec=raw)}
@@ -34962,11 +34962,11 @@ function __arcMirror(S,M){const W=M.w,X=x=>W-x,P2=a=>a&&[X(a[0]),a[1],...a.slice
  const cw=k=>{try{return S.textures.get(k).getSourceImage().width}catch(e){return 512}};
  const zones={};for(const[k,z]of Object.entries(M.zones||{}))zones[k]=[X(z[0]),z[1],z[2],z[3]];
  return{...M,grid:btoa(ng),chunks:M.chunks.map(([k,x,y])=>[k,W-x-cw(k),y,1]),props:M.props.map(([k,x,y])=>[k,X(x),y]),deco:(M.deco||[]).map(([k,x,y,sc,fl])=>[k,X(x),y,sc,!fl]),
-  wobs:(M.wobs||[]).map(([x,y,r])=>[X(x),y,r]),start:P2(M.start),dock:P2(M.dock),land:P2(M.land),exit:P2(M.exit),wreck:P2(M.wreck),statue:P2(M.statue),bridge:P2(M.bridge),
+  wobs:(M.wobs||[]).map(([x,y,r])=>[X(x),y,r]),start:P2(M.start),rochas:M.rochas&&{...M.rochas,at:M.rochas.at.map(([k,x,y])=>[k,X(x),y])},ponte:(M.ponte||[]).map(([x,y,f])=>[X(x),y,f?0:1]),dock:P2(M.dock),land:P2(M.land),exit:P2(M.exit),wreck:P2(M.wreck),statue:P2(M.statue),bridge:P2(M.bridge),
   path:(M.path||[]).map(p=>[X(p[0]),p[1],p[2]]),mist:(M.mist||[]).map(([x,y,rx,ry])=>[X(x),y,rx,ry]),zones,mirrored:1}}
 class __ArcticPrologue extends j.Scene{constructor(k){super(k||"ArcticPrologue")}
 init(d){this.ret=!!d?.ret;this.onDone=d?.onDone||null;this.choice=d?.choice||null;this.next=d?.next??{key:"Game",data:{levelId:"forest"}};this.classId=d?.classId??this.next.data?.classId??"WARRIOR";this.leaving=!1;if(!this.ret)window.__hasGuardianMagic=!1}
-preload(){this.textures.exists("arc-boat-red")||this.load.image("arc-boat-red","assets/pixel-art/arctic/arc-boat-red.png");this.textures.exists("arc-boat-teal")||this.load.image("arc-boat-teal","assets/pixel-art/arctic/arc-boat-teal.png");this.textures.exists("rp-pier")||this.load.image("rp-pier","assets/pixel-art/river-prologue/rp-pier.png");{const c=String(this.classId||"WARRIOR").toLowerCase();__BARCO.includes(c)&&!this.textures.exists("barco-"+c)&&this.load.spritesheet("barco-"+c,"assets/pixel-art/barco/barco-"+c+".png",{frameWidth:168,frameHeight:168});__BARCO16.includes(c)&&!this.textures.exists("barco16-"+c)&&this.load.spritesheet("barco16-"+c,"assets/pixel-art/barco/barco16-"+c+".png",{frameWidth:128,frameHeight:128});this.textures.exists("barco-vazio")||this.load.image("barco-vazio","assets/pixel-art/barco/barco-vazio.png")}
+preload(){this.textures.exists("arc-boat-red")||this.load.image("arc-boat-red","assets/pixel-art/arctic/arc-boat-red.png");this.textures.exists("arc-boat-teal")||this.load.image("arc-boat-teal","assets/pixel-art/arctic/arc-boat-teal.png");for(const k of["rp-pier2","rp-ponte"])this.textures.exists(k)||this.load.image(k,`assets/pixel-art/river-prologue/${k}.png`);this.textures.exists("rp-rochas")||this.load.spritesheet("rp-rochas","assets/pixel-art/river-prologue/rp-rochas.png",{frameWidth:76,frameHeight:60});{const c=String(this.classId||"WARRIOR").toLowerCase();__BARCO.includes(c)&&!this.textures.exists("barco-"+c)&&this.load.spritesheet("barco-"+c,"assets/pixel-art/barco/barco-"+c+".png",{frameWidth:168,frameHeight:168});__BARCO16.includes(c)&&!this.textures.exists("barco16-"+c)&&this.load.spritesheet("barco16-"+c,"assets/pixel-art/barco/barco16-"+c+".png",{frameWidth:128,frameHeight:128});this.textures.exists("barco-vazio")||this.load.image("barco-vazio","assets/pixel-art/barco/barco-vazio.png")}
  /* p216.310: barco coberto, sem herói (barco-capa.png: 9 direções de 128 em coluna, oeste = espelho) */this.textures.exists("barco-topo")||this.load.image("barco-topo","assets/pixel-art/barco/barco-topo.png");
  this.textures.exists("rf-props")||this.load.atlas("rf-props","assets/pixel-art/ruins-forest/rf-props.png","assets/pixel-art/ruins-forest/rf-props.json");
  this.textures.exists("fr-bridge")||this.load.image("fr-bridge","assets/pixel-art/forest-open/fr-bridge.png");
@@ -35000,9 +35000,17 @@ create(){const S=this,M0=S.cache.json.get("rp-meta"),M=S.ret?__arcMirror(S,M0):M
   if(nn){/Ruin/.test(k)?S.lobs.push({x,y:y-10,r:Math.max(14,im.displayWidth*.28)}):/stone/.test(k)&&S.lobs.push({x,y:y-6,r:11});/reeds/.test(k)&&(im.ph=R()*6.28,im.amp=1.6,S.sway.push(im));continue}
   !rf||/Broken/.test(k)?0:S.lobs.push({x,y:y-6,r:18})}
  S.wobs=(M.wobs||[]).map(([x,y,r])=>({x,y,r}));
- /* píer de madeira: do chão da clareira até o remanso */
- const D=M.dock,Lp=M.land;S.dock={x:D[0],y:D[1]};if(S.textures.exists("rp-pier"))w(S.add.image(D[0],D[1]+22,"rp-pier").setOrigin(.5,1).setScale(.62).setDepth(1.5));else{for(let y=Lp[1]-6;y<=D[1]+10;y+=14)w(S.add.image(D[0],y,"fr-bridge").setScale(.7,.5).setDepth(1.5));
- for(const dx of[-11,11])for(const y of[Lp[1]+16,D[1]+8])w(S.add.rectangle(D[0]+dx,y,4,10,0x4a3424).setDepth(1.6))}
+ /* p216.420: pedras da corredeira DENTRO da água (scripts/refina_rio.py), cada uma com a espuma em volta; o barco desvia delas */
+ {const Q=M.rochas,nk=Q?.info?.length;if(Q&&S.textures.exists("rp-rochas"))for(const[k,x,y]of Q.at){const I=Q.info[k],an="rp-rocha-"+k;S.anims.exists(an)||S.anims.create({key:an,frames:[0,1,2,3].map(f=>({key:"rp-rochas",frame:f*nk+k})),frameRate:5,repeat:-1});
+  w(S.add.sprite(x,y,"rp-rochas",k).setOrigin(.5,I.wl/Q.cell[1]).setDepth(y).setFlipX((x+y)%2>0).play({key:an,startFrame:R()*4|0}))}
+ /* ponte em ruínas: as pontas quebradas avançam sobre o rio, com a sombra na água; a base some no musgo e nas moitas */
+ for(const[x,y,fl]of M.ponte||[]){const d=fl?-1:1;w(S.add.ellipse(x+d*66,y-8,40,12,0x06121c,.3).setDepth(.75));w(S.add.image(x,y,"rp-ponte").setOrigin(.5,1).setFlipX(!!fl).setDepth(y-6));
+  for(const[k,dx,dy]of[["n-Bush5",-66,4],["n-Bush7",-44,9],["n-Bush5",-20,6],["n-Bush7",-76,-22]])if(S.textures.get("rp2-props").has(k)){const im=w(S.add.image(x+d*dx,y+dy,"rp2-props",k).setOrigin(.5,1).setDepth(y+dy));im.ph=R()*6.28;im.amp=.6;S.sway.push(im)}}}
+ /* píer de madeira: nasce na trilha de terra e entra na água; o herói anda por ele inteiro */
+ const D=M.dock,Lp=M.land;S.dock={x:D[0],y:D[1]};{const py=Lp[1]-22;w(S.add.image(D[0],py,"rp-pier2").setOrigin(.5,0).setDepth(1.5));
+  /* lampião no poste da ponta */
+  const lx=D[0]+(S.mir?-19:19),ly=py+92,g=w(S.add.graphics().setDepth(ly+2));g.fillStyle(0x2a1c14).fillRect(lx-1,ly-34,3,28).fillRect(lx-(S.mir?8:0),ly-34,9,2).fillStyle(0x7c5c3f).fillRect(lx-1,ly-34,1,28);const hx=lx+(S.mir?-7:7);g.fillStyle(0x1c1410).fillRect(hx-3,ly-31,7,9).fillStyle(0xffd98a).fillRect(hx-2,ly-29,5,5).fillStyle(0xfff6d8).fillRect(hx-1,ly-28,3,3);
+  for(const[yy,sc,al]of[[ly-26,.34,.34],[ly+16,.26,.16]]){const lg=w(S.add.image(hx,yy,"light").setBlendMode(j.BlendModes.ADD).setTint(0xffc070).setScale(sc,yy>ly?sc*.5:sc).setAlpha(al).setDepth(yy>ly?1.4:ly+3));S.tweens.add({targets:lg,alpha:al*.7,duration:900+R()*500,yoyo:!0,repeat:-1,ease:"Sine.easeInOut"})}}
  /* naufrágio e estátua */
  S.poi=[];const Wr=M.wreck,St=M.statue;(M.deco||[]).some(d=>d[0]==="dx-rp-naufragio")&&S.textures.exists("rpx-dx-rp-naufragio")||w(S.add.image(Wr[0],Wr[1],"arc-boat-teal").setScale(.42).setRotation(1.9).setTint(0x6b6a5c).setAlpha(.92).setDepth(Wr[1]));S.lobs.push({x:Wr[0],y:Wr[1],r:22});
  S.poi.push({x:Wr[0],y:Wr[1]-18,line:5,label:L3("Examinar o barco naufragado","Examine the wrecked boat","Examinar el barco naufragado")});
@@ -35051,7 +35059,7 @@ buildUI(){const S=this,L3=__L3,U=S.ui,F="Georgia, 'Times New Roman', serif";
  S.narTx=S.add.text(-182,-10,"",{fontFamily:F,fontSize:"10px",color:"#ece2cc",wordWrap:{width:420},lineSpacing:2});S.nar.add([bg,S.por,S.narName,S.narTx]);U.add(S.nar);
  S.heroName=((typeof __HN!=="undefined"&&__HN[String(S.classId).toUpperCase()])||"").toUpperCase();
  if(S.hkey){S.porH=S.add.sprite(-216,30,S.hkey,0).setOrigin(.5,(S.lay?.footY??120)/(S.lay?.frameH??128)).setScale((S.lay?.scale??.67)*.82).setVisible(!1);S.anims.exists(S.hkey+"-idle")&&S.porH.play(S.hkey+"-idle");S.nar.addAt(S.porH,2)}
- S.act=S.add.container(_-92,st-118).setVisible(!1);const ab=S.add.graphics();ab.fillStyle(0x1d2a20,.9).fillRoundedRect(-80,-15,160,30,8).lineStyle(1.5,0x8ae08a,.9).strokeRoundedRect(-80,-15,160,30,8);S.actTx=S.add.text(0,0,"",{fontFamily:F,fontStyle:"bold",fontSize:"10px",color:"#e8ffe0"}).setOrigin(.5);S.act.add([ab,S.actTx]);
+ S.act=S.add.container(_-92,st-146).setVisible(!1);const ab=S.add.graphics();ab.fillStyle(0x1d2a20,.9).fillRoundedRect(-80,-15,160,30,8).lineStyle(1.5,0x8ae08a,.9).strokeRoundedRect(-80,-15,160,30,8);S.actTx=S.add.text(0,0,"",{fontFamily:F,fontStyle:"bold",fontSize:"10px",color:"#e8ffe0"}).setOrigin(.5);S.act.add([ab,S.actTx]);
  const az=S.add.zone(0,0,160,30).setInteractive({useHandCursor:!0});az.on("pointerdown",()=>{S.uiTap=!0;S.doAct()});S.act.add(az);U.add(S.act);
  /* botões maiores e com área de toque folgada (no celular eram difíceis de acertar) */
  const btn=(x,y,t,ox,fn)=>{const b=S.add.text(x,y,t,{fontFamily:"'Courier New', monospace",fontStyle:"bold",fontSize:"12px",color:"#f2e6bc",backgroundColor:"#1a120cee",padding:{x:12,y:8}}).setOrigin(ox,0).setInteractive({useHandCursor:!0});Gt(b,16,12);
@@ -35084,7 +35092,9 @@ finale(){const S=this;if(S.fin7)return;S.fin7=1;S.lineDone.add(7);S.queue=[...S.
 mono(key,t){const S=this;if(!t||S.heroDone.has("m:"+key))return!1;S.heroDone.add("m:"+key);S.queue.push({mono:t});S.speaking||S.nextLine();return!0}
 hsay(key,t){const S=this;if(S.ret||S.fin7||!t||S.heroDone.has(key))return;S.heroDone.add(key);S.queue.push({h:t,t:S.time.now});S.speaking||S.nextLine()}
 nextLine(){const S=this,tok=++S.lineTok;S.typer?.remove();if(!S.queue.length){S.speaking=!1;S.skipBtn?.setVisible(!1);S.tweens.add({targets:S.nar,alpha:0,duration:600});return}let it=S.queue.shift();while(it!==void 0&&!S.lineOk(it))it=S.queue.shift();if(it===void 0){S.speaking=!1;S.skipBtn?.setVisible(!1);S.tweens.add({targets:S.nar,alpha:0,duration:600});return}
- S.speaking=!0;S.skipBtn?.setVisible(!0);S.curItem=it;it&&typeof it==="object"&&it.h&&(it=it.h);
+ S.speaking=!0;S.curItem=it;it&&typeof it==="object"&&it.h&&(it=it.h);
+ /* p216.420: "Pular diálogo" só existe enquanto a voz da caixa está falando; some na hora em que ela termina e não aparece no balão do herói */
+ S.skipBtn?.setVisible(typeof it!=="string");
  if(typeof it==="string"){window.__currentSpeaker=String(S.classId||"WARRIOR").toUpperCase();const fadeMs=S.nar.alpha>.05?300:0;S.tweens.add({targets:S.nar,alpha:0,duration:Math.max(1,fadeMs-40)});const vd=(window.__dubDur?.(it)||0)*1e3,d=Math.max(2600,it.length*48,vd+500);
   S.time.delayedCall(fadeMs,()=>{if(tok!==S.lineTok)return;S.heroSay(it,d);window.__currentSpeaker=String(S.classId||"WARRIOR").toUpperCase();/*__ARCSPK__*/let fin=!1;const nx=()=>{if(fin||tok!==S.lineTok||!S.sys.isActive())return;fin=!0;S.nextLine()};
    try{vd&&window.__dub?.(it,ok=>ok&&S.time.delayedCall(450,nx))}catch(e){}S.time.delayedCall(d+700,nx)});return}
@@ -35092,8 +35102,9 @@ nextLine(){const S=this,tok=++S.lineTok;S.typer?.remove();if(!S.queue.length){S.
  S.por.setVisible(!isM);S.porH?.setVisible(isM);S.narName.setText(isM?S.heroName:(typeof __GN!=="undefined"?__GN:"A GUARDIÃ"));
  !isM&&S.textures.exists("guardia-p-"+ex)&&S.por.setTexture("guardia-p-"+ex);S.narTx.setText("");S.tweens.add({targets:S.nar,alpha:1,duration:300});let n=0;
  i===8&&(S.gustBoost=1);
- let fin=!1;const done=ok=>{if(fin||tok!==S.lineTok)return;fin=!0;const hl=isM?null:__arcHero(i);hl&&!S.heroDone.has("g"+i)&&(S.heroDone.add("g"+i),S.queue.unshift(hl));i===0&&!S.lineDone.has(15)&&String(window.__heroCls||"").toUpperCase()!=="WARRIOR"/* p216.274: o Cavaleiro já fala a língua dela */&&(S.lineDone.add(15),S.queue.splice(hl?1:0,0,15));
+ let fin=!1;const done=ok=>{if(fin||tok!==S.lineTok)return;fin=!0;ok&&S.skipBtn?.setVisible(!1);const hl=isM?null:__arcHero(i);hl&&!S.heroDone.has("g"+i)&&(S.heroDone.add("g"+i),S.queue.unshift(hl));i===0&&!S.lineDone.has(15)&&String(window.__heroCls||"").toUpperCase()!=="WARRIOR"/* p216.274: o Cavaleiro já fala a língua dela */&&(S.lineDone.add(15),S.queue.splice(hl?1:0,0,15));
   if(i===15){window.__hasGuardianMagic=!0;try{localStorage.setItem("depthgate:guardian_magic","1")}catch(e){}try{S.chime?.()}catch(e){}const B=S.boat;if(B&&S.add){const gl=S.w(S.add.image(B.x,B.y-12,"light").setScale(0.1).setBlendMode(j.BlendModes.ADD).setTint(0x7df9ff).setAlpha(0.85).setDepth(4500));S.tweens.add({targets:gl,scale:1.1,alpha:0,duration:1400,ease:"Quad.easeOut",onComplete:()=>gl.destroy()})}}
+  ok||S.time.delayedCall(Math.max(2100,t.length*60-900),()=>tok===S.lineTok&&S.skipBtn?.setVisible(!1));
   S.time.delayedCall(ok?900:Math.max(3e3,t.length*60),()=>tok===S.lineTok&&S.sys.isActive()&&S.nextLine())};
  try{window.__currentSpeaker=isM?String(S.classId||"WARRIOR").toUpperCase():null;window.__dub?window.__dub(t,done):done(!1)}catch(e){done(!1)}
  /* trava de segurança: se a voz não terminar (áudio ainda bloqueado pelo aparelho, rede lenta), a fala termina sozinha no tempo dela */
@@ -35139,7 +35150,7 @@ drops(x,y,n){const S=this;for(let k=0;k<n;k++){const c=S.w(S.add.circle(x,y-2,1.
 /* herói pode entrar na água rasa da beira (mais devagar, com respingos e som de passos na água) */
 shallow(x,y){const S=this,c=S.cell(x,y);const near=(v,r)=>{for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])for(let k=8;k<=r;k+=8)if(S.cell(x+ox*k,y+oy*k)===v)return!0;return!1};
  return c===1?near(2,12):c===2?near(1,26):near(1,16)&&near(2,16)}
-walkOk(x,y){const S=this;return S.okArea(x,y,1,5)||Math.abs(x-S.dock.x)<14&&y>S.M.land[1]-10&&y<S.M.land[1]+20||S.shallow(x,y)}
+walkOk(x,y){const S=this;return S.okArea(x,y,1,5)||Math.abs(x-S.dock.x)<14&&y>S.M.land[1]-14&&y<S.dock.y-4||S.shallow(x,y)}
 ring(x,y,r){const S=this,e=S.w(S.add.ellipse(x,y,r,r*.45,0,0).setStrokeStyle(1,0xe6fff4,.8).setDepth(.9));S.tweens.add({targets:e,scaleX:2.4,scaleY:2.4,alpha:0,duration:800,onComplete:()=>e.destroy()})}
 anGone(a){const S=this;a.st="gone";a.t=0;a.ret=(a.C.kind==="worm"?5:9)+Math.random()*8;a.s.setVisible(!1);a.sh&&a.sh.setVisible(!1)}
 anReturn(a,h){const S=this,C=a.C,R=Math.random,z=C.zones[Math.floor(R()*C.zones.length)];let p=null;
@@ -35213,7 +35224,7 @@ update(t,ms){const S=this;if(S.leaving)return;if(S.game.inputManager?.justDown?.
   /* roteiro da narração pelo quanto já desceu o rio */
   if(S.ret)S.retRiver(B);else{if(S.pi>=0)S.prog=Math.max(S.prog,S.P[S.pi][2]);for(const[li,sv]of S.cues)S.prog>=sv&&S.say(li,!0);
   if(Math.hypot(B.x-S.dock.x,B.y-S.dock.y)<70)act={kind:"land",label:L3("⚓ Desembarcar","⚓ Disembark","⚓ Desembarcar")}}}
- else if(S.hero){const inW=S.cell(S.hx,S.hy)!==1&&S.shallow(S.hx,S.hy)&&!(Math.abs(S.hx-S.dock.x)<14&&S.hy<M.land[1]+20),spd=inW?66:105;let[nx,ny]=S.step(S.hx,S.hy,S.hx+a.x*spd*dt,S.hy+a.y*spd*dt,(x,y)=>S.walkOk(x,y));const o={x:nx,y:ny};S.push(o,S.lobs,8);if(!S.walkOk(o.x,o.y)){o.x=nx;o.y=ny}
+ else if(S.hero){const inW=S.cell(S.hx,S.hy)!==1&&S.shallow(S.hx,S.hy)&&!(Math.abs(S.hx-S.dock.x)<14&&S.hy<S.dock.y),spd=inW?66:105;let[nx,ny]=S.step(S.hx,S.hy,S.hx+a.x*spd*dt,S.hy+a.y*spd*dt,(x,y)=>S.walkOk(x,y));const o={x:nx,y:ny};S.push(o,S.lobs,8);if(!S.walkOk(o.x,o.y)){o.x=nx;o.y=ny}
   const moved=Math.hypot(o.x-S.hx,o.y-S.hy);S.hx=o.x;S.hy=o.y;
   S.hero.setPosition(o.x,o.y).setDepth(o.y+1);{const fh=S.hero.frame?.height||128,cut=inW?Math.round(fh*(1-(S.hero.originY))+ 7/Math.max(.1,S.hero.scaleY)):0;inW?S.hero.setCrop(0,0,S.hero.frame.width,fh-cut):S.hero.isCropped&&S.hero.setCrop()}S.hsh.setPosition(o.x,o.y+1);const moving=Math.hypot(a.x,a.y)>.1,an=S.hkey+(moving?"-walk":"-idle"),dk=S.hkey+"-dirs";/* p216.74: andando para cima, para baixo e nas diagonais (folha <herói>-dirs, como na fase) */let useD=!1;if(S.textures.exists(dk)){if(moving){const m_=Math.hypot(a.x,a.y),ax=Math.abs(a.x)/m_,pr=S.hdRow,wasV=pr===0||pr===1,wasD=pr===2||pr===3,vert=ax<(wasV?.45:.38),side=ax>(wasD?.99:.92);if(side)S.hdRow=null;else{const dg=!vert,row=a.y>0?(dg?2:0):(dg?3:1);row!==pr&&(S.hdD=0);S.hdRow=row;S.hdSg=dg?(a.x<0?-1:1):(S.hdSg||1)}}useD=S.hdRow!=null}if(useD){S.hdD=(S.hdD||0)+(moving?Math.max(moved,spd*dt*.6):0);const k_=Math.floor(S.hdD/11)%8,fr=S.hdRow*9+(moving?1+k_:0);S.hero.anims.isPlaying&&S.hero.anims.stop();S.hero.setTexture(dk,fr).setFlipX(S.hdSg<0);S.hdOn=1}else{a.x&&S.hero.setFlipX(a.x<0);S.anims.exists(an)&&(S.hdOn||S.hero.anims.currentAnim?.key!==an)&&(S.hero.play(an),S.hdOn=0)}
   if(moved>.5&&Math.abs(o.x-S.dock.x)<16&&o.y>M.land[1]+4&&!inW){S.stepT=(S.stepT||0)-dt;if(S.stepT<=0){S.stepT=.34;S.sfx("step",.5)}}
@@ -40088,3 +40099,36 @@ function __mesasGrade(rows, g, FO, w, h, pinta, livres) {
     } catch (e) { console.warn("[mesas] refúgio", e) }
     return r } }
 /*__MESAS__*/
+/*__NOMES__*/
+/* ══ p216.420: o nome nunca cobre o rosto ═════════════════════════════════════════════════════════════════════════
+   Cada personagem punha o nome numa altura chutada (y - 42, y - 50…) e, quando o desenho ficou mais alto que o chute, o nome
+   caiu em cima do rosto (a Guardiã no lago). Aqui a altura sai do desenho: o topo VISÍVEL da cabeça no 1º quadro. Vale para todo
+   nome de personagem das fases e do Refúgio, inclusive os que o próprio código reposiciona enquanto o personagem anda. */
+const __nmTopo = {};
+/* 1ª linha opaca do quadro, em pixels do quadro inteiro */
+function __nmTop(S, key, fr) {
+  const id = key + "|" + fr; if (__nmTopo[id] != null) return __nmTopo[id];
+  try { const f = S.textures.getFrame(key, fr), c = document.createElement("canvas"); c.width = f.cutWidth; c.height = f.cutHeight; const x = c.getContext("2d", { willReadFrequently: !0 });
+    x.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight); const d = x.getImageData(0, 0, c.width, c.height).data;
+    for (let y = 0; y < c.height; y++) { let n = 0; for (let i = 0; i < c.width; i++) d[(y * c.width + i) * 4 + 3] > 90 && n++; if (n > 1) return __nmTopo[id] = y + (f.y || 0) } } catch (e) {}
+  return __nmTopo[id] = -1 }
+function __nmInit(S) {
+  const seen = new WeakMap(), pares = new Map(), fora = o => o === S.player || o === S.playerVisual || o === S.playerVisual?.mk2 || o === S.playerVisual?.sprite || o === S.rig || o === S.rig?.mk2 || S.enemies?.contains?.(o);
+  const cabeca = o => { const f0 = o.anims?.currentAnim?.frames?.[0]?.textureFrame ?? o.frame?.name, t = __nmTop(S, o.texture.key, f0); return t < 0 ? null : o.y + (t - o.originY * (o.frame?.realHeight || 0)) * Math.abs(o.scaleY) };
+  const varre = () => { try {
+    const T = [], P = [];
+    for (const o of S.children.list) {
+      if (o.type === "Text") { const n = seen.get(o) || 0; if (n > 3 || pares.has(o)) continue; seen.set(o, n + 1);
+        const t = String(o.text || "").trim(); if (!o.visible || o.scrollFactorX !== 1 || t.length < 3 || t.length > 30 || /[\n\d+!?…]/.test(t)) continue;
+        if (S.tweens.getTweensOf(o).some(w => w.data?.some?.(d => d.key === "y"))) continue; T.push(o) }
+      else if (o.type === "Sprite" && o.visible && o.texture && o.anims?.currentAnim && o.scrollFactorX === 1 && !/portal|animal|deer|fish|bird|smoke|fire|torch|chama|spark|^fx|^pet/i.test(o.texture.key) && !fora(o)) P.push(o) }
+    if (!T.length) return;
+    for (const t of T) { const cy = t.y + (.5 - t.originY) * t.height; let b = null, bd = 13;
+      for (const p of P) { const d = Math.abs(p.x - t.x); if (d >= bd) continue; const top = cabeca(p); if (top == null) continue; const pe = p.y + (1 - p.originY) * p.displayHeight; if (cy > top - 26 && cy < pe && pe - top > 16 && pe - top < 150) { b = p; bd = d } }
+      if (b) { pares.set(t, b); t.__nmDe = b } }
+  } catch (e) {} };
+  const poe = () => { for (const [t, p] of pares) { if (!t.active || !p.active) { pares.delete(t); continue }
+    const top = cabeca(p); if (top == null) continue; const base = t.y + (1 - t.originY) * t.height, lim = top - 1; if (base > lim) t.y -= base - lim; } };
+  const ev = S.time.addEvent({ delay: 250, loop: !0, callback: varre }); S.events.on("postupdate", poe); S.events.once("shutdown", () => { ev.remove(); S.events.off("postupdate", poe) }); S.__nmPares = pares }
+for (const C of [Sd, Fl]) { const K0 = C.prototype.create; C.prototype.create = function () { const r = K0.apply(this, arguments); try { __nmInit(this) } catch (e) { console.warn("[nomes]", e) } return r } }
+/*__NOMES__*/

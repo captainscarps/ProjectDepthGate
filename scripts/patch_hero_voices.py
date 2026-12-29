@@ -5,7 +5,7 @@ fala com d[id].byClass[idioma][CLASSE], usando window.__currentSpeaker. Mas o __
 __currentSpeaker quando a fala vinha com "who" (o retrato do herói precisava estar carregado).
 Aqui ele também reconhece o herói pelo nome de quem fala (ex.: "DRAVEN" → WARRIOR).
 
-Os áudios por herói saem de scripts/generate_hero_voice.py. Re-executável.
+Os áudios por herói saem de scripts/build_hero_en_class.py. Re-executável.
 """
 import os
 import sys

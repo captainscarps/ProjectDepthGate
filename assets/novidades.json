@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.420",
+   "data": "29/12/2026",
+   "titulo": "Vozes limpas e o rio refeito",
+   "linhas": [
+    "Alguns heróis e a Guardiã falavam frases que não estavam na legenda. Todas as vozes foram conferidas e as erradas, corrigidas.",
+    "Moradores do Refúgio agora dizem exatamente o que está escrito.",
+    "O píer do rio foi redesenhado: sai da trilha e entra na água, com lampião.",
+    "As pedras da corredeira ficam dentro do rio, com espuma em volta. Desvie delas com o barco!",
+    "O nome dos personagens não cobre mais o rosto de ninguém.",
+    "O botão Pular diálogo some assim que a fala termina."
+   ]
+  },
+  {
    "v": "p216.419",
    "data": "28/12/2026",
    "titulo": "Água viva no Templo",
