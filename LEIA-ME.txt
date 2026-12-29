@@ -1,4 +1,14 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.423 · cache ded-web-v6.59.1-kagoshima-menu)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.424 · cache ded-web-v6.59.2-kagoshima-reage)
+
+P216.424 — KAGOSHIMA: IRMÃO COM CORPO, MORADORES QUE REAGEM
+- Irmão: corpo físico 18×18 com os mesmos colisores do herói (wallLayer, solids, doorsGroup); o mapa livre só escolhe o caminho. Os pés são
+  alinhados como os do herói (antes o desenho ficava ~23 px abaixo do corpo e parecia atravessar corrimões).
+- Moradores: todas as folhas olham para a esquerda (genzo, taro e morador saem espelhados em build_kagoshima_gente.py, lista DIREITA).
+- __kgMedo (kagoshima.js): civis correm para a porta mais segura (__KG.casas) e voltam depois; guardas (jin) lutam perto do posto.
+- Ondas guardam a sala (onda.sala): a porta só trava por inimigo vivo da própria sala, e quem é da sala não sai dela.
+- __navGrade(S, mx, my, sementes): só o chão ligado às sementes é livre. Antes o miolo dos canais contava como chão e podia receber inimigos.
+- Pontes de pedra: faixa de passagem 8 px mais alta e alinhada à grade; ninguém mais aparece pelo vão do arco.
+- Baús abertos (props/chest-*-open.png): o vão entre a tampa e o corpo foi preenchido, em todas as raridades.
 
 P216.423 — KAGOSHIMA NO MENU DA GUARDIÃ ANTES DE SER VENCIDA
 - Com Akihiro ou Hayato e 3 portais concluídos, Kagoshima aparece no topo do menu de revisitas (carta do irmão ou caminho já aberto), sem aumento de perigo.

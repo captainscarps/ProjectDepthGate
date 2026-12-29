@@ -2,6 +2,21 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.424",
+   "data": "29/12/2026",
+   "titulo": "Kagoshima reage",
+   "linhas": [
+    "Seu irmão agora esbarra em tudo o que barra você: paredes, corrimões, móveis e água. Nas pontes, os dois pisam na mesma linha.",
+    "Os moradores andam olhando para a frente.",
+    "Quando aparece um monstro, o povo grita e corre para a casa mais próxima. Com a rua limpa, cada um volta para o seu lugar.",
+    "Os guardas enfrentam os monstros com a lança, e continuam nas ruas mesmo quando a cidade se tranca.",
+    "A residência abandonada abre a porta assim que os fantasmas dela caem, mesmo que haja monstros soltos na rua.",
+    "Monstros não nascem mais no meio dos canais.",
+    "O Taro aceita a entrega da roda d'água mesmo antes de você entrar no armazém.",
+    "Retoques: hortas com pés de verdura e baús abertos com a tampa presa ao corpo."
+   ]
+  },
+  {
    "v": "p216.423",
    "data": "29/12/2026",
    "titulo": "O caminho para Kagoshima",

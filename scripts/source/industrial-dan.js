@@ -12,9 +12,12 @@ const __DAN = {
   ocupado(S) { try { if (__Q.n(S) >= 6) return !1; const f = k => __WQ.f(S, k); if (f("wqCrQ") && !f("wqCrDone")) return !0; if (f("wqRev") && !f("wqCure")) return !0; if (__Q.get(S, "irm") === 1) return !0; if ([1].includes(__Q.get(S, "navio"))) return !0; return !1 } catch (e) { return !1 } },
 };
 /* ── caminho: grade de 16 px + campo de distância a partir do destino ── */
-function __navGrade(S, mx = 8, my = 6) { const D = S.dungeon, W = D.cols * 2, H = D.rows * 2, B = new Uint8Array(W * H);
+function __navGrade(S, mx = 8, my = 6, sem = null) { const D = S.dungeon, W = D.cols * 2, H = D.rows * 2, B = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) D.isWallAtWorld(x * 16 + 8, y * 16 + 8) && (B[y * W + x] = 1);
   for (const z of D.solids?.getChildren?.() || []) { const b = z.body; if (!b || !b.enable || b.width > 1200) continue; for (let y = Math.max(0, Math.floor((b.y - my + 1) / 16)); y <= Math.min(H - 1, Math.floor((b.bottom + my - 1) / 16)); y++) for (let x = Math.max(0, Math.floor((b.x - mx + 1) / 16)); x <= Math.min(W - 1, Math.floor((b.right + mx - 1) / 16)); x++) { const cx = x * 16 + 8, cy = y * 16 + 8; if (cx > b.x - mx && cx < b.right + mx && cy > b.y - my && cy < b.bottom + my) B[y * W + x] = 1 } }
+  if (sem) { /* só vale o chão ligado a estes pontos: o miolo da água e os vãos fechados ficam de fora (ninguém nasce nem anda lá) */
+    const V = new Uint8Array(W * H), Q = new Int32Array(W * H); let h = 0, t = 0; for (const [x, y] of sem) { const c = x / 16 | 0, r = y / 16 | 0; for (let k = 0, ok = 0; k < 25 && !ok; k++) { const X = c + [0, 1, -1, 2, -2][k % 5], Y = r - [0, 1, -1, 2, -2][k / 5 | 0]; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const i = Y * W + X; if (!B[i]) { ok = 1; V[i] || (V[i] = 1, Q[t++] = i) } } }
+    while (h < t) { const c = Q[h++], x0 = c % W; for (const [n, ok] of [[c - 1, x0 > 0], [c + 1, x0 < W - 1], [c - W, c >= W], [c + W, c < W * H - W]]) ok && !B[n] && !V[n] && (V[n] = 1, Q[t++] = n) } if (t > 60) for (let i = 0; i < W * H; i++) V[i] || (B[i] = 1) }
   const livre = (x, y) => { const c = x / 16 | 0, r = y / 16 | 0; return c >= 0 && r >= 0 && c < W && r < H && !B[r * W + c] };
   const perto = (x, y, R = 6) => { if (livre(x, y)) return [x, y]; for (let k = 1; k <= R; k++) for (let a = 0; a < 16; a++) { const X = x + Math.cos(a * .3927) * k * 16, Y = y + Math.sin(a * .3927) * k * 16; if (livre(X, Y)) return [X, Y] } return null };
   const campo = (x, y) => { const g = perto(x, y); if (!g) return null; const F = new Int32Array(W * H).fill(-1), Q = new Int32Array(W * H); let h = 0, t = 0; const s = (g[1] / 16 | 0) * W + (g[0] / 16 | 0); F[s] = 0; Q[t++] = s;

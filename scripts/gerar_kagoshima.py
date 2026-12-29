@@ -54,6 +54,7 @@ def anim(q):
     n, k = q; dst = os.path.join(D, n, k + ".png")
     if os.path.exists(dst): return f"{n}/{k} já existe"
     d = dict(zip(("walk", "idle", "talk"), A[n])) if n in A else {**B[n], "hurt": "recoils back from a hit, then recovers"}
+    if k == "golpe": d[k] = "stays in side view facing left: pulls the yari spear back, then thrusts the spear blade forward to the left in a fast straight stab, then returns to guard"
     src = Image.open(os.path.join(D, n, f"opcoes-{PICK.get(n, 0)}.png")).convert("RGBA")
     fr = images_of(job(post("/animate-pixminimax", {"first_frame": b64(src), "description": d[k] + ", loops seamlessly" * (k in ("walk", "idle", "talk")), "frame_count": 4 if k == "hurt" else 8, "no_background": True, "drift_threshold": 0, "direction": "west", "subject_description": SUJ[n], "initial_pose": "side view facing left"})))
     o = Image.new("RGBA", (128 * len(fr), 128)); [o.paste(f if f.size == (128, 128) else f.resize((128, 128), Image.NEAREST), (i * 128, 0)) for i, f in enumerate(fr)]; o.save(dst); return f"{n}/{k} {len(fr)}"
@@ -61,6 +62,6 @@ def seg(f, q):
     try: return f(q)
     except BaseException as e: return f"{q} ERRO {str(e)[:200]}"
 st, L = sys.argv[1], sys.argv[2:]
-T = [(n, k) for n in (L or SUJ) for k in (("walk", "idle", "talk") if n in A else ("walk", "idle", "attack", "hurt", "death"))] if st == "anim" else (L or list(SUJ if st == "conceito" else GENTE))
+T = [(n, k) for n in (L or SUJ) for k in (("walk", "idle", "talk") if n in A else ("walk", "idle", "attack", "hurt", "death")) + (("golpe",) if n == "jin" else ())] if st == "anim" else (L or list(SUJ if st == "conceito" else GENTE))
 with ThreadPoolExecutor(5) as ex:
     for r in ex.map(lambda q: seg({"conceito": conceito, "rosto": rosto, "anim": anim}[st], q), T): print(r, flush=True)

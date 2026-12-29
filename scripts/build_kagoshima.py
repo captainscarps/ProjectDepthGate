@@ -62,8 +62,11 @@ M = np.clip(M * (np.round((.9 + .2 * N1) * 24) / 24)[..., None], 0, 255).astype(
 # corrupção no chão: manchas escuras violeta em volta do domínio e no bairro antigo
 COR = np.clip(np.maximum.reduce([1 - np.hypot(XX - x * G, YY - y * G) / G / r for x, y, r in ((56, 9, 5), (87, 8, 5), (71, 1, 4), (85, 44, 4), (70, 60, 3.4), (86, 66, 4), (77, 50, 2.6), (60, 19, 4), (84, 19, 4))]) * 1.0 + (N2 - .5) * .9 + (N3 - .5) * .3, 0, 1)
 k_ = np.round(np.clip(COR * 1.4, 0, .5) * 8) / 8; k_[AGP] = 0; M = (M * (1 - k_[..., None]) + np.array((52, 26, 66)) * k_[..., None]).astype(np.uint8)
+def broto(X, Y):                                                               # pezinho de verdura: folhas em leque, luz em cima e sombra no chão
+    for d, k, cor in ((1, (-3, -2, -1, 0, 1, 2, 3, 4), (46, 30, 22)), (0, (-3, 3), (58, 98, 48)), (-1, (-4, -3, -2, 0, 2, 3, 4), (74, 124, 56)), (-2, (-3, -1, 0, 1, 3), (100, 152, 68)), (-3, (-1, 0, 1), (128, 178, 84)), (-4, (0,), (164, 206, 110)), (0, (0,), (74, 124, 56)), (-1, (-1, 1), (50, 88, 44))):
+        for a in k: M[Y + d, X + a] = cor
 def horta(x, y, w, h):
-    m = ret(x, y, w, h); M[m] = np.clip(tx("terra")[m] * .66, 0, 255).astype(np.uint8); g = m & (YY % 16 < 5); M[g] = (M[g] * .72).astype(np.uint8); q = m & (YY % 16 > 8) & (XX % 14 < 6) & (N3 > .28); M[q] = (84, 130, 62); q &= (YY % 16 < 12); M[q] = (128, 170, 84); e = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~m; M[e] = (70, 58, 44)
+    m = ret(x, y, w, h); M[m] = np.clip(tx("terra")[m] * .66, 0, 255).astype(np.uint8); g = m & (YY % 16 < 5); M[g] = (M[g] * .72).astype(np.uint8); [broto(X, Y) for Y in range(round(y * G) + 13, round((y + h) * G) - 1, 16) for X in range(round(x * G) + 8 + (Y // 16 % 2) * 5, round((x + w) * G) - 6, 14) if N3[Y, X] > .2]; e = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~m; M[e] = (70, 58, 44)
 for q in ((4.4, 46.8, 3.4, 1.7), (11.6, 47.6, 4, 1.2), (21.6, 47, 3, 1.6), (4.2, 66.2, 3.4, 1.5), (11.6, 66.2, 4.4, 1.5), (21, 66.4, 3, 1.4)): horta(*q)
 dd = np.hypot((XX - 71 * G) / 1.55, YY - 9 * G) / G                              # selo do Tengu no chão da arena
 for a, b, k in ((5.0, 5.16, 1.7), (4.55, 4.62, 1.5), (2.1, 2.2, 1.6)): m = (dd > a) & (dd < b); M[m] = np.clip(M[m] * k + 22, 0, 255).astype(np.uint8)
@@ -117,7 +120,7 @@ def ponteV(xc, y0, y1, w=72):                                                   
     for xx in (X, X + w - 9): SOL.append([xx, Y0 + 4, 9, Y1 - Y0 - 8])
     piso(3, xc - w / 96, y0, w / 48, y1 - y0)
 PH_ = []                                                                        # pontes de pedra leste-oeste: [nome, x, base y]
-def ponteH(xc, y): X, Y = round(xc * G) - 96, round(y * G) - 96; PH_.append((X, Y)); PASSA[Y + 30:Y + 72, X - 4:X + 196] = True; piso(1, xc - 2, y - 1.4, 4, 1)
+def ponteH(xc, y): X, Y = round(xc * G) - 96, round((y * G - 96) / 8) * 8; PH_.append((X, Y)); PASSA[Y + 24:Y + 64, X - 4:X + 196] = True; piso(1, xc - 2, y - 1.4, 4, 1)
 deque(33, 37.2, 4.6, 1.6); deque(38.4, 36, 1.8, 3); deque(54.6, 36.6, 3.4, 1.8); deque(5, 33.2, 5.4, 2.2); deque(15.4, 33.4, 2, 3); deque(28.4, 31.4, 7, 2.2); deque(80, 36.2, 5, 1.7, True); deque(66.2, 32, 1.8, 2.2)
 ponteV(47, 31.6, 38.6, 144); ponteV(14, 33.4, 38.6, 72); ponteV(75.4, 32.6, 37.6, 72); ponteV(71, 23.4, 27.6, 120)
 for x, y in ((29.5, 46.6), (27.5, 65.4), (63.5, 46.2), (65.5, 65.6), (51.5, 30.9)): ponteH(x, y)
@@ -173,7 +176,7 @@ IMG["pontF"] = frente(IMG["pontF"], [(0, 66), (18, 66), (19, 62), (30, 45), (33,
 pb = np.array(limpa(ph)); pa = pb[..., 3] > 0
 for X, Y in PH_:
     sb = np.roll(pa, (5, 8), (0, 1)) & ~pa; sb[:5] = False; sb[:, :8] = False; M[Y:Y + 96, X:X + 192][sb] = (M[Y:Y + 96, X:X + 192][sb] * .6).astype(np.uint8); M[Y:Y + 96, X:X + 192][pa] = pb[..., :3][pa]; AGV[Y:Y + 96, X:X + 192][pa] = False
-    for x in (0, 156): SOL.append([X + x, Y + 12, 36, 16]); SOL.append([X + x, Y + 74, 36, 18])
+    for x in (0, 156): SOL.append([X + x, Y + 8, 36, 16]); SOL.append([X + x, Y + 64, 36, 28])
 # balanço de árvores e panos: quadros com linhas deslocadas em px inteiros (nada de girar nem esticar o desenho)
 BAL = {}
 def balanco(n, base=True, amp=2.4):
@@ -203,8 +206,10 @@ def pos(n, x, y, fl=0, s=None, f=None, dp=None, sm=1, sobe=0):                 #
     im = im_(n); X, Y = round(x * G), round(y * G); w, h = im.size
     if s is None: s = (w - 6, 54) if n in CASA or n in PX and h > 70 else (22, 12) if n in BAL and h > 60 else (max(10, round(w * .82)), 12 if w < 60 else 16)
     O.append([n, X, Y - sobe, fl, 1 if (f if f is not None else (w > 70 and h > 74)) else 0, dp if dp is not None else Y]); s and SOL.append([X - s[0] // 2, Y - s[1], s[0], s[1]]); sm and sombra(im, X, Y); return X, Y, im
+REFUGIO = []                                                                   # portas de todas as casas: é para lá que os moradores correm
 def casa(n, x, y, porta=None, **k):
     X, Y, im = pos(n, x, y, **k); SOL[-1][:] = [X - im.width // 2 + 2, Y - 56, im.width - 4, 54]
+    if PX.get(n) is not None: REFUGIO.append([X - im.width // 2 + PX[n], Y])
     if porta: PORTAS[porta] = [X - im.width // 2 + PX[n], Y]
     return X, Y
 LP = {"lpA": 74, "lpB": 74, "lpC": 70, "lpD": 74, "lsA": 74, "lsB": 72, "lsC": 70, "lpG": 76, "postelamp": 58}
@@ -345,7 +350,7 @@ for y in range(qh):
             while x1 < qw and use[y, x1] and not feito[y, x1] and x1 - x < 120: x1 += 1
             y1 = y + 1
             while y1 < qh and use[y1, x:x1].all() and not feito[y1, x:x1].any(): y1 += 1
-            feito[y:y1, x:x1] = True; RET.append([x * Q, y * Q, (x1 - x) * Q, (y1 - y) * Q]); x = x1
+            feito[y:y1, x:x1] = True; [RET.append([v * Q, y * Q, (min(x1, v + 144) - v) * Q, (y1 - y) * Q]) for v in range(x, x1, 144)]; x = x1   # no máximo 1152 px: o mapa de caminhos ignora sólidos com mais de 1200
         else: x += 1
 nav = (~co); print("retângulos de colisão:", len(RET), "· objetos:", len(O))
 # composto para prévia, reflexo da margem e minimapa
@@ -385,6 +390,6 @@ for n in FR:
     if not PGS or y + h > S_: PGS.append((Image.new("RGBA", (S_, S_)), {})); x = y = lh = 0
     PGS[-1][0].paste(im, (x + 1, y + 1)); PGS[-1][1][n] = {"frame": {"x": x + 1, "y": y + 1, "w": im.width, "h": im.height}, "rotated": False, "trimmed": False, "sourceSize": {"w": im.width, "h": im.height}, "spriteSourceSize": {"x": 0, "y": 0, "w": im.width, "h": im.height}}; pg[n] = len(PGS) - 1; x += w; lh = max(lh, h)
 for i, (im, fr) in enumerate(PGS): im = im.crop((0, 0, S_, im.getbbox()[3] + 1)); im.save(f"{OUT}/kg-p{i}.png", optimize=True); json.dump({"frames": fr, "meta": {"image": f"kg-p{i}.png", "size": {"w": im.width, "h": im.height}, "scale": "1"}}, open(f"{OUT}/kg-p{i}.json", "w"), separators=(",", ":"))
-D = {"G": G, "world": {"cols": PW // 32, "rows": PH // 32}, "hc": HC * G, "ch": CH, "pg": pg, "o": O, "sol": RET, "luz": LUZ, "bal": sorted(BAL), "portas": PORTAS, "int": INT, "set": {k: [v[0], *[q * G for q in v[1:]]] for k, v in SET.items()}, "salas": {k: [v[0], *[q * G for q in v[1:5]], v[5]] for k, v in SALAS.items()}, "agua": REG, "piso": ["".join(map(str, l)) for l in PISO[:HC]]}
+D = {"G": G, "world": {"cols": PW // 32, "rows": PH // 32}, "hc": HC * G, "ch": CH, "pg": pg, "o": O, "sol": RET, "luz": LUZ, "bal": sorted(BAL), "portas": PORTAS, "casas": REFUGIO, "int": INT, "set": {k: [v[0], *[q * G for q in v[1:]]] for k, v in SET.items()}, "salas": {k: [v[0], *[q * G for q in v[1:5]], v[5]] for k, v in SALAS.items()}, "agua": REG, "piso": ["".join(map(str, l)) for l in PISO[:HC]]}
 open("scripts/source/kagoshima-data.js", "w").write("/* gerado por scripts/build_kagoshima.py — não editar à mão */\nconst __KG = " + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";\n")
 Image.fromarray(np.where(np.repeat(np.repeat(bl, Q, 0), Q, 1)[..., None], (C_ * .55 + np.array((110, 0, 0))).astype(np.uint8), C_)).save("/tmp/kago/col.png"); print("setores", len(SET), "interiores", len(SALAS), "chão", len(CH), "páginas", len(PGS), {k: v for k, v in PORTAS.items()})

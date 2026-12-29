@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Kagoshima (p216.422): monta as folhas dos moradores, os rostos das falas e os dois inimigos a partir de scripts/art-src/kagoshima (gerar_kagoshima.py).
-Moradores: kagoshima/gente-<n>.png, 8 colunas de 128 px (linha 0 andando, 1 parado, 2 falando), olhando para a ESQUERDA, pés na mesma linha.
+Moradores: kagoshima/gente-<n>.png, 8 colunas de 128 px (linha 0 andando, 1 parado, 2 falando, 3 golpe do guarda), todos olhando para a ESQUERDA, pés na mesma linha.
 Rostos: rosto-<n>-<k>.png (até 4 expressões). Inimigos: enemies/v2/enemy-<n>.png, 8×5 como os outros, olhando para a DIREITA."""
 import json, os
 import numpy as np
@@ -20,12 +20,13 @@ def prende(L, ref, pe, trava=True):                                            #
         if not a[..., 3].any(): o.append(a); continue
         x, b = ancora(a); dx = round(64 - x) if trava else round(64 - ref[0]); dy = pe - (b if trava else ref[1]); q = np.zeros_like(a); s = nd.shift(a, (dy, dx, 0), order=0, mode="constant", cval=0); o.append(s)
     return o
+DIREITA = {"genzo", "taro", "morador"}                                         # desenhados virados para a direita: a folha sai espelhada para todos olharem para o mesmo lado (p216.424)
 for n in sorted(os.listdir(D)):
     if not os.path.exists(f"{D}/{n}/walk.png"): continue
     ref = ancora(dura(Image.open(f"{D}/{n}/opcoes-{PICK.get(n, 0)}.png")))
     if os.path.exists(f"{D}/{n}/talk.png"):
-        L = [prende(tira(n, "walk")[1:9], ref, 121), prende(tira(n, "idle")[1:9], ref, 121, False), prende(tira(n, "talk")[1:9], ref, 121, False)]; o = Image.new("RGBA", (F * 8, F * 3))
-        [o.paste(Image.fromarray(a), (c * F, r * F)) for r, q in enumerate(L) for c, a in enumerate(q)]; o.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{O}/gente-{n}.png", optimize=True); print(n, "pés", ref[1], "altura", np.ptp(np.nonzero(L[1][0][..., 3])[0]) + 1)
+        L = [prende(tira(n, "walk")[1:9], ref, 121), prende(tira(n, "idle")[1:9], ref, 121, False), prende(tira(n, "talk")[1:9], ref, 121, False)]; os.path.exists(f"{D}/{n}/golpe.png") and L.append(prende(tira(n, "golpe")[1:9], ref, 121, False)); o = Image.new("RGBA", (F * 8, F * len(L)))
+        [o.paste(ImageOps.mirror(Image.fromarray(a)) if n in DIREITA else Image.fromarray(a), (c * F, r * F)) for r, q in enumerate(L) for c, a in enumerate(q)]; o.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{O}/gente-{n}.png", optimize=True); print(n, "pés", ref[1], "altura", np.ptp(np.nonzero(L[1][0][..., 3])[0]) + 1)
     else:
         voa = n == "karasu"; L = [prende(tira(n, "walk")[1:9], ref, ref[1], not voa), *[prende(tira(n, k)[1:q], ref, ref[1], False) for k, q in (("idle", 9), ("attack", 9), ("hurt", 5), ("death", 9))]]; o = Image.new("RGBA", (F * 8, F * 5))
         [o.paste(ImageOps.mirror(Image.fromarray(a)), (c * F, r * F)) for r, q in enumerate(L) for c, a in enumerate(q)]; o.save(f"assets/pixel-art/enemies/v2/enemy-{n}.png", optimize=True); print(n, "inimigo")
