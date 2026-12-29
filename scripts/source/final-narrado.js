@@ -8,7 +8,7 @@
     const E = __ENDINGS[choice], cid = S.classDef?.id, H = __HN[cid] ?? "O herói", F = "Georgia, 'Times New Roman', serif";
     const R = ui.add.container(0, 0).setDepth(9900), bg = ui.add.rectangle(_ / 2, st / 2, _ * 1.3, st * 1.3, 0, 1).setInteractive().setAlpha(0);
     R.add(bg); ui.tweens.add({ targets: bg, alpha: 1, duration: 900 });
-    try { localStorage.setItem("depthgate:campaignDone", choice); S.game.registry.set("campaign:ending", choice); S.requestSave?.(10) } catch (e) {}
+    try { localStorage.setItem("depthgate:campaignDone", choice); localStorage.setItem(__svK("depthgate:campaignDone"), choice); S.game.registry.set("campaign:ending", choice); S.requestSave?.(10) } catch (e) {}
     const head = ui.add.text(_ / 2, 34, __L3("EPÍLOGO — ", "EPILOGUE — ", "EPÍLOGO — ") + __T(E.title), { fontFamily: F, fontStyle: "bold", fontSize: "16px", color: "#d8b878", stroke: "#000", strokeThickness: 3 }).setOrigin(.5).setAlpha(0);
     const body = ui.add.text(_ / 2, st / 2 - 6, "", { fontFamily: F, fontStyle: "italic", fontSize: "14px", color: "#e8dcc4", align: "center", wordWrap: { width: Math.min(560, _ - 80) }, lineSpacing: 7 }).setOrigin(.5).setAlpha(0);
     const cnt = ui.add.text(_ / 2, st - 20, "", { fontFamily: F, fontSize: "9px", color: "#6f6652" }).setOrigin(.5).setAlpha(0);

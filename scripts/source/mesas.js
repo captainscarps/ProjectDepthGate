@@ -46,7 +46,7 @@ function __mesasGrade(rows, g, FO, w, h, pinta, livres) {
 { const C1 = Fl.prototype.create;
   Fl.prototype.create = function () { const r = C1.apply(this, arguments);
     try { const M = this.M, I = M?.interior, FO = M?.feetOff ?? 24;
-      if (I?.coll && !I.__mesas && this.textures.exists("vh-intf")) { I.__mesas = 1; const f = this.textures.getFrame("vh-intf", 0);
+      if (I?.coll && !I.medida && !I.__mesas && this.textures.exists("vh-intf")) { I.__mesas = 1; const f = this.textures.getFrame("vh-intf", 0);
         I.coll = __mesasGrade(I.coll, M.g, FO, I.w, I.h, x => { x.drawImage(f.source.image, f.cutX + 116, f.cutY + 168, 204, 36, 116, 168, 204, 36); x.fillRect(104, 118, 32, 16); x.fillRect(208, 126, 16, 30)/* tina e bancada de ferramentas: o herói subia nelas */ }/* só os móveis: nem a parede de baixo nem as tochas */, [[I.spawn[0] - I.x, I.spawn[1] - I.y], [I.door[0] - I.x, I.door[1] - I.y]]);
         for (const i of this.inters || []) if (i.area === "in" && (i.id === "rack" || i.id === "tub")) i.r = Math.max(i.r, 46) }
       const J = this.cache.json.get("tv-map"), T = this.__tvI;

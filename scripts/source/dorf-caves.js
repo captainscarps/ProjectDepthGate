@@ -1670,7 +1670,7 @@ function __dorfBake(B) {
       if (postInitDone || !S.scene?.isActive()) return;
       postInitDone = true;
       __dorfNoXpFx(S);
-      S.time?.delayedCall?.(1600, () => { if (S.scene?.isActive() && S.isDorfCave) S.game.events.emit("ui:banner", L3("SAIA POR UM PORTAL BRANCO PARA LEVAR TODA A PEDRA · SE CAIR, METADE FICA AQUI", "LEAVE THROUGH A WHITE PORTAL TO KEEP ALL STONE · FALL AND HALF STAYS HERE", "SAL POR UN PORTAL BLANCO PARA CONSERVAR TODA LA PIEDRA · SI CAES, LA MITAD SE QUEDA"), "#e8f4ff") });
+      S.time?.delayedCall?.(1600, () => { if (S.scene?.isActive() && S.isDorfCave) S.game.events.emit("ui:banner", L3("SAIA POR UM PORTAL BRANCO COM A PEDRA\nSE CAIR, METADE FICA AQUI", "LEAVE BY A WHITE PORTAL WITH THE STONE\nFALL AND HALF STAYS HERE", "SAL POR UN PORTAL BLANCO PARA CONSERVAR TODA LA PIEDRA · SI CAES, LA MITAD SE QUEDA"), "#e8f4ff") });
 
       // Limpar qualquer pendência ou estado aberto de __SPPanel na caverna Dorf
       try {
@@ -1772,7 +1772,7 @@ function __dorfBake(B) {
 
         // HUD do perigo
         S.__dorfDanger = 0; S.__dorfT0 = S.time.now;
-        const dTxt = (S.scene.get("UI") || S).add.text(18, 94, "", { fontFamily: "'Cinzel', Georgia, serif", fontSize: "10px", fontStyle: "bold", color: "#fcd34d", backgroundColor: "#1a0a0acc", padding: { x: 7, y: 4 }, stroke: "#000", strokeThickness: 2 }).setDepth(9600);
+        const dTxt = (S.scene.get("UI") || S).add.text(18, 130, "", { fontFamily: "'Cinzel', Georgia, serif", fontSize: "10px", fontStyle: "bold", color: "#fcd34d", backgroundColor: "#1a0a0acc", padding: { x: 7, y: 4 }, stroke: "#000", strokeThickness: 2 }).setDepth(9600);
         const paintDanger = () => { const l = S.__dorfDanger; dTxt.setText(`${L3b("PERIGO", "DANGER", "PELIGRO")} ${"▲".repeat(Math.min(8, l + 1))}`).setColor(["#fcd34d", "#fbbf24", "#f59e0b", "#f97316", "#ef4444", "#dc2626"][Math.min(5, l)]) };
         paintDanger();
         S.events.once("shutdown", () => { try { dTxt.destroy(); S.__dorfCoinTxt?.destroy?.() } catch (e) {} S.__dorfCoinTxt = null; S.__dorfHunterTickRegistered = false; S.__cobaltVeinsDone = false; S.__dorfFalling = false });
@@ -1853,7 +1853,7 @@ function __dorfBake(B) {
       // Indicador de Moedas do Ferreiro na HUD da caverna
       if (!S.__dorfCoinTxt) {
         const curCoins = __getForgeCoins(S);
-        S.__dorfCoinTxt = (S.scene.get("UI") || S).add.text(18, 72, `◆ ${L3("Pedra Cobalto", "Cobalt Stone", "Piedra Cobalto")}: ${curCoins}`, {
+        S.__dorfCoinTxt = (S.scene.get("UI") || S).add.text(18, 108, `◆ ${L3("Pedra Cobalto", "Cobalt Stone", "Piedra Cobalto")}: ${curCoins}`, {
           fontFamily: "'Cinzel', Georgia, serif",
           fontSize: "10px",
           fontStyle: "bold",

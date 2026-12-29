@@ -38,7 +38,7 @@
   Fl.prototype.__herbShop = function () {
     if (this.panel || this.__busy) return;
     const h = this.herb;
-    let met = !1; const key = "depthgate:sarahMet";
+    let met = !1; const key = __svK("depthgate:sarahMet");
     try { met = localStorage.getItem(key) === "1" } catch (e) {}
     const lines = met ? POOL[(this.__sarahN = (this.__sarahN ?? Math.floor(Math.random() * POOL.length)) + 1) % POOL.length] : INTRO();
     if (!met) try { localStorage.setItem(key, "1") } catch (e) {}

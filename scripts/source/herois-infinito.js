@@ -289,7 +289,7 @@ function __scParrot(S) {
 }
 
 /* ══ Dan: sucata, torretas, constructo e exoesqueleto ══ */
-const __DN_SC = () => "depthgate:dan:sucata:" + ((window.__DED_GAME?.registry?.get("save:slot")) ?? 1);
+const __DN_SC = () => { const R = window.__DED_GAME?.registry, t = __heroTag(R, 1), k = "depthgate:dan:sucata:" + t; try { if (t[0] === "e" && localStorage.getItem(k) == null) { const v = localStorage.getItem("depthgate:dan:sucata:" + t.slice(1)); v && localStorage.setItem(k, v) } } catch (e) {} return k };
 const __dnScrap = (v) => { try { const k = __DN_SC(); if (v != null) localStorage.setItem(k, String(Math.max(0, v | 0))); return parseInt(localStorage.getItem(k) || "0", 10) || 0 } catch (e) { return 0 } };
 const __dnSparks = (S, x, y, n = 10, cols = [0xffd27a, 0xff9a3a, 0xffffff]) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, p = S.add.rectangle(x, y, 2, 2, cols[i % cols.length]).setDepth(y + 80);
   S.tweens.add({ targets: p, x: x + Math.cos(a) * (14 + Math.random() * 26), y: y + Math.sin(a) * (10 + Math.random() * 16) - 8, alpha: 0, duration: 380 + Math.random() * 300, onComplete: () => p.destroy() }) } };

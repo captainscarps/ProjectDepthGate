@@ -237,10 +237,16 @@ function __cvSetup(S, hub) {
 
   /* 4 ── sombra no formato: a silhueta do objeto deitada no chão, no lugar da bolinha escura */
   const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu)$/.test(id);   // cenários montados: a sombra já está na arte
+  /* p216.421: a céu aberto a sombra é a silhueta deitada para baixo e para a direita (luz de cima, à esquerda, a mesma pintada no chão da
+     floresta, do lago e da fazenda), em qualquer nível de gráfico; a elipse que existia embaixo do objeto sai */
+  const CK = .42, CY2 = .24, sol = !!C && !C.int && !hub, silh = (f) => { const k = "cv-cast-" + f.texture.key + "|" + f.name; if (X.exists(k)) return k;
+    const m = __cvPe(f), w = f.realWidth || f.width, h = (f.realHeight || f.height) - m.b, W2 = Math.ceil(w + h * CK) + 2, H2 = Math.ceil(h * CY2) + 3, t = X.createCanvas(k, W2, H2), g = t.getContext(); g.imageSmoothingEnabled = !1;
+    g.setTransform(1, 0, -CK, -CY2, h * CK, h * CY2 + 1); g.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, f.x || 0, f.y || 0, f.cutWidth, f.cutHeight);
+    const I = g.getImageData(0, 0, W2, H2), d = I.data; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] > 70; d[i] = 10; d[i + 1] = 18; d[i + 2] = 12; d[i + 3] = a ? 255 : 0 } g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(I, 0, 0); t.refresh(); return k };
   const sombras = (ms) => {
-    if ((V.st = (V.st || 0) - ms) > 0) return; V.st = 700; const q = Q() >= 1; if (semS || hub) return;
+    if ((V.st = (V.st || 0) - ms) > 0) return; V.st = 700; const q = sol || Q() >= 1; if (semS || hub) return;
     for (const [o, z] of somb) if (!o.active) { z.destroy(); somb.delete(o) } else z.setVisible(q && o.visible && o.alpha > .4 && Math.abs(o.x - z.__x) + Math.abs(o.y - z.__y) < 2);
-    if (!q) return;
+    if (!q) return; let EL = null; const elip = () => EL || (EL = S.children.list.filter((e) => e.type === "Ellipse" && e.visible && e.depth > .9 && e.depth < 2 && !e.fillColor));
     for (const o of S.children.list) {
       if (o.__cvS || o.type !== "Image" && o.type !== "Sprite" || o.__lzSkip) continue;
       if (o.type === "Sprite" && (o.anims?.currentAnim || o.body?.moves) && !o.__shadow) { if (!o.__shadow) continue }
@@ -248,6 +254,11 @@ function __cvSetup(S, hub) {
       if (k === "__MISSING" || o.blendMode || o.scrollFactorX !== 1 || o.depth < 3 || o.depth >= 8000 || h < 15 || h > 420 || o.displayWidth > 420 || Math.abs(o.depth - pe) > 70 || o.alpha < .6 || o.rotation || __CV_NAO.test(k) || S.enemies?.contains?.(o)) continue;
       const f = o.frame; if (!f?.source?.image) continue; const m = __cvPe(f), sy = Math.abs(o.scaleY), base = pe - m.b * sy - 2, e = .3;
       if (perto(o.x - 4, base + 2, 8, 6) && agua(o.x, base + 5)) continue;      // na água quem aparece é o reflexo
+      if (sol) { if (id === "forest" && /^frt-/.test(k)) continue;      // as árvores da floresta já têm a sombra pintada no chão
+        const sx = Math.abs(o.scaleX), c = silh(f), z = S.add.image(o.x - o.displayWidth * o.originX, base + 1, c).setOrigin(0, 0).setScale(sx, sy).setAlpha(.38).setDepth(1.14);
+        z.__lzSkip = 1; z.__ambLit = 1; z.__x = o.x; z.__y = o.y; objs.push(z); somb.set(o, z); o.__shadow && o.__shadow.setVisible?.(!1);
+        for (const e of elip()) if (Math.abs(e.x - o.x) < 14 && Math.abs(e.y - base) < 16) e.setVisible(!1);
+        o.once("destroy", () => { try { z.destroy() } catch (e) {} somb.delete(o) }); continue }
       const z = S.add.image(o.x + 1, base + (base - o.y) * e, k, f.name).setOrigin(o.originX, 1 - o.originY).setScale(o.scaleX, sy * e).setFlip(o.flipX, !0).setTint(0).setAlpha(.3).setDepth(1.14);
       z.__lzSkip = 1; z.__ambLit = 1; z.__x = o.x; z.__y = o.y; objs.push(z); somb.set(o, z); o.__shadow && o.__shadow.setAlpha?.(.16);
       o.once("destroy", () => { try { z.destroy() } catch (e) {} somb.delete(o) });

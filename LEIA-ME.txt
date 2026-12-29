@@ -1,4 +1,16 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.420 · cache ded-web-v6.57.0-vozes-limpas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.421 · cache ded-web-v6.58.0-jogo-novo)
+
+P216.421 — JOGO NOVO DE VERDADE, SOMBRAS DA FLORESTA E FORJA LIVRE
+- scripts/source/jogo-novo.js: "Novo jogo" apaga TODA chave que pertence ao espaço (__nvDono descobre o dono pelo nome da chave), em
+  vez de uma lista fixa. Chave nova por espaço: basta ter ":<espaço>" ou "slot_<espaço>" no nome. Códice, bestiário, relíquias,
+  apresentação da Sarah, magia da Guardiã e final visto passam a ser de cada campanha nova (__svK). Ficam: conquistas, ajustes, ranking,
+  heróis e trajes desbloqueados e o Modo Infinito. A sucata do Dan deixa de ser dividida entre a campanha e o Infinito.
+- Floresta (scripts/sombras_floresta.py): as elipses pintadas no chão deram lugar à silhueta de cada árvore; trilhas sem corte reto.
+  cenario-vivo.js: a céu aberto, objetos também projetam a silhueta, em qualquer nível de gráfico.
+- Forja (scripts/colisao_forja.py): colisão refeita sobre o desenho; toda a oficina é acessível.
+- Alline e Sarah com a cabeça na proporção dos heróis (scripts/proporcao_npc.py).
+- Pergaminho da forja: atributos, preço e materiais nunca se cobrem; abas não ficam sob o ✕. Caverna: Pedra Cobalto e Perigo abaixo das
+  barras. Portal de saída da caverna: alcance de ~30 para 78 px, medido até o pé da escada.
 
 P216.420 — VOZES LIMPAS, RIO REFEITO E NOMES NO LUGAR
 - Vozes: 1.951 arquivos em inglês, 621 nativos e 1.547 em português transcritos e comparados com a legenda. 30 falas em inglês

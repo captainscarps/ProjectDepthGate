@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.421",
+   "data": "29/12/2026",
+   "titulo": "Jogo novo de verdade e sombras na floresta",
+   "linhas": [
+    "Começar um jogo novo agora zera tudo: peixes, portais, missões, códice, bestiário e relíquias.",
+    "Na floresta, cada árvore e objeto faz sombra no próprio formato.",
+    "A forja foi liberada: dá para andar por toda a oficina, sem paredes invisíveis.",
+    "Textos do pergaminho do ferreiro não ficam mais uns por cima dos outros.",
+    "Nas Cavernas Dorf, o portal de saída responde de mais longe.",
+    "Alline e Sarah ganharam proporções melhores."
+   ]
+  },
+  {
    "v": "p216.420",
    "data": "29/12/2026",
    "titulo": "Vozes limpas e o rio refeito",

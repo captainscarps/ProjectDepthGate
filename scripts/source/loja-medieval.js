@@ -33,7 +33,7 @@ function __lojaMed(S, C) {
   const mny = NS(4, 4, "lm-botao", 62, 20, 10); const mIc = IM(16, 14, "lj-i-moeda").setDisplaySize(9, 9), mTx = T(60, 7, "0", 10, __LM_GOLD, { px: 1, ...__LM_ST }).setOrigin(1, 0);
   const rawList = () => (L.tab === "sell" ? C.sell?.list?.() : C.buy.list()) || [];
   const tabs = [];
-  let tx0 = 190;
+  let tx0 = (C.tabs || []).length > 1 ? 183 : 190;   // com duas abas extras a última ficava por baixo do ✕
   const mkTab = (id, lbl, x, w, ic, fn) => { const bgp = NS(x, 3, "lm-botao", w, 20, 10), t = ic ? IM(x + w / 2, 13, S.textures.exists(ic) ? ic : "lj-i-melhorias").setDisplaySize(13, 13) : T(x + w / 2, 6, lbl, 8, __LM_DIM, __LM_ST).setOrigin(.5, 0), z = add(S.add.zone(x, 3, w, 20).setOrigin(0).setInteractive({ useHandCursor: !0 }));
     ic || __fit(t, w - 8); z.on("pointerdown", fn); const t0 = { id, bgp, t, z, lbl, ic }; tabs.push(t0); return t0 };
   mkTab("buy", C.buyLabel || L3("Comprar", "Buy", "Comprar"), tx0, 38, 0, () => L.setTab("buy")); tx0 += 40;
@@ -99,7 +99,7 @@ function __lojaMed(S, C) {
       const cd = S.add.image(H, CH / 2, "lm-carta").setDisplaySize(CW, CH), cs = S.add.image(H, CH / 2, "lm-carta-sel").setDisplaySize(CW + 2, CH + 2).setVisible(sel);
       const [k, f] = icOf(e), ic = S.add.image(H, 19, S.textures.exists(k) ? k : "__DEFAULT", f); const sc = e.ics ? e.ics * .9 : Math.min(30 / ic.width, 30 / ic.height); ic.setScale(Math.min(sc, 1.8)); e.tint != null && ic.setTint(e.tint); ic.setAlpha(e.lock ? .45 : 1);
       const nm = S.add.text(H, 33, String(e.name || "").replace(/^Poção de /i, ""), { fontFamily: __LM_SF, fontStyle: "bold", fontSize: "9px", color: "#24150e", align: "center", wordWrap: { width: CW - 16 }, lineSpacing: -2 }).setOrigin(.5, 0).setResolution(RES);
-      nm.height > 21 && nm.setFontSize("8px"); nm.height > 26 && (nm.setFontSize("7px"), nm.setMaxLines(3)); nm.width > CW - 12 && nm.setScale((CW - 12) / nm.width);
+      nm.height > 21 && nm.setFontSize("8px"); nm.height > 21 && (nm.setFontSize("7px"), nm.setMaxLines(3)); nm.width > CW - 23 && nm.setScale((CW - 23) / nm.width); nm.displayHeight > 21 && nm.setScale(nm.scaleX * 21 / nm.displayHeight).setY(32.5);
       const hasP = e.price != null && e.price !== "" && !isNaN(+e.price);
       const pt = S.add.text(0, 54, hasP ? String(e.price) : (e.tag || ""), { fontFamily: __LM_PX, fontSize: "10px", color: e.dim ? "#9a2f1c" : "#24150e" }).setResolution(RES);
       const tw0 = pt.width + (hasP ? 11 : 0), x0 = H - tw0 / 2; pt.setX(x0 + (hasP ? 11 : 0));
@@ -210,18 +210,21 @@ function __lojaMed(S, C) {
     if (has) {
       const [k, f] = icOf(e); dIc.setTexture(S.textures.exists(k) ? k : "lm-i-vida", f); dIc.setScale(Math.min(20 / dIc.width, 22 / dIc.height, 1.2)); e.tint != null ? dIc.setTint(e.tint) : dIc.clearTint();
       const pid = pv && L.tab === "buy" && !e.lock ? C.medPrev(e) : null;
-      if (pid) { dBox.setPosition(X + 9, 58).setDisplaySize(18, 21); dIc.setPosition(X + 9, 58); dTp.setPosition(X + 22, 51).setWordWrapWidth(44); dSt.setPosition(X, 74).setWordWrapWidth(40).setFontSize("7px"); dDs.setVisible(!1) }
+      if (pid) { dBox.setPosition(X + 9, 58).setDisplaySize(18, 21); dIc.setPosition(X + 9, 58); dTp.setPosition(X + 22, 51).setWordWrapWidth(44); dSt.setPosition(X, 74).setWordWrapWidth(null).setFontSize("7px"); dDs.setVisible(!1) }
       else { dBox.setPosition(X + 11, 62).setDisplaySize(22, 26); dIc.setPosition(X + 11, 62); dTp.setPosition(X + 26, 50).setWordWrapWidth(400); dSt.setPosition(X + 26, 59).setWordWrapWidth(60).setFontSize("8px") }
       if (pv) { pv.container.setVisible(!!pid); if (pid && L.pvId !== pid) { L.pvId = pid; try { const eq = { ...(C.medEq?.() || {}) }; eq.armor = { id: pid, rarity: "UNIQUE", uid: "pv-" + pid, seed: 1 }; pv.refreshEquipment({ equipment: eq }) } catch (er) {} } }
       dNm.setText(String(e.name || "")); dNm.setFontSize("10px"); __fit(dNm, 76); dTp.setText(String(e.type || "").slice(0, 40)); pid || __fit(dTp, 50); dDs.setText(String(e.desc || "").slice(0, 58));
       dSt.setText((e.stats || []).slice(0, pid ? 3 : 4).map(q => `${q[0]} ${q[1]}`.trim()).join("\n")); dIc.setScale(Math.min((pid ? 14 : 20) / dIc.width, (pid ? 16 : 22) / dIc.height, 1.2));
-      const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(4, (e.stats || []).length), few = nst < 3; pid || dSt.setFontSize(few ? "8px" : "7px").setLineSpacing(few ? 0 : -1); dDs.setFontSize(few ? "8px" : "7px").setScale(1).setWordWrapWidth(few ? 84 : 400).setY(few ? Math.max(75, 59 + nst * 10 + 3) : nst > 3 ? 92 : 86); L.q = Math.min(L.q, qm); dDs.setMaxLines(!few ? 1 : multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").trim().slice(0, 90)); if (!few) { dDs.setText(dDs.text.trim()); dDs.setScale(Math.min(1, 76 / dDs.width)); dSt.setWordWrapWidth(400).setScale(Math.min(1, 52 / dSt.width)) } else dSt.setScale(Math.min(1, pid ? 1 : 49 / Math.max(1, dSt.width))); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
+      const qm = Math.max(1, e.q || 1), multi = qm > 1, nst = pid ? 0 : Math.min(4, (e.stats || []).length), few = nst < 3; pid || dSt.setFontSize(few ? "8px" : "7px").setLineSpacing(few ? 0 : -1); dDs.setFontSize(few ? "8px" : "7px").setScale(1).setWordWrapWidth(few ? 84 : 400).setY(few ? Math.max(75, 59 + nst * 10 + 3) : nst > 3 ? 92 : 86); L.q = Math.min(L.q, qm); dDs.setMaxLines(!few ? 1 : multi ? (nst > 1 ? 1 : 2) : (nst > 1 ? 2 : 3)); dDs.setText(String(e.desc || "").trim().slice(0, 90)); if (!few) { dDs.setText(dDs.text.trim()); dDs.setScale(Math.min(1, 76 / dDs.width)); dSt.setWordWrapWidth(400).setScale(Math.min(1, 52 / dSt.width)) } else dSt.setScale(Math.min(1, (pid ? 45 : 49) / Math.max(1, dSt.width))); for (const x of [qLb, qTx, mB, mBt, pB, pBt]) x.setVisible(multi);
       if (e.curto) dDs.setFontSize("7px").setScale(1).setWordWrapWidth(80).setMaxLines(2).setY(86).setText(e.curto);   // pets: resumo legível em duas linhas (o texto todo é dito embaixo)
       qTx.setText(String(L.q)); mBt.setAlpha(L.q > 1 ? 1 : .4); pBt.setAlpha(L.q < qm ? 1 : .4);
       const hp = e.price != null && e.price !== "" && !isNaN(+e.price); for (const x of [tLb, tIc, tTx]) x.setVisible(hp && !pid); tTx.setText(hp ? String(+e.price * L.q) : ""); tIc.setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setTint(e.pict ?? m.tint ?? 0xffffff); tIc.setX(tTx.x - 7);
       if (!pid && dSt.y + dSt.displayHeight > dDs.y + 1) dDs.setVisible(!1);   // texto longo (peça trancada): sem a segunda linha por cima
       const mt = hp && e.mats && L.tab === "buy" ? e.mats : null, own = mt && C.mats?.(); for (const q of mk) { q.i.setVisible(!!mt); q.t.setVisible(!!mt); if (mt) { const v = mt[q.k === "w" ? 0 : 1]; q.t.setText(String(v)).setColor((own?.[q.k] ?? 0) < v ? "#9a2f1c" : "#24150e") } }
       if (mt) { tLb.setVisible(!1); tIc.setVisible(!0).setX(X + 1); tTx.setVisible(!0).setX(X + 6).setFontSize("8px").setY(103.5) } else tTx.setX(X + 46).setFontSize("9px").setY(103);
+      /* p216.421: nada pode passar por cima da linha do preço (y 102): atributos e descrição encolhem ou saem */
+      if (dTp.y + dTp.displayHeight > dSt.y && pid) dSt.setY(Math.min(78, dTp.y + dTp.displayHeight + 1));
+      for (const x of [dSt, dDs]) if (x.visible && x.y + x.displayHeight > (multi ? 92 : 102.5)) { const k = ((multi ? 92 : 102.5) - x.y) / x.displayHeight; k > .72 ? x.setScale(x.scaleX * k, x.scaleY * k) : x === dDs ? x.setVisible(!1) : x.setText(x.text.split("\n").slice(0, Math.max(1, Math.floor(x.text.split("\n").length * k / .8))).join("\n")).setScale(x.scaleX * .8) }
       const asking = L.ask === e.k; bTx.setText(asking ? L3("Confirmar?", "Confirm?", "¿Confirmar?") : e.btn || (L.tab === "sell" ? L3("VENDER", "SELL", "VENDER") : L3("COMPRAR", "BUY", "COMPRAR"))); bBg.setAlpha(e.lock || e.done ? .55 : 1); asking ? bBg.setTint(0xffb08a) : bBg.clearTint();
     } else { for (const q of mk) { q.i.setVisible(!1); q.t.setVisible(!1) } pv?.container.setVisible(!1); L.speakEntry() }
     if (mb) { const d = C.mats(); for (const t of mb.slice(2)) t.setText(String(d[t.__k] ?? 0)) }

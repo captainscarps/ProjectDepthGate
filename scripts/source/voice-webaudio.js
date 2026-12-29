@@ -28,6 +28,8 @@ const hasMagic=()=>{
   if(typeof window!=="undefined"&&window.__hasGuardianMagic!==undefined)return !!window.__hasGuardianMagic;
   try{
     if(typeof localStorage!=="undefined"){
+      /* p216.421: campanha nova só olha o próprio espaço (a magia recebida em outro jogo não vale aqui) */
+      try{const t=__svK("x").split(":")[1];if(t)return localStorage.getItem("depthgate:guardian_magic_slot_"+t)==="1"||/"gIntro":(1|true)/.test(localStorage.getItem("depthgate:story:"+t)||"")}catch(e){}
       if(localStorage.getItem("depthgate:guardian_magic")==="1")return true;
       for(let i=0;i<=3;i++){
         const s=localStorage.getItem("depthgate:story:"+i);

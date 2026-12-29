@@ -36,7 +36,7 @@ function __olBuild(H) {
   mk("gato-o-idle", "gato-o", { start: 0, end: 6 }, 6); mk("gato-o-walk", "gato-o", { start: 11, end: 21 }, 13);
   // regiões: lá fora (frente da forja) e dentro da forja; "pés" a FO px abaixo da posição lógica do herói
   const OUT = { cx: 520, cy: 372, rx: 110, ry: 52, door: [M.house.door[0], M.house.door[1] + 18], sc: .3, mz: 1, spd: 55, fo: 24, rows: () => M.coll, ox: 0, oy: 0 };
-  const IN = { cx: FI.x + FI.w * .5, cy: FI.y + FI.h * .68, rx: FI.w * .34, ry: FI.h * .16, door: [FI.door[0], FI.door[1] - 6], sc: .44, mz: 1.4, spd: 70, fo: 35, rows: () => FI.coll, ox: FI.x, oy: FI.y };
+  const IN = { cx: FI.x + FI.w * .5, cy: FI.y + FI.h * .68, rx: FI.w * .34, ry: FI.h * .16, door: [FI.door[0], FI.door[1] - 6], sc: .44, mz: 1.4, spd: 70, fo: M.feetOff || 24, rows: () => FI.coll, ox: FI.x, oy: FI.y };
   const free = (R, x, y) => { const rows = R.rows(), gy = Math.floor((y - R.fo - R.oy) / g), r = rows[gy]; if (!r) return !1; for (const dx of [-4, 0, 4]) { const gx = Math.floor((x + dx - R.ox) / g); if (r[gx] !== "0") return !1 } return !0 };
   const pathOk = (R, a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6); for (let i = 1; i <= n; i++) if (!free(R, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return !1; return !0 };
   const pick = (R, from) => { for (let i = 0; i < 30; i++) { const p = [R.cx + (rnd() * 2 - 1) * R.rx, R.cy + (rnd() * 2 - 1) * R.ry]; if (free(R, p[0], p[1]) && (!from || pathOk(R, from, p))) return p } return null };
