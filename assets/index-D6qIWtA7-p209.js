@@ -15456,40 +15456,46 @@ const __TP = {
   SECRET_LEVER: "tp-arquivo",
 };
 {
-  const R = (id, name, x, y, w, h, o = {}) => ({ id, name, rect: { x, y, w, h }, ambient: o.ambient ?? .5, walls: o.walls || [], enemies: o.enemies || [], decor: o.decor || [], tp: o.tp || [], ...o.extra });
+  const R = (id, name, x, y, w, h, o = {}) => ({ id, name, rect: { x, y, w, h }, ambient: o.ambient ?? .5, walls: o.walls || [], enemies: o.enemies || [], decor: o.decor || [], tp: o.tp || [], ...o.extra, queda: o.extra?.queda });
   const E = (type, col, row, x = {}) => ({ type, col, row, ...x });
   ki.templo = {
     id: "templo", name: "Templo dos Irmãos", noCd: !0, pendingFinale: "O GUARDIÃO DO TEMPLO CAIU",
     theme: { ...Xn, id: "templo", name: "Templo dos Irmãos", music: { explore: "catacombs-ambience", boss: "boss-ambience" } },
     world: { cols: 84, rows: 46 },
     rooms: [
-      R("tp-entrada", "Pátio da Entrada", 4, 30, 12, 10, { ambient: .62,
+      R("tp-entrada", "Pátio da Entrada", 4, 30, 12, 10, { ambient: .74,
+        walls: [{ x: 11, y: 30, w: 3, h: 2, water: !0 }],
+        extra: { queda: [[11, 3]], fundo: [[5, 34, 6, 5]], grade: [[12, 35, 3, 2]], cristal: [[5, 36, 1], [14, 34, 0]] },
         tp: [["big", 9, 33], ["crates2", 5, 31], ["vases", 14, 31], ["barrel-box", 5, 38], ["gold3", 13, 38], ["hatch", 7, 36]] }),
-      R("tp-salao", "Salão das Lanternas", 22, 28, 16, 12, { ambient: .48,
-        walls: [{ x: 25, y: 31, w: 1, h: 2 }, { x: 34, y: 31, w: 1, h: 2 }, { x: 25, y: 36, w: 1, h: 2 }, { x: 34, y: 36, w: 1, h: 2 }],
-        enemies: [E("SKELETON", 27, 30), E("SKELETON", 32, 35), E("SKELETON_ARCHER", 36, 30), E("GOBLIN_ASSASSIN", 29, 38)],
+      R("tp-salao", "Salão das Lanternas", 22, 28, 16, 12, { ambient: .62,
+        extra: { queda: [[31, 3]], fundo: [[27, 32, 6, 5]], grade: [[23, 30, 2, 3], [35, 32, 2, 3]], cristal: [[23, 34, 0], [36, 31, 2]] },
+        walls: [{ x: 31, y: 28, w: 3, h: 2, water: !0 }, { x: 31, y: 38, w: 3, h: 2, water: !0 }, { x: 26, y: 38, w: 3, h: 2, water: !0 }, { x: 25, y: 31, w: 1, h: 2 }, { x: 34, y: 31, w: 1, h: 2 }, { x: 25, y: 36, w: 1, h: 2 }, { x: 34, y: 36, w: 1, h: 2 }],
+        enemies: [E("SKELETON", 27, 30), E("SKELETON", 32, 35), E("SKELETON_ARCHER", 36, 30), E("GOBLIN_ASSASSIN", 30, 37)],
         tp: [["small", 29, 33], ["small", 30, 33], ["crate-barrel", 23, 29], ["box-tall", 37, 38], ["pot1", 23, 38], ["urn1", 36, 29]] }),
-      R("tp-cisterna", "Cisterna Antiga", 44, 30, 16, 12, { ambient: .45,
-        walls: [{ x: 47, y: 33, w: 6, h: 4, water: !0 }, { x: 53, y: 37, w: 5, h: 3, water: !0 }],
-        enemies: [E("GHOST", 46, 38), E("GHOST", 57, 32), E("SKELETON_WARRIOR", 50, 39), E("SKELETON_MAGE", 58, 40)],
+      R("tp-cisterna", "Cisterna Antiga", 44, 30, 16, 12, { ambient: .62,
+        extra: { queda: [[52, 5]], cristal: [[57, 34, 0], [46, 32, 2], [46, 40, 1]], grade: [[57, 35, 2, 3]] },
+        walls: [{ x: 52, y: 30, w: 5, h: 4, water: !0 }, { x: 47, y: 36, w: 9, h: 3, water: !0 }],
+        enemies: [E("GHOST", 46, 38), E("GHOST", 57, 32), E("SKELETON_WARRIOR", 50, 40), E("SKELETON_MAGE", 58, 40)],
         decor: [{ type: "chest", col: 45, row: 31, solid: !0, tier: "RARE" }],
-        tp: [["vases2", 58, 31], ["crates1", 45, 40], ["gold2", 53, 31], ["box", 56, 40]] }),
-      R("tp-arquivo", "Arquivo dos Monges", 22, 10, 12, 10, { ambient: .5,
+        tp: [["vases2", 58, 31], ["crates1", 45, 40], ["gold2", 50, 32], ["box", 56, 40]] }),
+      R("tp-arquivo", "Arquivo dos Monges", 22, 10, 12, 10, { ambient: .64,
+        extra: { fundo: [[25, 13, 6, 4]], grade: [[23, 17, 3, 2], [30, 17, 2, 2]], cristal: [[32, 13, 0], [23, 13, 2]] },
         enemies: [E("SKELETON_MAGE", 27, 13), E("SKELETON", 24, 17), E("SKELETON_ARCHER", 31, 12)],
         decor: [{ type: "lever", col: 32, row: 18, id: __TP.SECRET_LEVER, hidden: !0, solid: !0 }],
-        tp: [["crate-tall", 23, 11], ["crates3", 25, 11], ["box-tall2", 30, 11], ["pot2", 32, 11], ["candle", 28, 15], ["ladder", 33, 11, !1]] }),
-      R("tp-tesouro", "Câmara dos Irmãos", 4, 10, 10, 9, { ambient: .66, extra: { secret: !0 },
+        tp: [["crate-tall", 23, 11], ["crates3", 25, 11], ["box-tall2", 30, 11], ["pot2", 32, 11], ["candle", 28, 15], ["ladder", 33, 10, !1]] }),
+      R("tp-tesouro", "Câmara dos Irmãos", 4, 10, 10, 9, { ambient: .74, extra: { secret: !0, fundo: [[6, 12, 6, 5]], cristal: [[13, 12, 2], [4, 17, 0]] },
         decor: [{ type: "chest", col: 8, row: 13, solid: !0, tier: "EPIC" }],
         tp: [["gold5", 5, 11], ["gold1", 11, 11], ["chest-gold", 6, 16], ["basket-gold", 11, 16], ["gold4", 9, 17], ["shield", 5, 14], ["shield2", 12, 14], ["bowl", 8, 11]] }),
-      R("tp-altar", "Altar do Fogo Eterno", 40, 8, 14, 12, { ambient: .55,
-        walls: [{ x: 45, y: 11, w: 4, h: 3, plat: !0 }],
+      R("tp-altar", "Altar do Fogo Eterno", 40, 8, 14, 12, { ambient: .66,
+        extra: { queda: [[46, 2]], grade: [[41, 16, 3, 2], [51, 14, 2, 2]], cristal: [[43, 9, 0], [50, 9, 2]] },
+        walls: [{ x: 45, y: 11, w: 4, h: 3, plat: !0 }, { x: 46, y: 8, w: 2, h: 2, water: !0 }, { x: 44, y: 10, w: 6, h: 1, water: !0 }, { x: 44, y: 11, w: 1, h: 4, water: !0 }, { x: 49, y: 11, w: 1, h: 4, water: !0 }, { x: 45, y: 14, w: 4, h: 1, water: !0 }],
         enemies: [E("SKELETON_WARRIOR", 42, 16, { elite: !0 }), E("SKELETON", 51, 10), E("GHOST", 51, 17)],
         decor: [{ type: "chest", col: 52, row: 18, solid: !0, tier: "RARE" }],
         tp: [["big", 47, 12, !1], ["urn1", 41, 9], ["urn2", 52, 9], ["pot3", 41, 18]] }),
-      R("tp-santuario", "Santuário do Tengu", 62, 8, 18, 22, { ambient: .42,
-        walls: [{ x: 65, y: 12, w: 2, h: 2 }, { x: 75, y: 12, w: 2, h: 2 }, { x: 65, y: 23, w: 2, h: 2 }, { x: 75, y: 23, w: 2, h: 2 }, { x: 69, y: 9, w: 4, h: 2, plat: !0 }],
+      R("tp-santuario", "Santuário do Tengu", 62, 8, 18, 22, { ambient: .56,
+        walls: [{ x: 65, y: 8, w: 3, h: 2, water: !0 }, { x: 74, y: 8, w: 3, h: 2, water: !0 }, { x: 66, y: 28, w: 3, h: 2, water: !0 }, { x: 73, y: 28, w: 3, h: 2, water: !0 }, { x: 65, y: 12, w: 2, h: 2 }, { x: 75, y: 12, w: 2, h: 2 }, { x: 65, y: 23, w: 2, h: 2 }, { x: 75, y: 23, w: 2, h: 2 }, { x: 69, y: 9, w: 4, h: 2, plat: !0 }],
         tp: [["big", 70, 9, !1], ["big", 63, 27], ["big", 78, 27], ["shield", 63, 9], ["shield2", 78, 9]],
-        extra: { boss: "RIVER_TENGU", bossCol: 71, bossRow: 17 } }),
+        extra: { boss: "RIVER_TENGU", bossCol: 71, bossRow: 17, queda: [[65, 3], [74, 3]], fundo: [[67, 14, 8, 8]], grade: [[63, 19, 2, 3], [77, 19, 2, 3]], cristal: [[62, 12, 0], [79, 12, 2], [62, 25, 1], [79, 25, 0]] } }),
     ],
     corridors: [
       { x: 16, y: 33, w: 6, h: 3 }, { x: 38, y: 34, w: 6, h: 3 }, { x: 27, y: 20, w: 3, h: 8 },
@@ -15521,7 +15527,7 @@ function __tpOrganic(L) {
   const floor = (x, y) => L.rooms.some((r) => inR(r.rect, x, y)) || L.corridors.some((c) => inR(c, x, y));
   // poças de contorno irregular no lugar dos retângulos de água (uniões de elipses tortas)
   for (const r of L.rooms) {
-    const ws = (r.walls || []).filter((w) => w.water); if (!ws.length) continue;
+    break; const ws = [];
     r.walls = r.walls.filter((w) => !w.water);
     const q = r.rect, cells = new Set();
     for (const w of ws) {
@@ -15589,8 +15595,8 @@ function __tpOrganic(L) {
     const c = L.corridors.find((q) => d.col >= q.x && d.col < q.x + q.w && d.row >= q.y && d.row < q.y + q.h);
     if (c && c.h === 3 && d.row === c.y + 1) L.rooms[0].walls.push({ x: d.col, y: c.y, w: 1, h: 1, doorHead: !0 });
   }
-  // templo mais escuro: as chamas e velas passam a desenhar a luz
-  for (const r of L.rooms) r.ambient = +(r.ambient * .8).toFixed(2);
+  // "ambient" é quanto ESCURECE: aqui fica leve, para a água e a pedra aparecerem (o breu dos cantos é do luz.js)
+  for (const r of L.rooms) r.ambient = +(r.ambient * .58).toFixed(2);
 }
 /* ─── pintura do mapa com os ladrilhos do pack (cada célula do jogo = 1 ladrilho de 16 px em 2x) ─── */
 let __tpN = 0;
@@ -15618,221 +15624,20 @@ function __tpBake(B) {
   const face = new Uint8Array(C * R); // 1 = base da parede, 2 = meio, 3 = topo
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
     if (!W(c, r)) continue;
-    if (F(c, r + 1)) face[r * C + c] = 1;
-    else if (W(c, r + 1) && F(c, r + 2) && r + 1 < R) face[r * C + c] = 2;
-    else if (W(c, r + 1) && W(c, r + 2) && F(c, r + 3)) face[r * C + c] = 3;
+    const L = (x, y) => F(x, y) || SP(x, y);
+    if (L(c, r + 1)) face[r * C + c] = 1;
+    else if (W(c, r + 1) && L(c, r + 2) && r + 1 < R) face[r * C + c] = 2;
+    else if (W(c, r + 1) && W(c, r + 2) && L(c, r + 3)) face[r * C + c] = 3;
   }
   const fc = (c, r) => c >= 0 && r >= 0 && c < C && r < R ? face[r * C + c] : 0;
   const DH = new Set(); for (const rm of rooms) for (const w of rm.walls || []) if (w.doorHead) DH.add(w.x + "," + w.y);
-  g.fillStyle = "rgb(29,28,43)"; g.fillRect(0, 0, C * T, R * T);
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const sp = SP(c, r);
-    if (F(c, r) || sp === "plat") {
-      // piso com borda clara onde encontra o vazio
-      const Wt = (x, y) => SP(x, y) === "water";
-      const l = (!F(c - 1, r) && !SP(c - 1, r) && !fc(c - 1, r)) || (!sp && Wt(c - 1, r)), rr = (!F(c + 1, r) && !SP(c + 1, r) && !fc(c + 1, r)) || (!sp && Wt(c + 1, r)), b = (!F(c, r + 1) && !SP(c, r + 1)) || (!sp && Wt(c, r + 1)), u = !sp && Wt(c, r - 1);
-      let t = 79;
-      if (sp === "plat") { const u = SP(c, r - 1) === "plat", d = SP(c, r + 1) === "plat", lf = SP(c - 1, r) === "plat", rt = SP(c + 1, r) === "plat"; t = [[65, 66, 67], [78, 79, 80], [91, 92, 93]][!u ? 0 : !d ? 2 : 1][!lf ? 0 : !rt ? 2 : 1] }
-      else if (u && l) t = 65; else if (u && rr) t = 67; else if (u) t = 66; else if (b && l) t = 91; else if (b && rr) t = 93; else if (b) t = 92; else if (l) t = 78; else if (rr) t = 80;
-      const fv = FRC[t];
-      if (fv && CR && rnd() < .5) { const k = pick(fv); g.drawImage(src, CR[0] + (k % 8) * 16, CR[1] + (k / 8 | 0) * 16, 16, 16, c * T, r * T, 32, 32) } else tile(t, c, r);
-      if (t === 79) plain.add(c + "," + r);
-      if (sp === "plat" && SP(c, r + 1) !== "plat") { tile(53, c, r, 0, 10, 16, 6, 0, 10) }
-      continue;
-    }
-    if (sp === "water") continue;
-    const f = face[r * C + c];
-    if (f) {
-      const L = fc(c - 1, r) === f, Rt = fc(c + 1, r) === f;
-      // verga da porta e a pilastra que sobe dela até o topo da parede
-      if (DH.has(c + "," + r) || DH.has(c + "," + (r + 1)) || DH.has(c + "," + (r + 2))) {
-        const head = DH.has(c + "," + r);
-        tile((head ? 52 : f === 2 ? 39 : 26) + 1, c, r);
-        g.fillStyle = "rgb(29,28,43)"; g.fillRect(c * T, r * T, 2, T); g.fillRect(c * T + T - 2, r * T, 2, T);
-        g.fillStyle = "rgba(10,8,20,.35)"; g.fillRect(c * T + 2, r * T, 4, T); g.fillRect(c * T + T - 6, r * T, 4, T);
-        if (head) {
-          // arco de pedra com pedra-chave e o vão escuro em cima da porta
-          g.fillStyle = "rgb(24,22,36)"; g.fillRect(c * T + 4, r * T + 24, T - 8, 8);
-          const st = [[4, 18, 6], [10, 15, 6], [16, 14, 6], [22, 15, 6]];
-          for (const [x, y, w] of st) { g.fillStyle = "rgb(96,94,124)"; g.fillRect(c * T + x, r * T + y, w, 32 - y - 8); g.fillStyle = "rgb(138,138,170)"; g.fillRect(c * T + x, r * T + y, w, 2); g.fillStyle = "rgb(29,28,43)"; g.fillRect(c * T + x + w - 1, r * T + y, 1, 32 - y - 8) }
-          g.fillStyle = "rgb(150,150,182)"; g.fillRect(c * T + 13, r * T + 12, 6, 4);
-        }
-        continue;
-      }
-      // parede de uma célula de largura com piso dos dois lados: coluna fina de pedra (como no pack)
-      if (F(c - 1, r) && F(c + 1, r) || (F(c - 1, r + (f === 1 ? 0 : 1)) && F(c + 1, r + (f === 1 ? 0 : 1)))) {
-        tile(79, c, r);
-        tile(f === 1 ? 182 : 169, c, r);
-        continue;
-      }
-      const base = f === 1 ? 52 : f === 2 ? 39 : 26;
-      wtile(base + (!L ? 0 : !Rt ? 2 : 1), c, r);
-      continue;
-    }
-    // vazio: bordas onde encosta no piso
-    const up = F(c, r - 1) || SP(c, r - 1) === "plat", lf = F(c - 1, r), rt = F(c + 1, r);
-    if (F(c - 1, r) && F(c + 1, r)) { tile(79, c, r); tile(156, c, r); continue }
-    if (up && lf) wtile(0, c, r, .3); else if (up && rt) wtile(2, c, r, .3); else if (up) wtile(1, c, r, .3);
-    else if (lf) wtile(13, c, r, .3); else if (rt) wtile(15, c, r, .3);
-  }
-  // corredores num nível mais baixo (piso escuro) e escadinhas do pack nas entradas das salas
-  {
-    const inRoom = (c, r) => rooms.some((q) => q.rect && c >= q.rect.x && c < q.rect.x + q.rect.w && r >= q.rect.y && r < q.rect.y + q.rect.h);
-    const low = (c, r) => F(c, r) && !SP(c, r) && !inRoom(c, r);
-    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x * 2, y * 2, w * 2, h * 2) };
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-      if (!low(c, r)) continue;
-      plain.delete(c + "," + r);
-      const X = c * 16, Y = r * 16;
-      px(X, Y, 16, 16, "rgb(94,107,125)");
-      if (rnd() < .12) { const mx = X + 3 + (rnd() * 8 | 0), my = Y + 4 + (rnd() * 8 | 0); px(mx, my, 6, 1, "rgb(84,96,114)"); px(mx + 2, my, 1, 3, "rgb(84,96,114)") }
-      // contorno onde encontra o vazio dos lados
-      if (!F(c - 1, r) && !fc(c - 1, r)) { px(X, Y, 1, 16, "rgb(36,39,50)"); px(X + 1, Y, 1, 16, "rgb(71,83,98)") }
-      if (!F(c + 1, r) && !fc(c + 1, r)) { px(X + 15, Y, 1, 16, "rgb(36,39,50)"); px(X + 14, Y, 1, 16, "rgb(71,83,98)") }
-      if (!F(c, r + 1)) { px(X, Y + 15, 16, 1, "rgb(36,39,50)") }
-    }
-    // escada: célula da sala encostada no corredor em cima ou embaixo
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-      if (!F(c, r) || SP(c, r) || low(c, r)) continue;
-      const dn = low(c, r + 1), up = low(c, r - 1);
-      if (!dn && !up) {
-        const lw = low(c - 1, r), rw = low(c + 1, r); if (!lw && !rw) continue;
-        const entv = (y) => F(c, y) && !low(c, y) && (lw ? low(c - 1, y) : low(c + 1, y));
-        if (!(entv(r - 1) && entv(r + 1))) continue;
-        // degraus de lado: a escada do pack girada
-        plain.delete(c + "," + r);
-        g.save(); g.translate((c + .5) * T, (r + .5) * T); g.rotate(lw ? Math.PI / 2 : -Math.PI / 2); g.translate(-(c + .5) * T, -(r + .5) * T); tile(114, c, r); g.restore();
-        continue;
-      }
-      // escada só no meio da entrada (as pontas ficam com piso liso, como no pack)
-      const ent = (x) => F(x, r) && !low(x, r) && (dn ? low(x, r + 1) : low(x, r - 1));
-      if (!(ent(c - 1) && ent(c + 1))) continue;
-      plain.delete(c + "," + r);
-      const lft = !(F(c - 1, r) && !low(c - 1, r) && (low(c - 1, r + (dn ? 1 : -1)))), rgt = !(F(c + 1, r) && !low(c + 1, r) && (low(c + 1, r + (dn ? 1 : -1))));
-      const id = 114;
-      if (dn) tile(id, c, r);
-      else { g.save(); g.translate(0, (r * 2 + 1) * T); g.scale(1, -1); tile(id, c, r); g.restore() }
-    }
-  }
-  // água no padrão do pack: fundo de piso afundado, beirada de pedra, linha d'água ciano e faixas claras
-  {
-    const Wt = (x, y) => SP(x, y) === "water";
-    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x * 2, y * 2, w * 2, h * 2) };
-    for (const [k, v] of special) {
-      if (v !== "water") continue;
-      const [c, r] = k.split(",").map(Number), X = c * 16, Y = r * 16;
-      const n = Wt(c, r - 1), s_ = Wt(c, r + 1), w = Wt(c - 1, r), e = Wt(c + 1, r);
-      px(X, Y, 16, 16, "rgb(63,112,166)");
-      // marcas do piso afundado
-      if (rnd() < .3) { const mx = X + 3 + (rnd() * 8 | 0), my = Y + 4 + (rnd() * 8 | 0); px(mx, my, 6, 1, "rgb(56,99,152)"); px(mx + 2, my, 1, 3, "rgb(56,99,152)"); px(mx, my + 3, 5, 1, "rgb(56,99,152)") }
-      if (!n) {
-        px(X, Y, 16, 1, "rgb(39,40,55)"); px(X, Y + 1, 16, 1, "rgb(63,63,83)"); px(X, Y + 2, 16, 3, "rgb(52,52,70)");
-        for (let q = 0; q < 16; q += 4 + (rnd() * 3 | 0)) px(X + q, Y + 2, 1, 3, "rgb(44,44,60)");
-        px(X, Y + 5, 16, 1, "rgb(76,171,211)"); px(X, Y + 6, 16, 1, "rgb(74,160,203)"); px(X, Y + 7, 16, 1, "rgb(54,85,138)");
-        px(X, Y + 8, 16, 2, "rgb(67,128,179)"); px(X, Y + 10, 16, 1, "rgb(72,149,195)"); px(X, Y + 11, 16, 2, "rgb(67,128,179)");
-      }
-      if (!w) px(X, Y + (n ? 0 : 5), 1, n ? 16 : 11, "rgb(76,171,211)");
-      if (!e) px(X + 15, Y + (n ? 0 : 5), 1, n ? 16 : 11, "rgb(76,171,211)");
-      if (!s_) px(X, Y + 15, 16, 1, "rgb(76,171,211)");
-      const nw = Wt(c - 1, r - 1), ne = Wt(c + 1, r - 1);
-      if (n && w && !nw) px(X, Y, 1, 2, "rgb(76,171,211)");
-      if (n && e && !ne) px(X + 15, Y, 1, 2, "rgb(76,171,211)");
-    }
-  }
-  // superfícies de piso mais escuro como no pack: manchas de contorno arredondado e irregular,
-  // encostadas nas paredes e cantos, cor (92,105,127) com contorno (71,83,98) só à direita e embaixo
-  {
-    const PW = C * 16, PH = R * 16, mask = new Uint8Array(PW * PH);
-    const okCell = (x, y) => plain.has(x + "," + y);
-    const blob = (x0, y0, w, h, rad) => {
-      for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
-        if (x < 0 || y < 0 || x >= PW || y >= PH) continue;
-        const dx = Math.max(x0 + rad - x, 0, x - (x0 + w - 1 - rad)), dy = Math.max(y0 + rad - y, 0, y - (y0 + h - 1 - rad));
-        if (dx * dx + dy * dy <= rad * rad) mask[y * PW + x] = 1;
-      }
-    };
-    for (const rm of rooms) {
-      const q = rm.rect; if (!q || rm.interior) continue;
-      const n = 0;
-      for (let k = 0; k < n; k++) {
-        // ancorada numa parede ou canto da sala, com 2 a 4 lóbulos
-        const side = rnd() * 4 | 0, len = (3 + rnd() * Math.min(7, Math.max(q.w, q.h) - 3)) * 16, dep = (2 + rnd() * 2.5) * 16;
-        let x0, y0, w, h;
-        if (side === 0) { w = len; h = dep; x0 = (q.x + rnd() * Math.max(1, q.w - len / 16)) * 16; y0 = (q.y + .2) * 16 }
-        else if (side === 1) { w = len; h = dep; x0 = (q.x + rnd() * Math.max(1, q.w - len / 16)) * 16; y0 = (q.y + q.h) * 16 - dep - 3 }
-        else if (side === 2) { w = dep; h = len; x0 = (q.x + .2) * 16; y0 = (q.y + rnd() * Math.max(1, q.h - len / 16)) * 16 }
-        else { w = dep; h = len; x0 = (q.x + q.w) * 16 - dep - 3; y0 = (q.y + rnd() * Math.max(1, q.h - len / 16)) * 16 }
-        blob(x0 | 0, y0 | 0, w | 0, h | 0, 5 + (rnd() * 4 | 0));
-        for (let l = 0; l < 2 + (rnd() * 3 | 0); l++) { const lw = 18 + rnd() * 30, lh = 14 + rnd() * 22; blob((x0 + rnd() * (w - lw * .5)) | 0, (y0 + rnd() * (h - lh * .5)) | 0, lw | 0, lh | 0, 6 + (rnd() * 5 | 0)) }
-      }
-    }
-    // borda dentada em degraus de 1 px e recorte nas células que não são piso liso
-    const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; const cg = cv.getContext("2d"), id = cg.createImageData(PW, PH), O = id.data;
-    // recorta onde não é piso liso e arredonda os cantos do recorte (abertura morfológica de raio 3)
-    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (mask[y * PW + x] && !okCell(x >> 4, y >> 4)) mask[y * PW + x] = 0;
-    const morph = (src, keepIf) => { const o = new Uint8Array(PW * PH); for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { let cnt = 0, tot = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { if (dx * dx + dy * dy > 10) continue; tot++; const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < PW && Y < PH && src[Y * PW + X]) cnt++ } o[y * PW + x] = keepIf(cnt, tot) ? 1 : 0 } return o };
-    const er = morph(mask, (c, t) => c === t), op = morph(er, (c) => c > 0);
-    mask.set(op);
-    const M_ = (x, y) => x >= 0 && y >= 0 && x < PW && y < PH && mask[y * PW + x];
-    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-      if (!M_(x, y)) continue;
-      const i = (y * PW + x) * 4, edge = !M_(x + 1, y) || !M_(x, y + 1);
-      const v = edge ? [71, 83, 98] : [92, 105, 127];
-      O[i] = v[0]; O[i + 1] = v[1]; O[i + 2] = v[2]; O[i + 3] = 255;
-    }
-    cg.putImageData(id, 0, 0);
-    g.drawImage(cv, 0, 0, PW, PH, 0, 0, PW * 2, PH * 2);
-    // marcas de tijolo do pack por cima de algumas células
-    for (const k of plain) {
-      const [c, r] = k.split(",").map(Number); let hit = !1;
-      for (let y = r * 16 - 2; y < r * 16 + 18 && !hit; y += 2) for (let x = c * 16 - 2; x < c * 16 + 18; x += 2) if (M_(x, y)) { hit = !0; break }
-      if (!hit && rnd() < .08) tile(pick([284, 285, 297, 298]), c, r);
-    }
-  }
-  // sombra ao pé das paredes
-  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) {
-    if (!F(c, r) || F(c, r - 1)) continue;
-    const q = g.createLinearGradient(0, r * T, 0, r * T + 14); q.addColorStop(0, "rgba(10,8,20,.45)"); q.addColorStop(1, "rgba(10,8,20,0)"); g.fillStyle = q; g.fillRect(c * T, r * T, T, 14);
-  }
-  // decoração das paredes: arcos, portas, grades e nichos (2x2 nas duas fileiras de baixo)
-  const niches = [];
-  const occupied = new Set((B.level.doors || []).map((d) => d.col + "," + d.row));
-  for (let r = 1; r < R; r++) {
-    let run = 0;
-    for (let c = 0; c <= C; c++) {
-      const ok = c < C && fc(c, r) === 1 && fc(c, r - 1) === 2;
-      if (ok) { run++; continue }
-      if (run >= 5) {
-        const c0 = c - run;
-        for (let x = c0 + 1 + (rnd() * 2 | 0); x + 1 < c - 1; x += 4 + (rnd() * 4 | 0)) {
-          if (rnd() < .3) continue;
-          const kind = pick([278, 282, 282, 282]);
-          tile(kind, x, r - 1); tile(kind + 1, x + 1, r - 1); tile(kind + 13, x, r); tile(kind + 14, x + 1, r);
-          if (kind === 282) niches.push([(x + 1) * T, r * T + T - 6]);
-        }
-      }
-      run = 0;
-    }
-  }
-  // topo das paredes desmoronado e entulho ao pé delas
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const f = face[r * C + c];
-    if (f === 3 || (f === 2 && fc(c, r - 1) === 0)) {
-      // topo da parede: só lascas pequenas de 1 px no contorno (o pack já traz o acabamento)
-      g.fillStyle = "rgb(29,28,43)"; const x = c * T;
-      for (let k = 0; k < 16; k++) if (rnd() < .12) g.fillRect(x + k * 2, r * T, 2, 2);
-    }
-    if (f === 1 && rnd() < .3) {
-      const n = 2 + (rnd() * 4 | 0), y0 = (r + 1) * T;
-      for (let k = 0; k < n; k++) { const s2 = 2 + (rnd() * 3 | 0) * 2, x = c * T + rnd() * 28, y = y0 + 2 + rnd() * 8; g.fillStyle = rnd() < .5 ? "rgb(92,90,118)" : "rgb(66,64,88)"; g.fillRect(x | 0, y | 0, s2, s2 - 2); g.fillStyle = "rgb(128,128,160)"; g.fillRect(x | 0, y | 0, s2, 2) }
-    }
-  }
+  const pt = __tpPinta({ g, src, M, C, R, F, SP, W, fc, DH, rooms, level: B.level, rnd, pick, special }), niches = pt.niches;
   try {
     const keep = new Set();
     const mk = (x, y, rad = 1) => { for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) keep.add((x + dx) + "," + (y + dy)) };
     for (const rm of rooms) { for (const t of rm.tp || []) mk(t[1], t[2]); for (const d of rm.decor || []) mk(d.col, d.row); for (const e of rm.enemies || []) mk(e.col, e.row, 0); for (const pp of __TP_PROPS[rm.id] || []) mk(pp[1], pp[2], 2) }
     for (const d of B.level.doors || []) mk(d.col, d.row, 2);
-    __tpGrime({ g, C, R, F, SP, fc, rooms, keep });
+    __tpGrime({ g, C, R, F, SP, fc: pt.tijolo, rooms, keep });
   } catch (e) { console.warn("[templo] acabamento", e) }
   tx.refresh();
   S.add.image(0, 0, key).setOrigin(0).setDepth(-2);
@@ -15846,7 +15651,7 @@ function __tpBake(B) {
     const vk = key + "-v", vc = S.textures.createCanvas(vk, C * T, R * T), vg = vc.getContext();
     const sm = document.createElement("canvas"); sm.width = C * 2; sm.height = R * 2; const sg = sm.getContext("2d");
     sg.fillStyle = "rgb(29,28,43)";
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (W(c, r) && !face[r * C + c]) sg.fillRect(c * 2, r * 2, 2, 2);
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (pt.escuro(c, r)) sg.fillRect(c * 2, r * 2, 2, 2);
     vg.imageSmoothingEnabled = !0; vg.imageSmoothingQuality = "high"; vg.drawImage(sm, 0, 0, C * 2, R * 2, 0, 0, C * T, R * T); vc.refresh();
     S.add.image(0, 0, vk).setOrigin(0).setDepth(.97);
     S.events.once("shutdown", () => { S.textures.exists(vk) && S.textures.remove(vk) });
@@ -15856,7 +15661,8 @@ function __tpBake(B) {
   B.groundLayer?.setVisible(!1); B.wallLayer?.setVisible(!1);
   S.cameras.main.setBackgroundColor("rgb(29,28,43)");
   S.events.once("shutdown", () => { S.textures.exists(key) && S.textures.remove(key) });
-  __tpProps(S, B, M, niches, special);
+  S.__tpAgua = { cv: pt.mask, t: "agua" }; S.events.once("shutdown", () => { S.__tpAgua = null });
+  S.__tpFogos = pt.fogos; __tpProps(S, B, M, niches, special); __tpVivo(S, pt);
   return !0;
 }
 /* ─── objetos, chamas, água viva e baús do pack ─── */
@@ -15886,6 +15692,7 @@ function __tpProps(S, B, M, niches, special) {
   }
   // velas nos nichos das paredes
   for (const [x, y] of niches) fire("candle", x, y + 2, !1);
+  for (const [x, y] of S.__tpFogos || []) fire("small", x, y, !1);
   // água viva: manchas de reflexo que derivam devagar e brilhos piscando na linha d'água
   {
     const mk = (key, w, h, draw) => { if (S.textures.exists(key)) return; const cv = S.textures.createCanvas(key, w, h), x = cv.getContext(); draw(x); cv.refresh() };
@@ -15921,11 +15728,11 @@ function __tpProps(S, B, M, niches, special) {
     const TPg = M.traps, TS = M.sheets.trap_animation;
     if (TPg && TS) {
       for (const gp of TPg.groups) for (const [, , id] of gp) TX.has("tg-" + id) || TX.add("tg-" + id, 0, TS[0] + (id % TPg.cols) * 16, TS[1] + (id / TPg.cols | 0) * 16, 16, 16);
-      const free = (c, r) => !B.isWallTile(c, r) && !special.has(c + "," + r) && !(B.level.rooms || []).some((q) => (q.tp || []).some((t) => Math.abs(t[1] - c) < 2 && Math.abs(t[2] - r) < 2)) && !(B.level.rooms || []).some((q) => (q.enemies || []).some((e) => e.col === c && e.row === r));
+      const free = (c, r) => !B.isWallTile(c, r) && !special.has(c + "," + r) && !(B.level.rooms || []).some((q) => [...(q.grade || []), ...(q.fundo || []), ...(q.cristal || []).map(([x, y]) => [x, y, 1, 1])].some(([x, y, w, h]) => c >= x - 1 && c <= x + w && r >= y - 1 && r <= y + h)) && !(B.level.rooms || []).some((q) => (q.tp || []).some((t) => Math.abs(t[1] - c) < 2 && Math.abs(t[2] - r) < 2)) && !(B.level.rooms || []).some((q) => (q.enemies || []).some((e) => e.col === c && e.row === r));
       const taken = new Set();
       for (const rm of B.level.rooms || []) {
         const q = rm.rect; if (!q || rm.boss) continue;
-        for (let k = 0; k < 2; k++) {
+        for (let k = 0; k < 1; k++) {
           const gp = TPg.groups[Math.random() * TPg.groups.length | 0];
           for (let t = 0; t < 20; t++) {
             const c0 = q.x + 1 + (Math.random() * Math.max(1, q.w - 3) | 0), r0 = q.y + 2 + (Math.random() * Math.max(1, q.h - 4) | 0);
@@ -16049,21 +15856,21 @@ function __tpGrime(o) {
       // lajes irregulares (Voronoi): junta mais escura e tom próprio de cada pedra
       const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL); let d1 = 1e9, d2 = 1e9, s1 = 0;
       for (let j = -1; j <= 1; j++) for (let q = -1; q <= 1; q++) { const cx = gx + q, cy = gy + j, px = (cx + .15 + h2(cx, cy) * .7) * CELL, py = (cy + .15 + h2(cy + 91, cx - 37) * .7) * CELL, d = Math.hypot(x - px, y - py); if (d < d1) { d2 = d1; d1 = d; s1 = h2(cx * 7 + 3, cy * 5 - 11) } else if (d < d2) d2 = d }
-      let v = .93 + s1 * .1;
+      let v = .975 + s1 * .03;
       const seam = d2 - d1;
-      if (seam < 1.1) v *= .84; else if (seam < 2.1) v *= .95;
+      if (seam < 1.1) v *= .965;
       const n = vn(x, y, 36) * .6 + vn(x + 311, y - 97, 10) * .4;
-      v *= .84 + n * .18;
-      const d = D[i]; if (d < 28) v *= 1 - .46 * Math.pow(1 - d / 28, 1.6);
+      v *= .94 + n * .08;
+      const d = D[i]; if (d < 28) v *= 1 - .1 * Math.pow(1 - d / 28, 1.6);
       v = Math.round(Math.min(1, v) * 28) / 28;
       put(mul, i, v * 246 | 0, v * 250 | 0, v * 255 | 0, 255);
       // sujeira, umidade e musgo (por cima, com borda pontilhada)
       const cw = wet[(y >> 4) * C + (x >> 4)];
-      const m = vn(x + 500, y + 40, 24) * .7 + vn(x - 80, y + 700, 7) * .3, mt = (cw ? .56 : d < 16 ? .68 : .8) - by(x, y) * .07;
-      if (m > mt) { const t = m - mt; put(ov, i, t > .1 ? 88 : t > .05 ? 72 : 58, t > .1 ? 112 : t > .05 ? 96 : 78, t > .1 ? 80 : t > .05 ? 70 : 62, t > .1 ? 96 : 112) }
+      const m = vn(x + 500, y + 40, 24) * .7 + vn(x - 80, y + 700, 7) * .3, mt = (cw ? .74 : d < 16 ? .8 : .95) - by(x, y) * .07;
+      if (m > mt) { const t = m - mt; put(ov, i, t > .1 ? 74 : t > .05 ? 64 : 54, t > .1 ? 112 : t > .05 ? 98 : 84, t > .1 ? 104 : t > .05 ? 94 : 88, t > .1 ? 84 : 96) }
       else {
         const dd = vn(x + 900, y + 300, 44) * .75 + vn(x, y, 6) * .25;
-        if (dd > .68 - by(x, y) * .06) put(ov, i, 64, 56, 52, 52);
+        if (dd > .68 - by(x, y) * .06) put(ov, i, 64, 60, 74, 20);
         else if (h2(x * 3 + 1, y * 5 + 7) < .006) { const lt = h2(x, y + 1) < .5; put(ov, i, lt ? 150 : 40, lt ? 150 : 40, lt ? 176 : 54, 150) }
       }
     } else {
@@ -16073,7 +15880,7 @@ function __tpGrime(o) {
       v = Math.round(Math.min(1, v) * 24) / 24;
       put(mul, i, v * 248 | 0, v * 250 | 0, v * 255 | 0, 255);
       const drip = vn(x, 0, 7), top = kind[i - PW * 3] !== 2;
-      if (drip > .76 && vn(x, y, 9) > .5 && !top) put(ov, i, 64, 88, 66, 50 + (drip - .76) * 260);
+      if (drip > .76 && vn(x, y, 9) > .5 && !top) put(ov, i, 50, 92, 98, 40 + (drip - .76) * 260);
     }
   }
   const mk = (A) => { const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; cv.getContext("2d").putImageData(new ImageData(A, PW, PH), 0, 0); return cv };
@@ -16113,7 +15920,7 @@ function __tpGrime(o) {
     // cacos de pedra e lascas
     for (let n = 0; n < 6; n++) { const x = (q.x + rnd() * q.w) * 16 | 0, y = (q.y + rnd() * q.h) * 16 | 0; if (!free(x, y)) continue; P(x, y, "#8a8aa6", 2, 1); P(x, y + 1, "#5c5c78", 2, 1); P(x + 2, y + 1, "rgba(20,16,30,.3)") }
     // poça rasa num canto úmido de algumas salas
-    if (!rm.walls?.some((w) => w.water) && rnd() < .55) {
+    if (!1) {
       for (let t = 0; t < 30; t++) {
         const cx = (q.x + 1.5 + rnd() * (q.w - 3)) * 16, cy = (q.y + 1.5 + rnd() * (q.h - 3)) * 16, rx = 9 + rnd() * 9, ry = 4 + rnd() * 4;
         let ok = !0; for (let yy = -ry; yy <= ry && ok; yy += 2) for (let xx = -rx; xx <= rx; xx += 2) if (!free(cx + xx, cy + yy)) { ok = !1; break }
@@ -16131,6 +15938,150 @@ function __tpGrime(o) {
     }
   }
   big(art);
+}
+
+/* ─── templo alagado (p216.418): o vazio em volta das salas virou canal ───
+   Pinta o mapa em pixels da arte (1 = 2 do jogo) e copia ampliado. Cada quadradinho é:
+     piso · parede de cima (3 fileiras + passadiço) · barranco de tijolo embaixo de piso (2 fileiras, com arcos e bueiros)
+     · represa (passadiço + 2 fileiras) entre os canais de cima e de baixo · água, que escurece longe das salas.
+   Por sala, em extra: queda [[coluna, largura]] = cascata na parede de cima; fundo/grade [[x, y, w, h]] = piso rebaixado e
+   grade de ferro; cristal [[coluna, linha, cor]]. A represa fica em __TP_REPRESA. */
+const __TP_REPRESA = { y: 21, faixas: [[0, 26], [30, 47], [51, 61]], quedas: [[16, 4], [35, 3], [41, 4], [54, 4]] };
+function __tpPinta(o) {
+  const { g, src, M, C, R, F, SP, W, fc, DH, rooms, level, rnd, pick, special } = o, PW = C * 16, PH = R * 16;
+  const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; const a = cv.getContext("2d"); a.imageSmoothingEnabled = !1;
+  const WF = M.sheets.walls_floor, CR = M.sheets.decorative_cracks_floor, CK = M.sheets.decorative_cracks_walls, CRK = M.cracks || {};
+  const t = (i, c, r, x = 0, y = 0, sx = 0, sy = 0, w = 16, h = 16) => a.drawImage(src, WF[0] + i % 13 * 16 + sx, WF[1] + (i / 13 | 0) * 16 + sy, w, h, c * 16 + x, r * 16 + y, w, h);
+  const px = (x, y, w, h, k) => { a.fillStyle = k; a.fillRect(x, y, w, h) };
+  const tj = (i, c, r, ch = .22) => { const v = CRK[i]; if (v && CK && rnd() < ch) { const k = pick(v); a.drawImage(src, CK[0] + k % 8 * 16, CK[1] + (k / 8 | 0) * 16, 16, 16, c * 16, r * 16, 16, 16) } else t(i, c, r) };
+  const dentro = (c, r) => c >= 0 && r >= 0 && c < C && r < R, plat = (c, r) => SP(c, r) === "plat", poca = (c, r) => SP(c, r) === "water", chao = (c, r) => F(c, r) || plat(c, r), terra = (c, r) => chao(c, r) || poca(c, r);
+  // ── que quadradinho é o quê
+  const K = new Uint8Array(C * R), k = (c, r) => dentro(c, r) ? K[r * C + c] : 0;      // 1 parede de cima, 2 passadiço, 3 barranco (1ª), 4 barranco (2ª), 5/6 represa (faces), 9 canal
+  const vaz = (c, r) => dentro(c, r) && W(c, r) && !K[r * C + c];
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (fc(c, r)) K[r * C + c] = 1;
+  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) { if (vaz(c, r) && terra(c, r - 1)) K[r * C + c] = 3 }
+  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) { if (vaz(c, r) && k(c, r - 1) === 3) K[r * C + c] = 4 }
+  for (let r = 0; r < R - 1; r++) for (let c = 0; c < C; c++) if (vaz(c, r) && k(c, r + 1) === 1) K[r * C + c] = 2;
+  const RP = __TP_REPRESA, naRep = c => RP.faixas.some(([x, y]) => c >= x && c <= y);
+  for (let c = 0; c < C; c++) if (naRep(c)) { if (vaz(c, RP.y)) K[RP.y * C + c] = 2; for (const d of [1, 2]) if (vaz(c, RP.y + d)) K[(RP.y + d) * C + c] = 4 + d }
+  for (let i = 0; i < K.length; i++) if (!K[i] && W(i % C, i / C | 0)) K[i] = 9;
+  const agua = (c, r) => poca(c, r) || k(c, r) === 9 || !dentro(c, r), tij = (c, r) => { const q = k(c, r); return q === 1 || q >= 3 && q <= 6 };
+  // distância (em quadradinhos) até a construção mais perto: o canal some no escuro
+  const D = new Float32Array(C * R).fill(99); for (let i = 0; i < D.length; i++) if (K[i] !== 9) D[i] = 0;
+  for (let n = 0; n < 2; n++) { for (let i = 0; i < D.length; i++) { const c = i % C; if (c) D[i] = Math.min(D[i], D[i - 1] + 1); if (i >= C) { D[i] = Math.min(D[i], D[i - C] + 1); c && (D[i] = Math.min(D[i], D[i - C - 1] + 1.4)); c < C - 1 && (D[i] = Math.min(D[i], D[i - C + 1] + 1.4)) } }
+    for (let i = D.length - 1; i >= 0; i--) { const c = i % C; if (c < C - 1) D[i] = Math.min(D[i], D[i + 1] + 1); if (i < D.length - C) { D[i] = Math.min(D[i], D[i + C] + 1); c < C - 1 && (D[i] = Math.min(D[i], D[i + C + 1] + 1.4)); c && (D[i] = Math.min(D[i], D[i + C - 1] + 1.4)) } } }
+  const AG = "rgb(39,92,134)", AF = "rgb(33,79,120)", AC = "rgb(52,112,156)", LN = "rgb(92,204,224)", LN2 = "rgb(58,140,182)", NO = "rgb(29,28,43)";
+  px(0, 0, PW, PH, AG);
+  // ── água: remansos mais fundos e riscos claros
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (!agua(c, r)) continue; const X = c * 16, Y = r * 16;
+    if (rnd() < .5) { const w = 7 + (rnd() * 12 | 0), y = Y + (rnd() * 14 | 0), x = X + (rnd() * 8 | 0); px(x, y, w, 1, AF); px(x + 2, y + 1, w - 5, 1, AF) }
+    if (rnd() < .2) { const w = 4 + (rnd() * 9 | 0), y = Y + (rnd() * 14 | 0), x = X + (rnd() * 8 | 0); px(x, y, w, 1, AC); px(x + 3, y + 1, Math.max(2, w - 5), 1, AC) } }
+  // ── tijolo: parede de cima, barrancos e represa
+  const quedas = [], naQ = (c, r) => quedas.some(q => c >= q.c && c < q.c + q.w && r >= q.r0 && r <= q.r1);
+  for (const rm of rooms) for (const [c, w] of rm.queda || []) quedas.push({ c, w, r0: rm.rect.y - 4, r1: rm.rect.y - 1, sala: 1 });
+  for (const [c, w] of RP.quedas) quedas.push({ c, w, r0: RP.y, r1: RP.y + 2 });
+  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) if (k(c, r) === 3 && poca(c, r - 1) && !poca(c - 1, r - 1)) { let w = 1; while (poca(c + w, r - 1)) w++; quedas.push({ c, w, r0: r, r1: r + 1, borda: 1 }) }
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const q = k(c, r); if (!tij(c, r)) continue; const l = !tij(c - 1, r) && k(c - 1, r) !== 2, d = !tij(c + 1, r) && k(c + 1, r) !== 2; (chao(c - 1, r) || chao(c + 1, r)) && t(79, c, r);
+    const pe = !tij(c, r + 1), b = pe ? 52 : 39;
+    if (q === 1 && F(c - 1, r) && F(c + 1, r)) { t(79, c, r); t(k(c, r - 1) === 1 || !F(c, r - 1) && W(c, r - 1) ? 184 : 158, c, r); if (F(c, r - 1)) t(158, c, r); continue }
+    tj(b + (l && d ? 1 : l ? 0 : d ? 2 : 1), c, r) }
+  // pilares de 2x2 e colunas dentro das salas: par de colunas do pacote sobre o piso
+  for (const rm of rooms) for (const w of rm.walls || []) { if (w.water || w.plat || w.doorHead) continue;
+    for (let y = 0; y < w.h; y++) for (let x = 0; x < w.w; x++) { const c = w.x + x, r = w.y + y; t(79, c, r); if (w.w === 1) t(y === 0 ? 158 : y === w.h - 1 ? 197 : 184, c, r); else t((y === 0 ? 161 : y === w.h - 1 ? 187 : 174) + Math.min(x, 1), c, r) }
+    if (w.w === 1 && w.h >= 2) { const r = w.y + w.h - 1; t(79, w.x, r); t(184, w.x, r); for (let y = 0; y < w.h; y++) { t(79, w.x, w.y + y); t(171, w.x, w.y + y) } t(158, w.x, w.y - 1); t(184, w.x, r); px(w.x * 16 + 3, r * 16 + 14, 10, 2, "rgba(20,16,34,.6)") } }
+  // verga das portas laterais
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (DH.has(c + "," + r)) { const X = c * 16, Y = r * 16; for (const d of [2, 1, 0]) if (k(c, r - d) === 1) { t(d ? 40 : 53, c, r - d); px(X, Y - d * 16, 1, 16, NO); px(X + 15, Y - d * 16, 1, 16, NO) }
+    px(X + 2, Y + 12, 12, 4, "rgb(24,22,36)"); for (const [x, y] of [[2, 9], [5, 7], [8, 7], [11, 7]]) { px(X + x, Y + y, 3, 12 - y, "rgb(96,94,124)"); px(X + x, Y + y, 3, 1, "rgb(150,150,186)"); px(X + x + 2, Y + y, 1, 12 - y, NO) } }
+  // ── passadiço: faixa de piso com borda clara dos dois lados
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (k(c, r) !== 2) continue; const viz = (x) => k(x, r) === 2 || chao(x, r) || tij(x, r), l = !viz(c - 1), d = !viz(c + 1);
+    const cima = l ? 65 : d ? 67 : 66, baixo = l ? 91 : d ? 93 : 92; t(cima, c, r, 0, 0, 0, 0, 16, 8); t(baixo, c, r, 0, 8, 0, 8, 16, 8) }
+  // ── piso com as bordas e cantos do pacote
+  const FRC = (() => { const n = (x, y) => Array.from({ length: y - x + 1 }, (_, i) => x + i); return { 65: [...n(24, 27), ...n(32, 35)], 66: n(0, 3), 67: [...n(28, 31), ...n(36, 39)], 78: n(8, 11), 80: n(12, 15) } })();
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (!chao(c, r)) continue; const p = plat(c, r), ab = (x, y) => p ? !plat(x, y) : agua(x, y) || k(x, y) >= 3 && k(x, y) <= 6;
+    const u = ab(c, r - 1), b = ab(c, r + 1), l = ab(c - 1, r), d = ab(c + 1, r); let i = 79;
+    if (u && l) i = 65; else if (u && d) i = 67; else if (b && l) i = 91; else if (b && d) i = 93; else if (u) i = 66; else if (b) i = 92; else if (l) i = 78; else if (d) i = 80;
+    else if (ab(c + 1, r + 1)) i = 68; else if (ab(c - 1, r + 1)) i = 70; else if (ab(c + 1, r - 1)) i = 94; else if (ab(c - 1, r - 1)) i = 96;
+    const v = FRC[i]; if (v && CR && rnd() < .2) { const q = pick(v); a.drawImage(src, CR[0] + q % 8 * 16, CR[1] + (q / 8 | 0) * 16, 16, 16, c * 16, r * 16, 16, 16) } else t(i, c, r);
+    // faixas finas (largura 1): completa a borda do outro lado
+    if (l && d) t(u ? 67 : b ? 93 : 80, c, r, 8, 0, 8, 0, 8, 16); if (u && b) t(l ? 91 : d ? 93 : 92, c, r, 0, 8, 0, 8, 16, 8);
+    if (i === 79 && rnd() < .07) t(pick([284, 285, 297, 298]), c, r) }
+  // piso rebaixado: painel escuro de cantos redondos
+  for (const rm of rooms) for (const [x, y, w, h] of rm.fundo || []) for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) { if (!F(c, r)) continue; const L = c === x || !F(c - 1, r), Q = c === x + w - 1 || !F(c + 1, r), U = r === y || !F(c, r - 1), B = r === y + h - 1 || !F(c, r + 1); t(79, c, r); t((U ? 117 : B ? 143 : 130) + (L ? 0 : Q ? 2 : 1), c, r); if (!L && !Q && !U && !B && rnd() < .16) t(pick([273, 274, 286, 287]), c, r) }
+  // ── água encostada: beirada de tijolo embaixo do piso, sombra e linha d'água
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (!agua(c, r)) continue; const X = c * 16, Y = r * 16, n = !agua(c, r - 1), s = !agua(c, r + 1), w = !agua(c - 1, r), e = !agua(c + 1, r); let y0 = 0;
+    if (n) { if (chao(c, r - 1)) { const L = !chao(c - 1, r - 1), Q = !chao(c + 1, r - 1); t(104 + (L ? 0 : Q ? 2 : 1), c, r, 0, 0, 0, 3, 16, 10); y0 = 10 } px(X, Y + y0, 16, 1, LN); px(X, Y + y0 + 1, 16, 2, AF); px(X, Y + y0 + 3, 16, 1, LN2); if (y0 < 8) { px(X, Y + 5, 16, 3, AF); rnd() < .5 && px(X + (rnd() * 8 | 0), Y + 7, 7, 1, LN2) } }
+    if (w) px(X, Y + y0, 1, 16 - y0, LN), px(X + 1, Y + y0, 1, 16 - y0, LN2); if (e) px(X + 15, Y + y0, 1, 16 - y0, LN), px(X + 14, Y + y0, 1, 16 - y0, LN2); if (s) px(X, Y + 15, 16, 1, LN2);
+    if (!n && !w && !agua(c - 1, r - 1)) px(X, Y, 2, 1, LN); if (!n && !e && !agua(c + 1, r - 1)) px(X + 14, Y, 2, 1, LN) }
+  // ── arcos por onde o canal passa embaixo das passarelas, bueiros e correntes
+  const oc = new Set(), livre = (c, r) => !naQ(c, r) && !oc.has(c + "," + r), fios = [], niches = [];
+  const portas = new Set((level.doors || []).flatMap(d => [0, 1, 2, 3].flatMap(i => [-1, 0, 1].map(x => (d.col + x) + "," + (d.row - i)))));
+  const corr = (level.corridors || []).filter(q => q.w > q.h);
+  const arco = (c, r, i) => { for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { px((c + x) * 16, (r + y) * 16, 16, 16, "rgb(17,20,34)"); oc.add((c + x) + "," + (r + y)) } if (i === 250) { px(c * 16 + 6, (r + 1) * 16 + 6, 20, 10, AF); px(c * 16 + 6, (r + 1) * 16 + 6, 20, 1, LN2); px(c * 16 + 10, (r + 1) * 16 + 10, 9, 1, AC) } for (const [x, y, d] of [[0, 0, 0], [1, 0, 1], [0, 1, 13], [1, 1, 14]]) t(i + d, c + x, r + y) };
+  for (const q of corr) { const r = q.y + q.h; for (let c = q.x + 1; c + 1 < q.x + q.w; c += 3) if (k(c, r) === 3 && k(c + 1, r) === 3 && k(c, r + 1) === 4 && k(c + 1, r + 1) === 4 && livre(c, r) && livre(c + 1, r)) arco(c, r, 250) }
+  const corrente = (x, y, n) => { for (let i = 0; i < n; i++) { px(x, y + i * 3, 2, 2, "rgb(120,124,168)"); px(x, y + i * 3 + 2, 1, 1, "rgb(66,66,98)"); px(x + 1, y + i * 3 + 1, 1, 1, "rgb(66,66,98)") } px(x - 1, y - 1, 4, 1, NO) };
+  const varal = (x0, x1, y, f) => { for (let x = x0; x <= x1; x += 2) { const u = (x - x0) / (x1 - x0), Y = Math.round(y + f * 4 * u * (1 - u)), par = (x - x0) / 2 & 1; px(x, Y, 2, 2, par ? "rgb(126,130,174)" : "rgb(82,84,120)"); px(x, Y + 2, 2, 1, "rgba(16,14,28,.55)") } for (const x of [x0, x1]) { px(x - 1, y - 2, 4, 4, NO); px(x, y - 1, 2, 2, "rgb(168,172,210)") } };
+  // enfeites por trecho de parede: vela no nicho, arco com grade, bueiro, correntes
+  for (let r = 1; r < R; r++) { let ini = -1; for (let c = 0; c <= C; c++) { const q = k(c, r), ok = c < C && (q === 1 && fc(c, r) === 1 && k(c, r - 1) === 1 || q === 4 && k(c, r - 1) === 3 || q === 6) && !naQ(c, r) && !portas.has(c + "," + r) && !oc.has(c + "," + r);
+    if (ok) { ini < 0 && (ini = c); continue } if (ini >= 0 && c - ini >= 3) { const alta = k(ini + 1, r) === 1, n = c - ini; let x = ini + (n % 4 >> 1), v = 0;
+      for (; x + 1 < c; x += 2 + (rnd() < .45 ? 1 : 0)) { const s = rnd(), X = x * 16, Y = r * 16; v++;
+        if (alta && (v % 3 === 1) && x + 1 < c) { for (const [a1, b1, d] of [[0, -1, 0], [1, -1, 1], [0, 0, 13], [1, 0, 14]]) t(282 + d, x + a1, r + b1); niches.push([(x + 1) * dt, r * dt + dt - 6]) }
+        else if (s < .3) arco(x, r - 1, alta ? 278 : 278);
+        else if (s < .52 && !alta) { px(X + 9, Y - 11, 14, 11, NO); px(X + 10, Y - 12, 12, 1, "rgb(120,118,154)"); px(X + 8, Y - 10, 1, 9, "rgb(120,118,154)"); px(X + 23, Y - 10, 1, 9, "rgb(120,118,154)"); px(X + 11, Y - 9, 10, 9, "rgb(17,20,34)"); fios.push([X + 12, Y - 4, 8, 20]) }
+        else if (s < .78 && n >= 4) varal(X + 3, X + 27, Y - 10 + (rnd() * 4 | 0), 7 + (rnd() * 4 | 0)), corrente(X + 15, Y - 9, 5 + (rnd() * 3 | 0));
+        else corrente(X + 6, Y - 13, 5 + (rnd() * 5 | 0)), corrente(X + 13, Y - 13, 3 + (rnd() * 4 | 0)) } } ini = -1 } }
+  // ── grades de ferro no piso, com água lá embaixo
+  for (const rm of rooms) for (const [x, y, w, h] of rm.grade || []) { let ok = !0; for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) F(c, r) || (ok = !1); if (!ok) { console.warn("[templo] grade fora do piso", rm.id, x, y); continue }
+    const X = x * 16, Y = y * 16, L = w * 16, H = h * 16; px(X, Y, L, H, "rgb(98,108,134)"); px(X + 1, Y + 1, L - 2, H - 2, NO); px(X + 2, Y + 2, L - 4, H - 4, "rgb(20,30,50)");
+    for (let i = 0; i < w * h * 2; i++) px(X + 3 + (rnd() * (L - 12) | 0), Y + H * .3 + (rnd() * H * .6 | 0), 4 + (rnd() * 6 | 0), 1, rnd() < .4 ? LN2 : "rgb(36,80,118)");
+    for (let i = 4; i < L - 2; i += 4) { px(X + i, Y + 2, 2, H - 4, "rgb(66,76,122)"); px(X + i, Y + 2, 1, H - 4, "rgb(98,112,166)") } for (let i = 4; i < H - 2; i += 4) { px(X + 2, Y + i, L - 4, 2, "rgb(58,66,108)"); px(X + 2, Y + i, L - 4, 1, "rgb(98,112,166)") } }
+  // ── cristais
+  const COR = [["#dff8ff", "#8fdcf0", "#4aa6cc", "#2c6894"], ["#ffffff", "#dfe4f2", "#a7aec8", "#6c7090"], ["#c4d8ff", "#7e9cec", "#4c62b8", "#303c7c"]], luzes = [];
+  const caco = (x, y, h, w, inc, q) => { for (let i = 0; i < h; i++) { const u = i / h, l = Math.max(1, Math.round(w * Math.min(1, (1 - u) * 2.1))), X = Math.round(x + inc * i - l / 2), Y = y - i; px(X - 1, Y, l + 2, 1, NO); px(X, Y, l, 1, q[1]); px(X, Y, Math.max(1, l >> 1), 1, u > .72 ? q[0] : q[1]); l > 1 && px(X + l - (l >> 1), Y, l >> 1, 1, q[2]); l > 3 && px(X + l - 1, Y, 1, 1, q[3]) } px(Math.round(x + inc * h) - 1, y - h, 2, 1, NO) };
+  const cristal = (c, r, n, gde = 1) => { const x = c * 16 + 8, y = r * 16 + 14, q = COR[n]; px(x - 8, y, 16, 1, "rgba(20,16,34,.5)"); px(x - 6, y + 1, 12, 1, "rgba(20,16,34,.35)"); const v = rnd(), e = v < .5 ? 1 : -1; gde *= .95 + rnd() * .4; caco(x - 4 * e, y, 8 * gde | 0, 3, -.5 * e, q); v > .3 && caco(x + 6 * e, y + 1, 6 * gde | 0, 3, .5 * e, q); caco(x + 3 * e, y, 11 * gde | 0, 4, .3 * e, q); caco(x - e, y + 1, 15 * gde | 0, 6, -.08 * e, q); luzes.push([x, y - 6, n]) };
+  for (const rm of rooms) for (const [c, r, n] of rm.cristal || []) F(c, r) && cristal(c, r, n);
+  // nos canais: pedras com cristal e braseiros nos passadiços
+  const fogos = [], usado = []; for (let r = 2; r < R - 2; r++) for (let c = 2; c < C - 2; c++) { const longe = d => !usado.some(([x, y]) => Math.hypot(x - c, y - r) < d);
+    if (k(c, r) === 9 && k(c, r - 1) !== 9 && k(c + 1, r) === 9 && !quedas.some(q => c >= q.c - 1 && c <= q.c + q.w && Math.abs(r - q.r1) < 3) && !fios.some(f => Math.abs((f[0] >> 4) - c) < 2 && Math.abs((f[1] >> 4) - r) < 3) && rnd() < .12 && longe(6)) { usado.push([c, r]); const X = c * 16, Y = r * 16; px(X + 1, Y + 12, 15, 5, "rgb(44,44,66)"); px(X + 2, Y + 11, 13, 2, "rgb(94,94,126)"); px(X, Y + 17, 17, 1, LN); cristal(c, r, rnd() * 3 | 0, 1.15) }
+    if (k(c, r) === 2 && k(c - 1, r) === 2 && k(c + 1, r) === 2 && !quedas.some(q => c >= q.c - 1 && c <= q.c + q.w && r > q.r0 - 2 && r < q.r1 + 3)) { const lado = quedas.some(q => (c === q.c - 2 || c === q.c + q.w + 1) && r === q.r0); if (lado || rnd() < .05 && longe(7)) { usado.push([c, r]); fogos.push([c * dt + 16, r * dt + 26]) } } }
+  // ── leito das cascatas (a água que cai é viva: __tpVivo)
+  for (const q of quedas) { const X = q.c * 16, L = q.w * 16, y0 = q.r0 * 16 + (q.borda ? 0 : 5), y1 = (q.r1 + 1) * 16; px(X, y0, L, y1 - y0, "rgb(40,100,142)"); if (!q.borda) { px(X, q.r0 * 16, L, 5, AG); px(X - 2, q.r0 * 16, 2, 16, "rgb(120,118,154)"); px(X + L, q.r0 * 16, 2, 16, "rgb(120,118,154)") } else { px(X, q.r0 * 16 - 1, L, 2, AG) } px(X - 1, y0, 1, y1 - y0, NO); px(X + L, y0, 1, y1 - y0, NO) }
+  // ── o canal escurece longe das salas (degraus pontilhados)
+  { const I = a.getImageData(0, 0, PW, PH), d = I.data, BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], v = (c, r) => D[Math.min(R - 1, Math.max(0, r)) * C + Math.min(C - 1, Math.max(0, c))];
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const c = x >> 4, r = y >> 4; if (K[r * C + c] !== 9) continue; const fx = (x - 8) / 16, fy = (y - 8) / 16, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, w = fy - y0, q = (v(x0, y0) * (1 - u) + v(x0 + 1, y0) * u) * (1 - w) + (v(x0, y0 + 1) * (1 - u) + v(x0 + 1, y0 + 1) * u) * w, bd = Math.min(x, y, PW - 1 - x, PH - 1 - y) / 16;
+      let e = Math.max((q - 3.4) / 4.4, 1 - bd / 3); if (e <= 0) continue; e = Math.min(1, Math.floor(e * 9 + BY[(y & 3) * 4 + (x & 3)] / 16) / 9); const i = (y * PW + x) * 4; d[i] += (20 - d[i]) * e; d[i + 1] += (20 - d[i + 1]) * e; d[i + 2] += (33 - d[i + 2]) * e }
+    a.putImageData(I, 0, 0) }
+  // sombra ao pé das paredes de cima
+  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) if (F(c, r) && k(c, r - 1) === 1) { px(c * 16, r * 16, 16, 2, "rgba(22,18,40,.42)"); px(c * 16, r * 16 + 2, 16, 2, "rgba(22,18,40,.26)"); px(c * 16, r * 16 + 4, 16, 2, "rgba(22,18,40,.12)") }
+  g.drawImage(cv, 0, 0, PW, PH, 0, 0, PW * 2, PH * 2);
+  // máscara da água para os reflexos (cenario-vivo.js), em meia resolução
+  const mask = document.createElement("canvas"); mask.width = PW; mask.height = PH; const m = mask.getContext("2d"); m.fillStyle = "#fff";
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (agua(c, r) && D[r * C + c] < 6) { const n = chao(c, r - 1) ? 11 : 1; m.fillRect(c * 16 + (agua(c - 1, r) ? 0 : 1), r * 16 + (agua(c, r - 1) ? 0 : n), 16 - (agua(c - 1, r) ? 0 : 1) - (agua(c + 1, r) ? 0 : 1), 16 - (agua(c, r - 1) ? 0 : n)) }
+  const mar = []; for (let r = 1; r < R - 1; r++) for (let c = 1; c < C - 1; c++) if (k(c, r) === 9 && D[r * C + c] < 4) mar.push([c, r]);
+  return { niches, quedas, fios, luzes, fogos, mask, mar, tijolo: (c, r) => tij(c, r) ? 1 : 0, escuro: () => !1 };
+}
+/* parte viva: cascatas correndo, espuma, névoa fria, brilho dos cristais e braseiros dos passadiços */
+function __tpVivo(S, pt) {
+  const X = S.textures, mk = (key, w, h, f) => { if (X.exists(key)) return; const c = X.createCanvas(key, w, h); f(c.getContext()); c.refresh() };
+  mk("tpw-queda", 32, 64, (x) => { x.fillStyle = "rgb(46,118,150)"; x.fillRect(0, 0, 32, 64); let s = 5; const n = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 74; i++) { const c = n(), X0 = n() * 32 | 0, Y = n() * 64 | 0, H = 6 + (n() * 18 | 0); x.fillStyle = c < .34 ? "rgb(36,94,126)" : c < .74 ? "rgb(66,150,176)" : c < .94 ? "rgb(104,196,210)" : "rgb(200,242,246)"; for (const d of [0, -64]) x.fillRect(X0, Y + d, 1, H) } });
+  for (let f = 0; f < 4; f++) mk("tpw-esp" + f, 16, 9, (x) => { let s = 11 + f * 977; const n = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 16; i++) { const h = 1 + (n() * 3 | 0), q = n(); x.fillStyle = q < .4 ? "rgb(236,252,255)" : q < .75 ? "rgb(150,228,240)" : "rgb(92,190,214)"; x.fillRect(i, 3 - h + (n() * 3 | 0), 1, h + 1) } for (let i = 0; i < 5; i++) { x.fillStyle = i & 1 ? "rgba(150,228,240,.8)" : "rgba(92,190,214,.8)"; x.fillRect(n() * 13 | 0, 5 + (n() * 4 | 0), 3, 1) } });
+  S.anims.exists("tpw-esp") || S.anims.create({ key: "tpw-esp", frames: [0, 1, 2, 3].map((f) => ({ key: "tpw-esp" + f })), frameRate: 9, repeat: -1 });
+  const T = [], q2 = (window.__gfxQ?.() ?? 2) >= 2;
+  const cai = (x, y, w, h, vel) => { const o = S.add.tileSprite(x * 2, y * 2, w * 2, h * 2, "tpw-queda").setOrigin(0).setTileScale(2).setDepth(.956); o.tilePositionX = x % 32; o.__v0 = vel; T.push(o);
+    for (let i = 0; i < w; i += 16) { const L = Math.min(16, w - i), e = S.add.sprite((x + i) * 2, (y + h - 4) * 2, "tpw-esp0").setOrigin(0).setScale(L / 16 * 2, 2).setDepth(.957).play("tpw-esp"); e.anims.setProgress(Math.random()) } return o };
+  for (const q of pt.quedas) { const x = q.c * 16, w = q.w * 16, y0 = q.r0 * 16 + (q.borda ? 1 : 5), y1 = (q.r1 + 1) * 16 + 2; cai(x, y0, w, y1 - y0, 44);
+    S.add.rectangle(x * 2, y0 * 2, w * 2, 2, 0xc8f4fc, .75).setOrigin(0).setDepth(.957);
+    if (q2 && X.exists("light")) { const n = S.add.image((x + w / 2) * 2, y1 * 2, "light").setTint(0x86d4ea).setBlendMode(j.BlendModes.ADD).setDepth(.958).setAlpha(.16).setDisplaySize(w * 3.4, 90); S.tweens.add({ targets: n, alpha: .08, duration: 1700 + Math.random() * 900, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } }
+  for (const [x, y, w, h] of pt.fios) cai(x, y, w, h, 38);
+  const u = (t, d) => { const v = S.cameras.main.worldView; for (const o of T) if (o.x < v.right && o.x + o.displayWidth > v.x && o.y < v.bottom && o.y + o.displayHeight > v.y) o.tilePositionY -= o.__v0 * Math.min(50, d) / 1e3 };
+  S.events.on("update", u); S.events.once("shutdown", () => S.events.off("update", u));
+  const TC = [0x7ad4f0, 0xc8d0f0, 0x7c98f0]; for (const [x, y, n] of pt.luzes) { const l = S.add.image(x * 2, y * 2, "light").setTint(TC[n]).setBlendMode(j.BlendModes.ADD).setDepth(.96).setAlpha(.26).setScale(.13); S.tweens.add({ targets: l, alpha: .12, duration: 1500 + Math.random() * 1400, yoyo: !0, repeat: -1 }) }
+  // reflexos do pacote também nos canais de fora
+  const AN = S.anims, TX = X.get("tpd-atlas"), M = S.cache.json.get("tpd-atlas"), WD = M?.wdet; if (WD) { const tem = new Set(pt.mar.map((v) => v.join())), us = new Set(); let n = 0;
+    for (const [c, r] of pt.mar.slice().sort(() => Math.random() - .5)) { if (n >= 46) break; const gp = WD.groups[Math.random() * WD.groups.length | 0]; if (!gp.every(([a, b]) => tem.has((c + a) + "," + (r + b)) && tem.has((c + a) + "," + (r + b - 1)) && !us.has((c + a) + "," + (r + b)))) continue; n++;
+      for (const [a, b, id] of gp) { us.add((c + a) + "," + (r + b)); const f = "wd-" + ((WD.anim[id] || [id])[0]); if (!TX.has(f)) continue; const s = S.add.sprite((c + a) * dt, (r + b) * dt, "tpd-atlas", f).setOrigin(0).setScale(2).setDepth(.955).setAlpha(.8); WD.anim[id] && AN.exists("wd-a-" + id) && s.play("wd-a-" + id) } } }
 }
 
 window.__dgTP = __TP;
@@ -22707,7 +22658,7 @@ function __ambTex(S) {
 function __ambPaint(S, C, R) {
   const D = S.dungeon, T = dt, cols = D.cols, rows = D.rows, G = D.grid;
   const solid = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || G[r][c] !== 0;
-  const pronto = /^(castle|vulcao)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
+  const pronto = /^(castle|vulcao|templo)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
   const K = .5, W = pronto ? 4 : Math.ceil(cols * T * K), H = pronto ? 4 : Math.ceil(rows * T * K);
   const key = "amb-floor-" + (D.level?.id || "x");
   if (S.textures.exists(key)) S.textures.remove(key);
@@ -39794,7 +39745,7 @@ try { window.__danDbg = { anda: __danAnda, Q: __Q, nav: __navGrade, DAN: __DAN, 
    6. RASTRO DO DASH: borrão contínuo na direção do movimento, com as cores do personagem; vale para investidas de inimigos.
    Qualidade gráfica: baixa = só o rastro · média = sem bruma, poeira nem reflexo de objetos · alta = tudo.
    Desligar para comparar: window.__cvOff = 1 antes de entrar na fase.                                                  */
-const __CV_AGUA = {"forest":[["forest-0",3220,100,680,488,"agua"],["forest-1",1428,2004,212,148,"agua"],["forest-2",2484,788,86,278,"agua"]],"bosque":[["bosque",3256,28,266,1238,"agua"]],"rio":[["rio",0,0,3072,2304,"agua"]],"hub":[["hub-0",80,96,236,84,"agua"],["hub-1",0,796,1024,324,"agua"]],"ruins":[["ruins",1368,1768,318,334,"agua"]],"glacial":[["glacial",1296,1888,404,242,"gelo"]],"temple":[["temple",944,696,254,140,"agua"]],"templo":[["templo",1388,928,536,422,"agua"]],"castle":[["castle-0",0,1012,1920,188,"agua"],["castle-1",116,1280,434,306,"agua"]],"rio2":[["rio2",0,0,5120,2048,"mar"]]};
+const __CV_AGUA = {"forest":[["forest-0",3220,100,680,488,"agua"],["forest-1",1428,2004,212,148,"agua"],["forest-2",2484,788,86,278,"agua"]],"bosque":[["bosque",3256,28,266,1238,"agua"]],"rio":[["rio",0,0,3072,2304,"agua"]],"hub":[["hub-0",80,96,236,84,"agua"],["hub-1",0,796,1024,324,"agua"]],"ruins":[["ruins",1368,1768,318,334,"agua"]],"glacial":[["glacial",1296,1888,404,242,"gelo"]],"temple":[["temple",944,696,254,140,"agua"]],"castle":[["castle-0",0,1012,1920,188,"agua"],["castle-1",116,1280,434,306,"agua"]],"rio2":[["rio2",0,0,5120,2048,"mar"]]};
 /* a: força do feixe · f: cor · int: só dentro de salas · n: névoa [cor, força] */
 const __CV_CEU = {
   forest: { f: 0xfff0b4, a: .24, c: 1 }, bosque: { f: 0xe0ffb0, a: .26, c: 1, n: [0x90c8a0, .1] }, rio: { f: 0xfff6d8, a: .13, c: 1 },
@@ -39919,7 +39870,7 @@ function __cvSetup(S, hub) {
     const I = g.getImageData(0, 0, w, h), d = I.data; for (let i = 0; i < d.length; i += 4) { const r = d[i], v = d[i + 1], b = d[i + 2], a = b > r + 18 && b >= v - 10 && b > 45; d[i] = a ? 255 : 0; d[i + 3] = 255 } g.putImageData(I, 0, 0); V.addAgua("erio", 0, 0, cv, "agua") } catch (e) { console.warn("[cenário] erio", e) } });
 
   /* poças e lençóis de gelo pintados pelo ambiente.js */
-  S.time.delayedCall(60, () => { let P = id === "mansao" ? null : S.__amb?.agua;      /* mansão: escura demais para o espelho valer 18 MB */ const L = S.children.list.filter((o) => o.type === "Image" && /^(nb-water|water-pool|frozen-pool)/.test(o.texture?.key || "") && o.visible);
+  S.time.delayedCall(60, () => { let P = id === "mansao" ? null : S.__tpAgua || S.__amb?.agua;      /* mansão: escura demais para o espelho valer 18 MB */ const L = S.children.list.filter((o) => o.type === "Image" && /^(nb-water|water-pool|frozen-pool)/.test(o.texture?.key || "") && o.visible);
     if (L.length && !P) { const cv = document.createElement("canvas"); cv.width = Math.ceil(W / 2); cv.height = Math.ceil(H / 2); P = { cv, t: "agua" } }
     if (L.length) { const g = P.cv.getContext("2d", { willReadFrequently: true }), t = document.createElement("canvas"), tg = t.getContext("2d");
       for (const o of L) { const f = o.frame, w = Math.max(1, o.displayWidth / 2 | 0), h = Math.max(1, o.displayHeight / 2 | 0); t.width = w; t.height = h; tg.imageSmoothingEnabled = !1; tg.globalCompositeOperation = "source-over"; tg.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, w, h); tg.globalCompositeOperation = "source-in"; tg.fillStyle = "#fff"; tg.fillRect(0, 0, w, h);

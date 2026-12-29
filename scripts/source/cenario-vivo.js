@@ -11,7 +11,7 @@
    6. RASTRO DO DASH: borrão contínuo na direção do movimento, com as cores do personagem; vale para investidas de inimigos.
    Qualidade gráfica: baixa = só o rastro · média = sem bruma, poeira nem reflexo de objetos · alta = tudo.
    Desligar para comparar: window.__cvOff = 1 antes de entrar na fase.                                                  */
-const __CV_AGUA = {"forest":[["forest-0",3220,100,680,488,"agua"],["forest-1",1428,2004,212,148,"agua"],["forest-2",2484,788,86,278,"agua"]],"bosque":[["bosque",3256,28,266,1238,"agua"]],"rio":[["rio",0,0,3072,2304,"agua"]],"hub":[["hub-0",80,96,236,84,"agua"],["hub-1",0,796,1024,324,"agua"]],"ruins":[["ruins",1368,1768,318,334,"agua"]],"glacial":[["glacial",1296,1888,404,242,"gelo"]],"temple":[["temple",944,696,254,140,"agua"]],"templo":[["templo",1388,928,536,422,"agua"]],"castle":[["castle-0",0,1012,1920,188,"agua"],["castle-1",116,1280,434,306,"agua"]],"rio2":[["rio2",0,0,5120,2048,"mar"]]};
+const __CV_AGUA = {"forest":[["forest-0",3220,100,680,488,"agua"],["forest-1",1428,2004,212,148,"agua"],["forest-2",2484,788,86,278,"agua"]],"bosque":[["bosque",3256,28,266,1238,"agua"]],"rio":[["rio",0,0,3072,2304,"agua"]],"hub":[["hub-0",80,96,236,84,"agua"],["hub-1",0,796,1024,324,"agua"]],"ruins":[["ruins",1368,1768,318,334,"agua"]],"glacial":[["glacial",1296,1888,404,242,"gelo"]],"temple":[["temple",944,696,254,140,"agua"]],"castle":[["castle-0",0,1012,1920,188,"agua"],["castle-1",116,1280,434,306,"agua"]],"rio2":[["rio2",0,0,5120,2048,"mar"]]};
 /* a: força do feixe · f: cor · int: só dentro de salas · n: névoa [cor, força] */
 const __CV_CEU = {
   forest: { f: 0xfff0b4, a: .24, c: 1 }, bosque: { f: 0xe0ffb0, a: .26, c: 1, n: [0x90c8a0, .1] }, rio: { f: 0xfff6d8, a: .13, c: 1 },
@@ -136,7 +136,7 @@ function __cvSetup(S, hub) {
     const I = g.getImageData(0, 0, w, h), d = I.data; for (let i = 0; i < d.length; i += 4) { const r = d[i], v = d[i + 1], b = d[i + 2], a = b > r + 18 && b >= v - 10 && b > 45; d[i] = a ? 255 : 0; d[i + 3] = 255 } g.putImageData(I, 0, 0); V.addAgua("erio", 0, 0, cv, "agua") } catch (e) { console.warn("[cenário] erio", e) } });
 
   /* poças e lençóis de gelo pintados pelo ambiente.js */
-  S.time.delayedCall(60, () => { let P = id === "mansao" ? null : S.__amb?.agua;      /* mansão: escura demais para o espelho valer 18 MB */ const L = S.children.list.filter((o) => o.type === "Image" && /^(nb-water|water-pool|frozen-pool)/.test(o.texture?.key || "") && o.visible);
+  S.time.delayedCall(60, () => { let P = id === "mansao" ? null : S.__tpAgua || S.__amb?.agua;      /* mansão: escura demais para o espelho valer 18 MB */ const L = S.children.list.filter((o) => o.type === "Image" && /^(nb-water|water-pool|frozen-pool)/.test(o.texture?.key || "") && o.visible);
     if (L.length && !P) { const cv = document.createElement("canvas"); cv.width = Math.ceil(W / 2); cv.height = Math.ceil(H / 2); P = { cv, t: "agua" } }
     if (L.length) { const g = P.cv.getContext("2d", { willReadFrequently: true }), t = document.createElement("canvas"), tg = t.getContext("2d");
       for (const o of L) { const f = o.frame, w = Math.max(1, o.displayWidth / 2 | 0), h = Math.max(1, o.displayHeight / 2 | 0); t.width = w; t.height = h; tg.imageSmoothingEnabled = !1; tg.globalCompositeOperation = "source-over"; tg.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, w, h); tg.globalCompositeOperation = "source-in"; tg.fillStyle = "#fff"; tg.fillRect(0, 0, w, h);

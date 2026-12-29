@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.418",
+   "data": "28/12/2026",
+   "titulo": "O Templo dos Irmãos foi alagado",
+   "linhas": [
+    "O Templo dos Irmãos ganhou um cenário novo: canais em volta das salas, cascatas, pontes em arco e represa.",
+    "As salas têm tanques, grades de ferro no piso, cristais, correntes e braseiros. O altar do fogo agora fica cercado de água.",
+    "A água reflete o herói, e o templo ficou mais claro e mais limpo de ver.",
+    "No Santuário do Tengu há cascatas nos dois lados e tanques que limitam por onde correr na luta."
+   ]
+  },
+  {
    "v": "p216.417",
    "data": "27/12/2026",
    "titulo": "Mesas firmes e apagões de volta",

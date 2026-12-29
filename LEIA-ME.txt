@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.417 · cache ded-web-v6.55.3-mesas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.418 · cache ded-web-v6.56.0-templo-alagado)
+
+P216.418 — Templo dos Irmãos alagado
+- O vazio em volta das salas virou canal: represa com cascatas entre a parte de cima e a de baixo, passarelas com arcos, paredes com passadiço,
+  bueiros, correntes, grades de ferro, piso rebaixado, cristais e braseiros. Tudo com o pacote que já usamos ("Free 2D Top-Down Pixel Dungeon"), sem
+  peças de outro pacote; cascatas, correntes, grades e cristais são desenhados por código (temple.js: __tpPinta e __tpVivo).
+- Por sala: queda, fundo, grade, cristal em "extra" e água em walls (water). Represa em __TP_REPRESA.
+- "ambient" da sala é quanto ESCURECE (0 = claro). Manchas do ambiente.js desligadas no templo; reflexo usa a máscara S.__tpAgua.
+- temple.js não passa por patch_book_ui.py: rode python3 scripts/patch_temple.py depois de editar.
 
 P216.417 — Mesas sólidas e apagões da Mansão
 - scripts/source/mesas.js (bloco __MESAS__): o tampo inteiro das mesas tem colisão em todas as fases; mesa nova = chave em __MESAS. No Refúgio, a grade
