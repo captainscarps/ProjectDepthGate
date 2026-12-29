@@ -15468,8 +15468,8 @@ const __TP = {
         extra: { queda: [[11, 3]], fundo: [[5, 34, 6, 5]], grade: [[12, 35, 3, 2]], cristal: [[5, 36, 1], [14, 34, 0]] },
         tp: [["big", 9, 33], ["crates2", 5, 31], ["vases", 14, 31], ["barrel-box", 5, 38], ["gold3", 13, 38], ["hatch", 7, 36]] }),
       R("tp-salao", "Salão das Lanternas", 22, 28, 16, 12, { ambient: .62,
-        extra: { queda: [[31, 3]], fundo: [[27, 32, 6, 5]], grade: [[23, 30, 2, 3], [35, 32, 2, 3]], cristal: [[23, 34, 0], [36, 31, 2]] },
-        walls: [{ x: 31, y: 28, w: 3, h: 2, water: !0 }, { x: 31, y: 38, w: 3, h: 2, water: !0 }, { x: 26, y: 38, w: 3, h: 2, water: !0 }, { x: 25, y: 31, w: 1, h: 2 }, { x: 34, y: 31, w: 1, h: 2 }, { x: 25, y: 36, w: 1, h: 2 }, { x: 34, y: 36, w: 1, h: 2 }],
+        extra: { queda: [[32, 2]], fundo: [[27, 32, 6, 5]], grade: [[23, 30, 2, 3], [35, 32, 2, 3]], cristal: [[23, 34, 0], [36, 31, 2]] },
+        walls: [{ x: 31, y: 28, w: 4, h: 2, water: !0 }, { x: 31, y: 38, w: 3, h: 2, water: !0 }, { x: 26, y: 38, w: 3, h: 2, water: !0 }, { x: 25, y: 31, w: 1, h: 2 }, { x: 34, y: 31, w: 1, h: 2 }, { x: 25, y: 36, w: 1, h: 2 }, { x: 34, y: 36, w: 1, h: 2 }],
         enemies: [E("SKELETON", 27, 30), E("SKELETON", 32, 35), E("SKELETON_ARCHER", 36, 30), E("GOBLIN_ASSASSIN", 30, 37)],
         tp: [["small", 29, 33], ["small", 30, 33], ["crate-barrel", 23, 29], ["box-tall", 37, 38], ["pot1", 23, 38], ["urn1", 36, 29]] }),
       R("tp-cisterna", "Cisterna Antiga", 44, 30, 16, 12, { ambient: .62,
@@ -15745,7 +15745,7 @@ function __tpProps(S, B, M, niches, special) {
     }
     const shore = cells.filter(([c, r]) => special.get(c + "," + (r - 1)) !== "water");
     for (const [c, r] of shore) for (let k = 0; k < 2; k++) {
-      const sp = S.add.image(c * T + 2 + Math.random() * 26 | 0, r * T + 10, "tpw-spark").setOrigin(0).setScale(2).setDepth(.956).setAlpha(0);
+      const sp = S.add.image(c * T + 2 + Math.random() * 26 | 0, r * T + (B.isWallTile(c, r - 1) ? 10 : 26), "tpw-spark").setOrigin(0).setScale(2).setDepth(.956).setAlpha(0);
       S.tweens.add({ targets: sp, alpha: 1, duration: 220, yoyo: !0, repeat: -1, delay: Math.random() * 4000, repeatDelay: 1800 + Math.random() * 3200 });
     }
   }
@@ -15946,7 +15946,7 @@ function __tpGrime(o) {
      · represa (passadiço + 2 fileiras) entre os canais de cima e de baixo · água, que escurece longe das salas.
    Por sala, em extra: queda [[coluna, largura]] = cascata na parede de cima; fundo/grade [[x, y, w, h]] = piso rebaixado e
    grade de ferro; cristal [[coluna, linha, cor]]. A represa fica em __TP_REPRESA. */
-const __TP_REPRESA = { y: 21, faixas: [[0, 26], [30, 47], [51, 61]], quedas: [[16, 4], [35, 3], [41, 4], [54, 4]] };
+const __TP_REPRESA = { y: 21, faixas: [[0, 26], [30, 47], [51, 61], [80, 83]], quedas: [[16, 4], [35, 4], [55, 4], [81, 2]] };
 function __tpPinta(o) {
   const { g, src, M, C, R, F, SP, W, fc, DH, rooms, level, rnd, pick, special } = o, PW = C * 16, PH = R * 16;
   const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; const a = cv.getContext("2d"); a.imageSmoothingEnabled = !1;
@@ -15964,6 +15964,7 @@ function __tpPinta(o) {
   for (let r = 0; r < R - 1; r++) for (let c = 0; c < C; c++) if (vaz(c, r) && k(c, r + 1) === 1) K[r * C + c] = 2;
   const RP = __TP_REPRESA, naRep = c => RP.faixas.some(([x, y]) => c >= x && c <= y);
   for (let c = 0; c < C; c++) if (naRep(c)) { if (vaz(c, RP.y)) K[RP.y * C + c] = 2; for (const d of [1, 2]) if (vaz(c, RP.y + d)) K[(RP.y + d) * C + c] = 4 + d }
+  for (const v of DH) { const [c, r] = v.split(",").map(Number); K[(r - 3) * C + c] = 1; K[(r - 4) * C + c] = 2 }      // a verga da porta fica uma fileira abaixo: completa a parede até a altura das vizinhas
   for (let i = 0; i < K.length; i++) if (!K[i] && W(i % C, i / C | 0)) K[i] = 9;
   const agua = (c, r) => poca(c, r) || k(c, r) === 9 || !dentro(c, r), tij = (c, r) => { const q = k(c, r); return q === 1 || q >= 3 && q <= 6 };
   // distância (em quadradinhos) até a construção mais perto: o canal some no escuro
@@ -15978,11 +15979,11 @@ function __tpPinta(o) {
     if (rnd() < .2) { const w = 4 + (rnd() * 9 | 0), y = Y + (rnd() * 14 | 0), x = X + (rnd() * 8 | 0); px(x, y, w, 1, AC); px(x + 3, y + 1, Math.max(2, w - 5), 1, AC) } }
   // ── tijolo: parede de cima, barrancos e represa
   const quedas = [], naQ = (c, r) => quedas.some(q => c >= q.c && c < q.c + q.w && r >= q.r0 && r <= q.r1);
-  for (const rm of rooms) for (const [c, w] of rm.queda || []) quedas.push({ c, w, r0: rm.rect.y - 4, r1: rm.rect.y - 1, sala: 1 });
-  for (const [c, w] of RP.quedas) quedas.push({ c, w, r0: RP.y, r1: RP.y + 2 });
+  for (const rm of rooms) for (const [c, w] of rm.queda || []) quedas.push(k(c, rm.rect.y - 5) === 9 && k(c + w - 1, rm.rect.y - 5) === 9 ? { c, w, r0: rm.rect.y - 4, r1: rm.rect.y - 1, sala: 1 } : { c, w: 2, r0: rm.rect.y - 1, r1: rm.rect.y - 1, tunel: 1 });
+  for (const [c, w] of RP.quedas) { let ok = !0; for (let x = c; x < c + w; x++) if (k(x, RP.y - 1) !== 9 || k(x, RP.y) !== 2) ok = !1; ok ? quedas.push({ c, w, r0: RP.y, r1: RP.y + 2 }) : console.warn("[templo] cascata sem água acima", c) }
   for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) if (k(c, r) === 3 && poca(c, r - 1) && !poca(c - 1, r - 1)) { let w = 1; while (poca(c + w, r - 1)) w++; quedas.push({ c, w, r0: r, r1: r + 1, borda: 1 }) }
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const q = k(c, r); if (!tij(c, r)) continue; const l = !tij(c - 1, r) && k(c - 1, r) !== 2, d = !tij(c + 1, r) && k(c + 1, r) !== 2; (chao(c - 1, r) || chao(c + 1, r)) && t(79, c, r);
+    const q = k(c, r); if (!tij(c, r)) continue; const l = !tij(c - 1, r) && k(c - 1, r) !== 2, d = !tij(c + 1, r) && k(c + 1, r) !== 2; if (chao(c - 1, r) || chao(c + 1, r)) { t(79, c, r); agua(c, r + 1) && px(c * 16, r * 16 + 11, 16, 5, AG) }
     const pe = !tij(c, r + 1), b = pe ? 52 : 39;
     if (q === 1 && F(c - 1, r) && F(c + 1, r)) { t(79, c, r); t(k(c, r - 1) === 1 || !F(c, r - 1) && W(c, r - 1) ? 184 : 158, c, r); if (F(c, r - 1)) t(158, c, r); continue }
     tj(b + (l && d ? 1 : l ? 0 : d ? 2 : 1), c, r) }
@@ -15991,7 +15992,7 @@ function __tpPinta(o) {
     for (let y = 0; y < w.h; y++) for (let x = 0; x < w.w; x++) { const c = w.x + x, r = w.y + y; t(79, c, r); if (w.w === 1) t(y === 0 ? 158 : y === w.h - 1 ? 197 : 184, c, r); else t((y === 0 ? 161 : y === w.h - 1 ? 187 : 174) + Math.min(x, 1), c, r) }
     if (w.w === 1 && w.h >= 2) { const r = w.y + w.h - 1; t(79, w.x, r); t(184, w.x, r); for (let y = 0; y < w.h; y++) { t(79, w.x, w.y + y); t(171, w.x, w.y + y) } t(158, w.x, w.y - 1); t(184, w.x, r); px(w.x * 16 + 3, r * 16 + 14, 10, 2, "rgba(20,16,34,.6)") } }
   // verga das portas laterais
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (DH.has(c + "," + r)) { const X = c * 16, Y = r * 16; for (const d of [2, 1, 0]) if (k(c, r - d) === 1) { t(d ? 40 : 53, c, r - d); px(X, Y - d * 16, 1, 16, NO); px(X + 15, Y - d * 16, 1, 16, NO) }
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (DH.has(c + "," + r)) { const X = c * 16, Y = r * 16; for (const d of [3, 2, 1, 0]) if (k(c, r - d) === 1) { t(d ? 40 : 53, c, r - d); px(X, Y - d * 16, 1, 16, NO); px(X + 15, Y - d * 16, 1, 16, NO) }
     px(X + 2, Y + 12, 12, 4, "rgb(24,22,36)"); for (const [x, y] of [[2, 9], [5, 7], [8, 7], [11, 7]]) { px(X + x, Y + y, 3, 12 - y, "rgb(96,94,124)"); px(X + x, Y + y, 3, 1, "rgb(150,150,186)"); px(X + x + 2, Y + y, 1, 12 - y, NO) } }
   // ── passadiço: faixa de piso com borda clara dos dois lados
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (k(c, r) !== 2) continue; const viz = (x) => k(x, r) === 2 || chao(x, r) || tij(x, r), l = !viz(c - 1), d = !viz(c + 1);
@@ -16046,10 +16047,11 @@ function __tpPinta(o) {
     if (k(c, r) === 9 && k(c, r - 1) !== 9 && k(c + 1, r) === 9 && !quedas.some(q => c >= q.c - 1 && c <= q.c + q.w && Math.abs(r - q.r1) < 3) && !fios.some(f => Math.abs((f[0] >> 4) - c) < 2 && Math.abs((f[1] >> 4) - r) < 3) && rnd() < .12 && longe(6)) { usado.push([c, r]); const X = c * 16, Y = r * 16; px(X + 1, Y + 12, 15, 5, "rgb(44,44,66)"); px(X + 2, Y + 11, 13, 2, "rgb(94,94,126)"); px(X, Y + 17, 17, 1, LN); cristal(c, r, rnd() * 3 | 0, 1.15) }
     if (k(c, r) === 2 && k(c - 1, r) === 2 && k(c + 1, r) === 2 && !quedas.some(q => c >= q.c - 1 && c <= q.c + q.w && r > q.r0 - 2 && r < q.r1 + 3)) { const lado = quedas.some(q => (c === q.c - 2 || c === q.c + q.w + 1) && r === q.r0); if (lado || rnd() < .05 && longe(7)) { usado.push([c, r]); fogos.push([c * dt + 16, r * dt + 26]) } } }
   // ── leito das cascatas (a água que cai é viva: __tpVivo)
-  for (const q of quedas) { const X = q.c * 16, L = q.w * 16, y0 = q.r0 * 16 + (q.borda ? 0 : 5), y1 = (q.r1 + 1) * 16; px(X, y0, L, y1 - y0, "rgb(40,100,142)"); if (!q.borda) { px(X, q.r0 * 16, L, 5, AG); px(X - 2, q.r0 * 16, 2, 16, "rgb(120,118,154)"); px(X + L, q.r0 * 16, 2, 16, "rgb(120,118,154)") } else { px(X, q.r0 * 16 - 1, L, 2, AG) } px(X - 1, y0, 1, y1 - y0, NO); px(X + L, y0, 1, y1 - y0, NO) }
+  for (const q of quedas) if (q.tunel) { arco(q.c, q.r0 - 1, 250); px(q.c * 16 + 6, q.r0 * 16 + 1, 20, 15, "rgb(40,100,142)"); for (const [x, d] of [[0, 13], [1, 14]]) t(250 + d, q.c + x, q.r0) }
+  for (const q of quedas) { if (q.tunel) continue; const X = q.c * 16, L = q.w * 16, y0 = q.r0 * 16 + (q.borda ? 0 : 5), y1 = (q.r1 + 1) * 16; px(X, y0, L, y1 - y0, "rgb(40,100,142)"); if (!q.borda) { px(X, q.r0 * 16, L, 5, AG); px(X - 2, q.r0 * 16, 2, 16, "rgb(120,118,154)"); px(X + L, q.r0 * 16, 2, 16, "rgb(120,118,154)") } else { px(X, q.r0 * 16 - 1, L, 2, AG) } px(X - 1, y0, 1, y1 - y0, NO); px(X + L, y0, 1, y1 - y0, NO) }
   // ── o canal escurece longe das salas (degraus pontilhados)
   { const I = a.getImageData(0, 0, PW, PH), d = I.data, BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], v = (c, r) => D[Math.min(R - 1, Math.max(0, r)) * C + Math.min(C - 1, Math.max(0, c))];
-    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const c = x >> 4, r = y >> 4; if (K[r * C + c] !== 9) continue; const fx = (x - 8) / 16, fy = (y - 8) / 16, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, w = fy - y0, q = (v(x0, y0) * (1 - u) + v(x0 + 1, y0) * u) * (1 - w) + (v(x0, y0 + 1) * (1 - u) + v(x0 + 1, y0 + 1) * u) * w, bd = Math.min(x, y, PW - 1 - x, PH - 1 - y) / 16;
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const c = x >> 4, r = y >> 4; const K0 = K[r * C + c]; if (K0 !== 9 && (K0 < 2 || x > 48 && x < PW - 48)) continue; const fx = (x - 8) / 16, fy = (y - 8) / 16, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, w = fy - y0, q = (v(x0, y0) * (1 - u) + v(x0 + 1, y0) * u) * (1 - w) + (v(x0, y0 + 1) * (1 - u) + v(x0 + 1, y0 + 1) * u) * w, bd = Math.min(x, y, PW - 1 - x, PH - 1 - y) / 16;
       let e = Math.max((q - 3.4) / 4.4, 1 - bd / 3); if (e <= 0) continue; e = Math.min(1, Math.floor(e * 9 + BY[(y & 3) * 4 + (x & 3)] / 16) / 9); const i = (y * PW + x) * 4; d[i] += (20 - d[i]) * e; d[i + 1] += (20 - d[i + 1]) * e; d[i + 2] += (33 - d[i + 2]) * e }
     a.putImageData(I, 0, 0) }
   // sombra ao pé das paredes de cima
@@ -16059,7 +16061,12 @@ function __tpPinta(o) {
   const mask = document.createElement("canvas"); mask.width = PW; mask.height = PH; const m = mask.getContext("2d"); m.fillStyle = "#fff";
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (agua(c, r) && D[r * C + c] < 6) { const n = chao(c, r - 1) ? 11 : 1; m.fillRect(c * 16 + (agua(c - 1, r) ? 0 : 1), r * 16 + (agua(c, r - 1) ? 0 : n), 16 - (agua(c - 1, r) ? 0 : 1) - (agua(c + 1, r) ? 0 : 1), 16 - (agua(c, r - 1) ? 0 : n)) }
   const mar = []; for (let r = 1; r < R - 1; r++) for (let c = 1; c < C - 1; c++) if (k(c, r) === 9 && D[r * C + c] < 4) mar.push([c, r]);
-  return { niches, quedas, fios, luzes, fogos, mask, mar, tijolo: (c, r) => tij(c, r) ? 1 : 0, escuro: () => !1 };
+  // lâminas: retângulos de água para a ondulação viva (a fileira encostada em piso ou parede começa mais embaixo)
+  const lamina = [], viva = (c, r) => dentro(c, r) && agua(c, r) && D[r * C + c] < 4.6, topo = (c, r) => agua(c, r - 1) ? 0 : chao(c, r - 1) ? 12 : 4, feito = new Set();
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (!viva(c, r) || feito.has(r * C + c)) continue; const tp = topo(c, r), ok = (x, y) => viva(x, y) && !feito.has(y * C + x) && topo(x, y) === (y === r ? tp : 0); let w = 1, h = 1; while (ok(c + w, r)) w++;
+    for (; r + h < R; h++) { let t1 = !0; for (let x = c; x < c + w && t1; x++) t1 = ok(x, r + h); if (!t1) break } for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) feito.add(y * C + x);
+    const e = agua(c - 1, r) ? 0 : 2, d = agua(c + w, r) ? 0 : 2; lamina.push([c * 16 + e, r * 16 + tp, w * 16 - e - d, h * 16 - tp - (agua(c, r + h) ? 0 : 1)]) }
+  return { lamina, niches, quedas, fios, luzes, fogos, mask, mar, tijolo: (c, r) => tij(c, r) ? 1 : 0, escuro: () => !1 };
 }
 /* parte viva: cascatas correndo, espuma, névoa fria, brilho dos cristais e braseiros dos passadiços */
 function __tpVivo(S, pt) {
@@ -16068,14 +16075,21 @@ function __tpVivo(S, pt) {
     for (let i = 0; i < 74; i++) { const c = n(), X0 = n() * 32 | 0, Y = n() * 64 | 0, H = 6 + (n() * 18 | 0); x.fillStyle = c < .34 ? "rgb(36,94,126)" : c < .74 ? "rgb(66,150,176)" : c < .94 ? "rgb(104,196,210)" : "rgb(200,242,246)"; for (const d of [0, -64]) x.fillRect(X0, Y + d, 1, H) } });
   for (let f = 0; f < 4; f++) mk("tpw-esp" + f, 16, 9, (x) => { let s = 11 + f * 977; const n = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 16; i++) { const h = 1 + (n() * 3 | 0), q = n(); x.fillStyle = q < .4 ? "rgb(236,252,255)" : q < .75 ? "rgb(150,228,240)" : "rgb(92,190,214)"; x.fillRect(i, 3 - h + (n() * 3 | 0), 1, h + 1) } for (let i = 0; i < 5; i++) { x.fillStyle = i & 1 ? "rgba(150,228,240,.8)" : "rgba(92,190,214,.8)"; x.fillRect(n() * 13 | 0, 5 + (n() * 4 | 0), 3, 1) } });
   S.anims.exists("tpw-esp") || S.anims.create({ key: "tpw-esp", frames: [0, 1, 2, 3].map((f) => ({ key: "tpw-esp" + f })), frameRate: 9, repeat: -1 });
+  // ondulação: 8 quadros de riscos que abrem e fecham, ladrilhados; vale em todas as qualidades
+  for (let f = 0; f < 8; f++) mk("tpw-onda" + f, 96, 64, (x) => { let s = 29; const n = () => (s = s * 16807 % 2147483647) / 2147483647, risco = (X, Y, L, k) => { x.fillStyle = k; for (const d of [0, -96]) x.fillRect(X + d, Y & 63, L, 1) };
+    for (let i = 0; i < 40; i++) { const X = n() * 96 | 0, Y = n() * 64 | 0, L0 = 5 + (n() * 13 | 0), fa = n() * 8, tom = n(), u = Math.sin((f + fa) / 8 * Math.PI * 2) * .5 + .5, L = Math.round(L0 * u); if (L < 2) continue; const a = X + (L0 - L >> 1);
+      if (tom < .42) { risco(a, Y, L, "rgba(24,62,100,.75)"); risco(a + 2, Y + 1, Math.max(1, L - 4), "rgba(24,62,100,.55)") } else { risco(a, Y, L, "rgba(84,168,204,.8)"); L > 6 && risco(a + 2, Y - 1, L - 5, "rgba(84,168,204,.45)"); tom > .8 && L > 4 && risco(a + (L >> 1) - 1, Y, 3, "rgba(196,240,250,.95)") } } });
+  const ondas = pt.lamina.map(([x, y, w, h]) => { const o = S.add.tileSprite(x * 2, y * 2, w * 2, h * 2, "tpw-onda0").setOrigin(0).setTileScale(2).setDepth(.951); o.__x0 = x; o.tilePositionY = y; o.tilePositionX = x; return o }); let oF = 0, oT = 0;
   const T = [], q2 = (window.__gfxQ?.() ?? 2) >= 2;
   const cai = (x, y, w, h, vel) => { const o = S.add.tileSprite(x * 2, y * 2, w * 2, h * 2, "tpw-queda").setOrigin(0).setTileScale(2).setDepth(.956); o.tilePositionX = x % 32; o.__v0 = vel; T.push(o);
     for (let i = 0; i < w; i += 16) { const L = Math.min(16, w - i), e = S.add.sprite((x + i) * 2, (y + h - 4) * 2, "tpw-esp0").setOrigin(0).setScale(L / 16 * 2, 2).setDepth(.957).play("tpw-esp"); e.anims.setProgress(Math.random()) } return o };
-  for (const q of pt.quedas) { const x = q.c * 16, w = q.w * 16, y0 = q.r0 * 16 + (q.borda ? 1 : 5), y1 = (q.r1 + 1) * 16 + 2; cai(x, y0, w, y1 - y0, 44);
+  for (const q of pt.quedas) { const tn = q.tunel ? 6 : 0, x = q.c * 16 + tn, w = q.w * 16 - tn * 2, y0 = q.r0 * 16 + (q.borda || q.tunel ? 1 : 5), y1 = (q.r1 + 1) * 16 + 2; cai(x, y0, w, y1 - y0, 44);
     S.add.rectangle(x * 2, y0 * 2, w * 2, 2, 0xc8f4fc, .75).setOrigin(0).setDepth(.957);
     if (q2 && X.exists("light")) { const n = S.add.image((x + w / 2) * 2, y1 * 2, "light").setTint(0x86d4ea).setBlendMode(j.BlendModes.ADD).setDepth(.958).setAlpha(.16).setDisplaySize(w * 3.4, 90); S.tweens.add({ targets: n, alpha: .08, duration: 1700 + Math.random() * 900, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } }
   for (const [x, y, w, h] of pt.fios) cai(x, y, w, h, 38);
-  const u = (t, d) => { const v = S.cameras.main.worldView; for (const o of T) if (o.x < v.right && o.x + o.displayWidth > v.x && o.y < v.bottom && o.y + o.displayHeight > v.y) o.tilePositionY -= o.__v0 * Math.min(50, d) / 1e3 };
+  const u = (t, d) => { const v = S.cameras.main.worldView; for (const o of T) if (o.x < v.right && o.x + o.displayWidth > v.x && o.y < v.bottom && o.y + o.displayHeight > v.y) o.tilePositionY -= o.__v0 * Math.min(50, d) / 1e3;
+    oT += d; const novo = oT > 140; novo && (oT = 0, oF = (oF + 1) & 7); const der = Math.floor(t / 260);      // deriva de 1 pixel da arte por vez, igual em todas as lâminas
+    for (const o of ondas) { if (o.x >= v.right || o.x + o.displayWidth <= v.x || o.y >= v.bottom || o.y + o.displayHeight <= v.y) continue; const k = "tpw-onda" + oF; o.texture.key !== k && o.setTexture(k); o.tilePositionX = o.__x0 - der } };
   S.events.on("update", u); S.events.once("shutdown", () => S.events.off("update", u));
   const TC = [0x7ad4f0, 0xc8d0f0, 0x7c98f0]; for (const [x, y, n] of pt.luzes) { const l = S.add.image(x * 2, y * 2, "light").setTint(TC[n]).setBlendMode(j.BlendModes.ADD).setDepth(.96).setAlpha(.26).setScale(.13); S.tweens.add({ targets: l, alpha: .12, duration: 1500 + Math.random() * 1400, yoyo: !0, repeat: -1 }) }
   // reflexos do pacote também nos canais de fora

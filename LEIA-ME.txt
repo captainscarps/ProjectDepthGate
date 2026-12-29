@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.418 · cache ded-web-v6.56.0-templo-alagado)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.419 · cache ded-web-v6.56.1-agua-viva)
+
+P216.419 — Templo: paredes coerentes e água viva em todas as qualidades
+- Cascata só passa por cima do muro se houver água atrás (senão sai de um túnel, e na represa é recusada com aviso no console). Muro das portas contínuo.
+- Ondulação própria (tpw-onda0..7, 8 quadros) em cada lâmina de água: antes, na qualidade baixa, só 2 a 12% da água se mexia.
 
 P216.418 — Templo dos Irmãos alagado
 - O vazio em volta das salas virou canal: represa com cascatas entre a parte de cima e a de baixo, passarelas com arcos, paredes com passadiço,
