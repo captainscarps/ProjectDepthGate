@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.422 · cache ded-web-v6.59.0-kagoshima)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.423 · cache ded-web-v6.59.1-kagoshima-menu)
+
+P216.423 — KAGOSHIMA NO MENU DA GUARDIÃ ANTES DE SER VENCIDA
+- Com Akihiro ou Hayato e 3 portais concluídos, Kagoshima aparece no topo do menu de revisitas (carta do irmão ou caminho já aberto), sem aumento de perigo.
+- A carta espera a conversa da volta terminar e pergunta se quer partir agora. A Guardiã não desvia mais a conversa quando a missão está aberta.
 
 P216.422 — KAGOSHIMA NO LUGAR DO TEMPLO DOS IRMÃOS
 - Fase "kagoshima": 6 bairros + Margem dos Salgueiros, 9 interiores, colisão por máscara de 8 px, peças fora da câmera saem da lista de desenho.

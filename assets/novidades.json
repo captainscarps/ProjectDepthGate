@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.423",
+   "data": "29/12/2026",
+   "titulo": "O caminho para Kagoshima",
+   "linhas": [
+    "Com Akihiro ou Hayato e três portais vencidos, fale com a Guardiã: Kagoshima agora aparece no topo da lista de portais, sem precisar atravessar outro portal antes.",
+    "A carta do irmão pergunta se você quer partir na hora ou deixar para depois."
+   ]
+  },
+  {
    "v": "p216.422",
    "data": "29/12/2026",
    "titulo": "Kagoshima, a cidade sob a cinza",
