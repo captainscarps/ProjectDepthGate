@@ -9,7 +9,7 @@
   if (DATA && !window.__bsOn) {
     window.__bsOn = 1;
     const seen = (window.__bsSeen = window.__bsSeen || {});
-    const mute = (S) => !!(window.__noBossSpeech || S?.__cl || S?.levelId === "coliseu" || S?.level?.endless || S?.mode === "endless" || S?.game?.registry?.get?.("mode") === "endless");
+    const mute = (S) => !!(window.__noBossSpeech || S?.__cl || S?.levelId === "coliseu" || S?.levelId === "kagoshima" || S?.level?.endless || S?.mode === "endless" || S?.game?.registry?.get?.("mode") === "endless");
     const SLOW = { DRAGON_ANCIENT: 1, PALE_DRAGON: 1, FROST_WARDEN: 1 };     // têm cena de chegada: esperam o aviso "boss:spawned"
     const L3 = (d) => { try { return __L3(d.pt, d.en, d.es) } catch (e) { return d.pt } };
     const idOf = (S, b) => String(S.slot ?? S.game?.registry?.get?.("slot") ?? "") + "|" + String(S.game?.registry?.get?.("mode") || "") + "|" + b.typeKey;

@@ -5,7 +5,7 @@
    • Palmeiras e bananeiras das Ilhas têm tronco sólido (newmaps/rib-meta.json: 5º campo de "front" = largura da base).
    DIFICULDADE
    • As fases principais já escalam pelo nível do herói e pelo poder do equipamento (__dgScale: vida, dano, velocidade).
-   • Missões secundárias (Floresta da Cripta, Cabana da Bruxa, Templo dos Irmãos, navio das Sereias) usavam a escala
+   • Missões secundárias (Floresta da Cripta, Cabana da Bruxa, Kagoshima, navio das Sereias) usavam a escala
      antiga, só pelo nível e com teto baixo — ignoravam o equipamento e ficavam fáceis. Agora usam a mesma escala das
      fases principais, um pouco mais forte: inimigos +15% de vida e +10% de dano; chefes +25% de vida e +12% de dano.
    • Floresta de Eldervale (região inicial): se o herói voltar com nível 4 ou mais, os inimigos acompanham (75% da escala
@@ -20,7 +20,7 @@
 { const PU = Wh.prototype.preUpdate; Wh.prototype.preUpdate = function () {
     if (!this.__dc) { this.__dc = 1; try { const D = this.scene?.roomManager?.doorsGroup; D && this.scene.physics.add.collider(this, D) } catch (e) {} }
     return PU.apply(this, arguments) } }
-const __QUEST_LV = ["cripta", "bruxa", "templo"];
+const __QUEST_LV = ["cripta", "bruxa", "kagoshima"];
 function __balKind(S) {
   if (!S || S.endlessRun?.() || S.isRift) return null;
   if (S.isNavio || __QUEST_LV.includes(S.levelId)) return "quest";

@@ -15445,663 +15445,10 @@ const __HPC = ["warrior", "necromancer", "druid", "mage", "hunter", "rogue", "be
   };
 }
 
-/* ══ Templo dos Irmãos ══
-   Fase de exploração com o pack "Free 2D Top-Down Pixel Dungeon" (atlas: scripts/build_temple_dungeon.py).
-   Paredes altas de pedra com arcos, nichos de vela, portas e grades; piso com bordas, rachaduras e
-   ladrilhos decorados; cisterna com água, altar elevado com braseiro, escadas de mão, caixas, barris,
-   vasos, ouro e escudos; baús do pack; alavanca que abre a câmara secreta; portão do santuário que só
-   abre depois de explorar o templo. Chefe: o Tengu. */
-const __TP = {
-  id: "templo",
-  SECRET_LEVER: "tp-arquivo",
-};
-{
-  const R = (id, name, x, y, w, h, o = {}) => ({ id, name, rect: { x, y, w, h }, ambient: o.ambient ?? .5, walls: o.walls || [], enemies: o.enemies || [], decor: o.decor || [], tp: o.tp || [], ...o.extra, queda: o.extra?.queda });
-  const E = (type, col, row, x = {}) => ({ type, col, row, ...x });
-  ki.templo = {
-    id: "templo", name: "Templo dos Irmãos", noCd: !0, pendingFinale: "O GUARDIÃO DO TEMPLO CAIU",
-    theme: { ...Xn, id: "templo", name: "Templo dos Irmãos", music: { explore: "catacombs-ambience", boss: "boss-ambience" } },
-    world: { cols: 84, rows: 46 },
-    rooms: [
-      R("tp-entrada", "Pátio da Entrada", 4, 30, 12, 10, { ambient: .74,
-        walls: [{ x: 11, y: 30, w: 3, h: 2, water: !0 }],
-        extra: { queda: [[11, 3]], fundo: [[5, 34, 6, 5]], grade: [[12, 35, 3, 2]], cristal: [[5, 36, 1], [14, 34, 0]] },
-        tp: [["big", 9, 33], ["crates2", 5, 31], ["vases", 14, 31], ["barrel-box", 5, 38], ["gold3", 13, 38], ["hatch", 7, 36]] }),
-      R("tp-salao", "Salão das Lanternas", 22, 28, 16, 12, { ambient: .62,
-        extra: { queda: [[32, 2]], fundo: [[27, 32, 6, 5]], grade: [[23, 30, 2, 3], [35, 32, 2, 3]], cristal: [[23, 34, 0], [36, 31, 2]] },
-        walls: [{ x: 31, y: 28, w: 4, h: 2, water: !0 }, { x: 31, y: 38, w: 3, h: 2, water: !0 }, { x: 26, y: 38, w: 3, h: 2, water: !0 }, { x: 25, y: 31, w: 1, h: 2 }, { x: 34, y: 31, w: 1, h: 2 }, { x: 25, y: 36, w: 1, h: 2 }, { x: 34, y: 36, w: 1, h: 2 }],
-        enemies: [E("SKELETON", 27, 30), E("SKELETON", 32, 35), E("SKELETON_ARCHER", 36, 30), E("GOBLIN_ASSASSIN", 30, 37)],
-        tp: [["small", 29, 33], ["small", 30, 33], ["crate-barrel", 23, 29], ["box-tall", 37, 38], ["pot1", 23, 38], ["urn1", 36, 29]] }),
-      R("tp-cisterna", "Cisterna Antiga", 44, 30, 16, 12, { ambient: .62,
-        extra: { queda: [[52, 5]], cristal: [[57, 34, 0], [46, 32, 2], [46, 40, 1]], grade: [[57, 35, 2, 3]] },
-        walls: [{ x: 52, y: 30, w: 5, h: 4, water: !0 }, { x: 47, y: 36, w: 9, h: 3, water: !0 }],
-        enemies: [E("GHOST", 46, 38), E("GHOST", 57, 32), E("SKELETON_WARRIOR", 50, 40), E("SKELETON_MAGE", 58, 40)],
-        decor: [{ type: "chest", col: 45, row: 31, solid: !0, tier: "RARE" }],
-        tp: [["vases2", 58, 31], ["crates1", 45, 40], ["gold2", 50, 32], ["box", 56, 40]] }),
-      R("tp-arquivo", "Arquivo dos Monges", 22, 10, 12, 10, { ambient: .64,
-        extra: { fundo: [[25, 13, 6, 4]], grade: [[23, 17, 3, 2], [30, 17, 2, 2]], cristal: [[32, 13, 0], [23, 13, 2]] },
-        enemies: [E("SKELETON_MAGE", 27, 13), E("SKELETON", 24, 17), E("SKELETON_ARCHER", 31, 12)],
-        decor: [{ type: "lever", col: 32, row: 18, id: __TP.SECRET_LEVER, hidden: !0, solid: !0 }],
-        tp: [["crate-tall", 23, 11], ["crates3", 25, 11], ["box-tall2", 30, 11], ["pot2", 32, 11], ["candle", 28, 15], ["ladder", 33, 10, !1]] }),
-      R("tp-tesouro", "Câmara dos Irmãos", 4, 10, 10, 9, { ambient: .74, extra: { secret: !0, fundo: [[6, 12, 6, 5]], cristal: [[13, 12, 2], [4, 17, 0]] },
-        decor: [{ type: "chest", col: 8, row: 13, solid: !0, tier: "EPIC" }],
-        tp: [["gold5", 5, 11], ["gold1", 11, 11], ["chest-gold", 6, 16], ["basket-gold", 11, 16], ["gold4", 9, 17], ["shield", 5, 14], ["shield2", 12, 14], ["bowl", 8, 11]] }),
-      R("tp-altar", "Altar do Fogo Eterno", 40, 8, 14, 12, { ambient: .66,
-        extra: { queda: [[46, 2]], grade: [[41, 16, 3, 2], [51, 14, 2, 2]], cristal: [[43, 9, 0], [50, 9, 2]] },
-        walls: [{ x: 45, y: 11, w: 4, h: 3, plat: !0 }, { x: 46, y: 8, w: 2, h: 2, water: !0 }, { x: 44, y: 10, w: 6, h: 1, water: !0 }, { x: 44, y: 11, w: 1, h: 4, water: !0 }, { x: 49, y: 11, w: 1, h: 4, water: !0 }, { x: 45, y: 14, w: 4, h: 1, water: !0 }],
-        enemies: [E("SKELETON_WARRIOR", 42, 16, { elite: !0 }), E("SKELETON", 51, 10), E("GHOST", 51, 17)],
-        decor: [{ type: "chest", col: 52, row: 18, solid: !0, tier: "RARE" }],
-        tp: [["big", 47, 12, !1], ["urn1", 41, 9], ["urn2", 52, 9], ["pot3", 41, 18]] }),
-      R("tp-santuario", "Santuário do Tengu", 62, 8, 18, 22, { ambient: .56,
-        walls: [{ x: 65, y: 8, w: 3, h: 2, water: !0 }, { x: 74, y: 8, w: 3, h: 2, water: !0 }, { x: 66, y: 28, w: 3, h: 2, water: !0 }, { x: 73, y: 28, w: 3, h: 2, water: !0 }, { x: 65, y: 12, w: 2, h: 2 }, { x: 75, y: 12, w: 2, h: 2 }, { x: 65, y: 23, w: 2, h: 2 }, { x: 75, y: 23, w: 2, h: 2 }, { x: 69, y: 9, w: 4, h: 2, plat: !0 }],
-        tp: [["big", 70, 9, !1], ["big", 63, 27], ["big", 78, 27], ["shield", 63, 9], ["shield2", 78, 9]],
-        extra: { boss: "RIVER_TENGU", bossCol: 71, bossRow: 17, queda: [[65, 3], [74, 3]], fundo: [[67, 14, 8, 8]], grade: [[63, 19, 2, 3], [77, 19, 2, 3]], cristal: [[62, 12, 0], [79, 12, 2], [62, 25, 1], [79, 25, 0]] } }),
-    ],
-    corridors: [
-      { x: 16, y: 33, w: 6, h: 3 }, { x: 38, y: 34, w: 6, h: 3 }, { x: 27, y: 20, w: 3, h: 8 },
-      { x: 14, y: 13, w: 8, h: 3 }, { x: 34, y: 13, w: 6, h: 3 }, { x: 48, y: 20, w: 3, h: 10 }, { x: 54, y: 13, w: 8, h: 3 },
-    ],
-    doors: [
-      { id: "tp-porta-tesouro", orientation: "v", col: 17, row: 14, rooms: ["tp-arquivo", "tp-tesouro"], cdSeal: "gate", gate: "lever:" + __TP.SECRET_LEVER, gateRoom: "tp-tesouro" },
-      { id: "tp-porta-santuario", orientation: "v", col: 58, row: 14, rooms: ["tp-altar", "tp-santuario"], cdSeal: "gate", gate: "explore", model: "gate" },
-    ],
-    playerSpawn: { col: 9, row: 37 }, next: null,
-  };
-  __tpOrganic(ki.templo);
-}
-/* peças grandes do templo por sala: [nome, coluna, linha, opções] */
-const __TP_PROPS = {
-  "tp-entrada": [["column-broken", 5, 33], ["urns", 14, 35]],
-  "tp-salao": [["urns", 37, 34]],
-  "tp-cisterna": [["column-broken", 45, 35], ["column-intact", 58, 36]],
-  "tp-arquivo": [["sarcophagus-effigy", 24, 15], ["coffin-skeleton", 31, 14], ["urns", 30, 18]],
-  "tp-tesouro": [["sarcophagus-effigy", 6, 13], ["sarcophagus-effigy", 11, 13, { flip: !0 }]],
-  "tp-altar": [["column-intact", 42, 12], ["column-intact", 51, 12], ["urns", 47, 18]],
-  "tp-santuario": [["winged-idol", 71, 8, { back: !0, dy: 6, glow: !0 }], ["column-broken", 64, 18], ["column-broken", 78, 18, { flip: !0 }], ["column-intact", 67, 26], ["column-intact", 76, 26]],
-};
-/* sem lados retos: cantos das salas desmoronados em degraus, mordidas nas bordas e corredores com
-   paredes irregulares (sempre longe das entradas, portas, inimigos e objetos) */
-function __tpOrganic(L) {
-  let sd = 4242; const rnd = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
-  const inR = (q, x, y) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h;
-  const floor = (x, y) => L.rooms.some((r) => inR(r.rect, x, y)) || L.corridors.some((c) => inR(c, x, y));
-  // poças de contorno irregular no lugar dos retângulos de água (uniões de elipses tortas)
-  for (const r of L.rooms) {
-    break; const ws = [];
-    r.walls = r.walls.filter((w) => !w.water);
-    const q = r.rect, cells = new Set();
-    for (const w of ws) {
-      const blobs = [[w.x + w.w / 2, w.y + w.h / 2, w.w / 2 + .3, w.h / 2 + .3]];
-      for (let k = 0; k < 4; k++) blobs.push([w.x + rnd() * w.w, w.y + rnd() * w.h, 1.2 + rnd() * w.w * .45, 1 + rnd() * w.h * .45]);
-      blobs[0][2] *= .8 + rnd() * .2; blobs[0][3] *= .75 + rnd() * .25;
-      for (let y = q.y + 1; y < q.y + q.h - 1; y++) for (let x = q.x + 1; x < q.x + q.w - 1; x++) {
-        const cx = x + .5, cy = y + .5;
-        if (blobs.some(([bx, by, rx, ry]) => ((cx - bx) / rx) ** 2 + ((cy - by) / ry) ** 2 < 1 + (rnd() - .5) * .25)) cells.add(x + "," + y);
-      }
-    }
-    for (const k of cells) { const [x, y] = k.split(",").map(Number); r.walls.push({ x, y, w: 1, h: 1, water: !0 }) }
-  }
-  const keep = new Set();
-  const mark = (x, y, rad = 2) => { for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) keep.add((x + dx) + "," + (y + dy)) };
-  // entradas: células da borda da sala encostadas num corredor
-  for (const r of L.rooms) { const q = r.rect; for (let x = q.x - 1; x <= q.x + q.w; x++) for (let y = q.y - 1; y <= q.y + q.h; y++) if (!inR(q, x, y) && L.corridors.some((c) => inR(c, x, y))) mark(x, y, 2) }
-  for (const d of L.doors || []) mark(d.col, d.row, 2);
-  mark(L.playerSpawn.col, L.playerSpawn.row, 2);
-  for (const r of L.rooms) {
-    for (const e of r.enemies || []) mark(e.col, e.row, 1);
-    for (const d of r.decor || []) mark(d.col, d.row, 1);
-    for (const t of r.tp || []) mark(t[1], t[2], 1);
-    for (const w of r.walls || []) for (let y = w.y - 1; y <= w.y + w.h; y++) for (let x = w.x - 1; x <= w.x + w.w; x++) keep.add(x + "," + y);
-    r.bossCol != null && mark(r.bossCol, r.bossRow, 3);
-  }
-  const bite = () => {}; // sem recortes nas salas: acabamento reto e bem feito, como no pack
-  for (const r of L.rooms) {
-    const q = r.rect;
-    // cantos em degrau (2 ou 3 células)
-    const corners = [[q.x, q.y, 1, 1], [q.x + q.w - 1, q.y, -1, 1], [q.x, q.y + q.h - 1, 1, -1], [q.x + q.w - 1, q.y + q.h - 1, -1, -1]];
-    for (const [cx, cy, sx, sy] of corners) {
-      const n = 2 + (rnd() * 3 | 0);
-      for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) bite(r, cx + sx * i, cy + sy * j);
-    }
-    // mordidas nas bordas
-    const edges = [];
-    for (let x = q.x + 3; x < q.x + q.w - 3; x++) edges.push([x, q.y, 0, 1], [x, q.y + q.h - 1, 0, -1]);
-    for (let y = q.y + 3; y < q.y + q.h - 3; y++) edges.push([q.x, y, 1, 0], [q.x + q.w - 1, y, -1, 0]);
-    for (const [x, y, dx, dy] of edges) {
-      if (rnd() > .26) continue;
-      const top = dy === 1, len = top ? 3 + (rnd() * 2 | 0) : 1 + (rnd() * 3 | 0), deep = top ? 1 : rnd() < .5 ? 2 : 1;
-      for (let k = 0; k < len; k++) for (let d = 0; d < deep; d++) bite(r, x + (dx ? 0 : k) + dx * d, y + (dy ? 0 : k) + dy * d);
-    }
-  }
-  // corredores com paredes irregulares
-  for (const c of L.corridors) {
-    const horiz = c.w > c.h, len = horiz ? c.w : c.h;
-    for (let i = 1; i < len - 1; i++) {
-      if (!0) continue;
-      const side = rnd() < .5 ? 0 : (horiz ? c.h : c.w) - 1;
-      const x = horiz ? c.x + i : c.x + side, y = horiz ? c.y + side : c.y + i;
-      if (keep.has(x + "," + y)) continue;
-      const host = L.rooms.find((r) => inR(r.rect, x, y)) || L.rooms[0];
-      if (L.rooms.some((r) => inR(r.rect, x, y))) continue;
-      (L.__cw ??= []).push({ x, y, w: 1, h: 1 }); keep.add(x + "," + y);
-    }
-  }
-  // paredes dos corredores entram como paredes da sala mais próxima (o mapa só lê paredes de salas)
-  if (L.__cw) L.rooms[0].walls.push(...L.__cw);
-  // porta lateral num corredor de 3 de altura: a fileira de cima vira parede (verga), para a porta ficar
-  // encaixada numa parede de verdade em vez de solta no meio do corredor
-  for (const d of L.doors || []) {
-    if (d.orientation !== "v") continue;
-    const c = L.corridors.find((q) => d.col >= q.x && d.col < q.x + q.w && d.row >= q.y && d.row < q.y + q.h);
-    if (c && c.h === 3 && d.row === c.y + 1) L.rooms[0].walls.push({ x: d.col, y: c.y, w: 1, h: 1, doorHead: !0 });
-  }
-  // "ambient" é quanto ESCURECE: aqui fica leve, para a água e a pedra aparecerem (o breu dos cantos é do luz.js)
-  for (const r of L.rooms) r.ambient = +(r.ambient * .58).toFixed(2);
-}
-/* ─── pintura do mapa com os ladrilhos do pack (cada célula do jogo = 1 ladrilho de 16 px em 2x) ─── */
-let __tpN = 0;
-function __tpBake(B) {
-  const S = B.scene, M = S.cache.json.get("tpd-atlas");
-  if (!M || !S.textures.exists("tpd-atlas")) return !1;
-  const src = S.textures.get("tpd-atlas").getSourceImage(), C = B.cols, R = B.rows, T = dt, key = "tpb-" + ++__tpN;
-  const tx = S.textures.createCanvas(key, C * T, R * T), g = tx.getContext();
-  g.imageSmoothingEnabled = !1;
-  let sd = 9137; const rnd = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296, pick = (a) => a[rnd() * a.length | 0];
-  const WF = M.sheets.walls_floor, CR = M.sheets.decorative_cracks_floor, CW = 13;
-  const tile = (i, c, r, sx = 0, sy = 0, sw = 16, sh = 16, dx = 0, dy = 0) => g.drawImage(src, WF[0] + (i % CW) * 16 + sx, WF[1] + (i / CW | 0) * 16 + sy, sw, sh, c * T + dx * 2, r * T + dy * 2, sw * 2, sh * 2);
-  const CWs = M.sheets.decorative_cracks_walls, CRK = M.cracks || {}, plain = new Set();
-  const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-  // bordas do piso quebradas (variações do pack para cada peça de borda)
-  const FRC = { 65: [...rng(24, 27), ...rng(32, 35)], 66: rng(0, 3), 67: [...rng(28, 31), ...rng(36, 39)], 78: rng(8, 11), 80: rng(12, 15), 59: rng(4, 7), 61: rng(20, 23), 64: rng(16, 19), 73: rng(48, 51), 71: rng(52, 55), 74: rng(44, 47), 77: rng(40, 43) };
-  // ladrilho de parede com chance de vir rachado (variações do próprio pack)
-  const wtile = (i, c, r, ch = .45) => { const v = CRK[i]; if (v && CWs && rnd() < ch) { const k = pick(v); g.drawImage(src, CWs[0] + (k % 8) * 16, CWs[1] + (k / 8 | 0) * 16, 16, 16, c * T, r * T, 32, 32) } else tile(i, c, r) };
-  const rooms = B.level.rooms || [];
-  const special = new Map();
-  for (const rm of rooms) for (const w of rm.walls || []) if (w.water || w.plat) for (let y = w.y; y < w.y + w.h; y++) for (let x = w.x; x < w.x + w.w; x++) special.set(x + "," + y, w.water ? "water" : "plat");
-  const F = (c, r) => c >= 0 && r >= 0 && c < C && r < R && !B.isWallTile(c, r);
-  const SP = (c, r) => special.get(c + "," + r);
-  const W = (c, r) => !F(c, r) && !SP(c, r);
-  const face = new Uint8Array(C * R); // 1 = base da parede, 2 = meio, 3 = topo
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    if (!W(c, r)) continue;
-    const L = (x, y) => F(x, y) || SP(x, y);
-    if (L(c, r + 1)) face[r * C + c] = 1;
-    else if (W(c, r + 1) && L(c, r + 2) && r + 1 < R) face[r * C + c] = 2;
-    else if (W(c, r + 1) && W(c, r + 2) && L(c, r + 3)) face[r * C + c] = 3;
-  }
-  const fc = (c, r) => c >= 0 && r >= 0 && c < C && r < R ? face[r * C + c] : 0;
-  const DH = new Set(); for (const rm of rooms) for (const w of rm.walls || []) if (w.doorHead) DH.add(w.x + "," + w.y);
-  const pt = __tpPinta({ g, src, M, C, R, F, SP, W, fc, DH, rooms, level: B.level, rnd, pick, special }), niches = pt.niches;
-  try {
-    const keep = new Set();
-    const mk = (x, y, rad = 1) => { for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) keep.add((x + dx) + "," + (y + dy)) };
-    for (const rm of rooms) { for (const t of rm.tp || []) mk(t[1], t[2]); for (const d of rm.decor || []) mk(d.col, d.row); for (const e of rm.enemies || []) mk(e.col, e.row, 0); for (const pp of __TP_PROPS[rm.id] || []) mk(pp[1], pp[2], 2) }
-    for (const d of B.level.doors || []) mk(d.col, d.row, 2);
-    __tpGrime({ g, C, R, F, SP, fc: pt.tijolo, rooms, keep });
-  } catch (e) { console.warn("[templo] acabamento", e) }
-  tx.refresh();
-  S.add.image(0, 0, key).setOrigin(0).setDepth(-2);
-  // névoa densa e fria correndo pelo chão do templo
-  try {
-    __gyFogTex(S);
-    const fa = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(.9).setAlpha(.07).setTint(0x7c84ae).setTileScale(2.4);
-    const fb = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(8990).setAlpha(0).setTint(0x8088b0).setTileScale(3.6);
-    const fc2 = S.add.tileSprite(0, 0, C * T, R * T, "gy-fog").setOrigin(0).setDepth(.95).setAlpha(0).setTint(0x9aa2c8).setTileScale(1.4).setFlipY(!0);
-    // o vazio escuro fica por cima da névoa (borda suave), para a névoa só correr pelo chão
-    const vk = key + "-v", vc = S.textures.createCanvas(vk, C * T, R * T), vg = vc.getContext();
-    const sm = document.createElement("canvas"); sm.width = C * 2; sm.height = R * 2; const sg = sm.getContext("2d");
-    sg.fillStyle = "rgb(29,28,43)";
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (pt.escuro(c, r)) sg.fillRect(c * 2, r * 2, 2, 2);
-    vg.imageSmoothingEnabled = !0; vg.imageSmoothingQuality = "high"; vg.drawImage(sm, 0, 0, C * 2, R * 2, 0, 0, C * T, R * T); vc.refresh();
-    S.add.image(0, 0, vk).setOrigin(0).setDepth(.97);
-    S.events.once("shutdown", () => { S.textures.exists(vk) && S.textures.remove(vk) });
-    const dr = (t, ms) => { const k = ms / 1000; fa.tilePositionX += 4 * k; fa.tilePositionY += 1 * k; fb.tilePositionX -= 2.5 * k; fc2.tilePositionX += 7 * k; fc2.tilePositionY -= 1.4 * k; fa.setAlpha(.06 + Math.sin(t / 5600) * .02) };
-    S.events.on("update", dr); S.events.once("shutdown", () => S.events.off("update", dr));
-  } catch (e) {}
-  B.groundLayer?.setVisible(!1); B.wallLayer?.setVisible(!1);
-  S.cameras.main.setBackgroundColor("rgb(29,28,43)");
-  S.events.once("shutdown", () => { S.textures.exists(key) && S.textures.remove(key) });
-  S.__tpAgua = { cv: pt.mask, t: "agua" }; S.events.once("shutdown", () => { S.__tpAgua = null });
-  S.__tpFogos = pt.fogos; __tpProps(S, B, M, niches, special); __tpVivo(S, pt);
-  return !0;
-}
-/* ─── objetos, chamas, água viva e baús do pack ─── */
-function __tpProps(S, B, M, niches, special) {
-  const T = dt, TX = S.textures.get("tpd-atlas");
-  for (const [k, q] of Object.entries(M.props)) TX.has(k) || TX.add(k, 0, q[0], q[1], q[2], q[3]);
-  for (const [k, q] of Object.entries(M.fire)) for (let f = 0; f < q[4]; f++) TX.has(`fire-${k}-${f}`) || TX.add(`fire-${k}-${f}`, 0, q[0], q[1] + f * 48, q[2], 48);
-  const ch = M.chest; for (let f = 0; f < ch[4]; f++) TX.has("chest-" + f) || TX.add("chest-" + f, 0, ch[0] + f * 32, ch[1], 32, 32);
-  for (const k of Object.keys(M.fire)) S.anims.exists("tpf-" + k) || S.anims.create({ key: "tpf-" + k, frames: Array.from({ length: 6 }, (_, f) => ({ key: "tpd-atlas", frame: `fire-${k}-${f}` })), frameRate: 9, repeat: -1 });
-  S.anims.exists("tp-chest-open") || S.anims.create({ key: "tp-chest-open", frames: Array.from({ length: 5 }, (_, f) => ({ key: "tpd-atlas", frame: "chest-" + f })), frameRate: 12, repeat: 0 });
-  const SQ = [], solid = (x, y, w, h) => SQ.push([x, y, w, h]);
-  const fire = (k, x, y, solidIt = !0) => {
-    const s = S.add.sprite(x, y, "tpd-atlas", `fire-${k}-0`).setOrigin(.5, 1).setScale(2).setDepth(y).play("tpf-" + k); s.anims.setProgress(Math.random());
-    const rad = k === "big" ? 150 : k === "bowl" ? 110 : k === "small" ? 90 : 60;
-    S.lighting?.addLight?.({ x, y: y - 30, radius: rad, flicker: .35, color: 16753450, warm: !0 });
-    const gl = S.add.image(x, y - 34, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb050).setScale(rad / 520).setAlpha(.35).setDepth(y + 1);
-    S.tweens.add({ targets: gl, alpha: .18, duration: 380 + Math.random() * 300, yoyo: !0, repeat: -1 });
-    solidIt && k !== "candle" && solid(x, y - 14, k === "big" ? 60 : 36, 22);
-  };
-  for (const rm of B.level.rooms || []) for (const [k, c, r, sol] of rm.tp || []) {
-    const x = c * T + 16, y = (r + 1) * T - 2;
-    if (M.fire[k]) { fire(k, x, y, sol !== !1); continue }
-    const q = M.props[k]; if (!q) continue;
-    if (special.get(c + "," + r) === "water") continue;
-    const o = S.add.image(x, y, "tpd-atlas", k).setOrigin(.5, 1).setScale(2).setDepth(k === "hatch" ? 0.95 : y); k === "hatch" && o.setTint(0x8c8894);      // moldura clara estourava na luz do herói
-    if (sol !== !1 && !/^gold|hatch|ladder/.test(k)) solid(x, y - Math.min(q[3], 14), q[2] * 2 - 6, Math.min(q[3] * 2, 26));
-  }
-  // velas nos nichos das paredes
-  for (const [x, y] of niches) fire("candle", x, y + 2, !1);
-  for (const [x, y] of S.__tpFogos || []) fire("small", x, y, !1);
-  // água viva: manchas de reflexo que derivam devagar e brilhos piscando na linha d'água
-  {
-    const mk = (key, w, h, draw) => { if (S.textures.exists(key)) return; const cv = S.textures.createCanvas(key, w, h), x = cv.getContext(); draw(x); cv.refresh() };
-    for (let v = 0; v < 3; v++) mk("tpw-rip" + v, 24, 8, (x) => {
-      x.fillStyle = "rgb(72,149,195)"; const L = [[4, 0, 12], [1, 1, 20], [0, 2, 24], [2, 3, 18], [6, 4, 10]];
-      for (const [a, y, w] of L) x.fillRect(a + (v * 2) % 5, y, w - v * 2, 1);
-      x.fillStyle = "rgb(100,190,230)"; x.fillRect(9 + v, 2, 4, 1); x.fillStyle = "rgb(190,235,250)"; x.fillRect(10 + v, 2, 1, 1);
-    });
-    mk("tpw-spark", 2, 1, (x) => { x.fillStyle = "rgb(200,240,255)"; x.fillRect(0, 0, 2, 1) });
-    const cells = [...special].filter(([, v]) => v === "water").map(([k]) => k.split(",").map(Number));
-    // reflexos do próprio pack: grupos de ladrilhos animados copiados do mapa de exemplo
-    const WD = M.wdet, WS = M.sheets.water_details;
-    if (WD && WS) {
-      for (const [k, fr] of Object.entries(WD.anim)) {
-        const ids = fr.length ? fr : [+k];
-        for (const id of ids) TX.has("wd-" + id) || TX.add("wd-" + id, 0, WS[0] + (id % WD.cols) * 16, WS[1] + (id / WD.cols | 0) * 16, 16, 16);
-        S.anims.exists("wd-a-" + k) || S.anims.create({ key: "wd-a-" + k, frames: ids.map((id) => ({ key: "tpd-atlas", frame: "wd-" + id })), frameRate: 6.6, repeat: -1 });
-      }
-      for (const gp of WD.groups) for (const [, , id] of gp) TX.has("wd-" + id) || TX.add("wd-" + id, 0, WS[0] + (id % WD.cols) * 16, WS[1] + (id / WD.cols | 0) * 16, 16, 16);
-      const isW = (c, r) => special.get(c + "," + r) === "water", used = new Set();
-      const order = cells.slice().sort(() => Math.random() - .5);
-      for (const [c0, r0] of order) {
-        const gp = WD.groups[Math.random() * WD.groups.length | 0];
-        if (!gp.every(([dx, dy]) => isW(c0 + dx, r0 + dy) && isW(c0 + dx, r0 + dy - 1) && !used.has((c0 + dx) + "," + (r0 + dy)))) continue;
-        for (const [dx, dy, id] of gp) {
-          used.add((c0 + dx) + "," + (r0 + dy));
-          const o = S.add.sprite((c0 + dx) * T, (r0 + dy) * T, "tpd-atlas", "wd-" + ((WD.anim[id] || [id])[0])).setOrigin(0).setScale(2).setDepth(.955);
-          WD.anim[id] && o.play("wd-a-" + id);
-        }
-      }
-    }
-    // grades de buracos no chão (grupos da camada de armadilhas do exemplo do pack, recolhidas)
-    const TPg = M.traps, TS = M.sheets.trap_animation;
-    if (TPg && TS) {
-      for (const gp of TPg.groups) for (const [, , id] of gp) TX.has("tg-" + id) || TX.add("tg-" + id, 0, TS[0] + (id % TPg.cols) * 16, TS[1] + (id / TPg.cols | 0) * 16, 16, 16);
-      const free = (c, r) => !B.isWallTile(c, r) && !special.has(c + "," + r) && !(B.level.rooms || []).some((q) => [...(q.grade || []), ...(q.fundo || []), ...(q.cristal || []).map(([x, y]) => [x, y, 1, 1])].some(([x, y, w, h]) => c >= x - 1 && c <= x + w && r >= y - 1 && r <= y + h)) && !(B.level.rooms || []).some((q) => (q.tp || []).some((t) => Math.abs(t[1] - c) < 2 && Math.abs(t[2] - r) < 2)) && !(B.level.rooms || []).some((q) => (q.enemies || []).some((e) => e.col === c && e.row === r));
-      const taken = new Set();
-      for (const rm of B.level.rooms || []) {
-        const q = rm.rect; if (!q || rm.boss) continue;
-        for (let k = 0; k < 1; k++) {
-          const gp = TPg.groups[Math.random() * TPg.groups.length | 0];
-          for (let t = 0; t < 20; t++) {
-            const c0 = q.x + 1 + (Math.random() * Math.max(1, q.w - 3) | 0), r0 = q.y + 2 + (Math.random() * Math.max(1, q.h - 4) | 0);
-            if (!gp.every(([dx, dy]) => free(c0 + dx, r0 + dy) && !taken.has((c0 + dx) + "," + (r0 + dy)))) continue;
-            for (const [dx, dy, id] of gp) { taken.add((c0 + dx) + "," + (r0 + dy)); S.add.image((c0 + dx) * T, (r0 + dy) * T, "tpd-atlas", "tg-" + id).setOrigin(0).setScale(2).setDepth(.93) }
-            break;
-          }
-        }
-      }
-    }
-    const shore = cells.filter(([c, r]) => special.get(c + "," + (r - 1)) !== "water");
-    for (const [c, r] of shore) for (let k = 0; k < 2; k++) {
-      const sp = S.add.image(c * T + 2 + Math.random() * 26 | 0, r * T + (B.isWallTile(c, r - 1) ? 10 : 26), "tpw-spark").setOrigin(0).setScale(2).setDepth(.956).setAlpha(0);
-      S.tweens.add({ targets: sp, alpha: 1, duration: 220, yoyo: !0, repeat: -1, delay: Math.random() * 4000, repeatDelay: 1800 + Math.random() * 3200 });
-    }
-  }
-  // baús do jogo com a arte do pack (os objetos são criados depois das paredes)
-  // estátuas, colunas e sarcófagos do templo (pacote props-temple), na mesma escala 2x do piso
-  for (const rm of window.__tpPropsOn ? B.level.rooms || [] : []) for (const [k, c, r, o = {}] of __TP_PROPS[rm.id] || []) {
-    const key = "ptp-" + k; if (!S.textures.exists(key)) continue;
-    const PAD = { "column-broken": 10, "column-intact": 11 }, TN = { "column-broken": 0xa4a9cc, "column-intact": 0xa4a9cc, "sarcophagus-effigy": 0xc4c8de, "coffin-skeleton": 0xc4c8de, "urns": 0xd8ccc4, "winged-idol": 0xb4b8d6 };
-    const fr = S.textures.get(key).getSourceImage(), sc = k === "urns" ? 1.5 : 2;
-    const x = c * T + 16 + (o.dx || 0), y = (r + 1) * T + (o.dy || 0), im = S.add.image(x, y, key).setOrigin(.5, 1 - (PAD[k] || 0) / fr.height).setScale(sc).setDepth(o.back ? .96 : y).setFlipX(!!o.flip);
-    TN[k] && im.setTint(TN[k]);
-    const sh = S.add.ellipse(x, y - 3, im.displayWidth * .8, 10, 0x0a0814, .4).setDepth(.958);
-    o.back || o.walk || solid(x, y - 10, Math.min(im.displayWidth - 8, 44), 18);
-    if (o.glow) { S.lighting?.addLight?.({ x, y: y - im.displayHeight * .5, radius: 170, flicker: .12, color: 0x9fb2ff }); const gl = S.add.image(x, y - im.displayHeight * .55, "light").setBlendMode(j.BlendModes.ADD).setTint(0x8f9cff).setScale(.5).setAlpha(.22).setDepth(y + 1); S.tweens.add({ targets: gl, alpha: .1, duration: 2400, yoyo: !0, repeat: -1 }) }
-  }
-  S.events.once("update", () => { const G = B.solids || S.dungeon?.solids; if (G) for (const [x, y, w, h] of SQ) { const b = G.create(x, y, "rock"); b.setVisible(!1).setDisplaySize(w, h); b.refreshBody?.() } __tpChests(S, B); __tpDoors(S, B) });
-}
-/* portas laterais: batentes de pedra dos dois lados, presos na verga, e sombra no chão */
-function __tpDoors(S, B) {
-  const T = dt, G = B.solids || S.dungeon?.solids;
-  const ds = S.children.list.filter((o) => o?.texture && /^door/.test(o.texture.key) && o.displayHeight >= 48 && o.displayWidth <= 40);
-  for (const o of ds) {
-    const x = o.x, top = o.y - o.displayHeight / 2, bot = o.y + o.displayHeight / 2, gfx = S.add.graphics().setDepth(bot + 1);
-    for (const sx of [-1, 1]) {
-      const X = x + sx * (T / 2 + 3) - 5;
-      gfx.fillStyle(0x1d1c2b, 1).fillRect(X - 1, top - 4, 12, bot - top + 6);
-      gfx.fillStyle(0x5e5c7a, 1).fillRect(X, top - 4, 10, bot - top + 4);
-      for (let y = top; y < bot - 6; y += 12) { gfx.fillStyle(0x7c7aa0, 1).fillRect(X, y, 10, 2); gfx.fillStyle(0x45445e, 1).fillRect(X, y + 10, 10, 2) }
-      gfx.fillStyle(0x8a8aaa, 1).fillRect(X + (sx < 0 ? 0 : 8), top - 4, 2, bot - top + 4);
-      gfx.fillStyle(0x3a394f, 1).fillRect(X - 2, bot - 4, 14, 6);
-      if (G) { const b = G.create(X + 5, bot - 8, "rock"); b.setVisible(!1).setDisplaySize(10, 14); b.refreshBody?.() }
-    }
-    S.add.ellipse(x, bot + 2, T + 16, 8, 0x0a0814, .45).setDepth(.958);
-  }
-}
-function __tpChests(S, B) {
-  const chests = (B.objects || S.dungeon?.objects || []).filter((o) => o?.texture && /^chest/.test(o.texture.key));
-  for (const o of chests) {
-    const a = S.add.sprite(o.x, o.y + o.displayHeight / 2, "tpd-atlas", "chest-0").setOrigin(.5, 1).setScale(2).setDepth(o.depth + .1);
-    o.setAlpha(0.001);
-    // a sombra do baú original ficava solta embaixo: encosta ela no pé do baú novo
-    for (const sh of S.children.list) if (sh !== o && sh.texture?.key === "shadow" && Math.abs(sh.x - o.x) < 20 && sh.y > o.y && sh.y - o.y < 90) sh.setPosition(a.x, a.y - 3).setScale(.9, .7);
-    let was = !!o.opened; if (was) a.setFrame("chest-4");
-    const U = () => { if (!o.scene || !a.active) { S.events.off("update", U); return } if (o.opened && !was) { was = !0; a.play("tp-chest-open") } };
-    S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
-  }
-}
-{
-  const BW = _l.prototype.buildWallVisuals;
-  _l.prototype.buildWallVisuals = function () {
-    if (this.level?.theme?.id === "templo") { try { if (__tpBake(this)) return } catch (e) { console.warn("[templo]", e) } }
-    return BW.apply(this, arguments);
-  };
-  const P0 = bo.prototype.preload;
-  bo.prototype.preload = function () {
-    const r = P0.apply(this, arguments);
-    try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("tpd-atlas") || L.image("tpd-atlas", "assets/pixel-art/temple/tpd-atlas.png"); L.json("tpd-atlas", "assets/pixel-art/temple/tpd-atlas.json");
-      for (const k of ["column-broken", "column-intact", "sarcophagus-effigy", "coffin-skeleton", "urns", "winged-idol", "banner"]) this.textures.exists("ptp-" + k) || L.image("ptp-" + k, "assets/pixel-art/props-temple/temple-" + k + ".png");
-      L.setPath(op) } catch (e) {}
-    return r;
-  };
-  // vencido o Tengu, a Guardiã traz o herói de volta
-  const HS = __hubSetup;
-  __hubSetup = function (S) {
-    const r = HS.apply(this, arguments);
-    try {
-      if (S.levelId !== "templo") return r;
-      const on = (b) => {
-        if (b?.typeKey !== "RIVER_TENGU") return;
-        S.time.delayedCall(2600, () => S.scene.isActive() && __dlg(S, [{ who: "guardia", expr: "smile", name: __GN, text: "O templo está em silêncio outra vez. Venha, vou te trazer de volta." }], () => __goLevel(S, "forest", { hubReturn: !0, fromLevel: "templo" })));
-      };
-      S.game.events.on("boss:defeated", on); S.events.once("shutdown", () => S.game.events.off("boss:defeated", on));
-    } catch (e) {}
-    return r;
-  };
-}
-/* ─── acabamento orgânico: pedras irregulares, sujeira, musgo, cantos escuros, teias, ossos e poças ───
-   Tudo desenhado na resolução da arte (1 px = 2 px do jogo), por cima dos ladrilhos do pack. */
-function __tpGrime(o) {
-  const { g, C, R, F, SP, fc, rooms, keep } = o;
-  const PW = C * 16, PH = R * 16, N = PW * PH;
-  let sd = 77031; const rnd = () => (sd = sd * 1664525 + 1013904223 >>> 0) / 4294967296;
-  const h2 = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967296 };
-  const vn = (x, y, s) => { const X = x / s, Y = y / s, xi = Math.floor(X), yi = Math.floor(Y), xf = X - xi, yf = Y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); const a = h2(xi, yi), b = h2(xi + 1, yi), c = h2(xi, yi + 1), d = h2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v };
-  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const by = (x, y) => (BY[(y & 3) * 4 + (x & 3)] + .5) / 16;
-  // tipo de cada pixel: 1 piso, 2 parede de frente, 0 vazio/água
-  const kind = new Uint8Array(N);
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const sp = SP(c, r), k = (F(c, r) && sp !== "water") || sp === "plat" ? 1 : fc(c, r) ? 2 : 0;
-    if (!k) continue;
-    for (let y = 0; y < 16; y++) kind.fill(k, (r * 16 + y) * PW + c * 16, (r * 16 + y) * PW + c * 16 + 16);
-  }
-  // distância (px) de cada piso até a parede/vazio mais próximo: chanfro em duas passadas
-  const D = new Float32Array(N); for (let i = 0; i < N; i++) D[i] = kind[i] === 1 ? 999 : 0;
-  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const i = y * PW + x; if (!D[i]) continue; let m = D[i]; if (x) m = Math.min(m, D[i - 1] + 1); if (y) { m = Math.min(m, D[i - PW] + 1); if (x) m = Math.min(m, D[i - PW - 1] + 1.41); if (x < PW - 1) m = Math.min(m, D[i - PW + 1] + 1.41) } D[i] = m }
-  for (let y = PH - 1; y >= 0; y--) for (let x = PW - 1; x >= 0; x--) { const i = y * PW + x; if (!D[i]) continue; let m = D[i]; if (x < PW - 1) m = Math.min(m, D[i + 1] + 1); if (y < PH - 1) { m = Math.min(m, D[i + PW] + 1); if (x < PW - 1) m = Math.min(m, D[i + PW + 1] + 1.41); if (x) m = Math.min(m, D[i + PW - 1] + 1.41) } D[i] = m }
-  // perto d'água (para o musgo e a umidade)
-  const wet = new Uint8Array(C * R);
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (SP(c, r) === "water") for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const x = c + dx, y = r + dy; if (x >= 0 && y >= 0 && x < C && y < R) wet[y * C + x] = 1 }
-  const mul = new Uint8ClampedArray(N * 4), ov = new Uint8ClampedArray(N * 4);
-  const put = (A, i, r, g_, b, a) => { A[i * 4] = r; A[i * 4 + 1] = g_; A[i * 4 + 2] = b; A[i * 4 + 3] = a };
-  const CELL = 13;
-  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-    const i = y * PW + x, k = kind[i];
-    if (!k) { put(mul, i, 255, 255, 255, 255); continue }
-    if (k === 1) {
-      // lajes irregulares (Voronoi): junta mais escura e tom próprio de cada pedra
-      const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL); let d1 = 1e9, d2 = 1e9, s1 = 0;
-      for (let j = -1; j <= 1; j++) for (let q = -1; q <= 1; q++) { const cx = gx + q, cy = gy + j, px = (cx + .15 + h2(cx, cy) * .7) * CELL, py = (cy + .15 + h2(cy + 91, cx - 37) * .7) * CELL, d = Math.hypot(x - px, y - py); if (d < d1) { d2 = d1; d1 = d; s1 = h2(cx * 7 + 3, cy * 5 - 11) } else if (d < d2) d2 = d }
-      let v = .975 + s1 * .03;
-      const seam = d2 - d1;
-      if (seam < 1.1) v *= .965;
-      const n = vn(x, y, 36) * .6 + vn(x + 311, y - 97, 10) * .4;
-      v *= .94 + n * .08;
-      const d = D[i]; if (d < 28) v *= 1 - .1 * Math.pow(1 - d / 28, 1.6);
-      v = Math.round(Math.min(1, v) * 28) / 28;
-      put(mul, i, v * 246 | 0, v * 250 | 0, v * 255 | 0, 255);
-      // sujeira, umidade e musgo (por cima, com borda pontilhada)
-      const cw = wet[(y >> 4) * C + (x >> 4)];
-      const m = vn(x + 500, y + 40, 24) * .7 + vn(x - 80, y + 700, 7) * .3, mt = (cw ? .74 : d < 16 ? .8 : .95) - by(x, y) * .07;
-      if (m > mt) { const t = m - mt; put(ov, i, t > .1 ? 74 : t > .05 ? 64 : 54, t > .1 ? 112 : t > .05 ? 98 : 84, t > .1 ? 104 : t > .05 ? 94 : 88, t > .1 ? 84 : 96) }
-      else {
-        const dd = vn(x + 900, y + 300, 44) * .75 + vn(x, y, 6) * .25;
-        if (dd > .68 - by(x, y) * .06) put(ov, i, 64, 60, 74, 20);
-        else if (h2(x * 3 + 1, y * 5 + 7) < .006) { const lt = h2(x, y + 1) < .5; put(ov, i, lt ? 150 : 40, lt ? 150 : 40, lt ? 176 : 54, 150) }
-      }
-    } else {
-      // parede: escorridos verticais de umidade e base encardida
-      const s = vn(x * 1.0, y * .12, 5) * .65 + vn(x, y, 3) * .35, base = (y & 15) > 11 && kind[Math.min(N - 1, i + PW * (16 - (y & 15)))] === 1;
-      let v = .86 + s * .16; if (base) v *= .86;
-      v = Math.round(Math.min(1, v) * 24) / 24;
-      put(mul, i, v * 248 | 0, v * 250 | 0, v * 255 | 0, 255);
-      const drip = vn(x, 0, 7), top = kind[i - PW * 3] !== 2;
-      if (drip > .76 && vn(x, y, 9) > .5 && !top) put(ov, i, 50, 92, 98, 40 + (drip - .76) * 260);
-    }
-  }
-  const mk = (A) => { const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; cv.getContext("2d").putImageData(new ImageData(A, PW, PH), 0, 0); return cv };
-  const big = (cv) => { g.save(); g.imageSmoothingEnabled = !1; g.drawImage(cv, 0, 0, PW, PH, 0, 0, PW * 2, PH * 2); g.restore() };
-  g.save(); g.globalCompositeOperation = "multiply"; big(mk(mul)); g.restore();
-  big(mk(ov));
-  // detalhes desenhados à mão: teias nos cantos, ossos, crânios, cacos e poças rasas
-  const art = document.createElement("canvas"); art.width = PW; art.height = PH; const a = art.getContext("2d");
-  const P = (x, y, col, w = 1, h = 1) => { a.fillStyle = col; a.fillRect(x | 0, y | 0, w, h) };
-  const free = (x, y) => { const c = x >> 4, r = y >> 4; return kind[(y | 0) * PW + (x | 0)] === 1 && !keep.has(c + "," + r) };
-  const web = (x0, y0, sx, sz) => {
-    const col = "rgba(214,218,232,.42)";
-    for (let k = 0; k < 4; k++) { const ang = (k / 3) * Math.PI / 2; for (let t = 0; t < sz; t++) P(x0 + sx * Math.cos(ang) * t, y0 + Math.sin(ang) * t, col) }
-    for (let ring = 4; ring < sz; ring += 4) for (let t = 0; t <= 12; t++) { const ang = t / 12 * Math.PI / 2, rr = ring + Math.sin(t * 1.7) * .8; P(x0 + sx * Math.cos(ang) * rr, y0 + Math.sin(ang) * rr, "rgba(214,218,232,.3)") }
-  };
-  for (const rm of rooms) {
-    const q = rm.rect; if (!q) continue;
-    // primeira fileira de piso logo abaixo da parede de cima, nos dois cantos
-    const yTop = (q.y) * 16, xl = q.x * 16, xr = (q.x + q.w) * 16 - 1;
-    if (rnd() < .8 && kind[(yTop + 2) * PW + xl + 2] === 1) web(xl, yTop, 1, 12 + (rnd() * 8 | 0));
-    if (rnd() < .8 && kind[(yTop + 2) * PW + xr - 2] === 1) web(xr, yTop, -1, 12 + (rnd() * 8 | 0));
-    if (rm.boss) continue;
-    // ossos e crânios espalhados
-    for (let n = 0, t = 0; n < 2 + (rnd() * 3 | 0) && t < 60; t++) {
-      const x = (q.x + 1 + rnd() * (q.w - 2)) * 16 | 0, y = (q.y + 1 + rnd() * (q.h - 2)) * 16 | 0;
-      if (!free(x, y) || !free(x + 10, y + 6)) continue; n++;
-      if (rnd() < .4) { // crânio
-        P(x + 1, y, "#cfc9b8", 5, 1); P(x, y + 1, "#e4dfcf", 7, 3); P(x + 1, y + 4, "#bdb6a3", 5, 1); P(x + 2, y + 5, "#a8a08c", 3, 1);
-        P(x + 1, y + 2, "#3a3446", 2, 1); P(x + 4, y + 2, "#3a3446", 2, 1); P(x + 3, y + 3, "#5a5262"); P(x, y + 4, "rgba(20,16,30,.35)", 7, 2);
-      } else { // osso solto
-        const L = 6 + (rnd() * 4 | 0), d = rnd() < .5;
-        for (let s = 0; s < L; s++) P(x + s, y + (d ? s >> 2 : 0) + 1, "#d8d2c2");
-        P(x - 1, y, "#e8e3d4", 2, 3); P(x + L - 1, y + (d ? (L - 1) >> 2 : 0), "#e8e3d4", 2, 3);
-        for (let s = 0; s < L; s++) P(x + s, y + (d ? s >> 2 : 0) + 2, "rgba(20,16,30,.3)");
-      }
-    }
-    // cacos de pedra e lascas
-    for (let n = 0; n < 6; n++) { const x = (q.x + rnd() * q.w) * 16 | 0, y = (q.y + rnd() * q.h) * 16 | 0; if (!free(x, y)) continue; P(x, y, "#8a8aa6", 2, 1); P(x, y + 1, "#5c5c78", 2, 1); P(x + 2, y + 1, "rgba(20,16,30,.3)") }
-    // poça rasa num canto úmido de algumas salas
-    if (!1) {
-      for (let t = 0; t < 30; t++) {
-        const cx = (q.x + 1.5 + rnd() * (q.w - 3)) * 16, cy = (q.y + 1.5 + rnd() * (q.h - 3)) * 16, rx = 9 + rnd() * 9, ry = 4 + rnd() * 4;
-        let ok = !0; for (let yy = -ry; yy <= ry && ok; yy += 2) for (let xx = -rx; xx <= rx; xx += 2) if (!free(cx + xx, cy + yy)) { ok = !1; break }
-        if (!ok) continue;
-        const lob = [[0, 0, rx, ry], [rx * .55, ry * .4, rx * .5, ry * .7], [-rx * .5, -ry * .3, rx * .45, ry * .6]];
-        const inP = (x, y) => lob.some(([ox, oy, a1, b1]) => ((x - ox) / a1) ** 2 + ((y - oy) / b1) ** 2 < 1);
-        for (let yy = -ry * 2; yy <= ry * 2; yy++) for (let xx = -rx * 2; xx <= rx * 2; xx++) {
-          if (!inP(xx, yy)) continue;
-          const edge = !inP(xx, yy - 1), edgeB = !inP(xx, yy + 1);
-          P(cx + xx, cy + yy, edge ? "rgba(150,176,206,.55)" : edgeB ? "rgba(26,30,46,.35)" : "rgba(44,58,84,.42)");
-        }
-        P(cx - rx * .3, cy - 1, "rgba(200,225,245,.5)", 3, 1);
-        break;
-      }
-    }
-  }
-  big(art);
-}
 
-/* ─── templo alagado (p216.418): o vazio em volta das salas virou canal ───
-   Pinta o mapa em pixels da arte (1 = 2 do jogo) e copia ampliado. Cada quadradinho é:
-     piso · parede de cima (3 fileiras + passadiço) · barranco de tijolo embaixo de piso (2 fileiras, com arcos e bueiros)
-     · represa (passadiço + 2 fileiras) entre os canais de cima e de baixo · água, que escurece longe das salas.
-   Por sala, em extra: queda [[coluna, largura]] = cascata na parede de cima; fundo/grade [[x, y, w, h]] = piso rebaixado e
-   grade de ferro; cristal [[coluna, linha, cor]]. A represa fica em __TP_REPRESA. */
-const __TP_REPRESA = { y: 21, faixas: [[0, 26], [30, 47], [51, 61], [80, 83]], quedas: [[16, 4], [35, 4], [55, 4], [81, 2]] };
-function __tpPinta(o) {
-  const { g, src, M, C, R, F, SP, W, fc, DH, rooms, level, rnd, pick, special } = o, PW = C * 16, PH = R * 16;
-  const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; const a = cv.getContext("2d"); a.imageSmoothingEnabled = !1;
-  const WF = M.sheets.walls_floor, CR = M.sheets.decorative_cracks_floor, CK = M.sheets.decorative_cracks_walls, CRK = M.cracks || {};
-  const t = (i, c, r, x = 0, y = 0, sx = 0, sy = 0, w = 16, h = 16) => a.drawImage(src, WF[0] + i % 13 * 16 + sx, WF[1] + (i / 13 | 0) * 16 + sy, w, h, c * 16 + x, r * 16 + y, w, h);
-  const px = (x, y, w, h, k) => { a.fillStyle = k; a.fillRect(x, y, w, h) };
-  const tj = (i, c, r, ch = .22) => { const v = CRK[i]; if (v && CK && rnd() < ch) { const k = pick(v); a.drawImage(src, CK[0] + k % 8 * 16, CK[1] + (k / 8 | 0) * 16, 16, 16, c * 16, r * 16, 16, 16) } else t(i, c, r) };
-  const dentro = (c, r) => c >= 0 && r >= 0 && c < C && r < R, plat = (c, r) => SP(c, r) === "plat", poca = (c, r) => SP(c, r) === "water", chao = (c, r) => F(c, r) || plat(c, r), terra = (c, r) => chao(c, r) || poca(c, r);
-  // ── que quadradinho é o quê
-  const K = new Uint8Array(C * R), k = (c, r) => dentro(c, r) ? K[r * C + c] : 0;      // 1 parede de cima, 2 passadiço, 3 barranco (1ª), 4 barranco (2ª), 5/6 represa (faces), 9 canal
-  const vaz = (c, r) => dentro(c, r) && W(c, r) && !K[r * C + c];
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (fc(c, r)) K[r * C + c] = 1;
-  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) { if (vaz(c, r) && terra(c, r - 1)) K[r * C + c] = 3 }
-  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) { if (vaz(c, r) && k(c, r - 1) === 3) K[r * C + c] = 4 }
-  for (let r = 0; r < R - 1; r++) for (let c = 0; c < C; c++) if (vaz(c, r) && k(c, r + 1) === 1) K[r * C + c] = 2;
-  const RP = __TP_REPRESA, naRep = c => RP.faixas.some(([x, y]) => c >= x && c <= y);
-  for (let c = 0; c < C; c++) if (naRep(c)) { if (vaz(c, RP.y)) K[RP.y * C + c] = 2; for (const d of [1, 2]) if (vaz(c, RP.y + d)) K[(RP.y + d) * C + c] = 4 + d }
-  for (const v of DH) { const [c, r] = v.split(",").map(Number); K[(r - 3) * C + c] = 1; K[(r - 4) * C + c] = 2 }      // a verga da porta fica uma fileira abaixo: completa a parede até a altura das vizinhas
-  for (let i = 0; i < K.length; i++) if (!K[i] && W(i % C, i / C | 0)) K[i] = 9;
-  const agua = (c, r) => poca(c, r) || k(c, r) === 9 || !dentro(c, r), tij = (c, r) => { const q = k(c, r); return q === 1 || q >= 3 && q <= 6 };
-  // distância (em quadradinhos) até a construção mais perto: o canal some no escuro
-  const D = new Float32Array(C * R).fill(99); for (let i = 0; i < D.length; i++) if (K[i] !== 9) D[i] = 0;
-  for (let n = 0; n < 2; n++) { for (let i = 0; i < D.length; i++) { const c = i % C; if (c) D[i] = Math.min(D[i], D[i - 1] + 1); if (i >= C) { D[i] = Math.min(D[i], D[i - C] + 1); c && (D[i] = Math.min(D[i], D[i - C - 1] + 1.4)); c < C - 1 && (D[i] = Math.min(D[i], D[i - C + 1] + 1.4)) } }
-    for (let i = D.length - 1; i >= 0; i--) { const c = i % C; if (c < C - 1) D[i] = Math.min(D[i], D[i + 1] + 1); if (i < D.length - C) { D[i] = Math.min(D[i], D[i + C] + 1); c < C - 1 && (D[i] = Math.min(D[i], D[i + C + 1] + 1.4)); c && (D[i] = Math.min(D[i], D[i + C - 1] + 1.4)) } } }
-  const AG = "rgb(39,92,134)", AF = "rgb(33,79,120)", AC = "rgb(52,112,156)", LN = "rgb(92,204,224)", LN2 = "rgb(58,140,182)", NO = "rgb(29,28,43)";
-  px(0, 0, PW, PH, AG);
-  // ── água: remansos mais fundos e riscos claros
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (!agua(c, r)) continue; const X = c * 16, Y = r * 16;
-    if (rnd() < .5) { const w = 7 + (rnd() * 12 | 0), y = Y + (rnd() * 14 | 0), x = X + (rnd() * 8 | 0); px(x, y, w, 1, AF); px(x + 2, y + 1, w - 5, 1, AF) }
-    if (rnd() < .2) { const w = 4 + (rnd() * 9 | 0), y = Y + (rnd() * 14 | 0), x = X + (rnd() * 8 | 0); px(x, y, w, 1, AC); px(x + 3, y + 1, Math.max(2, w - 5), 1, AC) } }
-  // ── tijolo: parede de cima, barrancos e represa
-  const quedas = [], naQ = (c, r) => quedas.some(q => c >= q.c && c < q.c + q.w && r >= q.r0 && r <= q.r1);
-  for (const rm of rooms) for (const [c, w] of rm.queda || []) quedas.push(k(c, rm.rect.y - 5) === 9 && k(c + w - 1, rm.rect.y - 5) === 9 ? { c, w, r0: rm.rect.y - 4, r1: rm.rect.y - 1, sala: 1 } : { c, w: 2, r0: rm.rect.y - 1, r1: rm.rect.y - 1, tunel: 1 });
-  for (const [c, w] of RP.quedas) { let ok = !0; for (let x = c; x < c + w; x++) if (k(x, RP.y - 1) !== 9 || k(x, RP.y) !== 2) ok = !1; ok ? quedas.push({ c, w, r0: RP.y, r1: RP.y + 2 }) : console.warn("[templo] cascata sem água acima", c) }
-  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) if (k(c, r) === 3 && poca(c, r - 1) && !poca(c - 1, r - 1)) { let w = 1; while (poca(c + w, r - 1)) w++; quedas.push({ c, w, r0: r, r1: r + 1, borda: 1 }) }
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const q = k(c, r); if (!tij(c, r)) continue; const l = !tij(c - 1, r) && k(c - 1, r) !== 2, d = !tij(c + 1, r) && k(c + 1, r) !== 2; if (chao(c - 1, r) || chao(c + 1, r)) { t(79, c, r); agua(c, r + 1) && px(c * 16, r * 16 + 11, 16, 5, AG) }
-    const pe = !tij(c, r + 1), b = pe ? 52 : 39;
-    if (q === 1 && F(c - 1, r) && F(c + 1, r)) { t(79, c, r); t(k(c, r - 1) === 1 || !F(c, r - 1) && W(c, r - 1) ? 184 : 158, c, r); if (F(c, r - 1)) t(158, c, r); continue }
-    tj(b + (l && d ? 1 : l ? 0 : d ? 2 : 1), c, r) }
-  // pilares de 2x2 e colunas dentro das salas: par de colunas do pacote sobre o piso
-  for (const rm of rooms) for (const w of rm.walls || []) { if (w.water || w.plat || w.doorHead) continue;
-    for (let y = 0; y < w.h; y++) for (let x = 0; x < w.w; x++) { const c = w.x + x, r = w.y + y; t(79, c, r); if (w.w === 1) t(y === 0 ? 158 : y === w.h - 1 ? 197 : 184, c, r); else t((y === 0 ? 161 : y === w.h - 1 ? 187 : 174) + Math.min(x, 1), c, r) }
-    if (w.w === 1 && w.h >= 2) { const r = w.y + w.h - 1; t(79, w.x, r); t(184, w.x, r); for (let y = 0; y < w.h; y++) { t(79, w.x, w.y + y); t(171, w.x, w.y + y) } t(158, w.x, w.y - 1); t(184, w.x, r); px(w.x * 16 + 3, r * 16 + 14, 10, 2, "rgba(20,16,34,.6)") } }
-  // verga das portas laterais
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (DH.has(c + "," + r)) { const X = c * 16, Y = r * 16; for (const d of [3, 2, 1, 0]) if (k(c, r - d) === 1) { t(d ? 40 : 53, c, r - d); px(X, Y - d * 16, 1, 16, NO); px(X + 15, Y - d * 16, 1, 16, NO) }
-    px(X + 2, Y + 12, 12, 4, "rgb(24,22,36)"); for (const [x, y] of [[2, 9], [5, 7], [8, 7], [11, 7]]) { px(X + x, Y + y, 3, 12 - y, "rgb(96,94,124)"); px(X + x, Y + y, 3, 1, "rgb(150,150,186)"); px(X + x + 2, Y + y, 1, 12 - y, NO) } }
-  // ── passadiço: faixa de piso com borda clara dos dois lados
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (k(c, r) !== 2) continue; const viz = (x) => k(x, r) === 2 || chao(x, r) || tij(x, r), l = !viz(c - 1), d = !viz(c + 1);
-    const cima = l ? 65 : d ? 67 : 66, baixo = l ? 91 : d ? 93 : 92; t(cima, c, r, 0, 0, 0, 0, 16, 8); t(baixo, c, r, 0, 8, 0, 8, 16, 8) }
-  // ── piso com as bordas e cantos do pacote
-  const FRC = (() => { const n = (x, y) => Array.from({ length: y - x + 1 }, (_, i) => x + i); return { 65: [...n(24, 27), ...n(32, 35)], 66: n(0, 3), 67: [...n(28, 31), ...n(36, 39)], 78: n(8, 11), 80: n(12, 15) } })();
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    if (!chao(c, r)) continue; const p = plat(c, r), ab = (x, y) => p ? !plat(x, y) : agua(x, y) || k(x, y) >= 3 && k(x, y) <= 6;
-    const u = ab(c, r - 1), b = ab(c, r + 1), l = ab(c - 1, r), d = ab(c + 1, r); let i = 79;
-    if (u && l) i = 65; else if (u && d) i = 67; else if (b && l) i = 91; else if (b && d) i = 93; else if (u) i = 66; else if (b) i = 92; else if (l) i = 78; else if (d) i = 80;
-    else if (ab(c + 1, r + 1)) i = 68; else if (ab(c - 1, r + 1)) i = 70; else if (ab(c + 1, r - 1)) i = 94; else if (ab(c - 1, r - 1)) i = 96;
-    const v = FRC[i]; if (v && CR && rnd() < .2) { const q = pick(v); a.drawImage(src, CR[0] + q % 8 * 16, CR[1] + (q / 8 | 0) * 16, 16, 16, c * 16, r * 16, 16, 16) } else t(i, c, r);
-    // faixas finas (largura 1): completa a borda do outro lado
-    if (l && d) t(u ? 67 : b ? 93 : 80, c, r, 8, 0, 8, 0, 8, 16); if (u && b) t(l ? 91 : d ? 93 : 92, c, r, 0, 8, 0, 8, 16, 8);
-    if (i === 79 && rnd() < .07) t(pick([284, 285, 297, 298]), c, r) }
-  // piso rebaixado: painel escuro de cantos redondos
-  for (const rm of rooms) for (const [x, y, w, h] of rm.fundo || []) for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) { if (!F(c, r)) continue; const L = c === x || !F(c - 1, r), Q = c === x + w - 1 || !F(c + 1, r), U = r === y || !F(c, r - 1), B = r === y + h - 1 || !F(c, r + 1); t(79, c, r); t((U ? 117 : B ? 143 : 130) + (L ? 0 : Q ? 2 : 1), c, r); if (!L && !Q && !U && !B && rnd() < .16) t(pick([273, 274, 286, 287]), c, r) }
-  // ── água encostada: beirada de tijolo embaixo do piso, sombra e linha d'água
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (!agua(c, r)) continue; const X = c * 16, Y = r * 16, n = !agua(c, r - 1), s = !agua(c, r + 1), w = !agua(c - 1, r), e = !agua(c + 1, r); let y0 = 0;
-    if (n) { if (chao(c, r - 1)) { const L = !chao(c - 1, r - 1), Q = !chao(c + 1, r - 1); t(104 + (L ? 0 : Q ? 2 : 1), c, r, 0, 0, 0, 3, 16, 10); y0 = 10 } px(X, Y + y0, 16, 1, LN); px(X, Y + y0 + 1, 16, 2, AF); px(X, Y + y0 + 3, 16, 1, LN2); if (y0 < 8) { px(X, Y + 5, 16, 3, AF); rnd() < .5 && px(X + (rnd() * 8 | 0), Y + 7, 7, 1, LN2) } }
-    if (w) px(X, Y + y0, 1, 16 - y0, LN), px(X + 1, Y + y0, 1, 16 - y0, LN2); if (e) px(X + 15, Y + y0, 1, 16 - y0, LN), px(X + 14, Y + y0, 1, 16 - y0, LN2); if (s) px(X, Y + 15, 16, 1, LN2);
-    if (!n && !w && !agua(c - 1, r - 1)) px(X, Y, 2, 1, LN); if (!n && !e && !agua(c + 1, r - 1)) px(X + 14, Y, 2, 1, LN) }
-  // ── arcos por onde o canal passa embaixo das passarelas, bueiros e correntes
-  const oc = new Set(), livre = (c, r) => !naQ(c, r) && !oc.has(c + "," + r), fios = [], niches = [];
-  const portas = new Set((level.doors || []).flatMap(d => [0, 1, 2, 3].flatMap(i => [-1, 0, 1].map(x => (d.col + x) + "," + (d.row - i)))));
-  const corr = (level.corridors || []).filter(q => q.w > q.h);
-  const arco = (c, r, i) => { for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { px((c + x) * 16, (r + y) * 16, 16, 16, "rgb(17,20,34)"); oc.add((c + x) + "," + (r + y)) } if (i === 250) { px(c * 16 + 6, (r + 1) * 16 + 6, 20, 10, AF); px(c * 16 + 6, (r + 1) * 16 + 6, 20, 1, LN2); px(c * 16 + 10, (r + 1) * 16 + 10, 9, 1, AC) } for (const [x, y, d] of [[0, 0, 0], [1, 0, 1], [0, 1, 13], [1, 1, 14]]) t(i + d, c + x, r + y) };
-  for (const q of corr) { const r = q.y + q.h; for (let c = q.x + 1; c + 1 < q.x + q.w; c += 3) if (k(c, r) === 3 && k(c + 1, r) === 3 && k(c, r + 1) === 4 && k(c + 1, r + 1) === 4 && livre(c, r) && livre(c + 1, r)) arco(c, r, 250) }
-  const corrente = (x, y, n) => { for (let i = 0; i < n; i++) { px(x, y + i * 3, 2, 2, "rgb(120,124,168)"); px(x, y + i * 3 + 2, 1, 1, "rgb(66,66,98)"); px(x + 1, y + i * 3 + 1, 1, 1, "rgb(66,66,98)") } px(x - 1, y - 1, 4, 1, NO) };
-  const varal = (x0, x1, y, f) => { for (let x = x0; x <= x1; x += 2) { const u = (x - x0) / (x1 - x0), Y = Math.round(y + f * 4 * u * (1 - u)), par = (x - x0) / 2 & 1; px(x, Y, 2, 2, par ? "rgb(126,130,174)" : "rgb(82,84,120)"); px(x, Y + 2, 2, 1, "rgba(16,14,28,.55)") } for (const x of [x0, x1]) { px(x - 1, y - 2, 4, 4, NO); px(x, y - 1, 2, 2, "rgb(168,172,210)") } };
-  // enfeites por trecho de parede: vela no nicho, arco com grade, bueiro, correntes
-  for (let r = 1; r < R; r++) { let ini = -1; for (let c = 0; c <= C; c++) { const q = k(c, r), ok = c < C && (q === 1 && fc(c, r) === 1 && k(c, r - 1) === 1 || q === 4 && k(c, r - 1) === 3 || q === 6) && !naQ(c, r) && !portas.has(c + "," + r) && !oc.has(c + "," + r);
-    if (ok) { ini < 0 && (ini = c); continue } if (ini >= 0 && c - ini >= 3) { const alta = k(ini + 1, r) === 1, n = c - ini; let x = ini + (n % 4 >> 1), v = 0;
-      for (; x + 1 < c; x += 2 + (rnd() < .45 ? 1 : 0)) { const s = rnd(), X = x * 16, Y = r * 16; v++;
-        if (alta && (v % 3 === 1) && x + 1 < c) { for (const [a1, b1, d] of [[0, -1, 0], [1, -1, 1], [0, 0, 13], [1, 0, 14]]) t(282 + d, x + a1, r + b1); niches.push([(x + 1) * dt, r * dt + dt - 6]) }
-        else if (s < .3) arco(x, r - 1, alta ? 278 : 278);
-        else if (s < .52 && !alta) { px(X + 9, Y - 11, 14, 11, NO); px(X + 10, Y - 12, 12, 1, "rgb(120,118,154)"); px(X + 8, Y - 10, 1, 9, "rgb(120,118,154)"); px(X + 23, Y - 10, 1, 9, "rgb(120,118,154)"); px(X + 11, Y - 9, 10, 9, "rgb(17,20,34)"); fios.push([X + 12, Y - 4, 8, 20]) }
-        else if (s < .78 && n >= 4) varal(X + 3, X + 27, Y - 10 + (rnd() * 4 | 0), 7 + (rnd() * 4 | 0)), corrente(X + 15, Y - 9, 5 + (rnd() * 3 | 0));
-        else corrente(X + 6, Y - 13, 5 + (rnd() * 5 | 0)), corrente(X + 13, Y - 13, 3 + (rnd() * 4 | 0)) } } ini = -1 } }
-  // ── grades de ferro no piso, com água lá embaixo
-  for (const rm of rooms) for (const [x, y, w, h] of rm.grade || []) { let ok = !0; for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) F(c, r) || (ok = !1); if (!ok) { console.warn("[templo] grade fora do piso", rm.id, x, y); continue }
-    const X = x * 16, Y = y * 16, L = w * 16, H = h * 16; px(X, Y, L, H, "rgb(98,108,134)"); px(X + 1, Y + 1, L - 2, H - 2, NO); px(X + 2, Y + 2, L - 4, H - 4, "rgb(20,30,50)");
-    for (let i = 0; i < w * h * 2; i++) px(X + 3 + (rnd() * (L - 12) | 0), Y + H * .3 + (rnd() * H * .6 | 0), 4 + (rnd() * 6 | 0), 1, rnd() < .4 ? LN2 : "rgb(36,80,118)");
-    for (let i = 4; i < L - 2; i += 4) { px(X + i, Y + 2, 2, H - 4, "rgb(66,76,122)"); px(X + i, Y + 2, 1, H - 4, "rgb(98,112,166)") } for (let i = 4; i < H - 2; i += 4) { px(X + 2, Y + i, L - 4, 2, "rgb(58,66,108)"); px(X + 2, Y + i, L - 4, 1, "rgb(98,112,166)") } }
-  // ── cristais
-  const COR = [["#dff8ff", "#8fdcf0", "#4aa6cc", "#2c6894"], ["#ffffff", "#dfe4f2", "#a7aec8", "#6c7090"], ["#c4d8ff", "#7e9cec", "#4c62b8", "#303c7c"]], luzes = [];
-  const caco = (x, y, h, w, inc, q) => { for (let i = 0; i < h; i++) { const u = i / h, l = Math.max(1, Math.round(w * Math.min(1, (1 - u) * 2.1))), X = Math.round(x + inc * i - l / 2), Y = y - i; px(X - 1, Y, l + 2, 1, NO); px(X, Y, l, 1, q[1]); px(X, Y, Math.max(1, l >> 1), 1, u > .72 ? q[0] : q[1]); l > 1 && px(X + l - (l >> 1), Y, l >> 1, 1, q[2]); l > 3 && px(X + l - 1, Y, 1, 1, q[3]) } px(Math.round(x + inc * h) - 1, y - h, 2, 1, NO) };
-  const cristal = (c, r, n, gde = 1) => { const x = c * 16 + 8, y = r * 16 + 14, q = COR[n]; px(x - 8, y, 16, 1, "rgba(20,16,34,.5)"); px(x - 6, y + 1, 12, 1, "rgba(20,16,34,.35)"); const v = rnd(), e = v < .5 ? 1 : -1; gde *= .95 + rnd() * .4; caco(x - 4 * e, y, 8 * gde | 0, 3, -.5 * e, q); v > .3 && caco(x + 6 * e, y + 1, 6 * gde | 0, 3, .5 * e, q); caco(x + 3 * e, y, 11 * gde | 0, 4, .3 * e, q); caco(x - e, y + 1, 15 * gde | 0, 6, -.08 * e, q); luzes.push([x, y - 6, n]) };
-  for (const rm of rooms) for (const [c, r, n] of rm.cristal || []) F(c, r) && cristal(c, r, n);
-  // nos canais: pedras com cristal e braseiros nos passadiços
-  const fogos = [], usado = []; for (let r = 2; r < R - 2; r++) for (let c = 2; c < C - 2; c++) { const longe = d => !usado.some(([x, y]) => Math.hypot(x - c, y - r) < d);
-    if (k(c, r) === 9 && k(c, r - 1) !== 9 && k(c + 1, r) === 9 && !quedas.some(q => c >= q.c - 1 && c <= q.c + q.w && Math.abs(r - q.r1) < 3) && !fios.some(f => Math.abs((f[0] >> 4) - c) < 2 && Math.abs((f[1] >> 4) - r) < 3) && rnd() < .12 && longe(6)) { usado.push([c, r]); const X = c * 16, Y = r * 16; px(X + 1, Y + 12, 15, 5, "rgb(44,44,66)"); px(X + 2, Y + 11, 13, 2, "rgb(94,94,126)"); px(X, Y + 17, 17, 1, LN); cristal(c, r, rnd() * 3 | 0, 1.15) }
-    if (k(c, r) === 2 && k(c - 1, r) === 2 && k(c + 1, r) === 2 && !quedas.some(q => c >= q.c - 1 && c <= q.c + q.w && r > q.r0 - 2 && r < q.r1 + 3)) { const lado = quedas.some(q => (c === q.c - 2 || c === q.c + q.w + 1) && r === q.r0); if (lado || rnd() < .05 && longe(7)) { usado.push([c, r]); fogos.push([c * dt + 16, r * dt + 26]) } } }
-  // ── leito das cascatas (a água que cai é viva: __tpVivo)
-  for (const q of quedas) if (q.tunel) { arco(q.c, q.r0 - 1, 250); px(q.c * 16 + 6, q.r0 * 16 + 1, 20, 15, "rgb(40,100,142)"); for (const [x, d] of [[0, 13], [1, 14]]) t(250 + d, q.c + x, q.r0) }
-  for (const q of quedas) { if (q.tunel) continue; const X = q.c * 16, L = q.w * 16, y0 = q.r0 * 16 + (q.borda ? 0 : 5), y1 = (q.r1 + 1) * 16; px(X, y0, L, y1 - y0, "rgb(40,100,142)"); if (!q.borda) { px(X, q.r0 * 16, L, 5, AG); px(X - 2, q.r0 * 16, 2, 16, "rgb(120,118,154)"); px(X + L, q.r0 * 16, 2, 16, "rgb(120,118,154)") } else { px(X, q.r0 * 16 - 1, L, 2, AG) } px(X - 1, y0, 1, y1 - y0, NO); px(X + L, y0, 1, y1 - y0, NO) }
-  // ── o canal escurece longe das salas (degraus pontilhados)
-  { const I = a.getImageData(0, 0, PW, PH), d = I.data, BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], v = (c, r) => D[Math.min(R - 1, Math.max(0, r)) * C + Math.min(C - 1, Math.max(0, c))];
-    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const c = x >> 4, r = y >> 4; const K0 = K[r * C + c]; if (K0 !== 9 && (K0 < 2 || x > 48 && x < PW - 48)) continue; const fx = (x - 8) / 16, fy = (y - 8) / 16, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, w = fy - y0, q = (v(x0, y0) * (1 - u) + v(x0 + 1, y0) * u) * (1 - w) + (v(x0, y0 + 1) * (1 - u) + v(x0 + 1, y0 + 1) * u) * w, bd = Math.min(x, y, PW - 1 - x, PH - 1 - y) / 16;
-      let e = Math.max((q - 3.4) / 4.4, 1 - bd / 3); if (e <= 0) continue; e = Math.min(1, Math.floor(e * 9 + BY[(y & 3) * 4 + (x & 3)] / 16) / 9); const i = (y * PW + x) * 4; d[i] += (20 - d[i]) * e; d[i + 1] += (20 - d[i + 1]) * e; d[i + 2] += (33 - d[i + 2]) * e }
-    a.putImageData(I, 0, 0) }
-  // sombra ao pé das paredes de cima
-  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) if (F(c, r) && k(c, r - 1) === 1) { px(c * 16, r * 16, 16, 2, "rgba(22,18,40,.42)"); px(c * 16, r * 16 + 2, 16, 2, "rgba(22,18,40,.26)"); px(c * 16, r * 16 + 4, 16, 2, "rgba(22,18,40,.12)") }
-  g.drawImage(cv, 0, 0, PW, PH, 0, 0, PW * 2, PH * 2);
-  // máscara da água para os reflexos (cenario-vivo.js), em meia resolução
-  const mask = document.createElement("canvas"); mask.width = PW; mask.height = PH; const m = mask.getContext("2d"); m.fillStyle = "#fff";
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (agua(c, r) && D[r * C + c] < 6) { const n = chao(c, r - 1) ? 11 : 1; m.fillRect(c * 16 + (agua(c - 1, r) ? 0 : 1), r * 16 + (agua(c, r - 1) ? 0 : n), 16 - (agua(c - 1, r) ? 0 : 1) - (agua(c + 1, r) ? 0 : 1), 16 - (agua(c, r - 1) ? 0 : n)) }
-  const mar = []; for (let r = 1; r < R - 1; r++) for (let c = 1; c < C - 1; c++) if (k(c, r) === 9 && D[r * C + c] < 4) mar.push([c, r]);
-  // lâminas: retângulos de água para a ondulação viva (a fileira encostada em piso ou parede começa mais embaixo)
-  const lamina = [], viva = (c, r) => dentro(c, r) && agua(c, r) && D[r * C + c] < 4.6, topo = (c, r) => agua(c, r - 1) ? 0 : chao(c, r - 1) ? 12 : 4, feito = new Set();
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (!viva(c, r) || feito.has(r * C + c)) continue; const tp = topo(c, r), ok = (x, y) => viva(x, y) && !feito.has(y * C + x) && topo(x, y) === (y === r ? tp : 0); let w = 1, h = 1; while (ok(c + w, r)) w++;
-    for (; r + h < R; h++) { let t1 = !0; for (let x = c; x < c + w && t1; x++) t1 = ok(x, r + h); if (!t1) break } for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) feito.add(y * C + x);
-    const e = agua(c - 1, r) ? 0 : 2, d = agua(c + w, r) ? 0 : 2; lamina.push([c * 16 + e, r * 16 + tp, w * 16 - e - d, h * 16 - tp - (agua(c, r + h) ? 0 : 1)]) }
-  return { lamina, niches, quedas, fios, luzes, fogos, mask, mar, tijolo: (c, r) => tij(c, r) ? 1 : 0, escuro: () => !1 };
-}
-/* parte viva: cascatas correndo, espuma, névoa fria, brilho dos cristais e braseiros dos passadiços */
-function __tpVivo(S, pt) {
-  const X = S.textures, mk = (key, w, h, f) => { if (X.exists(key)) return; const c = X.createCanvas(key, w, h); f(c.getContext()); c.refresh() };
-  mk("tpw-queda", 32, 64, (x) => { x.fillStyle = "rgb(46,118,150)"; x.fillRect(0, 0, 32, 64); let s = 5; const n = () => (s = s * 16807 % 2147483647) / 2147483647;
-    for (let i = 0; i < 74; i++) { const c = n(), X0 = n() * 32 | 0, Y = n() * 64 | 0, H = 6 + (n() * 18 | 0); x.fillStyle = c < .34 ? "rgb(36,94,126)" : c < .74 ? "rgb(66,150,176)" : c < .94 ? "rgb(104,196,210)" : "rgb(200,242,246)"; for (const d of [0, -64]) x.fillRect(X0, Y + d, 1, H) } });
-  for (let f = 0; f < 4; f++) mk("tpw-esp" + f, 16, 9, (x) => { let s = 11 + f * 977; const n = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 16; i++) { const h = 1 + (n() * 3 | 0), q = n(); x.fillStyle = q < .4 ? "rgb(236,252,255)" : q < .75 ? "rgb(150,228,240)" : "rgb(92,190,214)"; x.fillRect(i, 3 - h + (n() * 3 | 0), 1, h + 1) } for (let i = 0; i < 5; i++) { x.fillStyle = i & 1 ? "rgba(150,228,240,.8)" : "rgba(92,190,214,.8)"; x.fillRect(n() * 13 | 0, 5 + (n() * 4 | 0), 3, 1) } });
-  S.anims.exists("tpw-esp") || S.anims.create({ key: "tpw-esp", frames: [0, 1, 2, 3].map((f) => ({ key: "tpw-esp" + f })), frameRate: 9, repeat: -1 });
-  // ondulação: 8 quadros de riscos que abrem e fecham, ladrilhados; vale em todas as qualidades
-  for (let f = 0; f < 8; f++) mk("tpw-onda" + f, 96, 64, (x) => { let s = 29; const n = () => (s = s * 16807 % 2147483647) / 2147483647, risco = (X, Y, L, k) => { x.fillStyle = k; for (const d of [0, -96]) x.fillRect(X + d, Y & 63, L, 1) };
-    for (let i = 0; i < 40; i++) { const X = n() * 96 | 0, Y = n() * 64 | 0, L0 = 5 + (n() * 13 | 0), fa = n() * 8, tom = n(), u = Math.sin((f + fa) / 8 * Math.PI * 2) * .5 + .5, L = Math.round(L0 * u); if (L < 2) continue; const a = X + (L0 - L >> 1);
-      if (tom < .42) { risco(a, Y, L, "rgba(24,62,100,.75)"); risco(a + 2, Y + 1, Math.max(1, L - 4), "rgba(24,62,100,.55)") } else { risco(a, Y, L, "rgba(84,168,204,.8)"); L > 6 && risco(a + 2, Y - 1, L - 5, "rgba(84,168,204,.45)"); tom > .8 && L > 4 && risco(a + (L >> 1) - 1, Y, 3, "rgba(196,240,250,.95)") } } });
-  const ondas = pt.lamina.map(([x, y, w, h]) => { const o = S.add.tileSprite(x * 2, y * 2, w * 2, h * 2, "tpw-onda0").setOrigin(0).setTileScale(2).setDepth(.951); o.__x0 = x; o.tilePositionY = y; o.tilePositionX = x; return o }); let oF = 0, oT = 0;
-  const T = [], q2 = (window.__gfxQ?.() ?? 2) >= 2;
-  const cai = (x, y, w, h, vel) => { const o = S.add.tileSprite(x * 2, y * 2, w * 2, h * 2, "tpw-queda").setOrigin(0).setTileScale(2).setDepth(.956); o.tilePositionX = x % 32; o.__v0 = vel; T.push(o);
-    for (let i = 0; i < w; i += 16) { const L = Math.min(16, w - i), e = S.add.sprite((x + i) * 2, (y + h - 4) * 2, "tpw-esp0").setOrigin(0).setScale(L / 16 * 2, 2).setDepth(.957).play("tpw-esp"); e.anims.setProgress(Math.random()) } return o };
-  for (const q of pt.quedas) { const tn = q.tunel ? 6 : 0, x = q.c * 16 + tn, w = q.w * 16 - tn * 2, y0 = q.r0 * 16 + (q.borda || q.tunel ? 1 : 5), y1 = (q.r1 + 1) * 16 + 2; cai(x, y0, w, y1 - y0, 44);
-    S.add.rectangle(x * 2, y0 * 2, w * 2, 2, 0xc8f4fc, .75).setOrigin(0).setDepth(.957);
-    if (q2 && X.exists("light")) { const n = S.add.image((x + w / 2) * 2, y1 * 2, "light").setTint(0x86d4ea).setBlendMode(j.BlendModes.ADD).setDepth(.958).setAlpha(.16).setDisplaySize(w * 3.4, 90); S.tweens.add({ targets: n, alpha: .08, duration: 1700 + Math.random() * 900, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }) } }
-  for (const [x, y, w, h] of pt.fios) cai(x, y, w, h, 38);
-  const u = (t, d) => { const v = S.cameras.main.worldView; for (const o of T) if (o.x < v.right && o.x + o.displayWidth > v.x && o.y < v.bottom && o.y + o.displayHeight > v.y) o.tilePositionY -= o.__v0 * Math.min(50, d) / 1e3;
-    oT += d; const novo = oT > 140; novo && (oT = 0, oF = (oF + 1) & 7); const der = Math.floor(t / 260);      // deriva de 1 pixel da arte por vez, igual em todas as lâminas
-    for (const o of ondas) { if (o.x >= v.right || o.x + o.displayWidth <= v.x || o.y >= v.bottom || o.y + o.displayHeight <= v.y) continue; const k = "tpw-onda" + oF; o.texture.key !== k && o.setTexture(k); o.tilePositionX = o.__x0 - der } };
-  S.events.on("update", u); S.events.once("shutdown", () => S.events.off("update", u));
-  const TC = [0x7ad4f0, 0xc8d0f0, 0x7c98f0]; for (const [x, y, n] of pt.luzes) { const l = S.add.image(x * 2, y * 2, "light").setTint(TC[n]).setBlendMode(j.BlendModes.ADD).setDepth(.96).setAlpha(.26).setScale(.13); S.tweens.add({ targets: l, alpha: .12, duration: 1500 + Math.random() * 1400, yoyo: !0, repeat: -1 }) }
-  // reflexos do pacote também nos canais de fora
-  const AN = S.anims, TX = X.get("tpd-atlas"), M = S.cache.json.get("tpd-atlas"), WD = M?.wdet; if (WD) { const tem = new Set(pt.mar.map((v) => v.join())), us = new Set(); let n = 0;
-    for (const [c, r] of pt.mar.slice().sort(() => Math.random() - .5)) { if (n >= 46) break; const gp = WD.groups[Math.random() * WD.groups.length | 0]; if (!gp.every(([a, b]) => tem.has((c + a) + "," + (r + b)) && tem.has((c + a) + "," + (r + b - 1)) && !us.has((c + a) + "," + (r + b)))) continue; n++;
-      for (const [a, b, id] of gp) { us.add((c + a) + "," + (r + b)); const f = "wd-" + ((WD.anim[id] || [id])[0]); if (!TX.has(f)) continue; const s = S.add.sprite((c + a) * dt, (r + b) * dt, "tpd-atlas", f).setOrigin(0).setScale(2).setDepth(.955).setAlpha(.8); WD.anim[id] && AN.exists("wd-a-" + id) && s.play("wd-a-" + id) } } }
-}
-
-window.__dgTP = __TP;
 
 /* ══ Missões secundárias da campanha + contratos do modo infinito + Diário ══
-   1. Laço dos Irmãos (só Akihiro e Hayato) — carta do irmão, Templo dos Irmãos, os dois contra o Tengu
+   1. Laço dos Irmãos (só Akihiro e Hayato) — carta do irmão, Kagoshima, os dois contra o Tengu
    2. O Último Pajé (todos; versão completa com a Araí) — três objetos sagrados espalhados nas masmorras
    3. (retirada na p216.410)
    4. A Lâmina Faminta — arma amaldiçoada que cresce a cada morte e começa a sussurrar
@@ -16155,7 +15502,7 @@ function __qGo(S, id, extra) { try { __goLevel(S, id, extra || {}) } catch (e) {
 const __QLIST = [
   { id: "cerbero", title: "O Cérbero da Podridão", st: (S) => !__WQ.f(S, "wqCrQ") ? null : __WQ.f(S, "wqCrDone") ? ["done", "O Cérbero caiu e as portas dos mortos se fecharam."] : ["on", "A Guardiã pediu: derrote o Cérbero da Podridão na Floresta da Cripta."] },
   { id: "bruxa", title: "A Velha da Cabana", st: (S) => !(__WQ.f(S, "wqRev") || __WQ.f(S, "wqCure")) ? null : __WQ.f(S, "wqCure") ? ["done", "A bruxa caiu e o feitiço da fruta se desfez."] : ["on", "A senhora da cabana era uma bruxa e te envenenou com a fruta. Derrote a Bruxa das Sepulturas na porta da casa dela."] },
-  { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado no Templo."] : __Q.get(S, "irm") === 1 ? ["on", "Encontre seu irmão no Templo dos Irmãos."] : null },
+  { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado."] : null },
   { id: "paje", title: "O Último Pajé", st: (S) => { if (__Q.cls(S) !== "SHAMAN") return null; const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
   { id: "lamina", quiet: 1, title: "A Lâmina Faminta", st: (S) => { const s = __Q.get(S, "mc"); if (!s) return null; const k = __Q.get(S, "mcK"); return s === 3 ? ["done", "A lâmina se curvou à sua vontade."] : s === 4 ? ["done", "A lâmina foi purificada."] : ["on", `Mortes alimentadas: ${k}. ${k >= 80 ? "Ela sussurra… fale com a Guardiã." : "A lâmina cresce a cada morte."}`] } },
   { id: "crianca", title: "A Criança Perdida", st: (S) => { const s = __Q.get(S, "ck"); return !s ? null : s === 3 ? ["done", "O menino voltou para casa."] : s === 2 ? ["on", "O menino caiu… o fantasma dele vaga pelo Coração da Floresta."] : s === 4 ? ["done", "O menino não sobreviveu… o fantasma dele encontrou paz."] : ["on", "Leve o menino em segurança até o fim da masmorra."] } },
@@ -16231,83 +15578,7 @@ function __qDiaryBtn(S) {
     return r;
   };
 }
-/* ═════ 1. Laço dos Irmãos ═════ */
-function __qIrmStart(S) {
-  const bro = __QBRO[__Q.cls(S)], bn = (__HN[bro] ?? "").toUpperCase();
-  __dlg(S, [
-    __Q.G("Espere. Uma carta atravessou um dos portais. Está selada com um brasão que você conhece."),
-    __Q.H(S, `É a letra do ${bn === "AKIHIRO" ? "meu irmão mais velho" : "meu irmão"}… ${bn}.`, "special"),
-    { name: "CARTA DE " + bn, text: __L3(`"Encontrei um templo nas Profundezas com o símbolo do nosso clã. Algo vive no santuário. Não consigo sozinho. Venha."`, `"I found a temple in the Depths bearing our clan's symbol. Something lives in the sanctuary. I can't do it alone. Come."`, `"Encontré un templo en las Profundidades con el símbolo de nuestro clan. Algo vive en el santuario. No puedo solo. Ven."`) },
-    __Q.G("O templo fica além do último selo que você fechou. Vou abrir o caminho. Tragam um ao outro de volta.", "calm"),
-  ], () => { __Q.set(S, "irm", 1); S.requestSave?.(10); __qGo(S, "templo") });
-}
-function __qTemplo(S) {
-  if (__Q.get(S, "irm") !== 1) return;
-  const bro = __QBRO[__Q.cls(S)], bn = (__HN[bro] ?? "").toUpperCase(), who = "hero-" + bro.toLowerCase();
-  // o irmão espera na porta do santuário
-  const x = 52 * dt + 16, y = 14 * dt + 24; // no Altar, diante da porta do santuário
-  let rig = null, cont = null;
-  // mesmo tamanho do herói (antes .62 deixava o irmão bem menor que o jogador)
-  const HS_ = S.playerVisual?.container?.scaleX || 1;
-  try { rig = new Qe(S, pe[bro], { x, y, scale: HS_, isPreview: !0 }); cont = rig.container; cont.setDepth(y) } catch (e) {
-    cont = S.add.image(x, y, "hero-" + bro.toLowerCase() + "-hud").setScale(.5).setDepth(y);
-  }
-  let met = !1, help = null;
-  const fk = { x, y: y + 2, dead: !1, invuln: 0, moveRatio: 0, facing: { x: 1, y: 0 }, body: { velocity: { x: 0, y: 0 } } };
-  const U = (t, ms) => {
-    if (!cont?.active || !S.player) return;
-    const P = S.player, d = Math.hypot(P.x - cont.x, P.y - cont.y);
-    if (!met && d < 120 && !S.uiOpen) {
-      met = !0;
-      __dlg(S, [
-        { who, expr: "smile", name: bn, text: "Você veio. Eu sabia que viria." },
-        __Q.H(S, "Nunca deixaria você sozinho. Nem aqui, nem em lugar nenhum."),
-        { who, expr: "talk", name: bn, text: "O guardião do santuário é um tengu. O mesmo espírito das histórias do nosso avô." },
-        { who, expr: "aggression", name: bn, text: "Juntos, como no dojo. Eu cubro as suas costas." },
-      ]);
-    }
-    let vx = 0, vy = 0;
-    if (met) { // segue o herói um pouco atrás
-      const tx = P.x - 34, ty = P.y + 10, dx = tx - cont.x, dy = ty - cont.y, dd = Math.hypot(dx, dy);
-      if (dd > 24) { const sp = Math.min(dd * 3, 170) * ms / 1000; vx = dx / dd * sp; vy = dy / dd * sp; cont.x += vx; cont.y += vy; rig?.setFlip?.(dx < 0) }
-    }
-    // o corpo anda e respira como o do herói (o boneco usa os mesmos campos do jogador)
-    if (rig?.update) {
-      const k = ms ? 1000 / ms : 0, mv = Math.min(1, Math.hypot(vx, vy) * k / 140);
-      fk.x = cont.x; fk.y = cont.y + 2; fk.moveRatio = mv; fk.body.velocity.x = vx * k; fk.body.velocity.y = vy * k;
-      if (mv > .05) { fk.facing.x = Math.sign(vx) || fk.facing.x; fk.facing.y = Math.abs(vy) > Math.abs(vx) ? Math.sign(vy) : 0 }
-      try { rig.update(ms / 1000, fk) } catch (e) {}
-    }
-    cont.setDepth(cont.y);
-    // ataque do irmão contra o chefe
-    const b = S.boss;
-    if (met && b?.active && !b.dead && b.typeKey === "RIVER_TENGU") {
-      help = (help ?? 1200) - ms;
-      if (help <= 0) {
-        help = 2600;
-        const dmg = Math.max(2, Math.round(b.maxHp * .035));
-        try {
-          if (bro === "ARCHER") { const g = S.add.graphics().setDepth(9000); g.lineStyle(2, 0xfff2c0, 1).lineBetween(cont.x, cont.y - 20, b.x, b.y - 20); S.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() }) }
-          else S.effects?.slash?.(b.x, b.y - 10, Math.random() * 6, 0xb0d8ff);
-          S.effects?.burstTinted?.(b.x, b.y - 16, 0xffe6a0, 10);
-          b.takeDamage(dmg, { x: 0, y: 0 });
-          S.effects?.floatText?.(b.x, b.y - 40, `${bn} ${dmg}`, "#ffd27a", 9);
-        } catch (e) {}
-      }
-    }
-  };
-  S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
-  const on = (b) => {
-    if (b?.typeKey !== "RIVER_TENGU") return;
-    __Q.set(S, "irm", 2); S.stats.recompute(); S.requestSave?.(10);
-    S.time.delayedCall(1200, () => S.scene.isActive() && __dlg(S, [
-      { who, expr: "smile", name: bn, text: "Conseguimos… como quando éramos crianças, lembra?" },
-      __Q.H(S, "Lembro. Você sempre chegava atrasado.", "smile"),
-      { who, expr: "talk", name: bn, text: "Vou seguir pelos meus próprios portais. Mas leve isto: o laço do nosso clã. Vai deixar seus golpes mais fortes." },
-    ], () => S.game.events.emit("ui:banner", "LAÇO DOS IRMÃOS: +8% DE DANO", "#ffd27a")));
-  };
-  S.game.events.on("boss:defeated", on); S.events.once("shutdown", () => S.game.events.off("boss:defeated", on));
-}
+/* ═════ 1. Laço dos Irmãos: a missão acontece em Kagoshima (kagoshima-missao.js) ═════ */
 /* ═════ 2. O Último Pajé ═════ */
 const __PJOBJ = [["maraca", "Maracá Sagrado", "O chocalho que acorda os espíritos."], ["muiraquita", "Muiraquitã", "A pedra verde em forma de sapo, amuleto dos rios."], ["cuia", "Cuia de Ervas", "A cuia onde o pajé misturava as ervas do selo."]];
 function __qPajeHub(S) {
@@ -16583,7 +15854,6 @@ function __qContract(S) {
       if (!__Q.camp(S)) return r;
       __qDiaryBtn(S);
       const id = S.levelId;
-      if (id === "templo") __qTemplo(S);
       if (__HUBD.includes(id)) { __qPajeLevel(S); __qKidLevel(S) }
       __qMercWhisper(S);
       if (id === "forest") S.time.delayedCall(500, () => {
@@ -16598,12 +15868,10 @@ function __qContract(S) {
   };
   const RT = __hubReturnTalk;
   __hubReturnTalk = function (S, from) {
-    if (from === "templo") { if (!S.__guard || S.__guard.intro) return; __gSay(S, [__Q.G(__Q.get(S, "irm") === 2 ? "Vocês dois juntos… há muito tempo não via isso. Agora, de volta aos selos." : "O templo ainda espera por vocês.", "smile")]); return }
     const r = RT.apply(this, arguments);
     try {
       if (!__Q.camp(S) || !__HUBD.includes(from)) return r;
       const n = __Q.n(S);
-      if (__QBRO[__Q.cls(S)] && !__Q.get(S, "irm") && n >= 3) S.time.delayedCall(400, () => S.scene.isActive() && __qIrmStart(S));
     } catch (e) {}
     return r;
   };
@@ -16611,7 +15879,6 @@ function __qContract(S) {
   __guardianTalk = function (S) {
     try {
       if (__Q.camp(S) && !S.__guard?.intro) {
-        if (__Q.get(S, "irm") === 1) { __gSay(S, [__Q.G("Seu irmão espera no templo. Vou abrir o caminho de novo.", "calm")], () => __qGo(S, "templo")); return }
         if (__Q.get(S, "mc") === 1 && __Q.get(S, "mcK") >= 80) { __qMercGuard(S); return }
       }
     } catch (e) {}
@@ -16622,7 +15889,7 @@ function __qContract(S) {
   const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments); if (!wired) { wired = !0; this.game.events.on("enemy:died", onKill) } return r };
 }
-window.__dgQ = { Q: __Q, diary: (S) => __qDiary(S), list: __QLIST, paje: __qPajeHub, merc: __qMercHub, ghost: __qKidGhost, kid: __qKidLevel, irm: __qIrmStart, templo: __qTemplo, pjLevel: __qPajeLevel, contract: __qContract, mercGuard: __qMercGuard };
+window.__dgQ = { Q: __Q, diary: (S) => __qDiary(S), list: __QLIST, paje: __qPajeHub, merc: __qMercHub, ghost: __qKidGhost, kid: __qKidLevel, pjLevel: __qPajeLevel, contract: __qContract, mercGuard: __qMercGuard };
 /*__QUESTS2__*/
 /* ══ Missões secundárias (parte 2) ══
    7. Os Gatos da Alline — logo na primeira chegada ao Coração da Floresta, quando a Guardiã termina de falar, a
@@ -18344,7 +17611,7 @@ function __capeDraw(g, P, D, cols, u, tail) {
   const go0 = Vd.prototype.onGameOver;
   /* p216.394: na campanha, a tela de derrota oferece "VOLTAR À FLORESTA" também na Maré (Cthulhu) e nas fases de missão, e perde o
      "TENTAR NOVAMENTE", que na verdade mandava para a seleção de herói (só fica se não houver save nem floresta para voltar). */
-  const FOR = ["rio2", "mansao", "templo", "cripta", "bruxa", "navio", "industrial"];
+  const FOR = ["rio2", "mansao", "kagoshima", "cripta", "bruxa", "navio", "industrial"];
   Vd.prototype.onGameOver = function () {
     clearUi(this);
     const g = this.scene.get("Game"), R = this.result, id = g?.levelId;
@@ -22672,7 +21939,7 @@ function __ambTex(S) {
 function __ambPaint(S, C, R) {
   const D = S.dungeon, T = dt, cols = D.cols, rows = D.rows, G = D.grid;
   const solid = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || G[r][c] !== 0;
-  const pronto = /^(castle|vulcao|templo)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
+  const pronto = /^(castle|vulcao|kagoshima)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
   const K = .5, W = pronto ? 4 : Math.ceil(cols * T * K), H = pronto ? 4 : Math.ceil(rows * T * K);
   const key = "amb-floor-" + (D.level?.id || "x");
   if (S.textures.exists(key)) S.textures.remove(key);
@@ -23092,7 +22359,7 @@ function __ambSetup(S) {
   const C0 = Sd.prototype.create;
   Sd.prototype.create = function () {
     const r = C0.apply(this, arguments);
-    if (this.levelId === "coliseu" || this.levelId === "industrial") return r;   // cenário próprio (chão já vem com sombras e desgaste desenhados)
+    if (this.levelId === "coliseu" || this.levelId === "industrial" || this.levelId === "kagoshima") return r;   // cenário próprio (chão já vem com sombras e desgaste desenhados)
     try { this.time.delayedCall(90, () => { try { __ambSetup(this) } catch (e) { console.warn("[ambiente]", e) } }) } catch (e) {}
     return r;
   };
@@ -30047,7 +29314,7 @@ function __bhFire(b, R, s, rot, L, W, cx, cy) {
    • Palmeiras e bananeiras das Ilhas têm tronco sólido (newmaps/rib-meta.json: 5º campo de "front" = largura da base).
    DIFICULDADE
    • As fases principais já escalam pelo nível do herói e pelo poder do equipamento (__dgScale: vida, dano, velocidade).
-   • Missões secundárias (Floresta da Cripta, Cabana da Bruxa, Templo dos Irmãos, navio das Sereias) usavam a escala
+   • Missões secundárias (Floresta da Cripta, Cabana da Bruxa, Kagoshima, navio das Sereias) usavam a escala
      antiga, só pelo nível e com teto baixo — ignoravam o equipamento e ficavam fáceis. Agora usam a mesma escala das
      fases principais, um pouco mais forte: inimigos +15% de vida e +10% de dano; chefes +25% de vida e +12% de dano.
    • Floresta de Eldervale (região inicial): se o herói voltar com nível 4 ou mais, os inimigos acompanham (75% da escala
@@ -30062,7 +29329,7 @@ function __bhFire(b, R, s, rot, L, W, cx, cy) {
 { const PU = Wh.prototype.preUpdate; Wh.prototype.preUpdate = function () {
     if (!this.__dc) { this.__dc = 1; try { const D = this.scene?.roomManager?.doorsGroup; D && this.scene.physics.add.collider(this, D) } catch (e) {} }
     return PU.apply(this, arguments) } }
-const __QUEST_LV = ["cripta", "bruxa", "templo"];
+const __QUEST_LV = ["cripta", "bruxa", "kagoshima"];
 function __balKind(S) {
   if (!S || S.endlessRun?.() || S.isRift) return null;
   if (S.isNavio || __QUEST_LV.includes(S.levelId)) return "quest";
@@ -31533,7 +30800,7 @@ function __pfOut(S, kind, o, pj) {
       S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U)) } catch (e) {}
     return r } }
 // inimigos mais fortes em cada região mais adiante da campanha (além da escala pelo nível do herói)
-const __PROG = { forest: 0, catacombs: 1, cripta: 1.2, bosque: 1.5, bruxa: 1.5, ruins: 2, temple: 2.2, rio: 2.5, templo: 2.5, glacial: 3, morta: 3.5, vulcao: 4, fortress: 4.5 };
+const __PROG = { forest: 0, catacombs: 1, cripta: 1.2, bosque: 1.5, bruxa: 1.5, ruins: 2, temple: 2.2, rio: 2.5, kagoshima: 2.5, glacial: 3, morta: 3.5, vulcao: 4, fortress: 4.5 };
 function __progF(S) { if (!S || S.endlessRun?.() || S.isRift || S.level?.endless) return 0; return __PROG[S.levelId] ?? 0 }
 { const SE = Sd.prototype.spawnEnemy; Sd.prototype.spawnEnemy = function () { const n = SE.apply(this, arguments);
     try { const k = __progF(this); if (n && k > 0 && !n.__prog) { n.__prog = 1; n.maxHp = Math.round(n.maxHp * (1 + .07 * k)); n.hp = n.maxHp; n.damage != null && (n.damage *= 1 + .05 * k); n.dmgScale = (n.dmgScale ?? 1) * (1 + .05 * k) } } catch (e) {}
@@ -35755,7 +35022,7 @@ try { window.__fsDefs = { ONCA_COMPANION: Ye.ONCA_COMPANION, URSO_COMPANION: Ye.
   if (DATA && !window.__bsOn) {
     window.__bsOn = 1;
     const seen = (window.__bsSeen = window.__bsSeen || {});
-    const mute = (S) => !!(window.__noBossSpeech || S?.__cl || S?.levelId === "coliseu" || S?.level?.endless || S?.mode === "endless" || S?.game?.registry?.get?.("mode") === "endless");
+    const mute = (S) => !!(window.__noBossSpeech || S?.__cl || S?.levelId === "coliseu" || S?.levelId === "kagoshima" || S?.level?.endless || S?.mode === "endless" || S?.game?.registry?.get?.("mode") === "endless");
     const SLOW = { DRAGON_ANCIENT: 1, PALE_DRAGON: 1, FROST_WARDEN: 1 };     // têm cena de chegada: esperam o aviso "boss:spawned"
     const L3 = (d) => { try { return __L3(d.pt, d.en, d.es) } catch (e) { return d.pt } };
     const idOf = (S, b) => String(S.slot ?? S.game?.registry?.get?.("slot") ?? "") + "|" + String(S.game?.registry?.get?.("mode") || "") + "|" + b.typeKey;
@@ -39233,9 +38500,9 @@ const __DAN = {
   ocupado(S) { try { if (__Q.n(S) >= 6) return !1; const f = k => __WQ.f(S, k); if (f("wqCrQ") && !f("wqCrDone")) return !0; if (f("wqRev") && !f("wqCure")) return !0; if (__Q.get(S, "irm") === 1) return !0; if ([1].includes(__Q.get(S, "navio"))) return !0; return !1 } catch (e) { return !1 } },
 };
 /* ── caminho: grade de 16 px + campo de distância a partir do destino ── */
-function __navGrade(S) { const D = S.dungeon, W = D.cols * 2, H = D.rows * 2, B = new Uint8Array(W * H);
+function __navGrade(S, mx = 8, my = 6) { const D = S.dungeon, W = D.cols * 2, H = D.rows * 2, B = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) D.isWallAtWorld(x * 16 + 8, y * 16 + 8) && (B[y * W + x] = 1);
-  for (const z of D.solids?.getChildren?.() || []) { const b = z.body; if (!b || !b.enable || b.width > 1200) continue; for (let y = Math.max(0, Math.floor((b.y - 5) / 16)); y <= Math.min(H - 1, Math.floor((b.bottom + 5) / 16)); y++) for (let x = Math.max(0, Math.floor((b.x - 7) / 16)); x <= Math.min(W - 1, Math.floor((b.right + 7) / 16)); x++) { const cx = x * 16 + 8, cy = y * 16 + 8; if (cx > b.x - 8 && cx < b.right + 8 && cy > b.y - 6 && cy < b.bottom + 6) B[y * W + x] = 1 } }
+  for (const z of D.solids?.getChildren?.() || []) { const b = z.body; if (!b || !b.enable || b.width > 1200) continue; for (let y = Math.max(0, Math.floor((b.y - my + 1) / 16)); y <= Math.min(H - 1, Math.floor((b.bottom + my - 1) / 16)); y++) for (let x = Math.max(0, Math.floor((b.x - mx + 1) / 16)); x <= Math.min(W - 1, Math.floor((b.right + mx - 1) / 16)); x++) { const cx = x * 16 + 8, cy = y * 16 + 8; if (cx > b.x - mx && cx < b.right + mx && cy > b.y - my && cy < b.bottom + my) B[y * W + x] = 1 } }
   const livre = (x, y) => { const c = x / 16 | 0, r = y / 16 | 0; return c >= 0 && r >= 0 && c < W && r < H && !B[r * W + c] };
   const perto = (x, y, R = 6) => { if (livre(x, y)) return [x, y]; for (let k = 1; k <= R; k++) for (let a = 0; a < 16; a++) { const X = x + Math.cos(a * .3927) * k * 16, Y = y + Math.sin(a * .3927) * k * 16; if (livre(X, Y)) return [X, Y] } return null };
   const campo = (x, y) => { const g = perto(x, y); if (!g) return null; const F = new Int32Array(W * H).fill(-1), Q = new Int32Array(W * H); let h = 0, t = 0; const s = (g[1] / 16 | 0) * W + (g[0] / 16 | 0); F[s] = 0; Q[t++] = s;
@@ -39471,7 +38738,7 @@ try { window.__danDbg = { anda: __danAnda, Q: __Q, nav: __navGrade, DAN: __DAN, 
     ANHANGA: ["Anhangá", "Protector of the Forest Souls", "The protective spirit of the jungle, with eyes of fire. It punishes those who hunt without respect and calls the ghosts of the forest to fight at its side."],
     BOIUNA: ["Boiúna", "The Great River Serpent", "The Great Serpent of the river legends: black and green scales, yellow eyes that glow in the dark water. It sleeps on the riverbed and guards the waters of the jungle. When the river was poisoned, its fury brought the flood that drowned the Jungle Village. It strikes fast, slithers forward, raises waves and spits jets of water."],
     WILD_ENT: ["Forest Gorgon", "Lady of the Isles", "The gorgon who rules the Isles. Serpents instead of hair, and the patience of a predator."],
-    RIVER_TENGU: ["Lord Tengu", "Guardian of the Isles", "A raven spirit that commands the winds of the mountain. He holds the Brothers' Temple and also appears to those who go too deep in Endless Mode."],
+    RIVER_TENGU: ["Lord Tengu", "Guardian of the Isles", "A raven spirit that commands the winds of the mountain. He guarded Kagoshima for three hundred years and also appears to those who go too deep in Endless Mode."],
     FOX_WITCH: ["Necromancer Queen", "Lady of the Dark Forest", "Mistress of the Dead Forest. She raises the shades of the dead to fight for her and never battles alone."],
     CERBERUS_ROT: ["Cerberus of Rot", "The Hound that Opens the Gates of the Dead", "The three-headed hound that guarded the door between the living and the dead, until it rotted along with it. Now it opens the graves of the Crypt Forest instead of watching them. It charges in a straight line, and the blow of its paws spreads poison on the ground."],
     WITCH_CRONE: ["Grave Witch", "The Crone of the Cabin", "The kindly old woman of the cabin, who sells a sweet fruit and insists you eat it right away. Every broken seal collects the price of that bite. When the lie is over, she drops her cane and fights with what she kept in the graves."],
@@ -39498,7 +38765,7 @@ try { window.__danDbg = { anda: __danAnda, Q: __Q, nav: __navGrade, DAN: __DAN, 
     CHARGE: "Charge", SHOCKWAVE: "Shockwave", ROCKS: "Falling rocks", BITE: "Bite", CLAW: "Claw", TAIL_SWEEP: "Tail sweep", ROAR: "Roar", FIRE_METEOR: "Meteor shower", FLYOVER: "Low flight", ICE_SHARDS: "Ice shards",
     FIREBALL_VOLLEY: "Fireball volley", SKY_STRAFE: "Flaming dive", GROUND_SHATTER: "Shattered ground", METEOR: "Meteors", SUMMON: "Summoning", FRONTAL_CONE: "Cone strike", SHOCK_WAVE: "Shockwave", MOUTH_LASER: "Mouth laser", RAY: "Disintegration ray", SWIPE: "Scythe sweep" };
   Object.assign(__BK_ATK, { MELEE: "Golpe de perto", RAY: "Raio desintegrador", SWIPE: "Golpe de foice" });
-  const ONDE = { "Floresta da Cripta": "Crypt Forest", "Templo dos Irmãos": "Brothers' Temple", "Mansão Abandonada": "Abandoned Mansion", "Profundezas Amazônicas": "Amazon Depths", "Deserto Esquecido": "Forgotten Desert", "Vulcão de Cinzas": "Ash Volcano",
+  const ONDE = { "Floresta da Cripta": "Crypt Forest", "Mansão Abandonada": "Abandoned Mansion", "Profundezas Amazônicas": "Amazon Depths", "Deserto Esquecido": "Forgotten Desert", "Vulcão de Cinzas": "Ash Volcano",
     "Floresta de Eldervale": "Eldervale Forest", "Ilhas": "The Isles", "Fortaleza dos Dragões": "Dragon Fortress", "Cidadela Glacial": "Glacial Citadel", "Ruínas Antigas": "Ancient Ruins", "Castelo de Valdrak": "Valdrak Castle", "Floresta Morta": "Dead Forest", "Catacumbas": "Catacombs",
     "Encontrado disfarçado em baús na Campanha (25%) e Modo Infinito (55%)": "Disguised as a chest in the Campaign (25%) and Endless Mode (55%)", "Profundezas do Modo Infinito": "Depths of Endless Mode",
     "Vulcão de Cinzas (Caldeira) & Andares Finais do Modo Infinito": "Ash Volcano (Caldera) & final floors of Endless Mode", "Invocada pela Rainha Necromante": "Summoned by the Necromancer Queen", "Invocado pela Rainha Necromante": "Summoned by the Necromancer Queen",
@@ -39596,10 +38863,10 @@ try { window.__danDbg = { anda: __danAnda, Q: __Q, nav: __navGrade, DAN: __DAN, 
     chronicle: ["O cristal da Górgona segurava mais do que as Ilhas. Assim que alguém o tira do lugar, o céu escurece, a maré sobe e o portal de volta não se abre. Do outro lado das ilhotas, no centro da tempestade, algo que dormia acorda.", "The Gorgon's crystal held back more than the Isles. The moment someone takes it, the sky darkens, the tide rises and the portal home does not open. Beyond the islets, at the centre of the storm, something that was asleep wakes up."],
     secrets: ["Ele não fala. Quem jura ter ouvido palavras no rugido ouviu a própria cabeça.", "It does not speak. Those who swear they heard words in the roar heard their own heads."],
     tip: ["A correnteza empurra você para trás nas passagens estreitas: avance entre uma onda e outra. Na arena, olhe para o chão, porque os tentáculos avisam onde vão cair.", "The current pushes you back in the narrow passages: move between waves. In the arena, watch the ground, because the tentacles show where they will fall."] });
-  nova("templo", null, { danger: "★★★★☆", name: ["Templo dos Irmãos", "Brothers' Temple"], title: ["O Laço que o Vento não Corta", "The Bond the Wind Cannot Cut"], climate: ["Vento de montanha, penas negras e lanternas de papel", "Mountain wind, black feathers and paper lanterns"], threat: ["Esqueletos, Fantasmas e Goblins de Elite", "Skeletons, Ghosts and Elite Goblins"], boss: ["Senhor Tengu", "Lord Tengu"],
-    chronicle: ["Akihiro e Hayato treinaram aqui quando eram meninos. Anos depois, uma carta chama um deles de volta: o outro subiu a montanha sozinho para enfrentar o espírito-corvo que tomou o templo.", "Akihiro and Hayato trained here as boys. Years later, a letter calls one of them back: the other climbed the mountain alone to face the raven spirit that took the temple."],
-    secrets: ["Só o Samurai e o Arqueiro recebem a carta. Os dois lutam lado a lado, e o laço refeito acompanha quem venceu: +8% de dano pelo resto da campanha.", "Only the Samurai and the Archer receive the letter. The two fight side by side, and the renewed bond stays with the winner: +8% damage for the rest of the campaign."],
-    tip: ["O Tengu manda no vento: quando ele ergue as asas, saia da frente. Deixe seu irmão chamar a atenção dele e ataque pelas costas.", "The Tengu commands the wind: when he raises his wings, get out of the way. Let your brother draw his attention and attack from behind."] });
+  nova("kagoshima", null, { danger: "★★★★☆", name: ["Kagoshima", "Kagoshima"], title: ["A Cidade Sob a Cinza de Sakurajima", "The City Beneath the Ash of Sakurajima"], climate: ["Entardecer morno, cinza no ar e lanternas de papel", "Warm dusk, ash in the air and paper lanterns"], threat: ["Kappas Corrompidos, Karasu, Fantasmas e Esqueletos", "Corrupted Kappas, Karasu, Ghosts and Skeletons"], boss: ["Senhor Tengu", "Lord Tengu"],
+    chronicle: ["A terra natal de Akihiro e Hayato: canais, pontes, um mercado barulhento e um santuário no alto do monte. Durante trezentos anos um tengu guardou a cidade. Quando os portais falsos se abriram, o vento deles entrou nele, e o guardião passou a recolher para dentro da tempestade as pessoas que amava.", "The homeland of Akihiro and Hayato: canals, bridges, a noisy market and a shrine at the top of the hill. For three hundred years a tengu watched over the city. When the false portals opened, their wind got into him, and the guardian began to gather the people he loved into his storm."],
+    secrets: ["Só o Samurai e o Arqueiro recebem a carta. O laço refeito acompanha quem venceu: +8% de dano pelo resto da campanha. E no canto do monte, atrás das árvores, um nicho ainda recebe arroz fresco.", "Only the Samurai and the Archer receive the letter. The renewed bond stays with the winner: +8% damage for the rest of the campaign. And in a corner of the hill, behind the trees, a small shrine still gets fresh rice."],
+    tip: ["Converse com todo mundo: quase toda porta aberta esconde uma ajuda. Na luta final, quando o Tengu prender seu irmão no redemoinho, corra até ele e corte o vento. O golpe dos dois juntos vale a corrida.", "Talk to everyone: almost every open door hides some help. In the final fight, when the Tengu traps your brother in the whirlwind, run to him and cut the wind. The strike the two of you land together is worth the run."] });
   nova("mansao", null, { danger: "★★★★☆", name: ["Mansão Abandonada", "Abandoned Mansion"], title: ["A Casa que Devora a Razão", "The House that Devours Reason"], climate: ["Tempestade sem fim, trovões abafados e velas acesas", "Endless storm, muffled thunder and burning candles"], threat: ["Fantasmas e Servos Erguidos", "Ghosts and Raised Servants"], boss: ["Franky", "Franky"],
     chronicle: ["O portal do Jardim Escondido leva a um casarão no meio da tempestade. O dono era um cientista que não aceitava perder ninguém. Do hall ao porão, a casa inteira virou o laboratório dele, e ele também.", "The portal in the Hidden Garden leads to a manor in the middle of a storm. Its owner was a scientist who could not accept losing anyone. From hall to cellar the whole house became his laboratory, and so did he."],
     secrets: ["Duas salas não aparecem em planta nenhuma: uma se abre pela biblioteca, a outra pelo guarda-roupa do quarto de hóspedes.", "Two rooms appear on no floor plan: one opens from the library, the other from the wardrobe in the guest room."],
@@ -39782,7 +39049,7 @@ const __CV_CEU = {
   hub: { f: 0xfff2c4, a: .13, c: 1 }, castle: { f: 0xfff0c8, a: .18, c: 1 }, castelo: { f: 0xc8a8ff, a: .2, int: 1, n: [0x7a58b0, .12] },
   morta: { f: 0xb8c4ff, a: .2, n: [0x9a98c4, .2] }, cripta: { f: 0xb4c4ff, a: .2, n: [0x8e96c0, .08] }, bruxa: { f: 0xb4c4ff, a: .16, n: [0x8e96c0, .07] },
   ruins: { f: 0xf2ffc8, a: .24, int: 1, n: [0x9cc4a0, .07] }, catacombs: { f: 0xb8ccff, a: .17, int: 1, n: [0x9a8c7c, .09] },
-  templo: { f: 0xb8d0ff, a: .2, int: 1, n: [0x8098c0, .12] }, dorf_cave: { f: 0xc8b8ff, a: .16, int: 1, n: [0x8c8ca8, .14] },
+  dorf_cave: { f: 0xc8b8ff, a: .16, int: 1, n: [0x8c8ca8, .14] },
   fortress: { f: 0xff9a50, a: .12, int: 1, n: [0x9a4a30, .12] }, vulcao: { n: [0xa04a28, .12] }, rift: { f: 0xc8a0ff, a: .2, n: [0x9a78d0, .16] },
   glacial: { f: 0xd8ecff, a: .08, int: 1, sp: 1 }, frozen: { f: 0xd8ecff, a: .08, int: 1, sp: 1 }, temple: { f: 0xfff0d0, a: .07 }, desert: { f: 0xfff0d0, a: .07 },
   coliseu: { f: 0xfff0c4, a: .13 }, industrial: { f: 0xffc890, a: .15, n: [0x9a8070, .1] }, rio2: { n: [0x7890c0, .16] }, graveyard: { f: 0xb8c4ff, a: .2, n: [0x9098b8, .08] },
@@ -39900,7 +39167,7 @@ function __cvSetup(S, hub) {
     const I = g.getImageData(0, 0, w, h), d = I.data; for (let i = 0; i < d.length; i += 4) { const r = d[i], v = d[i + 1], b = d[i + 2], a = b > r + 18 && b >= v - 10 && b > 45; d[i] = a ? 255 : 0; d[i + 3] = 255 } g.putImageData(I, 0, 0); V.addAgua("erio", 0, 0, cv, "agua") } catch (e) { console.warn("[cenário] erio", e) } });
 
   /* poças e lençóis de gelo pintados pelo ambiente.js */
-  S.time.delayedCall(60, () => { let P = id === "mansao" ? null : S.__tpAgua || S.__amb?.agua;      /* mansão: escura demais para o espelho valer 18 MB */ const L = S.children.list.filter((o) => o.type === "Image" && /^(nb-water|water-pool|frozen-pool)/.test(o.texture?.key || "") && o.visible);
+  S.time.delayedCall(60, () => { let P = id === "mansao" ? null : S.__amb?.agua;      /* mansão: escura demais para o espelho valer 18 MB */ const L = S.children.list.filter((o) => o.type === "Image" && /^(nb-water|water-pool|frozen-pool)/.test(o.texture?.key || "") && o.visible);
     if (L.length && !P) { const cv = document.createElement("canvas"); cv.width = Math.ceil(W / 2); cv.height = Math.ceil(H / 2); P = { cv, t: "agua" } }
     if (L.length) { const g = P.cv.getContext("2d", { willReadFrequently: true }), t = document.createElement("canvas"), tg = t.getContext("2d");
       for (const o of L) { const f = o.frame, w = Math.max(1, o.displayWidth / 2 | 0), h = Math.max(1, o.displayHeight / 2 | 0); t.width = w; t.height = h; tg.imageSmoothingEnabled = !1; tg.globalCompositeOperation = "source-over"; tg.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, w, h); tg.globalCompositeOperation = "source-in"; tg.fillStyle = "#fff"; tg.fillRect(0, 0, w, h);
@@ -40000,7 +39267,7 @@ function __cvSetup(S, hub) {
   };
 
   /* 4 ── sombra no formato: a silhueta do objeto deitada no chão, no lugar da bolinha escura */
-  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu)$/.test(id);   // cenários montados: a sombra já está na arte
+  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima)$/.test(id);   // cenários montados: a sombra já está na arte
   /* p216.421: a céu aberto a sombra é a silhueta deitada para baixo e para a direita (luz de cima, à esquerda, a mesma pintada no chão da
      floresta, do lago e da fazenda), em qualquer nível de gráfico; a elipse que existia embaixo do objeto sai */
   const CK = .42, CY2 = .24, sol = !!C && !C.int && !hub, silh = (f) => { const k = "cv-cast-" + f.texture.key + "|" + f.name; if (X.exists(k)) return k;
@@ -40182,3 +39449,342 @@ function __svK(base) {
 /* apagar um espaço leva junto tudo o que era dele */
 { const K0 = Kr; Kr = function (c = 1, i = "campaign") { const r = K0.apply(this, arguments); __nvLimpa((i === "endless" ? "e" : "") + c); return r } }
 /*__JOGONOVO__*/
+/*__KGDADOS__*/
+/* gerado por scripts/build_kagoshima.py — não editar à mão */
+const __KG = {"G":48,"world":{"cols":135,"rows":141},"hc":3456,"ch":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4],[8,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6],[8,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]],"pg":{"estalagem":0,"irmao":0,"templo":0,"cha":0,"est7":0,"casaA":0,"casaB":0,"casaC":0,"casaD":0,"casaE":0,"casaF":0,"casaG":0,"loja":0,"casaH":0,"armazem":0,"portaoS":0,"rA":0,"rB":0,"rC":0,"rD":0,"rE":0,"aband":0,"lsC":0,"pontF":0,"lpA":0,"lpB":0,"lpC":0,"lpD":0,"lsA":0,"lsB":0,"lsD":0,"lpG":0,"remo1":0,"postelamp":0,"toriiP":0,"arvB#0":0,"arvB#1":0,"arvB#2":0,"arvB#3":0,"arvB#4":0,"arvB#5":0,"arvC#0":0,"arvC#1":0,"arvC#2":0,"arvC#3":0,"arvC#4":0,"arvC#5":0,"arvX#0":0,"arvX#1":0,"arvX#2":0,"arvX#3":0,"arvX#4":0,"arvX#5":0,"arvY#0":0,"arvY#1":0,"arvY#2":0,"arvY#3":0,"arvY#4":1,"arvY#5":1,"salg0#0":1,"salg0#1":1,"salg0#2":1,"salg0#3":1,"salg0#4":1,"salg0#5":1,"salg2#0":1,"salg2#1":1,"salg2#2":1,"salg2#3":1,"salg2#4":1,"salg2#5":1,"barcoT0":1,"gancho":1,"salg1#0":1,"salg1#1":1,"salg1#2":1,"salg1#3":1,"salg1#4":1,"salg1#5":1,"bandC#0":1,"bandC#1":1,"bandC#2":1,"bandC#3":1,"bandC#4":1,"bandC#5":1,"est1":1,"torii":1,"roda#0":1,"roda#1":1,"roda#2":1,"est6":1,"est8":1,"est0":1,"est2":1,"est3":1,"est4":1,"est5":1,"porce":1,"mesaL":1,"tendaA":1,"barcoT1":1,"rede1":1,"lsG":1,"tendaV":1,"barcoT2":1,"caixN":1,"caixP":1,"cestT":1,"cestos":1,"rede0":1,"estela1":1,"tecidos":1,"ferram":1,"armario":1,"nicho0":1,"carnes":1,"baulA":1,"cadeira":1,"nicho1":1,"mesaG":1,"tendaM":1,"caixF":1,"muro":1,"muro1":1,"rM":1,"bancoP":1,"caixG":1,"balanca":1,"bancoQ":1,"barrC":1,"estela0":1,"estela2":1,"bonsaiB":1,"sake":1,"bonsaiA":1,"bonsaiC":1,"bonsaiD":1,"bonsaiE":1,"barco1":1,"cercaE":1,"lantV":1,"tanque":1,"banca3":1,"lsF":1,"ancora":1,"incenso":1,"marco":1,"vplA":1,"planta1":1,"barco0":1,"vasoP":1,"pilha":1,"cercaR":1,"saco1":1,"barrB":1,"mascara":1,"banq":1,"flD":1,"flE":1,"lsE":1,"carne":1,"bandS#0":1,"bandS#1":1,"bandS#2":1,"bandS#3":1,"bandS#4":1,"bandS#5":1,"dragao0":1,"dragao1":1,"barrA":1,"vasoC":1,"saco2":1,"tina2":1,"tina3":1,"vplB":1,"pinho":1,"banca2":1,"barrP":1,"barr2":1,"palm":1,"vasoA":1,"saco0":1,"presA":1,"presB":1,"barrG":1,"vasosA":1,"vasosB":1,"vasoB":1,"vplC":1,"flB":1,"flC":1,"banca1":1,"lantA":1,"tina":1,"mesaP":1,"placaC":1,"caixI":1,"caixJ":1,"flA":1,"bacA":1,"bandE#0":1,"bandE#1":1,"bandE#2":1,"bandE#3":1,"bandE#4":1,"bandE#5":1,"jun0":1,"jun1":1,"caixH":1,"rochas":1,"cercaBa":1,"vasoS":1,"fonte":1,"xicara":1,"placaE":1,"banca0":1,"bancoR":1,"bancoW":1,"planta0":1,"balde1":1,"balde0":1,"bancoM":1},"o":[["pontF",1416,2237,0,0,2233],["pontF",1320,3139,0,0,3135],["pontF",3048,2218,0,0,2214],["pontF",3144,3149,0,0,3145],["pontF",2472,1483,0,0,1479],["loja",1795,2160,0,1,2160],["casaG",2016,2141,0,1,2141],["casaH",2592,2150,0,1,2150],["casaB",2851,2131,0,1,2131],["estalagem",1795,2746,0,1,2746],["cha",2640,2746,0,1,2746],["casaA",2016,2736,0,1,2736],["casaE",2880,2736,0,1,2736],["casaC",1651,2986,0,1,2986],["casaD",2582,2986,0,1,2986],["casaE",1949,2976,0,1,2976],["casaA",2842,2976,0,1,2976],["casaB",1603,2150,0,1,2150],["casaH",1690,3226,0,1,3226],["casaG",1987,3216,0,1,3216],["casaF",2602,3226,0,1,3226],["casaB",2880,3216,0,1,3216],["banca2",2170,2410,0,0,2410],["banca3",2342,2410,0,0,2410],["tendaA",2736,2563,0,1,2563],["tendaV",1766,2554,0,1,2554],["banca0",2064,2534,0,0,2534],["caixG",2179,2554,0,0,2554],["saco1",1834,2395,0,0,2395],["caixI",1661,2410,0,0,2410],["barrA",2438,2539,0,0,2539],["cestT",2909,2525,0,1,2525],["vasoS",2486,2390,0,0,2390],["bancoM",2256,2621,0,0,2621],["lsD",1555,2515,0,0,2515],["bancoW",1574,2630,0,0,2630],["bonsaiD",2429,2189,0,0,2189],["caixJ",1526,2342,0,0,2342],["cercaE",2208,2011,0,0,2011],["cercaE",2304,2011,0,0,2011],["placaE",1867,2693,0,0,2747],["bandE",1699,2702,0,0,2747],["placaC",2597,2714,0,0,2747],["bandS",1874,2136,0,0,2161],["bandC",2467,2765,0,0,2765],["tendaA",1939,2371,0,1,2371],["tendaV",2544,2371,0,1,2371],["carnes",2746,2390,0,0,2390],["tendaM",1757,2390,0,0,2390],["banca0",2515,2525,0,0,2525],["banca1",1968,2530,0,0,2530],["vasosA",2592,2525,0,0,2525],["cestos",1862,2525,0,1,2525],["fonte",2256,2390,0,0,2390],["saco1",2045,2381,0,0,2381],["saco2",2083,2395,0,0,2395],["barr2",2650,2400,0,0,2400],["porce",1675,2534,0,1,2534],["caixP",2822,2544,0,1,2544],["lpA",2117,2208,0,0,2208],["lpA",2395,2208,0,0,2208],["lpB",2117,2563,0,0,2563],["lpB",2395,2563,0,0,2563],["lpC",2117,1997,0,0,1997],["lpC",2395,1997,0,0,1997],["lpA",2117,2880,0,0,2880],["lpA",2395,2880,0,0,2880],["lpB",2117,3206,0,0,3206],["lpB",2395,3206,0,0,3206],["postelamp",1565,1939,0,0,1939],["postelamp",1958,1930,0,0,1930],["postelamp",2582,1930,0,0,1930],["postelamp",2928,1939,0,0,1939],["lantV",1742,2128,0,0,2168],["lantV",1891,2122,0,0,2168],["lantV",1819,2712,0,0,2754],["lantV",1930,2708,0,0,2754],["lantV",2515,2718,0,0,2754],["lantV",2755,2718,0,0,2754],["lantV",2621,2117,0,0,2159],["salg0",1565,2323,0,1,2323],["salg1",2928,2333,0,1,2333],["salg2",1584,1987,0,1,1987],["bancoP",2208,2218,0,0,2218],["bancoQ",2333,2218,0,0,2218],["bancoM",1632,2813,0,0,2813],["caixH",1555,2765,0,0,2765],["caixI",1603,2779,0,0,2779],["barrP",1546,2928,0,0,2928],["flA",1925,2760,0,0,2760],["flB",2098,2750,0,0,2750],["bonsaiA",2491,2803,0,0,2803],["bonsaiB",2798,2765,0,0,2765],["vasoS",2784,2170,0,0,2170],["flC",2472,2165,0,0,2165],["flD",2160,2174,0,0,2174],["saco0",1661,2184,0,0,2184],["barrA",1622,2174,0,0,2174],["tina2",1939,2179,0,0,2179],["bonsaiE",1584,3005,0,0,3005],["flE",1834,3005,0,0,3005],["vasosB",2467,3005,0,0,3005],["balde0",2746,3005,0,0,3005],["caixJ",2947,3000,0,0,3000],["barrB",2064,3000,0,0,3000],["gancho",1766,1930,0,0,1930],["caixN",1661,1939,0,1,1939],["rede0",2717,1949,0,1,1949],["barrG",2832,1939,0,0,1939],["saco1",2006,1920,0,0,1920],["muro",1584,3389,0,0,3389],["muro",1776,3389,0,0,3389],["muro",1968,3389,0,0,3389],["muro",2544,3389,0,0,3389],["muro",2736,3389,0,0,3389],["muro",2928,3389,0,0,3389],["muro1",2112,3389,0,0,3389],["muro1",2400,3389,0,0,3389],["portaoS",2256,3403,0,1,3403],["muro1",2160,3389,0,0,3389],["bonsaiB",1862,3245,0,0,3245],["flA",1555,3245,0,0,3245],["bonsaiC",2467,3245,0,0,3245],["flB",2765,3240,0,0,3240],["arvB",2093,3341,0,1,3341],["arvC",2458,3341,0,1,3341],["casaA",288,2074,0,1,2074],["casaB",864,2064,0,1,2064],["casaE",1133,2074,0,1,2074],["casaD",298,2448,0,1,2448],["casaC",710,2448,0,1,2448],["casaG",1128,2448,0,1,2448],["irmao",298,2784,0,1,2784],["casaB",1123,2995,0,1,2995],["casaF",278,3360,0,1,3360],["casaH",653,3360,0,1,3360],["casaE",1085,3360,0,1,3360],["casaG",1123,2784,0,1,2784],["cercaBa",250,2239,0,0,2239],["cercaBa",336,2239,0,0,2239],["cercaBa",1056,2251,0,0,2251],["cercaBa",1152,2251,0,0,2251],["cercaBa",240,3173,0,0,3173],["cercaBa",336,3173,0,0,3173],["cercaBa",605,3173,0,0,3173],["cercaBa",701,3173,0,0,3173],["cercaBa",1037,3182,0,0,3182],["cercaBa",1133,3182,0,0,3182],["vplA",1210,2808,0,0,2808],["caixH",1046,2808,0,0,2808],["arvB",576,2357,0,1,2357],["salg2",1190,2928,0,1,2928],["arvC",1277,2352,0,1,2352],["arvB",144,2347,0,1,2347],["balde1",413,2352,0,0,2352],["saco0",1008,2352,0,0,2352],["flB",413,2098,0,0,2098],["flE",768,2088,0,0,2088],["bancoW",989,2088,0,0,2088],["lsF",547,2467,0,0,2467],["tanque",1037,2909,0,0,2909],["muro",672,3005,0,0,3005],["muro1",816,3005,0,0,3005],["arvB",557,2035,0,1,2035],["salg1",1248,1997,0,1,1997],["salg0",874,2813,0,1,2813],["salg2",557,2890,0,1,2890],["arvC",154,2016,0,1,2016],["pinho",643,2669,0,0,2669],["bonsaiC",768,2650,0,0,2650],["rochas",845,2890,0,0,2890],["bancoP",691,2947,0,0,2947],["lsG",538,2707,0,0,2707],["jun1",576,2664,0,0,2664],["cercaBa",125,2659,0,0,2659],["cercaBa",221,2659,0,0,2659],["cercaBa",624,2266,0,0,2266],["cercaBa",720,2266,0,0,2266],["flA",403,2467,0,0,2467],["flC",173,2467,0,0,2467],["flD",576,2472,0,0,2472],["flE",845,2467,0,0,2467],["balde1",883,2477,0,0,2477],["tina",1018,2093,0,0,2093],["caixG",115,2102,0,0,2102],["cestT",451,2093,0,1,2093],["barrC",1037,2467,0,0,2467],["vplB",1219,2467,0,0,2467],["cercaR",115,2251,0,0,2251],["saco0",1056,3014,0,0,3014],["ferram",1210,3014,0,0,3014],["balde0",163,3034,0,0,3034],["bonsaiD",442,2808,0,0,2808],["estela0",144,2851,0,0,2851],["palm",144,2794,0,0,2794],["caixJ",451,3370,0,0,3370],["bancoW",864,3350,0,0,3350],["arvC",864,3283,0,1,3283],["lpA",398,2242,0,0,2242],["lpB",926,2246,0,0,2246],["lpA",1056,2611,0,0,2611],["lpD",394,2621,0,0,2621],["lpA",931,3024,0,0,3024],["lpB",523,3163,0,0,3163],["lpC",1229,2246,0,0,2246],["lpD",154,3168,0,0,3168],["postelamp",595,1939,0,0,1939],["lpA",1219,3158,0,0,3158],["lantA",250,2752,0,0,2792],["lantA",346,2752,0,0,2792],["lantA",624,2418,0,0,2456],["lantA",787,2418,0,0,2456],["rede0",192,1536,0,1,1536],["rede1",557,1546,0,1,1546],["barrB",451,1536,0,0,1536],["barrA",490,1550,0,0,1550],["caixP",883,1478,0,1,1478],["tina",989,1488,0,0,1488],["tina3",1037,1469,0,0,1469],["caixH",1286,1488,0,0,1488],["caixI",1344,1493,0,0,1493],["gancho",1450,1507,0,0,1507],["banca0",1805,1498,0,0,1498],["carne",1872,1488,0,0,1488],["banca3",1949,1498,0,0,1498],["salg2",2054,1526,0,1,1526],["salg0",912,1397,0,1,1397],["bancoW",2064,1440,0,0,1440],["cestT",1526,1469,0,1,1469],["saco1",2074,1507,0,0,1507],["roda",125,1723,0,1,1723],["remo1",346,1584,0,0,1584],["ancora",643,1613,0,0,1613],["postelamp",307,1565,0,0,1565],["postelamp",854,1574,0,0,1574],["postelamp",1325,1555,0,0,1555],["postelamp",1747,1526,0,0,1526],["lpC",2112,1507,0,0,1507],["lpC",2371,1536,0,0,1536],["lpA",1056,1373,0,0,1373],["lpA",1296,1373,0,0,1373],["casaE",336,1411,0,1,1411],["casaA",701,1411,0,1,1411],["casaD",1661,1411,0,1,1411],["casaG",1939,1411,0,1,1411],["caixI",461,1435,0,0,1435],["flC",221,1430,0,0,1430],["arvB",115,1411,0,1,1411],["salg1",1440,1411,0,1,1411],["lsD",557,1416,0,0,1416],["arvC",547,1277,0,1,1277],["torii",1176,1344,0,1,1344],["templo",1176,336,0,1,336],["incenso",1282,403,0,0,403],["incenso",1061,403,0,0,403],["dragao0",979,461,0,0,461],["dragao1",1382,461,0,0,461],["nicho0",1565,240,0,0,240],["nicho1",1651,240,0,0,240],["tanque",1382,586,0,0,586],["estela0",240,307,0,0,307],["estela1",336,317,0,0,317],["estela2",432,307,0,0,307],["estela0",528,317,0,0,317],["estela2",240,432,0,0,432],["estela0",336,442,0,0,442],["estela1",432,432,0,0,432],["estela2",528,442,0,0,442],["vasoP",288,528,0,0,528],["vasoP",480,528,0,0,528],["arvB",144,240,0,1,240],["arvC",701,259,0,1,259],["arvB",787,547,0,1,547],["arvC",1584,557,0,1,557],["salg1",1824,269,0,1,269],["arvB",1987,250,0,1,250],["arvC",1776,576,0,1,576],["arvB",2074,557,0,1,557],["arvC",672,576,0,1,576],["arvB",125,566,0,1,566],["salg0",259,912,0,1,912],["salg2",710,1046,0,1,1046],["rochas",672,893,0,0,893],["lsG",288,1123,0,0,1123],["bancoP",528,1152,0,0,1152],["jun0",403,941,0,0,941],["jun1",586,1070,0,0,1070],["bonsaiA",192,1075,0,0,1075],["pilha",1699,979,0,0,979],["rochas",1901,950,0,0,950],["pilha",2006,1085,0,0,1085],["pinho",1805,1104,0,0,1104],["bonsaiB",2064,941,0,0,941],["bancoR",1853,1210,0,0,1210],["arvC",2246,960,0,1,960],["arvB",2275,1219,0,1,1219],["arvC",1488,1008,0,1,1008],["arvB",864,1181,0,1,1181],["arvC",874,883,0,1,883],["arvB",1488,1258,0,1,1258],["arvC",125,1258,0,1,1258],["marco",1018,1315,0,0,1315],["marco",1334,1315,0,0,1315],["arvB",432,869,0,1,869],["arvC",816,1027,0,1,1027],["arvB",163,1181,0,1,1181],["arvC",1507,874,0,1,874],["arvB",2170,854,0,1,854],["arvC",2150,1123,0,1,1123],["salg1",1526,1142,0,1,1142],["arvB",1728,1306,0,1,1306],["arvC",2045,1310,0,1,1310],["arvB",691,1306,0,1,1306],["arvB",1661,461,0,1,461],["arvC",1949,451,0,1,451],["salg0",2112,365,0,1,365],["arvC",2323,403,0,1,403],["arvB",2333,595,0,1,595],["arvC",758,413,0,1,413],["cercaBa",1632,427,0,0,427],["lsF",1728,250,0,0,250],["lsF",1930,288,0,0,288],["bancoR",1709,326,0,0,326],["lsA",1022,797,0,0,797],["lsA",1330,797,0,0,797],["lsA",1022,931,0,0,931],["lsA",1330,931,0,0,931],["lsA",1022,1066,0,0,1066],["lsA",1330,1066,0,0,1066],["lsA",1022,1200,0,0,1200],["lsA",1330,1200,0,0,1200],["lsB",1008,365,0,0,365],["lsB",1344,365,0,0,365],["lsC",912,595,0,0,595],["lsC",1440,595,0,0,595],["lsA",2160,259,0,0,259],["lpG",451,1181,0,0,1181],["cercaBa",2179,586,0,0,586],["cercaBa",2275,586,0,0,586],["nicho0",2275,211,0,0,211],["rB",3427,2112,0,1,2112],["rA",3773,2131,0,1,2131],["aband",3840,2602,0,1,2602],["rC",3427,2592,0,1,2592],["rE",4147,2525,0,1,2525],["armazem",3571,3005,0,1,3005],["rD",4080,3101,0,1,3101],["rA",3427,3379,0,1,3379],["rC",3792,3370,0,1,3370],["rE",3859,2352,0,1,2352],["rB",4080,3379,0,1,3379],["arvX",3581,2429,0,1,2429],["arvY",3696,1997,0,1,1997],["caixP",4176,2592,0,1,2592],["rochas",3571,2765,0,0,2765],["pilha",3926,2755,0,0,2755],["vasosB",3533,2275,0,0,2275],["cercaR",3773,2803,0,0,2803],["arvY",3475,2794,0,1,2794],["estela0",4224,2976,0,0,2976],["arvX",4224,3120,0,1,3120],["caixI",3984,3408,0,0,3408],["rochas",3667,3206,0,0,3206],["barrP",3283,3053,0,0,3053],["tendaV",3888,2160,0,1,2160],["rM",4061,2141,0,0,2141],["rM",4224,2784,0,0,2784],["caixP",3312,2208,0,1,2208],["barrP",3600,2179,0,0,2179],["tendaM",3283,2400,0,0,2400],["vasosB",3696,2640,0,0,2640],["cestos",4022,2635,0,1,2635],["barrG",3590,2621,0,0,2621],["arvX",4195,2285,0,1,2285],["arvY",3283,2736,0,1,2736],["arvX",3917,2947,0,1,2947],["arvY",4224,3341,0,1,3341],["salg1",3235,1968,0,1,1968],["salg0",4195,1939,0,1,1939],["rochas",3715,2880,0,0,2880],["fonte",3725,2352,0,0,2352],["estela2",3965,2400,0,0,2400],["caixH",3811,3034,0,0,3034],["barrC",3350,3024,0,0,3024],["cercaR",4147,2909,0,0,2909],["lsF",4013,2803,0,0,2803],["pilha",3370,2861,0,0,2861],["saco0",3504,2227,0,0,2227],["bancoM",3936,2275,0,0,2275],["ancora",3955,1891,0,0,1891],["caixN",3869,1910,0,1,1910],["rede1",3475,1901,0,1,1901],["barrB",3322,1867,0,0,1867],["lsB",3293,2304,0,0,2304],["lsB",3696,2256,0,0,2256],["lsC",3677,2755,0,0,2755],["lsB",4032,3245,0,0,3245],["lsC",3331,3197,0,0,3197],["postelamp",3744,1901,0,0,1901],["salg0",2707,1440,0,1,1440],["salg1",2957,1536,0,1,1536],["salg2",3168,1421,0,1,1421],["salg1",3840,1546,0,1,1546],["salg0",4051,1430,0,1,1430],["arvC",4224,1526,0,1,1526],["bancoP",2832,1421,0,0,1421],["rochas",3072,1373,0,0,1373],["estela1",3725,1402,0,0,1402],["jun1",2803,1613,0,0,1613],["jun0",3946,1613,0,0,1613],["pilha",3552,1373,0,0,1373],["caixJ",3130,1517,0,0,1517],["lsE",4147,1421,0,0,1421],["lsA",3283,1363,0,0,1363],["lsA",3533,1363,0,0,1363],["lsC",2774,1536,0,0,1536],["lsC",3696,1546,0,0,1546],["lsA",4032,1526,0,0,1526],["toriiP",3408,1094,0,1,1094],["arvX",2688,893,0,1,893],["arvY",2880,1056,0,1,1056],["arvX",3139,931,0,1,931],["arvY",3715,941,0,1,941],["arvX",3936,1075,0,1,1075],["arvY",4176,902,0,1,902],["rochas",3005,874,0,0,874],["rochas",3821,864,0,0,864],["estela0",3216,1094,0,0,1094],["estela1",3600,1094,0,0,1094],["estela2",2784,1104,0,0,1104],["estela0",4080,1104,0,0,1104],["pilha",4224,1085,0,0,1085],["arvX",2659,1104,0,1,1104],["dragao0",3216,864,0,0,864],["dragao1",3600,864,0,0,864],["arvY",2650,288,0,1,288],["arvX",4224,298,0,1,298],["arvY",2640,605,0,1,605],["arvX",4234,624,0,1,624],["nicho1",2976,173,0,0,173],["nicho0",3840,173,0,0,173],["rM",3187,154,0,0,154],["rM",3629,154,0,0,154],["toriiP",3408,173,0,1,173],["arvX",2803,182,0,1,182],["arvY",4051,182,0,1,182],["estela1",2899,672,0,0,672],["estela1",3936,672,0,0,672],["lsB",3283,806,0,0,806],["lsB",3533,806,0,0,806],["lsC",2813,317,0,0,317],["lsC",2813,528,0,0,528],["lsC",4061,317,0,0,317],["lsC",4061,528,0,0,528],["lsB",3139,672,0,0,672],["lsB",3696,672,0,0,672],["arvC",58,127,0,0,127],["arvC",182,127,0,0,127],["arvC",307,127,0,0,127],["arvB",432,127,0,0,127],["arvB",557,106,0,0,106],["arvB",682,106,0,0,106],["arvB",806,106,0,0,106],["arvC",1555,116,0,0,116],["arvC",1680,127,0,0,127],["arvB",1805,127,0,0,127],["arvB",1930,127,0,0,127],["arvB",2054,127,0,0,127],["arvB",2179,127,0,0,127],["arvB",2304,106,0,0,106],["muro",960,120,0,0,120],["muro",1176,120,0,0,120],["muro",1392,120,0,0,120],["arvB",34,749,0,0,749],["arvC",34,898,0,0,898],["arvB",34,1046,0,0,1046],["arvC",34,1195,0,0,1195],["arvC",34,1344,0,0,1344],["arvB",34,1493,0,0,1493],["arvC",34,1939,0,0,1939],["arvB",34,2088,0,0,2088],["arvC",34,2237,0,0,2237],["arvB",34,2386,0,0,2386],["arvC",34,2534,0,0,2534],["arvB",34,2683,0,0,2683],["arvC",34,2832,0,0,2832],["arvC",34,2981,0,0,2981],["arvB",34,3130,0,0,3130],["arvC",34,3278,0,0,3278],["arvB",34,3427,0,0,3427],["arvX",4286,864,0,0,864],["arvY",4286,1013,0,0,1013],["arvC",4286,1459,0,0,1459],["arvY",4286,1906,0,0,1906],["arvX",4286,2054,0,0,2054],["arvY",4286,2203,0,0,2203],["arvY",4286,2352,0,0,2352],["arvX",4286,2501,0,0,2501],["arvY",4286,2650,0,0,2650],["arvX",4286,2798,0,0,2798],["arvY",4286,2947,0,0,2947],["arvX",4286,3096,0,0,3096],["arvY",4286,3245,0,0,3245],["arvX",4286,3394,0,0,3394],["arvB",96,3475,0,0,3475],["arvB",226,3475,0,0,3475],["arvC",355,3475,0,0,3475],["arvB",485,3475,0,0,3475],["arvB",614,3475,0,0,3475],["arvC",744,3475,0,0,3475],["arvB",874,3475,0,0,3475],["arvB",1003,3475,0,0,3475],["arvC",1133,3475,0,0,3475],["arvB",3264,3475,0,0,3475],["arvB",3394,3475,0,0,3475],["arvC",3523,3475,0,0,3475],["arvB",3653,3475,0,0,3475],["arvB",3782,3475,0,0,3475],["arvC",3912,3475,0,0,3475],["arvB",4042,3475,0,0,3475],["arvB",4171,3475,0,0,3475],["arvC",4301,3475,0,0,3475],["arvY",2592,96,0,0,96],["arvY",2717,96,0,0,96],["arvX",2842,96,0,0,96],["arvX",2966,96,0,0,96],["arvY",3091,96,0,0,96],["arvX",3216,96,0,0,96],["arvX",3341,96,0,0,96],["arvY",3466,96,0,0,96],["arvY",3590,96,0,0,96],["arvX",3715,96,0,0,96],["arvY",3840,96,0,0,96],["arvY",3965,96,0,0,96],["arvX",4090,96,0,0,96],["arvX",4214,96,0,0,96],["planta0",818,1359,0,0,1359],["planta1",3703,3266,0,0,3266],["planta0",208,1133,0,0,1133],["planta0",1160,2881,0,0,2881],["jun1",1744,469,0,0,469],["planta1",3051,2817,0,0,2817],["planta1",971,865,0,0,865],["planta1",796,1094,0,0,1094],["pilha",90,517,0,0,517],["planta1",3106,1056,0,0,1056],["planta0",3712,1093,0,0,1093],["jun1",1604,692,0,0,692],["planta1",4150,2862,0,0,2862],["planta1",919,2866,0,0,2866],["planta1",3311,2610,0,0,2610],["pinho",3599,1018,0,0,1018],["planta1",1250,1941,0,0,1941],["planta0",3736,1346,0,0,1346],["planta1",3271,1009,0,0,1009],["planta1",178,1360,0,0,1360],["planta1",1184,3287,0,0,3287],["planta1",1112,2687,0,0,2687],["jun1",3111,1326,0,0,1326],["planta1",917,3228,0,0,3228],["planta1",890,1983,0,0,1983],["planta1",822,395,0,0,395],["pilha",2368,964,0,0,964],["planta0",1448,1154,0,0,1154],["planta1",4211,2921,0,0,2921],["planta1",1424,3207,0,0,3207],["pinho",1411,1106,0,0,1106],["pilha",518,895,0,0,895],["pilha",453,1341,0,0,1341],["planta1",1939,207,0,0,207],["pilha",1388,914,0,0,914],["planta1",2626,999,0,0,999],["planta1",280,1035,0,0,1035],["pilha",757,967,0,0,967],["planta1",1638,517,0,0,517],["planta0",508,1080,0,0,1080],["pinho",3123,1571,0,0,1571],["planta0",1043,1952,0,0,1952],["planta1",414,1108,0,0,1108],["planta0",2259,803,0,0,803],["pilha",3390,2357,0,0,2357],["planta0",2786,1332,0,0,1332],["planta1",4049,2755,0,0,2755],["planta1",885,992,0,0,992],["planta1",2003,186,0,0,186],["planta0",832,1945,0,0,1945],["planta0",130,3228,0,0,3228],["planta1",2168,957,0,0,957],["planta0",3097,1015,0,0,1015],["planta1",139,3383,0,0,3383],["pilha",3683,1014,0,0,1014],["planta1",899,2398,0,0,2398],["planta0",832,355,0,0,355],["jun1",607,1153,0,0,1153],["jun1",2221,1137,0,0,1137],["planta1",2167,1206,0,0,1206],["planta1",1128,2367,0,0,2367],["planta1",203,196,0,0,196],["planta1",856,1143,0,0,1143],["planta1",2036,696,0,0,696],["planta1",525,3383,0,0,3383],["pilha",1549,490,0,0,490],["jun1",311,841,0,0,841],["pilha",346,1330,0,0,1330],["planta1",2305,266,0,0,266],["planta1",856,2278,0,0,2278],["pinho",100,991,0,0,991],["planta0",365,1941,0,0,1941],["pilha",1670,714,0,0,714],["jun1",2126,508,0,0,508],["planta1",299,1947,0,0,1947],["planta1",1454,3128,0,0,3128],["pinho",1615,175,0,0,175],["planta1",1743,168,0,0,168],["planta1",3196,986,0,0,986],["planta1",794,1150,0,0,1150],["jun1",1264,2078,0,0,2078],["planta1",2358,1225,0,0,1225],["planta1",1571,1321,0,0,1321],["planta1",2320,1025,0,0,1025],["pinho",2587,790,0,0,790],["planta0",2324,847,0,0,847],["jun1",960,1071,0,0,1071],["pinho",3475,2351,0,0,2351],["planta0",1010,715,0,0,715],["planta0",3448,2430,0,0,2430],["planta1",2728,1040,0,0,1040],["jun1",4021,2944,0,0,2944],["planta0",1183,2692,0,0,2692],["planta1",2153,698,0,0,698],["jun1",313,992,0,0,992],["planta1",689,477,0,0,477],["planta1",211,860,0,0,860],["pilha",3205,2505,0,0,2505],["planta0",448,715,0,0,715],["pinho",2914,1808,0,0,1808],["planta0",962,1959,0,0,1959],["planta0",1948,510,0,0,510],["planta1",852,3221,0,0,3221],["pinho",871,697,0,0,697],["planta0",2117,453,0,0,453],["planta1",1470,1074,0,0,1074],["planta1",277,2344,0,0,2344],["planta1",113,1127,0,0,1127],["planta1",2059,516,0,0,516],["planta1",2361,752,0,0,752],["pinho",1171,1982,0,0,1982],["jun1",2853,1805,0,0,1805],["planta1",956,3293,0,0,3293],["pilha",1468,3267,0,0,3267],["planta0",93,883,0,0,883],["jun1",755,899,0,0,899],["planta1",1557,996,0,0,996],["jun1",864,1100,0,0,1100],["planta1",91,823,0,0,823],["planta0",429,1975,0,0,1975],["planta1",117,372,0,0,372],["planta1",3631,1336,0,0,1336],["planta1",775,832,0,0,832],["planta1",833,2660,0,0,2660],["planta1",3018,1547,0,0,1547],["pinho",3534,1313,0,0,1313],["pinho",290,603,0,0,603],["planta1",255,997,0,0,997],["pinho",822,2243,0,0,2243],["planta1",3071,1130,0,0,1130],["jun1",1822,516,0,0,516],["pilha",1813,416,0,0,416],["jun1",1463,2697,0,0,2697],["pinho",2282,1291,0,0,1291],["planta1",633,1329,0,0,1329],["jun1",104,747,0,0,747],["planta0",232,1307,0,0,1307],["jun1",262,223,0,0,223],["planta1",2360,701,0,0,701],["pinho",894,1323,0,0,1323],["jun1",891,2351,0,0,2351],["planta1",691,1108,0,0,1108],["planta1",3219,2214,0,0,2214],["planta1",898,1062,0,0,1062],["pilha",2629,843,0,0,843],["pilha",3292,1541,0,0,1541],["pilha",2882,1570,0,0,1570],["pilha",1224,2638,0,0,2638],["planta1",1467,3365,0,0,3365],["planta1",186,696,0,0,696],["planta1",2298,923,0,0,923],["jun1",713,2908,0,0,2908],["pilha",799,298,0,0,298],["pilha",133,193,0,0,193],["pinho",201,753,0,0,753],["planta1",1444,1363,0,0,1363],["planta1",1461,692,0,0,692],["pilha",2666,3331,0,0,3331],["jun1",1312,1969,0,0,1969],["planta1",2876,1330,0,0,1330],["jun1",2570,902,0,0,902],["pilha",2379,1019,0,0,1019],["pinho",2277,719,0,0,719],["planta1",776,696,0,0,696],["planta0",1820,1333,0,0,1333],["planta1",1295,2289,0,0,2289],["pilha",476,3219,0,0,3219],["planta1",564,1998,0,0,1998],["planta1",3631,1529,0,0,1529],["planta0",1168,1940,0,0,1940],["planta1",1349,1163,0,0,1163],["pilha",4009,1090,0,0,1090],["planta1",779,487,0,0,487],["planta1",518,837,0,0,837],["planta0",2987,1130,0,0,1130],["pinho",1852,208,0,0,208],["planta1",4107,2800,0,0,2800],["jun1",3790,3242,0,0,3242],["planta1",919,3190,0,0,3190],["jun1",153,940,0,0,940],["pilha",705,2873,0,0,2873],["pilha",3823,1142,0,0,1142],["jun1",537,2959,0,0,2959],["jun1",966,1010,0,0,1010],["jun1",1702,397,0,0,397],["planta1",3526,1133,0,0,1133],["planta1",2185,1037,0,0,1037],["planta1",2111,1354,0,0,1354],["planta1",1466,2995,0,0,2995],["planta1",2245,1022,0,0,1022],["pinho",2023,423,0,0,423],["planta1",1909,592,0,0,592],["pinho",3051,2750,0,0,2750],["planta1",764,1977,0,0,1977],["planta1",2004,571,0,0,571],["jun1",91,319,0,0,319],["pinho",3948,1550,0,0,1550],["planta0",594,859,0,0,859],["planta0",3014,2890,0,0,2890],["planta0",3026,2953,0,0,2953],["pinho",3032,3286,0,0,3286],["planta1",854,3169,0,0,3169],["planta1",4202,1310,0,0,1310],["pilha",1427,2847,0,0,2847],["planta1",3047,1332,0,0,1332],["planta0",121,1310,0,0,1310],["planta1",786,2854,0,0,2854],["jun1",3019,3082,0,0,3082],["jun1",4225,1047,0,0,1047],["planta1",522,2089,0,0,2089],["jun1",3814,1329,0,0,1329],["planta0",1366,1010,0,0,1010],["planta0",3520,2482,0,0,2482],["planta0",558,1342,0,0,1342],["planta0",2136,1296,0,0,1296],["pinho",481,3271,0,0,3271],["pilha",109,3290,0,0,3290],["pinho",2995,1089,0,0,1089],["planta1",2344,471,0,0,471],["planta0",1924,394,0,0,394],["planta0",316,2709,0,0,2709],["jun1",3314,2170,0,0,2170],["pinho",1453,2937,0,0,2937],["planta1",286,717,0,0,717],["planta1",1929,1187,0,0,1187],["pinho",657,3271,0,0,3271],["planta1",1202,2104,0,0,2104],["planta1",2374,258,0,0,258],["jun1",3647,3032,0,0,3032],["planta1",714,830,0,0,830],["jun1",230,2101,0,0,2101],["planta1",3838,1029,0,0,1029],["pinho",979,3228,0,0,3228],["pinho",842,2763,0,0,2763],["pinho",2118,147,0,0,147],["planta1",348,185,0,0,185],["planta0",1214,2329,0,0,2329],["pinho",1099,2867,0,0,2867],["pilha",736,1178,0,0,1178],["planta1",2185,811,0,0,811],["jun1",2078,243,0,0,243],["planta1",3902,121,0,0,121],["planta1",4154,2733,0,0,2733],["pinho",202,1972,0,0,1972],["est0",149,3677,0,1,3677],["est1",245,3677,0,1,3677],["est5",523,3677,0,1,3677],["est8",619,3677,0,1,3677],["mesaG",384,3749,0,0,3749],["balanca",346,3682,0,0,3682],["saco1",125,3830,0,0,3830],["saco2",168,3850,0,0,3850],["caixN",624,3850,0,1,3850],["cestT",154,3773,0,1,3773],["porce",619,3768,0,1,3768],["vasoA",451,3672,0,0,3672],["presA",259,3850,0,0,3850],["presB",302,3854,0,0,3854],["est6",869,3677,0,1,3677],["est2",965,3677,0,1,3677],["mesaL",1104,3850,0,1,3850],["cadeira",1027,3830,0,0,3830],["banq",1190,3821,0,0,3821],["sake",1147,3677,0,0,3677],["barrB",1200,3677,0,0,3677],["barrA",1243,3677,0,0,3677],["mesaG",922,3758,0,0,3758],["vplA",1315,3677,0,0,3677],["bonsaiC",1315,3965,0,0,3965],["armario",1603,3811,0,0,3811],["vasoC",1392,3965,0,0,3965],["vplB",1603,3965,0,0,3965],["mesaP",1469,3888,0,0,3888],["lpG",845,3970,0,0,3970],["mesaP",1915,3821,0,0,3821],["mesaP",2261,3821,0,0,3821],["xicara",1915,3802,0,0,3830],["xicara",2261,3802,0,0,3830],["est7",1978,3677,0,1,3677],["est3",2198,3677,0,1,3677],["mesaG",2088,3744,0,0,3744],["bonsaiA",1824,3682,0,0,3682],["bonsaiD",2352,3682,0,0,3682],["bonsaiE",1824,3917,0,0,3917],["vasoB",2362,3917,0,0,3917],["tina2",2304,3677,0,0,3677],["est4",2597,3677,0,1,3677],["tina3",2688,3677,0,0,3677],["mesaP",2698,3787,0,0,3787],["vplC",2899,3677,0,0,3677],["cestos",2597,3835,0,1,3835],["flA",2986,3869,0,0,3869],["bacA",2755,3677,0,0,3677],["armario",3408,3677,0,0,3677],["mesaG",3514,3682,0,0,3682],["mascara",3514,3662,0,0,3686],["ferram",3619,3677,0,0,3677],["baulA",3715,3686,0,0,3686],["est2",3792,3677,0,1,3677],["bonsaiB",3802,3917,0,0,3917],["vasoC",3206,3917,0,0,3917],["lsG",3811,3792,0,0,3792],["dragao0",240,4195,0,0,4195],["dragao1",586,4195,0,0,4195],["mesaG",408,4176,0,0,4176],["incenso",408,4150,0,0,4181],["lsG",144,4176,0,0,4176],["lsG",672,4176,0,0,4176],["lpG",259,4301,0,0,4301],["lpG",259,4416,0,0,4416],["lpG",557,4301,0,0,4301],["lpG",557,4416,0,0,4416],["bancoR",178,4368,0,0,4368],["bancoR",643,4368,0,0,4368],["vasoP",317,4157,0,0,4157],["vasoP",499,4157,0,0,4157],["est6",917,4253,0,1,4253],["vasosB",1008,4253,0,0,4253],["mesaG",1200,4349,0,0,4349],["cadeira",1104,4387,0,0,4387],["caixP",1430,4267,0,1,4267],["cestos",917,4426,0,1,4426],["barrC",1315,4253,0,0,4253],["armario",1123,4253,0,0,4253],["pilha",1430,4435,0,0,4435],["banq",1296,4416,0,0,4416],["caixN",1690,4267,0,1,4267],["caixP",1786,4267,0,1,4267],["caixH",1872,4253,0,0,4253],["caixI",1920,4258,0,0,4258],["barrP",1978,4253,0,0,4253],["rede0",2083,4258,0,1,4258],["cestT",2179,4262,0,1,4262],["caixF",2256,4253,0,0,4253],["caixG",2304,4253,0,0,4253],["caixJ",2366,4253,0,0,4253],["caixN",1690,4435,0,1,4435],["barrB",1891,4349,0,0,4349],["barrA",1930,4363,0,0,4363],["caixP",2160,4368,0,1,4368],["saco0",2304,4435,0,0,4435],["saco1",2362,4435,0,0,4435],["nicho1",2760,4282,0,0,4282],["lsC",2669,4282,0,0,4282],["lsC",2851,4282,0,0,4282],["vasoP",2592,4416,0,0,4416],["vasoP",2928,4416,0,0,4416]],"sol":[[2528,80,960,16],[3488,80,792,16],[40,96,960,16],[1000,96,960,16],[1960,96,456,16],[2528,96,16,648],[4264,96,16,648],[40,112,16,536],[2400,112,16,536],[3088,120,192,32],[3536,120,192,32],[2104,136,32,8],[3360,152,96,24],[1600,160,32,16],[2960,160,32,16],[3824,160,32,16],[2792,168,24,16],[4040,168,24,16],[112,184,40,8],[1840,192,32,16],[2256,200,32,8],[136,224,16,16],[1552,224,32,16],[1632,224,40,16],[1720,240,16,8],[1976,240,24,8],[688,248,24,8],[2152,248,16,8],[1816,256,16,16],[1920,272,16,16],[2640,272,24,16],[1032,280,288,16],[784,288,32,8],[4216,288,16,8],[224,296,32,8],[416,296,32,8],[1032,296,16,40],[1304,296,16,40],[320,304,32,16],[512,304,32,16],[2808,304,16,16],[4056,304,16,16],[1672,312,72,16],[1048,320,256,16],[1000,352,16,16],[1336,352,16,16],[2104,352,16,16],[1048,392,24,8],[1264,392,32,8],[2312,392,24,8],[744,400,24,16],[1792,400,40,16],[2008,408,32,16],[224,416,32,16],[416,416,32,16],[1584,416,96,8],[320,432,32,8],[512,432,32,8],[1936,440,24,8],[944,448,72,16],[1344,448,80,16],[1648,448,24,16],[1528,480,40,8],[56,504,56,16],[280,512,16,16],[472,512,16,16],[2808,520,16,8],[4056,520,16,8],[776,536,24,8],[1576,544,16,16],[2064,544,24,16],[112,552,24,16],[664,560,16,16],[1768,560,16,16],[1360,576,40,8],[2128,576,192,8],[904,584,16,8],[1432,584,16,8],[2320,584,24,8],[272,592,32,8],[2632,592,16,16],[4224,608,40,16],[232,624,16,56],[328,624,16,56],[1048,624,16,56],[1288,624,16,56],[56,632,176,16],[344,632,704,16],[1304,632,960,16],[2264,632,136,16],[40,656,192,16],[344,656,704,16],[1304,656,960,16],[2264,656,152,16],[2880,656,40,16],[3920,656,32,16],[3128,664,16,8],[3688,664,16,8],[40,672,16,976],[856,672,32,24],[2400,672,16,744],[1648,704,40,8],[2264,704,32,16],[3304,720,16,56],[3496,720,16,56],[2544,728,760,16],[3512,728,752,16],[184,744,32,8],[2528,752,776,16],[3512,752,768,16],[2528,768,16,400],[2576,768,24,24],[4264,768,16,400],[1016,784,16,16],[1320,784,16,16],[3272,800,16,8],[3528,800,16,8],[2608,832,40,8],[2160,840,24,16],[3176,848,80,16],[3560,848,80,16],[3784,848,80,16],[424,856,16,16],[2968,856,80,16],[1496,864,24,8],[864,872,24,8],[496,880,40,16],[632,880,80,16],[2680,880,16,16],[4168,888,16,16],[248,896,24,16],[496,896,16,32],[520,896,16,32],[1368,904,40,8],[336,912,160,16],[536,912,88,16],[1016,920,16,8],[1320,920,16,8],[3128,920,24,8],[336,928,16,128],[608,928,16,128],[2048,928,32,16],[3704,928,24,16],[1864,936,80,16],[2232,944,24,16],[736,952,40,16],[2352,952,48,8],[1680,968,40,8],[88,976,24,16],[1480,992,16,16],[3664,1000,40,16],[2360,1008,40,8],[3584,1008,32,8],[808,1016,16,8],[696,1032,24,16],[352,1040,256,16],[2872,1040,16,16],[1016,1056,16,8],[1320,1056,16,8],[176,1064,32,8],[3928,1064,16,8],[1984,1072,40,16],[4208,1072,32,16],[2976,1080,32,8],[3200,1080,32,16],[3368,1080,16,16],[3432,1080,16,16],[3584,1080,32,16],[3992,1080,32,8],[1792,1088,32,16],[2648,1088,24,16],[2768,1088,32,16],[4064,1088,32,16],[1392,1096,32,8],[272,1112,32,8],[2136,1112,24,8],[1512,1128,24,16],[3344,1128,16,192],[3456,1128,16,192],[3808,1128,32,40],[496,1136,64,16],[2544,1152,800,16],[3472,1152,336,16],[3840,1152,424,16],[152,1168,24,16],[440,1168,16,16],[720,1168,32,8],[856,1168,16,16],[1016,1192,16,8],[1320,1192,16,8],[1816,1192,72,16],[2264,1208,24,8],[112,1248,24,8],[1480,1248,16,8],[536,1264,24,16],[2264,1280,32,8],[2528,1280,816,16],[3472,1280,808,16],[680,1296,24,8],[1720,1296,16,8],[2032,1296,24,16],[2528,1296,16,120],[3520,1296,32,16],[4264,1296,16,304],[1008,1304,16,8],[1328,1304,16,8],[880,1312,32,8],[328,1320,40,8],[432,1328,40,16],[1136,1328,16,16],[1200,1328,16,16],[240,1352,192,16],[608,1352,184,16],[1520,1352,280,16],[1848,1352,184,16],[3272,1352,16,8],[3528,1352,16,8],[1048,1360,16,16],[1288,1360,16,16],[3032,1360,80,16],[3536,1360,32,16],[240,1368,16,40],[416,1368,16,40],[608,1368,16,40],[776,1368,16,40],[1520,1368,16,40],[1784,1368,16,40],[1848,1368,16,40],[2016,1368,16,40],[904,1384,16,16],[256,1392,160,16],[624,1392,152,16],[1536,1392,248,16],[1864,1392,152,16],[3704,1392,40,8],[104,1400,24,8],[1432,1400,16,8],[2376,1400,24,16],[2416,1400,112,16],[2544,1400,24,16],[544,1408,32,8],[2800,1408,64,16],[3160,1408,16,16],[4144,1408,8,16],[208,1416,24,16],[4040,1416,24,16],[448,1424,32,8],[2048,1424,32,16],[2696,1424,24,16],[1024,1456,32,16],[1488,1456,72,16],[2400,1456,144,16],[848,1464,72,16],[2376,1464,24,16],[2544,1464,24,16],[976,1472,32,16],[1272,1472,32,16],[1856,1472,32,16],[2400,1472,16,80],[2528,1472,16,80],[1328,1480,32,16],[1784,1488,40,8],[1928,1488,40,8],[1440,1496,16,8],[2056,1496,64,8],[2056,1504,8,48],[3120,1504,24,16],[2040,1512,16,40],[4216,1512,16,16],[152,1520,80,16],[440,1520,24,16],[1736,1520,16,32],[2184,1520,8,328],[2320,1520,8,328],[2944,1520,24,16],[4024,1520,16,8],[520,1528,72,16],[2360,1528,16,24],[2768,1528,16,72],[3272,1528,40,16],[480,1536,40,8],[1152,1536,216,16],[1696,1536,40,16],[1752,1536,288,16],[2064,1536,120,16],[2328,1536,32,16],[2376,1536,24,16],[2544,1536,224,16],[3688,1536,16,8],[3832,1536,16,8],[3936,1536,32,16],[480,1544,24,8],[296,1552,16,16],[1152,1552,16,96],[1352,1552,16,72],[1696,1552,16,72],[2176,1552,8,272],[2328,1552,8,272],[2864,1560,32,40],[3104,1560,32,40],[848,1568,16,8],[3584,1568,8,232],[3648,1568,8,232],[344,1576,8,8],[2784,1584,80,16],[2896,1584,208,16],[3136,1584,48,16],[3264,1584,320,16],[3656,1584,608,16],[632,1600,24,16],[3168,1600,16,56],[3264,1600,16,48],[3576,1600,8,176],[3656,1600,8,176],[696,1608,8,240],[1368,1608,328,16],[632,1616,16,208],[56,1632,184,16],[496,1632,136,16],[704,1632,40,16],[832,1632,320,16],[3256,1632,8,24],[3184,1640,72,16],[224,1648,16,56],[496,1648,16,64],[704,1648,8,176],[728,1648,16,112],[832,1648,16,112],[3264,1648,8,8],[240,1688,8,24],[248,1696,248,16],[232,1704,8,8],[1832,1712,112,16],[3832,1720,256,16],[1832,1728,16,96],[1928,1728,16,96],[3824,1728,8,48],[4088,1728,8,48],[3832,1736,16,8],[4072,1736,16,8],[744,1744,88,16],[2608,1744,192,16],[3832,1744,8,32],[4080,1744,8,32],[2608,1760,16,64],[2784,1760,208,16],[3104,1760,472,16],[3664,1760,160,16],[4096,1760,184,16],[1576,1768,240,16],[1568,1776,8,48],[2896,1776,32,32],[2976,1776,16,376],[3104,1776,16,376],[4264,1776,16,1640],[1576,1784,16,8],[1800,1784,16,40],[1576,1792,8,32],[40,1808,592,16],[712,1808,648,16],[1472,1808,96,16],[1816,1808,16,16],[1944,1808,232,16],[2336,1808,272,16],[40,1824,16,1592],[640,1824,8,24],[1344,1824,16,344],[1472,1824,16,344],[3312,1856,24,8],[3944,1880,24,8],[3440,1888,72,16],[3736,1888,16,16],[3832,1896,72,16],[1992,1904,32,16],[1624,1920,72,16],[1760,1920,16,8],[1952,1920,16,8],[2576,1920,16,8],[584,1928,16,8],[1560,1928,16,8],[2816,1928,32,8],[2920,1928,16,8],[4184,1928,24,8],[2680,1936,72,16],[3224,1952,24,16],[184,1960,32,8],[1152,1968,32,16],[1576,1976,16,8],[1240,1984,16,16],[2112,1984,16,16],[2384,1984,16,16],[3688,1984,16,16],[2168,1992,176,16],[144,2000,24,16],[768,2008,192,16],[192,2016,192,16],[1040,2016,184,16],[544,2024,24,8],[768,2024,16,40],[944,2024,16,40],[192,2032,16,40],[368,2032,16,40],[1040,2032,16,40],[1208,2032,16,40],[784,2048,160,16],[208,2056,160,16],[1056,2056,152,16],[3288,2056,280,16],[768,2064,8,24],[2760,2072,184,16],[3288,2072,16,40],[3552,2072,16,40],[3680,2072,184,16],[416,2080,72,16],[760,2080,8,8],[968,2080,64,8],[96,2088,40,16],[400,2088,16,8],[1000,2088,32,8],[1920,2088,192,16],[2760,2088,16,40],[2928,2088,16,40],[3680,2088,16,40],[3848,2088,16,72],[1512,2096,184,16],[2448,2096,288,16],[3304,2096,248,16],[1696,2104,192,16],[1920,2104,16,32],[2096,2104,16,32],[1512,2112,16,32],[1680,2112,16,8],[2448,2112,16,32],[2720,2112,16,32],[2776,2112,152,16],[3696,2112,152,16],[3968,2112,192,32],[1872,2120,16,40],[1936,2120,160,16],[1528,2128,192,16],[2464,2128,256,16],[2952,2136,24,16],[2992,2136,112,16],[3120,2136,24,16],[3864,2136,64,24],[1608,2144,32,32],[1704,2144,168,16],[2464,2144,16,24],[1320,2152,24,16],[1360,2152,112,16],[1488,2152,24,16],[2152,2160,16,16],[2768,2160,32,8],[1920,2168,32,8],[3584,2168,32,8],[1648,2176,32,8],[2408,2176,40,16],[2952,2192,192,16],[3272,2192,80,16],[2112,2200,16,8],[2176,2200,64,16],[2296,2200,104,8],[2296,2208,72,8],[2952,2208,40,8],[3104,2208,40,8],[1320,2216,192,16],[2976,2216,16,472],[3104,2216,16,344],[3488,2216,32,8],[80,2232,72,16],[208,2232,200,8],[808,2232,32,8],[1344,2232,16,280],[1472,2232,16,408],[920,2240,16,8],[1008,2240,192,8],[1224,2240,16,8],[584,2248,176,16],[3688,2248,16,8],[3520,2264,32,8],[3920,2264,32,8],[4184,2272,24,16],[3288,2296,16,8],[3768,2296,184,16],[1552,2312,24,8],[3768,2312,16,40],[3936,2312,16,40],[2920,2320,16,16],[1512,2328,24,16],[136,2336,16,8],[400,2336,24,16],[992,2336,32,16],[1264,2336,24,16],[3456,2336,32,16],[3712,2336,32,16],[3784,2336,152,16],[568,2344,16,16],[1896,2344,88,24],[2504,2344,80,24],[3376,2344,32,16],[1728,2368,64,24],[2032,2368,32,16],[2240,2368,32,24],[2704,2368,80,24],[2472,2376,24,16],[3248,2376,64,24],[1816,2384,32,8],[2064,2384,32,8],[2624,2384,48,16],[3952,2384,32,16],[160,2392,280,16],[568,2392,280,16],[1032,2392,192,16],[1648,2400,32,8],[2160,2400,24,8],[2320,2400,40,8],[160,2408,16,56],[424,2408,16,40],[568,2408,16,64],[832,2408,16,56],[1032,2408,16,56],[1208,2408,16,56],[3568,2416,24,16],[176,2432,248,16],[584,2432,248,16],[1048,2432,160,16],[176,2448,8,16],[392,2448,24,16],[1048,2448,8,16],[536,2456,32,8],[848,2456,8,8],[1016,2456,16,8],[1224,2456,8,8],[872,2464,24,16],[4056,2472,184,16],[4056,2488,16,32],[4224,2488,16,32],[1248,2496,96,16],[3184,2496,40,8],[1536,2504,32,8],[4072,2504,152,16],[1248,2512,16,560],[1832,2512,64,16],[2496,2512,40,16],[2576,2512,32,16],[2872,2512,72,16],[1640,2520,72,16],[1952,2520,32,8],[2048,2520,32,16],[1712,2528,96,8],[2424,2528,32,8],[2784,2528,72,16],[1728,2536,80,16],[2696,2536,88,8],[3336,2536,184,16],[2160,2544,40,8],[2696,2544,80,16],[3120,2544,96,16],[3696,2544,288,16],[2112,2552,16,8],[2384,2552,16,8],[3336,2552,16,40],[3504,2552,16,40],[3200,2560,16,520],[3696,2560,16,40],[3968,2560,16,40],[3352,2576,152,16],[4136,2576,80,16],[3712,2584,256,16],[1048,2600,16,8],[384,2608,16,16],[2240,2608,32,16],[3568,2608,40,16],[1552,2616,40,16],[3992,2616,64,16],[1208,2624,40,16],[1376,2624,96,16],[3680,2624,32,16],[88,2640,176,16],[752,2640,32,8],[1376,2640,16,432],[624,2656,32,48],[2992,2672,96,16],[1920,2680,192,16],[2784,2680,192,16],[576,2688,48,16],[656,2688,160,16],[1656,2688,264,16],[2496,2688,288,16],[3072,2688,16,392],[528,2696,24,8],[1920,2696,16,8],[2096,2696,16,56],[2784,2696,16,8],[2960,2696,16,40],[576,2704,16,128],[800,2704,16,128],[1656,2704,16,40],[2496,2704,16,40],[1920,2720,176,16],[2800,2720,160,16],[3272,2720,24,16],[160,2728,280,16],[1032,2728,184,16],[1672,2728,248,16],[2512,2728,280,16],[1920,2736,16,24],[2088,2736,8,16],[2800,2736,16,32],[3040,2736,32,16],[160,2744,16,40],[424,2744,16,64],[1032,2744,16,64],[1200,2744,16,64],[1912,2744,8,16],[2776,2744,16,24],[3672,2744,16,8],[3904,2744,40,8],[816,2752,40,8],[1536,2752,32,16],[2792,2752,8,16],[3536,2752,72,16],[4128,2752,136,32],[2464,2760,8,8],[176,2768,248,16],[1048,2768,152,16],[1584,2768,32,8],[136,2784,24,8],[1048,2784,16,24],[3464,2784,24,8],[3736,2784,72,16],[2472,2792,40,8],[4000,2792,24,8],[440,2800,24,8],[864,2800,24,16],[1216,2800,8,8],[1616,2800,32,16],[592,2816,208,16],[1392,2832,56,16],[128,2840,32,8],[3352,2848,40,16],[1088,2856,24,8],[688,2864,32,8],[3680,2864,72,16],[808,2872,80,16],[2112,2872,16,8],[2384,2872,16,8],[544,2880,24,8],[1016,2896,40,16],[4112,2896,72,16],[1176,2912,24,40],[1528,2912,40,16],[1856,2920,184,16],[2752,2920,184,16],[656,2928,72,16],[1440,2928,32,8],[1512,2928,32,16],[1552,2928,240,16],[2440,2928,280,16],[1032,2936,144,16],[1200,2936,16,80],[1856,2936,16,40],[2024,2936,16,40],[2752,2936,16,40],[2920,2936,16,40],[3904,2936,24,8],[1512,2944,16,40],[1776,2944,16,40],[2440,2944,16,40],[2704,2944,16,40],[1032,2952,16,40],[3384,2952,376,16],[1872,2960,152,16],[2768,2960,152,16],[4208,2960,32,16],[576,2968,288,16],[1528,2968,248,16],[2456,2968,8,40],[2472,2968,232,16],[3384,2968,16,32],[3744,2968,16,32],[1048,2976,152,16],[576,2984,16,24],[848,2984,16,24],[1568,2984,32,24],[2448,2984,8,24],[2472,2984,16,24],[3400,2984,344,16],[592,2992,256,16],[1040,2992,32,24],[1192,2992,8,24],[1824,2992,24,16],[2048,2992,32,8],[2464,2992,8,16],[2736,2992,16,16],[2936,2992,24,8],[1216,3000,32,16],[3328,3008,40,16],[920,3016,16,8],[152,3024,24,8],[3792,3024,32,8],[3264,3040,40,16],[3936,3048,288,16],[1224,3056,24,16],[1264,3056,112,16],[1392,3056,24,16],[3048,3064,24,16],[3088,3064,112,16],[3216,3064,24,16],[3936,3064,16,32],[4208,3064,16,32],[3952,3080,256,16],[4216,3096,8,24],[4224,3104,8,16],[1248,3112,144,16],[1224,3120,24,16],[1392,3120,24,16],[1248,3128,16,288],[1376,3128,16,288],[3048,3128,192,16],[3072,3144,16,272],[3200,3144,16,272],[512,3152,16,8],[1208,3152,16,8],[144,3160,16,8],[1896,3160,184,16],[2784,3160,192,16],[192,3168,192,8],[560,3168,184,8],[1552,3168,280,16],[2464,3168,280,16],[992,3176,184,8],[1896,3176,16,40],[2064,3176,16,40],[2784,3176,16,40],[2960,3176,16,40],[1552,3184,16,64],[1816,3184,16,40],[2464,3184,16,64],[2728,3184,16,40],[3320,3184,16,16],[3632,3192,72,16],[1912,3200,152,16],[2112,3200,16,8],[2384,3200,16,8],[2800,3200,160,16],[456,3208,40,8],[1568,3208,248,16],[2480,3208,248,16],[960,3216,32,16],[2480,3224,8,24],[1544,3232,8,16],[1840,3232,40,16],[2448,3232,16,16],[2752,3232,24,8],[4024,3232,16,16],[464,3256,32,16],[640,3256,32,16],[1448,3256,40,8],[856,3272,16,8],[3016,3272,32,16],[88,3280,40,8],[136,3304,280,16],[512,3304,280,16],[992,3304,184,16],[3696,3312,192,16],[136,3320,16,40],[400,3320,16,40],[512,3320,16,40],[776,3320,16,40],[992,3320,16,40],[1160,3320,16,40],[2648,3320,40,8],[3336,3320,184,16],[3936,3320,288,16],[2080,3328,24,40],[2448,3328,24,40],[3696,3328,16,40],[3872,3328,16,40],[4224,3328,8,16],[848,3336,32,16],[3336,3336,16,40],[3504,3336,16,40],[3936,3336,16,40],[4208,3336,16,40],[152,3344,248,16],[528,3344,248,16],[1008,3344,152,16],[1488,3352,592,16],[2104,3352,80,16],[2352,3352,96,16],[2472,3352,552,16],[3712,3352,160,16],[440,3360,24,8],[3352,3360,152,16],[3952,3360,256,16],[1488,3368,16,48],[2168,3368,16,24],[2352,3368,16,48],[3008,3368,16,48],[2184,3376,40,16],[2288,3376,24,40],[3968,3376,32,40],[2208,3392,16,24],[56,3400,960,16],[1016,3400,232,16],[1392,3400,96,16],[2224,3400,64,16],[2312,3400,40,16],[3024,3400,48,16],[3216,3400,752,16],[4000,3400,264,16],[272,3632,184,16],[888,3632,56,16],[984,3632,160,16],[1240,3632,80,16],[1336,3632,304,16],[1768,3632,192,16],[2000,3632,176,16],[2216,3632,192,16],[2616,3632,416,16],[3160,3632,328,16],[3544,3632,72,16],[3624,3632,144,16],[1640,3640,8,328],[1760,3640,8,312],[2408,3640,8,312],[3032,3640,8,264],[3152,3640,8,312],[272,3648,16,32],[440,3648,16,24],[888,3648,16,32],[928,3648,16,32],[984,3648,16,32],[1128,3648,16,32],[1240,3648,16,32],[1304,3648,16,32],[1336,3648,16,176],[1624,3648,16,8],[1768,3648,16,8],[1944,3648,16,32],[2000,3648,16,32],[2160,3648,16,32],[2216,3648,16,32],[2288,3648,32,32],[2392,3648,16,8],[2616,3648,16,32],[2672,3648,32,32],[2744,3648,24,32],[2888,3648,24,32],[3016,3648,16,8],[3160,3648,16,8],[3392,3648,32,32],[3472,3648,16,32],[3544,3648,16,32],[3600,3648,16,32],[3624,3648,16,32],[3752,3648,16,32],[456,3656,40,16],[1632,3656,8,312],[1768,3656,8,296],[2400,3656,8,296],[3024,3656,8,248],[3160,3656,8,296],[80,3664,192,16],[496,3664,192,16],[800,3664,88,16],[944,3664,40,16],[1144,3664,96,16],[1320,3664,16,16],[1960,3664,40,16],[2176,3664,40,16],[2528,3664,88,16],[3488,3664,56,16],[3616,3664,8,16],[3768,3664,88,16],[328,3672,40,8],[480,3672,16,8],[1808,3672,32,8],[2320,3672,48,8],[3680,3672,72,8],[80,3680,16,224],[672,3680,16,224],[800,3680,16,296],[2528,3680,16,224],[3680,3680,64,8],[3840,3680,16,240],[336,3720,96,32],[2040,3720,96,24],[880,3728,88,32],[584,3752,88,16],[120,3760,72,16],[2680,3776,40,8],[3800,3776,40,16],[1584,3800,48,8],[1056,3808,96,16],[1176,3808,32,16],[1896,3808,40,16],[2240,3808,40,16],[96,3816,48,16],[1008,3816,48,16],[2568,3816,64,16],[1056,3824,16,24],[1136,3824,16,24],[592,3832,80,16],[1072,3832,64,16],[152,3840,32,8],[240,3840,80,8],[288,3848,32,8],[2976,3856,24,48],[1448,3872,40,16],[96,3888,272,16],[448,3888,224,16],[2544,3888,224,16],[2848,3888,128,16],[3000,3888,24,16],[352,3904,16,24],[448,3904,16,24],[1336,3904,16,96],[1808,3904,32,48],[2352,3904,16,48],[2752,3904,16,24],[2848,3904,16,24],[3192,3904,32,48],[3784,3904,56,16],[368,3912,80,16],[2768,3912,80,16],[3784,3920,16,32],[1776,3936,32,16],[1840,3936,208,16],[2128,3936,224,16],[2368,3936,32,16],[3168,3936,24,16],[3224,3936,264,16],[3568,3936,216,16],[1296,3952,40,16],[1376,3952,32,48],[1592,3952,40,16],[2032,3952,16,24],[2128,3952,16,24],[3472,3952,16,24],[3568,3952,16,24],[816,3960,40,16],[2048,3960,80,16],[3488,3960,80,16],[1296,3968,16,32],[1592,3968,16,32],[840,3976,16,24],[856,3984,328,16],[1264,3984,32,16],[1352,3984,24,16],[1408,3984,184,16],[1168,4000,16,24],[1264,4000,16,24],[1184,4008,80,16],[88,4112,640,16],[80,4120,8,360],[728,4120,8,360],[88,4128,16,8],[304,4128,24,32],[488,4128,24,32],[712,4128,16,8],[88,4136,8,344],[720,4136,8,344],[128,4160,32,16],[360,4160,96,16],[656,4160,32,16],[200,4176,80,16],[552,4176,72,16],[936,4208,184,16],[1128,4208,184,16],[1320,4208,176,16],[1624,4208,352,16],[1984,4208,80,16],[2104,4208,152,16],[2304,4208,64,16],[2536,4208,448,16],[1496,4216,8,264],[1616,4216,8,264],[2368,4216,48,16],[2528,4216,8,264],[2984,4216,8,264],[936,4224,16,32],[992,4224,32,32],[1104,4224,16,32],[1128,4224,16,32],[1296,4224,16,32],[1320,4224,16,32],[1480,4224,16,8],[1624,4224,16,8],[1856,4224,32,32],[1960,4224,16,32],[1984,4224,16,32],[2048,4224,16,32],[2104,4224,16,32],[2240,4224,16,32],[2304,4224,16,32],[2352,4224,16,32],[2536,4224,16,8],[2968,4224,16,8],[1488,4232,8,248],[1624,4232,8,248],[2368,4232,8,24],[2400,4232,16,248],[2536,4232,8,248],[2976,4232,8,248],[848,4240,88,16],[1120,4240,8,16],[1312,4240,8,16],[1976,4240,8,16],[2064,4240,40,16],[2256,4240,48,16],[1392,4248,72,16],[1656,4248,72,16],[1752,4248,72,16],[1888,4248,48,8],[2144,4248,72,16],[848,4256,16,224],[2656,4272,24,8],[2744,4272,32,8],[2840,4272,24,8],[248,4288,24,16],[544,4288,24,16],[1152,4320,96,32],[1880,4336,24,16],[144,4352,72,16],[608,4352,72,16],[1920,4352,24,8],[2120,4352,80,16],[1088,4376,32,8],[1280,4400,32,16],[2584,4400,16,16],[2920,4400,16,16],[248,4408,24,8],[544,4408,24,8],[888,4408,64,16],[1656,4416,72,16],[1408,4424,40,8],[2288,4424,32,8],[2344,4424,32,8],[96,4464,272,16],[448,4464,272,16],[864,4464,272,16],[1216,4464,272,16],[1632,4464,368,16],[2080,4464,320,16],[2544,4464,176,16],[2800,4464,176,16],[352,4480,16,24],[448,4480,16,24],[1120,4480,16,24],[1216,4480,16,24],[1984,4480,16,24],[2080,4480,16,24],[2704,4480,16,24],[2800,4480,16,24],[368,4488,80,16],[1136,4488,80,16],[2000,4488,80,16],[2720,4488,80,16]],"luz":[[2117,2134,120,16761968],[2395,2134,120,16761968],[2117,2489,120,16761968],[2395,2489,120,16761968],[2117,1927,120,16761968],[2395,1927,120,16761968],[2117,2806,120,16761968],[2395,2806,120,16761968],[2117,3132,120,16761968],[2395,3132,120,16761968],[1565,1881,120,16761968],[1958,1872,120,16761968],[2582,1872,120,16761968],[2928,1881,120,16761968],[1742,2106,86,16747082],[1891,2100,86,16747082],[1819,2690,86,16747082],[1930,2686,86,16747082],[2515,2696,86,16747082],[2755,2696,86,16747082],[2621,2095,86,16747082],[398,2168,120,16761968],[926,2172,120,16761968],[1056,2537,120,16761968],[394,2547,120,16761968],[931,2950,120,16761968],[523,3089,120,16761968],[1229,2176,120,16761968],[154,3094,120,16761968],[595,1881,120,16761968],[1219,3084,120,16761968],[250,2730,86,16761968],[346,2730,86,16761968],[624,2396,86,16761968],[787,2396,86,16761968],[307,1507,120,16761968],[854,1516,120,16761968],[1325,1497,120,16761968],[1747,1468,120,16761968],[2112,1437,120,16761968],[2371,1466,120,16761968],[1056,1299,120,16761968],[1296,1299,120,16761968],[1022,723,120,16761968],[1330,723,120,16761968],[1022,857,120,16761968],[1330,857,120,16761968],[1022,992,120,16761968],[1330,992,120,16761968],[1022,1126,120,16761968],[1330,1126,120,16761968],[1008,293,120,16761968],[1344,293,120,16761968],[912,525,120,16761968],[1440,525,120,16761968],[2160,185,120,16761968],[451,1105,120,16761968],[3293,2232,120,16761968],[3696,2184,120,16761968],[3677,2685,120,16761968],[4032,3173,120,16761968],[3331,3127,120,16761968],[3744,1843,120,16761968],[3283,1289,120,16761968],[3533,1289,120,16761968],[2774,1466,120,16761968],[3696,1476,120,16761968],[4032,1452,120,16761968],[3283,734,120,16761968],[3533,734,120,16761968],[2813,247,120,16761968],[2813,458,120,16761968],[4061,247,120,16761968],[4061,458,120,16761968],[3139,600,120,16761968],[3696,600,120,16761968]],"bal":["arvB","arvC","arvX","arvY","bandC","bandE","bandS","bandV","roda","salg0","salg1","salg2"],"portas":{"i_loja":[1764,2160],"i_estalagem":[1812,2746],"i_cha":[2524,2746],"i_ume":[828,2448],"i_irmao":[315,2784],"i_templo":[1193,336],"i_abandonada":[3936,2602],"i_armazem":[3641,3005],"i_raposa":[2275,211]},"int":{"i_loja":[408,3858,408,3886],"i_estalagem":[1224,3954,1224,3982],"i_cha":[2088,3906,2088,3934],"i_ume":[2808,3858,2808,3886],"i_irmao":[3528,3906,3528,3934],"i_templo":[408,4434,408,4462],"i_abandonada":[1176,4434,1176,4462],"i_armazem":[2040,4434,2040,4462],"i_raposa":[2760,4434,2760,4462]},"set":{"comercial":["Rua do Mercado",1488,1824,1536,1584],"residencial":["Bairro das Lanternas",48,1824,1440,1584],"canais":["Canais de Kagoshima",48,1296,2496,528],"religioso":["Santuário do Monte",48,48,2496,1248],"antigo":["Bairro Antigo",3024,1728,1248,1680],"margem":["Margem dos Salgueiros",2544,1248,1728,480],"tengu":["Domínio do Tengu",2544,48,1728,1200]},"salas":{"i_loja":["Empório do Genzo",96,3552,576,336,0.5],"i_estalagem":["Estalagem da Garça",816,3552,816,432,0.5],"i_cha":["Casa de Chá da Lua",1776,3552,624,384,0.5],"i_ume":["Casa da Dona Ume",2544,3552,480,336,0.5],"i_irmao":["Casa do Clã",3168,3552,672,384,0.5],"i_templo":["Salão das Cinzas",96,4032,624,432,0.5],"i_abandonada":["Residência Abandonada",864,4128,624,336,0.5],"i_armazem":["Armazém do Canal",1632,4128,768,336,0.5],"i_raposa":["Gruta da Raposa",2544,4128,432,336,0.5]},"agua":[["kagoshima-0",0,1344,2400,1296,"agua"],["kagoshima-1",2400,0,1920,2688,"agua"],["kagoshima-2",1248,2400,144,1056,"agua"],["kagoshima-3",3072,2544,144,912,"agua"],["kagoshima-4",288,864,384,240,"agua"],["kagoshima-5",528,2640,336,240,"agua"]],"piso":["000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000111111111111100000000000000000000000000000000000000000000000000000000000","000000002222222222211111111111100000000000000222000000011111111111111111111111111111111100","000000002222222222211111111111100000000000000222000000011111111111111111111111111111111100","000111111111100000111111111111100000000000000222000000011111111111111111111111111111111100","000111111111100000111111111111222222222222222222000000011111111111111111111111111111111100","000111111111100000111111111111222222222222222222000000011111111111111111111111111111111100","000111111111100000111111111111100000000000000222000000011111111111111111111111111111111100","000111111111100000111111111111100000000000000222000000011111111111111111111111111111111100","000111111111100000111111111111100000000000000222000000011111111111111111111111111111111100","000111111111100000111111111111100000000000000222000000011111111111111111111111111111111100","000000000000000000111111111111100000000000000000000000011111111111111111111111111111111100","000000000000000000111111111111100000000000000000000000011111111111111111111111111111111100","000000000000000000000011111000000000000000000000000000011111111111111111111111111111111100","000002222222222222222222222222222222222222222000000000011111111111111111111111111111111100","000002222222222222222222222222222222222222222000000000011111111111111111111111111111111100","000000000000000000000011111000000000000000000000000000011111111111111111111111111111111100","000000000000000000000011111000000000000000000000000000011111111111111111111111111111111100","000000000000000000000011111000000000000000000000000000011111111111111111111111111111111100","000000000000000000000011111000000000000000000000000000011111111111111111111111111111111100","000000000000000000000011111000000000000000000000000000000000000000000000000000000000000000","000000000000000000000011111000000000000000000000000000000000000000000000000000000000000000","000000000000000000000011111000000000000000000000000000000000000000000333300000000000000000","000000000000000000000011111000000000000000000000000000000000000000000333300000000000000000","000022222222222222222222222222222222222222220000000000000000000000000333300000000000000000","000022222222222222222222222222222222222222220000000000000000000000000333300000000000000000","000000000000000000000011111000000000000000001111110000000000000000000333300000000000000000","011111111111111111111111111111111111111111111111110000111111111111111111111111111111111110","011111111111111111111111111111111111111111111111111111111111111111111111111111111111111110","011111111111111111111111111111111111111111111111111111111111111111111111111111111111111110","011111111111111111111111111133333333111111111333310000000000000000000000000000000000000000","011111111111111111111111111133333333111111111333310000000000000000330000003330000000000000","011113333331133333111111111133333333111111111333310000000000000000330000003330000000000000","011113333331133333111111111111111111111111111333310000000000000000330000003330000000000000","000003333330033333000000000000000000000000000333300000000000000000000000003330000000000000","000000000000033333000000000000000000003330000333300000333300000000000000003330003333300000","000000000000033000000000000000000333333330000333300000333300000001111111113331113333311110","000222222222233222222222222200011333333331111333311111333311110001111111111111111111111110","000222222222222222222222222200011111111111111111111111111111110001111111111111111111111110","000000000000022000000000000000011111111111111111111111111111110001111111111111111111111110","000000000000022000000000000000011111111111111111111111111111110001111111111111111111111110","000000000000022000000000000000011111111111111111111111111111110001111111111111111111111110","000000000000022000000000000000011111111111111111111111111111110001111111111111111111111110","022222222222222222222211111100011111111111111111111111111111111111111111111111111111111110","022222222222222222222211111111111111111111111111111111111111111111111111111111111111111110","022222222222222222222211111111111111111111111111111111111111110001111111111111111111111110","022200002220000000022200000000011111111111111111111111111111110001111111111111111111111110","022200002220000000022200000000011111111111111111111111111111110001111111111111111111111110","022200002220000000022200000000011111111111111111111111111111110001111111111111111111111110","022200002220000000022200000000011111111111111111111111111111110001111111111111111111111110","022200002220000000022200000000011111111111111111111111111111110001111111111111111111111110","022222222222222222222222220000011111111111111111111111111111110001111111111111111111111110","022222222222222222222222220000011111111111111111111111111111110000011111111111111111111110","022222222222222222222222220000011111111111111111111111111111110000011111111111111111111110","022200002220000000022200000000011111111111111111111111111111110000011111111111111111111110","022200002220000000022200000000011111111111111111111111111111110000011111111111111111111110","022111111120000000022200000000011111111111111111111111111111110000011111111111111111111110","022111111120000000022200000000011111111111111111111111111111110000011111111111111111111110","022111111120000000022200000000011111111111111111111111111111110000011111111111111111111110","022111111120000000022200000000011111111111111111111111111111110000011111111111111111111110","022111111120000000022200000000011111111111111111111111111111110000011111111111111111111110","022111111120000000022200000000011111111111111111111111111111110000011111111111111111111110","022111111122222222222222220000011111111111111111111111111111110000011111111111111111111110","022222222222222222222222211111011111111111111111111111111111110111111111111111111111111110","022222222222222222222222220000011111111111111111111111111111110111111111111111111111111110","000000000000000000000000000000011111111111111111111111111111110000011111111111111111111110","000000000000000000000000000000011111111111111111111111111111110000011111111111111111111110","000000000000000000000000000000011111111111111111111111111111110000011111111111111111111110","000000000000000000000000000000011111111111111111111111111111110000011111111111111111111110","000000000000000000000000000000011111111111111111111111111111110000011111111111111111111110","000000000000000000000000000000000000000000000000000000000000000000011111111111111111111110"]};
+/*__KGDADOS__*/
+/*__KAGOSHIMA__*/
+/* ══ KAGOSHIMA (p216.422) ═════════════════════════════════════════════════════════════════════════════════════════════
+   Cidade feudal da terra natal de Akihiro e Hayato. Entra no lugar do Templo dos Irmãos na missão "Laço dos Irmãos".
+   • Seis setores ligados por ruas, becos, pontes e canais: comercial (chegada), residencial, canais, santuário, bairro antigo
+     e domínio do Tengu, mais a Margem dos Salgueiros. Nove interiores próprios, com porta, móveis e gente.
+   • Arte: scripts/build_kagoshima.py (pacote "Japanese Feudal city") → assets/pixel-art/kagoshima; dados em kagoshima-data.js (__KG).
+     Moradores, Kappa e Karasu: scripts/gerar_kagoshima.py → build_kagoshima_gente.py.
+   • Esta parte: fase, carregamento, cenário, água, luz, portas, moradores, minimapa. História em kagoshima-missao.js. */
+const __KA = {
+  L(pt, en) { return typeof __L3 === "function" ? __L3(pt, en, en) : pt },
+  st(S) { try { return __Q.get(S, "kg", 0) || 0 } catch (e) { return 0 } },            /* 0 nada · 1 chegada · 2 investigação · 3 âncoras · 4 Tengu · 5 vencida */
+  done(S) { return this.st(S) >= 5 },
+  tn(pt) { return this.L(1, 2) === 2 ? __TR.en[pt] || pt : pt },
+  snd(S, n, g = 1) { try { __RM.play(S, n, g) } catch (e) {} },
+  ban(S, pt, en, c = "#ffe9a8") { __MS.banner(S, this.L(pt, en), c) },
+  sala(x, y) { for (const k in __KG.salas) { const q = __KG.salas[k]; if (x >= q[1] - 10 && x < q[1] + q[3] + 10 && y >= q[2] - 10 && y < q[2] + q[4] + 40) return k } return null },
+};
+try { __LZ.kagoshima = { d: .1, c: 0x120c1e, r: 230, a: null, g: 0xffd6a0 } } catch (e) {}
+try { __CV_CEU.kagoshima = { f: 0xffe6b8, a: .13, c: 1 }; __CV_AGUA.kagoshima = __KG.agua.map(q => [...q]) } catch (e) { console.warn("[kagoshima] água", e) }
+try { __MUSMAP.musica_kagoshima = "musica_kagoshima" } catch (e) { console.warn("[kagoshima] música", e) }
+/* ── inimigos ── */
+try { const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), A = (f, frameRate, repeat) => ({ frames: f, frameRate, repeat }), AN = w => ({ idle: A(R(8, 15), 8, -1), walk: A(R(0, 7), w, -1), run: A(R(0, 7), w + 3, -1), alert: A([8, 9], 6, 0), attack: A(R(16, 23), 13, 0), windup: A(R(16, 19), 7, 0), strike: A(R(20, 23), 14, 0), recover: A([22, 23, 8], 8, 0), hurt: A(R(24, 27), 12, 0), death: A(R(32, 39), 11, 0) });
+  ee.KAPPA = { name: "Kappa Corrompido", texture: "enemy-kappa", sizeClass: "medium", bodySize: 20, speed: 82, maxHp: 8, damage: 2, hitFlashMs: 110, behavior: "chase", knockbackResist: .35,
+    ai: { detectionRange: 250, loseTargetRange: 420, attackRange: 40, attacks: [{ type: "MELEE_SLASH", damage: 2, range: 42, width: 36, telegraphMs: 360, recoverMs: 460, cooldownMs: 1500, sound: "sfx-goblin-attack" }, { type: "PROJECTILE", damage: 2, speed: 230, maxDist: 280, minRange: 80, maxRange: 240, castMs: 480, cooldownMs: 3200, texture: "proj-bolt", tint: 0x5ab4e8, damageType: "magical", sound: "sfx-ranged-enemy-attack" }] },
+    xp: 75, gold: { min: 5, max: 11, chance: .7 }, loot: { chance: .4, pools: ["club", "dagger", "armor", "boots", "ring", "potion"], rarities: { COMMON: 45, UNCOMMON: 36, RARE: 15, EPIC: 4 } }, anims: AN(11) };
+  ee.KARASU = { name: "Karasu, o Corvo Soldado", texture: "enemy-karasu", sizeClass: "small", bodySize: 18, speed: 128, maxHp: 6, damage: 2, hitFlashMs: 110, behavior: "chase", knockbackResist: .1,
+    ai: { movementMode: "flying", detectionRange: 290, loseTargetRange: 460, attackRange: 40, attacks: [{ type: "CHARGE", damage: 2, speed: 310, durationMs: 380, minRange: 70, maxRange: 200, telegraphMs: 460, cooldownMs: 3600 }, { type: "MELEE_SLASH", damage: 2, range: 40, width: 34, telegraphMs: 320, recoverMs: 420, cooldownMs: 1400, sound: "sfx-goblin-attack" }] },
+    xp: 80, gold: { min: 5, max: 12, chance: .7 }, loot: { chance: .42, pools: ["bow", "dagger", "helmet", "ring", "amulet", "potion"], rarities: { COMMON: 42, UNCOMMON: 38, RARE: 16, EPIC: 4 } }, anims: { ...AN(12), windup: A([16, 17], 6, 0), strike: A(R(18, 23), 16, 0) } };
+  Si["enemy-kappa"] = .35; Si["enemy-karasu"] = .42;
+  const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath(""); for (const k of ["kappa", "karasu"]) this.textures.exists("enemy-" + k) || L.spritesheet("enemy-" + k, `assets/pixel-art/enemies/v2/enemy-${k}.png`, { frameWidth: 128, frameHeight: 128 }); this.textures.exists("icon-kg-pena") || L.image("icon-kg-pena", "assets/pixel-art/kagoshima/icon-pena.png"); L.setPath(op) } catch (e) {} return r };
+  __BK_LORE.KAPPA = "Espírito dos canais de Kagoshima. Em tempos de paz trocava peixe por pepino com as crianças. O vento do Tengu ferveu a água do prato que ele leva na cabeça, e com ela foi embora a boa educação.";
+  __BK_LORE.KARASU = "Soldado de penas negras que serve ao Senhor Tengu. Mergulha com a lâmina na frente e sobe antes do troco. Quando um cai, os outros gritam o nome dele a noite inteira.";
+  Object.assign(__TR.en, { "Kappa Corrompido": "Corrupted Kappa", "Karasu, o Corvo Soldado": "Karasu, the Crow Soldier", [__BK_LORE.KAPPA]: "A spirit of the Kagoshima canals. In peaceful times it traded fish for cucumbers with the children. The Tengu's wind boiled the water in the dish on its head, and its good manners went with it.", [__BK_LORE.KARASU]: "A black-feathered soldier who serves Lord Tengu. He dives blade first and climbs away before you can answer. When one falls, the others cry his name all night long.",
+    "Rua do Mercado": "Market Street", "Bairro das Lanternas": "Lantern Quarter", "Canais de Kagoshima": "Canals of Kagoshima", "Santuário do Monte": "Hill Shrine", "Bairro Antigo": "Old Quarter", "Margem dos Salgueiros": "Willow Bank", "Domínio do Tengu": "Domain of the Tengu",
+    "Empório do Genzo": "Genzo's Emporium", "Estalagem da Garça": "Heron Inn", "Casa de Chá da Lua": "Moon Teahouse", "Casa da Dona Ume": "Granny Ume's House", "Casa do Clã": "Clan House", "Salão das Cinzas": "Hall of Ashes", "Residência Abandonada": "Abandoned Residence", "Armazém do Canal": "Canal Warehouse", "Gruta da Raposa": "Fox Grotto", "Laço de Sakurajima": "Bond of Sakurajima", "Pena negra trançada com a corda do arco de Hayato e o fio da katana de Akihiro. O vento obedece a quem a carrega.": "A black feather braided with Hayato's bowstring and the thread of Akihiro's katana. The wind obeys whoever carries it." });
+  for (const q of [...Object.values(__KG.set), ...Object.values(__KG.salas)]) _s["rn." + q[0]] = __TR.en[q[0]] || q[0];
+  Xt.laco_sakurajima = { name: "Laço de Sakurajima", type: "accessory", slot: "accessory", icon: "icon-kg-pena", minRarity: "LEGENDARY", stats: { damage: 2, magicDamage: 1, critChance: 3, speed: 3 }, value: 320, desc: "Pena negra trançada com a corda do arco de Hayato e o fio da katana de Akihiro. O vento obedece a quem a carrega." }; _s["item.laco_sakurajima"] = "Bond of Sakurajima";
+} catch (e) { console.warn("[kagoshima] inimigos", e) }
+/* ── 1. a fase ── */
+{ const c = v => Math.round(v / 32), rooms = [], salas = Object.entries(__KG.salas), CH = { religioso: [[60, 17]], antigo: [[132, 104], [98, 66]], margem: [[131, 46]], residencial: [[5, 101]], i_raposa: 1, i_abandonada: 1, i_armazem: 1 };
+  for (const [id, [nome, x, y, w, h]] of Object.entries(__KG.set)) rooms.push({ id: "kg-" + id, name: nome, rect: { x: c(x), y: c(y), w: c(w), h: c(h) }, ambient: .8, walls: [], enemies: [], decor: (CH[id] || []).map(([col, row]) => ({ type: "chest", col, row, solid: !0 })) });
+  for (const [id, [nome, x, y, w, h]] of salas) { const x0 = Math.floor(x / 32), y0 = Math.floor(y / 32), r = { x: x0, y: y0, w: Math.ceil((x + w) / 32) - x0, h: Math.ceil((y + h) / 32) - y0 + 1 }; rooms.push({ id: "kg-" + id, name: nome, rect: r, ambient: .8, walls: [], enemies: [], decor: CH[id] ? [{ type: "chest", col: r.x + r.w - 4, row: r.y + 5, solid: !0 }] : [] }) }
+  ki.kagoshima = { id: "kagoshima", name: "Kagoshima", noCd: !0, theme: { ...ki.castle.theme, id: "kagoshima", name: "Kagoshima", music: { explore: "musica_kagoshima", boss: "boss-ambience" } }, world: { cols: __KG.world.cols, rows: __KG.world.rows }, rooms, corridors: [], doors: [], playerSpawn: { col: 70, row: 102 }, next: null };
+  try { __RT_SUB.kagoshima = ["A cidade sob a cinza de Sakurajima", "The city beneath the ash of Sakurajima", "The city beneath the ash of Sakurajima"] } catch (e) {}
+  try { __PROG.kagoshima = 2.5 } catch (e) {} }
+{ const B0 = __bossOfLevel; __bossOfLevel = function (d) { if (d?.levelId === "kagoshima" && !d.endless) return ["boss-tengu"]; return B0.apply(this, arguments) } }
+/* ── 2. carregamento: só o que a cidade usa ── */
+const __KG_FACE = { kiku: [0, 1, 2, 3, 3, 1], jin: [2, 3, 1, 0, 2, 3], enku: [3, 2, 2, 0, 1, 3], taro: [3, 0, 2, 1, 1, 3], sayo: [2, 0, 3, 1, 2, 2], ren: [3, 1, 2, 1, 1, 2], genzo: [0, 2, 1, 3, 3, 1], ume: [0, 2, 1, 3, 3, 1] }, __KG_GENTE = ["kiku", "genzo", "jin", "enku", "taro", "ume", "sayo", "ren", "moradora", "morador"], __KG_ROSTO = ["kiku", "genzo", "jin", "enku", "taro", "ume", "sayo", "ren"], __KG_EX = ["talk", "calm", "smile", "sadness", "aggression", "special"];
+{ const P0 = Sd.prototype.preload;
+  Sd.prototype.preload = function () { const r = P0 ? P0.apply(this, arguments) : void 0;
+    try { if ((this.scene?.settings?.data || {}).levelId === "kagoshima") { const L = this.load, B = "assets/pixel-art/kagoshima/", op = L.path, X = this.textures; L.setPath("");
+        for (const [x, y] of __KG.ch) X.exists(`kg-${x}-${y}`) || L.image(`kg-${x}-${y}`, `${B}kg-${x}-${y}.png`);
+        for (let i = 0; i <= Math.max(...Object.values(__KG.pg)); i++) X.exists("kg-p" + i) || L.atlas("kg-p" + i, `${B}kg-p${i}.png`, `${B}kg-p${i}.json`);
+        X.exists("kg-mapa") || L.image("kg-mapa", B + "kg-mapa.png"); for (const n of __KG_GENTE) X.exists("kg-" + n) || L.spritesheet("kg-" + n, `${B}gente-${n}.png`, { frameWidth: 128, frameHeight: 128 }); for (const n of __KG_ROSTO) for (let k = 0; k < 4; k++) X.exists(`kg-r-${n}-${k}`) || L.image(`kg-r-${n}-${k}`, `${B}rosto-${n}-${k}.png`);
+        L.setPath(op); ["kg-porta", "kg-ancora", "kg-tengu", "kg-sino", "kg-roda", "kg-cha", "kg-agua"].forEach(n => __RM.play(this, n, 0)) } } catch (e) { console.warn("[kagoshima] preload", e) }
+    return r } }
+/* ── 3. montagem ── */
+function __kgSetup(S) {
+  if (S.__kg) return; const D = __KG, G = S.dungeon?.solids, X = S.textures, pg = n => "kg-p" + D.pg[n], bal = new Set(D.bal);
+  const Z = S.__kg = { cel: new Map(), perto: new Set(), fade: [], bal: [], gente: [], barcos: [], t: 0, bt: 0, dentro: null, cool: 0, roda: 0, rv: +(S.__rv || S.sys.settings.data?.revisit || 0), alvo: null, onda: null };
+  try { S.dungeon.groundLayer?.setVisible(!1); S.dungeon.wallLayer?.setVisible(!1) } catch (e) {} S.cameras.main.setBackgroundColor(0x060406);
+  try { const C = S.__lz?.C || __LZ.kagoshima; C.d = .1; Z.luzC = C } catch (e) {}
+  /* o que está longe da câmera sai da lista de desenho: a cidade tem ~900 peças, só umas 60 ficam ativas */
+  const poe = (o, x, y) => { const k = (x >> 9) + "," + (y >> 9); let q = Z.cel.get(k); q || Z.cel.set(k, q = []); q.push(o); o.removeFromDisplayList(); return o };
+  for (const [x, y] of D.ch) poe(S.add.image(x * 512, y * 512, `kg-${x}-${y}`).setOrigin(0).setDepth(-2), x * 512 + 256, y * 512 + 256).__chao = 1;
+  Z.solid = (x, y, w, h) => { if (!G) return null; const z = S.add.zone(x + w / 2, y + h / 2, w, h); S.physics.add.existing(z, !0); G.add(z); return z };
+  for (const [n, x, y, fl, f, dp] of D.o) { const b = bal.has(n), fr = b ? n + "#0" : n, im = S.add.image(x, y, pg(fr), fr).setOrigin(.5, 1).setDepth(dp); im.__cvS = 1; fl && im.setFlipX(!0); poe(im, x, y); if (b) { im.__bal = [n, (Math.random() * 6) | 0, n === "roda" ? 3 : 6]; n === "roda" && (Z.rodaIm = im) } if (f) { im.__fd = [x - im.width * .46, x + im.width * .46, y - im.height + 14, y - 40] } }
+  for (const [x, y, w, h] of D.sol) Z.solid(x, y, w, h);
+  __kgBarcos(S, Z); __kgPortas(S, Z);
+  S.time.delayedCall(500, () => { try { __kgLuz(S) } catch (e) { console.warn("[kagoshima] luz", e) } });
+  Z.amb = __RM.loop(S, "kg-agua", 0);
+  S.events.once("shutdown", () => { try { Z.amb?.stop() } catch (e) {} try { S.scene.get("UI")?.__kgMini?.setVisible(!1) } catch (e) {} S.__kg = null });
+  __kgCull(S, Z, !0); S.cameras.main.fadeIn?.(900, 0, 0, 0);
+  try { __kgMissao(S, Z) } catch (e) { console.warn("[kagoshima] missão", e) }
+}
+function __kgCull(S, Z, ja) { const v = S.cameras.main.worldView, c = S.player || v, x = v.width > 10 ? v.x : c.x - 320, y = v.width > 10 ? v.y : c.y - 180, w = v.width > 10 ? v.width : 640, h = v.width > 10 ? v.height : 360, N = new Set();
+  for (let b = (y - 90) >> 9; b <= (y + h + 190) >> 9; b++) for (let a = (x - 220) >> 9; a <= (x + w + 220) >> 9; a++) N.add(a + "," + b);
+  for (const k of Z.perto) if (!N.has(k)) for (const o of Z.cel.get(k) || []) o.removeFromDisplayList(); for (const k of N) if (!Z.perto.has(k)) for (const o of Z.cel.get(k) || []) o.addToDisplayList(); Z.perto = N }
+function __kgUse(S, x, y, label, fn, w = 50) { const z = S.add.zone(x, y, w, 40); z.interactLabel = label; z.hintUp = 44; z.interact = () => { if (S.uiOpen || S.player?.dead || S.__kg?.passa) return; fn(z) }; S.dungeon.objects.push(z); z.fora = () => { const i = S.dungeon.objects.indexOf(z); i >= 0 && S.dungeon.objects.splice(i, 1); z.interactLabel = null }; S.events.once("shutdown", z.fora); return z }
+/* ── luz: lampiões e lanternas piscam de leve e furam o entardecer ── */
+function __kgLuz(S) { const L = S.__lz, Z = S.__kg; if (!L || !Z || Z.lz) return; Z.lz = 1; Z.luzC = L.C || Z.luzC;
+  const P = __KG.luz.map(([x, y, r, c]) => ({ x, y, r, c, ph: Math.random() * 6.28 })), pool = Array.from({ length: 22 }, () => S.add.image(0, 0, "lz-glow").setBlendMode(j.BlendModes.ADD).setDepth(8994).setVisible(!1)); Z.focos = P;
+  const cel = new Map(); for (const p of P) { const k = (p.x >> 9) + "," + (p.y >> 9); (cel.get(k) || cel.set(k, []).get(k)).push(p) }
+  L.extra = (hole, out, v) => { const t = S.time.now, d = Z.luzC?.d ?? .1; let n = 0; for (const k of Z.perto) for (const p of cel.get(k) || []) { if (p.off || p.x < v.x - p.r || p.x > v.right + p.r || p.y < v.y - p.r || p.y > v.bottom + p.r) continue; const f = 1 + Math.sin(t * .008 + p.ph) * .05 + Math.sin(t * .023 + p.ph * 2) * .035; hole(p.x, p.y + 20, p.r * f, .9); const g = pool[n++]; g && g.setVisible(!0).setTint(p.c).setPosition(p.x, p.y).setScale(p.r * .9 / 64 * f).setAlpha((.16 + d * .5) * f) }
+    for (; n < pool.length; n++) pool[n].setVisible(!1) } }
+/* ── barcos: os do cais balançam, dois barqueiros cruzam a bacia entre as pontes ── */
+function __kgBarcos(S, Z) { const G = 48, add = (n, x, y, o = {}) => { const im = S.add.image(x * G, y * G, "kg-p" + __KG.pg[n], n).setOrigin(.5, 1).setDepth(o.dp ?? y * G); im.__cvS = 1; im.setFlipX(!!o.fl); Z.barcos.push({ im, x: x * G, y: y * G, ph: Math.random() * 6.28, ...o }) };
+  add("barco0", 11.8, 36.3); add("barco1", 19, 36.8, { fl: 1 }); add("barco0", 36.4, 36); add("barco1", 59.6, 36); add("barco0", 83, 35.6); add("barcoT1", 41.4, 34.7, { v: 15, x0: 32, x1: 43.6 }); add("barcoT0", 55.6, 35.4, { v: -12, x0: 52, x1: 71.6 }); add("barcoT2", 23, 37.2, { v: 10, x0: 18.6, x1: 30 }); add("barco1", 28.2, 60, { fl: 1 }) }
+/* ── portas: a folha escurece, abre com som e a cidade dá lugar à sala ── */
+function __kgPassa(S, x, y, sala, nome) { const Z = S.__kg, p = S.player; if (!Z || Z.passa || S.uiOpen || !p) return; Z.passa = 1; p.setVelocity?.(0, 0); __KA.snd(S, "kg-porta", .7); const cam = S.cameras.main;
+  if (sala) { const d = S.add.rectangle(p.x, p.y - 26, 2, 44, 0x0c080a, .92).setDepth(p.y - 6); S.tweens.add({ targets: d, displayWidth: 30, duration: 210, ease: "Quad.easeOut" }); S.time.delayedCall(700, () => d.destroy()) }
+  cam.fadeOut(260, 0, 0, 0, (c, t) => { if (t < 1 || Z !== S.__kg) return; p.body?.reset?.(x, y); p.setPosition(x, y); try { cam.stopFollow(); cam.centerOn(x, y); cam.preRender?.(); cam.startFollow(p, !0, typeof Ze !== "undefined" ? Ze.LERP : .08, typeof Ze !== "undefined" ? Ze.LERP : .08) } catch (e) {}
+    Z.dentro = sala; Z.armada = 0; Z.passa = 0; Z.cool = S.time.now + 700; __kgCull(S, Z); Z.irmao?.vem(x, y, sala); cam.fadeIn(320, 0, 0, 0); nome && __MS.banner(S, __KA.tn(nome), "#ffdca0"); try { Z.aoEntrar?.(sala) } catch (e) { console.warn("[kagoshima] entrar", e) } }) }
+function __kgPortas(S, Z) { const D = __KG; Z.portas = {};
+  for (const [id, [x, y]] of Object.entries(D.portas)) { const nm = D.salas[id][0], [ix, iy] = D.int[id]; Z.portas[id] = { x, y };
+    if (id === "i_raposa") continue;                                          /* a gruta só aparece para quem descobre (missão) */
+    __kgUse(S, x, y + 14, __KA.L("Entrar: " + nm, "Enter: " + (__TR.en[nm] || nm)), () => { const v = Z.trava?.[id]; if (v) return __dlg(S, v()); __kgPassa(S, ix, iy - 26, id, nm) }) } }
+/* ── moradores: 3 fileiras de 8 quadros (andando, parado, falando), desenhados olhando para a esquerda ── */
+const __KG_ESC = { sayo: .3, ume: .39, genzo: .42 };
+function __kgGente(S, n, x, y, o = {}) { const Z = S.__kg, T = "kg-" + n, A = S.anims; if (!S.textures.exists(T)) return null; [["walk", 0, 11], ["idle", 8, 6], ["talk", 16, 8]].forEach(([k, a, r]) => A.exists(T + "-" + k) || A.create({ key: T + "-" + k, frames: A.generateFrameNumbers(T, { start: a, end: a + 7 }), frameRate: r, repeat: -1 }));
+  const sc = o.sc || __KG_ESC[n] || .4, s = S.add.sprite(x, y, T, 8).setOrigin(.5, 122 / 128).setScale(sc).setDepth(y), sh = S.add.image(x, y, T, 8).setOrigin(.5, 122 / 128).setTint(0x000000).setAlpha(.28).setScale(sc, -sc * .3).setDepth(1); s.__cvS = sh.__cvS = 1; o.tint && s.setTint(o.tint); s.setFlipX(!!o.dir); s.play({ key: T + "-idle", startFrame: (Math.random() * 8) | 0 });
+  const N = { n, s, sh, x, y, x0: x, y0: y, o, m: "idle", sala: __KA.sala(x, y), pe: 1 }; Z.gente.push(N); if (o.label) { N.z = __kgUse(S, x, y + 4, o.label, () => { N.vira(S.player.x); o.fala?.(N) }); N.z.hintUp = 56 } o.solido !== !1 && !o.anda && (N.sol = Z.solid(x - 9, y - 9, 18, 9));
+  N.toca = k => { if (N.m !== k) { N.m = k; s.play(T + "-" + k) } }; N.vira = px => s.setFlipX(px > N.x); N.some = () => { s.destroy(); sh.destroy(); N.z?.fora(); N.sol?.destroy(); const i = Z.gente.indexOf(N); i >= 0 && Z.gente.splice(i, 1) };
+  N.vis = v => { N.pe = v ? 1 : 0; s.setVisible(v); sh.setVisible(v); N.z && (N.z.interactLabel = v ? o.label : null); N.sol?.body && (N.sol.body.enable = v) }; return N }
+function __kgGenteTick(S, Z, dt) { const p = S.player, v = S.cameras.main.worldView, fala = !!S.scene.get("UI")?.__dlgOpen;
+  for (const N of Z.gente) { if (!N.pe) continue; const on = N.x > v.x - 160 && N.x < v.right + 160 && N.y > v.y - 120 && N.y < v.bottom + 120; N.s.visible !== on && (N.s.setVisible(on), N.sh.setVisible(on)); if (!on && !N.o.anda) continue;
+    const d = Math.hypot(p.x - N.x, p.y - N.y); if (N.o.anda && !(d < 46 && Math.abs(p.y - N.y) < 26) && !(fala && d < 90)) { const [a, b, sp = 34] = N.o.anda; N.pausa > 0 ? (N.pausa -= dt, N.toca("idle")) : (N.vd ??= Math.random() < .5 ? -1 : 1, N.x += N.vd * sp * dt / 1e3, N.toca("walk"), N.s.setFlipX(N.vd > 0), (N.x < a && N.vd < 0 || N.x > b && N.vd > 0) && (N.vd *= -1, N.pausa = 1400 + Math.random() * 3400)); N.z?.setPosition(N.x, N.y + 4) }
+    else if (fala && d < 80 && N.falando) { N.toca("talk"); N.vira(p.x) } else if (N.o.par) { N.pt = (N.pt || Math.random() * 3000) - dt; N.pt <= 0 && (N.fl = !N.fl, N.pt = 1800 + Math.random() * 2400); N.toca(N.fl ? "talk" : "idle") } else { N.toca("idle"); d < 90 && !N.o.fixo && N.vira(p.x) }
+    fala || (N.falando = 0); on && (N.s.setPosition(N.x, N.y).setDepth(N.y), N.sh.setPosition(N.x + 2, N.y - 2).setFrame(N.s.frame.name).setFlipX(N.s.flipX)) } }
+/* fala com rosto: quem = chave do morador; as expressões de sempre (talk, calm, smile, sadness…) escolhem um dos quatro retratos de cada um */
+const __KG_NOME = { kiku: "KIKU", genzo: "GENZO", jin: "JIN, O GUARDA", enku: "MESTRE ENKU", taro: "TARO", ume: "DONA UME", sayo: "SAYO", ren: "REN, O VIAJANTE", moradora: "MORADORA", morador: "MORADOR" };
+Object.assign(__TR.en, { "JIN, O GUARDA": "JIN THE GUARD", "MESTRE ENKU": "MASTER ENKU", "DONA UME": "GRANNY UME", "REN, O VIAJANTE": "REN THE TRAVELER", "MORADORA": "VILLAGER", "MORADOR": "VILLAGER", "SENHOR TENGU": "LORD TENGU" });
+function __kgRostos(S) { const U = S.scene.get("UI"); for (const n of __KG_ROSTO) __KG_EX.forEach((e, i) => { const k = `kg-${n}-p-${e}`, r = `kg-r-${n}-${__KG_FACE[n][i]}`; !S.textures.exists(k) && S.textures.exists(r) && S.textures.addImage(k, S.textures.get(r).getSourceImage()) }) }
+/* ── 4. minimapa: a geografia de verdade (ruas, telhados, água e pontes), com gente e objetivo por cima ── */
+{ const R0 = Id.prototype.redraw; Id.prototype.redraw = function (i, t) { const g = this.scene?.scene?.get?.("Game"), Z = g?.__kg, im = this.scene.__kgMini;
+    if (!Z || g.level?.id !== "kagoshima") { im?.visible && im.setVisible(!1); return R0.apply(this, arguments) }
+    if (this.touchOn) { im?.setVisible(!1); return R0.apply(this, arguments) }
+    for (const o of [this.panel, this.parch, this.map, this.title]) o?.setVisible(!0); const n = performance.now(); if (this.__rl && n - this.__rl < 80) return; this.__rl = n;
+    if (this.setWorld(__KG.world.cols, Math.round(__KG.hc / 32))) this.layout(); const k = this.mapScale, e = this.map, U = this.scene, L = "kg|" + this.width; if (this.__tk !== L) { this.__tk = L; __fit(this.title.setText("KAGOSHIMA"), this.width - 12) }
+    const M = im?.active ? im : U.__kgMini = U.add.image(0, 0, "kg-mapa").setOrigin(0).setDepth(120.5); M.setVisible(this.panel.visible && this.panel.alpha > .05).setPosition(this.tx(0), this.ty(0)).setDisplaySize(__KG.world.cols * k, __KG.hc / 32 * k); e.clear();
+    const onde = (x, y) => { const s = __KA.sala(x, y), q = s && __KG.portas[s]; return q ? [q[0], q[1] + 10] : [x, y] }, pt = (x, y, c, r) => { const [a, b] = onde(x, y); e.fillStyle(0x1c120c, 1).fillCircle(this.tx(a / 32), this.ty(b / 32), r + 1); e.fillStyle(c, 1).fillCircle(this.tx(a / 32), this.ty(b / 32), r) };
+    for (const id in __KG.portas) if (id !== "i_raposa" || Z.gruta) { const [x, y] = __KG.portas[id]; e.fillStyle(0xffd27a, 1).fillRect(this.tx(x / 32) - 1, this.ty(y / 32) - 1, 2, 2) }
+    for (const N of Z.gente) N.o.mapa && N.pe && pt(N.x, N.y, 0x8ae0ff, 1.2); for (const q of g.enemies?.getChildren?.() || []) q.active && !q.dead && !Z.dentro && pt(q.x, q.y, 0xff5a4a, 1);
+    if (Z.irmao && !Z.dentro) pt(Z.irmao.x, Z.irmao.y, 0x9ce64e, 1.4); if (Z.alvo) { const r = 2 + (Math.sin(n * .006) + 1) * .9; pt(Z.alvo.x, Z.alvo.y, 0xffb020, r) } t && pt(t.x, t.y, 0xffffff, 1.8) } }
+/* ── 5. ganchos da cena ── */
+{ const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { if (this.level?.id === "kagoshima") { __kgRostos(this); __kgSetup(this) } } catch (e) { console.warn("[kagoshima] create", e) } return r } }
+{ const U0 = Sd.prototype.update; Sd.prototype.update = function (t, dt) { const r = U0.apply(this, arguments);
+    try { const Z = this.__kg; if (Z && this.level?.id === "kagoshima") __kgTick(this, Z, Math.min(dt || 16, 60)) } catch (e) { this.__kgErr || (this.__kgErr = 1, console.warn("[kagoshima] quadro", e)) } return r } }
+/* o canto do HUD mostra o ato da história (aqui não há "salas" para contar) */
+{ const H0 = Id && Vd.prototype.update; if (H0) Vd.prototype.update = function () { const r = H0.apply(this, arguments); try { const Z = this.scene.get("Game")?.__kg, t = this.hud?.statusText; if (Z && t?.scene) { const L = __KA.L, a = Z.E?.a || 1, s = a >= 5 ? L("CIDADE SALVA", "CITY SAVED") : [L("ATO I · A CHEGADA", "ACT I · ARRIVAL"), L("ATO II · A CIDADE", "ACT II · THE CITY"), L("ATO III · O VENTO", "ACT III · THE WIND"), L("ATO IV · O TENGU", "ACT IV · THE TENGU")][a - 1]; t.text !== s && t.setText(s) } } catch (e) {} return r } }
+function __kgTick(S, Z, dt) { const p = S.player, k = Math.min(1, dt * .01), v = S.cameras.main.worldView; if (!p) return; Z.t += dt;
+  if ((Z.ct = (Z.ct || 0) - dt) <= 0) { Z.ct = 160; __kgCull(S, Z); Z.vis = []; for (const c of Z.perto) for (const o of Z.cel.get(c) || []) (o.__bal || o.__fd) && Z.vis.push(o) }
+  if ((Z.bt -= dt) <= 0) { Z.bt = 170; for (const o of Z.vis || []) if (o.__bal) { const b = o.__bal; if (b[0] === "roda" && !Z.roda) continue; b[1] = (b[1] + 1) % b[2]; { const f = b[0] + "#" + b[1]; o.setTexture("kg-p" + __KG.pg[f], f) } } }
+  for (const o of Z.vis || []) if (o.__fd) { const f = o.__fd, at = p.x > f[0] && p.x < f[1] && p.y > f[2] && p.y < f[3]; if (at || o.alpha < 1) o.alpha += ((at ? .36 : 1) - o.alpha) * k }
+  for (const b of Z.barcos) { if (b.v) { b.esp > 0 ? b.esp -= dt : b.x += b.v * dt / 1e3; if (b.v > 0 && b.x > b.x1 * 48 || b.v < 0 && b.x < b.x0 * 48) { b.v *= -1; b.esp = 4200 } b.im.setFlipX(b.v < 0) } const on = b.x > v.x - 120 && b.x < v.right + 120 && b.y > v.y - 20 && b.y < v.bottom + 120; b.im.setVisible(on); if (!on) continue; b.im.setPosition(Math.round(b.x), b.y + Math.round(Math.sin(Z.t * .0016 + b.ph) * 1.4));
+    if ((b.rt = (b.rt || Math.random() * 1500) - dt) <= 0) { b.rt = b.v ? 900 : 2300; const e = S.add.ellipse(b.x + (b.v ? -Math.sign(b.v) * 74 : (Math.random() - .5) * 120), b.y - 5, 12, 5).setStrokeStyle(1, 0xcfeaff, .8).setDepth(.8); e.__cvS = 1; S.tweens.add({ targets: e, scaleX: 3.4, scaleY: 2.8, alpha: 0, duration: 1500, onComplete: () => e.destroy() }) } }
+  __kgGenteTick(S, Z, dt); if (Z.dentro && !Z.passa && !S.uiOpen && S.time.now > Z.cool) { const q = __KG.int[Z.dentro], o = Z.portas[Z.dentro]; if (q && o) { if (p.y < q[3] - 22) Z.armada = 1; else if (Z.armada && Math.abs(p.x - q[2]) < 40 && p.y > q[3] - 8) { if (Z.ondas?.some(o => !o.feito)) { p.body?.reset?.(p.x, q[3] - 26); Z.cool = S.time.now + 400; S.time.now > (Z.avT || 0) && (Z.avT = S.time.now + 2500, __KA.ban(S, "A PORTA NÃO CEDE ENQUANTO HOUVER INIMIGOS", "THE DOOR WON'T BUDGE WHILE ENEMIES REMAIN", "#ff9a7a")) } else __kgPassa(S, o.x, o.y + 22, null) } } }
+  /* som dos canais: cresce perto da água */
+  if ((Z.at = (Z.at || 0) - dt) <= 0) { Z.at = 500; let m = 0; if (!Z.dentro) { const c = p.x / 48 | 0, l = p.y / 48 | 0; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) S.__cv?.agua?.((c + a) * 48 + 24, (l + b) * 48 + 24) && (m = Math.max(m, 1 - Math.hypot(a, b) / 4.6)) } Z.amb?.to(m * .34, 1) }
+  /* folhas ao vento */
+  if (!Z.dentro && (window.__gfxQ?.() ?? 2) > 0) { Z.fol ??= Array.from({ length: 12 }, (_, i) => { const o = S.add.rectangle(0, 0, 3, 2, [0x8ac05a, 0xe0b0bc, 0xc8a058, 0xf0d8dc][i % 4]).setDepth(8900); o.__cvS = 1; o.a = Math.random() * 6; o.x = v.x + Math.random() * 640; o.y = v.y + Math.random() * 360; return o });
+    for (const o of Z.fol) { const s = Z.vento || 1; o.x += dt * (.024 + .01 * Math.sin(o.a)) * s; o.y += dt * (.012 + .012 * Math.sin(Z.t * .002 + o.a)); o.width = Math.sin(Z.t * .005 + o.a) > 0 ? 3 : 2; o.x > v.right + 10 ? o.x = v.x - 8 : o.x < v.x - 12 && (o.x = v.right + 6); o.y > v.bottom + 8 ? o.y = v.y - 6 : o.y < v.y - 12 && (o.y = v.bottom); o.setVisible(!0) } } else if (Z.fol?.[0]?.visible) Z.fol.forEach(o => o.setVisible(!1));
+  Z.tick?.(dt) }
+/*__KAGOSHIMA__*/
+/*__KGMISSAO__*/
+/* ══ KAGOSHIMA: a história, o irmão, as missões secundárias e o Senhor Tengu (p216.422) ═══════════════════════════════
+   q_kg: 1 chegada → 2 investigação → 3 âncoras do vento → 4 caminho do Tengu aberto → 5 cidade salva. q_kgE guarda pistas, âncoras,
+   secundárias e prêmios já entregues (por save, junto da história). Na revisita da Guardiã a história roda numa cópia em memória: os
+   objetivos e os inimigos voltam, e nada do progresso, das conquistas ou dos prêmios do save é mexido nem repetido. */
+const __KM = { c: (x, y) => [Math.round(x * 48), Math.round(y * 48)],
+  ANC: [[8, 11], [12.4, 64.6], [76.4, 57]], SELO: [71, 24.4], ARENA: { x1: 57.6, y1: 4.2, x2: 85.4, y2: 14.2, cx: 71, cy: 9 },
+  /* grupos de inimigos que rondam a cidade: [ato mínimo, x, y, tipos] */
+  RONDA: [[2, 72.6, 46.4, ["KAPPA", "GHOST"]], [2, 83, 44.6, ["KARASU", "KAPPA"]], [2, 70, 56, ["SKELETON_WARRIOR", "KAPPA"]], [2, 84, 60.6, ["GHOST", "GHOST", "SKELETON_WARRIOR"]], [2, 74, 68.4, ["KAPPA", "KARASU"]], [2, 82, 31, ["KARASU", "KARASU"]], [3, 60, 30.6, ["KARASU", "KAPPA"]], [3, 35.4, 32.6, ["KAPPA", "KAPPA"]], [3, 57, 38.6, ["KAPPA", "KAPPA"]], [3, 36, 23, ["KARASU", "KARASU"]], [3, 24, 49.8 + 3.4, ["KARASU", "SKELETON_WARRIOR"]], [4, 71, 19.4, ["KARASU", "KARASU", "SKELETON_WARRIOR"]], [4, 60, 20.4, ["KAPPA", "KARASU"]], [4, 82, 20.4, ["SKELETON_WARRIOR", "KARASU"]]],
+  SEC: { tecidos: { d: ["Recolha os fardos de tecido nos cais ao sul da bacia:", "Gather the bundles of cloth on the docks south of the basin:"], v: ["Leve os fardos ao Genzo, no Empório.", "Take the bundles to Genzo, at the Emporium."], f: ["Os fardos voltaram para a loja. Só um deles mordido.", "The bundles are back in the shop. Only one of them bitten."], dono: "genzo", t: ["Os Fardos do Genzo", "Genzo's Bundles"], n: 3, ouro: 90 }, ervas: { d: ["Colha os ramos claros no jardim de baixo do Santuário:", "Pick the pale sprigs in the lower garden of the Shrine:"], v: ["Leve os ramos à Dona Ume, na casa dela.", "Take the sprigs to Granny Ume, at her house."], f: ["A tosse passou, e a casa da Dona Ume cheira a chá.", "The cough is gone, and Granny Ume's house smells of tea."], dono: "ume", t: ["Chá para a Dona Ume", "Tea for Granny Ume"], n: 3, ouro: 60, pocao: 2 }, mascara: { d: ["Procure a máscara da Sayo no nicho do alto do monte, atrás das árvores.", "Look for Sayo's mask at the little shrine at the top of the hill, behind the trees."], v: ["Devolva a máscara à Sayo, no Bairro das Lanternas.", "Give the mask back to Sayo, in the Lantern Quarter."], f: ["A raposa devolveu a máscara da Sayo.", "The fox gave Sayo's mask back."], dono: "sayo", t: ["A Máscara da Sayo", "Sayo's Mask"], n: 1, ouro: 50, pocao: 1 }, casa: { d: ["Descubra o que se ouve na residência abandonada do Bairro Antigo.", "Find out what can be heard in the abandoned residence of the Old Quarter."], v: ["Conte ao Ren o que o papel dizia.", "Tell Ren what the paper said."], f: ["Alguém esperava o Ren com a lanterna acesa.", "Someone was waiting for Ren with the lantern lit."], dono: "ren", t: ["A Casa que Ninguém Aluga", "The House Nobody Rents"], n: 1, ouro: 110 }, focos: { d: ["Arranque as raízes escuras do Bairro Antigo:", "Tear out the dark roots in the Old Quarter:"], v: ["Avise o Jin, na ponte leste.", "Report to Jin, at the east bridge."], f: ["O chão do Bairro Antigo parou de respirar.", "The ground of the Old Quarter has stopped breathing."], dono: "jin", t: ["Raízes Escuras", "Dark Roots"], n: 4, ouro: 130 }, roda: { d: ["Tire o entulho dos decks do cais do norte:", "Clear the debris from the decks of the north quay:"], v: ["Fale com o Taro, no cais do norte.", "Talk to Taro, on the north quay."], f: ["A roda d'água gira de novo.", "The water wheel is turning again."], dono: "taro", t: ["A Roda Parada", "The Still Wheel"], n: 3, ouro: 80, pocao: 1 }, gruta: { d: ["", ""], v: ["", ""], f: ["Atrás do nicho da raposa há uma gruta, e alguém ainda deixa arroz ali.", "Behind the fox shrine there is a grotto, and someone still leaves rice there."], dono: null, t: ["O Nicho que Sussurra", "The Whispering Shrine"], n: 1, ouro: 0 } } };
+/* ── o irmão: usa o mesmo corpo e as mesmas animações do herói da classe dele ── */
+function __kgIrmao(S, Z, x, y) {
+  const cls = __QBRO[__Q.cls(S)] || "ARCHER", nome = (__HN[cls] || "").toUpperCase(), longe = cls === "ARCHER", esc = S.playerVisual?.container?.scaleX || 1, rig = new Qe(S, pe[cls], { x, y, scale: esc, isPreview: !0 }), C = rig.container;
+  const N = { x, y, nome, who: "hero-" + cls.toLowerCase(), rig, C, modo: "espera", cd: 900, bate: 0, trava: 0, campoT: 0, fk: { x, y, dead: !1, invuln: 0, moveRatio: 0, facing: { x: 1, y: 0 }, body: { velocity: { x: 0, y: 0 } } } };
+  const L = (a, b) => Z.nav.livre(a, b);
+  N.anda = (tx, ty, v, dt) => { const dx = tx - N.x, dy = ty - N.y, d = Math.hypot(dx, dy); if (d < 2) return 0; const m = Math.min(d, v * dt / 1e3), sx = dx / d * m, sy = dy / d * m, X0 = N.x, Y0 = N.y, preso = !L(N.x, N.y);
+    if (preso || L(N.x + sx, N.y + sy)) { N.x += sx; N.y += sy } else if (Math.abs(sx) > .05 && L(N.x + sx, N.y)) N.x += sx; else if (Math.abs(sy) > .05 && L(N.x, N.y + sy)) N.y += sy; N.vx = (N.x - X0) / dt * 1e3; N.vy = (N.y - Y0) / dt * 1e3; return Math.hypot(N.x - X0, N.y - Y0) };
+  N.rumo = (tx, ty, v, dt) => { /* linha reta quando dá; senão contorna pelo mapa livre */ const d = Math.hypot(tx - N.x, ty - N.y), n = Math.ceil(d / 12); let reto = d < 420; for (let i = 1; reto && i < n; i++) L(N.x + (tx - N.x) * i / n, N.y + (ty - N.y) * i / n) || (reto = !1); if (reto) return N.anda(tx, ty, v, dt);
+    N.campoT -= dt; if (!N.campo || N.campoT <= 0 || Math.hypot(N.campo.x - tx, N.campo.y - ty) > 150) { N.campo = Z.nav.campo(tx, ty); N.campoT = 450 } const q = N.campo?.passo(N.x, N.y); return q ? N.anda(q[0], q[1], v, dt) : 0 };
+  N.poe = (a, b, fade) => { const q = Z.nav.perto(a, b, 8) || [a, b]; N.x = q[0]; N.y = q[1]; N.campo = null; if (fade) { C.setAlpha(0); S.tweens.add({ targets: C, alpha: 1, duration: 260 }) } };
+  /* troca de área: entra e sai logo atrás do herói */
+  N.vem = (a, b, sala) => { if (N.modo === "preso" || N.modo === "espera") return; N.poe(a + (S.player.flipX ? 40 : -40), b + (sala ? 4 : 10), 1); N.cdPassa = 500 };
+  N.golpe = tg => { const bs = tg === S.boss, dm = Math.max(1, Math.round((S.stats?.total?.damage || 3) * (bs ? .34 : .6))); N.fk.facing.x = tg.x < N.x ? -1 : 1; N.fk.facing.y = 0; try { rig.playAttack() } catch (e) {} N.bate = longe ? 420 : 380; N.cd = bs ? 2100 : longe ? 1250 : 1000;
+    const acerta = () => { if (!tg.active || tg.dead || !S.__kg) return; try { tg.takeDamage(dm, { x: 0, y: 0 }, 0) } catch (e) {} S.effects?.burstTinted?.(tg.x, tg.y - 8, 0xffe6a0, 7); S.effects?.floatText?.(tg.x, tg.y - 32, `${dm}`, "#cfe6ff", 11) };
+    if (longe) { const a = Math.atan2(tg.y - 12 - (N.y - 22), tg.x - N.x), f = S.add.container(N.x, N.y - 22, [S.add.rectangle(0, 0, 20, 2, 0xd8b98a), S.add.triangle(12, 0, 0, -3, 0, 3, 7, 0, 0xe8eef4).setOrigin(0, 0), S.add.rectangle(-10, 0, 5, 4, 0xd86a5a)]).setRotation(a).setDepth(N.y + 40), d = Math.hypot(tg.x - N.x, tg.y - N.y); S.game.audioEngine?.sfx?.("sfx-weapon-bow"); S.tweens.add({ targets: f, x: tg.x, y: tg.y - 12, duration: Math.max(70, d / .62), onComplete: () => { f.destroy(); acerta() } }) }
+    else S.time.delayedCall(150, () => { S.effects?.slash?.(tg.x, tg.y - 10, Math.random() * 6, 0xb0d8ff); S.game.audioEngine?.sfx?.("sfx-hit"); acerta() }) };
+  N.tick = dt => { const P = S.player; N.vx = N.vy = 0; N.cd -= dt; if (N.bate > 0) N.bate -= dt;
+    const fala = S.uiOpen || S.scene.get("UI")?.__dlgOpen; if (!fala && !P.dead && N.modo === "segue" && N.bate <= 0 && !Z.passa) {
+      let tg = null, bd = 1e9; const al = longe ? 300 : 230; for (const e of [...(S.enemies?.getChildren?.() || []), S.boss]) { if (!e?.active || e.dead || (e.hp ?? 1) <= 0) continue; const a = Math.hypot(e.x - P.x, e.y - P.y), d = Math.hypot(e.x - N.x, e.y - N.y); if (a < 260 && d < al && d < bd) { bd = d; tg = e } }
+      const dH = Math.hypot(P.x - N.x, P.y - N.y);
+      if (dH > 640 || dH > 380 && !tg && Z.nav.campo && (N.semT = (N.semT || 0) + dt) > 2600) { N.semT = 0; N.poe(P.x + (P.flipX ? 46 : -46), P.y + 6, 1) }
+      else if (tg) { const q = tg === S.boss ? 1.4 : 1; if (longe) { if (bd < 74 * q) N.anda(N.x + (N.x - tg.x), N.y + (N.y - tg.y) * .6, 150, dt); else if (bd > 230) N.rumo(tg.x, tg.y, 175, dt); N.cd <= 0 && bd < 290 && N.golpe(tg) } else { const ld = N.x < tg.x ? -1 : 1; if (Math.abs(tg.x - N.x) < 44 * q && Math.abs(tg.y - N.y) < 24) N.cd <= 0 ? N.golpe(tg) : N.fk.facing.x = -ld; else N.rumo(tg.x + ld * 34 * q, tg.y + 5, 185, dt) } }
+      else if (dH > 64) { N.semT = dH > 380 ? N.semT : 0; const ld = P.flipX ? 1 : -1; let tx = P.x + ld * 40, ty = P.y + 8; L(tx, ty) || (tx = P.x, ty = P.y); const m = N.rumo(tx, ty, dH > 150 ? 205 : dH > 90 ? 165 : 120, dt); if (m < .2) { if ((N.trava += dt) > 500) { N.trava = 0; N.campo = null; N.campoT = 0 } } else N.trava = 0 }
+      else if (dH < 20) N.anda(N.x + (N.x - P.x || 1), N.y + (N.y - P.y || 1), 90, dt);                              /* não fica por cima do herói */
+      else N.fk.facing.x = P.x < N.x ? -1 : 1 }
+    else if (N.modo === "vai" && N.dest && !fala) { N.rumo(N.dest[0], N.dest[1], 150, dt) < .2 && Math.hypot(N.dest[0] - N.x, N.dest[1] - N.y) < 14 && (N.modo = "espera") } else if (fala || N.modo === "espera") N.fk.facing.x = P.x < N.x ? -1 : 1;
+    const k = N.fk, v = Math.hypot(N.vx, N.vy); k.x = N.x; k.y = N.y; k.moveRatio = Math.min(1, v / 150); k.body.velocity.x = N.vx; k.body.velocity.y = N.vy; if (v > 14) { k.facing.x = Math.abs(N.vx) > 6 ? Math.sign(N.vx) : k.facing.x; k.facing.y = Math.abs(N.vy) > Math.abs(N.vx) * 1.1 ? Math.sign(N.vy) : 0 }
+    C.setPosition(N.x, N.y - (N.alto || 0)).setDepth(N.y); try { rig.update(dt / 1e3, k) } catch (e) {} C.setDepth(N.y) };
+  return N }
+/* ── textos ── */
+const __kgT = (S, Z) => { const L = __KA.L, H = (pt, en, e) => __Q.H(S, L(pt, en), e || "talk"), I = (pt, en, e = "talk") => ({ who: Z.irmao.who, name: Z.irmao.nome, expr: e, text: L(pt, en) }), N = n => (pt, en, e = "talk") => ({ who: "kg-" + n, name: __KG_NOME[n], expr: e, text: L(pt, en) }), T = (pt, en) => ({ name: "SENHOR TENGU", text: L(pt, en) }), K = N("kiku"), G = N("genzo"), J = N("jin"), E = N("enku"), A = N("taro"), U = N("ume"), Y = N("sayo"), R = N("ren");
+  return { H, I, N, T, nota: (pt, en) => ({ name: L("BILHETE", "NOTE"), text: L(pt, en) }),
+  chegada: Z.rv ? [I("De novo aqui. A Ruptura refez a noite do Tengu, mas nós já conhecemos o caminho.", "Here again. The Rupture has remade the Tengu's night, but this time we know the way.", "calm"), H("Então vamos encurtar a noite.", "Then let's make it a short night.")]
+    : [I("Você veio. Eu escrevi sem saber se a carta atravessaria.", "You came. I wrote without knowing if the letter would get through.", "smile"), H("Kagoshima… o cheiro de cinza é o mesmo de quando éramos meninos.", "Kagoshima… the smell of ash is the same as when we were boys.", "calm"), I("O resto mudou. Há nove noites um vento preto desce do monte e apaga as lanternas. Quem está na rua quando ele passa some.", "The rest has changed. For nine nights a black wind has come down the hill and put out the lanterns. Whoever is in the street when it passes disappears.", "sadness"), H("E o que os velhos dizem?", "And what do the elders say?"), I("O que o nosso avô dizia. Tengu. Mas o caminho do domínio dele está fechado por um selo de vento, e ninguém fala comigo de porta aberta.", "What our grandfather used to say. Tengu. But the way to his domain is shut by a seal of wind, and no one will talk to me with the door open."), I("Com você é diferente. Comece pela Kiku, na Estalagem da Garça, e pelo Taro, no cais do norte. Eu vou junto.", "With you it's different. Start with Kiku, at the Heron Inn, and Taro, on the north quay. I'm coming with you.", "aggression")],
+  kiku1: [K("Os dois irmãos juntos na minha porta. Achei que não viveria para ver.", "Both brothers at my door. I thought I wouldn't live to see it.", "smile"), H("Kiku, quem sumiu primeiro?", "Kiku, who was the first to vanish?"), K("Um hóspede. Quarto dos fundos. Jantou, pediu mais chá e foi dormir. De manhã a cama estava quente e a janela, trancada por dentro.", "A guest. The back room. He had dinner, asked for more tea and went to bed. In the morning the bed was warm and the window was locked from the inside.", "sadness"), K("Não mexi em nada. Podem olhar.", "I haven't touched a thing. Go and look.")],
+  kikuE: [K("O quarto fica depois da divisória de papel.", "The room is past the paper screen.")],
+  quarto: [{ name: L("CAMA DO HÓSPEDE", "GUEST'S BED"), text: L("O futon ainda guarda a forma de alguém. No meio dela, uma pena preta do tamanho de um braço. Está morna.", "The futon still holds the shape of a person. In the middle of it, a black feather as long as an arm. It is warm.") }, I("Pena de tengu. Ele não arromba portas. Ele é o vento que passa por baixo delas.", "A tengu's feather. He doesn't break down doors. He is the wind that slips under them.", "special")],
+  taro1: [A("Não pesco há oito dias. A água do canal ficou escura e os kappas, que eram bichos educados, agora mordem.", "I haven't fished in eight days. The canal water went dark, and the kappas, who used to be polite creatures, now bite."), H("De onde vem essa água?", "Where does that water come from?"), A("Do velho armazém, no Bairro Antigo, do outro lado da ponte leste. Tem alguma coisa brilhando lá dentro. Eu é que não entro.", "From the old warehouse, in the Old Quarter, across the east bridge. Something is glowing in there. You won't catch me going in.")],
+  taroE: [A("Armazém do Canal, no Bairro Antigo. Vão com as lâminas na mão.", "The Canal Warehouse, in the Old Quarter. Go with your blades drawn.")],
+  armazem: [I("Kappas. Muitos. Cuidado com as garras!", "Kappas. A lot of them. Watch their claws!", "aggression")],
+  marca: [{ name: L("LANTERNA QUEBRADA", "BROKEN LANTERN"), text: L("Uma lanterna do santuário, partida ao meio. No papel, alguém queimou o desenho de um leque de sete penas.", "A lantern from the shrine, split in two. On the paper, someone has burned the shape of a fan of seven feathers.") }, H("Uma lanterna do santuário, tão longe do santuário.", "A shrine lantern, so far from the shrine."), I("Mestre Enku vai saber ler isso. Vamos subir o monte.", "Master Enku will know how to read this. Let's go up the hill.")],
+  enku0: [E("Os filhos do velho samurai. Vão com calma: ouçam a cidade primeiro, depois voltem a mim.", "The old samurai's sons. Take it slowly: listen to the city first, then come back to me.", "calm")],
+  enku1: [E("Uma pena e um leque. Então é ele mesmo. O Senhor Tengu guardou esta cidade por trezentos anos.", "A feather and a fan. So it really is him. Lord Tengu watched over this city for three hundred years.", "sadness"), H("Guardou? Ele está levando gente embora.", "Watched over? He is taking people away."), E("Quando os portais falsos se abriram, o vento deles entrou no monte e entrou nele. Agora ele recolhe quem ama para dentro da própria tempestade, e chama isso de proteção.", "When the false portals opened, their wind got into the hill and into him. Now he gathers those he loves into his own storm, and calls it protection."), E("O selo dele se alimenta de três âncoras de vento: uma entre os túmulos deste monte, uma no Bairro das Lanternas e uma no Bairro Antigo. Quebrem as três.", "His seal feeds on three anchors of wind: one among the graves on this hill, one in the Lantern Quarter and one in the Old Quarter. Break all three."), I("Ele vai sentir a primeira. Depois dela, a cidade inteira vira campo de batalha.", "He will feel the first one. After that, the whole city becomes a battlefield.", "aggression")],
+  enkuE: [E("As âncoras são pedras que tremem sem que ninguém as toque. Vocês vão ouvi-las antes de vê-las.", "The anchors are stones that tremble with no one touching them. You will hear them before you see them.")],
+  feira: [{ ...J("Para dentro! Todo mundo para dentro! Eles estão vindo pelos telhados!", "Inside! Everyone inside! They're coming over the rooftops!", "aggression") }, I("Na praça. São os corvos dele!", "In the square. They're his crows!", "aggression")],
+  feiraF: [J("Nove noites eu fiquei na ponte ouvindo gritos. Hoje foi a primeira em que alguém gritou de volta. Obrigado.", "Nine nights I stood on the bridge listening to screams. Tonight was the first time someone shouted back. Thank you.", "calm")],
+  anc: [[I("O avô está enterrado aqui. Ele não vai se importar com o barulho.", "Grandfather is buried here. He won't mind the noise.", "calm")], [I("A nossa casa fica logo ali. Bem na frente da nossa porta… que atrevimento.", "Our house is right over there. Right on our doorstep… the nerve.", "aggression")], [I("Aqui morava gente. Vou quebrar esta com gosto.", "People used to live here. I'm going to enjoy breaking this one.", "aggression")]],
+  selo: [I("O selo caiu. Dá para ver o domínio dele do outro lado da ponte.", "The seal is down. You can see his domain on the far side of the bridge."), H("Assustado?", "Scared?"), I("Um pouco. Você?", "A little. You?", "smile"), H("Um pouco.", "A little.", "smile"), I("Ótimo. O avô dizia que quem não tem medo luta sozinho. Passe na estalagem se precisar descansar. Eu te espero.", "Good. Grandfather used to say that those who feel no fear fight alone. Stop by the inn if you need to rest. I'll wait for you.")],
+  seloF: [{ name: L("SELO DE VENTO", "SEAL OF WIND"), text: L("O ar aqui é duro como parede. Do outro lado, penas pretas giram devagar, sem cair.", "The air here is as hard as a wall. On the other side, black feathers turn slowly and never fall.") }],
+  tengu: [T("Dois meninos que roubavam caquis do meu monte. Cresceram.", "Two boys who used to steal persimmons from my hill. You've grown."), H("O senhor nos via?", "You saw us?", "special"), T("Eu via todos. Eu guardava todos. E o mundo lá fora veio com portas falsas para levá-los.", "I saw everyone. I guarded everyone. And the world outside came with false doors to take them away."), I("Quem está levando todos é o senhor.", "The one taking them all is you.", "aggression"), T("Dentro do meu vento ninguém envelhece, ninguém parte, ninguém morre. Entrem. Os dois. Juntos, como sempre.", "Inside my wind no one grows old, no one leaves, no one dies. Come in. Both of you. Together, as always."), H("Juntos, sim. Mas não aí dentro.", "Together, yes. But not in there.", "aggression")],
+  preso: [I("Ele me prendeu no vento! Não pare! Se chegar perto, corte o redemoinho!", "He's trapped me in the wind! Don't stop! If you can get close, cut the whirlwind!", "aggression")],
+  livre: [I("Agora! Como no dojo!", "Now! Like in the dojo!", "aggression")],
+  fim: Z.rv ? [I("Mais uma noite devolvida. Um dia ele vai dormir de vez.", "One more night given back. Someday he'll sleep for good.", "calm")] : [T("O vento… parou. Que silêncio. Eu tinha esquecido o som dos grilos.", "The wind… has stopped. Such silence. I had forgotten the sound of crickets."), H("Descanse. A gente cuida deles agora.", "Rest. We'll look after them now.", "calm"), T("Os caquis do lado norte… são mais doces. Eu sempre deixei para vocês.", "The persimmons on the north side… are sweeter. I always left them for you."), I("…Ele sabia. O tempo todo.", "…He knew. All along.", "sadness"), H("As pessoas estão voltando. Olhe as lanternas.", "People are coming back. Look at the lanterns.", "smile"), I("Trancei uma pena dele com a corda do arco e o fio da katana. Fique com você. Eu fico em Kagoshima até a última casa acender. Quando chamar, eu vou.", "I braided one of his feathers with the bowstring and the katana's thread. Keep it with you. I'm staying in Kagoshima until the last house lights up. When you call, I'll come.", "smile")],
+  /* conversas depois da vitória */
+  pos: { kiku: [K("O hóspede voltou ontem. Reclamou que o chá esfriou.", "The guest came back yesterday. He complained that his tea had gone cold.", "smile")], taro: [A("A água clareou. Um kappa me devolveu o anzol e pediu desculpas. Mais ou menos.", "The water cleared up. A kappa gave me back my hook and apologized. More or less.", "smile")], enku: [E("Vou acender uma lanterna por ele também. Trezentos anos de guarda merecem uma.", "I will light a lantern for him as well. Three hundred years of keeping watch deserve one.", "calm")], jin: [J("Dormi a noite inteira. Tinha esquecido como era.", "I slept the whole night through. I'd forgotten what that was like.", "smile")], genzo: [G("Dia de feira! E o movimento voltou. Olhe, olhe à vontade.", "Market day! And business is back. Look, look all you want.", "smile")], ume: [U("Ouvi os grilos hoje. Você também ouviu?", "I heard the crickets today. Did you hear them too?", "smile")], sayo: [Y("O vento agora só levanta pipa!", "Now the wind only lifts kites!", "smile")], ren: [R("Vou embora amanhã. Pela primeira vez em anos, sem pressa.", "I'm leaving tomorrow. For the first time in years, in no hurry.", "calm")] },
+  gente: [["A cinza cai todo dia aqui. A gente varre e ela volta. É assim que se sabe que a casa está viva.", "Ash falls here every day. We sweep it away and it comes back. That's how you know a house is alive."], ["Se a lanterna da sua porta apagar, não olhe para cima.", "If the lantern at your door goes out, don't look up."], ["Dizem que o monge conversa com os túmulos. Dizem também que eles respondem.", "They say the monk talks to the graves. They also say the graves answer."], ["O Genzo jura que o arroz dele é o melhor do sul. O Genzo jura muita coisa.", "Genzo swears his rice is the best in the south. Genzo swears a lot of things."], ["Do lado leste a água virou tinta. Eu dou a volta inteira para não pisar lá.", "On the east side the water turned to ink. I walk all the way around so I don't set foot there."], ["Tem um nicho no alto do monte, atrás das árvores. Minha avó deixava arroz para a raposa.", "There's a little shrine at the top of the hill, behind the trees. My grandmother used to leave rice for the fox."]],
+  genteP: [["Meu marido voltou! Disse que sonhou com penas a noite inteira.", "My husband is back! He says he dreamed of feathers all night long."], ["Hoje eu varri a cinza cantando.", "Today I sang while I swept the ash."], ["As lanternas ficaram acesas até de manhã. Todas.", "The lanterns stayed lit until morning. Every one of them."]],
+  sec: {
+    tecidos: { a: [G("Bem-vindos ao Empório do Genzo! Tenho de tudo, menos sorte.", "Welcome to Genzo's Emporium! I've got everything except luck.", "smile"), G("Três fardos de tecido ficaram nos cais quando o vento veio. Os carregadores correram, os kappas acharam bonito.", "Three bundles of cloth were left on the docks when the wind came. The porters ran, and the kappas thought they looked pretty."), G("Tragam os fardos e eu pago na hora.", "Bring me the bundles and I'll pay on the spot.")], e: [G("Os fardos ficaram nos cais ao sul da bacia, perto das pontes de madeira.", "The bundles are on the docks south of the basin, near the wooden bridges.")], f: [G("Meus fardos! E só um mordido. Aqui, você merece cada moeda.", "My bundles! And only one bitten. Here, you've earned every coin.", "smile")] },
+    ervas: { a: [U("Entrem, entrem. Limpem os pés. Essa tosse não me larga desde que o vento chegou.", "Come in, come in. Wipe your feet. This cough won't let me go since the wind came.", "sadness"), U("No jardim do santuário cresce uma folha que cura até saudade. Três ramos bastam. Minhas pernas é que não sobem mais o monte.", "In the shrine garden grows a leaf that cures even homesickness. Three sprigs are enough. It's my legs that won't climb the hill anymore.")], e: [U("São folhas claras, que brilham um pouquinho. No jardim de baixo, antes da escada.", "They're pale leaves that shine just a little. In the lower garden, before the stairs.")], f: [U("Ah, esse cheiro… é o do meu casamento. Tome, meu filho. Remédio meu nunca falhou.", "Ah, that smell… it's the smell of my wedding. Take these, dear. My remedies have never failed.", "smile")] },
+    mascara: { a: [Y("Moço! Você viu uma máscara de raposa? É minha. Era do meu irmão.", "Hey! Have you seen a fox mask? It's mine. It was my brother's.", "sadness"), Y("Eu deixei no nicho do alto do monte para a raposa cuidar dele. Aí o nicho engoliu a máscara!", "I left it at the little shrine on top of the hill so the fox would look after him. Then the shrine swallowed it!"), I("Nichos não engolem nada, pequena. Mas vamos olhar.", "Shrines don't swallow things, little one. But we'll take a look.", "smile")], e: [Y("É lá no alto, no canto, depois das árvores. Bate no nicho que ele escuta.", "It's up at the top, in the corner, past the trees. Knock on the shrine and it listens.")], f: [Y("A raposa devolveu! Então ela está cuidando dele, não está?", "The fox gave it back! So she is looking after him, isn't she?", "smile"), H("Está sim.", "She is.", "smile")] },
+    casa: { a: [R("Boa noite. Ou bom dia. Aqui não dá para saber.", "Good evening. Or good morning. It's hard to tell in this place."), R("Ando de cidade em cidade há onze anos. Esta tem uma casa que ninguém aluga, logo adiante. Ouvi uma conversa lá dentro. A casa está vazia.", "I've walked from town to town for eleven years. This one has a house nobody rents, just ahead. I heard a conversation inside. The house is empty."), R("Pago para saber o que eles dizem. Curiosidade é o meu único vício.", "I'll pay to know what they're saying. Curiosity is my only vice.")], e: [R("A casa comprida no meio do bairro. A porta abre.", "The long house in the middle of the quarter. The door opens.")], f: [R("“Deixem a lanterna acesa, que ele volta.” Então era só isso. Esperavam alguém.", "“Leave the lantern lit, and he will come back.” So that was all. They were waiting for someone.", "sadness"), R("Eu saí daquela casa há onze anos. Obrigado. Acho que já posso entrar.", "I left that house eleven years ago. Thank you. I think I can go in now.", "calm")] },
+    focos: { a: [J("Alto. Daqui para lá é o Bairro Antigo. Não tenho mais homens para mandar.", "Halt. Beyond here is the Old Quarter. I have no men left to send."), J("O chão está criando raízes pretas. Quatro delas. Se chegarem ao canal, chegam a todas as casas.", "The ground is growing black roots. Four of them. If they reach the canal, they reach every house."), J("Arranquem as quatro. A guarda ainda tem com o que pagar.", "Tear out all four. The guard still has enough to pay you.")], e: [J("São manchas roxas no chão. Elas pulsam. Não durmam perto.", "They're purple stains on the ground. They pulse. Don't sleep near them.")], f: [J("O chão parou de respirar. Vou poder dizer isso aos meus filhos com a cara séria.", "The ground has stopped breathing. I'll be able to tell my children that with a straight face.", "calm")] },
+    roda: { a: [A("Já que estão fazendo milagre: a roda d'água parou. Sem ela, ninguém mói arroz.", "Since you're working miracles: the water wheel has stopped. Without it no one can mill rice."), A("Tem entulho preso nos decks, três montes. Tirem e ela gira sozinha.", "There's debris stuck on the decks, three piles. Clear it and she'll turn by herself.")], e: [A("Três montes de entulho, nos decks aqui do cais do norte.", "Three piles of debris, on the decks along this north quay.")], f: [A("Escutem só. Esse rangido é a cidade respirando. Tomem, pesquei antes de tudo isso.", "Just listen. That creaking is the city breathing. Here, I caught this before it all began.", "smile")] } } } };
+/* ── a missão ── */
+function __kgMissao(S, Z) {
+  const M = __KM, c = M.c, L = __KA.L, rv = Z.rv > 0, base = { p: {}, anc: [], s: {}, prem: [], ron: [] }; let P0 = {}; try { P0 = __Q.get(S, "kgE", {}) || {} } catch (e) {}
+  const E = Z.E = rv ? { ...base, p: {}, anc: [], s: {}, a: 1, prem: [...(P0.prem || [])] } : { ...base, ...P0, a: Math.max(1, __KA.st(S)) };
+  /* revisita: começa na investigação já com o irmão, sem tocar no que está salvo */
+  Z.salva = () => { try { if (rv) { const o = __Q.get(S, "kgE", {}) || {}; o.prem = E.prem; __Q.set(S, "kgE", o) } else { __Q.set(S, "kg", E.a); __Q.set(S, "kgE", { p: E.p, anc: E.anc, s: E.s, prem: E.prem }) } S.requestSave?.(80) } catch (e) { console.warn("[kagoshima] salvar", e) } };
+  Z.nav = __navGrade(S, 10, 10); const T0 = c(47, 68.4), perto = (x, y, r = 8) => Z.nav.perto(x, y, r) || [x, y], bro = !!__QBRO[__Q.cls(S)];
+  const I = Z.irmao = __kgIrmao(S, Z, ...perto(...c(48, 64.4))), T = Z.T = __kgT(S, Z), dl = (l, f) => { const v = () => { if (!S.__kg) return; if (S.uiOpen) return S.time.delayedCall(350, v); __dlg(S, l, () => S.__kg && f?.()) }; v() };
+  const luz = (d, v = 1, t = 2400) => { Z.vento = v; const C = Z.luzC || __LZ.kagoshima; S.tweens.add({ targets: C, d, duration: t }) };
+  /* inimigos: uma onda nasce em piso livre, fora de cima do herói; avisa quando o último cai */
+  const nasce = (tp, x, y) => { let q = null; for (let k = 0; k < 14 && !q; k++) { const a = Math.random() * 6.28, r = 50 + Math.random() * 90, g = Z.nav.perto(x + Math.cos(a) * r, y + Math.sin(a) * r * .7, 3); g && Math.hypot(g[0] - S.player.x, g[1] - S.player.y) > 86 && Z.nav.campo && (q = g) } q ||= perto(x, y); try { const e = S.spawnEnemy(tp, Math.floor(q[0] / 32), Math.floor(q[1] / 32), { eliteRoll: !1 }); if (e) { e.setPosition?.(q[0], q[1]); e.body?.reset?.(q[0], q[1]); if (Z.dentro) e.__kgSala = Z.dentro; S.effects?.burstTinted?.(q[0], q[1] - 12, 0x9a6ad8, 10) } return e } catch (e) { console.warn("[kagoshima] inimigo", e); return null } };
+  const onda = Z.ondaF = (tipos, x, y, fim) => { const L_ = []; tipos.forEach((t, i) => S.time.delayedCall(i * 260, () => { if (!S.__kg) return; const e = nasce(t, x, y); e && L_.push(e); i === tipos.length - 1 && (O.ok = 1) })); const O = { l: L_, fim, ok: 0 }; (Z.ondas ??= []).push(O); return O };
+  const premio = (id, q) => { if (E.prem.includes(id)) { __KA.ban(S, "MISSÃO CONCLUÍDA (PRÊMIO JÁ RECEBIDO)", "QUEST COMPLETE (REWARD ALREADY RECEIVED)"); return !1 } E.prem.push(id); q.ouro && S.stats?.addGold?.(q.ouro); q.pocao && S.gainPotion?.(q.pocao); try { S.stats?.addXp?.(q.xp || 160) } catch (e) {} S.effects?.burstTinted?.(S.player.x, S.player.y - 16, 0xffd880, 20); S.game.audioEngine?.sfx?.("sfx-item-pickup"); const t = [q.ouro ? L(`+${q.ouro} OURO`, `+${q.ouro} GOLD`) : "", q.pocao ? L(`+${q.pocao} POÇÃO`, `+${q.pocao} POTION`) : ""].filter(Boolean).join(" · "); t && __MS.banner(S, t, "#ffe9a8"); return !0 };
+  /* ── secundárias ── */
+  const sec = Z.sec = (id, v) => { if (v == null) return E.s[id] || 0; E.s[id] = v; Z.salva(); return v }, got = (id, k) => { const o = E.s[id + "_"] || []; if (k == null) return o; o.includes(k) || o.push(k); E.s[id + "_"] = o; Z.salva(); return o };
+  const DEV = { tecidos: 1, ervas: 1, mascara: 1, casa: 1, focos: 1, roda: 1 };
+  const coleta = (id, k, x, y, img, rot, o = {}) => { if (got(id).includes(k) || sec(id) >= 2) return; const [X, Y] = perto(...c(x, y)), im = o.im === null ? null : S.add.image(X, Y, "kg-p" + __KG.pg[img], img).setOrigin(.5, 1).setDepth(Y), gl = S.add.image(X, Y - 14, "light").setBlendMode(j.BlendModes.ADD).setTint(o.cor || 0xffe0a0).setScale(.2).setAlpha(.5).setDepth(Y + 1); im && (im.__cvS = 1); o.tint && im?.setTint(o.tint); S.tweens.add({ targets: gl, alpha: .15, scale: .28, duration: 900, yoyo: !0, repeat: -1 });
+    const z = __kgUse(S, X, Y - 2, rot, () => { if (z.__got) return; if (o.antes && !o.antes(() => pega())) return; pega() }), pega = () => { if (z.__got) return; z.__got = 1; z.fora(); im && S.tweens.add({ targets: im, alpha: 0, y: Y - 16, duration: 320, onComplete: () => im.destroy() }); gl.destroy(); S.effects?.burstTinted?.(X, Y - 10, o.cor || 0xffe0a0, 14); S.game.audioEngine?.sfx?.("sfx-item-pickup"); const n = got(id, k).length, N = M.SEC[id].n; o.dep?.(X, Y); if (n >= N) { sec(id, 2); __KA.ban(S, "TUDO PRONTO. VOLTE A QUEM PEDIU", "ALL DONE. RETURN TO WHOEVER ASKED") } else __MS.banner(S, `${L(...M.SEC[id].t).toUpperCase()}: ${n}/${N}`, "#ffe9a8") }; (Z.col ??= []).push({ id, k, x: X, y: Y, z }) };
+  const ATIVA = { tecidos: () => [[35.4, 38], [39.3, 37.4], [56.4, 37.8]].forEach(([x, y], k) => coleta("tecidos", k, x, y, "tecidos", L("Pegar o fardo", "Take the bundle"), { antes: k ? null : f => { if (Z.ftec) return !Z.ondas?.some(o => o === Z.ftec && !o.feito); const [X, Y] = c(x, y + 2); Z.ftec = onda(["KAPPA", "KAPPA"], X, Y); __KA.ban(S, "OS KAPPAS NÃO QUEREM DEVOLVER!", "THE KAPPAS DON'T WANT TO GIVE IT BACK!", "#ff9a7a"); return !1 } })),
+    ervas: () => [[8.4, 24.6], [16.6, 19.6], [44.2, 21.4]].forEach(([x, y], k) => coleta("ervas", k, x, y, "planta0", L("Colher o ramo", "Pick the sprig"), { tint: 0xd8ffc8, cor: 0xc8ff9a })),
+    mascara: () => { const q = __KG.salas.i_raposa; coleta("mascara", 0, (q[1] + q[3] / 2) / 48, (q[2] + 200) / 48, "mascara", L("Pegar a máscara", "Take the mask")) },
+    focos: () => [[85, 43.2], [70, 60.4], [77.4, 51], [86, 66.6]].forEach(([x, y], k) => coleta("focos", k, x, y, "pilha", L("Arrancar a raiz escura", "Tear out the dark root"), { tint: 0x8a58b8, cor: 0xb070ff, dep: (X, Y) => { Z.manchas?.[k]?.destroy(); onda(k % 2 ? ["KARASU", "GHOST"] : ["KAPPA"], X, Y) } })),
+    roda: () => [[6.2, 34.6], [9.2, 34.8], [16.4, 35.6]].forEach(([x, y], k) => coleta("roda", k, x, y, ["caixP", "rochas", "caixH"][k], L("Tirar o entulho", "Clear the debris"), { dep: () => { __KA.snd(S, "kg-roda", .7); got("roda").length >= 3 && (Z.roda = 1) } })) };
+  /* manchas das raízes escuras no bairro antigo: pulsam até serem arrancadas */
+  Z.manchas = [[85, 43.2], [70, 60.4], [77.4, 51], [86, 66.6]].map(([x, y], k) => { if (got("focos").includes(k) || E.a >= 5 && !rv) return null; const [X, Y] = perto(...c(x, y)), o = S.add.image(X, Y, "light").setTint(0x8a3ad8).setBlendMode(j.BlendModes.ADD).setScale(.7, .4).setAlpha(.5).setDepth(1.2); S.tweens.add({ targets: o, alpha: .2, scaleX: .85, duration: 1300, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" }); return o });
+  for (const id in ATIVA) if (sec(id) === 1) ATIVA[id](); Z.roda = sec("roda") >= 2 ? 1 : 0;
+  const pede = (N, id) => { const D = T.sec[id], v = sec(id), n = N?.n; N && (N.falando = 1); if (!v) return dl(D.a, () => { sec(id, 1); ATIVA[id]?.() }); if (v === 1) return dl(D.e); if (v === 2) return dl(D.f, () => { sec(id, 3); premio(id, M.SEC[id]); Z.salva() }); const p = E.a >= 5 ? T.pos[n] : null; dl(p || D.f.slice(-1)) };
+  /* ── moradores ── */
+  const g = (n, x, y, o) => __kgGente(S, n, ...c(x, y), o), fala = (n, f) => ({ label: L("Falar com ", "Talk to ") + ({ kiku: "Kiku", genzo: "Genzo", jin: "Jin", enku: L("Mestre Enku", "Master Enku"), taro: "Taro", ume: L("Dona Ume", "Granny Ume"), sayo: "Sayo", ren: "Ren" })[n], mapa: 1, fala: N => { N.falando = 1; f(N) } }), vence = () => E.a >= 5;
+  const GN = Z.GN = {};
+  GN.kiku = g("kiku", 21.4, 78.1, fala("kiku", N => { if (vence()) return dl(T.pos.kiku, descanso); const v = E.p.kiku || 0; if (E.a === 1) return dl([T.N("kiku")("Tem alguém procurando vocês no portão sul.", "Someone is looking for you at the south gate.")]); if (!v) return dl(T.kiku1, () => { E.p.kiku = 1; Z.salva(); alvo() }); if (v === 1) return dl(T.kikuE); descanso() }));
+  const descanso = () => __wqAsk(S, [L("Descansar (20 de ouro): recupera toda a vida", "Rest (20 gold): restores all health"), L("Agora não", "Not now")], k => { if (k) return; if ((S.stats?.gold ?? 0) < 20) return dl([T.N("kiku")("Fique assim mesmo. Paga quando a cidade acordar.", "Stay anyway. Pay me when the city wakes up.", "smile")], dorme); S.stats.addGold(-20); dorme() });
+  const dorme = () => { const m = S.cameras.main; m.fadeOut(420, 0, 0, 0); S.time.delayedCall(900, () => { if (!S.__kg) return; const p = S.player; try { p.heal ? p.heal(999) : 0 } catch (e) {} p.hp = Math.max(p.hp, p.maxHp); S.game.events.emit("hud:hp", p.hp, p.maxHp); m.fadeIn(520, 0, 0, 0); S.requestSave?.(50); __KA.ban(S, "VOCÊ DESCANSOU. VIDA RESTAURADA", "YOU RESTED. HEALTH RESTORED", "#8ae0b0") }) };
+  let mer = null; const loja = () => { try { if (!mer) { mer = new or(S, { col: 5, row: 112 }, S.dungeon.solids); for (const o of [mer, mer.npc, mer.sign, mer.signText]) o?.setVisible?.(!1); mer.body && (mer.body.enable = !1) } mer.interact() } catch (e) { console.warn("[kagoshima] loja", e) } };
+  GN.genzo = g("genzo", 9.9, 78.2, fala("genzo", N => { const v = sec("tecidos"), abre = () => loja(); if (v === 0 || v === 2) return pede(N, "tecidos"); __wqAsk(S, [L("Ver as mercadorias", "See the goods"), L("Conversar", "Talk")], k => k ? (vence() ? dl(T.pos.genzo) : pede(N, "tecidos")) : abre()) }));
+  GN.hana = __kgGente(S, "moradora", ...c(45.6, 78.1), { label: L("Pedir um chá", "Order some tea"), mapa: 1, tint: 0xf0dcff, fala: N => { N.falando = 1; dl([{ name: "HANA", text: L("Chá da Lua: a água vem da nascente do monte. Doze moedas, e o corpo esquece metade das pancadas.", "Moon Tea: the water comes from the spring on the hill. Twelve coins, and your body forgets half the blows.") }], () => __wqAsk(S, [L("Tomar o chá (12 de ouro): recupera metade da vida", "Drink the tea (12 gold): restores half your health"), L("Agora não", "Not now")], k => { if (k) return; if ((S.stats?.gold ?? 0) < 12) return dl([{ name: "HANA", text: L("Sem moedas? Volte quando tiver. O chá espera.", "No coins? Come back when you have some. The tea will wait.") }]); S.stats.addGold(-12); const p = S.player, h = Math.ceil(p.maxHp / 2); __KA.snd(S, "kg-cha", .8); try { p.heal ? p.heal(h) : p.hp = Math.min(p.maxHp, p.hp + h) } catch (e) {} S.game.events.emit("hud:hp", p.hp, p.maxHp); S.effects?.burstTinted?.(p.x, p.y - 14, 0xc8ffc0, 14) })) } });
+  GN.enku = g("enku", 8.5, 88.4, fala("enku", N => { if (vence()) return dl(T.pos.enku); if (E.a === 2 && (E.p.kiku || 0) >= 2 && (E.p.taro || 0) >= 2) return dl(T.enku1, () => ato(3)); dl(E.a >= 3 ? T.enkuE : T.enku0) }));
+  GN.taro = g("taro", 12.6, 32.8, fala("taro", N => { if (vence() && sec("roda") === 3) return dl(T.pos.taro); const v = E.p.taro || 0; if (E.a === 2 && !v) return dl(T.taro1, () => { E.p.taro = 1; Z.salva(); alvo() }); if (E.a === 2 && v === 1 && sec("roda")) return dl(T.taroE); pede(N, "roda") }));
+  GN.ume = g("ume", 58.2, 78.2, fala("ume", N => sec("ervas") === 3 && vence() ? dl(T.pos.ume) : pede(N, "ervas"))); GN.sayo = g("sayo", 18.8, 53.4, fala("sayo", N => sec("mascara") === 3 && vence() ? dl(T.pos.sayo) : pede(N, "mascara")));
+  GN.jin = g("jin", 61.3, 47.6, fala("jin", N => sec("focos") === 3 && vence() ? dl(T.pos.jin) : pede(N, "focos"))); GN.ren = g("ren", 67.4, 47.6, fala("ren", N => sec("casa") === 3 && vence() ? dl(T.pos.ren) : pede(N, "casa")));
+  let gi = 0; const mor = (n, x, y, o = {}) => { const k = gi++; return g(n, x, y, { label: L("Conversar", "Talk"), fala: N => { N.falando = 1; const F = E.a >= 5 ? T.genteP : T.gente, q = F[(k + (N.nf = (N.nf ?? -1) + 1)) % F.length]; dl([{ name: __KG_NOME[n], text: L(...q) }]) }, ...o }) }, an = (a, b, sp) => [a * 48, b * 48, sp];
+  Z.rua = [mor("moradora", 38, 51.3, { anda: an(35.4, 43.4) }), mor("morador", 36, 59.2, { anda: an(33, 43.6, 38) }), mor("moradora", 10, 45.4, { anda: an(3.4, 25), tint: 0xffe6d8 }), mor("morador", 55, 40.7, { anda: an(51.6, 60.4), tint: 0xdce6ff }), mor("moradora", 24, 32.4, { anda: an(21.6, 30) }), mor("morador", 14, 64.5, { anda: an(4, 25), tint: 0xffe8d0 }), mor("moradora", 56, 59.6, { anda: an(51.4, 60.6), tint: 0xe8ffe0 }), mor("morador", 8, 26.1, { anda: an(5, 20) }),
+    mor("moradora", 46.2, 48.8, { par: 1, dir: 1, tint: 0xffdce8 }), mor("morador", 47.3, 48.8 + .05, { par: 1 }), mor("morador", 15.4, 62.2 - .9, { par: 1, dir: 1, tint: 0xe8e0ff }), mor("moradora", 16.4, 61.35, { par: 1 }), g("sayo", 20, 53.5, { tint: 0xbcd8ff, sc: .28, anda: an(19.6, 22.4, 56) }), g("jin", 47, 40.6, { anda: an(45, 49.2, 26) }), g("jin", 52.4, 65.4, { anda: an(50.6, 60, 30) }),
+    /* vendedores atrás das bancas da praça */ ...[["morador", 40.4, 48.75], ["moradora", 53, 48.75], ["morador", 57.2, 49.25], ["moradora", 57, 52.75], ["morador", 36.8, 52.55]].map(([n, x, y], i) => g(n, x, y, { fixo: 1, par: 1, solido: !1, dir: i % 2, tint: [0xffe0c0, 0xe0ffe8, 0xe0e4ff, 0xffe8f4, 0xfff0d0][i] }))].filter(Boolean);
+  const ruaVis = v => Z.rua.forEach(N => N.vis(v));
+  /* ── lugares para examinar ── */
+  const ex = (x, y, rot, f, w) => { const [X, Y] = c(x, y); return __kgUse(S, X, Y, rot, f, w) }, lin = (n, pt, en) => [{ name: n, text: L(pt, en) }];
+  ex(30.2, 78.9, L("Examinar a cama do hóspede", "Examine the guest's bed"), () => { if (E.a === 2 && E.p.kiku === 1) return dl(T.quarto, () => { E.p.kiku = 2; Z.salva(); __KA.ban(S, "PISTA 1/2: A PENA MORNA", "CLUE 1/2: THE WARM FEATHER"); alvo() }); dl(lin(L("QUARTO", "ROOM"), "Três camas feitas com capricho. A do meio está mais amassada.", "Three carefully made beds. The middle one is more rumpled.")) }, 90);
+  ex(73, 79.3, L("Olhar a sala do clã", "Look around the clan's room"), () => dl([T.I("Duas camas. A mãe nunca deixou guardar a sua.", "Two beds. Mother never let anyone put yours away.", "sadness"), T.H("E a máscara do avô continua na mesa.", "And grandfather's mask is still on the table.", "calm")]), 80);
+  ex(25, 84.9 + 6, L("Ler o papel sobre a mesa", "Read the paper on the table"), () => { if (sec("casa") === 1 && Z.casaOk) return dl([T.nota("“Deixem a lanterna acesa, que ele volta. O Ren sempre volta.”", "“Leave the lantern lit, and he will come back. Ren always comes back.”")], () => { got("casa", 0); sec("casa", 2); __KA.ban(S, "CONTE AO REN O QUE VOCÊ LEU", "TELL REN WHAT YOU READ") }); dl(lin(L("PAPEL VELHO", "OLD PAPER"), "A tinta escorreu. Dá para ler só uma palavra: “lanterna”.", "The ink has run. Only one word can be read: “lantern”.")) }, 80);
+  ex(24.5, 29.6, L("Examinar o torii", "Examine the torii"), () => dl(lin("TORII", "“Quem sobe leva um nome. Quem desce deixa um peso.”", "“Those who climb carry a name. Those who descend leave a burden.”"))); ex(28.8, 12.6, L("Lavar as mãos na bacia", "Wash your hands in the basin"), () => { __KA.snd(S, "kg-cha", .5); __KA.ban(S, "A ÁGUA ESTÁ FRIA E LIMPA", "THE WATER IS COLD AND CLEAN", "#a8d8ff") }); ex(47, 50.3, L("Olhar a fonte", "Look at the fountain"), () => dl(lin(L("FONTE DA PRAÇA", "SQUARE FOUNTAIN"), "Moedas no fundo e, entre elas, um caroço de caqui.", "Coins at the bottom and, among them, a persimmon seed.")));
+  ex(6.2, 60.4, L("Olhar o pátio de treino", "Look at the training yard"), () => dl([T.I("Trinta mil golpes neste pátio. Eu contei os seus.", "Thirty thousand strikes in this yard. I counted yours.", "smile"), T.H("Contou errado.", "You counted wrong.", "smile")]));
+  /* gruta da raposa: o nicho no canto do monte */
+  { const [gx, gy] = __KG.portas.i_raposa; __kgUse(S, gx, gy + 14, L("Examinar o nicho", "Examine the little shrine"), () => { const [ix, iy] = __KG.int.i_raposa, vai = () => __kgPassa(S, ix, iy - 26, "i_raposa", "Gruta da Raposa"); if (sec("gruta") < 3) return dl(lin(L("NICHO DA RAPOSA", "FOX SHRINE"), "Grãos de arroz, frescos. Atrás da pedra passa um vento frio, e há uma escada estreita que desce.", "Grains of rice, fresh ones. A cold draft comes from behind the stone, and a narrow stairway leads down."), () => { sec("gruta", 3); Z.gruta = 1; __KA.ban(S, "CAMINHO SECRETO: GRUTA DA RAPOSA", "SECRET PATH: FOX GROTTO"); vai() }); vai() }); Z.gruta = sec("gruta") >= 3 }
+  /* selo de vento na ponte do norte */
+  const selo = Z.selo = { on: 0 }, poeSelo = () => { const [x, y] = c(...M.SELO); selo.on = 1; selo.z = Z.solid(x - 62, y - 16, 124, 20); selo.v = Array.from({ length: 9 }, (_, i) => { const o = S.add.rectangle(x - 52 + i * 13, y, 5, 74, 0x8a4ad8, .34).setOrigin(.5, 1).setDepth(y + 4).setBlendMode(j.BlendModes.ADD); o.__cvS = 1; S.tweens.add({ targets: o, scaleY: .7 + Math.random() * .2, alpha: .14, duration: 700 + i * 90, yoyo: !0, repeat: -1 }); return o }); selo.u = __kgUse(S, x, y + 26, L("Examinar o selo", "Examine the seal"), () => dl(T.seloF)); Z.nav = __navGrade(S, 10, 10) }, tiraSelo = () => { if (!selo.on) return; selo.on = 0; const [x, y] = c(...M.SELO); selo.v.forEach((o, i) => { S.tweens.killTweensOf(o); S.tweens.add({ targets: o, scaleY: 2.2, alpha: 0, x: o.x + (i - 4) * 14, duration: 900, onComplete: () => o.destroy() }) }); selo.u?.fora(); selo.z?.destroy(); S.effects?.shockwaveRing?.(x, y - 20, 170); S.time.delayedCall(60, () => S.__kg && (Z.nav = __navGrade(S, 10, 10))) };
+  E.a < 4 && poeSelo();
+  /* ── âncoras do vento ── */
+  Z.anc = M.ANC.map(([x, y], i) => { if (E.anc.includes(i) || E.a >= 4) return null; const [X, Y] = perto(...c(x, y)), im = S.add.image(X, Y, "kg-p" + __KG.pg.estela1, "estela1").setOrigin(.5, 1).setDepth(Y).setTint(0x9a78d0), gl = S.add.image(X, Y - 34, "light").setBlendMode(j.BlendModes.ADD).setTint(0xa050ff).setScale(.7).setAlpha(.6).setDepth(Y + 1); im.__cvS = 1; S.tweens.add({ targets: gl, alpha: .25, scale: .95, duration: 760, yoyo: !0, repeat: -1 }); const A = { i, x: X, y: Y, im, gl, s: Z.solid(X - 14, Y - 11, 28, 11), on: 0 }; const v = E.a >= 3; im.setVisible(v); gl.setVisible(v); A.s.body.enable = v;
+    A.liga = () => { im.setVisible(!0); gl.setVisible(!0); A.s.body.enable = !0; A.u ??= __kgUse(S, X, Y + 6, L("Quebrar a âncora do vento", "Break the wind anchor"), () => { if (A.on) return; A.on = 1; A.u.interactLabel = null; __KA.snd(S, "kg-ancora", .8); S.cameraSys?.shake?.(.005, 500); S.effects?.shockwaveRing?.(X, Y - 20, 150);
+      dl(T.anc[i], () => { __KA.ban(S, "O VENTO DEFENDE A ÂNCORA!", "THE WIND DEFENDS THE ANCHOR!", "#d8a8ff"); Z.anda = onda([["KARASU", "KARASU", "SKELETON_WARRIOR"], ["KAPPA", "KARASU", "KARASU"], ["KAPPA", "KARASU", "SKELETON_WARRIOR", "KARASU"]][i], X, Y + 40, () => { A.gone = 1; S.tweens.killTweensOf(gl); gl.destroy(); __KA.snd(S, "kg-ancora", 1); S.cameraSys?.shake?.(.006, 400); S.effects?.burstTinted?.(X, Y - 26, 0xb070ff, 26); S.tweens.add({ targets: im, alpha: 0, scaleY: .3, duration: 420, onComplete: () => im.destroy() }); A.s.destroy(); E.anc.push(i); Z.salva(); const n = E.anc.length; __MS.banner(S, L(`ÂNCORA QUEBRADA: ${n}/3`, `ANCHOR BROKEN: ${n}/3`), "#d8a8ff"); S.time.delayedCall(80, () => S.__kg && (Z.nav = __navGrade(S, 10, 10))); n >= 3 ? S.time.delayedCall(1500, () => S.__kg && ato(4)) : alvo() }) }) }) }; v && A.liga(); return A });
+  /* ── atos ── */
+  const ato = Z.ato = a => { E.a = a; Z.salva(); if (a === 2) { I.modo = "segue"; __KA.ban(S, "ATO II: OUÇA A CIDADE", "ACT II: LISTEN TO THE CITY") }
+    if (a === 3) { luz(.34, 2.6); ruaVis(!1); Z.anc.forEach(A => A?.liga()); __KA.snd(S, "kg-sino", .8); __KA.ban(S, "ATO III: QUEBRE AS 3 ÂNCORAS DO VENTO", "ACT III: BREAK THE 3 WIND ANCHORS", "#d8a8ff") }
+    if (a === 4) { luz(.42, 3); __KA.snd(S, "kg-tengu", .6); tiraSelo(); Z.anc.forEach(A => { if (A && !A.gone) { A.im.destroy(); A.gl.destroy(); A.s.destroy(); A.u?.fora() } }); dl(T.selo, () => __KA.ban(S, "ATO IV: ATRAVESSE A PONTE DO NORTE", "ACT IV: CROSS THE NORTH BRIDGE", "#ffb09a")) } alvo() };
+  const inicia = () => dl(T.chegada, () => ato(2));
+  if (E.a >= 3 && E.a < 5) { luz(E.a === 3 ? .34 : .42, 2.6, 10); ruaVis(!1) } if (E.a >= 5) luz(.04, 1, 10); if (E.a >= 2) { I.modo = "segue"; I.poe(T0[0] + 44, T0[1] - 6) }
+  /* portal de volta: fica aberto no portão sul o tempo todo */
+  { const [x, y] = c(44.9, 69.2); try { __PP.make(S, x, y, "w", 1.05, 0xffb8a0, y) } catch (e) {} __kgUse(S, x, y - 6, L("Voltar à floresta", "Return to the forest"), () => { Z.salva(); S.game.events.emit("ui:banner", L("RETORNANDO À FLORESTA...", "RETURNING TO THE FOREST..."), "#c9a0ff"); if (S.__kgSai) return; S.__kgSai = 1; S.time.delayedCall(700, () => { S.__kgSai = 0; S.scene.isActive() && __goLevel(S, "forest", { hubReturn: !0, fromLevel: "kagoshima" }) }) }) }
+  /* ── para onde ir agora: marcador no minimapa e seta em volta do herói ── */
+  const alvo = Z.alvoF = () => { let q = null; const pd = id => __KG.portas[id], n = o => o && [o.x, o.y];
+    if (E.a === 1) q = n(I); else if (E.a === 2) { const k = E.p.kiku || 0, t = E.p.taro || 0; q = k === 0 ? n(GN.kiku) : k === 1 ? c(30.2, 78.9) : t === 0 ? n(GN.taro) : t === 1 ? c(42, 90.4) : n(GN.enku) } else if (E.a === 3) { const o = Z.anc.filter(A => A && !A.gone); q = n(o.sort((a, b) => Math.hypot(a.x - S.player.x, a.y - S.player.y) - Math.hypot(b.x - S.player.x, b.y - S.player.y))[0]) } else if (E.a === 4) q = Z.boss ? null : c(71, 13);
+    if (!q) { Z.alvo = null; return } const sA = __KA.sala(...q), sP = Z.dentro; Z.alvo = { x: q[0], y: q[1] }; const v = sA === sP ? q : sP ? [__KG.int[sP][2], __KG.int[sP][3] - 14] : [pd(sA)[0], pd(sA)[1] + 18]; const kk = v.map(z => z >> 4).join(); if (Z.alvoK !== kk || Z.navV !== Z.nav) { Z.alvoK = kk; Z.navV = Z.nav; Z.alvoC = Z.nav.campo(v[0], v[1]); Z.alvoP = v } };
+  Z.aoEntrar = sala => { alvo();
+    if (sala === "i_armazem" && E.a === 2 && E.p.taro === 1 && !Z.arm) { Z.arm = 1; S.time.delayedCall(700, () => dl(T.armazem, () => { const q = __KG.salas.i_armazem; onda(["KAPPA", "KAPPA", "KAPPA", "GHOST"], q[1] + q[3] / 2, q[2] + 170, () => { const [X, Y] = perto(...c(42, 90.2)), im = S.add.image(X, Y, "kg-p" + __KG.pg.lantA, "lantA").setOrigin(.5, 1).setDepth(Y), gl = S.add.image(X, Y - 14, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb060).setScale(.3).setAlpha(.6).setDepth(Y + 1); __KA.ban(S, "HÁ ALGO BRILHANDO NO CHÃO", "SOMETHING IS GLOWING ON THE FLOOR"); const z = __kgUse(S, X, Y, L("Examinar a lanterna", "Examine the lantern"), () => dl(T.marca, () => { z.fora(); im.destroy(); gl.destroy(); E.p.taro = 2; Z.salva(); __KA.ban(S, "PISTA 2/2: O LEQUE DE SETE PENAS", "CLUE 2/2: THE FAN OF SEVEN FEATHERS"); alvo() })) }) })) }
+    if (sala === "i_abandonada" && sec("casa") === 1 && !Z.casaOk && !Z.casaI) { Z.casaI = 1; S.time.delayedCall(900, () => { const q = __KG.salas.i_abandonada; dl([{ name: "???", text: L("“Quem apagou a lanterna? Quem apagou a lanterna?”", "“Who put out the lantern? Who put out the lantern?”") }], () => onda(["GHOST", "GHOST", "GHOST"], q[1] + q[3] / 2, q[2] + 180, () => { Z.casaOk = 1; __KA.ban(S, "O SILÊNCIO VOLTA. HÁ UM PAPEL SOBRE A MESA", "SILENCE RETURNS. THERE IS A PAPER ON THE TABLE") })) }) } };
+  /* ── o Senhor Tengu ── */
+  const chefe = Z.chefeF = () => { if (Z.boss || E.a !== 4) return; Z.boss = 1; Z.alvo = null; const A = M.ARENA, [cx, cy] = c(A.cx, A.cy - 1.4); I.poe(S.player.x - 44, S.player.y + 4); const gt = c(71, 15.7); Z.fecha = Z.solid(gt[0] - 110, gt[1] - 12, 220, 16); Z.fechaV = Array.from({ length: 14 }, (_, i) => { const o = S.add.rectangle(gt[0] - 98 + i * 15, gt[1] + 4, 6, 60, 0x8a4ad8, .3).setOrigin(.5, 1).setDepth(gt[1] + 6).setBlendMode(j.BlendModes.ADD); o.__cvS = 1; S.tweens.add({ targets: o, scaleY: .72, alpha: .14, duration: 640 + i * 40, yoyo: !0, repeat: -1 }); return o }); luz(.36, 4.2); __KA.snd(S, "kg-tengu", 1);
+    const som = S.add.image(cx, cy, "light").setTint(0xa050ff).setBlendMode(j.BlendModes.ADD).setScale(.2).setAlpha(.8).setDepth(cy + 40); S.tweens.add({ targets: som, scale: 1.8, alpha: .3, duration: 900, yoyo: !0, repeat: -1 }); S.cameraSys?.shake?.(.004, 700);
+    dl(T.tengu, () => { som.destroy(); S.effects?.shockwaveRing?.(cx, cy, 200); const b = Z.boss = S.spawnBoss("RIVER_TENGU", cx, cy, {}); try { b.maxHp = Math.round(b.maxHp * 1.1 * (rv && typeof __rvHp === "function" ? __rvHp(Z.rv) : 1)); b.hp = b.maxHp } catch (e) {} b.arenaBounds = { x1: A.x1 * 48 + 30, y1: A.y1 * 48, x2: A.x2 * 48 - 30, y2: A.y2 * 48 };
+      S.audioRef?.bossEntrance?.("boss-ambience"); S.game.events.emit("boss:spawned", b.data_.name, L("Guardião de Kagoshima", "Guardian of Kagoshima")); S.game.events.emit("boss:hp", b.hp, b.maxHp, b.phase || 1); const on = q => { if (q?.typeKey !== "RIVER_TENGU") return; S.game.events.off("boss:defeated", on); S.__kg && venceu(cx, cy + 60) }; S.game.events.on("boss:defeated", on); S.events.once("shutdown", () => S.game.events.off("boss:defeated", on)) }) };
+  const luta = () => { const b = Z.boss; if (!b?.maxHp || b.dead || !b.active) return; const r = b.hp / b.maxHp, A = M.ARENA;
+    if (r <= .72 && !Z.f1) { Z.f1 = 1; __KA.ban(S, "O TENGU CHAMA OS CORVOS!", "THE TENGU CALLS HIS CROWS!", "#ff9a7a"); onda(["KARASU", "KARASU"], b.x, b.y + 60) }
+    if (r <= .5 && !Z.f2) { Z.f2 = 1; const q = [[60.6, 6.4], [81.4, 6.4], [60.6, 12.6], [81.4, 12.6]].map(([x, y]) => perto(...c(x, y))).sort((a, d) => Math.hypot(d[0] - S.player.x, d[1] - S.player.y) - Math.hypot(a[0] - S.player.x, a[1] - S.player.y))[1]; I.modo = "preso"; I.alto = 0; const o = { x: I.x, y: I.y, h: 0 }; S.tweens.add({ targets: o, h: 26, x: q[0], y: q[1], duration: 1300, ease: "Sine.easeInOut", onUpdate: () => { I.x = o.x; I.y = o.y; I.alto = o.h } }); const rd = Z.redem = [0, 1, 2].map(i => { const e = S.add.ellipse(q[0], q[1] - 10 - i * 22, 50 - i * 9, 16 - i * 2).setStrokeStyle(2, 0xb888ff, .9).setDepth(q[1] + 3); e.__cvS = 1; S.tweens.add({ targets: e, scaleX: .74, duration: 260 + i * 60, yoyo: !0, repeat: -1 }); return e }); __KA.snd(S, "kg-ancora", .8); S.time.delayedCall(1200, () => S.__kg && !b.dead && dl(T.preso));
+      Z.livraU = __kgUse(S, q[0], q[1] + 4, L("Cortar o redemoinho", "Cut the whirlwind"), () => livra(), 70); Z.livraU.hintUp = 74 }
+    if (r <= .2 && I.modo === "preso") livra() };
+  const livra = () => { if (I.modo !== "preso") return; Z.livraU?.fora(); Z.redem?.forEach(e => e.destroy()); I.alto = 0; I.modo = "segue"; I.poe(I.x, I.y); S.effects?.shockwaveRing?.(I.x, I.y - 20, 130); const b = Z.boss; if (b?.active && !b.dead) { __KA.ban(S, "GOLPE DOS IRMÃOS!", "BROTHERS' STRIKE!", "#9ff4ff"); S.time.delayedCall(260, () => { if (!S.__kg || !b.active || b.dead) return; for (let i = 0; i < 4; i++) S.time.delayedCall(i * 90, () => S.effects?.slash?.(b.x, b.y - 20, i * 1.5, i % 2 ? 0xffe6a0 : 0xb0d8ff)); try { b.takeDamage(Math.max(2, Math.round(b.maxHp * .05)), { x: 0, y: 0 }) } catch (e) {} S.cameraSys?.shake?.(.007, 300) }) } };
+  const venceu = Z.venceF = (x, y) => { if (Z.fim) return; Z.fim = 1; I.modo === "preso" && livra(); I.modo = "segue"; for (const o of Z.ondas || []) for (const e of o.l) try { e.active && !e.dead && e.takeDamage(99999) } catch (q) {} const pri = !rv && !E.prem.includes("tengu"); E.a = 5; __Q.set(S, "irm", 2); Z.salva(); try { S.stats.recompute() } catch (e) {} luz(.02, 1, 5200); __KA.snd(S, "kg-sino", 1); Z.fecha?.destroy(); Z.fechaV?.forEach(o => { S.tweens.killTweensOf(o); S.tweens.add({ targets: o, alpha: 0, duration: 700, onComplete: () => o.destroy() }) }); for (const o of Z.manchas) o?.destroy(); { const b = Z.boss; try { S.stats.addXp(b.xp || 400); S.lootSystem.dropFromBoss(b) } catch (e) { console.warn('[kagoshima] espólio', e) } }
+    S.time.delayedCall(120, () => S.__kg && (Z.nav = __navGrade(S, 10, 10))); S.time.delayedCall(2300, () => dl(T.fim, () => { ruaVis(!0); if (pri) { E.prem.push("tengu"); S.stats?.addGold?.(150); try { S.lootSystem.spawnItem(S.player.x, S.player.y + 16, S.lootSystem.makeItem("laco_sakurajima", "LEGENDARY")) } catch (e) { console.warn("[kagoshima] prêmio", e) } Z.salva(); __KA.ban(S, "LAÇO DOS IRMÃOS: +8% DE DANO · +150 OURO", "BOND OF BROTHERS: +8% DAMAGE · +150 GOLD", "#ffd27a") } else __KA.ban(S, "KAGOSHIMA ACORDA DE NOVO", "KAGOSHIMA WAKES ONCE MORE", "#ffd27a");
+      const [X, Y] = perto(x, y); try { __PP.make(S, X, Y, "w", 1.25, 0xffc0a8, Y) } catch (e) {} S.effects?.shockwaveRing?.(X, Y - 10, 140); __kgUse(S, X, Y - 8, L("Voltar à floresta", "Return to the forest"), () => { if (S.__kgSai) return; S.__kgSai = 1; S.game.events.emit("ui:banner", L("RETORNANDO À FLORESTA...", "RETURNING TO THE FOREST..."), "#c9a0ff"); S.time.delayedCall(800, () => { S.__kgSai = 0; S.scene.isActive() && __goLevel(S, "forest", { hubReturn: !0, fromLevel: "kagoshima" }) }) }); S.time.delayedCall(2600, () => S.__kg && __KA.ban(S, "O PORTAL ESTÁ ABERTO. A CIDADE TAMBÉM: EXPLORE À VONTADE", "THE PORTAL IS OPEN. SO IS THE CITY: EXPLORE AS YOU LIKE")) })) };
+  /* ── a cada quadro ── */
+  const seta = S.add.graphics().setDepth(8950); seta.__cvS = 1; let at = 0, rt = 0;
+  Z.tick = dt => { const p = S.player; I.tick(dt);
+    for (const o of Z.ondas || []) if (o.ok && !o.feito && !o.l.some(e => e.active && !e.dead)) { o.feito = 1; try { o.fim?.() } catch (e) { console.warn("[kagoshima] onda", e) } } Z.ondas && (Z.ondas = Z.ondas.filter(o => !o.feito || o === Z.ftec));
+    if ((at -= dt) <= 0) { at = 400; alvo(); luta() } if ((rt -= dt) <= 0) { rt = 300; if (!Z.dentro && E.a < 5 && !S.uiOpen) M.RONDA.forEach(([a, x, y, tp], i) => { if (E.a < a || E.ron?.includes(i)) return; const [X, Y] = c(x, y), d = Math.hypot(X - p.x, Y - p.y); if (d < 430 && d > 190) { (E.ron ??= []).push(i); onda(tp, X, Y) } });
+      if (E.a === 3 && !E.p.feira && !Z.feira && !Z.dentro && p.x > 34 * 48 && p.x < 60 * 48 && p.y > 43 * 48 && p.y < 58 * 48 && !S.uiOpen) { Z.feira = 1; dl(T.feira, () => onda(["KARASU", "KARASU", "KARASU", "KAPPA"], ...c(47, 51), () => { E.p.feira = 1; Z.salva(); dl(T.feiraF, () => { const q = S.player; try { q.heal?.(Math.ceil(q.maxHp * .3)) } catch (e) {} }) })) }
+      if (E.a === 1 && !Z.ini && !S.uiOpen && S.time.now > (Z.t0 ??= S.time.now + 1500) && Math.hypot(p.x - I.x, p.y - I.y) < 230) { Z.ini = 1; inicia() }
+      const A = M.ARENA; E.a === 4 && !Z.boss && !Z.dentro && !S.uiOpen && p.x > A.x1 * 48 && p.x < A.x2 * 48 && p.y < (A.y2 - .2) * 48 && p.y > A.y1 * 48 && chefe() }
+    /* seta dourada */ const V = Z.alvoP, longe = V && Z.alvo && Math.hypot(V[0] - p.x, V[1] - p.y) > 170 && !S.uiOpen && !p.dead && !(S.enemies?.getChildren?.() || []).some(e => e.active && !e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 260); seta.clear(); if (longe && Z.alvoC) { const q = Z.alvoC.passo(p.x, p.y); if (q) { let a = Math.atan2(q[1] - p.y, q[0] - p.x); Z.an ??= a; let d = a - Z.an; d = Math.atan2(Math.sin(d), Math.cos(d)); Z.an += d * Math.min(1, dt * .012); const R = 42 + Math.sin(S.time.now * .008) * 3; seta.setPosition(p.x + Math.cos(Z.an) * R, p.y - 6 + Math.sin(Z.an) * R).setRotation(Z.an); seta.fillStyle(0x3a1e08, .9).fillTriangle(10, 0, -6, -8, -6, 8).fillStyle(0xffc860, 1).fillTriangle(7, 0, -4, -5, -4, 5) } } };
+  alvo(); !bro && console.warn("[kagoshima] classe sem irmão");
+}
+/* ── a carta, a Guardiã, o diário e a revisita ── */
+function __kgComeca(S) { const bro = __QBRO[__Q.cls(S)], bn = (__HN[bro] ?? "").toUpperCase(), L = __KA.L, vh = bn === "AKIHIRO";
+  __dlg(S, [__Q.G(L("Espere. Uma carta atravessou um dos portais. Está selada com um brasão que você conhece.", "Wait. A letter came through one of the portals. It is sealed with a crest you know.")), __Q.H(S, L(`É a letra do ${vh ? "meu irmão mais velho" : "meu irmão"}… ${bn}.`, `That's my ${vh ? "elder " : ""}brother's handwriting… ${bn}.`), "special"), { name: L("CARTA DE ", "LETTER FROM ") + bn, text: L("“Voltei para Kagoshima. Há nove noites um vento preto apaga as lanternas, e quem está na rua some. A cidade é grande demais para um só de nós. Venha para casa.”", "“I went back to Kagoshima. For nine nights a black wind has been putting out the lanterns, and whoever is in the street disappears. The city is too big for just one of us. Come home.”") }, __Q.G(L("Consigo abrir um caminho até a sua terra. Tragam um ao outro de volta.", "I can open a path to your homeland. Bring each other back."), "calm")], () => { __Q.set(S, "kg", 1); S.requestSave?.(10); __qGo(S, "kagoshima") }) }
+try { const q = __QLIST.find(o => o.id === "irmaos"); if (q) q.st = S => { if (!__QBRO[__Q.cls(S)]) return null; const a = __KA.st(S), L = __KA.L, E = S.__kg && !S.__kg.rv ? S.__kg.E : __Q.get(S, "kgE", {}) || {}, p = E.p || {}; if (!a) return __Q.get(S, "irm") === 2 ? ["done", L("Os irmãos lutaram lado a lado.", "The brothers fought side by side.")] : null; if (a >= 5) return ["done", L("Kagoshima acordou. As lanternas ficaram acesas até de manhã, e o laço dos irmãos vale +8% de dano.", "Kagoshima is awake. The lanterns stayed lit until morning, and the brothers' bond is worth +8% damage.")];
+    return ["on", a === 1 ? L("Encontre seu irmão no portão sul de Kagoshima.", "Find your brother at the south gate of Kagoshima.") : a === 2 ? ((p.kiku || 0) < 2 ? L("Fale com a Kiku na Estalagem da Garça e examine o quarto do hóspede.", "Talk to Kiku at the Heron Inn and examine the guest's room.") : (p.taro || 0) < 2 ? L("Fale com o Taro no cais do norte e entre no Armazém do Canal.", "Talk to Taro on the north quay and enter the Canal Warehouse.") : L("Leve as pistas ao Mestre Enku, no Santuário do Monte.", "Take the clues to Master Enku, at the Hill Shrine.")) : a === 3 ? L(`Quebre as âncoras do vento: ${(E.anc || []).length}/3.`, `Break the wind anchors: ${(E.anc || []).length}/3.`) : L("Atravesse a ponte do norte e enfrente o Senhor Tengu.", "Cross the north bridge and face Lord Tengu.")] };
+  for (const [id, D] of Object.entries(__KM.SEC)) __QLIST.push({ id: "kg-" + id, quiet: 1, title: D.t[0], st: S => { const E = S.__kg && !S.__kg.rv ? S.__kg.E : __Q.get(S, "kgE", {}) || {}, v = E.s?.[id] || 0, n = (E.s?.[id + "_"] || []).length, L = __KA.L; if (!v) return null; return v >= 3 ? ["done", L(...D.f)] : ["on", v === 2 ? L(...D.v) : L(...D.d) + (D.n > 1 ? ` ${n}/${D.n}.` : "")] } }), __TR.en[D.t[0]] = D.t[1];
+} catch (e) { console.warn("[kagoshima] diário", e) }
+{ const HT = __hubReturnTalk; __hubReturnTalk = function (S, from) { const L = __KA.L; if (from === "kagoshima") { if (!S.__guard || S.__guard.intro) return; __gSay(S, [__Q.G(__KA.done(S) ? L("O vento que passa por aqui agora cheira a cinza e a caqui. Vocês dois fizeram isso.", "The wind that blows through here now smells of ash and persimmons. The two of you did that.") : L("Kagoshima ainda espera por vocês. Fale comigo e eu reabro o caminho.", "Kagoshima is still waiting for you. Talk to me and I will reopen the path."), "smile")]); return }
+    const r = HT.apply(this, arguments); try { if (__Q.camp(S) && __HUBD.includes(from) && __QBRO[__Q.cls(S)] && !__KA.st(S) && __Q.n(S) >= 3) S.time.delayedCall(400, () => S.scene.isActive() && __kgComeca(S)) } catch (e) {} return r } }
+{ const GT = __guardianTalk; __guardianTalk = function (S) { try { if (__Q.camp(S) && !S.__guard?.intro && __QBRO[__Q.cls(S)]) { const a = __KA.st(S), L = __KA.L; if (a >= 1 && a < 5 || !a && __Q.get(S, "irm") === 1) { a || __Q.set(S, "kg", 1); __gSay(S, [__Q.G(L("Seu irmão espera em Kagoshima. Vou abrir o caminho de novo.", "Your brother is waiting in Kagoshima. I will open the path again."), "calm")], () => __qGo(S, "kagoshima")); return } } } catch (e) { console.warn("[kagoshima] guardiã", e) } return GT.apply(this, arguments) } }
+{ const G0 = Vd.prototype.onGameOver; Vd.prototype.onGameOver = function () { const g = this.scene.get("Game"); if (g?.levelId === "kagoshima" && !__HUBD.includes("kagoshima")) { __HUBD.push("kagoshima"); try { return G0.apply(this, arguments) } finally { const i = __HUBD.indexOf("kagoshima"); i >= 0 && __HUBD.splice(i, 1) } } return G0.apply(this, arguments) } }
+{ const N1 = Dn; Dn = function () { const r = N1.apply(this, arguments); try { const c = r?.data?.campaign; if (c && c.levelId === "kagoshima") { c.levelId = "forest"; c.rooms = {}; c.roomId = null } } catch (e) {} return r } }
+{ const PD = __isPortalDone; __isPortalDone = function (S, id) { if (id === "kagoshima") return __KA.done(S); return PD.apply(this, arguments) } }
+{ const RM = __revisitMenu; __revisitMenu = function (S) { if (S && !__HUBD.includes("kagoshima") && __KA.done(S)) { __HUBD.push("kagoshima"); try { return RM.apply(this, arguments) } finally { const i = __HUBD.indexOf("kagoshima"); i >= 0 && __HUBD.splice(i, 1) } } return RM.apply(this, arguments) } }
+try { window.__kgDbg = { D: __KG, KA: __KA, KM: __KM, passa: __kgPassa, comeca: __kgComeca, Q: __Q, menu: S => __revisitMenu(S), done: (S, id) => __isPortalDone(S, id), T: __kgT, dlgs: () => __KG_NOME } } catch (e) {}
+/*__KGMISSAO__*/

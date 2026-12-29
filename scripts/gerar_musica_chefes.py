@@ -28,6 +28,11 @@ M = {
                        "low cello, soft brass pads, occasional steam hiss accents and anvil taps. Mysterious, curious and slightly melancholic, "
                        "with a memorable theme, mid intensity, not a battle. Seamless loop: no intro, no fade-in, no fade-out and no ending. "
                        "Instrumental only, no lyrics, no spoken words.", 110000),
+ "musica_kagoshima": ("Original exploration music for a feudal Japanese canal city at dusk under a volcano, in a fantasy action RPG, 78 BPM, in D minor using "
+                      "the traditional in-sen and hirajoshi scales. Koto playing a memorable tender main theme, shakuhachi flute answering in long breaths, soft shamisen "
+                      "plucks, light wooden percussion and small taiko, warm low strings underneath, occasional temple bell. Nostalgic, homecoming, "
+                      "beautiful and quietly uneasy, mid-low intensity, not a battle. Seamless loop: no intro, no fade-in, no fade-out and no ending. "
+                      "Instrumental only, no lyrics, no spoken words.", 110000),
  "boss_chefes_dark": ("Original very dark and menacing boss battle music for a gothic dark fantasy dungeon crawler, 132 BPM, C# minor. "
                       "Ominous low male choir chanting in Latin-like syllables, deep bowed contrabass and cello ostinato, "
                       "dissonant horror strings and string clusters, slow crushing taiko and giant timpani hits, heavy downtuned "
@@ -66,7 +71,7 @@ def dec(p):
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     return np.frombuffer(b, np.float32).reshape(-1, 2).copy()
 
-LUFS = {"musica_industrial": -15, "musica_prologo": -13, "abertura": -12}   # prólogo: -21 → -15 (p216.271) → -13 (p216.272), por cima dos sons do rio
+LUFS = {"musica_industrial": -15, "musica_kagoshima": -16, "musica_prologo": -13, "abertura": -12}   # prólogo: -21 → -15 (p216.271) → -13 (p216.272), por cima dos sons do rio
 NOLOOP = {"abertura"}   # trilha com começo e fim (não é laço): só tira o silêncio do começo e normaliza
 def enc(a, p, lufs=-11):
     tmp = p + ".wav.raw"

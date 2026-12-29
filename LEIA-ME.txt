@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.421 · cache ded-web-v6.58.0-jogo-novo)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.422 · cache ded-web-v6.59.0-kagoshima)
+
+P216.422 — KAGOSHIMA NO LUGAR DO TEMPLO DOS IRMÃOS
+- Fase "kagoshima": 6 bairros + Margem dos Salgueiros, 9 interiores, colisão por máscara de 8 px, peças fora da câmera saem da lista de desenho.
+  Mapa: KAGO_PACK=<pasta do pacote> python3 -I scripts/build_kagoshima.py (o pacote original não vai para o repositório) → kagoshima-data.js.
+  Código: scripts/source/kagoshima.js (fase, portas, moradores, minimapa) e kagoshima-missao.js (história, irmão, secundárias, Tengu).
+  Gente e inimigos: gerar_kagoshima.py + build_kagoshima_gente.py · sons: gerar_sons_kagoshima.py · vozes: gravar_kagoshima.py.
+- Progresso em q_kg e q_kgE (história do save). Revisita pela Guardiã roda numa cópia em memória: não apaga nada nem repete prêmio.
+- Removidos: fase "templo", temple.js, arte assets/pixel-art/temple e seus geradores.
 
 P216.421 — JOGO NOVO DE VERDADE, SOMBRAS DA FLORESTA E FORJA LIVRE
 - scripts/source/jogo-novo.js: "Novo jogo" apaga TODA chave que pertence ao espaço (__nvDono descobre o dono pelo nome da chave), em

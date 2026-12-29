@@ -1,5 +1,5 @@
 /* ══ Missões secundárias da campanha + contratos do modo infinito + Diário ══
-   1. Laço dos Irmãos (só Akihiro e Hayato) — carta do irmão, Templo dos Irmãos, os dois contra o Tengu
+   1. Laço dos Irmãos (só Akihiro e Hayato) — carta do irmão, Kagoshima, os dois contra o Tengu
    2. O Último Pajé (todos; versão completa com a Araí) — três objetos sagrados espalhados nas masmorras
    3. (retirada na p216.410)
    4. A Lâmina Faminta — arma amaldiçoada que cresce a cada morte e começa a sussurrar
@@ -53,7 +53,7 @@ function __qGo(S, id, extra) { try { __goLevel(S, id, extra || {}) } catch (e) {
 const __QLIST = [
   { id: "cerbero", title: "O Cérbero da Podridão", st: (S) => !__WQ.f(S, "wqCrQ") ? null : __WQ.f(S, "wqCrDone") ? ["done", "O Cérbero caiu e as portas dos mortos se fecharam."] : ["on", "A Guardiã pediu: derrote o Cérbero da Podridão na Floresta da Cripta."] },
   { id: "bruxa", title: "A Velha da Cabana", st: (S) => !(__WQ.f(S, "wqRev") || __WQ.f(S, "wqCure")) ? null : __WQ.f(S, "wqCure") ? ["done", "A bruxa caiu e o feitiço da fruta se desfez."] : ["on", "A senhora da cabana era uma bruxa e te envenenou com a fruta. Derrote a Bruxa das Sepulturas na porta da casa dela."] },
-  { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado no Templo."] : __Q.get(S, "irm") === 1 ? ["on", "Encontre seu irmão no Templo dos Irmãos."] : null },
+  { id: "irmaos", title: "Laço dos Irmãos", st: (S) => !__QBRO[__Q.cls(S)] ? null : __Q.get(S, "irm") === 2 ? ["done", "Os irmãos lutaram lado a lado."] : null },
   { id: "paje", title: "O Último Pajé", st: (S) => { if (__Q.cls(S) !== "SHAMAN") return null; const s = __Q.get(S, "pj"); if (!s) return null; if (s === 3) return ["done", "O selo do igapó foi refeito."]; const got = (__Q.get(S, "pjL", []) || []).filter((l) => __Q.get(S, "pjG_" + l)).length, need = (__Q.get(S, "pjL", []) || []).length; return ["on", got >= need ? "Leve os objetos sagrados ao pajé no Coração da Floresta." : `Objetos sagrados: ${got}/${need} — procure nas masmorras: ${(__Q.get(S, "pjL", []) || []).filter((l) => !__Q.get(S, "pjG_" + l)).map((l) => St(`lvl.${l}`, ki[l]?.name ?? l)).join(", ")}.`] } },
   { id: "lamina", quiet: 1, title: "A Lâmina Faminta", st: (S) => { const s = __Q.get(S, "mc"); if (!s) return null; const k = __Q.get(S, "mcK"); return s === 3 ? ["done", "A lâmina se curvou à sua vontade."] : s === 4 ? ["done", "A lâmina foi purificada."] : ["on", `Mortes alimentadas: ${k}. ${k >= 80 ? "Ela sussurra… fale com a Guardiã." : "A lâmina cresce a cada morte."}`] } },
   { id: "crianca", title: "A Criança Perdida", st: (S) => { const s = __Q.get(S, "ck"); return !s ? null : s === 3 ? ["done", "O menino voltou para casa."] : s === 2 ? ["on", "O menino caiu… o fantasma dele vaga pelo Coração da Floresta."] : s === 4 ? ["done", "O menino não sobreviveu… o fantasma dele encontrou paz."] : ["on", "Leve o menino em segurança até o fim da masmorra."] } },
@@ -129,83 +129,7 @@ function __qDiaryBtn(S) {
     return r;
   };
 }
-/* ═════ 1. Laço dos Irmãos ═════ */
-function __qIrmStart(S) {
-  const bro = __QBRO[__Q.cls(S)], bn = (__HN[bro] ?? "").toUpperCase();
-  __dlg(S, [
-    __Q.G("Espere. Uma carta atravessou um dos portais. Está selada com um brasão que você conhece."),
-    __Q.H(S, `É a letra do ${bn === "AKIHIRO" ? "meu irmão mais velho" : "meu irmão"}… ${bn}.`, "special"),
-    { name: "CARTA DE " + bn, text: __L3(`"Encontrei um templo nas Profundezas com o símbolo do nosso clã. Algo vive no santuário. Não consigo sozinho. Venha."`, `"I found a temple in the Depths bearing our clan's symbol. Something lives in the sanctuary. I can't do it alone. Come."`, `"Encontré un templo en las Profundidades con el símbolo de nuestro clan. Algo vive en el santuario. No puedo solo. Ven."`) },
-    __Q.G("O templo fica além do último selo que você fechou. Vou abrir o caminho. Tragam um ao outro de volta.", "calm"),
-  ], () => { __Q.set(S, "irm", 1); S.requestSave?.(10); __qGo(S, "templo") });
-}
-function __qTemplo(S) {
-  if (__Q.get(S, "irm") !== 1) return;
-  const bro = __QBRO[__Q.cls(S)], bn = (__HN[bro] ?? "").toUpperCase(), who = "hero-" + bro.toLowerCase();
-  // o irmão espera na porta do santuário
-  const x = 52 * dt + 16, y = 14 * dt + 24; // no Altar, diante da porta do santuário
-  let rig = null, cont = null;
-  // mesmo tamanho do herói (antes .62 deixava o irmão bem menor que o jogador)
-  const HS_ = S.playerVisual?.container?.scaleX || 1;
-  try { rig = new Qe(S, pe[bro], { x, y, scale: HS_, isPreview: !0 }); cont = rig.container; cont.setDepth(y) } catch (e) {
-    cont = S.add.image(x, y, "hero-" + bro.toLowerCase() + "-hud").setScale(.5).setDepth(y);
-  }
-  let met = !1, help = null;
-  const fk = { x, y: y + 2, dead: !1, invuln: 0, moveRatio: 0, facing: { x: 1, y: 0 }, body: { velocity: { x: 0, y: 0 } } };
-  const U = (t, ms) => {
-    if (!cont?.active || !S.player) return;
-    const P = S.player, d = Math.hypot(P.x - cont.x, P.y - cont.y);
-    if (!met && d < 120 && !S.uiOpen) {
-      met = !0;
-      __dlg(S, [
-        { who, expr: "smile", name: bn, text: "Você veio. Eu sabia que viria." },
-        __Q.H(S, "Nunca deixaria você sozinho. Nem aqui, nem em lugar nenhum."),
-        { who, expr: "talk", name: bn, text: "O guardião do santuário é um tengu. O mesmo espírito das histórias do nosso avô." },
-        { who, expr: "aggression", name: bn, text: "Juntos, como no dojo. Eu cubro as suas costas." },
-      ]);
-    }
-    let vx = 0, vy = 0;
-    if (met) { // segue o herói um pouco atrás
-      const tx = P.x - 34, ty = P.y + 10, dx = tx - cont.x, dy = ty - cont.y, dd = Math.hypot(dx, dy);
-      if (dd > 24) { const sp = Math.min(dd * 3, 170) * ms / 1000; vx = dx / dd * sp; vy = dy / dd * sp; cont.x += vx; cont.y += vy; rig?.setFlip?.(dx < 0) }
-    }
-    // o corpo anda e respira como o do herói (o boneco usa os mesmos campos do jogador)
-    if (rig?.update) {
-      const k = ms ? 1000 / ms : 0, mv = Math.min(1, Math.hypot(vx, vy) * k / 140);
-      fk.x = cont.x; fk.y = cont.y + 2; fk.moveRatio = mv; fk.body.velocity.x = vx * k; fk.body.velocity.y = vy * k;
-      if (mv > .05) { fk.facing.x = Math.sign(vx) || fk.facing.x; fk.facing.y = Math.abs(vy) > Math.abs(vx) ? Math.sign(vy) : 0 }
-      try { rig.update(ms / 1000, fk) } catch (e) {}
-    }
-    cont.setDepth(cont.y);
-    // ataque do irmão contra o chefe
-    const b = S.boss;
-    if (met && b?.active && !b.dead && b.typeKey === "RIVER_TENGU") {
-      help = (help ?? 1200) - ms;
-      if (help <= 0) {
-        help = 2600;
-        const dmg = Math.max(2, Math.round(b.maxHp * .035));
-        try {
-          if (bro === "ARCHER") { const g = S.add.graphics().setDepth(9000); g.lineStyle(2, 0xfff2c0, 1).lineBetween(cont.x, cont.y - 20, b.x, b.y - 20); S.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() }) }
-          else S.effects?.slash?.(b.x, b.y - 10, Math.random() * 6, 0xb0d8ff);
-          S.effects?.burstTinted?.(b.x, b.y - 16, 0xffe6a0, 10);
-          b.takeDamage(dmg, { x: 0, y: 0 });
-          S.effects?.floatText?.(b.x, b.y - 40, `${bn} ${dmg}`, "#ffd27a", 9);
-        } catch (e) {}
-      }
-    }
-  };
-  S.events.on("update", U); S.events.once("shutdown", () => S.events.off("update", U));
-  const on = (b) => {
-    if (b?.typeKey !== "RIVER_TENGU") return;
-    __Q.set(S, "irm", 2); S.stats.recompute(); S.requestSave?.(10);
-    S.time.delayedCall(1200, () => S.scene.isActive() && __dlg(S, [
-      { who, expr: "smile", name: bn, text: "Conseguimos… como quando éramos crianças, lembra?" },
-      __Q.H(S, "Lembro. Você sempre chegava atrasado.", "smile"),
-      { who, expr: "talk", name: bn, text: "Vou seguir pelos meus próprios portais. Mas leve isto: o laço do nosso clã. Vai deixar seus golpes mais fortes." },
-    ], () => S.game.events.emit("ui:banner", "LAÇO DOS IRMÃOS: +8% DE DANO", "#ffd27a")));
-  };
-  S.game.events.on("boss:defeated", on); S.events.once("shutdown", () => S.game.events.off("boss:defeated", on));
-}
+/* ═════ 1. Laço dos Irmãos: a missão acontece em Kagoshima (kagoshima-missao.js) ═════ */
 /* ═════ 2. O Último Pajé ═════ */
 const __PJOBJ = [["maraca", "Maracá Sagrado", "O chocalho que acorda os espíritos."], ["muiraquita", "Muiraquitã", "A pedra verde em forma de sapo, amuleto dos rios."], ["cuia", "Cuia de Ervas", "A cuia onde o pajé misturava as ervas do selo."]];
 function __qPajeHub(S) {
@@ -481,7 +405,6 @@ function __qContract(S) {
       if (!__Q.camp(S)) return r;
       __qDiaryBtn(S);
       const id = S.levelId;
-      if (id === "templo") __qTemplo(S);
       if (__HUBD.includes(id)) { __qPajeLevel(S); __qKidLevel(S) }
       __qMercWhisper(S);
       if (id === "forest") S.time.delayedCall(500, () => {
@@ -496,12 +419,10 @@ function __qContract(S) {
   };
   const RT = __hubReturnTalk;
   __hubReturnTalk = function (S, from) {
-    if (from === "templo") { if (!S.__guard || S.__guard.intro) return; __gSay(S, [__Q.G(__Q.get(S, "irm") === 2 ? "Vocês dois juntos… há muito tempo não via isso. Agora, de volta aos selos." : "O templo ainda espera por vocês.", "smile")]); return }
     const r = RT.apply(this, arguments);
     try {
       if (!__Q.camp(S) || !__HUBD.includes(from)) return r;
       const n = __Q.n(S);
-      if (__QBRO[__Q.cls(S)] && !__Q.get(S, "irm") && n >= 3) S.time.delayedCall(400, () => S.scene.isActive() && __qIrmStart(S));
     } catch (e) {}
     return r;
   };
@@ -509,7 +430,6 @@ function __qContract(S) {
   __guardianTalk = function (S) {
     try {
       if (__Q.camp(S) && !S.__guard?.intro) {
-        if (__Q.get(S, "irm") === 1) { __gSay(S, [__Q.G("Seu irmão espera no templo. Vou abrir o caminho de novo.", "calm")], () => __qGo(S, "templo")); return }
         if (__Q.get(S, "mc") === 1 && __Q.get(S, "mcK") >= 80) { __qMercGuard(S); return }
       }
     } catch (e) {}
@@ -520,5 +440,5 @@ function __qContract(S) {
   const C0 = Sd.prototype.create;
   Sd.prototype.create = function () { const r = C0.apply(this, arguments); if (!wired) { wired = !0; this.game.events.on("enemy:died", onKill) } return r };
 }
-window.__dgQ = { Q: __Q, diary: (S) => __qDiary(S), list: __QLIST, paje: __qPajeHub, merc: __qMercHub, ghost: __qKidGhost, kid: __qKidLevel, irm: __qIrmStart, templo: __qTemplo, pjLevel: __qPajeLevel, contract: __qContract, mercGuard: __qMercGuard };
+window.__dgQ = { Q: __Q, diary: (S) => __qDiary(S), list: __QLIST, paje: __qPajeHub, merc: __qMercHub, ghost: __qKidGhost, kid: __qKidLevel, pjLevel: __qPajeLevel, contract: __qContract, mercGuard: __qMercGuard };
 

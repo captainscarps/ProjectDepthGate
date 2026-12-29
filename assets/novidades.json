@@ -2,6 +2,20 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.422",
+   "data": "29/12/2026",
+   "titulo": "Kagoshima, a cidade sob a cinza",
+   "linhas": [
+    "O Templo dos Irmãos deu lugar a uma região inteira: Kagoshima, a terra natal de Akihiro e Hayato. São seis bairros ligados por canais, pontes, becos e escadarias, para explorar sem pressa.",
+    "A missão Laço dos Irmãos foi reescrita em quatro atos. Seu irmão anda ao seu lado, conversa, luta e espera quando você para.",
+    "Entre nas casas: empório, estalagem, casa de chá, o salão do santuário, a casa do clã e outros quatro lugares, um deles bem escondido.",
+    "Sete missões secundárias com os moradores: fardos perdidos, uma máscara de raposa, uma casa que ninguém aluga e mais.",
+    "Dois inimigos novos, o Kappa Corrompido e o Karasu, e o Senhor Tengu à espera na outra margem.",
+    "Quem já tinha terminado o Templo mantém o bônus e pode jogar Kagoshima: volte de qualquer portal concluído e a carta chega.",
+    "Depois de vencida, a Guardiã reabre Kagoshima no menu de revisitas, junto da Mansão e da Industrial City."
+   ]
+  },
+  {
    "v": "p216.421",
    "data": "29/12/2026",
    "titulo": "Jogo novo de verdade e sombras na floresta",

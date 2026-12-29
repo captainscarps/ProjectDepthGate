@@ -18,7 +18,7 @@ const __CV_CEU = {
   hub: { f: 0xfff2c4, a: .13, c: 1 }, castle: { f: 0xfff0c8, a: .18, c: 1 }, castelo: { f: 0xc8a8ff, a: .2, int: 1, n: [0x7a58b0, .12] },
   morta: { f: 0xb8c4ff, a: .2, n: [0x9a98c4, .2] }, cripta: { f: 0xb4c4ff, a: .2, n: [0x8e96c0, .08] }, bruxa: { f: 0xb4c4ff, a: .16, n: [0x8e96c0, .07] },
   ruins: { f: 0xf2ffc8, a: .24, int: 1, n: [0x9cc4a0, .07] }, catacombs: { f: 0xb8ccff, a: .17, int: 1, n: [0x9a8c7c, .09] },
-  templo: { f: 0xb8d0ff, a: .2, int: 1, n: [0x8098c0, .12] }, dorf_cave: { f: 0xc8b8ff, a: .16, int: 1, n: [0x8c8ca8, .14] },
+  dorf_cave: { f: 0xc8b8ff, a: .16, int: 1, n: [0x8c8ca8, .14] },
   fortress: { f: 0xff9a50, a: .12, int: 1, n: [0x9a4a30, .12] }, vulcao: { n: [0xa04a28, .12] }, rift: { f: 0xc8a0ff, a: .2, n: [0x9a78d0, .16] },
   glacial: { f: 0xd8ecff, a: .08, int: 1, sp: 1 }, frozen: { f: 0xd8ecff, a: .08, int: 1, sp: 1 }, temple: { f: 0xfff0d0, a: .07 }, desert: { f: 0xfff0d0, a: .07 },
   coliseu: { f: 0xfff0c4, a: .13 }, industrial: { f: 0xffc890, a: .15, n: [0x9a8070, .1] }, rio2: { n: [0x7890c0, .16] }, graveyard: { f: 0xb8c4ff, a: .2, n: [0x9098b8, .08] },
@@ -136,7 +136,7 @@ function __cvSetup(S, hub) {
     const I = g.getImageData(0, 0, w, h), d = I.data; for (let i = 0; i < d.length; i += 4) { const r = d[i], v = d[i + 1], b = d[i + 2], a = b > r + 18 && b >= v - 10 && b > 45; d[i] = a ? 255 : 0; d[i + 3] = 255 } g.putImageData(I, 0, 0); V.addAgua("erio", 0, 0, cv, "agua") } catch (e) { console.warn("[cenário] erio", e) } });
 
   /* poças e lençóis de gelo pintados pelo ambiente.js */
-  S.time.delayedCall(60, () => { let P = id === "mansao" ? null : S.__tpAgua || S.__amb?.agua;      /* mansão: escura demais para o espelho valer 18 MB */ const L = S.children.list.filter((o) => o.type === "Image" && /^(nb-water|water-pool|frozen-pool)/.test(o.texture?.key || "") && o.visible);
+  S.time.delayedCall(60, () => { let P = id === "mansao" ? null : S.__amb?.agua;      /* mansão: escura demais para o espelho valer 18 MB */ const L = S.children.list.filter((o) => o.type === "Image" && /^(nb-water|water-pool|frozen-pool)/.test(o.texture?.key || "") && o.visible);
     if (L.length && !P) { const cv = document.createElement("canvas"); cv.width = Math.ceil(W / 2); cv.height = Math.ceil(H / 2); P = { cv, t: "agua" } }
     if (L.length) { const g = P.cv.getContext("2d", { willReadFrequently: true }), t = document.createElement("canvas"), tg = t.getContext("2d");
       for (const o of L) { const f = o.frame, w = Math.max(1, o.displayWidth / 2 | 0), h = Math.max(1, o.displayHeight / 2 | 0); t.width = w; t.height = h; tg.imageSmoothingEnabled = !1; tg.globalCompositeOperation = "source-over"; tg.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, w, h); tg.globalCompositeOperation = "source-in"; tg.fillStyle = "#fff"; tg.fillRect(0, 0, w, h);
@@ -236,7 +236,7 @@ function __cvSetup(S, hub) {
   };
 
   /* 4 ── sombra no formato: a silhueta do objeto deitada no chão, no lugar da bolinha escura */
-  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu)$/.test(id);   // cenários montados: a sombra já está na arte
+  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima)$/.test(id);   // cenários montados: a sombra já está na arte
   /* p216.421: a céu aberto a sombra é a silhueta deitada para baixo e para a direita (luz de cima, à esquerda, a mesma pintada no chão da
      floresta, do lago e da fazenda), em qualquer nível de gráfico; a elipse que existia embaixo do objeto sai */
   const CK = .42, CY2 = .24, sol = !!C && !C.int && !hub, silh = (f) => { const k = "cv-cast-" + f.texture.key + "|" + f.name; if (X.exists(k)) return k;

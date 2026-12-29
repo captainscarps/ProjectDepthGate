@@ -12,9 +12,9 @@ const __DAN = {
   ocupado(S) { try { if (__Q.n(S) >= 6) return !1; const f = k => __WQ.f(S, k); if (f("wqCrQ") && !f("wqCrDone")) return !0; if (f("wqRev") && !f("wqCure")) return !0; if (__Q.get(S, "irm") === 1) return !0; if ([1].includes(__Q.get(S, "navio"))) return !0; return !1 } catch (e) { return !1 } },
 };
 /* ── caminho: grade de 16 px + campo de distância a partir do destino ── */
-function __navGrade(S) { const D = S.dungeon, W = D.cols * 2, H = D.rows * 2, B = new Uint8Array(W * H);
+function __navGrade(S, mx = 8, my = 6) { const D = S.dungeon, W = D.cols * 2, H = D.rows * 2, B = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) D.isWallAtWorld(x * 16 + 8, y * 16 + 8) && (B[y * W + x] = 1);
-  for (const z of D.solids?.getChildren?.() || []) { const b = z.body; if (!b || !b.enable || b.width > 1200) continue; for (let y = Math.max(0, Math.floor((b.y - 5) / 16)); y <= Math.min(H - 1, Math.floor((b.bottom + 5) / 16)); y++) for (let x = Math.max(0, Math.floor((b.x - 7) / 16)); x <= Math.min(W - 1, Math.floor((b.right + 7) / 16)); x++) { const cx = x * 16 + 8, cy = y * 16 + 8; if (cx > b.x - 8 && cx < b.right + 8 && cy > b.y - 6 && cy < b.bottom + 6) B[y * W + x] = 1 } }
+  for (const z of D.solids?.getChildren?.() || []) { const b = z.body; if (!b || !b.enable || b.width > 1200) continue; for (let y = Math.max(0, Math.floor((b.y - my + 1) / 16)); y <= Math.min(H - 1, Math.floor((b.bottom + my - 1) / 16)); y++) for (let x = Math.max(0, Math.floor((b.x - mx + 1) / 16)); x <= Math.min(W - 1, Math.floor((b.right + mx - 1) / 16)); x++) { const cx = x * 16 + 8, cy = y * 16 + 8; if (cx > b.x - mx && cx < b.right + mx && cy > b.y - my && cy < b.bottom + my) B[y * W + x] = 1 } }
   const livre = (x, y) => { const c = x / 16 | 0, r = y / 16 | 0; return c >= 0 && r >= 0 && c < W && r < H && !B[r * W + c] };
   const perto = (x, y, R = 6) => { if (livre(x, y)) return [x, y]; for (let k = 1; k <= R; k++) for (let a = 0; a < 16; a++) { const X = x + Math.cos(a * .3927) * k * 16, Y = y + Math.sin(a * .3927) * k * 16; if (livre(X, Y)) return [X, Y] } return null };
   const campo = (x, y) => { const g = perto(x, y); if (!g) return null; const F = new Int32Array(W * H).fill(-1), Q = new Int32Array(W * H); let h = 0, t = 0; const s = (g[1] / 16 | 0) * W + (g[0] / 16 | 0); F[s] = 0; Q[t++] = s;

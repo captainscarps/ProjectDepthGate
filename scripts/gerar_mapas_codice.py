@@ -8,7 +8,7 @@ P = {
  "industrial": "steampunk industrial city street at dusk, brick factories with tall smoking chimneys, copper pipes, big brass gears, gas street lamps, glowing orange furnace gate at the end of a cobblestone street, wet pavement reflections",
  "rio2": "stormy ocean at night with huge waves around small rocky islets joined by narrow stone paths, heavy rain, purple lightning, giant dark tentacles rising from a whirlpool in the distance, green eerie glow",
  "mansao": "abandoned victorian mansion on a hill in a violent thunderstorm at night, iron gate, dead garden, broken windows with faint yellow light, lightning bolt behind the roof",
- "templo": "ancient japanese mountain temple with red torii gate and stone steps, pagoda above a sea of clouds, crow feathers in the wind, paper lanterns, autumn maples, moonlight",
+ "kagoshima": "feudal japanese canal city at dusk, white walled houses with dark tiled roofs, stone bridge over a calm canal, wooden boats, weeping willows, glowing red paper lanterns, a smoking volcano on the horizon, drifting ash",
  "dorf": "vast underground cave with grey basalt walls, glowing blue cobalt crystal veins, luminous hanging vines, moss clearing, stalagmites, abandoned mine cart and wooden supports",
  "navio": "old wooden galleon with torn dark sails on a stormy sea at night, glowing lanterns, rain, a green magical rift crack glowing on the deck, big waves",
  "coliseu": "ancient stone arena coliseum seen from the sand floor, round tiers of seats, purple banners, burning braziers, marble throne on the balcony, golden sunset light",
