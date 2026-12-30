@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.426 · cache ded-web-v6.60.0-floresta-oculta)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.427 · cache ded-web-v6.60.1-save-quatro)
+
+P216.427 — QUARTO ESPAÇO DE SAVE NA CAMPANHA
+- scripts/patch_campaign_slot4.py: __kC passa a [1,2,3,4]; a recuperação de heróis pela cópia de segurança também olha o espaço 4.
 
 P216.426 — O LADO OCULTO DA FLORESTA (REGIÃO E MISSÃO EXCLUSIVAS DA ARAÍ)
 - Fase "mata": 104 x 90 células de 48 px, oito setores, dez interiores, chão carregado por partes. Arte: scripts/gerar_mata.py;

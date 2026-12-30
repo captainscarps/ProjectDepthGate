@@ -151,7 +151,7 @@ window.__dbgNvSave = (S) => __nvSave(S);   // testes (scripts/qa)
   { const N0 = $o.prototype.__startNewGame; if (N0) $o.prototype.__startNewGame = function () { try { forget(this.game.registry.get("save:slot") ?? 1) } catch (e) {} return N0.apply(this, arguments) } }
   window.__campBakRestore = function () {
     const out = []; try { const b = getB(), have = new Set(), empty = [];
-      for (let n = 1; n <= 3; n++) { const raw = localStorage.getItem(Wt("campaign", n)); if (!raw) { empty.push(n); continue }
+      for (const n of __kC) { const raw = localStorage.getItem(Wt("campaign", n)); if (!raw) { empty.push(n); continue }
         try { const d = JSON.parse(raw), c = d?.player?.classId, e = c && b[c];
           /* mesmo herói, mas com 2+ níveis a menos sem "Novo jogo": foi gravado por cima — volta a cópia */
           if (e?.v && e.slot === n && (+d.player.level || 1) + 2 <= e.lvl) { S0.call(localStorage, Wt("campaign", n), e.v); out.push([c, n, e.lvl]) }

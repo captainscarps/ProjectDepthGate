@@ -2,6 +2,14 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.427",
+   "data": "29/12/2026",
+   "titulo": "Mais um espaço de save",
+   "linhas": [
+    "A campanha agora tem quatro espaços de save, um a mais do que antes. Os seus saves atuais continuam nos mesmos lugares."
+   ]
+  },
+  {
    "v": "p216.426",
    "data": "29/12/2026",
    "titulo": "O Lado Oculto da Floresta",
