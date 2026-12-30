@@ -140,6 +140,8 @@ function __haAnims(scene, from, to) {
       if (!scene.textures.exists(key)) return null;
       __haAnims(scene, srcKey, key);
     }
+    /* p216.428: a camada de cor pode ficar pronta antes das animações dela: sem isto o herói lendário ficava sem parado/andando/correndo de lado */
+    if (!scene.anims.exists(key + "-idle")) { __haAnims(scene, srcKey, key); scene.anims.exists(key + "-idle") || __haAnims(scene, t0, key) }
     return key;
   } catch (e) { return null }
 }}

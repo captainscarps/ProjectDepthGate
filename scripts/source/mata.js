@@ -36,7 +36,7 @@ const __MT_GENTE = ["ubira", "jaci", "potira", "taina", "caua"], __MT_CAI = { ta
     try { if ((this.scene?.settings?.data || {}).levelId === "mata") { const L = this.load, B = __MT_B, op = L.path, X = this.textures; L.setPath(""); __MA.cur = __MA.done(this) ? 1 : 0;
         for (const [x, y] of __MTD.ch) x >= 4 && x <= 5 && y >= 7 && y <= 8 && !__MTD.cc.includes(x + "-" + y) && (X.exists(`mt-${x}-${y}`) || L.image(`mt-${x}-${y}`, `${B}mt-${x}-${y}.png`));
         for (let i = 0; i <= Math.max(...Object.values(__MTD.pg)); i++) for (const c of [__MA.cur ? "c" : "", __MA.st(this) === 5 ? "c" : null]) c === null || X.exists("mt-p" + c + i) || L.atlas("mt-p" + c + i, `${B}mt-p${c}${i}.png`, `${B}mt-p${i}.json`);
-        X.exists("mt-mapa") || L.image("mt-mapa", B + "mt-mapa.png"); X.exists("mt-chama") || L.spritesheet("mt-chama", B + "chama.png", { frameWidth: 64, frameHeight: 96 }); X.exists("boss-caipora") || L.spritesheet("boss-caipora", "assets/pixel-art/bosses/boss-caipora.png", { frameWidth: 256, frameHeight: 256 });
+        X.exists("mt-mapa") || L.image("mt-mapa", B + "mt-mapa.png"); X.exists("mt-mapa-viva") || L.image("mt-mapa-viva", B + "mt-mapa-viva.png"); X.exists("mt-chama") || L.spritesheet("mt-chama", B + "chama.png", { frameWidth: 64, frameHeight: 96 }); X.exists("boss-caipora") || L.spritesheet("boss-caipora", "assets/pixel-art/bosses/boss-caipora.png", { frameWidth: 256, frameHeight: 256 });
         for (const n of __MT_GENTE) { X.exists("mt-" + n) || L.spritesheet("mt-" + n, `${B}gente-${n}.png`, { frameWidth: 128, frameHeight: 128 }); X.exists("mt-r-" + n) || L.image("mt-r-" + n, `${B}rosto-${n}.png`) } for (const n of new Set(Object.values(__MT_CAI))) X.exists("mt-r-cai-" + n) || L.image("mt-r-cai-" + n, `${B}rosto-caipora-${n}.png`);
         X.exists("npc-paje") || L.spritesheet("npc-paje", "assets/pixel-art/aldeia/paje.png", { frameWidth: 128, frameHeight: 128 });
         L.setPath(op); ["mt-porta", "mt-maraca", "mt-revela", "mt-raiz", "mt-chuva", "mt-olho", "mt-assobio", "mt-riso", "mt-grito", "mt-liberta", "mt-cachoeira", "mt-rio", "mt-fogo", "mt-podre", "mt-vazio"].forEach(n => __RM.play(this, n, 0)) } } catch (e) { console.warn("[mata] preload", e) }
@@ -133,17 +133,7 @@ function __mtGenteTick(S, Z, dt) { const p = S.player, v = S.cameras.main.worldV
 const __MT_NOME = { ubira: "UBIRAJARA", jaci: "JACI", potira: "AVÓ POTIRA", taina: "TAINÁ", caua: "CAUÃ", caipora: "CAIPORA" };
 Object.assign(__TR.en, { "AVÓ POTIRA": "GRANDMOTHER POTIRA" });
 function __mtRostos(S) { const T = S.textures, a = (k, r) => !T.exists(k) && T.exists(r) && T.addImage(k, T.get(r).getSourceImage()); for (const e of __MT_EX) { for (const n of __MT_GENTE) a(`mt-${n}-p-${e}`, "mt-r-" + n); a("mt-caipora-p-" + e, "mt-r-cai-" + __MT_CAI[e]) } }
-/* ── 4. minimapa: a geografia de verdade (ruas, telhados, água e pontes), com gente e objetivo por cima ── */
-{ const R0 = Id.prototype.redraw; Id.prototype.redraw = function (i, t) { const g = this.scene?.scene?.get?.("Game"), Z = g?.__mt, im = this.scene.__mtMini;
-    if (!Z || g.level?.id !== "mata") { im?.visible && im.setVisible(!1); return R0.apply(this, arguments) }
-    if (this.touchOn) { im?.setVisible(!1); return R0.apply(this, arguments) }
-    for (const o of [this.panel, this.parch, this.map, this.title]) o?.setVisible(!0); const n = performance.now(); if (this.__rl && n - this.__rl < 80) return; this.__rl = n;
-    if (this.setWorld(__MTD.world.cols, Math.round(__MTD.hc / 32))) this.layout(); const k = this.mapScale, e = this.map, U = this.scene, L = "mt|" + this.width; if (this.__tk !== L) { this.__tk = L; __fit(this.title.setText("FLORESTA OCULTA"), this.width - 12) }
-    const M = im?.active ? im : U.__mtMini = U.add.image(0, 0, "mt-mapa").setOrigin(0).setDepth(120.5); M.setVisible(this.panel.visible && this.panel.alpha > .05).setPosition(this.tx(0), this.ty(0)).setDisplaySize(__MTD.world.cols * k, __MTD.hc / 32 * k); e.clear();
-    const onde = (x, y) => { const s = __MA.sala(x, y), q = s && __MTD.portas[s]; return q ? [q[0], q[1] + 10] : [x, y] }, pt = (x, y, c, r) => { const [a, b] = onde(x, y); e.fillStyle(0x1c120c, 1).fillCircle(this.tx(a / 32), this.ty(b / 32), r + 1); e.fillStyle(c, 1).fillCircle(this.tx(a / 32), this.ty(b / 32), r) };
-    for (const id in __MTD.portas) if (id !== "i_gruta2" || Z.gruta) { const [x, y] = __MTD.portas[id]; e.fillStyle(0xffd27a, 1).fillRect(this.tx(x / 32) - 1, this.ty(y / 32) - 1, 2, 2) }
-    for (const N of Z.gente) N.o.mapa && N.pe && pt(N.x, N.y, 0x8ae0ff, 1.2); for (const q of g.enemies?.getChildren?.() || []) q.active && !q.dead && !Z.dentro && pt(q.x, q.y, 0xff5a4a, 1);
-    if (Z.irmao && !Z.dentro) pt(Z.irmao.x, Z.irmao.y, 0x9ce64e, 1.4); if (Z.alvo) { const r = 2 + (Math.sin(n * .006) + 1) * .9; pt(Z.alvo.x, Z.alvo.y, 0xffb020, r) } t && pt(t.x, t.y, 0xffffff, 1.8) } }
+/* ── 4. minimapa: módulo único (minimapa.js) com o desenho desta região ── */
 /* ── 5. ganchos da cena ── */
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { if (this.level?.id === "mata") { __mtRostos(this); __mtSetup(this) } } catch (e) { console.warn("[mata] create", e) } return r } }
 { const U0 = Sd.prototype.update; Sd.prototype.update = function (t, dt) { const r = U0.apply(this, arguments);

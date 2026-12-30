@@ -553,59 +553,7 @@ function __cobaltVeins(S, B) {
     };
   }
 
-  // Hook no Minimapa (class Id) para desenhar o contorno orgânico da caverna em vez de retângulos de salas
-  if (typeof Id !== "undefined" && Id.prototype && !Id.prototype.__dorfMinimapHooked) {
-    Id.prototype.__dorfMinimapHooked = true;
-    const __origRedraw = Id.prototype.redraw;
-    Id.prototype.redraw = function (i, t) {
-      const gs = this.scene?.scene?.get?.("Game");
-      if (gs?.isDorfCave && gs.level?.__organicGrid) {
-        if (this.touchOn) {
-          this.panel?.setVisible(false);
-          this.parch?.setVisible(false);
-          this.map?.setVisible(false);
-          this.title?.setVisible(false);
-          return;
-        }
-        this.panel?.setVisible(true);
-        this.parch?.setVisible(true);
-        this.map?.setVisible(true);
-        this.title?.setVisible(true);
-        const __n = performance.now();
-        if (this.__rl && __n - this.__rl < 80) return;
-        this.__rl = __n;
-        const e = this.map;
-        const C = gs.level.world.cols, R = gs.level.world.rows;
-        if (this.setWorld(C, R)) this.layout();
-        const d = this.mapScale;
-        const __tk = "dorf_cave|" + this.width;
-        e.clear();
-        if (this.__tk !== __tk) {
-          this.__tk = __tk;
-          this.title.setText("CAVERNAS DORF");
-        }
-        e.fillStyle(0x5c4438, 0.88);
-        for (const sp of gs.level.corridors || []) {
-          e.fillRect(this.tx(sp.x), this.ty(sp.y), Math.max(1, sp.w * d), Math.max(1, d + 0.35));
-        }
-        e.fillStyle(0x3b6e4c, 0.85);
-        for (const mz of gs.level.__mossZones || []) {
-          e.fillCircle(this.tx(mz.cx), this.ty(mz.cy), Math.max(2, mz.rx * d * 0.65));
-        }
-        const pts = gs.__dorfPortals || (gs.__dorfReturnPortal ? [gs.__dorfReturnPortal] : []);
-        for (const pt of pts) {
-          e.fillStyle(0x38bdf8, 1);
-          e.fillCircle(this.tx(pt.x / 32), this.ty(pt.y / 32), 2.5);
-        }
-        if (t) {
-          e.fillStyle(0x2c2013, 1).fillCircle(this.tx(t.x / 32), this.ty(t.y / 32), 3);
-          e.fillStyle(0xffd24a, 1).fillCircle(this.tx(t.x / 32), this.ty(t.y / 32), 2);
-        }
-        return;
-      }
-      return __origRedraw.apply(this, arguments);
-    };
-  }
+  // minimapa: módulo único (minimapa.js)
 })();
 
 /* 2) Gerador Procedural Amplo e Orgânico por Entrada (__buildDorfCaveLevel)

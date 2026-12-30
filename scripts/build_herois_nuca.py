@@ -44,6 +44,7 @@ for cls in ["warrior", "berserker", "archer", "hunter", "druid", "necromancer", 
     sk = f"{cls}-pack-t0-sk.png" if os.path.exists(os.path.join(CH, f"{cls}-pack-t0-sk.png")) else f"{cls}-pack-sk.png"
     dr = f"{cls}-pack-t0-dirs.png" if os.path.exists(os.path.join(CH, f"{cls}-pack-t0-dirs.png")) else f"{cls}-pack-dirs.png"
     out = {"frames": sheet(os.path.join(CH, f"{cls}-pack-t0-body.png"), H), "dirs": sheet(os.path.join(CH, dr), H),
+           "dirsnh": sheet(os.path.join(CH, f"{cls}-nh-dirs.png"), H),   # p216.428: cabeça descoberta tem direções próprias
            "sk": sheet(os.path.join(CH, sk), H), "hd": 1,
            # p216.51: pescando (quadros de 208; a cabeça descoberta e as armaduras únicas têm folha própria)
            "fish": sheet(os.path.join(CH, f"{cls}-fish.png"), H, 208),

@@ -32,8 +32,8 @@ lbl, st_, *_ = cv2.connectedComponentsWithStats((~AG).astype(np.uint8), connecti
 LIV |= (cv2.dilate(AG.astype(np.uint8), np.ones((37, 37), np.uint8)) > 0) & (N1 > .3)      # margem aberta em boa parte do rio
 LIV &= ~AG
 # pontes: [x, y, vertical]
-PT = [(41.7, 56.2, 0), (41.4, 38.5, 0), (52.1, 72.2, 1)]; PONTE = np.zeros((PC, PW), bool)
-for x, y, v in PT: a, b = (28, 84) if v else (84, 26); X, Y = round(x * G), round(y * G); PONTE[Y - b:Y + b, X - a:X + a] = True
+PT = [(41.75, 56.5, 0), (41.35, 38, 0), (52.55, 72.45, 1)]; PONTE = np.zeros((PC, PW), bool)
+for x, y, v in PT: a, b = (27, 100) if v else (92, 26); X, Y = round(x * G), round(y * G); PONTE[Y - b:Y + b, X - a:X + a] = True
 # ── 2. chão ──
 PAL = np.array([(24, 44, 34), (32, 58, 38), (42, 74, 42), (56, 92, 46), (74, 112, 52), (98, 134, 60)], np.float32)
 fr = lambda s, a: np.repeat(np.random.RandomState(s).randint(0, a, PW // 2 + 1), 2)[:PW]
@@ -51,7 +51,7 @@ def terra(m, pal=TER):
     e = m & ~(cv2.erode(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0); C[e] = pal[0] * .82; g = franja(~m, 31, 5) & m; g &= ~franja(~m, 31, 1); up = np.zeros_like(m); up[7:] = m[:-7]; s = m & ~up; C[s] = (C[s] * .78).astype(np.uint8); C[g & (dB > 8)] = PAL[2]
     return m
 CAM = [([(52, 85), (52, 81), (53, 77), (52, 72), (52, 66), (53, 59)], 1.3), ([(53, 58), (47, 57), (42, 56.2), (36, 57.4), (24, 58)], 1.25), ([(53, 58), (60, 57.6), (66, 58), (72, 60), (82, 60)], 1.35), ([(22, 57), (21, 50), (19, 45), (22, 41), (24, 38)], .95), ([(52, 55), (47, 45), (42, 38.5), (36, 37), (28, 38.4)], .95), ([(55, 54), (61, 46), (65, 41), (68, 36)], 1.15), ([(84, 58), (84, 51), (87, 46), (85, 41), (86, 36)], .95), ([(70, 34), (73, 27), (71.4, 23.6), (73, 19)], 1.2), ([(25, 60), (27, 66), (28, 69), (31, 69)], .8), ([(12, 57), (23, 58), (34, 59)], 1.2), ([(23, 51), (23, 66)], 1), ([(72, 60), (94, 62)], 1.3), ([(83, 54), (82, 68)], 1.1)]
-m = tela(); [trilha(m, *q) for q in CAM]; clar(m, 23, 58, 4.4, 2.8); clar(m, 82.4, 60, 4, 2.6); clar(m, 52, 82, 2.6, 1.6); TERRA = terra(org(m, 7, .62, .24))
+m = tela(); [trilha(m, *q) for q in CAM]; clar(m, 23, 58, 4.4, 2.8); clar(m, 82.4, 60, 4, 2.6); clar(m, 52, 82, 2.6, 1.6); [clar(m, x + (0 if v else k * 1.95), y + (k * 2.1 if v else 0), *((1, .75) if v else (.75, .85))) for x, y, v in PT for k in (-1, 1)]; TERRA = terra(org(m, 7, .62, .24))
 m = tela(); clar(m, 24, 33.4, 9, 1.4); clar(m, 34, 30.6, 2.4, 2.4); clar(m, 13, 30, 2.6, 2); clar(m, 31, 70, 4, 1.2); terra(org(m, 7, .8, .3), np.array([(150, 122, 82), (176, 148, 102), (196, 168, 118), (210, 184, 134)], np.float32))   # areia da margem
 QU = tela(); clar(QU, 84, 60, 13, 8.6); QUE = org(QU, 25, .9, .3) & LIV & (N1 * .5 + N2 * .5 > .4); C[QUE] = np.array([(30, 28, 30), (42, 38, 38), (58, 50, 48), (74, 62, 56)], np.float32)[np.clip(N2 * 2.4 + N3 * 1.4, 0, 3.99).astype(np.int8)[QUE]]; e = franja(QUE, 44, 5) & ~QUE & LIV; C[e] = (C[e] * .66).astype(np.uint8)
 # corrupção: escurece e puxa para o violeta, com veios
@@ -203,8 +203,10 @@ for i, (x, y, w, h, t) in enumerate([(11, 17, 26, 16, "agua"), (32, 26, 13, 20, 
     yy, xx = np.nonzero(m & (d < 80)); sy = np.clip(Y + yy - 2 * d[yy, xx] - 6, 0, PC - 1); rf = np.zeros((*m.shape, 4), np.uint8); rf[yy, xx, :3] = C_[sy, X + xx] * np.array((.7, .86, .9)); rf[yy, xx, 3] = np.clip(140 - d[yy, xx] * 1.7, 0, 140); Image.fromarray(rf[::2, ::2]).save(f"{AD}/{nm}-r.webp", quality=70, method=6); REG.append([nm, X, Y, X1 - X, Y1 - Y, t])
 E = 2; f2 = lambda m: cv2.resize(m.astype(np.uint8), (W * E, HC * E), interpolation=cv2.INTER_AREA) > .5; mp = np.zeros((HC * E, W * E, 3), np.uint8); mp[:] = (28, 48, 36); f2_ = lambda m: cv2.resize(m.astype(np.float32), (W * E, HC * E), interpolation=cv2.INTER_AREA)
 mp[f2_(LIV) > .45] = (92, 126, 66); mp[f2_(TERRA) > .34] = (168, 124, 82); mp[f2_(QUE) > .4] = (74, 62, 60); c_ = f2_(COR) > .5; mp[c_] = (mp[c_] * .5 + np.array((70, 40, 104)) * .5).astype(np.uint8); mp[f2_(AG) > .4] = (64, 146, 164); mp[(f2_(PO) > .4)] = (120, 74, 150); mp[f2_(PONTE & (AG | LIV)) > .5] = (196, 150, 98)
+mpc = mp.copy(); mpc[c_] = (92, 126, 66); mpc[(f2_(TERRA) > .34) & c_] = (168, 124, 82); mpc[c_ & (f2_(LIV) <= .45) & (f2_(TERRA) <= .34)] = (28, 48, 36); mpc[f2_(PO) > .4] = (64, 146, 164)      # a mata curada: sem roxo
 for n, X, Y, fl, f, dp, *es in O:
     if Y < PC and n.startswith(("oca", "maloca", "deposito", "gruta")): w = im_(n).width * (es[0] if es else 1); mp[max(0, Y * E // G - 3):Y * E // G + 1, max(0, round((X - w * .4) * E / G)):round((X + w * .4) * E / G) + 1] = (92, 50, 34) if "queimada" in n or "fogo" in n else (104, 60, 140) if "olho" in n else (150, 140, 130) if "gruta" in n else (222, 178, 104)
+cs_ = np.isin(mp.reshape(-1, 3) @ np.array((65536, 256, 1)), [92 * 65536 + 50 * 256 + 34, 104 * 65536 + 60 * 256 + 140, 150 * 65536 + 140 * 256 + 130, 222 * 65536 + 178 * 256 + 104]).reshape(mp.shape[:2]); mpc[cs_] = mp[cs_]; Image.fromarray(mpc).save(f"{OUT}/mt-mapa-viva.png", optimize=True)
 Image.fromarray(mp).save(f"{OUT}/mt-mapa.png", optimize=True)
 # ── 9. saída ──
 _c = Image.open(f"{D}/mov-chama.png").convert("RGBA"); _o = Image.new("RGBA", (512, 96)); [_o.paste(limpa(_c.crop((k * 64, 0, k * 64 + 64, 96))), ((k - 1) * 64, 0)) for k in range(1, 9)]; _o.save(f"{OUT}/chama.png", optimize=True)

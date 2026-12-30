@@ -57,17 +57,25 @@ for n, X, Y, *_ in list(O):
     if n in ("cogumelo-15", "cogumelo-16", "cogumelo-17"): LUZ.append([X, Y - 8, 60, 0x6ad8ff])
     elif n in ("morta-4", "morta-6"): LUZ.append([X, Y - 14, 66, 0xa060ff])
     elif n.startswith("cerimonia") and Y < PC: LUZ.append([X, Y - 40, 90, 0x9ce6a0])
-# ponte de toras desenhada no chão
-_t = np.array(Image.open(f"{D}/ponte-0.png").convert("RGBA")); _t = _t[34:80, 12:156]
+# pontes (p216.428): tábuas com corrimão de corda e quatro mourões, só sobre a água; as deitadas têm o corrimão da frente por cima de quem passa
+def _le(n, k=1.): q = np.array(Image.open(f"{D}/{n}.png").convert("RGBA")); q[q[..., 3] < 118] = 0; q[q[..., 3] > 0, 3] = 255; q[..., :3] = np.clip(q[..., :3] * np.array((k, k * .97, k * .93)), 0, 255).astype(np.uint8); return q
+_h = _le("ponteh-0", .86); _f = np.zeros_like(_h); _f[68:123, :19] = _h[68:123, :19]; _f[68:123, 238:] = _h[68:123, 238:]
+for x in (45, 76, 107, 148, 180, 212): _f[83:112, x - 3:x + 4] = _h[83:112, x - 3:x + 4]
+_yc = np.interp(np.arange(256), (18, 45, 60, 76, 92, 107, 128, 148, 164, 180, 196, 212, 238), (84, 90, 93, 91, 94, 91, 94, 91, 94, 91, 93, 90, 84)).round().astype(int)
+for x in range(16, 241): _f[_yc[x] - 2:_yc[x] + 3, x] = _h[_yc[x] - 2:_yc[x] + 3, x]
+_corta = lambda q, a, b: np.concatenate([q[:, :a], q[:, b:]], 1); _h, _f = _corta(_h, 105, 176), _corta(_f, 105, 176); IMG["pontefrente-0"] = Image.fromarray(_f)
+_o = _le("pontev-0", 1.12); _v = np.zeros_like(_o)
+for y in range(_o.shape[0]):                                                  # o desenho abria embaixo: cada linha volta à mesma largura
+    k = np.interp(y, (50, 205), (65, 77)) / 71; xs = np.arange(_o.shape[1]); s_ = np.round(72 + (xs - 72) * k).astype(int); ok = (s_ >= 0) & (s_ < _o.shape[1]); _v[y, xs[ok]] = _o[y, s_[ok]]
+_v = np.concatenate([_v[:84], _v[154:]], 0)
 for x, y, v in PT:
-    X, Y = round(x * G), round(y * G); t = _t if not v else np.rot90(_t).copy(); a, b = (t.shape[1] // 2, t.shape[0] // 2); L_ = (range(-1, 2) if v else range(-1, 2))
-    for k in L_:
-        ox, oy = (0, k * (t.shape[0] - 6)) if v else (k * (t.shape[1] - 4) if 0 else 0, 0)
-        y0, x0 = Y - b + oy, X - a + ox; m = t[..., 3] > 0; M[y0:y0 + t.shape[0], x0:x0 + t.shape[1]][m] = t[..., :3][m]; AGV[y0:y0 + t.shape[0], x0:x0 + t.shape[1]][m] = False
-        if not v: break
-    hw = t.shape[1] // 2 if v else t.shape[1] // 2
-    if v: M[Y - 78:Y + 82, X + hw:X + hw + 8] = (M[Y - 78:Y + 82, X + hw:X + hw + 8] * .6).astype(np.uint8)
-    else: M[Y + b:Y + b + 9, X - a:X + a] = (M[Y + b:Y + b + 9, X - a:X + a] * .55).astype(np.uint8)
+    X, Y = round(x * G), round(y * G); t = _v if v else _h; y0, x0 = (Y - t.shape[0] // 2, X - 72) if v else (Y - 85, X - t.shape[1] // 2); m = t[..., 3] > 0; h_, w_ = m.shape
+    sb = np.zeros((h_ + 12, w_ + 12), bool); [np.logical_or(sb[k:k + h_, k // 2:k // 2 + w_], m, out=sb[k:k + h_, k // 2:k // 2 + w_]) for k in range(2, 12, 2)]; ag = AGV[y0:y0 + h_ + 12, x0:x0 + w_ + 12]; z = M[y0:y0 + h_ + 12, x0:x0 + w_ + 12]; q = sb & ag; z[q] = (z[q] * .58).astype(np.uint8)
+    q = sb & ~ag; z[q] = (z[q] * .8).astype(np.uint8); M[y0:y0 + h_, x0:x0 + w_][m] = t[..., :3][m]; AGV[y0:y0 + h_, x0:x0 + w_][m] = False
+    if not v: O.append(["pontefrente-0", X, Y + 59, 0, 0, Y + 34, 1])
+for x, y, v in PT:                                                            # copa de árvore não cobre a ponte nem as cabeceiras
+    for k in range(1, 8): reserva(x, y + (2 if v else .4) + k * .62, 1.7 if v else 2.9, .7)
+    v and [reserva(x, y + k * .7, 2.2, .7) for k in range(-3, 4)]
 # ── interiores ──
 INT, SALAS, SALA_PISO = {}, {}, []; M[PC:] = (9, 11, 9); _yy, _xx = np.mgrid[0:PH - PC, 0:PW]; NP = low(5, 21, PH - PC); NG = low(34, 22, PH - PC)
 PAR = {k: np.array(Image.open(f"{D}/parede-{k}.png").convert("RGB").crop((10, 10, 158, 110))) for k in range(4)}; PAR["rocha"] = _p[180:288, 134:270, :3].copy(); _r = PAR["rocha"]; _r[_r.sum(2) < 20] = (34, 28, 34)

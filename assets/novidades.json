@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.428",
+   "data": "30/12/2026",
+   "titulo": "Minimapa novo em todas as regiões e heróis revisados",
+   "linhas": [
+    "Todas as regiões usam agora o mesmo minimapa de Kagoshima e da Floresta Oculta: mesmo tamanho, mesmo canto e o desenho de verdade do lugar, com caminhos, rios, pontes, construções e salas.",
+    "As marcas são as mesmas em toda parte: portas, portas trancadas, portais, pessoas, aliados, inimigos, chefes, objetivo e você. O mapa se revela conforme você explora, e salas secretas continuam secretas.",
+    "Araí, Arqueiro, Maga, Necromante, Samurai, Druida e Dan ganharam desenhos novos de frente, de costas e na diagonal, onde antes pareciam andar de lado.",
+    "Todos os heróis agora respiram quando param de frente, de costas ou na diagonal.",
+    "As pontes da Floresta Oculta foram refeitas, com tábuas, corrimão de corda e cabeceiras de terra."
+   ]
+  },
+  {
    "v": "p216.427",
    "data": "29/12/2026",
    "titulo": "Mais um espaço de save",

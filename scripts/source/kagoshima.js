@@ -134,17 +134,7 @@ function __kgGenteTick(S, Z, dt) { const p = S.player, v = S.cameras.main.worldV
 const __KG_NOME = { kiku: "KIKU", genzo: "GENZO", jin: "JIN, O GUARDA", enku: "MESTRE ENKU", taro: "TARO", ume: "DONA UME", sayo: "SAYO", ren: "REN, O VIAJANTE", moradora: "MORADORA", morador: "MORADOR" };
 Object.assign(__TR.en, { "JIN, O GUARDA": "JIN THE GUARD", "MESTRE ENKU": "MASTER ENKU", "DONA UME": "GRANNY UME", "REN, O VIAJANTE": "REN THE TRAVELER", "MORADORA": "VILLAGER", "MORADOR": "VILLAGER", "SENHOR TENGU": "LORD TENGU" });
 function __kgRostos(S) { const U = S.scene.get("UI"); for (const n of __KG_ROSTO) __KG_EX.forEach((e, i) => { const k = `kg-${n}-p-${e}`, r = `kg-r-${n}-${__KG_FACE[n][i]}`; !S.textures.exists(k) && S.textures.exists(r) && S.textures.addImage(k, S.textures.get(r).getSourceImage()) }) }
-/* ── 4. minimapa: a geografia de verdade (ruas, telhados, água e pontes), com gente e objetivo por cima ── */
-{ const R0 = Id.prototype.redraw; Id.prototype.redraw = function (i, t) { const g = this.scene?.scene?.get?.("Game"), Z = g?.__kg, im = this.scene.__kgMini;
-    if (!Z || g.level?.id !== "kagoshima") { im?.visible && im.setVisible(!1); return R0.apply(this, arguments) }
-    if (this.touchOn) { im?.setVisible(!1); return R0.apply(this, arguments) }
-    for (const o of [this.panel, this.parch, this.map, this.title]) o?.setVisible(!0); const n = performance.now(); if (this.__rl && n - this.__rl < 80) return; this.__rl = n;
-    if (this.setWorld(__KG.world.cols, Math.round(__KG.hc / 32))) this.layout(); const k = this.mapScale, e = this.map, U = this.scene, L = "kg|" + this.width; if (this.__tk !== L) { this.__tk = L; __fit(this.title.setText("KAGOSHIMA"), this.width - 12) }
-    const M = im?.active ? im : U.__kgMini = U.add.image(0, 0, "kg-mapa").setOrigin(0).setDepth(120.5); M.setVisible(this.panel.visible && this.panel.alpha > .05).setPosition(this.tx(0), this.ty(0)).setDisplaySize(__KG.world.cols * k, __KG.hc / 32 * k); e.clear();
-    const onde = (x, y) => { const s = __KA.sala(x, y), q = s && __KG.portas[s]; return q ? [q[0], q[1] + 10] : [x, y] }, pt = (x, y, c, r) => { const [a, b] = onde(x, y); e.fillStyle(0x1c120c, 1).fillCircle(this.tx(a / 32), this.ty(b / 32), r + 1); e.fillStyle(c, 1).fillCircle(this.tx(a / 32), this.ty(b / 32), r) };
-    for (const id in __KG.portas) if (id !== "i_raposa" || Z.gruta) { const [x, y] = __KG.portas[id]; e.fillStyle(0xffd27a, 1).fillRect(this.tx(x / 32) - 1, this.ty(y / 32) - 1, 2, 2) }
-    for (const N of Z.gente) N.o.mapa && N.pe && pt(N.x, N.y, 0x8ae0ff, 1.2); for (const q of g.enemies?.getChildren?.() || []) q.active && !q.dead && !Z.dentro && pt(q.x, q.y, 0xff5a4a, 1);
-    if (Z.irmao && !Z.dentro) pt(Z.irmao.x, Z.irmao.y, 0x9ce64e, 1.4); if (Z.alvo) { const r = 2 + (Math.sin(n * .006) + 1) * .9; pt(Z.alvo.x, Z.alvo.y, 0xffb020, r) } t && pt(t.x, t.y, 0xffffff, 1.8) } }
+/* ── 4. minimapa: módulo único (minimapa.js) com o desenho desta região ── */
 /* ── 5. ganchos da cena ── */
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { if (this.level?.id === "kagoshima") { __kgRostos(this); __kgSetup(this) } } catch (e) { console.warn("[kagoshima] create", e) } return r } }
 { const U0 = Sd.prototype.update; Sd.prototype.update = function (t, dt) { const r = U0.apply(this, arguments);

@@ -1,4 +1,15 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.427 · cache ded-web-v6.60.1-save-quatro)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.428 · cache ded-web-v6.61.0-minimapa-animacoes)
+
+P216.428 — MINIMAPA ÚNICO, AUDITORIA DAS ANIMAÇÕES DOS HERÓIS E PONTES DA FLORESTA OCULTA
+- Minimapa: scripts/source/minimapa.js é o único que desenha o minimapa em todo o jogo (os três ganchos por região saíram). Quadro fixo de 112 x 106.
+  Desenhos: scripts/build_minimapas.py (fontes em scripts/art-src/minimapas) gera assets/pixel-art/minimapas e minimapa-data.js.
+  Região nova ou sorteada sem desenho é pintada na hora a partir da grade de colisão. Objetivo de uma fase nova: S.__mmAlvo = {x, y}.
+  Se o mapa de uma fase fixa mudar de forma, refaça o retrato dela em art-src/minimapas; enquanto isso o jogo pinta pela grade.
+- Heróis: scripts/auditoria_animacoes.py confere as 49 folhas de direções e escreve docs/auditoria-animacoes.md e ferramentas/animacoes.json.
+  ferramentas/animacoes.html é a página interna para ver herói, skin, direção e andar/correr/parado. Fontes novas: gerar_direcoes_auditoria.py e montar_direcoes_auditoria.py.
+  Linha 8 das folhas = respiração parado (2 quadros por direção). patch_hero_dirs.py agora troca o bloco no mesmo lugar.
+- Corrigido: herói lendário sem elmo ficava sem animação de lado quando a cor da armadura ficava pronta antes dela.
+- Pontes da mata: peças pontev/ponteh, reserva para copas não cobrirem a ponte, corrimão da frente por cima do herói. Mapa curado: mt-mapa-viva.png.
 
 P216.427 — QUARTO ESPAÇO DE SAVE NA CAMPANHA
 - scripts/patch_campaign_slot4.py: __kC passa a [1,2,3,4]; a recuperação de heróis pela cópia de segurança também olha o espaço 4.
