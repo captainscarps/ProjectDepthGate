@@ -210,7 +210,7 @@ function __cvSetup(S, hub) {
   const luzes = (dtMs) => {
     if (!C?.a) return; const q = Q(), v = cam.worldView, fora = hub && S.area !== "out";
     if ((V.ct = (V.ct || 0) - dtMs) <= 0) { V.ct = 500; V.ceu = ceuAberto() }
-    const [k, cor] = V.ceu, vis = q >= 1 && k > 0 && !fora; V.fk = (V.fk ?? k) + (k - (V.fk ?? k)) * Math.min(1, dtMs / 1500); let n = 0;
+    const [k0, cor] = V.ceu, mt = S.__mt, k = mt ? mt.dentro ? 0 : k0 * (/podre|caipora/.test(S.roomManager?.activeRoom?.id || S.roomManager?.currentRoom?.id || "") && !mt.cura ? .35 : 1) : k0, vis = q >= 1 && k > 0 && !fora; V.fk = (V.fk ?? k) + (k - (V.fk ?? k)) * Math.min(1, dtMs / 1500); let n = 0;
     if (vis || V.fk > .02) for (let b = Math.floor((v.y - 60) / CEL); b <= Math.floor((v.bottom + 200) / CEL); b++) for (let a = Math.floor((v.x - 120) / CEL); a <= Math.floor((v.right + 120) / CEL); a++) {
       const kk = a + "," + b; let c = cel.get(kk);
       if (!c) { c = { on: hash(a, b, 1) < (C.int ? .72 : .6), x: (a + .2 + hash(a, b, 2) * .6) * CEL, y: (b + .25 + hash(a, b, 3) * .6) * CEL, s: (.75 + hash(a, b, 4) * .6) * esc, f: hash(a, b, 5) * 9, i: .65 + hash(a, b, 6) * .5 }; if (c.on && (C.int || D) && !(livre(c.x, c.y) && livre(c.x - 24, c.y) && livre(c.x + 24, c.y))) c.on = !1; cel.set(kk, c) }
@@ -236,7 +236,7 @@ function __cvSetup(S, hub) {
   };
 
   /* 4 ── sombra no formato: a silhueta do objeto deitada no chão, no lugar da bolinha escura */
-  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima)$/.test(id);   // cenários montados: a sombra já está na arte
+  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima|mata)$/.test(id);   // cenários montados: a sombra já está na arte
   /* p216.421: a céu aberto a sombra é a silhueta deitada para baixo e para a direita (luz de cima, à esquerda, a mesma pintada no chão da
      floresta, do lago e da fazenda), em qualquer nível de gráfico; a elipse que existia embaixo do objeto sai */
   const CK = .42, CY2 = .24, sol = !!C && !C.int && !hub, silh = (f) => { const k = "cv-cast-" + f.texture.key + "|" + f.name; if (X.exists(k)) return k;

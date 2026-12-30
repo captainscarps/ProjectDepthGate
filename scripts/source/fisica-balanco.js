@@ -20,7 +20,7 @@
 { const PU = Wh.prototype.preUpdate; Wh.prototype.preUpdate = function () {
     if (!this.__dc) { this.__dc = 1; try { const D = this.scene?.roomManager?.doorsGroup; D && this.scene.physics.add.collider(this, D) } catch (e) {} }
     return PU.apply(this, arguments) } }
-const __QUEST_LV = ["cripta", "bruxa", "kagoshima"];
+const __QUEST_LV = ["cripta", "bruxa", "kagoshima", "mata"];
 function __balKind(S) {
   if (!S || S.endlessRun?.() || S.isRift) return null;
   if (S.isNavio || __QUEST_LV.includes(S.levelId)) return "quest";

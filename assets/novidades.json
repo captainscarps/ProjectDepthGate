@@ -2,6 +2,20 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.426",
+   "data": "29/12/2026",
+   "titulo": "O Lado Oculto da Floresta",
+   "linhas": [
+    "Nova região só para a Araí: o Pajé espera por ela no Coração da Floresta com um pedido que ninguém mais pode atender.",
+    "Uma mata contínua para explorar: aldeia abandonada, aldeia em chamas, santuário com cachoeira e lago, mata adoecida e a Árvore-Avó. Dez interiores para entrar.",
+    "A Araí agora escuta os espíritos: luzes verdes revelam rastros, passagens escondidas, um caminho sobre as vitórias-régias e pedras que lembram do Observador.",
+    "Moradores de olhos roxos não são inimigos: derrube o que os prende e cante para libertar.",
+    "Novo confronto com a Caipora, com música própria, raízes, assobio que chama os cães e olhos que você precisa calar. Vencer muda a mata inteira.",
+    "Seis atividades novas, com recompensa, e o Cocar da Caipora. Depois da vitória, tudo pode ser repetido pela Guardiã.",
+    "A barra de vida dos chefes voltou a mostrar o emblema no lugar certo."
+   ]
+  },
+  {
    "v": "p216.425",
    "data": "29/12/2026",
    "titulo": "Casas na medida e bússola certa",

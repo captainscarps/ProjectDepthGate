@@ -105,7 +105,8 @@ const __HK_BUFF = { damage: "icon-sword", defense: "icon-shield", speed: "icon-b
       try { const G = S.scene.get("Game"), b = G?.children?.list?.find((o) => o.data_?.name === name && o.data_?.phases); this.__hk.ph = (b?.data_?.phases || []).map((p) => p.at).filter((v) => v > 0 && v < 1) } catch (e) {}
       this.panel.setVisible(!1); this.bar.setVisible(!1); this.__np?.setVisible(!1);
       S.tweens.killTweensOf(this.parts); for (const o of this.parts) o !== this.panel && o !== this.bar && o !== this.__np && o.setAlpha(1);
-      this.emblem.setPosition(Ve - bw / 2 + 30 * sc, 6 + 28.5 * sc).setScale(Math.min(1, 34 * sc / Math.max(1, this.emblem.height)));
+      const em = this.emblem; em.__sp ??= em.setPosition; em.setPosition = function () { return this };   /* p216.426: um ajuste antigo do nome comprido puxava o emblema para fora do encaixe */
+      em.__sp.call(em, Ve - bw / 2 + 30 * sc, 6 + 28.5 * sc).setScale(Math.min(1, 34 * sc / Math.max(1, this.emblem.height)));
       const mid = Ve - bw / 2 + (57 + 157) * sc;
       this.nameText.setOrigin(.5).setPosition(mid, 6 + 28.5 * sc).setFontFamily(__HK_F).setColor("#ffe6b0").setStroke("#1a0404", 4).setFontSize(13); __fit(this.nameText, 290 * sc);
       this.subText.setOrigin(.5, 0).setPosition(mid, 6 + 57 * sc + 1).setFontFamily(__HK_F);

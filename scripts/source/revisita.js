@@ -15,7 +15,7 @@ const __RV_MAX = 5, __rvHp = n => 1 + .3 * Math.min(n, __RV_MAX), __rvDmg = n =>
 function __rvName(id) { const n = ki?.[id]?.name || id; try { return __T(n) } catch (e) { return n } }
 function __revisitMenu(S) {
   if (!S || S.transitioning || S.__riftModalOpen) return;
-  const nova = id => id === "kagoshima" && !__KA.done(S);   /* p216.423: Kagoshima entra na lista antes de ser vencida */
+  const info = id => { try { return window.__rvInfo?.[id]?.(S) || null } catch (e) { return null } }, nova = id => id === "kagoshima" && !__KA.done(S) || !!info(id)?.nova;   /* p216.423: Kagoshima entra na lista antes de ser vencida */
   const done = __HUBD.filter(id => __isPortalDone(S, id)); if (!done.length) return;
   const ui = S.scene.get("UI") || S; if (!ui) return;
   S.__riftModalOpen = !0; S.uiOpen = !0; S.physics?.pause?.(); S.player?.setVelocity?.(0, 0);
@@ -39,7 +39,7 @@ function __revisitMenu(S) {
   done.forEach((id, i) => { const c = i % cols, r = Math.floor(i / cols), bx = gx + c * (bw + gap), by = gy + r * (bh + gap), n = rv[id] || 0;
     const g = ui.add.graphics(), nm = tx(bx + 8, by + 4, __rvName(id), { fontStyle: "bold", fontSize: "9.5px", fixedWidth: bw - 16 });
     const pe = Math.round((__rvHp(n + 1) - 1) * 100);
-    const sub = tx(bx + 8, by + 17, nova(id) ? __KA.convite(S) : (n ? __L3(`Revisitas: ${n}`, `Revisits: ${n}`, `Revisitas: ${n}`) + " · " : "") + __L3(`Perigo: +${pe}% de vida`, `Danger: +${pe}% health`, `Peligro: +${pe}% de vida`),
+    const sub = tx(bx + 8, by + 17, nova(id) ? info(id)?.sub || __KA.convite(S) : (info(id)?.sub ? info(id).sub + " · " : "") + (n && !info(id)?.sub ? __L3(`Revisitas: ${n}`, `Revisits: ${n}`, `Revisitas: ${n}`) + " · " : "") + __L3(`Perigo: +${pe}% de vida`, `Danger: +${pe}% health`, `Peligro: +${pe}% de vida`),
       { fontFamily: MONO, fontSize: "7.5px", color: n >= __RV_MAX - 1 ? "#fca5a5" : "#d9c79a", fixedWidth: bw - 16 });
     const z = ui.add.zone(bx + bw / 2, by + bh / 2, bw, bh).setInteractive({ useHandCursor: !0 });
     z.on("pointerover", () => { sel = i; draw() }); z.on("pointerdown", () => ask == null && !locked() && go(i)); R.add([g, z]); R.bringToTop(nm); R.bringToTop(sub);
@@ -59,7 +59,7 @@ function __revisitMenu(S) {
     const bk = ui.add.rectangle(cx, cy, _ * 1.5, st * 1.5, 0, .45).setInteractive(); bk.on("pointerdown", () => !locked() && askClose());
     const g = ui.add.graphics().fillStyle(0x140d07, .99).fillRoundedRect(x, y, w, h, 8).lineStyle(2, 0xffd24a, .95).strokeRoundedRect(x, y, w, h, 8);
     const t = ui.add.text(cx, y + 12, __L3(`Entrar em ${__rvName(id)}?`, `Enter ${__rvName(id)}?`, `¿Entrar en ${__rvName(id)}?`), { fontFamily: SER, fontStyle: "bold", fontSize: "11px", color: "#ffe9a8", stroke: "#0a0604", strokeThickness: 2, align: "center", wordWrap: { width: w - 24 } }).setOrigin(.5, 0);
-    const t2 = ui.add.text(cx, y + 32, nova(id) ? __KA.convite(S) : __L3(`Inimigos e chefe +${pe}% de vida`, `Enemies and boss +${pe}% health`, `Enemigos y jefe +${pe}% de vida`), { fontFamily: MONO, fontSize: "8px", color: "#fca5a5", stroke: "#0a0604", strokeThickness: 2 }).setOrigin(.5, 0);
+    const t2 = ui.add.text(cx, y + 32, nova(id) ? info(id)?.sub || __KA.convite(S) : info(id)?.ask || __L3(`Inimigos e chefe +${pe}% de vida`, `Enemies and boss +${pe}% health`, `Enemigos y jefe +${pe}% de vida`), { fontFamily: MONO, fontSize: "8px", color: "#fca5a5", stroke: "#0a0604", strokeThickness: 2, align: "center", wordWrap: { width: w - 20 } }).setOrigin(.5, 0);
     CB.add([bk, g, t, t2]); CB.btn = [];
     [[__L3("ENTRAR", "ENTER", "ENTRAR"), cx - 70], [__L3("VOLTAR", "BACK", "VOLVER"), cx + 70]].forEach(([lb, bx], k) => {
       const bg = ui.add.graphics(), tt = ui.add.text(bx, y + h - 22, lb, { fontFamily: SER, fontStyle: "bold", fontSize: "9.5px", color: "#fff", stroke: "#0a0604", strokeThickness: 2 }).setOrigin(.5, .5);
@@ -72,7 +72,7 @@ function __revisitMenu(S) {
   function askOk() { if (cs === 0) go2(ask); else askClose() }
   function go(i) { if (closed) return; if (i >= items.length) return close(); askOpen(i) }
   function go2(i) { if (closed) return; const id = items[i].id; shut();
-    if (nova(id)) { S.uiOpen = !1; S.physics?.resume?.(); return __KA.st(S) ? __qGo(S, id) : __kgComeca(S, 1) }
+    if (nova(id)) { S.uiOpen = !1; S.physics?.resume?.(); return id !== "kagoshima" || __KA.st(S) ? __qGo(S, id) : __kgComeca(S, 1) }
     const n = __rvBump(S, id); S.game.events.emit("ui:banner", __L3(`✦ REVISITANDO: ${__rvName(id).toUpperCase()} ✦`, `✦ REVISITING: ${__rvName(id).toUpperCase()} ✦`, `✦ REVISITANDO: ${__rvName(id).toUpperCase()} ✦`), "#ffd24a");
     __goLevel(S, id, { revisit: n }) }
   const mv = (dx, dy) => { if (sel >= items.length) { if (dy < 0) sel = items.length - 1; draw(); return }

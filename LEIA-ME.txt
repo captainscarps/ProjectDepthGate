@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.425 · cache ded-web-v6.59.3-kagoshima-interiores)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.426 · cache ded-web-v6.60.0-floresta-oculta)
+
+P216.426 — O LADO OCULTO DA FLORESTA (REGIÃO E MISSÃO EXCLUSIVAS DA ARAÍ)
+- Fase "mata": 104 x 90 células de 48 px, oito setores, dez interiores, chão carregado por partes. Arte: scripts/gerar_mata.py;
+  montagem: scripts/build_mata.py, build_mata_lugares.py, build_mata_gente.py; sons: scripts/gerar_sons_mata.py; vozes: scripts/gravar_mata.py.
+- Motor em scripts/source/mata.js, história em mata-missao.js, dados gerados em mata-data.js.
+- Cinco atos, seis atividades, chefe CAIPORA, versão curada do cenário (arquivos -c e mt-pc), revisita pela Guardiã sem repetir prêmios.
+- Emblema da barra de chefe volta ao encaixe; aviso do pergaminho de missão cabe na tela.
 
 P216.425 — KAGOSHIMA: INTERIORES NA MEDIDA E BÚSSOLA PELA MISSÃO DO QUADRO
 - Móveis e objetos: tabelas ESC (rua) e ESCI (interiores) em build_kagoshima.py, com 28 px = 1 metro (morador de 48 px). O 7º campo de cada

@@ -124,7 +124,7 @@ function __hbScroll(title, text) {
   const g = window.__DED_GAME, scenes = ["Game", "Hub"].map((k) => g?.scene?.getScene(k)).filter((s) => s?.sys?.isActive?.());
   const ov = document.createElement("div"); ov.id = "hb-scroll";
   ov.innerHTML = `<style>#hb-scroll{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s;touch-action:manipulation;-webkit-text-size-adjust:100%}
-#hb-scroll.on{opacity:1}#hb-sc{position:relative;height:min(88vh,88vw*1.14);aspect-ratio:128/146;background:url(${__HB_P}) center/100% 100% no-repeat;image-rendering:pixelated;transform:scaleY(.08);transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+#hb-scroll.on{opacity:1}#hb-sc{position:relative;height:min(80vh,88vw*1.14);aspect-ratio:128/146;background:url(${__HB_P}) center/100% 100% no-repeat;image-rendering:pixelated;transform:scaleY(.08);transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
 #hb-scroll.on #hb-sc{transform:scaleY(1)}#hb-tx{position:absolute;left:19%;right:19%;top:19%;bottom:20%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;font-family:PixelifySans,Georgia,serif;color:#4a2a12;overflow:hidden}
 #hb-sc{container-type:size}#hb-k{font-size:3.4vh;font-size:3.6cqh;letter-spacing:1px;color:#8a2a14;font-weight:700;margin-top:3%}#hb-t{font-size:6vh;font-size:6.6cqh;font-weight:700;color:#3a1c08;margin:5% 0 6%;line-height:1.05}#hb-d{font-family:Georgia,"Times New Roman",serif;font-size:4.2vh;font-size:4.8cqh;line-height:1.3;color:#3e220e}
 #hb-h{position:absolute;left:0;right:0;bottom:-2.4em;text-align:center;font:600 max(13px,2.8vh) system-ui,sans-serif;color:#f2e2b8;text-shadow:0 1px 3px #000;opacity:.85}</style>

@@ -95,7 +95,7 @@ function __ambTex(S) {
 function __ambPaint(S, C, R) {
   const D = S.dungeon, T = dt, cols = D.cols, rows = D.rows, G = D.grid;
   const solid = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || G[r][c] !== 0;
-  const pronto = /^(castle|vulcao|kagoshima)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
+  const pronto = /^(castle|vulcao|kagoshima|mata)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
   const K = .5, W = pronto ? 4 : Math.ceil(cols * T * K), H = pronto ? 4 : Math.ceil(rows * T * K);
   const key = "amb-floor-" + (D.level?.id || "x");
   if (S.textures.exists(key)) S.textures.remove(key);
@@ -515,7 +515,7 @@ function __ambSetup(S) {
   const C0 = Sd.prototype.create;
   Sd.prototype.create = function () {
     const r = C0.apply(this, arguments);
-    if (this.levelId === "coliseu" || this.levelId === "industrial" || this.levelId === "kagoshima") return r;   // cenário próprio (chão já vem com sombras e desgaste desenhados)
+    if (this.levelId === "coliseu" || this.levelId === "industrial" || this.levelId === "kagoshima" || this.levelId === "mata") return r;   // cenário próprio (chão já vem com sombras e desgaste desenhados)
     try { this.time.delayedCall(90, () => { try { __ambSetup(this) } catch (e) { console.warn("[ambiente]", e) } }) } catch (e) {}
     return r;
   };
