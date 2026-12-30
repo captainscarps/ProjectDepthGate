@@ -19,11 +19,11 @@ flam0 flam1 guincho2 entul2 cavalet escudoG tendaC tendaE barrAg rochaF vigiaV a
 `ariete` lateral (só aparece de costas, por isso foi trocado pelo do item 2).
 
 ## 2. Já existia no jogo
-Draven (sem nenhuma alteração), esqueletos e fantasma da cripta, ovelha, minimapa, caixas de diálogo, portal, sangue, luz, clima e sombras.
+Draven (folhas originais sem alteração), esqueletos e fantasma da cripta, ovelha, minimapa, caixas de diálogo, portal, sangue, luz, clima e sombras.
 
 ## 3. Criado com o PixelLab
 - Gente (128 px, com andar, parado, falar e ofício): Alasdair, Maud, Ishbel, Ewan, Duncan, Morag, Fergus, Eirik, três refugiados, milícia, arqueiro,
-  o padeiro e o pastor da taverna. Nove deles andam também de costas e de frente.
+  o padeiro e o pastor da taverna. Treze deles andam também de costas e de frente.
 - Corvos de Ferro: saqueador, parede de escudo, arqueiro de fogo, fúria (andar, parado, golpe, dano, queda, costas e frente).
 - Jarl Hrafn (192 px, 16 linhas): fase com escudo e fase com dois machados.
 - Rostos de diálogo, barcos longos inteiros e queimados, farol, tenda do Jarl, grade do portão, sino, aríete visto de costas, broche.
@@ -31,10 +31,6 @@ Draven (sem nenhuma alteração), esqueletos e fantasma da cripta, ovelha, minim
 ## 4. Som
 ElevenLabs: ambiente, mais de 30 efeitos, duas músicas e as vozes em inglês. Draven e a Guardiã usam a mesma voz Kokoro do resto do jogo.
 
-## 5. Ainda pode ser produzido
-- Retrato do Jarl a partir da referência oficial: a imagem dele não veio com o pedido; o desenho atual segue o texto do roteiro.
-- Andar de costas e de frente para Duncan, Morag, Fergus e o arqueiro (hoje ficam no lugar ou só andam de lado).
-- Draven com o balde e com a trouxa nas mãos (hoje a carga aparece acima dele, porque o Draven não pode ser redesenhado).
-- Golpe de punho próprio do Draven na taverna (hoje ele avança o corpo).
-- A parte do príncipe Aelric na campanha ainda não existe. A carta chega com 3 portais vencidos; quando a parte existir,
-  basta definir `window.__aelricPrincipe = S => true/false`.
+## 5. Produzido depois (p216.432)
+Draven com o balde, com o saco no ombro (lado, frente e costas) e lutando com os punhos: `characters/warrior-dun.png`, a partir dos quadros que o
+jogo já usava. Duncan, Morag, Fergus e o arqueiro andando de frente e de costas. O desenho do Jarl Hrafn é o definitivo.

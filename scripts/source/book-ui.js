@@ -9,37 +9,62 @@
    - inventário: o livro abre com a animação do kit, cada troca de aba vira a página, a aba ativa ganha a fita
      vermelha e o conteúdo é arrumado para não cair na lombada.                                                     */
 const __BKP = "pixel-art/book/";   // o carregador da cena de abertura já começa em assets/
-/* retrato de quem pediu cada missão do diário */
-const __QGIVER_IMG = {
-  "qp-velha": "pixel-art/npc/velha-face.png", "qp-paje": "pixel-art/npc/paje-p-calm.png",
-  "qp-guardia": "pixel-art/story/guardia-p-calm.png", "qp-menino": "pixel-art/npc/menino-p-calm.png", "qp-alline": "pixel-art/npc/alline-p-calm.png",
-  "qp-ferreiro": "pixel-art/npc/ferreiro-p-calm.png", "qp-carcereiro": "pixel-art/npc/carcereiro-p-calm.png", "qp-farias": "pixel-art/npc/farias-p-calm.png", "qp-h-archer": "pixel-art/heroes-p/archer-p-calm.png", "qp-h-berserker": "pixel-art/heroes-p/berserker-p-calm.png",
+/* quem pediu cada missão do diário e em que mapa ela acontece (p216.432): vale também depois de concluída.
+   Missão nova: __QORIGEM[id] = G => ({ r: rosto, n: [pt, en], m: [ids das fases] ou [[pt, en], …] }) */
+const __QFACE = { guardia: "story/guardia-p-calm", paje: "npc/paje-p-calm", menino: "npc/menino-p-calm", alline: "npc/alline-p-calm", ferreiro: "npc/ferreiro-p-calm", carcereiro: "npc/carcereiro-p-calm", farias: "npc/farias-p-calm",
+  mercador: "npc/mercador-p-talk", scarps: "navio/scarps-p-talk", dan: "heroes-p/dan-p-calm", archer: "heroes-p/archer-p-calm", berserker: "heroes-p/berserker-p-calm" };
+for (const [n, k] of Object.entries({ genzo: 0, ume: 0, sayo: 0, ren: 1, jin: 0, taro: 1, enku: 0 })) __QFACE[n] = `kagoshima/rosto-${n}-${k}`;
+for (const n of ["potira", "caua", "jaci", "ubira"]) __QFACE[n] = "mata/rosto-" + n;
+for (const n of ["alasdair", "maud", "ishbel", "duncan", "morag", "fergus", "eirik"]) __QFACE[n] = "dunmere/rosto-" + n;
+const __QNOME = { guardia: ["A Guardiã", "The Guardian"], paje: ["O Pajé", "The Shaman"], menino: ["O menino perdido", "The lost boy"], alline: ["Alline", "Alline"], ferreiro: ["Rafael, o ferreiro", "Rafael, the blacksmith"], carcereiro: ["Durgan, o carcereiro", "Durgan, the jailer"],
+  farias: ["Farias, o taverneiro", "Farias, the innkeeper"], mercador: ["Mercador encapuzado", "Hooded merchant"], scarps: ["Capitão Scarps", "Captain Scarps"], dan: ["Dan, o engenheiro", "Dan, the engineer"], archer: ["Seu irmão", "Your brother"], berserker: ["Seu irmão", "Your brother"],
+  genzo: ["Genzo", "Genzo"], ume: ["Dona Ume", "Granny Ume"], sayo: ["Sayo", "Sayo"], ren: ["Ren, o viajante", "Ren the traveler"], jin: ["Jin, o guarda", "Jin the guard"], taro: ["Taro", "Taro"], enku: ["Mestre Enku", "Master Enku"], potira: ["Avó Potira", "Grandmother Potira"], caua: ["Cauã", "Cauã"], jaci: ["Jaci", "Jaci"], ubira: ["Ubirajara", "Ubirajara"],
+  alasdair: ["Lorde Alasdair", "Lord Alasdair"], maud: ["Capitã Maud", "Captain Maud"], ishbel: ["Ishbel", "Ishbel"], duncan: ["Duncan", "Duncan"], morag: ["Morag", "Morag"], fergus: ["Fergus", "Fergus"], eirik: ["Eirik", "Eirik"] };
+const __QMAPA = { cripta: ["Floresta da Cripta", "Crypt Forest"], kagoshima: ["Kagoshima", "Kagoshima"], mata: ["O Lado Oculto da Floresta", "The Hidden Side of the Forest"], dunmere: ["Dunmere", "Dunmere"], industrial: ["Industrial City", "Industrial City"], navio: ["Corvo do Mar", "Sea Raven"], dorf: ["Cavernas da Montanha Dorf", "Dorf Mountain Caves"], masmorras: ["Masmorras", "Dungeons"] };
+const __QKG = { tecidos: "genzo", ervas: "ume", mascara: "sayo", casa: "ren", focos: "jin", roda: "taro", gruta: "" }, __QMT = { colares: "potira", taina: "potira", agua: "caua", cinzas: "jaci", pedras: "ubira", regias: "" };
+const __QORIGEM = {
+  cerbero: () => ["guardia", ["cripta"]], bruxa: () => ["guardia", ["cripta"]], lamina: G => ["mercador", [__qLv(G, "mcL")]], crianca: G => ["menino", [__qLv(G, "ckL")]], paje: G => ["paje", (__Q.get(G, "pjL", []) || []).length ? __Q.get(G, "pjL", []) : ["masmorras"]],
+  gatos: G => ["alline", (() => { try { return __GT.list(G) } catch (e) { return ["masmorras"] } })()], aprendiz: () => ["ferreiro", ["dorf"]], carcereiro: () => ["carcereiro", ["fortress"]], espada: () => ["farias", ["ruins", "glacial"]],
+  irmaos: G => [String((() => { try { return __QBRO[__Q.cls(G)] } catch (e) { return "" } })() || "archer").toLowerCase(), ["kagoshima"]], dan: () => ["dan", ["industrial"]], navio: () => ["scarps", ["navio"]], mata: () => ["paje", ["mata"]], dunmere: () => ["alasdair", ["dunmere"]],
 };
-function __qGiver(q, G) {
-  const L = (p, e) => __L3(p, e, p);
-  const M = {
-    bruxa: ["qp-guardia", L("A Guardiã", "The Guardian")], cerbero: ["qp-guardia", L("A Guardiã", "The Guardian")], paje: ["qp-paje", L("O Pajé", "The Shaman Elder")],
-    lamina: ["qp-guardia", L("A Guardiã", "The Guardian")],
-    crianca: ["qp-menino", L("O menino perdido", "The lost boy")], gatos: ["qp-alline", "Alline"],
-    aprendiz: ["qp-ferreiro", L("O Ferreiro", "The Blacksmith")], carcereiro: ["qp-carcereiro", L("Durgan, o carcereiro", "Durgan, the jailer")], espada: ["qp-farias", L("Farias, o taverneiro", "Farias, the innkeeper")],
-  };
-  if (q?.id === "irmaos") {
-    let b = null;
-    try { b = __QBRO[__Q.cls(G)]; } catch (e) {}
-    return b ? ["qp-h-" + b.toLowerCase(), L("Seu irmão", "Your brother")] : null;
-  }
-  return M[q?.id] || null;
+function __qLv(G, k) { try { return __Q.get(G, k, "") || "masmorras" } catch (e) { return "masmorras" } }
+function __qOrigem(q, G) {
+  const L = v => __L3(v[0], v[1], v[0]), id = String(q?.id || ""); let o = null;
+  try { o = __QORIGEM[id]?.(G) || (id.startsWith("kg-") ? [__QKG[id.slice(3)], ["kagoshima"]] : id.startsWith("mt-") ? [__QMT[id.slice(3)], ["mata"]] : id.startsWith("up-") ? [__UPX.SEC[id.slice(3)]?.dono, ["dunmere"]] : null) } catch (e) {}
+  if (!o) return null; const nm = m => __QMAPA[m] ? L(__QMAPA[m]) : (t => __L3(t, __TR.en[t] || t, t))(typeof St === "function" ? St(`lvl.${m}`, ki?.[m]?.name ?? m) : m);
+  return { face: o[0] || null, nome: o[0] ? L(__QNOME[o[0]] || [o[0], o[0]]) : __L3("Ninguém: descoberta sua", "No one: you found it", "Nadie"), mapa: [...new Set((o[1] || []).filter(Boolean).map(nm))].join(", ") };
 }
-/* moldura com o retrato + "Pedida por" na página da direita do diário; devolve a altura usada */
-function __qGiverDraw(S, add, x, y, q, G) {
-  const g = __qGiver(q, G);
-  if (!g || !S.textures.exists(g[0])) return null;
-  const fr = add(S.add.image(x + 30, y + 30, "bk-slot_36").setDisplaySize(60, 60));
-  const im = add(S.add.image(x + 30, y + 30, g[0]).setDisplaySize(52, 52));
-  const lb = add(S.add.text(x + 68, y + 14, __L3("PEDIDA POR", "GIVEN BY", "PEDIDA POR"), { fontFamily: "PixelifySans, Georgia, serif", fontSize: "8px", color: "#8a7356" }));
-  const nm = add(S.add.text(x + 68, y + 26, g[1], { fontFamily: "PixelifySans, Georgia, serif", fontSize: "11px", color: "#3b2416" }));
-  return [fr, im, lb, nm];
+/* as missões mais antigas só tinham texto em português */
+try { for (const [a, b] of Object.entries({ "O Cérbero da Podridão": "The Cerberus of Rot", "A Velha da Cabana": "The Old Woman of the Cabin", "Laço dos Irmãos": "The Brothers' Bond", "O Último Pajé": "The Last Shaman", "A Lâmina Faminta": "The Hungry Blade", "A Criança Perdida": "The Lost Child", "Deserto Esquecido": "Forgotten Desert",
+  "O Cérbero caiu e as portas dos mortos se fecharam.": "The Cerberus fell and the doors of the dead closed.", "A Guardiã pediu: derrote o Cérbero da Podridão na Floresta da Cripta.": "The Guardian asked you to defeat the Cerberus of Rot in the Crypt Forest.", "A bruxa caiu e o feitiço da fruta se desfez.": "The witch fell and the spell of the fruit was undone.",
+  "A senhora da cabana era uma bruxa e te envenenou com a fruta. Derrote a Bruxa das Sepulturas na porta da casa dela.": "The lady of the cabin was a witch and poisoned you with the fruit. Defeat the Gravewitch at her own door.", "O selo do igapó foi refeito.": "The seal of the flooded forest has been restored.", "Leve os objetos sagrados ao pajé no Coração da Floresta.": "Take the sacred objects to the shaman in the Heart of the Forest.",
+  "A lâmina se curvou à sua vontade.": "The blade bowed to your will.", "A lâmina foi purificada.": "The blade was purified.", "O menino voltou para casa.": "The boy made it home.", "O menino caiu… o fantasma dele vaga pelo Coração da Floresta.": "The boy fell… his ghost wanders the Heart of the Forest.", "O menino não sobreviveu… o fantasma dele encontrou paz.": "The boy did not survive… his ghost has found peace.", "Leve o menino em segurança até o fim da masmorra.": "Bring the boy safely to the end of the dungeon." })) __TR.en[a] ??= b } catch (e) {}
+function __qTxt(t) { t = String(t ?? ""); if (__L3(1, 2, 1) !== 2) return t; return __TR.en[t] || t.replace(/^Mortes alimentadas: (\d+)\. Ela sussurra… fale com a Guardiã\.$/, "Deaths fed: $1. It whispers… talk to the Guardian.").replace(/^Mortes alimentadas: (\d+)\. A lâmina cresce a cada morte\.$/, "Deaths fed: $1. The blade grows with every death.").replace(/^Objetos sagrados: (\d+)\/(\d+) — procure nas masmorras: /, "Sacred objects: $1/$2. Search the dungeons: ") }
+const __qTit = q => __L3(q.title, __TR.en[q.title] || q.title, q.title);
+/* moldura com o rosto + "Pedida por" + "Mapa" na página da direita do diário; o rosto é carregado na hora */
+function __qGiverDraw(S, add, x, y, q, G, larg = 230) {
+  const o = __qOrigem(q, G); if (!o) return null;
+  const PX = "PixelifySans, Georgia, serif", out = [], t = (dy, tx, sz, c) => { const r = add(S.add.text(x + 68, y + dy, tx, { fontFamily: PX, fontSize: sz, color: c, wordWrap: { width: larg - 70 } })); out.push(r); return r };
+  out.push(add(S.add.image(x + 30, y + 30, "bk-slot_36").setDisplaySize(60, 60)));
+  const poe = k => { const im = add(S.add.image(x + 30, y + 30, k).setDisplaySize(52, 52)); out.push(im) };
+  if (o.face) { const k = "qf-" + o.face, L = S.load; if (S.textures.exists(k)) poe(k); else { const op = L.path; L.setPath(""); L.image(k, `assets/pixel-art/${__QFACE[o.face]}.png`); L.setPath(op); L.once("filecomplete-image-" + k, () => out[0]?.scene && poe(k)); L.isLoading() || L.start() } }
+  t(1, __L3("PEDIDA POR", "GIVEN BY", "PEDIDA POR"), "8px", "#8a7356"); t(11, o.nome, "11px", "#3b2416"); t(29, __L3("MAPA", "MAP", "MAPA"), "8px", "#8a7356"); const m = t(39, o.mapa, "10px", "#3d5a2a"); m.height > 24 && m.setFontSize("8px");
+  return out;
 }
+/* lista da esquerda: título e mapa; com muitas missões ela rola (setas, roda do mouse ou toque nas pontas) */
+function __qLista(S, add, rows, o, G, toca) {
+  let off = 0, objs = []; const F = "PixelifySans, Georgia, serif", mk = r => { objs.push(add(r)); return r };
+  const draw = () => { objs.forEach(r => r.destroy()); objs = [];
+    rows.slice(off, off + o.max).forEach(([q, [st]], i) => { const k = off + i, y = o.y + i * o.h, done = st === "done", m = __qOrigem(q, G)?.mapa;
+      mk(S.add.image(o.x + 8, y, done ? "bk-checkbox_on" : "bk-checkbox_off")); const t = mk(S.add.text(o.x + 20, m ? y - 4 : y, __qTit(q), { fontFamily: F, fontSize: "10px", color: done ? "#8a7356" : "#3b2416" }).setOrigin(0, .5)); t.width > o.w - 24 && t.setFontSize("8px");
+      if (m) { const u = mk(S.add.text(o.x + 20, y + 6, m, { fontFamily: F, fontSize: "7px", color: done ? "#9a8a70" : "#5a7a3a" }).setOrigin(0, .5)); u.width > o.w - 24 && u.setCrop(0, 0, o.w - 24, 20) }
+      const z = mk(S.add.zone(o.x - 4, y - o.h / 2, o.w + 8, o.h).setOrigin(0).setInteractive({ useHandCursor: !0 })); z.on("pointerdown", () => toca(k)) });
+    for (const [on, y, s, d] of [[off > 0, o.y - o.h / 2 - 4, "▲", -1], [off + o.max < rows.length, o.y + o.max * o.h - o.h / 2 + 4, "▼", 1]]) if (on) { const a = mk(S.add.text(o.x + o.w / 2, y, s, { fontFamily: "Georgia, serif", fontSize: "9px", color: "#a32418" }).setOrigin(.5).setInteractive({ useHandCursor: !0 })); a.on("pointerdown", () => { off = Math.max(0, Math.min(rows.length - o.max, off + d * (o.max - 1))); draw(); api.marca?.() }) } };
+  const api = { ver(k) { const n = k < off ? k : k >= off + o.max ? k - o.max + 1 : off; n !== off && (off = n, draw()); return api.y(k) }, y: k => k >= off && k < off + o.max ? o.y + (k - off) * o.h : null, rola(d) { const n = Math.max(0, Math.min(Math.max(0, rows.length - o.max), off + d)); n !== off && (off = n, draw(), api.marca?.()) } };
+  draw(); return api;
+}
+/* em que fase o menino e o mercador apareceram */
+{ const W0 = __Q.set; __Q.set = function (S, k, v) { const r = W0.apply(this, arguments); try { (k === "ck" || k === "mc") && v === 1 && S?.levelId && W0.call(this, S, k + "L", S.levelId) } catch (e) {} return r } }
 const __BK_PARTS = ["book_spread", "panel_paper", "panel_paper_ornate", "panel_leather", "panel_inset", "banner_title",
   "divider", "close_button_normal", "close_button_hover", "slot_36", "slot_36_selected", "slot_36_locked",
   "button_leather_normal", "button_leather_hover", "button_red_normal", "button_green_normal", "ribbon_bookmark_red",
@@ -53,7 +78,6 @@ const __BK_PARTS = ["book_spread", "panel_paper", "panel_paper_ornate", "panel_l
     L.spritesheet("bk-open", __BKP + "open_sheet.png", { frameWidth: 492, frameHeight: 336 });
     for (const d of ["forward", "backward"]) for (const l of ["page", "shadow"])
       L.spritesheet(`bk-flip-${d[0]}-${l}`, __BKP + `flip_${d}_fast_${l}.png`, { frameWidth: 492, frameHeight: 336 });
-    for (const [k, f] of Object.entries(__QGIVER_IMG)) this.textures.exists(k) || L.image(k, f);
   };
 })();
 try { document.fonts?.load?.('10px "PixelifySans"'); } catch (e) {}
@@ -504,16 +528,9 @@ function __bkDiaryTab(C, on) {
   const nDone = rows.filter(r => r[1][0] === "done").length;
   add(S.add.text(lx, top, __L3(`Ativas: ${rows.length - nDone}    Concluídas: ${nDone}`, `Active: ${rows.length - nDone}    Done: ${nDone}`, `Activas: ${rows.length - nDone}    Hechas: ${nDone}`), { fontFamily: PX, fontSize: "9px", color: "#5a3a22" }));
   const sel = add(S.add.nineslice(0, 0, "bk-list_row_selected", undefined, lw + 8, 20, 3, 3, 3, 3).setOrigin(0, .5).setVisible(!1));
-  const RH = 21, ry0 = top + 26, maxRows = Math.max(1, Math.floor((B.y + B.h - 30 - ry0) / RH));
-  const items = rows.slice(0, maxRows).map(([q, [st]], k) => {
-    const y = ry0 + k * RH, done = st === "done";
-    add(S.add.image(lx + 8, y, done ? "bk-checkbox_on" : "bk-checkbox_off"));
-    const t = add(S.add.text(lx + 20, y, q.title, { fontFamily: PX, fontSize: "10px", color: done ? "#8a7356" : "#3b2416" }).setOrigin(0, .5));
-    if (t.width > lw - 22) t.setFontSize("9px");
-    const z = add(S.add.zone(lx - 4, y - 10, lw + 8, 20).setOrigin(0).setInteractive({ useHandCursor: !0 }));
-    z.on("pointerdown", () => pick(k, !0, 1));
-    return { y };
-  });
+  const RH = 23, ry0 = top + 30, maxRows = Math.max(1, Math.floor((B.y + B.h - 30 - ry0) / RH));
+  const items = rows, lista = __qLista(S, add, rows, { x: lx, y: ry0, w: lw, h: RH, max: maxRows }, G, k => pick(k, !0, 1));
+  lista.marca = () => { const y = lista.y(C.__bkDia?.cur ?? -1); sel.setVisible(y != null).setPosition(lx - 4, y ?? 0) };
   if (!rows.length) add(S.add.text(lx + lw / 2, ry0 + 20, __L3("Nenhuma missão ainda.\nExplore e converse com quem encontrar.", "No quests yet.\nExplore and talk to whoever you meet.", "Sin misiones aún."), { fontFamily: SER, fontSize: "10px", color: "#6b4a2e", align: "center" }).setOrigin(.5, 0));
   let gv = null;
   const tT = add(S.add.text(rx, top, "", { fontFamily: PX, fontSize: "14px", color: "#3b2416", wordWrap: { width: rw } }));
@@ -530,13 +547,13 @@ function __bkDiaryTab(C, on) {
     C.__bkDia.cur = k;
     const [q, [st, txt]] = rows[k], done = st === "done";
     user && !done && window.__qFocusSet?.(G, q.id);
-    sel.setVisible(!0).setPosition(lx - 4, items[k].y);
-    gv?.forEach(o => { o.destroy(); objs.splice(objs.indexOf(o), 1); });
-    gv = __qGiverDraw(S, add, rx, top - 4, q, G);
-    tT.setText(q.title).setY(gv ? top + 62 : top);
+    lista.ver(k); lista.marca();
+    gv?.forEach(o => o.destroy());
+    gv = __qGiverDraw(S, add, rx, top - 4, q, G, rw);
+    tT.setText(__qTit(q)).setY(gv ? top + 62 : top);
     tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO") + (window.__qFocusId?.(G) === q.id ? __L3("  ·  NO PAINEL", "  ·  TRACKED", "  ·  EN EL PANEL") : "")).setColor(done ? "#3d6b2a" : "#a32418").setY(tT.y + tT.height + 4);
     dv.setY(tS.y + 18); box.setY(dv.y + 10);
-    tD.setText(txt).setY(box.y + 10);
+    tD.setText(__qTxt(txt)).setY(box.y + 10);
     const maxH = B.y + B.h - 24 - box.y;
     tD.setFontSize("11px"); if (tD.height + 22 > maxH) tD.setFontSize("9px");
     box.setSize(rw, Math.min(maxH, Math.max(60, tD.height + 22)));
@@ -604,8 +621,8 @@ function __bkRight(C, lt) {
       for (const q of (typeof __QLIST !== "undefined" ? __QLIST : [])) {
         const st = q.st(G);
         if (!st || st[0] === "done") continue;
-        const txt = String(st[1] || "").replace(/\s+/g, " ");
-        out.push(`◆ ${q.title}\n${txt.length > 150 ? txt.slice(0, 148) + "…" : txt}`);
+        const txt = __qTxt(st[1]).replace(/\s+/g, " ");
+        out.push(`◆ ${__qTit(q)}\n${txt.length > 150 ? txt.slice(0, 148) + "…" : txt}`);
         if (out.length >= 4) break;
       }
     } catch (e) {}
@@ -676,20 +693,10 @@ function __bkClose(S, root, btn) {
     add(ui.add.nineslice(x0 + W / 4, y0 + 18, "bk-banner_title", undefined, 150, 17, 11, 11, 4, 6));
     add(ui.add.text(x0 + W / 4, y0 + 17, __L3("DIÁRIO DE MISSÕES", "QUEST LOG", "DIARIO DE MISIONES"), { fontFamily: PX, fontSize: "9px", color: "#fbe9c6" }).setOrigin(.5));
     const sel = add(ui.add.nineslice(0, 0, "bk-list_row_selected", undefined, lw, 20, 3, 3, 3, 3).setOrigin(0, .5).setVisible(!1));
-    const RH = 22, ry0 = y0 + 46, maxRows = Math.floor((H - 110) / RH);
-    const items = rows.slice(0, maxRows).map(([q, [state]], k) => {
-      const y = ry0 + k * RH, done = state === "done";
-      add(ui.add.image(lx + 10, y, done ? "bk-checkbox_on" : "bk-checkbox_off"));
-      const t = add(ui.add.text(lx + 22, y, q.title, { fontFamily: PX, fontSize: "10px", color: done ? "#8a7356" : "#3b2416" }).setOrigin(0, .5));
-      const line = ui.add.graphics();
-      line.__noPaper = 1;
-      line.fillStyle(0x9a7a52, .45);
-      for (let x = lx; x < lx + lw; x += 4) line.fillRect(x, y + 10, 2, 1);
-      R.add(line);
-      const z = add(ui.add.zone(lx, y - 10, lw, 20).setOrigin(0).setInteractive({ useHandCursor: !0 }));
-      z.on("pointerdown", () => pick(k, 0, 1));
-      return { y, t };
-    });
+    const RH = 23, ry0 = y0 + 46, maxRows = Math.floor((H - 110) / RH);
+    const items = rows, lista = __qLista(ui, add, rows, { x: lx, y: ry0, w: lw, h: RH, max: maxRows }, S, k => pick(k, 0, 1));
+    lista.marca = () => { const y = lista.y(cur); sel.setVisible(y != null).setPosition(lx - 4, y ?? 0) };
+    const roda = (p, g, dx, dy) => R.scene && lista.rola(Math.sign(dy)); ui.input.on("wheel", roda); R.once("destroy", () => ui.input.off("wheel", roda));
     if (!rows.length)
       add(ui.add.text(lx + lw / 2, ry0 + 20, __L3("Nenhuma missão ainda.\nExplore e converse com quem encontrar.", "No quests yet.\nExplore and talk to whoever you meet.", "Sin misiones aún."), { fontFamily: SER, fontSize: "10px", color: "#6b4a2e", align: "center" }).setOrigin(.5, 0));
     add(ui.add.text(lx + 4, y0 + H - 46, __L3(`Ativas: ${nOn}    Concluídas: ${nDone}`, `Active: ${nOn}    Done: ${nDone}`, `Activas: ${nOn}    Hechas: ${nDone}`), { fontFamily: PX, fontSize: "9px", color: "#5a3a22" }));
@@ -712,15 +719,15 @@ function __bkClose(S, root, btn) {
       cur = k;
       const [q, [state, txt]] = rows[k], done = state === "done";
       user && !done && window.__qFocusSet?.(S, q.id);   // p216.175: a missão escolhida no diário vai para o painel do canto
-      sel.setVisible(!0).setPosition(lx - 4, items[k].y);
+      lista.ver(k); lista.marca();
       gv?.forEach(o => o.destroy());
-      gv = __qGiverDraw(ui, add, rx, y0 + 14, q, S);
-      tT.setText(q.title).setY(gv ? y0 + 80 : y0 + 20);
+      gv = __qGiverDraw(ui, add, rx, y0 + 14, q, S, rw);
+      tT.setText(__qTit(q)).setY(gv ? y0 + 80 : y0 + 20);
       tS.setText(done ? __L3("CONCLUÍDA", "COMPLETED", "COMPLETADA") : __L3("EM ANDAMENTO", "IN PROGRESS", "EN CURSO") + (window.__qFocusId?.(S) === q.id ? __L3("  ·  NO PAINEL", "  ·  TRACKED", "  ·  EN EL PANEL") : "")).setColor(done ? "#3d6b2a" : "#a32418");
       tS.setY(tT.y + tT.height + 4);
       dv.setY(tS.y + 18);
       box.setY(dv.y + 10);
-      tD.setText(txt).setY(box.y + 10);
+      tD.setText(__qTxt(txt)).setY(box.y + 10);
       box.setSize(rw, Math.max(60, tD.height + 22));
       seal.setVisible(done).setY(box.y + box.height + 16);
     };

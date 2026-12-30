@@ -2,6 +2,21 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.432",
+   "data": "30/12/2026",
+   "titulo": "Diário com quem pediu e o mapa, e rostos novos",
+   "linhas": [
+    "O Diário mostra quem pediu cada missão, com o rosto, e em que mapa ela acontece. Vale também para as missões já concluídas.",
+    "Com muitas missões, a lista do Diário agora rola. Antes, as últimas ficavam de fora.",
+    "Dez rostos novos nas conversas: Brokk, o menino perdido, a senhora da cabana, a bruxa, o mercador encapuzado, Hana, os moradores de Kagoshima, o Senhor Tengu e o Observador. Brokk e o menino mudam de expressão conforme a fala.",
+    "Corrigido: em O Último Portão, depois do quinto grupo de refugiados o Jarl Hrafn não aparecia e a missão não terminava. Quem ficou parado ali é só entrar de novo.",
+    "Os Corvos de Ferro batem com mais intervalo, e a investida do Jarl não sai mais do campo.",
+    "Em Dunmere, Draven carrega o balde e o saco nas mãos e luta com os punhos na taverna.",
+    "Duncan, Morag, Fergus e os arqueiros de Dunmere têm desenho próprio andando de frente e de costas.",
+    "As missões mais antigas ganharam título e texto em inglês no Diário."
+   ]
+  },
+  {
    "v": "p216.431",
    "data": "30/12/2026",
    "titulo": "O Último Portão: a missão do Draven",

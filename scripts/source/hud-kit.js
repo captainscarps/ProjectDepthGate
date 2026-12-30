@@ -257,7 +257,7 @@ window.__qFocusSet = (g, id) => { try { localStorage.setItem(__qFK(g), id) } cat
     if (!K.q) { K.C.setVisible(!1); return r }
     const [t1, t2] = K.q, key = t1 + "|" + t2;
     if (K.k !== key) {
-      K.k = key; K.t1.setText(`${__L3("MISSÃO", "QUEST", "MISIÓN")} · ${__L3(t1, __TR.en[t1] || t1, t1)}`); K.t2.setText(String(t2 || "").slice(0, 120));
+      K.k = key; K.t1.setText(`${__L3("MISSÃO", "QUEST", "MISIÓN")} · ${__L3(t1, __TR.en[t1] || t1, t1)}`); K.t2.setText(__qTxt(t2).slice(0, 120));
       K.t1.setScale(1); K.t1.width > 140 && K.t1.setScale(140 / K.t1.width);
       const w = 152, h = 12 + K.t2.height + 4; K.g.clear().fillStyle(0x1e0c0c, .85).fillRoundedRect(0, 0, w, h, 4).lineStyle(1, 0xb08446, 1).strokeRoundedRect(0, 0, w, h, 4);
       K.t1.setPosition(6, 3); K.t2.setPosition(6, 13); K.w = w;

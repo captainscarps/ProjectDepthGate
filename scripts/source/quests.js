@@ -391,7 +391,7 @@ function __qContract(S) {
       const sh = (k, f, w, h) => this.textures.exists(k) || L.spritesheet(k, D + f, { frameWidth: w, frameHeight: h });
       sh("menino", "menino.png", 64, 77); sh("paje", "paje.png", 47, 60);
       this.textures.exists("paje-logs") || L.spritesheet("paje-logs", D + "paje-logs.png", { frameWidth: 46, frameHeight: 19 });
-      for (const nm of ["menino", "paje", "elf-1", "elf-2", "elf-3", "peasant-1", "peasant-2", "peasant-3", "peasant-4"]) for (const ex of ["talk", "calm", "smile", "sadness", "aggression", "special"]) this.textures.exists(`${nm}-p-${ex}`) || L.image(`${nm}-p-${ex}`, `${D}${nm}-p-${ex}.png`);
+      for (const nm of ["menino", "paje"]) for (const ex of ["talk", "calm", "smile", "sadness", "aggression", "special"]) this.textures.exists(`${nm}-p-${ex}`) || L.image(`${nm}-p-${ex}`, `${D}${nm}-p-${ex}.png`);
       L.setPath(op);
     } catch (e) {}
     return r;

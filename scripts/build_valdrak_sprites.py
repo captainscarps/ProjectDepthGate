@@ -13,7 +13,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "pixel-art", "valdrak"); os.makedirs(OUT, exist_ok=True)
 king_dir, young_dir = sys.argv[1], sys.argv[2]
 SETS = {
-  "aelric-young": (os.path.join(young_dir, "Man_3"), ["Idle", "Idle_2", "Walk", "Run", "Attack_1", "Attack_2", "Run+Attack", "Jump", "Hurt", "Dead"]),
   "aelric-king": (os.path.join(king_dir, "King"), ["Idle", "Walk", "Attack", "Protection", "Special", "Dialogue"]),
   "elyndra-queen": (os.path.join(king_dir, "Queen"), ["Idle", "Walk", "Attack", "Protection", "Shield", "Charge", "Special", "Dialogue"]),
 }

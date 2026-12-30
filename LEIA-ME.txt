@@ -1,4 +1,13 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.431 · cache ded-web-v6.63.0-ultimo-portao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.432 · cache ded-web-v6.64.0-diario-rostos)
+
+P216.432 — DIÁRIO COM QUEM PEDIU E O MAPA, ROSTOS NOVOS E PENDÊNCIAS DE DUNMERE
+- Diário (tecla L e aba do inventário): rosto e nome de quem pediu + mapa da missão, também nas concluídas; a lista rola.
+  Missão nova: acrescentar em __QORIGEM (scripts/source/book-ui.js).
+- Rostos: scripts/gerar_rostos_npc.py → assets/pixel-art/npc/<nome>-p-<expressão>.png; scripts/source/rostos-npc.js liga pelo nome.
+- Draven em Dunmere: scripts/gerar_draven_dunmere.py + build_draven_dunmere.py → characters/warrior-dun.png (balde, saco e punhos).
+- Saíram do projeto o roteiro e a arte do príncipe Aelric (nunca usados no jogo). O Rei Aelric da campanha continua.
+- Saíram 42 retratos que o jogo carregava e não usava.
+- Corrigido: o relógio do vão parava depois do 5º grupo e o chefe não aparecia. Corvos de Ferro com golpes mais espaçados.
 
 P216.431 — O ÚLTIMO PORTÃO (MISSÃO DO DRAVEN)
 - Nova missão exclusiva do Guerreiro em Dunmere, Escócia, 1380: 5 atos, 7 áreas, 7 interiores, 6 atividades, cerco em 3 frentes,

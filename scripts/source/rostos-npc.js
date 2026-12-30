@@ -1,0 +1,10 @@
+/* ══ ROSTOS DOS NPCS (p216.432) ══
+   Todo NPC que conversa tem um retrato desenhado; nenhum usa mais o próprio boneco ampliado. Brokk, o menino, a senhora da cabana,
+   a bruxa, o mercador encapuzado, Hana, os moradores de Kagoshima, o Senhor Tengu e o Observador: scripts/gerar_rostos_npc.py.
+   Quem fala sem "who" ganha o rosto pelo nome; expressão que não existe cai na de conversa. */
+const __ROSTO = { E: { velha: ["talk", "smile", "aggression"], bruxa: ["talk", "aggression"], mercador: ["talk", "smile"], hana: ["talk", "smile"], moradora: ["talk"], morador: ["talk"], tengu: ["talk"], observador: ["talk"] },
+  F: { kagoshima: ["hana", "moradora", "morador", "tengu"], mata: ["observador"], cripta: ["velha", "bruxa"], bruxa: ["velha", "bruxa"], forest: ["velha", "bruxa"] },
+  N: { "A BRUXA": "bruxa", "THE WITCH": "bruxa", "MERCADOR ENCAPUZADO": "mercador", "HOODED MERCHANT": "mercador", HANA: "hana", MORADORA: "moradora", MORADOR: "morador", "SENHOR TENGU": "tengu", "LORD TENGU": "tengu", "O OBSERVADOR": "observador", "THE OBSERVER": "observador" } };
+{ const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const r = P0?.apply(this, arguments); try { const L = this.load, op = L.path, lv = this.sys.settings.data?.levelId || this.levelId; L.setPath(""); for (const n of ["mercador", ...(__ROSTO.F[lv] || [])]) for (const e of __ROSTO.E[n]) this.textures.exists(`${n}-p-${e}`) || L.image(`${n}-p-${e}`, `assets/pixel-art/npc/${n}-p-${e}.png`); L.setPath(op) } catch (e) { console.warn("[rostos]", e) } return r } }
+{ const D0 = __dlg; __dlg = function (S, list, done) { try { const T = S.textures; list = (list || []).map(e => { if (!e) return e; const n = String(e.name || "").toUpperCase().trim(), k = __ROSTO.N[n]; let w = e.who; if (k && (!w || w === "velha") && T.exists(k + "-p-talk")) w = k;
+    if (w && !/^hero|^(guardia|rei)$/.test(w) && !T.exists(`${w}-p-${e.expr || "talk"}`) && T.exists(w + "-p-talk")) return { ...e, who: w, expr: "talk" }; return w === e.who ? e : { ...e, who: w } }) } catch (e) {} return D0.call(this, S, list, done) } }
