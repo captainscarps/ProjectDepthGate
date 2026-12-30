@@ -89,6 +89,13 @@
     ORC_WARRIOR_AMA: ["Jungle Orc Warrior", "", "An orc warrior of the jungle, with a feather headdress, a shield of woven fibre and a carved war club. He defends his land tooth and nail."],
     HUNTER_HOUND_AMA: ["Jungle Hunting Hound", "", "A hunting dog of the jungle villages, painted black and wearing a collar of seeds and feathers. It smells the intruder from afar and does not let go."],
     BONE_GOLEM: ["Bone Golem", "", "A giant built from the bones of many dead, held together by necromancy. Slow and heavy, it crushes whoever is within reach."],
+    KAPPA: ["Corrupted Kappa", "", "A spirit of the Kagoshima canals. In peaceful times it traded fish for cucumbers with the children. The Tengu's wind boiled the water in the dish on its head, and its good manners went with it."],
+    KARASU: ["Karasu, the Crow Soldier", "", "A black-feathered soldier who serves Lord Tengu. He dives blade first and climbs away before you can answer. When one falls, the others cry his name all night long."],
+    SAQUEADOR: ["Raven Raider", "", "A clan of the isles, grandsons of those who once burned Aelric's village. They row by night and strike together, one axe covering the other. They traded courage for a promise nobody quite explained to them."],
+    PAREDE_ESCUDO: ["Shield Wall", "", "Walks slowly and never looks back. From the front, the round shield takes almost anything; from the side, he is just a tired man. Attack head-on and you are fighting the wood."],
+    ARQUEIRO_FOGO: ["Fire Archer", "", "Dips his arrowheads in tar and picks roofs, tents and people standing still, in that order. The ground keeps burning after he misses."],
+    FURIA_CORVO: ["Raven Fury", "", "The more he is hit, the faster he gets. The others make room when he starts to laugh. If you mean to bring him down, do it in one go."],
+    HRAFN: ["Jarl Hrafn", "The Iron Raven", "Jarl of the isles, father of three children who still breathe. He dislikes the voice that hired him, but he dislikes burying small ones even more. Those who break his shield learn he was carrying two axes from the start."],
     MECH_SKULL: ["Mechanical Skull", "", "A riveted iron skull with a furnace where the brain should be. The clockmakers of Industrial City built them to watch the streets at night; when the Golem awoke, they began to obey it. They hover on a jet of fire, shoot the furnace through the mouth and bite whoever gets close."],
     LAVA_GOLEM_ELITE: ["Lava Golem", "", "A heart of magma that rose from the depths of the Ash Volcano. It walks slowly, but every blow cracks the ground and scatters embers. Only the best-prepared adventurers should face it."],
     SATYR_SISTER_1: ["Kallisto, the Spear of Thorns", "Satyr Sister of Wild Fury", "The more impetuous of the satyr sisters. She leads fierce charges with a spear carved from living thorns and lunges with brutal force."],
@@ -102,7 +109,7 @@
     BOIUNA: ["Boiúna", "The Great River Serpent", "The Great Serpent of the river legends: black and green scales, yellow eyes that glow in the dark water. It sleeps on the riverbed and guards the waters of the jungle. When the river was poisoned, its fury brought the flood that drowned the Jungle Village. It strikes fast, slithers forward, raises waves and spits jets of water."],
     WILD_ENT: ["Forest Gorgon", "Lady of the Isles", "The gorgon who rules the Isles. Serpents instead of hair, and the patience of a predator."],
     CAIPORA: ["Caipora", "The Guardian the Eye Took", "Guardian of beasts and trees. She whistles to confuse those who hunt without respect and lets pass those who ask leave. She was the first to look back at the Eye that appeared in the Grandmother Tree, and for a long time nobody knew."],
-    RIVER_TENGU: ["Lord Tengu", "Guardian of the Isles", "A raven spirit that commands the winds of the mountain. He guarded Kagoshima for three hundred years and also appears to those who go too deep in Endless Mode."],
+    RIVER_TENGU: ["Lord Tengu", "Guardian of Kagoshima", "A raven spirit that commands the winds of the mountain. He guarded Kagoshima for three hundred years and also appears to those who go too deep in Endless Mode."],
     FOX_WITCH: ["Necromancer Queen", "Lady of the Dark Forest", "Mistress of the Dead Forest. She raises the shades of the dead to fight for her and never battles alone."],
     CERBERUS_ROT: ["Cerberus of Rot", "The Hound that Opens the Gates of the Dead", "The three-headed hound that guarded the door between the living and the dead, until it rotted along with it. Now it opens the graves of the Crypt Forest instead of watching them. It charges in a straight line, and the blow of its paws spreads poison on the ground."],
     WITCH_CRONE: ["Grave Witch", "The Crone of the Cabin", "The kindly old woman of the cabin, who sells a sweet fruit and insists you eat it right away. Every broken seal collects the price of that bite. When the lie is over, she drops her cane and fights with what she kept in the graves."],
@@ -134,6 +141,7 @@
     "Encontrado disfarçado em baús na Campanha (25%) e Modo Infinito (55%)": "Disguised as a chest in the Campaign (25%) and Endless Mode (55%)", "Profundezas do Modo Infinito": "Depths of Endless Mode",
     "Vulcão de Cinzas (Caldeira) & Andares Finais do Modo Infinito": "Ash Volcano (Caldera) & final floors of Endless Mode", "Invocada pela Rainha Necromante": "Summoned by the Necromancer Queen", "Invocado pela Rainha Necromante": "Summoned by the Necromancer Queen",
     "Invocado pelo Anhangá": "Summoned by Anhangá", "Castelo de Valdrak — o confronto final": "Valdrak Castle: the final confrontation", "Corvo do Mar — missão do Capitão Scarps": "Sea Raven: Captain Scarps's quest",
+    "Kagoshima — canais e cais": "Kagoshima: canals and quays", "Kagoshima — telhados e monte": "Kagoshima: rooftops and hill", "Kagoshima — Domínio do Tengu": "Kagoshima: the Tengu's Domain", "Dunmere — praia, muralha e pátio": "Dunmere: beach, wall and courtyard", "Dunmere — diante do Último Portão": "Dunmere: before the Last Gate", "O Lado Oculto da Floresta — Domínio da Caipora": "The Hidden Side of the Forest: the Caipora's Domain",
     "A Maré — fim do mapa dos rios": "The Tide: end of the river map", "Modo Infinito — Vulcão": "Endless Mode: Volcano", "Industrial City — Grande Fundição": "Industrial City: Great Foundry", "Mansão Abandonada — Laboratório do Franky": "Abandoned Mansion: Franky's Laboratory",
     "Missão O Cérbero da Podridão": "Quest: Cerberus of Rot", "Cabana da Bruxa — missão A Velha da Cabana": "Witch's Cabin: quest The Crone of the Cabin", "Cidadela Glacial, Lago Congelado — missão A Primeira Espada": "Glacial Citadel, Frozen Lake: quest The First Sword",
     "Coração da Floresta — missão A Lâmina Faminta": "Heart of the Forest: quest The Hungry Blade", "Andares do Modo Infinito (luta em dupla com Thalia)": "Endless Mode floors (fights alongside Thalia)", "Andares do Modo Infinito (luta em dupla com Kallisto)": "Endless Mode floors (fights alongside Kallisto)" };
@@ -154,6 +162,7 @@
     for (const e of out) {
       if (e.k === "WITCH_CRONE") e.d = { ...e.d, texture: "velha", anims: { idle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameRate: 6 } } };   // no livro, a senhora como ela aparece na porta da cabana
       if (e.k === "GASPAR_CORVO") e.d = { ...e.d, anims: { idle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameRate: 7 } } };
+      if (e.k === "RIVER_TENGU") e.d = { ...e.d, subtitle: "Guardião de Kagoshima" };
       e.where = (e.where || []).filter(Boolean);
       if (e.k === "REAPER" || /^DG_/.test(e.k)) { e.deep = null; e.where = ["Profundezas do Modo Infinito"] }
       if (!en) continue;

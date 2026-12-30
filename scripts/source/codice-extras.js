@@ -83,9 +83,90 @@
       l: ["Manda na casa, na horta e, quando preciso, no Ziel. Ninguém passa pela porta dela sem ouvir um conselho.", "She runs the house, the garden and, when needed, Ziel himself. No one passes her door without hearing some advice."] },
     { id: "dan", img: "assets/pixel-art/heroes-p/dan-p-calm.png", n: ["Dan", "Dan"], r: ["Engenheiro da Industrial City", "Engineer from Industrial City"],
       w: ["Coração da Floresta, em frente ao portal do Jardim Escondido", "Heart of the Forest, in front of the Hidden Garden portal"], q: ["O Engenheiro da Industrial City — recompensa: libera o herói Dan no Modo Infinito", "The Engineer of Industrial City — reward: unlocks the hero Dan in Endless Mode"],
-      l: ["Atravessou o portal para pedir ajuda e ficou esperando na frente dele. Conhece cada rua da cidade e luta ao lado de quem topar voltar.", "He crossed the portal to ask for help and stayed waiting in front of it. He knows every street of the city and fights beside whoever agrees to go back."] }
+      l: ["Atravessou o portal para pedir ajuda e ficou esperando na frente dele. Conhece cada rua da cidade e luta ao lado de quem topar voltar.", "He crossed the portal to ask for help and stayed waiting in front of it. He knows every street of the city and fights beside whoever agrees to go back."] },
+    { id: "guardia", g: "REFUGIO", img: "assets/pixel-art/story/guardia-p-calm.png", n: ["A Guardiã", "The Guardian"], r: ["A voz do Coração da Floresta", "The voice of the Heart of the Forest"],
+      w: ["Coração da Floresta", "Heart of the Forest"], q: ["Abre os portais e guarda o caminho de volta", "Opens the portals and keeps the way back"],
+      l: ["Recebe os heróis depois de cada selo e sente quando a ferida do mundo se acalma. Fala pouco de si, e menos ainda do que perdeu.", "She greets the heroes after every seal and feels when the world's wound settles. She says little about herself, and less about what she lost."] },
+    { id: "scarps", g: "REFUGIO", img: "assets/pixel-art/navio/scarps-p-talk.png", n: ["Capitão Scarps", "Captain Scarps"], r: ["Capitão do Corvo do Mar", "Captain of the Sea Raven"],
+      w: ["Doca do Refúgio", "The Refuge dock"], q: ["O Corvo do Mar: quem termina sem morrer leva o capitão para o Modo Infinito", "The Sea Raven: finish without dying to sign him on for Endless Mode"],
+      l: ["Perdeu o navio para o que subiu da fenda e ficou amarrado ao leme e ao orgulho. Pediu ajuda uma vez na vida, e foi esta.", "He lost his ship to what climbed out of the rift and stayed tied to the helm and to his pride. He has asked for help once in his life, and this was it."] },
+    { id: "mercador", g: "REFUGIO", img: "assets/pixel-art/npc/mercador-p-talk.png", n: ["Mercador Encapuzado", "Hooded Merchant"], r: ["Vendedor de uma lâmina só", "Seller of a single blade"],
+      w: ["Aparece nas masmorras, sem aviso", "Appears in the dungeons, unannounced"], q: ["A Lâmina Faminta", "The Hungry Blade"],
+      l: ["Vende por sessenta moedas uma espada que fica mais forte a cada morte. Não aceita devolução, e não explica por quê.", "For sixty coins he sells a sword that grows stronger with every death. No refunds, and he won't say why."] },
+    { id: "senhora", g: "REFUGIO", img: "assets/pixel-art/npc/velha-p-talk.png", n: ["A Senhora da Cabana", "The Lady of the Cabin"], r: ["Moradora da névoa", "She who lives in the mist"],
+      w: ["Cabana na Névoa, Floresta da Cripta", "Cabin in the Mist, Crypt Forest"], q: ["A Velha da Cabana", "The Old Woman of the Cabin"],
+      l: ["Faz tanto tempo que ninguém bate à porta dela que até a gentileza soa ensaiada. Oferece uma fruta a quem entra.", "It has been so long since anyone knocked that even her kindness sounds rehearsed. She offers fruit to whoever comes in."] },
+    { id: "kiku", g: "KAGOSHIMA", img: "assets/pixel-art/kagoshima/rosto-kiku-1.png", n: ["Kiku", "Kiku"], r: ["Dona da Estalagem da Garça", "Owner of the Heron Inn"],
+      w: ["Estalagem da Garça, Kagoshima", "Heron Inn, Kagoshima"], q: ["Laço dos Irmãos; por 20 de ouro, uma noite de descanso", "The Brothers' Bond; a night's rest for 20 gold"],
+      l: ["Um hóspede dela sumiu de um quarto trancado por dentro, com a cama ainda quente. Ela não mexeu em nada, à espera de quem soubesse olhar.", "One of her guests vanished from a room locked from the inside, the bed still warm. She touched nothing, waiting for someone who knew how to look."] },
+    { id: "genzo", g: "KAGOSHIMA", img: "assets/pixel-art/kagoshima/rosto-genzo-0.png", n: ["Genzo", "Genzo"], r: ["Comerciante do Empório", "Merchant of the Emporium"],
+      w: ["Empório do Genzo, Kagoshima", "Genzo's Emporium, Kagoshima"], q: ["Os Fardos do Genzo", "Genzo's Bundles"],
+      l: ["Tem de tudo, menos sorte. Quando o vento veio, os carregadores correram e os kappas acharam os tecidos bonitos.", "He has everything except luck. When the wind came the porters ran, and the kappas thought the cloth was pretty."] },
+    { id: "hana", g: "KAGOSHIMA", img: "assets/pixel-art/npc/hana-p-talk.png", n: ["Hana", "Hana"], r: ["Casa de Chá da Lua", "Moon Tea House"],
+      w: ["Casa de Chá, Kagoshima", "Tea house, Kagoshima"], q: ["Chá da Lua por 12 de ouro: recupera metade da vida", "Moon Tea for 12 gold: restores half your health"],
+      l: ["A água do chá dela vem da nascente do monte. Doze moedas, e o corpo esquece metade das pancadas.", "Her tea water comes from the spring on the hill. Twelve coins, and the body forgets half the blows."] },
+    { id: "jin", g: "KAGOSHIMA", img: "assets/pixel-art/kagoshima/rosto-jin-0.png", n: ["Jin", "Jin"], r: ["O guarda da ponte leste", "The guard of the east bridge"],
+      w: ["Ponte leste, Kagoshima", "East bridge, Kagoshima"], q: ["Raízes Escuras", "Dark Roots"],
+      l: ["Nove noites na ponte ouvindo gritos, sem mais homens para mandar. Continuou de pé, porque alguém tinha de estar ali.", "Nine nights on the bridge hearing screams, with no men left to send. He kept standing, because someone had to be there."] },
+    { id: "enku", g: "KAGOSHIMA", img: "assets/pixel-art/kagoshima/rosto-enku-0.png", n: ["Mestre Enku", "Master Enku"], r: ["Monge do Santuário do Monte", "Monk of the Hill Shrine"],
+      w: ["Santuário do Monte, Kagoshima", "Hill Shrine, Kagoshima"], q: ["Laço dos Irmãos: as três âncoras do vento", "The Brothers' Bond: the three wind anchors"],
+      l: ["Conhece o Senhor Tengu do tempo em que ele protegia a cidade. Acende uma lanterna por cada morto, e guarda uma para ele também.", "He knew Lord Tengu when the tengu still protected the city. He lights a lantern for each of the dead, and keeps one for him too."] },
+    { id: "taro", g: "KAGOSHIMA", img: "assets/pixel-art/kagoshima/rosto-taro-1.png", n: ["Taro", "Taro"], r: ["Pescador do cais do norte", "Fisherman of the north quay"],
+      w: ["Cais do norte, Kagoshima", "North quay, Kagoshima"], q: ["A Roda Parada", "The Stopped Wheel"],
+      l: ["Oito dias sem pescar, desde que a água escureceu. Diz que os kappas eram bichos educados antes de aprenderem a morder.", "Eight days without fishing, since the water turned dark. He says the kappas were well-mannered before they learned to bite."] },
+    { id: "ume", g: "KAGOSHIMA", img: "assets/pixel-art/kagoshima/rosto-ume-0.png", n: ["Dona Ume", "Granny Ume"], r: ["Curandeira de casa", "Home healer"],
+      w: ["Casa da Dona Ume, Kagoshima", "Granny Ume's house, Kagoshima"], q: ["Chá para a Dona Ume", "Tea for Granny Ume"],
+      l: ["As pernas não sobem mais o monte, mas a memória sobe. O cheiro de um ramo de jardim a leva de volta ao próprio casamento.", "Her legs no longer climb the hill, but her memory does. The scent of a garden branch takes her back to her own wedding."] },
+    { id: "sayo", g: "KAGOSHIMA", img: "assets/pixel-art/kagoshima/rosto-sayo-0.png", n: ["Sayo", "Sayo"], r: ["A menina da máscara de raposa", "The girl with the fox mask"],
+      w: ["Bairro das Lanternas, Kagoshima", "Lantern District, Kagoshima"], q: ["A Máscara da Sayo", "Sayo's Mask"],
+      l: ["Deixou a máscara do irmão no nicho do monte para a raposa cuidar dele. Quer a máscara de volta, e quer saber se a raposa está cuidando.", "She left her brother's mask in the hill niche so the fox would look after him. She wants the mask back, and wants to know if the fox is doing it."] },
+    { id: "ren", g: "KAGOSHIMA", img: "assets/pixel-art/kagoshima/rosto-ren-1.png", n: ["Ren", "Ren"], r: ["O viajante de onze anos", "The traveler of eleven years"],
+      w: ["Ponte do Bairro Antigo, Kagoshima", "Old District bridge, Kagoshima"], q: ["A Casa que Ninguém Aluga", "The House No One Rents"],
+      l: ["Anda de cidade em cidade e diz que a curiosidade é o único vício que tem. A casa vazia do Bairro Antigo sabe o nome dele.", "He drifts from town to town and calls curiosity his only vice. The empty house in the Old District knows his name."] },
+    { id: "ubira", g: "MATA", img: "assets/pixel-art/mata/rosto-ubira.png", n: ["Ubirajara", "Ubirajara"], r: ["Guerreiro e vigia da aldeia", "Warrior and watchman of the village"],
+      w: ["O Lado Oculto da Floresta", "The Hidden Side of the Forest"], q: ["As Pedras que Falam", "The Stones That Speak"],
+      l: ["Acordou de pé, sem saber há quanto tempo estava assim. Lembra do assobio e de um olho aberto dentro da cabeça, contando a gente.", "He woke up standing, not knowing for how long. He remembers the whistle, and an eye open inside his head, counting everyone."] },
+    { id: "jaci", g: "MATA", img: "assets/pixel-art/mata/rosto-jaci.png", n: ["Jaci", "Jaci"], r: ["Tecelã", "Weaver"],
+      w: ["Aldeia queimada, O Lado Oculto da Floresta", "Burned village, The Hidden Side of the Forest"], q: ["O que o Fogo Guardou", "What the Fire Kept"],
+      l: ["Teceu no pano o que o Observador mandou esquecer, e ficou até o teto cair para que alguém visse o desenho.", "She wove into cloth what the Observer ordered her to forget, and stayed until the roof fell so that someone would see the pattern."] },
+    { id: "potira", g: "MATA", img: "assets/pixel-art/mata/rosto-potira.png", n: ["Avó Potira", "Grandmother Potira"], r: ["A mais velha das três aldeias", "Eldest of the three villages"],
+      w: ["Oca da Avó, O Lado Oculto da Floresta", "Grandmother's hut, The Hidden Side of the Forest"], q: ["As Contas de Potira; Passos Pequenos", "Potira's Beads; Small Footsteps"],
+      l: ["Escondeu-se debaixo das esteiras quando o assobio passou. O ouvido ruim a salvou, e sobrou para ela lembrar quem era cada um.", "She hid under the mats when the whistle passed. Her bad hearing saved her, and it fell to her to remember who everyone was."] },
+    { id: "taina", g: "MATA", img: "assets/pixel-art/mata/rosto-taina.png", n: ["Tainá", "Tainá"], r: ["Neta da Potira", "Potira's granddaughter"],
+      w: ["O Lado Oculto da Floresta", "The Hidden Side of the Forest"], q: ["Passos Pequenos", "Small Footsteps"],
+      l: ["Tapou os ouvidos com barro e fugiu sozinha. Nunca obedeceu ninguém, e foi isso que a manteve acordada.", "She plugged her ears with clay and ran off alone. She never obeyed anyone, and that is what kept her awake."] },
+    { id: "caua", g: "MATA", img: "assets/pixel-art/mata/rosto-caua.png", n: ["Cauã", "Cauã"], r: ["Pescador do rio", "River fisherman"],
+      w: ["Beira do rio, O Lado Oculto da Floresta", "Riverbank, The Hidden Side of the Forest"], q: ["A Água que Adoeceu", "The Water That Fell Ill"],
+      l: ["Viu a Caipora chorar à noite, quando o olho piscava. Hoje devolve um peixe a cada pescaria, para agradecer.", "He saw the Caipora weep at night, whenever the eye blinked. Now he returns one fish from every catch, as thanks."] },
+    { id: "alasdair", g: "DUNMERE", img: "assets/pixel-art/dunmere/rosto-alasdair.png", n: ["Lorde Alasdair", "Lord Alasdair"], r: ["Avô do Draven, senhor de Dunmere", "Draven's grandfather, lord of Dunmere"],
+      w: ["Salão de Dunmere", "Hall of Dunmere"], q: ["O Último Portão — recompensa: Broche do Último Portão", "The Last Gate — reward: Brooch of the Last Gate"],
+      l: ["Mantém o portão trancado e sabe quantos morreram do lado de fora: conta todas as noites e risca o número no braço da cadeira.", "He keeps the gate locked and knows how many died outside it: he counts them every night and scratches the number into the arm of his chair."] },
+    { id: "maud", g: "DUNMERE", img: "assets/pixel-art/dunmere/rosto-maud.png", n: ["Capitã Maud", "Captain Maud"], r: ["Comandante da guarda", "Commander of the guard"],
+      w: ["Pátio e muralha de Dunmere", "Courtyard and wall of Dunmere"], q: ["Treina a milícia e comanda o cerco", "Trains the militia and leads the siege"],
+      l: ["Cumpre ordens e nunca disse que gosta delas. Fez soldados de pastores e padeiros em três dias.", "She follows orders and never said she likes them. In three days she made soldiers out of shepherds and bakers."] },
+    { id: "ishbel", g: "DUNMERE", img: "assets/pixel-art/dunmere/rosto-ishbel.png", n: ["Ishbel", "Ishbel"], r: ["Voz dos refugiados", "Voice of the refugees"],
+      w: ["Campo dos Refugiados, Dunmere", "Refugee Camp, Dunmere"], q: ["A Luz do Ewan", "Ewan's Light"],
+      l: ["Quatro noites diante de um portão fechado, com o marido dormindo um sono que não é sono. Foi a primeira a cobrar do brasão o que ele devia.", "Four nights before a closed gate, her husband in a sleep that is not sleep. She was the first to ask the crest for what it owed."] },
+    { id: "ewan", g: "DUNMERE", img: "assets/pixel-art/dunmere/rosto-ewan.png", n: ["Ewan", "Ewan"], r: ["Filho da Ishbel", "Ishbel's son"],
+      w: ["Campo dos Refugiados e farol, Dunmere", "Refugee Camp and lighthouse, Dunmere"], q: ["A Luz do Ewan", "Ewan's Light"],
+      l: ["Subiu sozinho ao farol da falésia porque achou que alguém precisava ver a luz de longe. Pergunta se há muitas camas na torre.", "He climbed to the cliff lighthouse on his own because he thought someone might need to see a light from afar. He asks if the tower has many beds."] },
+    { id: "duncan", g: "DUNMERE", img: "assets/pixel-art/dunmere/rosto-duncan.png", n: ["Duncan", "Duncan"], r: ["Ferreiro de Dunmere", "Blacksmith of Dunmere"],
+      w: ["Forja de Dunmere", "Forge of Dunmere"], q: ["A Espada do Duncan; a balista", "Duncan's Sword; the ballista"],
+      l: ["Diz que ferro frio não mente. Preferia fazer enxadas, e quando a guerra acaba volta a fazê-las.", "He says cold iron does not lie. He would rather make hoes, and when the war is over he goes back to it."] },
+    { id: "morag", g: "DUNMERE", img: "assets/pixel-art/dunmere/rosto-morag.png", n: ["Morag", "Morag"], r: ["A sineira", "The bell ringer"],
+      w: ["Muralha oeste de Dunmere", "West wall of Dunmere"], q: ["O Sino Mudo", "The Silent Bell"],
+      l: ["Ficou sem badalo e sem serviço. Com o sino de volta, a cidade sabe de que lado vem cada ataque.", "She was left with no clapper and no work. With the bell back, the town knows which side each attack is coming from."] },
+    { id: "fergus", g: "DUNMERE", img: "assets/pixel-art/dunmere/rosto-fergus.png", n: ["Fergus", "Fergus"], r: ["Dono da Taverna do Corno Partido", "Owner of the Broken Horn Tavern"],
+      w: ["Taverna do Corno Partido, Dunmere", "Broken Horn Tavern, Dunmere"], q: ["Ovelhas na Névoa; O Punho do Fergus", "Sheep in the Mist; Fergus's Fist"],
+      l: ["Na casa dele as espadas ficam guardadas e as brigas são no tapete. Quem aguenta três rodadas ganha um amigo no pátio.", "In his house swords are put away and fights happen on the rug. Whoever lasts three rounds gains a friend in the courtyard."] },
+    { id: "eirik", g: "DUNMERE", img: "assets/pixel-art/dunmere/rosto-eirik.png", n: ["Eirik", "Eirik"], r: ["O corvo que mudou de lado", "The raven who turned"],
+      w: ["Acampamento da praia e pátio de Dunmere", "Beach camp and courtyard of Dunmere"], q: ["O Corvo que Mudou de Lado", "The Raven Who Turned"],
+      l: ["Um rapaz dos Corvos de Ferro que perdeu a irmã e a vontade de atacar. Carrega um amuleto de osso que ela talhou.", "A boy of the Iron Ravens who lost his sister and his will to raid. He carries a bone amulet she carved."] },
   ];
-  const NSP = Math.ceil(NPC.length / 2);
+  /* cada região começa numa página da esquerda; o lugar vago vira página de respiro */
+  const GRP = { REFUGIO: ["MORADORES & ALIADOS", "RESIDENTS & ALLIES"], KAGOSHIMA: ["GENTE DE KAGOSHIMA", "PEOPLE OF KAGOSHIMA"], MATA: ["GENTE DA MATA", "PEOPLE OF THE JUNGLE"], DUNMERE: ["GENTE DE DUNMERE", "PEOPLE OF DUNMERE"] }, GI = {};
+  { const A = NPC.splice(0); for (const g of Object.keys(GRP)) { NPC.length % 2 && NPC.push(null); GI[g] = NPC.length / 2; NPC.push(...A.filter(o => (o.g || "REFUGIO") === g)) } }
+  const NSP = Math.ceil(NPC.length / 2), grupo = i => (NPC[i] || NPC[i - 1])?.g || "REFUGIO";
   const TABCOL = 0x6a4a8a;
 
   const P = __CodexScene.prototype;
@@ -144,7 +225,7 @@
       this.__exLoad ||= {};
       if (!this.__exLoad[id]) {
         this.__exLoad[id] = 1;
-        this.load.image(key, NPC.find(q => q.id === id)?.img || `assets/pixel-art/npc/${id}-p-calm.png`);
+        this.load.image(key, NPC.find(q => q?.id === id)?.img || `assets/pixel-art/npc/${id}-p-calm.png`);
         this.load.once("complete", () => { if (this.sys?.isActive?.() && this.spread >= this.EXTRAS_START) this.render() });
         this.load.start();
       }
@@ -184,10 +265,9 @@
     const cx = this.cx, LX = cx - 276, RX = cx + 20, PW = 256;
     this.T(this.L, LX + PW / 2, 319, `— ${2 * s + 1} —`, 8, __BK_FAINT, { ox: .5 });
     this.T(this.R, RX + PW / 2, 319, `— ${2 * s + 2} —`, 8, __BK_FAINT, { ox: .5 });
-    const run = (c, x, str) => this.T(c, x + PW / 2, 20, str.toUpperCase(), 6.5, __BK_FAINT, { ox: .5, st: "bold" });
-    run(this.L, LX, __L3x("MORADORES & ALIADOS", "RESIDENTS & ALLIES"));
-    run(this.R, RX, __L3x("CRÔNICAS DO REFÚGIO", "CHRONICLES OF THE REFUGE"));
-    const i = (s - this.EXTRAS_START) * 2;
+    const run = (c, x, str) => this.T(c, x + PW / 2, 27, str.toUpperCase(), 6.5, __BK_FAINT, { ox: .5, st: "bold" });
+    const i = (s - this.EXTRAS_START) * 2, gr = grupo(i);
+    run(this.L, LX, T3(GRP[gr])); run(this.R, RX, gr === "REFUGIO" ? __L3x("CRÔNICAS DO REFÚGIO", "CHRONICLES OF THE REFUGE") : T3(GRP[gr]));
     this.__exNpcPage(this.L, LX, PW, NPC[i]);
     this.__exNpcPage(this.R, RX, PW, NPC[i + 1]);
     this.prevB.setVisible(true);
@@ -222,18 +302,16 @@
     }
     const RXe = RX, y0e = 276;
     const hd = this.add.text(RXe + PW / 2, y0e, __L3x("❖ SEÇÃO IV: EXTRAS (NPCs) ❖", "❖ SECTION IV: EXTRAS (NPCs) ❖"), { fontFamily: "Georgia, serif", fontSize: "10px", fontStyle: "bold", color: "#3a2050" }).setOrigin(.5, 0);
-    const t = this.add.text(RXe + 12, y0e + 16, `• ${__L3x("Moradores & aliados do Refúgio", "Residents & allies of the Refuge")}`, { fontFamily: "Georgia, serif", fontSize: "8.5px", fontStyle: "bold", color: "#3a2050" }).setInteractive({ useHandCursor: true });
-    const pg = this.add.text(RXe + PW - 10, y0e + 16, `Pág ${2 * this.EXTRAS_START + 1}`, { fontFamily: "Georgia, serif", fontSize: "8px", color: "#7a5a90" }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
-    const act = () => this.go(this.EXTRAS_START);
-    t.on("pointerdown", act); pg.on("pointerdown", act);
-    t.on("pointerover", () => t.setColor("#a03520")); t.on("pointerout", () => t.setColor("#3a2050"));
-    this.indexEntries.push({ x: RXe + 8, y: y0e + 15, w: PW - 16, h: 17, spread: this.EXTRAS_START });
-    this.R.add([hd, t, pg]);
+    this.R.add(hd); [["REFUGIO", "Refúgio", "Refuge"], ["KAGOSHIMA", "Kagoshima", "Kagoshima"], ["MATA", "Lado Oculto da Floresta", "Hidden Side of the Forest"], ["DUNMERE", "Dunmere", "Dunmere"]].forEach(([g, pt, en], k) => {
+      const X = RXe + 12 + (k % 2) * 118, Y = y0e + 15 + (k >> 1) * 13, sp = this.EXTRAS_START + GI[g], t = this.add.text(X, Y, `• ${__L3x(pt, en)}`, { fontFamily: "Georgia, serif", fontSize: "8px", fontStyle: "bold", color: "#3a2050" }).setInteractive({ useHandCursor: true });
+      t.on("pointerdown", () => this.go(sp)); t.on("pointerover", () => t.setColor("#a03520")); t.on("pointerout", () => t.setColor("#3a2050"));
+      this.indexEntries.push({ x: X - 4, y: Y - 1, w: 116, h: 13, spread: sp }); this.R.add(t) });
     return r;
   };
 
   /* ── 3. Bestiário: chefes que faltavam ── */
   Object.assign(__BK_LORE, {
+    RIVER_TENGU: "Espírito-corvo que manda nos ventos do monte. Guardou Kagoshima por trezentos anos, até o vento dos portais falsos entrar nele. Também aparece para quem desce fundo demais no Modo Infinito.",
     FRANKY: "Um cientista que não soube parar. Franky costurou a si mesmo e aos servos com o que a mansão lhe deu, e agora arrasta o casaco rasgado pelo laboratório. Golpeia de perto, derruba o chão com um pisão e, quando se fere, fica ainda mais furioso.",
     CTHULHU: "O sonho que espera no abismo. Quando a maré subiu, ele subiu junto. Seus tentáculos varrem a arena inteira e o olhar dele faz o chão tremer; ninguém que o viu acordar voltou o mesmo.",
     IRON_GOLEM: "O Senhor da Fenda: um colosso de ferro e engrenagens que tomou para si as fornalhas da Industrial City. Esmaga com os punhos e levanta ondas de chão rachado.",
@@ -243,5 +321,6 @@
     FRANKY: "Mansão — Laboratório do Franky", CTHULHU: "A Maré — fim do mapa dos rios",
     IRON_GOLEM: "Industrial City — Grande Fundição; também no Modo Infinito", MAGMA_TITAN: "Modo Infinito — Vulcão"
   });
+  Object.assign(__BK_EXTRA_WHERE, { KAPPA: "Kagoshima — canais e cais", KARASU: "Kagoshima — telhados e monte", RIVER_TENGU: "Kagoshima — Domínio do Tengu", SAQUEADOR: "Dunmere — praia, muralha e pátio", PAREDE_ESCUDO: "Dunmere — praia, muralha e pátio", ARQUEIRO_FOGO: "Dunmere — praia, muralha e pátio", FURIA_CORVO: "Dunmere — praia, muralha e pátio", HRAFN: "Dunmere — diante do Último Portão" });
   ["FRANKY", "CTHULHU", "IRON_GOLEM", "MAGMA_TITAN"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));
 }

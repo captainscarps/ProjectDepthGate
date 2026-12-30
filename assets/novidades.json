@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.433",
+   "data": "30/12/2026",
+   "titulo": "Códice e bestiário atualizados",
+   "linhas": [
+    "O Códice ganhou 26 páginas de personagens: a gente de Dunmere, de Kagoshima e da Floresta Oculta, além da Guardiã, do Capitão Scarps, do mercador encapuzado e da senhora da cabana.",
+    "O índice do Códice leva direto à página de cada região.",
+    "O Bestiário agora diz onde encontrar os Corvos de Ferro, o Jarl Hrafn, o Kappa, o Karasu e o Senhor Tengu.",
+    "As fichas dessas criaturas têm nome e texto em inglês."
+   ]
+  },
+  {
    "v": "p216.432",
    "data": "30/12/2026",
    "titulo": "Diário com quem pediu e o mapa, e rostos novos",

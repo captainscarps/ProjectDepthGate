@@ -1,4 +1,8 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.432 · cache ded-web-v6.64.0-diario-rostos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.433 · cache ded-web-v6.65.0-codice)
+
+P216.433 — CÓDICE E BESTIÁRIO ATUALIZADOS
+- Códice, aba Extras: personagens de Dunmere, Kagoshima e Floresta Oculta, por região, com atalho no índice. NPC novo: lista NPC em
+  scripts/source/codice-extras.js (g = região). Bestiário: onde encontrar + inglês dos inimigos de Kagoshima e de Dunmere.
 
 P216.432 — DIÁRIO COM QUEM PEDIU E O MAPA, ROSTOS NOVOS E PENDÊNCIAS DE DUNMERE
 - Diário (tecla L e aba do inventário): rosto e nome de quem pediu + mapa da missão, também nas concluídas; a lista rola.
