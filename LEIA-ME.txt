@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.435 · cache ded-web-v6.67.0-dunmere-sombras)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.436 · cache ded-web-v6.68.0-dunmere-profundidade)
+
+P216.436 — DUNMERE COM PROFUNDIDADE
+
+- Escadas da muralha e da falésia refeitas (laje de base, 14 degraus com piso e espelho, mureta com pilar, patamar ligado ao adarve); colisão acompanha a mureta.
+- Ordem de profundidade por nível: parapeitos de trás como objeto; parapeitos laterais e muretas trocam de camada conforme o herói esteja em cima ou no chão.
+- Casas com corpo contínuo, portal avançado, sombra de beiral e soleira; terreno com sulcos, trilhas, lama, palha e cinza; adereços por área (PixelLab); luz nos interiores.
 
 P216.435 — DUNMERE REFEITA E SOMBRAS NO LUGAR
 

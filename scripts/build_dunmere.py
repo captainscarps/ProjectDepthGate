@@ -104,6 +104,33 @@ r_ = ~PRAIA & (D0 > -1.3) & ~AGP & (YY < 47.4 * G); r_ = org(r_, 6, .3) & ~AGP; 
 w_ = tx("agua").astype(np.float32); fun = np.clip(D0 / 5, 0, 1)[..., None]; q = np.round((1.18 - .5 * fun) * 14) / 14; raso = np.array((70, 108, 118)); W3 = np.clip(w_ * q + (raso - w_ * .4) * np.clip(1 - D0 / 1.5, 0, 1)[..., None] * .35, 0, 255).astype(np.uint8); M[AGP] = W3[AGP]; pisoM(4, AGP)
 for a, b, k in ((-.02, .1, 1), (.42, .5, .55), (.86, .92, .3)): e = (D0 > a) & (D0 < b) & (N3 > .3) & (YY < HC * G); M[e] = (M[e] * (1 - k * .8) + np.array((206, 220, 220)) * k * .8).astype(np.uint8)
 AGV = AGP.copy()
+# ── marcas de uso (p216.436): o chão conta quem passa por ali ──
+def pinta(m, cor, k): z = M[m].astype(np.float32); M[m] = np.clip(z * (1 - k) + np.array(cor) * k, 0, 255).astype(np.uint8)
+def rodeiras(P, sep=.42, sem=0):                                                # sulcos de carroça: dois riscos fundos com a beira levantada, falhando aqui e ali
+    P = np.array(P, float); d = np.gradient(P, axis=0) if len(P) > 1 else P; d /= np.maximum(1e-6, np.hypot(*d.T))[:, None]; nn = np.stack([-d[:, 1], d[:, 0]], 1)
+    for l in (-1, 1):
+        L = [tuple(np.int32(np.round(q * G))) for q in P + nn * sep * l]; a, b = np.zeros((PH, PW), np.uint8), np.zeros((PH, PW), np.uint8); cv2.polylines(a, [np.array(L)], False, 1, 5); cv2.polylines(b, [np.array(L) + (3, 2)], False, 1, 2); f = (N2 + N3 * .5 > .52) & ~AGP; pinta((a > 0) & f, (62, 48, 40), .5); pinta((b > 0) & (a == 0) & f, (138, 114, 90), .45)
+def suave(P):                                                                   # Catmull-Rom com pontos a cada ~meio bloco
+    P = [P[0], *P, P[-1]]; o = []
+    for i in range(1, len(P) - 2):
+        a, b, c__, d = (np.array(P[i + k], float) for k in (-1, 0, 1, 2)); n = max(4, int(np.hypot(*(c__ - b)) * 2)); o += [.5 * (2 * b + (c__ - a) * t + (2 * a - 5 * b + 4 * c__ - d) * t * t + (3 * b - a - 3 * c__ + d) * t ** 3) for t in np.linspace(0, 1, n, endpoint=False)]
+    return o + [np.array(P[-2], float)]
+def pisado(P, larg=.8):                                                         # caminho a pé: o mato rareia até virar terra, sem beira marcada
+    m = cv2.blur(linhaP(suave(P), larg).astype(np.float32), (35, 35)); t = m * 1.5 + (N2 - .5) * .7 + (N3 - .5) * .5; v = ~AGP; M[(t > .74) & v] = tx("terra")[(t > .74) & v]; pinta((t > .5) & (t <= .74) & v, (96, 86, 60), .42)
+def lama(x, y, rx, ry, agua=1):                                                 # terra encharcada, com um pouco de água parada no meio
+    d = ((XX / G - x) / rx) ** 2 + ((YY / G - y) / ry) ** 2 + (N2 - .5) * .9 + (N3 - .5) * .35; y0, y1, x0, x1 = int((y - ry * 2) * G), int((y + ry * 2) * G), int((x - rx * 2) * G), int((x + rx * 2) * G); s_ = np.s_[max(0, y0):y1, max(0, x0):x1]; z = M[s_].astype(np.float32); q = d[s_]; z[q < 1] = z[q < 1] * .45 + np.array((66, 52, 42)) * .55; z[(q < 1.08) & (q >= 1)] *= .86
+    if agua: a = q < .3; z[a] = np.array((74, 84, 88)) * (.94 + .12 * N3[s_][a][:, None]); z[(q < .36) & ~a] *= .72; b = a & (np.roll(q, 3, 0) >= .3); z[b] = (52, 56, 60); c_ = a & (np.roll(q, -3, 0) >= .3); z[c_] = (128, 140, 142)
+    M[s_] = np.clip(z, 0, 255).astype(np.uint8)
+def espalha(m, n, cores, sem, comp=3, alto=1):                                  # palha, folha, cinza, cascalho dentro de uma máscara
+    q = np.random.RandomState(sem); yy, xx = np.nonzero(m); i = q.randint(0, max(1, len(yy)), n)
+    for y, x in zip(yy[i], xx[i]):
+        c_ = np.array(cores[q.randint(len(cores))]) * q.uniform(.88, 1.1); w = q.randint(1, comp + 1); M[y:y + alto, x:x + w] = np.clip(c_, 0, 255); M[min(PH - 1, y + alto), x:x + w] = (M[min(PH - 1, y + alto), x:x + w] * .66).astype(np.uint8)
+def roda(x, y, rx, ry): return (((XX / G - x) / rx) ** 2 + ((YY / G - y) / ry) ** 2 + (N2 - .5) * .7) < 1
+rodeiras(suave([(9.5, 88), (12, 82), (18, 78.6), (25, 74), (31, 69.4), (36, 64), (38, 58), (38, 49)])); rodeiras(suave([(18, 78.6), (28, 82), (40, 84), (50, 85)]), .34); rodeiras(suave([(63, 31.5), (69, 30), (71, 26), (74, 20), (77, 15)]), .34)
+for P_ in ([(38, 55), (33, 55.4), (28.6, 56.6), (24, 57)], [(38.6, 57), (44, 56.6), (49, 56.4), (54, 57.4)], [(31.4, 54), (31.6, 57.6), (30, 60)], [(46.8, 54.6), (48, 57.4), (50, 60)], [(12, 82), (17, 84.6), (22, 87)], [(9.6, 72), (9.6, 69)], [(51, 85), (53.6, 83.2)], [(33.6, 66.4), (38, 69.6), (44, 70)], [(20, 56), (12, 57.6), (7.4, 58.6)], [(71, 33), (75, 36.4), (79, 42)], [(81, 21), (83.6, 26.4)]): pisado(P_)
+lama(27, 58.4, 1.6, .8); lama(44, 58.6, 1.7, .8); lama(38.6, 61.6, 1.5, .7); lama(15.4, 79.8, 1.4, .6); lama(33, 33.4, 1.5, .55, 0); lama(24.6, 39.6, 2.6, .9); lama(28.8, 80.8, 1.2, .5)
+espalha(roda(22.4, 38.6, 5.6, 1.6), 900, [(170, 144, 82), (150, 124, 68), (188, 164, 100)], 61, 5); espalha(roda(54.4, 28.4, 3.6, 1), 700, [(48, 46, 50), (70, 68, 72), (36, 34, 38)], 62, 2); espalha(roda(26.8, 86.4, 2.4, 1), 400, [(176, 150, 84), (156, 130, 70)], 63, 5); espalha(roda(51.6, 85.2, 3, 1.2), 420, [(170, 134, 92), (144, 110, 74)], 64, 4)
+espalha(cv2.dilate(linhaP(suave([(9.5, 88), (12, 82), (18, 78.6), (25, 74), (31, 69.4), (36, 64), (38, 58), (38, 49)]), 2.9).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & ~linhaP(suave([(9.5, 88), (12, 82), (18, 78.6), (25, 74), (31, 69.4), (36, 64), (38, 58), (38, 49)]), 1.9), 1500, [(126, 122, 118), (106, 102, 100), (142, 136, 128)], 65, 4, 2)
 SOL = []
 def solido(x, y, w, h): SOL.append([round(x * G), round(y * G), round(w * G), round(h * G)])
 # ── penhascos ──
@@ -118,15 +145,12 @@ def penhasco(x0, x1, y, alt=2, esc=()):                                         
             solido(X, y - .02, a - X, alt); piso(7, X, y, a - X, alt)
         if b > a: escadaP(a, b, y, alt)
         X = b
-def escadaP(a, b, y, alt):                                                      # degraus de pedra que descem para o sul
-    x0, x1, y0, n = round(a * G), round(b * G), round(y * G) - 4, round((alt * G + 14) / 9)
-    for i in range(n): yy = y0 + i * 9; k = 1 - i * .018; M[yy:yy + 6, x0:x1] = np.clip(np.array((150, 148, 146)) * k * (.92 + .14 * N3[yy:yy + 6, x0:x1, None]), 0, 255).astype(np.uint8); M[yy, x0:x1] = np.array((186, 184, 180)) * k; M[yy + 6:yy + 9, x0:x1] = np.array((74, 74, 82)) * k
-    for x in (x0 - 8, x1 - 4): M[y0 - 4:y0 + n * 9, x:x + 12] = (122, 120, 122); M[y0 - 4:y0 + n * 9, x:x + 2] = (170, 168, 166); M[y0 - 4:y0 + n * 9, x + 10:x + 12] = (56, 56, 64); SOL.append([x, y0 + 2, 12, n * 9 - 4])
-    piso(1, a, y, b - a, alt)
+def escadaP(a, b, y, alt): FALESC.append((a, b, y, alt))                        # desenhada depois, com as peças da muralha
+FALESC = []
 penhasco(61.8, 87.3, 46.4, 2.2, [(71, 73)])
 # ── muralhas (p216.435) ── seção única: parapeito de trás, piso de lajes, parapeito da frente e face de tijolo de 3 m. O parapeito da FRENTE é objeto (entra
 # na ordem de profundidade): quem anda junto dele fica com as pernas atrás das ameias, em vez de pisar em cima delas. O bloqueio acompanha só o que se vê.
-B1 = np.array(S2[1].convert("RGB")); B1A = np.array(S2[1])[..., 3]; FROSO = np.array((.93, .95, .97)); AMEIAS, IMG_MUR, ESCS = [], {}, []; ESC_ = np.array((46, 42, 56)); LV = 2.83   # LV: largura da muralha norte-sul, em células
+B1 = np.array(S2[1].convert("RGB")); B1A = np.array(S2[1])[..., 3]; FROSO = np.array((.93, .95, .97)); AMEIAS, TRAS, LATER, ALTO, ESCS = [], [], [], [], []; ESC_ = np.array((46, 42, 56)); LV = 2.83   # LV: largura da muralha norte-sul, em células
 def tijoloM(h, w): f = B1[131:206, 264:506]; return (np.tile(f, (h // 75 + 1, w // 242 + 1, 1))[:h, :w] * FROSO).astype(np.uint8)
 def dente(img, x, y, w, alto, prof, al=None):                                   # uma ameia vista de cima e de frente: tampo claro (prof) + frente (alto)
     img[y:y + prof, x:x + w] = (184, 180, 180); img[y + 1:y + 3, x + 1:x + w - 1] = (212, 208, 204); img[y + prof - 2:y + prof, x + 1:x + w - 1] = (160, 156, 160); img[y + prof:y + prof + alto, x:x + w] = (138, 134, 140); img[y + prof:y + prof + alto, x + w - 4:x + w] = (116, 112, 120); img[y + prof + alto // 2, x:x + w] = (112, 108, 116); img[y + prof:y + prof + 1, x:x + w] = (104, 100, 110)
@@ -143,7 +167,8 @@ def muroH(x0, x1, yb, frente=True, tras=True):
     M[T - 6:F, X0:X1] = tx("laje")[T - 6:F, X0:X1]; M[T:T + 9, X0:X1] = (M[T:T + 9, X0:X1] * .62).astype(np.uint8); M[T + 9:T + 13, X0:X1] = (M[T + 9:T + 13, X0:X1] * .82).astype(np.uint8)
     f = tijoloM(150, w).astype(np.float32); mg = N2[F:Y1, X0:X1] + N1[F:Y1, X0:X1] * .5; f *= (1.06 - .2 * np.linspace(0, 1, 150) ** 1.5)[:, None, None]; f[:46] *= np.linspace(.62, 1, 46)[:, None, None]; mm = (np.arange(150)[:, None] > 104 + 46 * (1 - mg)) & (N3[F:Y1, X0:X1] > .42); f[mm] = f[mm] * .66 + np.array((66, 80, 50)) * .34; M[F:Y1, X0:X1] = np.clip(f, 0, 255); M[Y1 - 16:Y1 - 14, X0:X1] = (96, 92, 102); M[Y1 - 14:Y1, X0:X1] = np.clip(M[Y1 - 14:Y1, X0:X1] * 1.08, 0, 255).astype(np.uint8); M[Y1 - 1, X0:X1] = ESC_
     if tras:                                                                    # parapeito de trás, visto pelo lado do piso
-        o, al = parapeitoF(w); q = M[T - 38:T + 6, X0:X1]; q[al > 0] = (o * FROSO)[al > 0]; SOL.append([X0, T - 14, w, 16])
+        SOL.append([X0, T - 14, w, 16]); k = 0
+        while k < w: d = min(460, w - k) if w - k > 520 else w - k; TRAS.append((X0 + k, T + 6, d)); k += d
     k = 0
     while k < w and frente: d = min(460, w - k) if w - k > 520 else w - k; AMEIAS.append((X0 + k, F + 20, d)); k += d
     SOL.append([X0, F + 2, w, 150 - 2]); piso(6, x0, yb - 4.8, x1 - x0, 4.8)
@@ -153,6 +178,7 @@ def muroV(x, y0, y1, vao=None):                                                 
     X, L = round(x * G), round(LV * G)
     for a, b, ponta in ([(y0, y1, 0)] if vao is None else [(y0, vao[0], 1), (vao[1], y1, 2)]):
         A, B = round(a * G), round(b * G); sombraMuro(X + L, A, B + (150 if ponta == 1 else 0)); M[A:B, X:X + L] = tx("laje")[A:B, X:X + L]; M[A:B, X + 26:X + 34] = (M[A:B, X + 26:X + 34] * .66).astype(np.uint8)
+        LATER.extend([(X, A, B), (X + L - 26, A, B)]); ALTO.append([X, A - 20, L, B - A + 60])
         for bx in (X, X + L - 26):
             M[A:B, bx:bx + 26] = (142, 138, 143); M[A:B, bx + 2:bx + 5] = (172, 168, 170); M[A:B, bx + 21:bx + 24] = (112, 108, 116); M[A:B, bx] = M[A:B, bx + 25] = ESC_; n = max(1, round((B - A) / 46)); p_ = (B - A) / n
             for i in range(n): dente(M, bx, A + round(i * p_) + 3, 26, 12, 20)
@@ -160,7 +186,7 @@ def muroV(x, y0, y1, vao=None):                                                 
         piso(6, x, a, 3, b - a)
         if ponta == 1:                                                          # ponta do trecho norte: parapeito e a face até o chão da passagem
             o, al = parapeitoF(L); f = tijoloM(150, L).astype(np.float32) * (1.04 - .22 * np.linspace(0, 1, 150))[:, None, None]; f[:, :3] *= .5; f[:, -5:] *= .66; f[:30] *= .8; M[B:B + 150, X:X + L] = f.astype(np.uint8); q = M[B - 40:B + 4, X:X + L]; q[al > 0] = (o * FROSO)[al > 0]; M[B + 149, X:X + L] = ESC_; SOL.append([X, B - 24, L, 172]); piso(6, x, b, 3, 3)
-        if ponta == 2: o, al = parapeitoF(L); q = M[A - 38:A + 6, X:X + L]; q[al > 0] = (o * FROSO)[al > 0]; SOL.append([X, A - 14, L, 18])
+        if ponta == 2: TRAS.append((X, A + 6, L)); SOL.append([X, A - 14, L, 18])
 def abre(x, y, w, h, piso_=True):                                               # tira o parapeito onde os trechos se encontram e recorta o vão dos sólidos
     global SOL; X0, Y0, X1, Y1 = round(x * G), round(y * G), round((x + w) * G), round((y + h) * G); N = []
     if piso_: M[Y0:Y1, X0:X1] = tx("laje")[Y0:Y1, X0:X1]
@@ -172,11 +198,26 @@ def abre(x, y, w, h, piso_=True):                                               
         if a < X0: N.append([a, t, X0 - a, u - t])
         if a + w_1 > X1: N.append([X1, t, a + w_1 - X1, u - t])
     SOL = N
-def escadaL(x0, x1, y, dir_):                                                  # escada lateral encostada na muralha: sobe para dir_ (1 leste, -1 oeste), com corrimão de pedra do lado de fora
-    X0, X1, Y0 = round(x0 * G), round(x1 * G), round(y * G); n = (X1 - X0) // 12
+def degraus(X0, X1, Y0, n, tom, seed=0, base=True):                             # lance que sobe para o norte: cada degrau tem piso (claro, 6 px), quina e espelho de blocos (10 px); o primeiro é uma laje mais larga e o último encosta no patamar
+    q = np.random.RandomState(seed + 5); t = np.array(tom, np.float32); w = X1 - X0
     for i in range(n):
-        xx = X0 + i * 12; k = (i if dir_ > 0 else n - 1 - i) / n; M[Y0:Y0 + 62, xx:xx + 12] = np.clip(np.array((134, 131, 134)) * (.84 + .34 * k) * (.94 + .1 * N3[Y0:Y0 + 62, xx:xx + 12, None]), 0, 255).astype(np.uint8); M[Y0:Y0 + 62, xx + (0 if dir_ > 0 else 11)] = (70, 66, 78); M[Y0:Y0 + 62, xx + (1 if dir_ > 0 else 10)] = (202, 197, 193); hf = round(6 + 74 * k); f = tijoloM(hf + 1, 260)[:, (i * 12) % 240:(i * 12) % 240 + 12]; M[Y0 + 70:Y0 + 70 + hf, xx:xx + 12] = (f[:hf] * .92).astype(np.uint8); M[Y0 + 70 + hf - 1, xx:xx + 12] = ESC_; M[Y0 + 60:Y0 + 70, xx:xx + 12] = (168, 164, 166); M[Y0 + 60, xx:xx + 12] = M[Y0 + 69, xx:xx + 12] = ESC_; M[Y0 + 70 + hf:Y0 + 78 + hf, xx:xx + 12] = (M[Y0 + 70 + hf:Y0 + 78 + hf, xx:xx + 12] * .66).astype(np.uint8); SOL.append([xx, Y0 + 60, 12, hf + 6])
-    ESCS.append((X0, Y0 - 12, X1, Y0 + 160)); M[Y0 - 10:Y0, X0:X1] = (168, 164, 166); M[Y0 - 10, X0:X1] = M[Y0 - 1, X0:X1] = ESC_; SOL.append([X0, Y0 - 10, X1 - X0, 8]); piso(1, x0, y, x1 - x0, 1.3)
+        y = Y0 + i * 16; k = 1.12 - .30 * i / n; g = (.95 + .1 * N3[y:y + 6, X0:X1, None]); M[y:y + 6, X0:X1] = np.clip(t * 1.18 * k * g, 0, 255); M[y, X0:X1] = np.clip(t * .66 * k, 0, 255); M[y + 5, X0:X1] = np.clip(t * 1.42 * k, 0, 255); M[y + 6:y + 16, X0:X1] = np.clip(t * .74 * k * (.95 + .1 * N3[y + 6:y + 16, X0:X1, None]), 0, 255); M[y + 6:y + 8, X0:X1] = np.clip(t * .5 * k, 0, 255); M[y + 15, X0:X1] = np.clip(t * .42 * k, 0, 255)
+        x = X0 + q.randint(8, 26)
+        while x < X1 - 5: M[y + 7:y + 15, x] = np.clip(t * .46 * k, 0, 255); M[y + 7:y + 15, x + 1] = np.clip(t * .92 * k, 0, 255); x += q.randint(17, 32)
+        for _ in range(2): c0 = X0 + q.randint(6, w - 12); c1 = c0 + q.randint(4, 11); M[y + 4:y + 6, c0:c1] = np.clip(t * .82 * k, 0, 255)                  # quinas gastas pelo uso
+        m0 = X0 + w // 2 - 13; M[y + 1:y + 5, m0:m0 + 26] = np.clip(M[y + 1:y + 5, m0:m0 + 26] * 1.05, 0, 255)
+        if q.rand() < .4: xx = (X0 + q.randint(0, 7)) if q.rand() < .5 else X1 - q.randint(8, 14); M[y + 8:y + 14, xx:xx + 7] = (M[y + 8:y + 14, xx:xx + 7] * .6 + np.array((66, 82, 50)) * .4).astype(np.uint8)
+    if base: y = Y0 + n * 16; M[y:y + 7, X0 - 5:X1 + 5] = np.clip(t * 1.04 * (.94 + .1 * N3[y:y + 7, X0 - 5:X1 + 5, None]), 0, 255); M[y + 7:y + 12, X0 - 5:X1 + 5] = np.clip(t * .56, 0, 255); M[y:y + 12, [X0 - 5, X1 + 4]] = ESC_; M[y + 11, X0 - 5:X1 + 5] = ESC_; M[y + 12:y + 17, X0 - 3:X1 + 9] = (M[y + 12:y + 17, X0 - 3:X1 + 9] * .62).astype(np.uint8)
+def guarda(X, Y0, Y1, lado=1, tom=(150, 146, 150)):                             # mureta lateral da escada, 16 px: tampo, quina de luz e a face que desce; pilar no começo e no fim
+    t = np.array(tom, np.float32); M[Y0:Y1, X:X + 16] = np.clip(t * (.96 + .08 * N3[Y0:Y1, X:X + 16, None]), 0, 255); M[Y0:Y1, X + 1:X + 4] = np.clip(t * 1.24, 0, 255); M[Y0:Y1, X + 12:X + 15] = np.clip(t * .74, 0, 255); M[Y0:Y1, X] = M[Y0:Y1, X + 15] = ESC_
+    for y in range(Y0 + 22, Y1 - 10, 26): M[y, X + 1:X + 15] = np.clip(t * .62, 0, 255); M[y + 1, X + 1:X + 15] = np.clip(t * 1.12, 0, 255)
+    for y in (Y1 - 26,): al = 22; M[y - 8:y + 14, X - 3:X + 19] = np.clip(t * 1.16, 0, 255); M[y - 7:y - 4, X - 2:X + 18] = np.clip(t * 1.36, 0, 255); M[y + 14:y + 14 + al, X - 3:X + 19] = np.clip(t * .78, 0, 255); M[y + 14:y + 17, X - 3:X + 19] = np.clip(t * .5, 0, 255); [M.__setitem__(z, ESC_) for z in (np.s_[y - 8, X - 3:X + 19], np.s_[y + 13, X - 3:X + 19], np.s_[y + 13 + al, X - 3:X + 19], np.s_[y - 8:y + 14 + al, X - 3], np.s_[y - 8:y + 14 + al, X + 18])]; M[y + 14 + al:y + 19 + al, X:X + 25] = (M[y + 14 + al:y + 19 + al, X:X + 25] * .6).astype(np.uint8)
+def escadaN(x0, x1, ytopo, fora):                                              # escada da muralha: patamar no nível do adarve + lance de 14 degraus encostado na face de dentro; fora = +1 (mureta a leste) ou -1 (a oeste)
+    X0, X1, T = round(x0 * G), round(x1 * G), round(ytopo * G); P = 62; n = 14; B = T + P + n * 16; a, b = (X0, X1 - 16) if fora > 0 else (X0 + 16, X1); gx = b if fora > 0 else a - 16
+    if fora > 0:                                                               # sombra do corpo da escada no chão: larga no alto, some no pé
+        for y in range(T + 20, B + 6): L = round(44 * min(1, (B + 6 - y) / (n * 16.))); M[y, X1:X1 + L] = (M[y, X1:X1 + L] * .64).astype(np.uint8)
+    M[T:T + P, X0:X1] = tx("laje")[T:T + P, X0:X1]; M[T:T + 7, X0:X1] = (M[T:T + 7, X0:X1] * .66).astype(np.uint8); M[T + P - 3:T + P, a:b] = (196, 192, 190); degraus(a, b, T + P, n, (146, 142, 145), int(x0)); guarda(gx, T, B + 12, fora)
+    TRAS.append((X0, T + 6, X1 - X0)); LATER.append((gx, T, B - 40)); ALTO.append([X0 - 4, T - 20, X1 - X0 + 8, P + n * 16 - 20]); SOL.append([X0, T - 14, X1 - X0, 16]); SOL.append([gx - 3, T, 22, B + 14 - T]); piso(1, x0, ytopo, x1 - x0, (B - T) / G); ESCS.append((X0, T - 40, X1, B + 14))
 XO, XL = 12.2, 61.8                                                               # muralhas oeste e leste (a leste cresce para fora)
 muroH(XO, 33.8, 17.4); muroH(42.2, XL + LV, 17.4); muroV(XO, 12.8, 43.4); muroV(XL, 12.8, 43.4, (27.3, 32.7)); muroH(XO, 33, 48); muroH(43, XL + LV, 48)
 VS, VN = 48 - 230 / 48, 17.4 - 230 / 48                                         # linha de cima do adarve sul e do norte
@@ -186,9 +227,11 @@ def fechaO(X, y0, y1, lado):                                                    
     A, B = round(y0 * G), round(y1 * G); n = max(1, round((B - A) / 46)); p_ = (B - A) / n; M[A:B, X:X + 26] = (142, 138, 143); M[A:B, X + 2:X + 5] = (172, 168, 170); M[A:B, X + 21:X + 24] = (112, 108, 116); M[A:B, X] = M[A:B, X + 25] = ESC_; [dente(M, X, A + round(i * p_) + 3, 26, 12, 20) for i in range(n)]; SOL.append([X, A, 26, B - A])
 for y in (VN, VS): fechaO(round(XO * G), y - .75, y + 1.68, 0); fechaO(round((XL + LV) * G) - 26, y - .75, y + 1.68, 1)
 sombraMuro(round((XL + LV) * G), round(VS * G), 48 * G)
-escadaL(XO + LV, XO + LV + 3.3, 37.2, -1); abre(XO + LV - .56, 37.2, .6, 1.25); escadaL(XL - 3.3, XL, 37.2, 1); abre(XL - .04, 37.2, .6, 1.25)
+escadaN(XO + LV, XO + LV + 2, 35.4, 1); abre(XO + LV - .56, 35.45, .6, 1.2); escadaN(XL - 2, XL, 35.4, -1); abre(XL - .04, 35.45, .6, 1.2)
+for a_, b_, y_e, al_ in FALESC:                                               # lance talhado na rocha, entre a trilha do farol e a praia
+    X0, X1, Y0 = round(a_ * G), round(b_ * G), round(y_e * G) - 14; n = math.ceil((al_ * G + 26) / 16); degraus(X0, X1, Y0, n, (124, 122, 124), 31); guarda(X0 - 14, Y0 - 8, Y0 + n * 16 + 10, 1, (112, 112, 118)); guarda(X1 - 2, Y0 - 8, Y0 + n * 16 + 10, 1, (112, 112, 118)); SOL.extend([[X0 - 16, Y0 - 6, 18, n * 16 + 16], [X1 - 2, Y0 - 6, 18, n * 16 + 16]]); piso(1, a_, y_e, b_ - a_, al_); ESCS.append((X0 - 20, Y0 - 20, X1 + 20, Y0 + n * 16 + 20))
 def _parF(): 
-    for i, (x, y, w) in enumerate(AMEIAS): o, al = parapeitoF(w); IMG[f"parF{w}"] = Image.fromarray(np.dstack([(o * FROSO).astype(np.uint8), al]))
+    for x, y, w in AMEIAS + TRAS: o, al = parapeitoF(w); IMG[f"parF{w}"] = Image.fromarray(np.dstack([(o * FROSO).astype(np.uint8), al]))
 # ── peças ──
 IMG = {}; PX = {}; _parF()
 def limpa(im): a = np.array(im); a[a[..., 3] < 118] = 0; a[a[..., 3] > 0, 3] = 255; return Image.fromarray(a)
@@ -261,11 +304,15 @@ for n in ("sam0", "sam1", "sam2", "moi0", "moi1", "moi2"): IMG.setdefault(n, IMG
 for n in ("vigiaA", "vigiaB", "vigiaC"): a = np.array(IMG[n]); a[(a[..., :3].min(2) > 196) & (a[..., 3] > 0), :3] = (58, 42, 38); IMG[n] = Image.fromarray(a)
 def recolore(im, cor, k=.8): a = np.array(im).astype(np.float32); l = a[..., :3].mean(2, keepdims=True); a[..., :3] = a[..., :3] * (1 - k) + l / 140 * np.array(cor) * k; return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 IMG["tendaV"] = recolore(IMG["tendaE"], (92, 74, 62), .7); IMG["tendaV3"] = recolore(IMG["tendaG"], (74, 66, 66), .7); IMG["tendaV4"] = recolore(IMG["tendaE"], (78, 48, 44), .75).transpose(Image.FLIP_LEFT_RIGHT); IMG["tendaV2"] = recolore(IMG["tendaG"], (104, 82, 62), .6).transpose(Image.FLIP_LEFT_RIGHT); IMG["tendaX"] = recolore(IMG["tendaA"], (150, 138, 112), .55); IMG["tendaY"] = recolore(IMG["tendaB"], (128, 118, 100), .5); IMG["tendaZ"] = recolore(IMG["tendaG"], (120, 104, 84), .5)
+def novo(n, k=1.): i = limpa(Image.open(f"{ART}/novo/{n}-0.png").convert("RGBA")); a = np.array(i); r_ = a[..., :3].astype(int); h = a.shape[0]; ys = np.nonzero(a[..., 3].any(1))[0]; a[(r_[..., 1] > r_[..., 2] + 26) & (r_[..., 1] > r_[..., 0] - 8) & (np.arange(h)[:, None] > ys[-1] - 26)] = 0; i = limpa(Image.fromarray(a)); i = i.crop(i.getbbox()); return i if k == 1 else limpa(i.resize((round(i.width * k), round(i.height * k)), Image.LANCZOS))
+for n, k in (("varal", 1), ("secador", .86), ("mantelete", .86), ("cruz", .8), ("antepassado", .9), ("tapecaria", .62)): IMG[n] = frio(novo(n, k), .84, .9)
+for n in ("antepassado", "cruz"): i = np.array(IMG[n]).astype(np.float32); l = i[..., :3].mean(2, keepdims=True); i[..., :3] = np.clip((l * 1.05 + 34) * np.array((.98, 1, 1.02)) * (l > 14) + i[..., :3] * (l <= 14), 0, 214); IMG[n] = Image.fromarray(i.astype(np.uint8))      # estátua de pedra gasta, não de ferro
 _cb = limpa(Image.open(f"{ART}/novo/casebre.png").convert("RGBA")); _cb = _cb.crop(_cb.getbbox())                  # casa de pedra das Terras Altas (PixelLab), porta na altura de gente
 def _capim(a): q = np.array(a); r_ = q[..., :3].astype(int); q[(r_[..., 1] > r_[..., 0] + 6) & (r_[..., 1] > r_[..., 2] + 14) & (np.arange(q.shape[0])[:, None] > q.shape[0] * .8)] = 0; i = limpa(Image.fromarray(q)); i = i.crop(i.getbbox()); q = np.array(i); h, w = q.shape[:2]; q[h - 5:] = 0; h -= 5; q = q[:h]; x_ = np.nonzero(q[h - 34, :, 3])[0]; [q.__setitem__((y, slice(x_[0], x_[-1] + 1)), np.where(q[y, x_[0]:x_[-1] + 1, 3:] > 0, q[y, x_[0]:x_[-1] + 1], q[y - 26, x_[0] + 3 + np.arange(x_[-1] + 1 - x_[0]) % 54])) for y in range(h - 24, h)]; q[h - 24:, :x_[0]] = 0; q[h - 24:, x_[-1] + 1:] = 0; q[h - 1, x_[0]:x_[-1] + 1, :3] = (40, 36, 48); return Image.fromarray(q)
 def _palha(a, cor):                                                             # só o telhado muda de cor: palha nova, palha velha, urze
     q = np.array(a).astype(np.float32); y1 = int(q.shape[0] * .62); t = q[:y1]; m = (t[..., 3] > 0) & (np.abs(t[..., 2] - t[..., 0]) < 22) & (t[..., :3].max(2) < 104); l = t[..., :3].mean(2, keepdims=True); t[m, :3] = (l / 74 * np.array(cor))[m]; return Image.fromarray(np.clip(q, 0, 255).astype(np.uint8))
 _cb = _capim(_cb); IMG["choupA"] = frio(_palha(_cb, (124, 106, 70)), .86, .92); IMG["choupB"] = frio(_palha(_cb, (112, 92, 62)), .86, .92).transpose(Image.FLIP_LEFT_RIGHT); IMG["choupC"] = frio(_palha(_cb, (92, 86, 66)), .86, .92); IMG["abrigo2"] = frio(_palha(_cb, (100, 80, 58)), .8, .84)
+for n in ("choupA", "choupB", "choupC", "abrigo2"): i = np.array(IMG[n]).astype(np.float32); h = i.shape[0]; y0 = round(h * .645); i[y0:y0 + 5, :, :3] *= .56; i[y0 + 5:y0 + 11, :, :3] *= .78; i[:y0, :, :3] *= np.linspace(1.14, .88, y0)[:, None, None]; IMG[n] = Image.fromarray(np.clip(i, 0, 255).astype(np.uint8))
 for n, x in (("bancaA", 0), ("bancaB", 1), ("bancaC", 2)): q = limpa(g2(1, x, 12, 1, 1)); q = q.crop(q.getbbox()); a = np.array(q); r = a[..., :3].astype(int); a[(r.max(2) - r.min(2) < 34) & (r.min(2) > 104) & (np.arange(a.shape[0])[:, None] > a.shape[0] * .68)] = 0; q = limpa(Image.fromarray(a)); q = q.crop(q.getbbox()); IMG[n] = limpa(q.resize((round(q.width * .74), round(q.height * .74)), Image.LANCZOS))   # bancas na altura de gente
 # construções montadas com as folhas de 2048 px
 def cola(w, h, L): o = Image.new("RGBA", (w, h)); [o.alpha_composite(limpa(i) if i.mode == "RGBA" else i.convert("RGBA"), (x, y)) for i, x, y in L]; return o
@@ -305,14 +352,34 @@ def chaoterra(im): a = np.array(im); r = a[..., :3].astype(int); m = (r.mean(2) 
 def semvao(im, x=128): a = np.array(im); v = [i for i in range(x - 12, x + 12) if (a[60:240, i, 3] > 0).mean() < .5]; a = np.delete(a, v, 1); k = v[0] if v else x; [a.__setitem__((slice(None), i), np.where((a[:, i, 3:] == 0) | (a[:, i, :3].sum(1, keepdims=True) < 170), a[:, k - 5 + (i - k) % 3 - 3], a[:, i])) for i in range(k - 4, k + 5)]; return Image.fromarray(a)
 casaL = semvao(casaL); gaA, gaB = chaoterra(semvao(gaA)), chaoterra(semvao(gaB))
 def soCinza(im): a = np.array(im.convert("RGBA")); r = a[..., :3].astype(int); a[r.max(2) - r.min(2) > 26] = 0; return Image.fromarray(a)
+def volume(im, eave, porta=None):                                               # telhado inclinado (claro em cima), sombra do beiral na fachada, pé da parede encardido e musgo
+    a = np.array(im).astype(np.float32); h, w = a.shape[:2]; q = np.random.RandomState(w + h); n = cv2.resize(q.rand(h // 7 + 3, w // 7 + 3).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); yy = np.arange(h)[:, None]; e = np.broadcast_to(np.asarray(eave).reshape(1, -1), (1, w))
+    k = np.where(yy < e, 1.16 - .34 * yy / np.maximum(1, e), np.where(yy < e + 5, .54, np.where(yy < e + 11, .72, np.where(yy < e + 15, .88, 1.)))); k = np.where(yy > h - 12, k * (.98 - .02 * (yy - h + 12)), k); a[..., :3] *= k[..., None]; mu = (yy < e - 3) & (n > .74) & (q.rand(h, w) > .25); a[mu, :3] = a[mu, :3] * .62 + np.array((70, 84, 48)) * .38; mu = (yy > h - 26) & (n > .7) & (q.rand(h, w) > .4) & (a[..., :3].max(2) > 70); a[mu, :3] = a[mu, :3] * .72 + np.array((66, 78, 50)) * .28; return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+def emenda(im, eave, x=None):                                                   # a junção no meio da parede vira uma coluna de madeira de verdade, e a do telhado uma tábua inteira
+    a = np.array(im); x = x or a.shape[1] // 2; h = a.shape[0]; a[eave:h, x - 7:x + 6] = a[eave:h, POSTE:POSTE + 13]; a[:eave, x - 6:x + 6] = a[:eave, x - 36:x - 24]; return Image.fromarray(a)
+def monta(alas, frentes, proj=12):                                              # corpo contínuo + portais que avançam: o portal fica NA FRENTE da parede (base mais baixa) e projeta sombra nela
+    o, X, bb = junto(alas); H_ = o.height + proj; W_ = o.width; c_ = Image.new("RGBA", (W_, H_)); c_.alpha_composite(o, (0, 0)); a = np.array(c_); P_ = []
+    for im, cx in frentes:
+        i = im.crop(im.getbbox()); x = round(cx - i.width / 2); y = H_ - i.height; m = np.array(i)[..., 3] > 0
+        for d, k in ((13, .8), (7, .72)):                                      # sombra do portal na parede, à direita e embaixo do beiral dele
+            z = a[max(0, y + 4):H_, max(0, x + d):min(W_, x + d + i.width)]; mm = m[max(0, -y - 4):][:z.shape[0], max(0, -x - d):][:, :z.shape[1]]; z[..., :3][mm] = (z[..., :3][mm] * k).astype(np.uint8)
+        c_ = Image.fromarray(a); c_.alpha_composite(i, (max(0, x), y)) if x >= 0 else None; a = np.array(c_); P_.append(round(cx))
+    return Image.fromarray(a), P_
 def chamine(o, x, y): ch_ = corta(c("v1", 10, 0, 2, 1)).crop((0, 0, 0, 0)) if 0 else V7[1].crop((543, 3, 559, 23)).resize((32, 40), Image.NEAREST); o.alpha_composite(limpa(soCinza(ch_)), (x, y))
-o, X, bb = junto([casaL, gabM, casaL]); chamine(o, 60, 0); IMG["taverna"] = frio(o, .82, .92); PX["taverna"] = X[1] + bb[1].width // 2
-o, X, bb = junto([gaA, gabA]); fr = limpa(S2[1].crop((1920, 1152, 2048, 1280))); fr = fr.crop(fr.getbbox()); o.alpha_composite(fr, (20, o.height - fr.height - 14)); bg = limpa(semsombra(S2[1].crop((1792, 1152, 1920, 1280)))); bg = bg.crop(bg.getbbox()); chamine(o, 30, 0); IMG["forja"] = frio(o, .82, .92); PX["forja"] = X[1] + bb[1].width // 2
-o, X, bb = junto([gaB, gaA, ]); IMG["estabulo"] = frio(o, .8, .92)
-o, X, bb = junto([casaN, gabA]); IMG["casaA"] = frio(o, .8, .92); PX["casaA"] = X[1] + bb[1].width // 2
-o, X, bb = junto([gabM, casaN]); IMG["casaB"] = frio(o, .8, .92); PX["casaB"] = bb[0].width // 2
-o, X, bb = junto([casaL, gabA]); IMG["casaC"] = frio(o, .8, .92); PX["casaC"] = X[1] + bb[1].width // 2
-IMG["galpao"] = frio(gaA.crop(gaA.getbbox()), .8, .92)
+_cl = casaL.crop(casaL.getbbox()); _cn = casaN.crop(casaN.getbbox()); BEIR = 117; POSTE = 65; _cl = emenda(_cl, BEIR); _ce = volume(_cl, BEIR); _cnv = volume(_cn, 83); _cm = _ce.crop((0, 0, 128, _ce.height))
+def gab(im): i = im.crop(im.getbbox()); return volume(i, 0) if 0 else i
+def palheiro(im):                                                               # chão do telheiro: terra com palha e escuro no fundo, no lugar do cinza liso
+    a = np.array(im); i = a[..., :3].astype(int); m = (np.abs(i - np.array((72, 70, 60))).sum(2) < 44) & (i[..., 0] - i[..., 2] > 5) & (np.abs(i[..., 0] - i[..., 1]) < 7) & (a[..., 3] > 0) & (np.arange(a.shape[0])[:, None] > a.shape[0] * .62); m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+    if m.any(): ys = np.nonzero(m)[0]; y0, y1 = ys.min(), ys.max(); q = np.random.RandomState(5); g = np.linspace(.5, 1.02, y1 - y0 + 1); b_ = tx("terra")[300:300 + a.shape[0], 300:300 + a.shape[1]].astype(np.float32); yy, xx = np.nonzero(m); pl = q.rand(len(yy)) > .86; cc = b_[yy, xx]; cc[pl] = np.array((160, 134, 76)) * q.uniform(.7, 1.05, pl.sum())[:, None]; a[yy, xx, :3] = np.clip(cc * g[yy - y0][:, None], 0, 255)
+    return Image.fromarray(a)
+o, PP = monta([_ce, _cm, _ce], [(gab(gabM), _ce.width + _cm.width // 2 - 2)]); chamine(o, 60, 0); IMG["taverna"] = frio(o, .82, .92); PX["taverna"] = PP[0]
+_ga = gaA.crop(gaA.getbbox()); _gb = gaB.crop(gaB.getbbox()); BG = 118; _ga, _gb = palheiro(volume(_ga, BG)), palheiro(volume(_gb, BG))
+o, PP = monta([_ga, _cm], [(gab(gabA), _ga.width + _cm.width // 2 - 2)]); fr = limpa(S2[1].crop((1920, 1152, 2048, 1280))); fr = fr.crop(fr.getbbox()); o.alpha_composite(fr, (20, o.height - fr.height - 26)); chamine(o, 30, 0); IMG["forja"] = frio(o, .82, .92); PX["forja"] = PP[0]
+o, X, bb = junto([_gb, _ga]); IMG["estabulo"] = frio(o, .8, .92)
+o, PP = monta([_cnv, _cnv], [(gab(gabA), _cnv.width * 1.5 - 4)]); IMG["casaA"] = frio(o, .8, .92); PX["casaA"] = PP[0]
+o, PP = monta([_cnv, _cnv], [(gab(gabM), _cnv.width * .5 + 2)]); IMG["casaB"] = frio(o, .8, .92); PX["casaB"] = PP[0]
+o, PP = monta([_ce, _cm], [(gab(gabA), _ce.width + _cm.width * .5 - 4)]); IMG["casaC"] = frio(o, .8, .92); PX["casaC"] = PP[0]
+IMG["galpao"] = frio(_ga, .8, .92)
 def queima(im, seed=3):                                                        # versão destruída: buracos, fuligem e vigas à mostra
     a = np.array(im).astype(np.float32); h, w = a.shape[:2]; r = np.random.RandomState(seed); n1 = cv2.resize(r.rand(h // 16 + 2, w // 16 + 2).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); n2 = cv2.resize(r.rand(h // 5 + 2, w // 5 + 2).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR); a[..., :3] *= (.42 + .4 * n1)[..., None] * np.array((1, .94, .92)); bu = ((n1 * .8 + n2 * .3) < .36) & (np.arange(h)[:, None] < h * .5); b = (cv2.dilate(bu.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~bu; a[bu & (a[..., 3] > 0), :3] = (22, 18, 22); a[b & (a[..., 3] > 0), :3] = (66, 44, 36); ys = np.arange(h)[:, None]; topo = ys < 40 + 60 * (n1 + n2 * .4 - .6); a[topo] = 0; return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 IMG["estabuloQ"] = queima(IMG["estabulo"])

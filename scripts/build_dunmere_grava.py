@@ -16,6 +16,14 @@ for _ in range(26000):
 for _ in range(1300):                                                          # conchas, pedrinhas e algas na areia
     x, y = r.randint(64 * G, 85 * G), r.randint(49 * G, 93 * G)
     if AR[y, x] and not AGP[y, x + 3]: c_ = ((206, 196, 178), (118, 112, 108), (76, 88, 62))[r.randint(3)]; M[y:y + 2, x:x + 3] = c_; M[y + 2, x:x + 3] = (M[y + 2, x:x + 3] * .7).astype(np.uint8)
+# luz nos interiores (p216.436): canto escuro, poça quente em volta de cada fogo e faixa fria embaixo das janelas, em degraus
+for id_, (nm_, x, y, w, h, am) in SALAS.items():
+    X, Y, X1, Y1 = x * G, y * G + 96, (x + w) * G, (y + h) * G; yy, xx = np.mgrid[Y:Y1, X:X1].astype(np.float32); bd = np.minimum(np.minimum(xx - X, X1 - xx), np.minimum((yy - Y) * 1.6, (Y1 - yy) * 1.4)); k = .80 + .20 * np.clip(bd / 70, 0, 1); qn = np.zeros_like(k)
+    for lx, ly, lr, lc, *_ in LUZ:
+        if X - 20 < lx < X1 + 20 and Y - 110 < ly < Y1 + 20: d = np.hypot(xx - lx, (yy - ly - 26) * 1.35) / (lr * 1.05); qn = np.maximum(qn, np.clip(1 - d, 0, 1))
+    qn = np.round((qn + (N3[Y:Y1, X:X1] - .5) * .05) * 7) / 7; fr = np.zeros_like(k)
+    for jx in JAN.get(id_, ()): u = np.abs(xx - (jx * G + (yy - Y) * .34)) < 13 + (yy - Y) * .05; fr[u & (yy - Y < 150)] = 1; fr[u & (yy - Y >= 150) & (yy - Y < 185)] = .5; fr[(np.abs(xx - (jx * G + (yy - Y) * .34)) < 2)] = 0
+    z = M[Y:Y1, X:X1].astype(np.float32) * (np.round(k * 14) / 14)[..., None]; z *= 1 + qn[..., None] * np.array((.34, .2, .04)); z = z * (1 + fr[..., None] * np.array((.12, .17, .24))); M[Y:Y1, X:X1] = np.clip(z, 0, 255).astype(np.uint8)
 Q = 8; qw, qh = PW // Q, PH // Q; liv = ~AGP; liv[HC * G:] = False
 for x0, y0, x1, y1 in LIVRE: liv[y0:y1, x0:x1] = True
 bl = (~liv).reshape(qh, Q, qw, Q).mean((1, 3)) > .5
@@ -90,6 +98,6 @@ for n in FR:
 for i, (im, fr) in enumerate(PGS): im = im.crop((0, 0, S_, im.getbbox()[3] + 1)); im.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{OUT}/up-p{i}.png", optimize=True) if 0 else im.save(f"{OUT}/up-p{i}.png", optimize=True); json.dump({"frames": fr, "meta": {"image": f"up-p{i}.png", "size": {"w": im.width, "h": im.height}, "scale": "1"}}, open(f"{OUT}/up-p{i}.json", "w"), separators=(",", ":"))
 px_ = lambda L: [[round(x * G), round(y * G)] for x, y in L]
 D = {"G": G, "world": {"cols": PW // 32, "rows": PH // 32}, "hc": HC * G, "ch": CH, "pg": pg, "o": O, "sol": RET, "gs": GSOL, "luz": LUZ, "fogo": FOGO, "bal": sorted(BAL), "portas": PORTAS, "casas": REFUGIO, "esc": ESC, "int": INT, "set": {k_: [v_[0], *[q * G for q in v_[1:]]] for k_, v_ in SET.items()}, "salas": {k_: [v_[0], *[q * G for q in v_[1:5]], v_[5]] for k_, v_ in SALAS.items()}, "agua": REG, "piso": ["".join(map(str, l_)) for l_ in PISO[:HC]],
-     "vao": VAO, "poi": {"fogueiras": px_(FOGC), "barcos": px_(BARCOS), "runas": px_([RUNAS])[0], "ringue": px_([RINGUE])[0], "bras": BRAS, "trono": px_([TRONO])[0], "circulo": px_([[9.6, 69.6]])[0]}}
+     "alto": ALTO, "vao": VAO, "poi": {"fogueiras": px_(FOGC), "barcos": px_(BARCOS), "runas": px_([RUNAS])[0], "ringue": px_([RINGUE])[0], "bras": BRAS, "trono": px_([TRONO])[0], "circulo": px_([[9.6, 69.6]])[0]}}
 open("scripts/source/dunmere-data.js", "w").write("/* gerado por scripts/build_dunmere.py — não editar à mão */\nconst __UPD = " + json.dumps(D, ensure_ascii=False, separators=(",", ":"), default=int) + ";\n")
 print("áreas", len(SET), "interiores", len(SALAS), "chão", len(CH), "páginas", len(PGS), PORTAS, "MB", round(sum(os.path.getsize(f"{OUT}/{f}") for f in os.listdir(OUT)) / 1e6, 1))

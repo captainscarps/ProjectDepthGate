@@ -41,3 +41,9 @@ jogo já usava. Duncan, Morag, Fergus e o arqueiro andando de frente e de costas
 - Escala: barracas, cavalos, carroças, pedras, poço e torres de vigia vêm agora das folhas de 2048 px (`HD`).
 - PixelLab (`scripts/gerar_dunmere2.py`): corvo e gaivota em voo, casa de pedra das Terras Altas.
 - Sombras: `scripts/sombra_chao.py` (mapas pintados), `cenario-vivo.js` (objetos) e `sombras-chao.js` (quem anda).
+
+## 7. Profundidade (p216.436)
+- Escadas: `escadaN` (muralha) e `escadaP` (falésia), montadas com `degraus` + `guarda`. O nível alto vai em `alto` (dunmere-data.js).
+- Camadas: parapeito de trás é objeto (`TRAS`); parapeito lateral e mureta (`parV*`) mudam de camada conforme o herói esteja em cima ou no chão (dunmere.js).
+- Casas: `monta` (corpo contínuo + portal que avança), `volume` (beiral, telhado, pé da parede). Terreno: `rodeiras`, `pisado`, `lama`, `espalha`.
+- PixelLab: varal, secador de peixe, manta de cerco, cruz celta, estátua do antepassado e tapeçaria.

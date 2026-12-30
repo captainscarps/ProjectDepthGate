@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.436",
+   "data": "30/12/2026",
+   "titulo": "Dunmere com profundidade",
+   "linhas": [
+    "Escadas refeitas: as duas da muralha e a da falésia têm agora base, degraus, mureta e patamar, e ligam de verdade um nível ao outro.",
+    "Profundidade corrigida: quem está no pátio fica atrás das ameias, quem está em cima fica na frente, e os arbustos não passam mais por cima da muralha.",
+    "Casas com volume: o portal avança da parede, o beiral faz sombra na fachada e cada porta tem soleira de pedra.",
+    "Chão com marcas de uso: sulcos de carroça na estrada, trilhas a pé, lama, palha perto do estábulo e cinza na forja.",
+    "Cada lugar conta a sua história: cruzes antigas na charneca, varais no campo dos refugiados, mantas de cerco e flechas cravadas na muralha, peixe secando na praia e um cemitério na falésia.",
+    "Interiores iluminados pelo fogo e pelas janelas, com a tapeçaria da família e os antepassados no salão."
+   ]
+  },
+  {
    "v": "p216.435",
    "data": "30/12/2026",
    "titulo": "Dunmere refeita e sombras no lugar",

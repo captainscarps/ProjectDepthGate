@@ -12,6 +12,12 @@ B = {
  "corvo": (64, 64, "one black raven bird flying, side view facing right, both wings raised high and spread open, long feathers, wedge tail, strong beak, full body" + E),
  "gaivota": (64, 64, "one white and grey seagull bird flying, side view facing right, long wings raised high and spread open, black wing tips, yellow beak, full body" + E),
  "casebre": (240, 208, "one old scottish highland blackhouse cottage, thick dry stone walls of rough grey field stones, tall rounded heather and straw thatch roof tied down with ropes and hanging stones, short stone chimney with soot, one dark wooden plank door in the bottom center with stone lintel, one small shuttered window, moss at the base" + C),
+ "varal": (144, 112, "one medieval clothesline, two rough wooden forked poles with a rope between them, hanging patched wool blankets, a linen shirt and a small child tunic in dull green, brown and cream" + C),
+ "secador": (128, 112, "one viking fish drying rack, wooden A-frame poles with rows of split dried cod fish hanging from horizontal bars" + C),
+ "mantelete": (112, 112, "one medieval siege mantlet, large standing shield wall of thick vertical oak planks with iron bands on a low frame with two small wooden wheels, several arrows stuck in the planks" + C),
+ "cruz": (80, 128, "one old tall celtic high cross gravestone of grey stone with knotwork carvings, moss and lichen, slightly tilted, small rocks at the base" + C),
+ "antepassado": (80, 128, "one old carved stone statue of a medieval knight ancestor standing with both hands on a sword pointing down, on a square stone plinth, weathered grey stone with moss" + C),
+ "tapecaria": (112, 128, "one large old medieval heraldic wall tapestry hanging from a wooden rod, dark green cloth with a silver castle gate emblem in the center, worn silver border and fringe, flat front view" + E),
 }
 A = {"corvo": "flaps its wings in a full flying cycle, wings go down and up, stays in place, loops seamlessly", "gaivota": "flaps its long wings slowly in a full flying cycle, wings go down and up, stays in place, loops seamlessly"}
 et = sys.argv[1]
