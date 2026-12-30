@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.428 · cache ded-web-v6.61.0-minimapa-animacoes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.429 · cache ded-web-v6.62.0-ponto-missao)
+
+P216.429 — PONTO DE SALVAMENTO NAS MISSÕES SECUNDÁRIAS E VOLTA AO CORAÇÃO DA FLORESTA
+- scripts/source/ponto-missao.js (último módulo): save.missoes[fase] e save.missaoAtual; tabela __PM.FASES (missão nova: acrescentar ali).
+- Causa da volta ao começo: a correção de mira-acerto.js rodava antes de Kagoshima, mata, industrial e coliseu apagarem a sala do save. Agora a última palavra é deste módulo.
+- navioCp preservado quando a floresta salva. Industrial: válvulas, portão e sino voltam como estavam.
+- minimapa.js: não desenha durante a troca de cena (erro na UI ao sair de uma fase).
 
 P216.428 — MINIMAPA ÚNICO, AUDITORIA DAS ANIMAÇÕES DOS HERÓIS E PONTES DA FLORESTA OCULTA
 - Minimapa: scripts/source/minimapa.js é o único que desenha o minimapa em todo o jogo (os três ganchos por região saíram). Quadro fixo de 112 x 106.

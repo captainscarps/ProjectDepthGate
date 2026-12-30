@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.429",
+   "data": "30/12/2026",
+   "titulo": "Ponto de salvamento nas missões secundárias",
+   "linhas": [
+    "Kagoshima, Floresta Oculta, Mansão, Industrial City, A Maré, Floresta da Cripta e a casa da bruxa agora têm ponto de salvamento: o jogo guarda sozinho onde você está, as salas vencidas, os baús e as válvulas abertas.",
+    "Se você cair, escolha entre voltar ao ponto de salvamento ou à floresta. Entrar de novo na missão, ou usar Continuar no menu, retoma dali.",
+    "Quem já chegou ao Coração da Floresta sempre renasce lá, e nunca mais no começo do jogo. Vale para todos os heróis e para os saves antigos.",
+    "O ponto de salvamento do navio não se perde mais quando você volta para a floresta."
+   ]
+  },
+  {
    "v": "p216.428",
    "data": "30/12/2026",
    "titulo": "Minimapa novo em todas as regiões e heróis revisados",
