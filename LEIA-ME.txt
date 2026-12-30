@@ -1,4 +1,7 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.429 · cache ded-web-v6.62.0-ponto-missao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.430 · cache ded-web-v6.62.1-botoes-derrota)
+
+P216.430 — BOTÕES DA TELA DE RESULTADO
+- ponto-missao.js: Td.show distribui os botões pela largura real de cada rótulo.
 
 P216.429 — PONTO DE SALVAMENTO NAS MISSÕES SECUNDÁRIAS E VOLTA AO CORAÇÃO DA FLORESTA
 - scripts/source/ponto-missao.js (último módulo): save.missoes[fase] e save.missaoAtual; tabela __PM.FASES (missão nova: acrescentar ali).

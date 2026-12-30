@@ -40368,4 +40368,8 @@ function __pmVigia(S, F) {
     try { return G0.apply(this, arguments) } finally { if (own) R.show = sh; else delete R.show } } }
 /* recomeço forçado (tela que não abriu, "tentar de novo"): na campanha volta ao save ou ao Coração, nunca à escolha de herói se já há jornada */
 { const R0 = Sd.prototype.onRestart; Sd.prototype.onRestart = function () { try { if (this.game.registry.get("mode") !== "endless" && !this.level?.endless) { const U = this.scene.get("UI"); if (Dn(Es(this.game)).ok && U?.loadLastSave) { U.result?.hide?.(); return U.loadLastSave() } } } catch (e) { console.warn("[ponto] recomeço", e) } return R0.apply(this, arguments) } }
+/* botões das telas de resultado: espaço igual entre eles, medido pela largura de verdade de cada rótulo (vão fixo encostava os longos) */
+{ const H0 = Td.prototype.show; Td.prototype.show = function () { const r = H0.apply(this, arguments);
+    try { const B = this.focusables.map(q => q.btn).filter(b => b?.active), V = 12, soma = B.reduce((a, b) => a + b.width, 0) + V * (B.length - 1), k = Math.min(1, (_ - 24) / soma); let x = _ / 2 - soma * k / 2; if (k < 1) B.forEach(b => b.setFontSize(10 * k)); for (const b of B) { b.x = x + b.width / 2; x += b.width + V * k } } catch (e) {}
+    return r } }
 /*__PONTOMISSAO__*/
