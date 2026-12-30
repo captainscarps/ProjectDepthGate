@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.433 · cache ded-web-v6.65.0-codice)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.434 · cache ded-web-v6.66.0-agua-penhasco)
+
+P216.434 — ÁGUAS DA FLORESTA E VOLTA DO REFÚGIO
+
+- Coração da Floresta sem mapa na volta do Refúgio: a marca isDorfCave da cena ficava ligada e o preload pulava o mapa; __mapaAtras/__recov também não eram zeradas (mapas-atrasados.js). Pedaço que falha é pedido de novo ainda no carregamento.
+- cenario-vivo.js: todas as águas à vista são desenhadas juntas (molde único de recorte); a água segue a qualidade escolhida, não a queda automática.
+- Santuário das Águas: paredão com blocos de borda natural (emenda por corte mínimo), sombra que acompanha a pedra, queda sem emenda, reflexo próprio da cachoeira e ondas na base.
+- scripts/ajustar_reflexos_agua.py: limpa faixas repetidas entre recortes de água (Kagoshima).
 
 P216.433 — CÓDICE E BESTIÁRIO ATUALIZADOS
 - Códice, aba Extras: personagens de Dunmere, Kagoshima e Floresta Oculta, por região, com atalho no índice. NPC novo: lista NPC em

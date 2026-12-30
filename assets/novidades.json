@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.434",
+   "data": "30/12/2026",
+   "titulo": "Águas da floresta e volta do Refúgio",
+   "linhas": [
+    "Coração da Floresta: ao voltar do Refúgio (principalmente depois de passar pelas Cavernas Dorf), o cenário abre completo. Se a internet falhar, o jogo tenta de novo antes de abrir a fase.",
+    "Reflexos: a água não perde mais o reflexo e o brilho quando um lago e um rio aparecem juntos na tela, nem quando o jogo fica lento por um momento.",
+    "Santuário das Águas: paredão de pedra redesenhado, sem cortes retos entre as pedras.",
+    "A cachoeira cai de forma contínua, com ondas na base e um reflexo suave na água.",
+    "Kagoshima: reflexos nos canais corrigidos onde duas águas se encontram."
+   ]
+  },
+  {
    "v": "p216.433",
    "data": "30/12/2026",
    "titulo": "Códice e bestiário atualizados",

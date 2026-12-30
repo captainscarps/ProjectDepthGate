@@ -4,12 +4,28 @@ SOLTAS = ["utensilio-0", "pessoal-14", "pessoal-1", "pessoal-6", "pessoal-22", "
 # penhasco e cachoeira: oito quadros recortados só na água
 _p = np.array(Image.open(f"{D}/penhasco-0.png").convert("RGBA")); _p[_p[..., 3] < 118] = 0; _mv = Image.open(f"{D}/mov-cachoeira.png").convert("RGBA"); _fr = [np.array(_mv.crop((k * 256, 0, k * 256 + 256, 256))) for k in range(1, 9)]
 _x0, _y0, _x1, _y1 = 274, 80, 420, 324; _ag = (_p[..., 2].astype(int) > _p[..., 0].astype(int) + 26) & (_p[..., 3] > 0); _ag[:, :274] = 0; _ag[:, 420:] = 0
+_fz = np.repeat(np.random.RandomState(3).randint(0, 88, 240), 3)
 for k, q in enumerate(_fr):
-    t = _p.copy(); s = q.copy(); s[s[..., 3] < 118] = 0; r = np.zeros_like(_p); r[128:384, 216:472] = s; w = np.zeros(_ag.shape, bool); w[128:] = True; m = w & (r[..., 3] > 0); t[m] = r[m]; up_ = _ag.copy(); up_[128:] = 0; yy, xx = np.nonzero(up_); t[yy, xx] = np.where((r[yy + 46, xx, 3] > 0)[:, None], r[yy + 46, xx], _p[yy, xx]); IMG[f"cachoeira#{k}"] = Image.fromarray(t[_y0:_y1, _x0:_x1])
-BAL["cachoeira"] = 8; _b = Image.fromarray(_p).getbbox(); IMG["pen-e"] = Image.fromarray(_p[_b[1]:_b[3], _b[0]:272]); IMG["pen-d"] = Image.fromarray(_p[_b[1]:_b[3], 426:_b[2]]); IMG["pen-m"] = Image.fromarray(np.array(IMG["pen-e"])[:, ::-1])
+    t = _p.copy(); s = q.copy(); s[s[..., 3] < 118] = 0; r = np.zeros_like(_p); r[128:384, 216:472] = s; w = np.zeros(_ag.shape, bool); w[128:] = True; m = w & (r[..., 3] > 0); t[m] = r[m]; 
+    yy, xx = np.nonzero(_ag[:184]); q_ = yy > 93; yy, xx = yy[q_], xx[q_]; sy = 94 + (yy - 94 - k * 11 + _fz[xx]) % 88; ok = _ag[sy, xx]; t[yy, xx] = np.where(ok[:, None], _p[sy, xx], _p[yy, xx])      # queda de cima: cada filete desce no seu passo, sem emenda deitada
+    IMG[f"cachoeira#{k}"] = Image.fromarray(t[_y0:_y1, _x0:_x1])
+BAL["cachoeira"] = 8; _b = Image.fromarray(_p).getbbox(); _pe, _pd = _p[_b[1]:_b[3], _b[0]:272], _p[_b[1]:_b[3], 426:_b[2]]
+def _emenda(a, b, v):                                                          # p216.434: junta dois paredões por um corte irregular que segue as frestas escuras da pedra (sem linha reta)
+    h, wa, wb = a.shape[0], a.shape[1], b.shape[1]; A, B = a[:, wa - v:].astype(np.float32), b[:, :v].astype(np.float32)
+    c = np.abs(A[..., :3] - B[..., :3]).sum(2) + (A[..., :3].sum(2) + B[..., :3].sum(2)) * .35 + (A[..., 3] != B[..., 3]) * 90; t = c.copy()
+    for y in range(1, h): e = np.pad(t[y - 1], 1, constant_values=1e9); t[y] += np.minimum(np.minimum(e[:-2] + 12, e[1:-1]), e[2:] + 12)
+    o = np.zeros((h, wa + wb - v, 4), np.uint8); o[:, :wa - v] = a[:, :wa - v]; o[:, wa:] = b[:, v:]; x = int(t[-1, 3:-3].argmin()) + 3
+    for y in range(h - 1, -1, -1):
+        o[y, wa - v:wa - v + x] = a[y, wa - v:wa - v + x]; o[y, wa - v + x:wa] = b[y, x:v]
+        if y: q = [k for k in (x - 1, x, x + 1) if 2 < k < v - 3]; x = min(q, key=lambda k: t[y - 1, k] + (k != x) * 12)
+    return Image.fromarray(o)
+IMG["pen-a"] = _emenda(_pe, _pd, 70); IMG["pen-b"] = _emenda(_pd[:, ::-1], _pd, 62); IMG["pen-c"] = _emenda(_pe, _pe[:, ::-1], 78)     # blocos com a borda natural da pedra dos dois lados
 CX, CY = 24, 18.5
-for n, x, y, fl in (("pen-e", 9.4, 20, 0), ("pen-m", 12.2, 19.5, 0), ("pen-d", 15, 19.1, 1), ("pen-e", 18, 18.8, 0), ("pen-d", 30.2, 18.8, 0), ("pen-m", 33, 19.1, 0), ("pen-e", 35.8, 19.5, 1), ("pen-d", 38.4, 20, 0)): X, Y, w, h = pos(n, x, y, s=False, fl=fl, f=0); SOL.append(("ret", (X - w // 2 + 4, Y - 130, w - 8, 126)))
-X, Y, w, h = pos("penhasco-0", CX, CY, s=False, f=0); SOL.append(("ret", (X - w // 2 + 4, Y - 150, w - 8, 142))); O.append(["cachoeira", X + round((_x0 + _x1) / 2 - (_b[0] + _b[2]) / 2), Y + (_y1 - _b[3]), 0, 0, Y + 1]); POI["cachoeira"] = [X, Y]
+def _pesomb(n, X, Y, fl):                                                      # sombra do paredão: acompanha o pé da pedra e some aos poucos (a silhueta deitada acabava numa linha reta em cima da água)
+    a = np.array(im_(n).getchannel("A")) > 0; a = a[:, ::-1] if fl else a; h, w = a.shape; b = h - np.argmax(a[::-1], 0); c = np.array([b[max(0, x - 5):x + 6].mean() for x in range(w)]).astype(int)
+    for x in range(w): L = 34 + int(N2[min(PC - 1, Y), X - w // 2 + x] * 10); y0 = Y - h + c[x] - 8; q = SOMB[y0:y0 + L, X - w // 2 + x + 4]; np.maximum(q, (255 * (1 - np.arange(L) / L) ** 1.1).astype(np.uint8), out=q)
+for n, x, y, fl in (("pen-a", 17.7, 18.95, 0), ("pen-b", 14, 19.45, 0), ("pen-c", 10.2, 20, 0), ("pen-a", 30.4, 18.95, 1), ("pen-c", 34.1, 19.45, 0), ("pen-b", 37.8, 20, 0)): X, Y, w, h = pos(n, x, y, s=False, fl=fl, f=0, sm=0); _pesomb(n, X, Y, fl); SOL.append(("ret", (X - w // 2 + 4, Y - 130, w - 8, 126)))
+X, Y, w, h = pos("penhasco-0", CX, CY, s=False, f=0, sm=0); _pesomb("penhasco-0", X, Y, 0); SOL.append(("ret", (X - w // 2 + 4, Y - 150, w - 8, 142))); O.append(["cachoeira", X + round((_x0 + _x1) / 2 - (_b[0] + _b[2]) / 2), Y + (_y1 - _b[3]), 0, 0, Y + 1]); POI["cachoeira"] = [X, Y]
 SOL.append(("ret", (8 * G, 13 * G, 31 * G, 4 * G)))
 # ── Aldeia do Silêncio ──
 casa("maloca-0", 15.6, 54.6, 91, 252, "i_maloca", [(6, 222), (156, 284), (380, 178), (380, 140), (206, 150), (6, 190)]); casa("oca-familia-0", 29.2, 53.6, 172, 196, "i_familia"); casa("oca-mediaa-0", 33.2, 61, 90, 164, "i_potira"); casa("oca-media2-0", 27.6, 66.4, 98, 190, "i_pesca"); casa("oca-pequena-0", 17, 65.4, 63, 116, "i_pequena", e=1.12); casa("deposito-1", 35.6, 55.6, 26, 132, "i_deposito", [(14, 112), (60, 134), (122, 104), (110, 84), (40, 92)])

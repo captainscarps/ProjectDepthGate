@@ -21,8 +21,8 @@ try { if (typeof __frBaked === "function") {
     try { if (r !== !1 && !B.level?.castle2) {
       const d = B.scene, P = { forest: "frb", castle: "cab", bosque: "bqb", rio: "rib", morta: "mtb", temple: "dsb", vulcao: "vcb" }[B.level?.id],
         M = P && d.cache.json.get(P + "-meta");
-      if (M) { const Z = M.chunk, falta = [];
-        for (let y = 0; y < M.rows; y++) for (let x = 0; x < M.cols; x++) { const k = `${P}-${x}-${y}`; d.textures.exists(k) || falta.push([k, x, y]) }
+      if (M) { const Z = M.chunk, falta = [], NM = new Set((window.__LAZY || []).map(q => q[0]));      // só o que existe (os cantos vazios do mapa não têm arquivo)
+        for (let y = 0; y < M.rows; y++) for (let x = 0; x < M.cols; x++) { const k = `${P}-${x}-${y}`; d.textures.exists(k) || NM.has(k) && falta.push([k, x, y]) }
         if (falta.length) { console.warn("[mapa] pedaços faltando:", falta.length);
           const U = new Map(window.__LAZY || []), ld = d.load, put = (k, x, y) => { try { d.sys.isActive() && d.textures.exists(k) && !d.children.list.some(o => o.texture?.key === k || o.__cb0 === k) && d.add.image(x * Z, y * Z, k).setOrigin(0).setDepth(-2) } catch (e) {} };
           for (const [k, x, y] of falta) { d.textures.once("addtexture-" + k, () => put(k, x, y)); U.has(k) && ld.image(k, U.get(k)) }
@@ -55,3 +55,17 @@ try { if (typeof __frBaked === "function") {
           if (++n > 90) clearInterval(tm) } catch (e) { clearInterval(tm) } }, 2000);
         d.events.once("shutdown", () => clearInterval(tm)) } } } catch (e) { console.warn("[mapa recup]", e) }
     return r } } } catch (e) {}
+/* p216.434: a causa do Coração da Floresta "de ladrilho" na volta do Refúgio. A cena da fase é sempre a mesma: quem tinha passado pelas Cavernas Dorf
+   voltava com a marca isDorfCave ainda ligada (ela só era limpa depois, no create) e o carregamento pulava o mapa inteiro. E as marcas __mapaAtras e
+   __recov também ficavam da visita anterior, então a rede de segurança só funcionava uma vez por sessão. Agora tudo é zerado ao entrar, e o pedaço
+   cujo download falha é pedido de novo ainda na tela de carregamento, antes de a fase abrir. */
+try { const P0 = Sd.prototype.preload, RX = /^(vcb|dsb|bqb|rib|mtb|gsb|frb|frt|rfb|cab)-\d+-\d+$|^(gsb-ext|frb-meta)$/;
+  Sd.prototype.preload = function () {
+    const D = this.scene.settings.data || {}; this.isDorfCave = !!D.isDorfCave; this.__mapaAtras = this.__recov = 0;
+    const ld = this.load, N = new Map(), U = new Map(window.__LAZY || []), W = new Map();
+    const erro = f => { const k = f?.key, n = (N.get(k) || 0) + 1; if (!RX.test(k || "") || n > 5) return; N.set(k, n);
+      const u = U.get(k) || W.get(k) || String(f.url || "").split("?")[0]; if (!u) return; const v = u + (u.includes("?") ? "&" : "?") + "rt=" + n; console.warn("[mapa] de novo", k, n); try { f.type === "json" ? ld.json(k, v) : ld.image(k, v) } catch (e) {} };
+    ld.on("loaderror", erro); this.events.once("create", () => ld.off("loaderror", erro)); this.events.once("shutdown", () => ld.off("loaderror", erro));
+    const r = P0.apply(this, arguments);
+    try { const lv = D.levelId ?? D.restore?.campaign?.levelId; lv === "forest" && !D.endless && !this.cache.json.get("frb-meta") && ld.json("frb-meta", "assets/pixel-art/forest-open/frb-meta.json") } catch (e) {}
+    return r } } catch (e) { console.warn("[mapa] entrada", e) }

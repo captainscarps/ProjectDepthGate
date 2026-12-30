@@ -197,10 +197,18 @@ for n, X, Y, fl, f, dp, *es in sorted(O, key=lambda q: q[5]):
     im = im_(n); im = im.resize((max(1, round(im.width * es[0])), max(1, round(im.height * es[0]))), Image.BOX) if es else im; im = im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im; comp.paste(im, (X - im.width // 2, Y - im.height), im)
 C_ = np.array(comp.convert("RGB")); m = TOPO[..., 3] > 0; C_[:PC][m] = TOPO[..., :3][m]; Image.fromarray(C_).save("/tmp/mata/previa.png")
 REG = []; AD = "assets/pixel-art/agua"
+# p216.434: a distância até a margem sai do mapa inteiro (antes recomeçava na borda de cada recorte e desenhava uma faixa reta), cada pixel de água pertence a
+# um recorte só, e o reflexo some aos poucos. Na queda-d'água, em vez da cachoeira de cabeça para baixo, só o clarão dela, com as bordas diluídas.
+_W = AGV & ~PONTE[:PC]; _D = np.zeros((PC, PW), np.int16); a_ = np.zeros(PW, np.int16); _U = np.zeros((PC, PW), bool); _cx, _cy = POI["cachoeira"]
+for yy in range(PC): a_ = np.where(_W[yy], a_ + 1, 0).astype(np.int16); _D[yy] = a_
+def reflexo(X, Y, m, d):
+    A = 116; yy, xx = np.nonzero(m & (d < A)); q = d[yy, xx].astype(np.int32); sy = np.clip(Y + yy - 2 * q - 6, 0, PC - 1); rf = np.zeros((*m.shape, 4), np.uint8); rf[yy, xx, :3] = C_[sy, X + xx] * np.array((.62, .8, .86)); al = 132 * (1 - q / A) ** 1.25
+    u = np.abs(X + xx - _cx + (N2[Y + yy, X + xx] - .5) * 26) / 74.; k = (u < 1.25) & (np.abs(Y + yy - _cy - 60) < 190); w = np.clip(1.25 - u, 0, 1) * k      # perto da queda
+    ris = (N1[Y + yy, X + xx] * .5 + np.sin((X + xx) * .55 + N2[Y + yy, X + xx] * 5) * .25 + .5); cl = np.array((150, 214, 226)) * (.72 + .28 * ris[:, None])
+    k2 = np.clip(w * 2.2, 0, 1)[:, None]; rf[yy, xx, :3] = rf[yy, xx, :3] * (1 - k2) + cl * k2; al = al * (1 - k2[:, 0]) + k2[:, 0] * 120 * (1 - q / A) ** 1.7 * np.clip(w * 1.5, 0, 1) * (.55 + .45 * (ris > .52)); rf[yy, xx, 3] = np.clip(al, 0, 140); return rf
 for i, (x, y, w, h, t) in enumerate([(11, 17, 26, 16, "agua"), (32, 26, 13, 20, "agua"), (37, 46, 9, 22, "agua"), (23, 67, 42, 9, "agua"), (62, 70, 42, 13, "agua"), (72, 33, 12, 8, "poca")]):
-    X, Y, X1, Y1 = x * G, y * G, (x + w) * G, (y + h) * G; m = AGV[Y:Y1, X:X1] & ~PONTE[Y:Y1, X:X1]; nm = f"mata-{i}"; Image.fromarray((m[::2, ::2] * 255).astype(np.uint8)).save(f"{AD}/{nm}-m.png", optimize=True); d = np.zeros(m.shape, np.int32); a_ = np.zeros(m.shape[1], np.int32)
-    for yy in range(m.shape[0]): a_ = np.where(m[yy], a_ + 1, 0); d[yy] = a_
-    yy, xx = np.nonzero(m & (d < 80)); sy = np.clip(Y + yy - 2 * d[yy, xx] - 6, 0, PC - 1); rf = np.zeros((*m.shape, 4), np.uint8); rf[yy, xx, :3] = C_[sy, X + xx] * np.array((.7, .86, .9)); rf[yy, xx, 3] = np.clip(140 - d[yy, xx] * 1.7, 0, 140); Image.fromarray(rf[::2, ::2]).save(f"{AD}/{nm}-r.webp", quality=70, method=6); REG.append([nm, X, Y, X1 - X, Y1 - Y, t])
+    X, Y, X1, Y1 = x * G, y * G, (x + w) * G, (y + h) * G; m = _W[Y:Y1, X:X1] & ~_U[Y:Y1, X:X1]; _U[Y:Y1, X:X1] = True; nm = f"mata-{i}"; Image.fromarray((m[::2, ::2] * 255).astype(np.uint8)).save(f"{AD}/{nm}-m.png", optimize=True)
+    Image.fromarray(reflexo(X, Y, m, _D[Y:Y1, X:X1])[::2, ::2]).save(f"{AD}/{nm}-r.webp", quality=74, method=6); REG.append([nm, X, Y, X1 - X, Y1 - Y, t])
 E = 2; f2 = lambda m: cv2.resize(m.astype(np.uint8), (W * E, HC * E), interpolation=cv2.INTER_AREA) > .5; mp = np.zeros((HC * E, W * E, 3), np.uint8); mp[:] = (28, 48, 36); f2_ = lambda m: cv2.resize(m.astype(np.float32), (W * E, HC * E), interpolation=cv2.INTER_AREA)
 mp[f2_(LIV) > .45] = (92, 126, 66); mp[f2_(TERRA) > .34] = (168, 124, 82); mp[f2_(QUE) > .4] = (74, 62, 60); c_ = f2_(COR) > .5; mp[c_] = (mp[c_] * .5 + np.array((70, 40, 104)) * .5).astype(np.uint8); mp[f2_(AG) > .4] = (64, 146, 164); mp[(f2_(PO) > .4)] = (120, 74, 150); mp[f2_(PONTE & (AG | LIV)) > .5] = (196, 150, 98)
 mpc = mp.copy(); mpc[c_] = (92, 126, 66); mpc[(f2_(TERRA) > .34) & c_] = (168, 124, 82); mpc[c_ & (f2_(LIV) <= .45) & (f2_(TERRA) <= .34)] = (28, 48, 36); mpc[f2_(PO) > .4] = (64, 146, 164)      # a mata curada: sem roxo

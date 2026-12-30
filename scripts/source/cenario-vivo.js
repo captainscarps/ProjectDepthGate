@@ -104,7 +104,9 @@ const __CV_NAO = /shadow|sombra|^light$|glow|^lz-|^amb-|^cv-|^web|particle|spark
 function __cvSetup(S, hub) {
   if (S.__cv || window.__cvOff) return;
   __cvTex(S);
-  const T = dt, cam = S.cameras.main, Q = () => window.__gfxQ(), ADD = j.BlendModes.ADD, X = S.textures;
+  const T = dt, cam = S.cameras.main, Q = () => window.__gfxQ(),
+    /* p216.434: a água segue a qualidade ESCOLHIDA; a queda automática por lentidão não apaga mais o reflexo no meio do jogo (só desenha em quadros alternados) */
+    QA = () => { let q = "high"; try { q = Kt().quality || "high" } catch (e) {} return q === "low" ? 0 : q === "medium" ? 1 : 2 }, ADD = j.BlendModes.ADD, X = S.textures;
   const V = S.__cv = { regs: [], cand: [], t: 0 }, objs = [];
   const novo = (k, d, o = {}) => { const i = S.add.image(0, 0, k).setDepth(d).setVisible(!1); i.__lzSkip = 1; i.__noCull = 1; i.__ambLit = 1; o.add && i.setBlendMode(ADD); objs.push(i); return i };
   const D = S.dungeon, b0 = cam.getBounds?.(), W = D ? D.cols * T : b0?.width || 1024, H = D ? D.rows * T : b0?.height || 1120;
@@ -118,7 +120,7 @@ function __cvSetup(S, hub) {
   const id = hub ? "hub" : S.level?.endless ? "" : String(S.levelId || "");
   const poeReg = (r, cv, aviso) => {            // cv: branco = água, meia resolução
     const g = cv.getContext("2d"), w = cv.width, h = cv.height, I = g.getImageData(0, 0, w, h), d = I.data, m = r.m = new Uint8Array(w * h), cw = r.cw = Math.ceil(w / 8), gr = r.g = new Uint8Array(cw * Math.ceil(h / 8));
-    for (let i = 0; i < w * h; i++) { const a = d[i * 4 + 3] > 40 && d[i * 4] > 120; if (a) { m[i] = 1; gr[((i / w / 8) | 0) * cw + ((i % w) >> 3)] = 1 } d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; d[i * 4 + 3] = a ? 0 : 255 }
+    for (let i = 0; i < w * h; i++) { const a = d[i * 4 + 3] > 40 && d[i * 4] > 120; if (a) { m[i] = 1; gr[((i / w / 8) | 0) * cw + ((i % w) >> 3)] = 1 } d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; d[i * 4 + 3] = a ? 255 : 0 }
     r.mw = w; r.mh = h; const k = r.terra = "cv-terra-" + r.k; X.exists(k) && X.remove(k); const t = X.createCanvas(k, w, h); t.getContext().putImageData(I, 0, 0); t.refresh(); V.regs.push(r);
   };
   const agua = V.agua = (x, y) => { for (const r of V.regs) { const a = (x - r.x) >> 1, b = (y - r.y) >> 1; if (a >= 0 && b >= 0 && a < r.mw && b < r.mh && r.m[b * r.mw + a]) return r } return null };
@@ -145,12 +147,13 @@ function __cvSetup(S, hub) {
     if (P) V.addAgua("chao", 0, 0, P.cv, P.t) });
 
   const vw = Math.ceil(cam.width / cam.zoom / 4) * 4 + 24, vh = Math.ceil(cam.height / cam.zoom / 4) * 4 + 24;
-  let rt = null; const faixas = [], pool = [], TIPO = { agua: { a: .62, c: 0xa8cce8, o: 1.5, caus: .14 }, mar: { a: .62, c: 0x86a4d8, o: 2.2, caus: .1 }, gelo: { a: .5, c: 0xc4e0fa, o: 0, caus: 0 }, poca: { a: .62, c: 0xc0d0e0, o: .7, caus: 0 } };
+  let rt = null, mk0 = null; const faixas = [], pool = [], TIPO = { agua: { a: .62, c: 0xa8cce8, o: 1.5, caus: .14 }, mar: { a: .62, c: 0x86a4d8, o: 2.2, caus: .1 }, gelo: { a: .5, c: 0xc4e0fa, o: 0, caus: 0 }, poca: { a: .62, c: 0xc0d0e0, o: .7, caus: 0 } };
   const abreRt = () => {
     const k = "cv-rt-" + (hub ? "h" : "g"); X.exists(k) && X.remove(k); rt = X.addDynamicTexture(k, vw, vh); V.rtk = k;
+    { const m = k + "-m"; X.exists(m) && X.remove(m); mk0 = X.addDynamicTexture(m, vw, vh); V.rtm = m }      // recorte: branco onde NÃO há água
     for (let i = 0; i < vh / 4; i++) { rt.add(i, 0, 0, i * 4, vw, 4); const f = novo(k, hub ? -44 : .72); f.setFrame(i).setOrigin(0); faixas.push(f) }
     const mk = (k) => { const i = S.make.image({ key: k, add: !1 }); objs.push(i); return i };
-    V.im = { terra: mk("cv-branco").setOrigin(0).setScale(2), margem: mk("cv-branco").setOrigin(0).setScale(2), caus: [0, 1].map(() => { const t = S.make.tileSprite({ x: 0, y: 0, width: vw, height: vh, key: "cv-caus", add: !1 }).setOrigin(0); objs.push(t); return t }), fora: [0, 1, 2, 3].map(() => mk("cv-branco").setOrigin(0)) };
+    V.im = { rec: mk("cv-rt-" + (hub ? "h" : "g") + "-m").setOrigin(0), caus: [0, 1].map(() => { const t = S.make.tileSprite({ x: 0, y: 0, width: vw, height: vh, key: "cv-caus", add: !1 }).setOrigin(0); objs.push(t); return t }) };
     for (let i = 0; i < 40; i++) pool.push(mk("cv-branco"));
   };
   /* quem pode refletir: tudo o que está em pé no mundo, perto da água */
@@ -159,13 +162,13 @@ function __cvSetup(S, hub) {
   const varre = () => {
     const v = cam.worldView, L = []; V.luz = [];
     for (const o of S.children.list) {
-      if (!o.visible || o.__lzSkip || o.scrollFactorX !== 1 || o.depth >= 8000 || o.x < v.x - 120 || o.x > v.right + 120 || o.y < v.y - 200 || o.y > v.bottom + 60) continue;
+      if (!o.visible || o.__lzSkip || o.__cvR || o.scrollFactorX !== 1 || o.depth >= 8000 || o.x < v.x - 120 || o.x > v.right + 120 || o.y < v.y - 200 || o.y > v.bottom + 60) continue;
       const cont = o.type === "Container"; if (!cont && o.type !== "Image" && o.type !== "Sprite") continue;
       const k = o.texture?.key || "";
       if (!cont && __LZ_HOT.test(k) && !/base/i.test(k) && perto(o.x - 8, o.y, 16, 90)) V.luz.length < 10 && V.luz.push(o);
       if (o.blendMode === 1 || o.blendMode === 2 || (!cont && (o.depth < 3 && !hub || o.depth < -30 || __CV_NAO.test(k) || o.displayHeight < 9 || o.displayWidth > 420))) continue;
       const w = cont ? 40 : o.displayWidth, h = cont ? 48 : o.displayHeight, pe = cont ? o.y : o.y + h * (1 - o.originY);
-      if (Q() < 2 && !cont && !o.body) continue;
+      if (QA() < 2 && !cont && !o.body) continue;
       if (perto(o.x - w / 2, pe - 14, w, Math.min(130, h))) L.push(o);
     }
     V.cand = L;
@@ -178,14 +181,20 @@ function __cvSetup(S, hub) {
     p.setPosition(Math.round(x - ox), Math.round(base + (base - y) * .92 - oy)); rt.draw(p, 0, 0);
   };
   const desenha = (dtMs) => {
-    const v = cam.worldView, r = Q() < 1 ? null : V.regs.find((r) => r.x < v.right && r.x + r.w > v.x && r.y < v.bottom && r.y + r.h > v.y && perto(v.x, v.y, v.width, v.height) && (() => { const x0 = Math.max(0, (v.x - r.x) >> 4), x1 = Math.min(r.cw - 1, (v.right - r.x) >> 4), y0 = Math.max(0, (v.y - r.y) >> 4), y1 = Math.min((r.g.length / r.cw | 0) - 1, (v.bottom - r.y) >> 4); for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) if (r.g[b * r.cw + a]) return !0; return !1 })());
+    /* p216.434: todas as águas à vista entram juntas. Antes só a primeira da lista era desenhada: com o rio aparecendo no canto da tela,
+       o lago ao lado perdia o reflexo e o brilho de repente. */
+    const v = cam.worldView, vis = (r) => { if (!(r.x < v.right && r.x + r.w > v.x && r.y < v.bottom && r.y + r.h > v.y)) return !1; const x0 = Math.max(0, (v.x - r.x) >> 4), x1 = Math.min(r.cw - 1, (v.right - r.x) >> 4), y0 = Math.max(0, (v.y - r.y) >> 4), y1 = Math.min((r.g.length / r.cw | 0) - 1, (v.bottom - r.y) >> 4); for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) if (r.g[b * r.cw + a]) return !0; return !1 };
+    const RS = QA() < 1 ? [] : V.regs.filter(vis), r = RS.find((r) => r.t !== "poca" && r.k !== "chao") || RS[0];
     if (!r) { if (V.on) { V.on = !1; for (const f of faixas) f.setVisible(!1) } return }
+    if (window.__gfxDrop != null && V.on && (V.par = !V.par)) return;
     if (!rt) abreRt();
     const tp = TIPO[r.t] || TIPO.agua, ox = (Math.floor(v.x / 4) - 2) * 4, oy = (Math.floor(v.y / 4) - 2) * 4, Y = V.im;
     if ((V.vt = (V.vt || 0) - dtMs) <= 0) { V.vt = 260; varre() }
     rt.clear(); np = 0;
-    if (r.margem) { Y.margem.setTexture(r.margem).setPosition(r.x - ox, r.y - oy); rt.draw(Y.margem, 0, 0) }
-    if (tp.caus && Q() > 1) Y.caus.forEach((c, i) => { c.setAlpha(tp.caus * (i ? .55 : 1) * (.85 + .15 * Math.sin(V.t * .0011 + i * 2))); c.tilePositionX = ox + Math.round(V.t * (i ? -.007 : .009)); c.tilePositionY = oy + Math.round(V.t * (i ? .006 : .003)); c.setTint(r.t === "mar" ? 0x8ab4e0 : 0xd8f4ff); rt.draw(c, 0, 0) });
+    /* uma imagem por água: o desenho só é feito no render(), reaproveitar a mesma imagem deixaria valer só a última */
+    const peca = (q, c, k) => (q[c] || (q[c] = S.make.image({ key: k, add: !1 }).setOrigin(0).setScale(2), objs.push(q[c]), q[c])).setPosition(q.x - ox, q.y - oy);
+    for (const q of RS) if (q.margem) rt.draw(peca(q, "iM", q.margem), 0, 0);
+    if (tp.caus && QA() > 1) Y.caus.forEach((c, i) => { c.setAlpha(tp.caus * (i ? .55 : 1) * (.85 + .15 * Math.sin(V.t * .0011 + i * 2))); c.tilePositionX = ox + Math.round(V.t * (i ? -.007 : .009)); c.tilePositionY = oy + Math.round(V.t * (i ? .006 : .003)); c.setTint(r.t === "mar" ? 0x8ab4e0 : 0xd8f4ff); rt.draw(c, 0, 0) });
     const hv = heroi(), pv = S.player || { x: S.playerX, y: S.playerY };
     const L = V.cand.slice().sort((a, b) => a.y - b.y);
     for (const o of L) {
@@ -195,10 +204,9 @@ function __cvSetup(S, hub) {
     }
     if (hv?.container?.visible && perto(pv.x - 40, pv.y - 20, 80, 110)) { const c = hv.container, m = hv.mk2?.visible ? hv.mk2 : principal(c); m && reflete(m, m.scaleX * c.scaleX, m.scaleY * c.scaleY, c.x + m.x * c.scaleX, c.y + m.y * c.scaleY, ox, oy, tp, c.alpha) }
     for (const o of V.luz) { if (np >= pool.length || !o.active) break; const p = pool[np++], fl = .8 + .2 * Math.sin(V.t * .012 + o.x); p.setTexture("cv-raio").setOrigin(.5, 0).setFlip(!1, !1).setRotation(0).setScale(1 + .15 * Math.sin(V.t * .007 + o.x), 1.25).setTint(/crystal|cristal|portal|run/i.test(o.texture.key) ? 0xc8b0ff : 0xffb060).setAlpha(.8 * fl).setPosition(Math.round(o.x - ox), Math.round(o.y + 12 - oy)); rt.draw(p, 0, 0) }
-    /* recorte: apaga o que caiu em terra e o que ficou fora da área da máscara */
-    Y.terra.setTexture(r.terra).setPosition(r.x - ox, r.y - oy); rt.erase(Y.terra, 0, 0);
-    const x0 = r.x - ox, y0 = r.y - oy, x1 = x0 + r.w, y1 = y0 + r.h; let n = 0; const fora = (x, y, w, h) => { if (w > 0 && h > 0) { const p = Y.fora[n++]; p.setPosition(x, y).setScale(w / 4, h / 4); rt.erase(p, 0, 0) } };
-    fora(0, 0, vw, y0); fora(0, y1, vw, vh - y1); fora(0, 0, x0, vh); fora(x1, 0, vw - x1, vh);
+    /* recorte: um molde branco com todas as águas à vista furadas; o que cai fora delas é apagado */
+    mk0.clear(); mk0.fill(0xffffff, 1); for (const q of RS) mk0.erase(peca(q, "iT", q.terra), 0, 0); mk0.render();
+    rt.erase(Y.rec, 0, 0);
     rt.render(); V.on = !0;
     for (let i = 0; i < faixas.length; i++) { const wy = oy + i * 4; faixas[i].setVisible(!0).setPosition(ox + (tp.o ? Math.round(Math.sin(V.t * .0022 + wy * .19) * tp.o * .7 + Math.sin(V.t * .0013 + wy * .07) * tp.o * .5) : 0), wy) }
     if (tp.caus && (V.gt = (V.gt || 0) - dtMs) <= 0) { V.gt = 150; for (let k = 0; k < 7; k++) { const x = v.x + Math.random() * v.width, y = v.y + Math.random() * v.height; if (agua(x, y) && agua(x - 6, y) && agua(x + 6, y)) { const gl = S.add.image(x, y, "cv-glint").setDepth(hub ? -43 : .74).setAlpha(0).setBlendMode(ADD); gl.__lzSkip = 1; gl.__ambLit = 1; S.tweens.add({ targets: gl, alpha: r.t === "mar" ? .5 : .85, duration: 260 + Math.random() * 300, yoyo: !0, onComplete: () => gl.destroy() }); break } } }
@@ -285,7 +293,7 @@ function __cvSetup(S, hub) {
   const passo = (_, ms) => { if (!S.sys.isActive()) return; V.t += ms; try { ruido.setVisible(Q() >= 1 && !(hub && S.area !== "out")); desenha(ms); luzes(ms); dispersa(); sombras(ms); rastro(ms) } catch (e) { if (!V.err) { V.err = 1; console.warn("[cenário vivo]", e) } } };
   S.events.on("postupdate", passo);
   S.events.once("shutdown", () => {
-    S.events.off("postupdate", passo); S.__cv = null; const ks = V.regs.flatMap((r) => [r.terra, r.margem]).filter(Boolean).concat(V.rtk || []);
+    S.events.off("postupdate", passo); S.__cv = null; const ks = V.regs.flatMap((r) => [r.terra, r.margem]).filter(Boolean).concat(V.rtk || [], V.rtm || []);
     for (const o of objs) try { o.scene && o.destroy() } catch (e) {} const ts = ks.map((k) => [k, X.exists(k) ? X.get(k) : null]); setTimeout(() => { for (const [k, t] of ts) try { t && X.exists(k) && X.get(k) === t && X.remove(k) } catch (e) {} }, 900);
   });
 }
