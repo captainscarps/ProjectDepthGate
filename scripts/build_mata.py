@@ -4,6 +4,7 @@ Aldeia da Mata (assets/pixel-art/aldeia). Uso: python3 scripts/build_mata.py
 Saída: assets/pixel-art/mata/{mt-X-Y.png (chão, 512 px), mto-X-Y.png (copas fechadas, por cima), mt-p<n>.png/json (peças), mt-mapa.png} , assets/pixel-art/agua/mata-* e scripts/source/mata-data.js"""
 import glob, json, math, os, random
 import cv2, numpy as np
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import sombra_chao as SC
 from PIL import Image
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D, AL, OUT = "scripts/art-src/mata", "assets/pixel-art/aldeia", "assets/pixel-art/mata"; os.makedirs(OUT, exist_ok=True)
 G, W, HC, H = 48, 104, 90, 121; PW, PH = W * G, H * G; PC = HC * G; rnd = random.Random(7); R_ = np.random.RandomState(7)
@@ -97,13 +98,11 @@ for p, e in (("flores", .52), ("folhagem", .74), ("xfolhagem", .74), ("qfolhagem
 # ── 4. colocação ──
 O, LUZ, SOL, ELI, PORTAS, FOGO, POI = [], [], [], [], {}, [], {}
 SOMB = np.zeros((PH, PW), np.uint8)
-def sombra(im, X, Y, k=1.):
-    A = np.array(im.getchannel("A")).astype(np.float32) / 255; h, w = A.shape; kx, ky = .4, .22; W2, H2 = int(w + kx * h) + 6, int(ky * h) + 8; d = cv2.warpAffine(A, np.float32([[1, -kx, kx * h + 2], [0, -ky, ky * h + 2]]), (W2, H2), flags=cv2.INTER_AREA); x0, y0 = X - w // 2 - 2, Y - 6; xa, ya, xb, yb = max(0, x0), max(0, y0), min(PW, x0 + W2), min(PH, y0 + H2)
-    if xb > xa and yb > ya: q = SOMB[ya:yb, xa:xb]; np.maximum(q, (d[ya - y0:yb - y0, xa - x0:xb - x0] * 255 * k).clip(0, 255).astype(np.uint8), out=q)
+def sombra(im, X, Y, k=1., n=""): SC.aplica(SOMB, None, np.array(im.getchannel("A")) > 100, X, Y, SC.categoria(n), k)
 def pos(n, x, y, s=None, fl=0, f=None, dp=None, sm=1, sobe=0, e=None):          # base no chão em (x, y) células; s = pé sólido (raio x, raio y) em px ou False
     im = im_(n); X, Y = round(x * G), round(y * G); e = e or ESC.get(n, 1); w, h = round(im.width * e), round(im.height * e); O.append([n, X, Y - sobe, fl, 1 if (f if f is not None else h > 96) else 0, dp if dp is not None else Y] + ([e] if e != 1 else []))
     if s is None: s = (w * .4, max(5, min(12, w * .16)))
-    s and ELI.append([X, Y - s[1] * .9, s[0], s[1]]); sm and sombra(im if e == 1 else im.resize((w, h), Image.BOX), X, Y, sm); return X, Y, w, h
+    s and ELI.append([X, Y - s[1] * .9, s[0], s[1]]); sm and sombra((lambda q: q.transpose(Image.FLIP_LEFT_RIGHT) if fl else q)(im if e == 1 else im.resize((w, h), Image.BOX)), X, Y, sm, n); return X, Y, w, h
 def tronco_(n, x, y, **k): b = n.lstrip("xq"); r = (30, 11) if "gigante" in b else (22, 9) if "escura" in b or "ipe" in b or "sumauma" in b else (13, 7) if "copa" in b else (11, 6); return pos(n, x, y, s=k.pop("s", r), **k)
 def casa(n, x, y, px, py, porta=None, pol=None, e=1):                           # px,py: soleira da porta dentro do desenho recortado
     X, Y, w, h = pos(n, x, y, s=False, e=e, f=1); L, T = X - w // 2, Y - h

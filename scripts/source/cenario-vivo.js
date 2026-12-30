@@ -247,28 +247,36 @@ function __cvSetup(S, hub) {
   const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima|mata|dunmere)$/.test(id);   // cenários montados: a sombra já está na arte
   /* p216.421: a céu aberto a sombra é a silhueta deitada para baixo e para a direita (luz de cima, à esquerda, a mesma pintada no chão da
      floresta, do lago e da fazenda), em qualquer nível de gráfico; a elipse que existia embaixo do objeto sai */
-  const CK = .42, CY2 = .24, sol = !!C && !C.int && !hub, silh = (f) => { const k = "cv-cast-" + f.texture.key + "|" + f.name; if (X.exists(k)) return k;
-    const m = __cvPe(f), w = f.realWidth || f.width, h = (f.realHeight || f.height) - m.b, W2 = Math.ceil(w + h * CK) + 2, H2 = Math.ceil(h * CY2) + 3, t = X.createCanvas(k, W2, H2), g = t.getContext(); g.imageSmoothingEnabled = !1;
-    g.setTransform(1, 0, -CK, -CY2, h * CK, h * CY2 + 1); g.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, f.x || 0, f.y || 0, f.cutWidth, f.cutHeight);
-    const I = g.getImageData(0, 0, W2, H2), d = I.data; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] > 70; d[i] = 10; d[i + 1] = 18; d[i + 2] = 12; d[i + 3] = a ? 255 : 0 } g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(I, 0, 0); t.refresh(); return k };
+  /* p216.435: padrão único (o mesmo de scripts/sombra_chao.py, usado nos mapas pintados). A sombra nasce na BASE VISÍVEL de cada coluna do desenho, não na última
+     linha da imagem: pedra irregular, ossada ou raiz não ficam mais com a mancha solta embaixo. [para o lado, para baixo, altura que conta] */
+  const sol = !!C && !C.int && !hub, CATS = { arvore: [.4, .2, 150], pedra: [.3, .1, 90], casa: [.34, .12, 170], objeto: [.24, .09, 60], movel: [.13, .05, 34], deitado: [.4, .3, 6] },
+    catDe = (k, w, h) => /skel|bone|ossad|osso|rib|carca|espinha|fallen|log|tronco-ca/i.test(k) ? "deitado" : !sol ? "movel" : /tree|arv|pine|pinh|palm|mega|curved|oval|autumn|dead-?tree|stump5/i.test(k) && h > 40 ? "arvore" : /rock|roch|stone|pedra|boulder|ruin|pillar|statue|tomb|grave|cryst|run[ae]/i.test(k) ? "pedra" : /house|casa|cabana|hut|cabin|tent|tenda|barn|mill/i.test(k) ? "casa" : h > 150 && w < h ? "pedra" : "objeto";
+  const geo = new Map(), silh = (o) => { const f = o.frame, cat = catDe(f.texture.key, f.realWidth, f.realHeight), k = "cv-cast-" + f.texture.key + "|" + f.name + (o.flipX ? "<" : "") + "|" + cat; if (X.exists(k) && geo.has(k)) return k;
+    const w = f.realWidth || f.width, h = f.realHeight || f.height, [kx, ky, alto] = CATS[cat], cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g0 = cv.getContext("2d", { willReadFrequently: !0 }); if (o.flipX) { g0.translate(w, 0); g0.scale(-1, 1) } g0.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, f.x || 0, f.y || 0, f.cutWidth, f.cutHeight);
+    const a = g0.getImageData(0, 0, w, h).data, op = (x, y) => a[(y * w + x) * 4 + 3] > 90, B = new Float32Array(w).fill(-1); let fim = 0; for (let x = 0; x < w; x++) for (let y = h - 1; y >= 0; y--) if (op(x, y)) { B[x] = y; y > fim && (fim = y); break }
+    const lim = cat === "arvore" ? Math.max(5, h * .06) : cat === "casa" ? Math.max(8, h * .07) : cat === "deitado" ? h : Math.max(7, h * .42), ch = []; for (let x = 0; x < w; x++) B[x] >= 0 && fim - B[x] <= lim && ch.push(x);
+    if (!ch.length) return null; const L = new Float32Array(w); if (cat === "arvore") { const m = ch.map(x => B[x]).sort((p, q) => p - q)[ch.length >> 1]; L.fill(m) } else for (let x = 0, i = 0; x < w; x++) { while (i < ch.length - 1 && ch[i + 1] <= x) i++; const p = ch[i], q = ch[Math.min(i + 1, ch.length - 1)]; L[x] = x <= p || p === q ? B[p] : B[p] + (B[q] - B[p]) * (x - p) / (q - p) }
+    let mn = h; for (const v of L) v < mn && (mn = v); const y0 = Math.floor(mn) - 2, W2 = Math.ceil(w + kx * alto) + 4, H2 = Math.ceil(fim - y0 + ky * alto) + 5, M = new Uint8Array(W2 * H2);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (op(x, y)) { const t = Math.max(0, Math.min(alto, L[x] - y)), u = Math.round(x + kx * t), v = Math.round(L[x] + ky * t - y0); M[v * W2 + u] = 1; M[v * W2 + u + 1] = 1; v + 1 < H2 && (M[(v + 1) * W2 + u] = 1) }
+    const t = X.exists(k) ? X.get(k) : X.createCanvas(k, W2, H2), g = t.getContext(), I = g.createImageData(W2, H2), d = I.data; for (let i = 0; i < M.length; i++) if (M[i]) { d[i * 4] = 10; d[i * 4 + 1] = 16; d[i * 4 + 2] = 14; d[i * 4 + 3] = 190 }
+    if (cat !== "deitado") for (const x of ch) for (let e = 0; e < 2; e++) { const i = ((Math.round(B[x]) - y0 + 1 + e) * W2 + x) * 4; if (i + 3 < d.length) { d[i] = 6; d[i + 1] = 10; d[i + 2] = 10; d[i + 3] = 255 } }      // linha de contato no pé
+    g.putImageData(I, 0, 0); t.refresh(); geo.set(k, { y: y0 - h }); return k };
+  const semTudo = semS && !/^(kagoshima|mata|dunmere)$/.test(id);
   const sombras = (ms) => {
-    if ((V.st = (V.st || 0) - ms) > 0) return; V.st = 700; const q = sol || Q() >= 1; if (semS || hub) return;
+    if ((V.st = (V.st || 0) - ms) > 0) return; V.st = 700; const q = sol || Q() >= 1; if (semTudo || hub) return;
     for (const [o, z] of somb) if (!o.active) { z.destroy(); somb.delete(o) } else z.setVisible(q && o.visible && o.alpha > .4 && Math.abs(o.x - z.__x) + Math.abs(o.y - z.__y) < 2);
     if (!q) return; let EL = null; const elip = () => EL || (EL = S.children.list.filter((e) => e.type === "Ellipse" && e.visible && e.depth > .9 && e.depth < 2 && !e.fillColor));
     for (const o of S.children.list) {
       if (o.__cvS || o.type !== "Image" && o.type !== "Sprite" || o.__lzSkip) continue;
-      if (o.type === "Sprite" && (o.anims?.currentAnim || o.body?.moves) && !o.__shadow) { if (!o.__shadow) continue }
+      if (o.type === "Sprite" && (o.anims?.currentAnim || o.body?.moves)) { const e = o.__shadow; if (e?.setPosition && e.active !== !1 && !e.__pe && o.frame?.source?.image) { e.__pe = 1; const m = __cvPe(o.frame), sy = Math.abs(o.scaleY); e.setPosition(o.x + 1, o.y + o.displayHeight * (1 - o.originY) - m.b * sy - 1); const lw = (m.r - m.l) * Math.abs(o.scaleX) * 1.15; e.setDisplaySize?.(Math.max(10, Math.min(e.displayWidth, lw)), Math.max(5, Math.min(e.displayHeight, lw * .34))) } o.__cvS = 1; continue }   // bichos e portais: a sombra sobe para o pé do desenho
       o.__cvS = 1; const k = o.texture?.key || "", h = o.displayHeight, pe = o.y + h * (1 - o.originY);
       if (k === "__MISSING" || o.blendMode || o.scrollFactorX !== 1 || o.depth < 3 || o.depth >= 8000 || h < 15 || h > 420 || o.displayWidth > 420 || Math.abs(o.depth - pe) > 70 || o.alpha < .6 || o.rotation || __CV_NAO.test(k) || S.enemies?.contains?.(o)) continue;
       const f = o.frame; if (!f?.source?.image) continue; const m = __cvPe(f), sy = Math.abs(o.scaleY), base = pe - m.b * sy - 2, e = .3;
       if (perto(o.x - 4, base + 2, 8, 6) && agua(o.x, base + 5)) continue;      // na água quem aparece é o reflexo
-      if (sol) { if (id === "forest" && /^frt-/.test(k)) continue;      // as árvores da floresta já têm a sombra pintada no chão
-        const sx = Math.abs(o.scaleX), c = silh(f), z = S.add.image(o.x - o.displayWidth * o.originX, base + 1, c).setOrigin(0, 0).setScale(sx, sy).setAlpha(.38).setDepth(1.14);
-        z.__lzSkip = 1; z.__ambLit = 1; z.__x = o.x; z.__y = o.y; objs.push(z); somb.set(o, z); o.__shadow && o.__shadow.setVisible?.(!1);
-        for (const e of elip()) if (Math.abs(e.x - o.x) < 14 && Math.abs(e.y - base) < 16) e.setVisible(!1);
-        o.once("destroy", () => { try { z.destroy() } catch (e) {} somb.delete(o) }); continue }
-      const z = S.add.image(o.x + 1, base + (base - o.y) * e, k, f.name).setOrigin(o.originX, 1 - o.originY).setScale(o.scaleX, sy * e).setFlip(o.flipX, !0).setTint(0).setAlpha(.3).setDepth(1.14);
-      z.__lzSkip = 1; z.__ambLit = 1; z.__x = o.x; z.__y = o.y; objs.push(z); somb.set(o, z); o.__shadow && o.__shadow.setAlpha?.(.16);
+      if (id === "forest" && /^frt-/.test(k)) continue;      // as árvores da floresta já têm a sombra pintada no chão
+      const c = silh(o); if (!c) continue; const sx = Math.abs(o.scaleX), z = S.add.image(o.x - o.displayWidth * (o.flipX ? 1 - o.originX : o.originX), pe + geo.get(c).y * sy, c).setOrigin(0, 0).setScale(sx, sy).setAlpha(sol ? .5 : .46).setDepth(1.14);
+      z.__lzSkip = 1; z.__ambLit = 1; z.__x = o.x; z.__y = o.y; objs.push(z); somb.set(o, z); o.__shadow && o.__shadow.setVisible?.(!1);
+      if (sol) for (const e of elip()) if (Math.abs(e.x - o.x) < 14 && Math.abs(e.y - base) < 16) e.setVisible(!1);
       o.once("destroy", () => { try { z.destroy() } catch (e) {} somb.delete(o) });
     }
   };

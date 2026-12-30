@@ -249,7 +249,7 @@ function __petSpawn(S) {
   const D = __PETS[id];
   if (!S.textures.exists(D.tex)) return;
   const K = __petAnims(S.anims, id), L = __petLv(ps.mis[id] | 0), P = S.player, L3 = __PL;
-  const hov = D.fly ? 26 : D.hov || 0, AG = __petStt(id)[2];
+  const hov = D.fly ? 20 : D.hov || 0, AG = __petStt(id)[2];
   const body = { x: P.x - 26, y: P.y + 6, active: !0, setFlipX: (f) => s.setFlipX(f), setPosition(x, y) { this.x = x; this.y = y; return this } };   // p216.365: __qFollow teleporta o pet quando o herói some longe (portas da Mansão)
   const s = S.add.sprite(body.x, body.y - hov, D.tex, 0).setOrigin(.5, 1).setScale(D.sc).setDepth(P.y).play(K.idle);
   const sh = S.add.ellipse(body.x, body.y, D.fly ? 12 : D.fw * D.sc * .55, D.fly ? 4 : 6, 0, D.fly ? .18 : .28).setDepth(P.y - 1);

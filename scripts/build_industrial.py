@@ -4,6 +4,7 @@ Uso: CITY_PACK=/pasta/dos/png python3 scripts/build_industrial.py
 Saída: assets/pixel-art/industrial/{ci-X-Y.png (chão, 512 px), ci-p<n>.png/json (peças), ci-meta.json} e scripts/source/industrial-data.js"""
 import hashlib, json, math, os, random
 import cv2, numpy as np
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import sombra_chao as SC
 from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); PK = os.environ["CITY_PACK"]; OUT = "assets/pixel-art/industrial"; os.makedirs(OUT, exist_ok=True)
 T, W, H = 32, 120, 96; PW, PH = W * T, H * T; rs = np.random.RandomState(7); rnd = random.Random(7)
@@ -196,14 +197,7 @@ for n, (s, x, y, w, h, e) in P.items():
     a[a[..., 3] < 118] = 0; cr = Image.fromarray(a); fs = 1 if e >= .8 else min(1, 2 * e); hd = escala(cr, fs) if fs < 1 else escala(cr, 1); HD[n] = (hd.crop(hd.getchannel("A").getbbox()), e / fs); im = escala(cr, e); IMG[n] = im.crop(im.getchannel("A").getbbox())
 MBF = json.load(open("assets/pixel-art/newmaps/mb-props.json"))["frames"]; MBI = op_ = Image.open("assets/pixel-art/newmaps/mb-props.png").convert("RGBA")
 for n, v in MBF.items(): f = v["frame"]; IMG["mb:" + n] = MBI.crop((f["x"], f["y"], f["x"] + f["w"], f["y"] + f["h"]))
-def sombra(im, X, Y, forte=1.):                                            # sombra projetada: a silhueta da própria peça deitada no chão, para a direita e um pouco à frente
-    h, w = im.height, im.width; ef = min(h, 96 + max(0, h - 96) * .26) / h; kx, ky = .62 * ef, .36 * ef; A = np.array(im.getchannel("A")).astype(np.float32) / 255
-    A *= np.linspace(.62, 1, h)[:, None]                                   # mais fraca longe do pé
-    W2, H2 = int(w + kx * h) + 8, int(ky * h) + 10; Mx = np.float32([[1, -kx, kx * h + 2], [0, -ky, ky * h + 2]]); d = cv2.warpAffine(A, Mx, (W2, H2), flags=cv2.INTER_AREA)
-    x0, y0 = X - w // 2 - 2, Y - 4; xa, ya, xb, yb = max(0, x0), max(0, y0), min(PW, x0 + W2), min(PH, y0 + H2)
-    if xb > xa and yb > ya: q = SOMB[ya:yb, xa:xb]; np.maximum(q, (d[ya - y0:yb - y0, xa - x0:xb - x0] * 255 * forte).clip(0, 255).astype(np.uint8), out=q)
-    pe = A[int(h * .9):].max(0) > .3; xs = np.nonzero(pe)[0]                # contato: só onde a peça encosta no chão
-    for v in xs: x = X - w // 2 + v; 0 <= x < PW and CONT.__setitem__((slice(max(0, Y - 5), min(PH, Y + 4)), x), 255)
+def sombra(im, X, Y, forte=1., n="casa"): SC.aplica(SOMB, CONT, np.array(im.getchannel("A")) > 76, X, Y, SC.categoria(n), forte)      # padrão único do jogo (sombra_chao.py)
 CONT = np.zeros((PH, PW), np.uint8)
 # colocação: (peça, x, y da base em blocos, {fl, s:(largura, altura do pé sólido em px), f: some quando o herói passa atrás})
 VT = []; O = []; SOL = []; LUZ = []; VAPOR = []; GIRA = []; SOMB = np.zeros((PH, PW), np.uint8)
@@ -211,7 +205,7 @@ def pos(n, x, y, fl=0, s=None, f=None, dp=None, sm=1):
     im = IMG[n]; X, Y = round(x * T), round(y * T); big = im.height > 150; O.append([n, X, Y, fl, 1 if (f if f is not None else big) else 0, dp if dp is not None else Y])
     if s is None: s = (round(im.width * .86), max(10, min(60, round(im.height * .2)))) if im.width > 40 else (max(12, round(im.width * .7)), 10)
     if s: SOL.append([X - s[0] // 2, Y - s[1], s[0], s[1]])
-    if sm: sombra(im, X, Y)
+    if sm: sombra(im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im, X, Y, 1., n)
     return X, Y, im
 LP = {"lamp0": (0, 118, 0xffcf86), "lamp1": (0, 118, 0xffc070), "lamp2": (0, 118, 0xffcf86), "lamp3": (0, 126, 0xffe6b4)}
 def lamp(i, x, y): n = f"lamp{i}"; X, Y, im = pos(n, x, y, s=(12, 8)); LUZ.append([X, Y - LP[n][1], 150, LP[n][2]])

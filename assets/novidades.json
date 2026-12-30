@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.435",
+   "data": "30/12/2026",
+   "titulo": "Dunmere refeita e sombras no lugar",
+   "linhas": [
+    "Muralhas de Dunmere: agora têm parapeito de verdade dos dois lados, cantos ligados e torres encostadas. Os bloqueios que apareciam sem nada desenhado foram corrigidos.",
+    "Corvos e gaivotas de Dunmere ganharam desenho próprio, com batida de asa e sombra no chão. Antes apareciam só como riscos.",
+    "Casas de pedra, barracas, torres de vigia e cavalos na proporção certa perto do Draven.",
+    "Chão novo em toda a região: grama, terra, areia, lajes e tábuas sem ladrilho repetido. Mata fechada e irregular em volta.",
+    "Os sete interiores receberam piso próprio, pilares, janelas e mais móveis.",
+    "Sombras em todo o jogo: árvores, pedras, construções, heróis, moradores e monstros agora têm a sombra encostada na base."
+   ]
+  },
+  {
    "v": "p216.434",
    "data": "30/12/2026",
    "titulo": "Águas da floresta e volta do Refúgio",

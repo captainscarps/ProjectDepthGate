@@ -4,6 +4,7 @@ Tudo em escala 1:1 (48 px por célula do pacote), sem ampliar nem reduzir. Uso: 
 Saída: assets/pixel-art/kagoshima/{kg-X-Y.png (chão, 512 px), kg-p<n>.png/json (peças), kg-mapa.png (minimapa), kg-agua-*} e scripts/source/kagoshima-data.js"""
 import json, math, os, random
 import cv2, numpy as np
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import sombra_chao as SC
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); PK = os.environ["KAGO_PACK"]; OUT = "assets/pixel-art/kagoshima"; os.makedirs(OUT, exist_ok=True)
 G, W, HC, H = 48, 90, 72, 94; PW, PH = W * G, H * G; rnd = random.Random(4)
@@ -197,10 +198,7 @@ BAL["roda"] = 1
 # ── colocação ──
 O, LUZ, SOMB, CONT, PORTAS, POI = [], [], np.zeros((PH, PW), np.uint8), np.zeros((PH, PW), np.uint8), {}, {}
 im_ = lambda n: IMG.get(n) or IMG[n + "#0"]
-def sombra(im, X, Y, k=1.):
-    A = np.array(im.getchannel("A")).astype(np.float32) / 255; h, w = A.shape; kx, ky = .42, .24; W2, H2 = int(w + kx * h) + 6, int(ky * h) + 8; d = cv2.warpAffine(A, np.float32([[1, -kx, kx * h + 2], [0, -ky, ky * h + 2]]), (W2, H2), flags=cv2.INTER_AREA); x0, y0 = X - w // 2 - 2, Y - 5; xa, ya, xb, yb = max(0, x0), max(0, y0), min(PW, x0 + W2), min(PH, y0 + H2)
-    if xb > xa and yb > ya: q = SOMB[ya:yb, xa:xb]; np.maximum(q, (d[ya - y0:yb - y0, xa - x0:xb - x0] * 255 * k).clip(0, 255).astype(np.uint8), out=q)
-    for v in np.nonzero(A[int(h * .92):].max(0) > .3)[0]: x = X - w // 2 + v; 0 <= x < PW and CONT.__setitem__((slice(max(0, Y - 4), min(PH, Y + 3)), x), 255)
+def sombra(im, X, Y, k=1., n=""): SC.aplica(SOMB, CONT, np.array(im.getchannel("A")) > 100, X, Y, SC.categoria(n) if Y < HC * G else "movel", k)
 FINO = {"lamp": (14, 8)}
 # medida certa de cada peça (p216.425): o pacote foi desenhado para gente ~1,7x maior. Referência: morador = 48 px = 1,70 m (28 px por metro)
 ESC = {**{f"est{i}": .6 for i in range(9)}, "mesaG": .56, "mesaL": .56, "mesaP": .6, "cadeira": .48, "banq": .42, "armario": .68, "ferram": .58, "baulA": .44, "tecidos": .55, "balanca": .5, "cestos": .5, "cestT": .5, "caixN": .5, "caixP": .5, "caixF": .55, "caixG": .55, "caixH": .62, "caixI": .62, "caixJ": .62, "porce": .5,
@@ -209,7 +207,7 @@ ESCI = {**ESC, "xicara": .3, "mascara": .42, "incenso": .55, "dragao0": .62, "dr
 def pos(n, x, y, fl=0, s=None, f=None, dp=None, sm=1, sobe=0, e=None):                 # base no chão em (x, y) células; s = pé sólido (largura, profundidade)
     im = im_(n); X, Y = round(x * G), round(y * G); e = e or (ESCI if Y > HC * G else ESC).get(n, 1); im = im if e == 1 else im.resize((round(im.width * e), round(im.height * e)), Image.BOX); w, h = im.size
     if s is None: s = (w - 6, 54) if n in CASA or n in PX and h > 70 else (22, 12) if n in BAL and h > 60 else (max(10, round(w * .82)), 10 if e < 1 and w < 34 else 12 if w < 60 else 16)
-    O.append([n, X, Y - sobe, fl, 1 if (f if f is not None else (w > 70 and h > 74)) else 0, dp if dp is not None else Y] + ([e] if e != 1 else [])); s and SOL.append([X - s[0] // 2, Y - s[1], s[0], s[1]]); sm and sombra(im, X, Y); return X, Y, im
+    O.append([n, X, Y - sobe, fl, 1 if (f if f is not None else (w > 70 and h > 74)) else 0, dp if dp is not None else Y] + ([e] if e != 1 else [])); s and SOL.append([X - s[0] // 2, Y - s[1], s[0], s[1]]); sm and sombra(im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im, X, Y, 1., n); return X, Y, im
 REFUGIO = []                                                                   # portas de todas as casas: é para lá que os moradores correm
 def casa(n, x, y, porta=None, **k):
     X, Y, im = pos(n, x, y, **k); SOL[-1][:] = [X - im.width // 2 + 2, Y - 56, im.width - 4, 54]

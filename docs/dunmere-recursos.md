@@ -34,3 +34,10 @@ ElevenLabs: ambiente, mais de 30 efeitos, duas músicas e as vozes em inglês. D
 ## 5. Produzido depois (p216.432)
 Draven com o balde, com o saco no ombro (lado, frente e costas) e lutando com os punhos: `characters/warrior-dun.png`, a partir dos quadros que o
 jogo já usava. Duncan, Morag, Fergus e o arqueiro andando de frente e de costas. O desenho do Jarl Hrafn é o definitivo.
+
+## 6. Revisão de acabamento (p216.435)
+- Chão: lajes, seixos, rocha e tábuas geradas por código (`mosaico` e `tabuas` em `build_dunmere.py`), sem ladrilho repetido; terra, grama e areia por paleta e ruído.
+- Muralha: seção única com parapeitos; o da frente é objeto e entra na profundidade. `invisiveis()` em `build_dunmere_grava.py` lista todo bloqueio ao lado do caminho sem nada desenhado em cima.
+- Escala: barracas, cavalos, carroças, pedras, poço e torres de vigia vêm agora das folhas de 2048 px (`HD`).
+- PixelLab (`scripts/gerar_dunmere2.py`): corvo e gaivota em voo, casa de pedra das Terras Altas.
+- Sombras: `scripts/sombra_chao.py` (mapas pintados), `cenario-vivo.js` (objetos) e `sombras-chao.js` (quem anda).

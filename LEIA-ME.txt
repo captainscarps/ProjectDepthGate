@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.434 · cache ded-web-v6.66.0-agua-penhasco)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.435 · cache ded-web-v6.67.0-dunmere-sombras)
+
+P216.435 — DUNMERE REFEITA E SOMBRAS NO LUGAR
+
+- Muralhas de Dunmere: seção única com parapeito dos dois lados e nas pontas (havia bloqueio sem desenho a oeste e saída livre a leste); parapeito da frente entra na profundidade. Conferência automática de paredes invisíveis na montagem do mapa.
+- Corvos e gaivotas com sprite animado (PixelLab), movidos pelo passo da fase e não por tween (os riscos paravam na tela durante as falas); ataque dos corvos do Jarl também.
+- Escala, chão sem ladrilho repetido, mata irregular, interiores com pilares, janelas e mais móveis.
+- Padrão único de sombra: scripts/sombra_chao.py (Dunmere, Mata, Kagoshima, Industrial), cenario-vivo.js (objetos) e sombras-chao.js (herói, inimigos, chefes, moradores).
 
 P216.434 — ÁGUAS DA FLORESTA E VOLTA DO REFÚGIO
 

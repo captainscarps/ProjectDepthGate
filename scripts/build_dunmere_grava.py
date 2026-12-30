@@ -37,11 +37,21 @@ for y in range(qh):
             feito[y:y1, x:x1] = True; RET.append([x * Q, y * Q, (x1 - x) * Q, (y1 - y) * Q]); x = x1
         else: x += 1
 print("retângulos:", len(RET), "· objetos:", len(O))
+def invisiveis():                                                              # conferência: bloqueio ao lado do caminho sem nada desenhado em cima (parede invisível)
+    V_ = np.zeros((PH, PW), bool)
+    for n, X, Y, fl, f, dp, e, g in O:
+        im = im_(n); im = im.resize((max(1, round(im.width * e)), max(1, round(im.height * e))), Image.BOX) if e != 1 else im; m = np.array(im)[..., 3] > 0; m = m[:, ::-1] if fl else m; x, y = X - im.width // 2, Y - im.height; xa, ya, xb, yb = max(0, x), max(0, y), min(PW, x + im.width), min(PH, y + im.height)
+        if xb > xa and yb > ya: V_[ya:yb, xa:xb] |= m[ya - y:yb - y, xa - x:xb - x]
+    for v_ in (4, 6, 7): q = np.repeat(np.repeat(PISO == v_, G, 0), G, 1); V_ |= q[:PH, :PW]
+    for x0, y0, x1, y1 in ESCS: V_[y0:y1, x0:x1] = True
+    V_ = V_ | AGP; c_ = cv2.dilate(V_.astype(np.uint8), np.ones((17, 17), np.uint8)).reshape(qh, Q, qw, Q).max((1, 3)) > 0; r_ = bl & perto & ~c_; r_[HC * G // Q:] = False; r_[:, :2] = False
+    k, l, st, ce = cv2.connectedComponentsWithStats(r_.astype(np.uint8), connectivity=8); L = sorted([(int(st[i, 4]), round(ce[i][0] * Q / G, 1), round(ce[i][1] * Q / G, 1)) for i in range(1, k)], reverse=True); print("paredes invisíveis (blocos de 8 px, x, y):", [q for q in L if q[0] >= 3][:14])
+invisiveis()
 def compoe(fora=()):
     comp = Image.fromarray(M).convert("RGBA")
     for n, X, Y, fl, f, dp, e, g in sorted(O, key=lambda q: q[5]):
         if g in fora: continue
-        im = im_(n); im = im.resize((round(im.width * e), round(im.height * e)), Image.BOX) if e != 1 else im; im = im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im; x, y = X - im.width // 2, Y - im.height; comp.alpha_composite(im, (max(0, x), max(0, y)), (max(0, -x), max(0, -y))) if x < PW and y < PH else None
+        im = im_(n); im = im.resize((round(im.width * e), round(im.height * e)), Image.BOX) if e != 1 else im; im = im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im; x, y = X - im.width // 2, Y - im.height; comp.alpha_composite(im, (max(0, x), max(0, y)), (max(0, -x), max(0, -y))) if x < PW and y < PH and x + im.width > 0 and y + im.height > 0 else None
     return comp.convert("RGB")
 os.makedirs(PREV, exist_ok=True); cp = compoe(("vila",)); cp.save(f"{PREV}/mapa.png"); C_ = np.array(cp); Image.fromarray(np.where(np.repeat(np.repeat(bl, Q, 0), Q, 1)[..., None], (C_ * .55 + np.array((110, 0, 0))).astype(np.uint8), C_)).save(f"{PREV}/col.png")
 AD = "assets/pixel-art/agua"; X, Y, X1, Y1 = 81 * G, 0, W * G, HC * G; m = AGV[Y:Y1, X:X1]; Image.fromarray((m[::2, ::2] * 255).astype(np.uint8)).save(f"{AD}/dunmere-m.png", optimize=True); Image.new("RGBA", (8, 8)).save(f"{AD}/dunmere-r.webp"); REG = [["dunmere", X, Y, X1 - X, Y1 - Y, "mar"]]
