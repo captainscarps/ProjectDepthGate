@@ -236,7 +236,7 @@ function __cvSetup(S, hub) {
   };
 
   /* 4 ── sombra no formato: a silhueta do objeto deitada no chão, no lugar da bolinha escura */
-  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima|mata)$/.test(id);   // cenários montados: a sombra já está na arte
+  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima|mata|dunmere)$/.test(id);   // cenários montados: a sombra já está na arte
   /* p216.421: a céu aberto a sombra é a silhueta deitada para baixo e para a direita (luz de cima, à esquerda, a mesma pintada no chão da
      floresta, do lago e da fazenda), em qualquer nível de gráfico; a elipse que existia embaixo do objeto sai */
   const CK = .42, CY2 = .24, sol = !!C && !C.int && !hub, silh = (f) => { const k = "cv-cast-" + f.texture.key + "|" + f.name; if (X.exists(k)) return k;

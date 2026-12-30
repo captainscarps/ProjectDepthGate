@@ -2,6 +2,20 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.431",
+   "data": "30/12/2026",
+   "titulo": "O Último Portão: a missão do Draven",
+   "linhas": [
+    "Nova missão exclusiva do Guerreiro. Com três portais vencidos, chega à Guardiã uma carta de Dunmere, o castelo da família do Draven, na Escócia de 1380.",
+    "Uma região inteira para explorar: charneca, campo dos refugiados, muralha, pátio, torre, falésia com farol e a praia dos barcos longos, além de sete interiores.",
+    "Cinco atos: treine a milícia, entre disfarçado no acampamento inimigo, defenda o castelo em três frentes e segure o vão do portão até o último refugiado passar.",
+    "Seis atividades que mudam o cerco: o sino passa a avisar de onde vem o ataque, as lanças ficam melhores e novos aliados lutam ao seu lado.",
+    "Novo chefe: Jarl Hrafn, o Corvo de Ferro, em duas fases. Quebre o escudo dele e prepare-se para os dois machados.",
+    "A escolha final muda Dunmere para sempre, e a vitória rende o Broche do Último Portão.",
+    "Na luta contra chefes, o nome do lugar não sai mais da tela e o canto não pisca mais. Os olhos espiões não aparecem mais no meio de Kagoshima, da Floresta Oculta e de Dunmere."
+   ]
+  },
+  {
    "v": "p216.430",
    "data": "30/12/2026",
    "titulo": "Botões da tela de derrota",

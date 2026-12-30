@@ -13,6 +13,7 @@ const __PM = {
   FASES: {
     kagoshima: { dentro: S => S.__kg?.dentro, arena: (S, x, y) => { const A = __KM.ARENA; return S.__kg?.E?.a < 5 && x > A.x1 * 48 - 60 && x < A.x2 * 48 + 60 && y < A.y2 * 48 + 90 } },
     mata: { dentro: S => S.__mt?.dentro, arena: (S, x, y) => { const A = __MM_.ARENA; return S.__mt?.E?.a < 6 && x > A.x1 * 48 - 60 && x < A.x2 * 48 + 60 && y < A.y2 * 48 + 90 } },
+    dunmere: { dentro: S => S.__up?.dentro || S.__up?.guerra || S.__up?.vao || S.__up?.passa, arena: (S, x, y) => { const A = __UPX.ARENA; return S.__up?.E?.a === 5 && x > A.x1 * 48 - 60 && x < A.x2 * 48 + 60 && y > A.y1 * 48 - 200 && y < A.y2 * 48 + 90 } },
     mansao: { sala: "ms-lab", venceu: S => S.__ms?.done, fim: S => { const l = __MB.rooms.lab.rect; __msWin(S, (l.x + 22) * 32, (l.y + 14) * 32) } },
     industrial: { sala: "ic-fundicao", dentro: S => S.__ic?.dentro, arena: (S, x, y) => { const b = __IC.rooms.fundicao.rect; return !S.__ic?.done && x > b.x * 32 && x < (b.x + b.w) * 32 && y < (b.y + b.h) * 32 }, venceu: S => S.__ic?.done && __DAN.get(S) >= 2,
       fim: S => { const r = __IC.rooms.fundicao.rect; S.__ic.boss = 1; __icWin(S, (r.x + 18) * 32, (r.y + 8) * 32 + 40) },

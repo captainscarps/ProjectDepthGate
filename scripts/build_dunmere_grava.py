@@ -1,0 +1,85 @@
+# terceira parte de build_dunmere.py: sombras, desgaste, colisão, minimapa e gravação
+s = cv2.blur(SOMB, (3, 3)).astype(np.float32) / 255; s = np.round(s * 4) / 4; s[AGV] *= .6; M = (M * (1 - s[..., None] * .36)).astype(np.uint8); k = (CONT > 0) & (s < .9); M[k] = (M[k] * .66).astype(np.uint8)
+r = np.random.RandomState(9); verde = (M[..., 1].astype(int) > M[..., 0].astype(int) + 2) & (M[..., 1].astype(int) > M[..., 2].astype(int) + 8); livre = cv2.erode((verde & ~AGP).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0; livre[HC * G:] = False; livre[:, :12] = livre[:, -14:] = False; livre[:12] = False
+for _ in range(26000):
+    x, y = r.randint(12, PW - 14), r.randint(12, HC * G - 12)
+    if not livre[y, x]: continue
+    t = r.randint(10)
+    if t < 6:                                                                   # tufos de capim da charneca
+        cor = ((104, 116, 72), (84, 100, 62), (132, 124, 82))[t % 3]
+        for dx, hh_ in ((-3, 3), (-1, 6), (1, 7), (3, 4)): M[y - hh_:y, x + dx] = cor
+        M[y, x - 4:x + 5] = (M[y, x - 4:x + 5] * .7).astype(np.uint8)
+    elif t < 9:                                                                 # pé de urze
+        for dx, hh_ in ((-4, 4), (-2, 7), (0, 8), (2, 6), (4, 4)): M[y - hh_:y, x + dx] = (66, 78, 54); M[y - hh_ - 2:y - hh_ + 2, x + dx] = ((150, 100, 146), (126, 80, 124), (172, 124, 164))[(dx + t) % 3]
+        M[y, x - 5:x + 6] = (M[y, x - 5:x + 6] * .66).astype(np.uint8)
+    else: M[y - 2:y + 1, x:x + 4] = (118, 118, 116); M[y - 2, x:x + 3] = (152, 152, 148); M[y + 1, x:x + 5] = (M[y + 1, x:x + 5] * .6).astype(np.uint8)
+for _ in range(1300):                                                          # conchas, pedrinhas e algas na areia
+    x, y = r.randint(64 * G, 85 * G), r.randint(49 * G, 93 * G)
+    if AR[y, x] and not AGP[y, x + 3]: c_ = ((206, 196, 178), (118, 112, 108), (76, 88, 62))[r.randint(3)]; M[y:y + 2, x:x + 3] = c_; M[y + 2, x:x + 3] = (M[y + 2, x:x + 3] * .7).astype(np.uint8)
+Q = 8; qw, qh = PW // Q, PH // Q; liv = ~AGP; liv[HC * G:] = False
+for x0, y0, x1, y1 in LIVRE: liv[y0:y1, x0:x1] = True
+bl = (~liv).reshape(qh, Q, qw, Q).mean((1, 3)) > .5
+def marca(bl, L):
+    for x, y, w, h in L: x0, y0, x1, y1 = max(0, round(x / Q)), max(0, round(y / Q)), min(qw, max(round(x / Q) + 1, round((x + w) / Q))), min(qh, max(round(y / Q) + 1, round((y + h) / Q))); bl[y0:y1, x0:x1] = True
+marca(bl, SOL); ab_ = cv2.morphologyEx((~bl).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0; bl |= ~ab_
+co = cv2.dilate(bl.astype(np.uint8), np.ones((2, 2), np.uint8), anchor=(1, 1)) > 0; k, l = cv2.connectedComponents((~co).astype(np.uint8), connectivity=4); SP = (9.6, 88.4); a = l[int(SP[1] * G / Q), int(SP[0] * G / Q)]; bons = {a} | {l[(v_[1] - 8) // Q, v_[0] // Q] for v_ in INT.values()}
+for nm, x, y in (("patio", 38, 38), ("adarve O", 20, 43.9), ("adarve L", 50, 43.9), ("falesia", 72, 30), ("praia", 73, 56), ("charneca", 38, 60), ("farol", 77, 13.6), ("jaula", 68, 87)): v_ = l[int(y * G / Q), int(x * G / Q)]; print(nm, "ligado" if v_ in bons else f"SEPARADO ({v_})")
+ok = np.isin(l, list(bons)) & ~co; ok = cv2.dilate(ok.astype(np.uint8), np.ones((2, 2), np.uint8), anchor=(0, 0)) > 0; bolso = ~bl & ~ok; bl |= bolso; print("bolsões:", int(bolso.sum()), "· livres:", int((~bl).sum()))
+perto = cv2.dilate((~bl).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; RET = []; use = bl & perto; feito = np.zeros_like(bl)
+for y in range(qh):
+    x = 0
+    while x < qw:
+        if use[y, x] and not feito[y, x]:
+            x1 = x
+            while x1 < qw and use[y, x1] and not feito[y, x1] and x1 - x < 120: x1 += 1
+            y1 = y + 1
+            while y1 < qh and use[y1, x:x1].all() and not feito[y1, x:x1].any(): y1 += 1
+            feito[y:y1, x:x1] = True; RET.append([x * Q, y * Q, (x1 - x) * Q, (y1 - y) * Q]); x = x1
+        else: x += 1
+print("retângulos:", len(RET), "· objetos:", len(O))
+def compoe(fora=()):
+    comp = Image.fromarray(M).convert("RGBA")
+    for n, X, Y, fl, f, dp, e, g in sorted(O, key=lambda q: q[5]):
+        if g in fora: continue
+        im = im_(n); im = im.resize((round(im.width * e), round(im.height * e)), Image.BOX) if e != 1 else im; im = im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im; x, y = X - im.width // 2, Y - im.height; comp.alpha_composite(im, (max(0, x), max(0, y)), (max(0, -x), max(0, -y))) if x < PW and y < PH else None
+    return comp.convert("RGB")
+os.makedirs(PREV, exist_ok=True); cp = compoe(("vila",)); cp.save(f"{PREV}/mapa.png"); C_ = np.array(cp); Image.fromarray(np.where(np.repeat(np.repeat(bl, Q, 0), Q, 1)[..., None], (C_ * .55 + np.array((110, 0, 0))).astype(np.uint8), C_)).save(f"{PREV}/col.png")
+AD = "assets/pixel-art/agua"; X, Y, X1, Y1 = 81 * G, 0, W * G, HC * G; m = AGV[Y:Y1, X:X1]; Image.fromarray((m[::2, ::2] * 255).astype(np.uint8)).save(f"{AD}/dunmere-m.png", optimize=True); Image.new("RGBA", (8, 8)).save(f"{AD}/dunmere-r.webp"); REG = [["dunmere", X, Y, X1 - X, Y1 - Y, "mar"]]
+E = 2; cor = {0: (92, 108, 78), 1: (150, 148, 150), 2: (136, 110, 84), 3: (118, 84, 60), 4: (56, 90, 112), 5: (186, 172, 140), 6: (98, 94, 108), 7: (84, 84, 92)}
+def mapinha(fora):
+    mp = np.zeros((HC * E, W * E, 3), np.uint8)
+    for v_, q in cor.items(): mp[np.repeat(np.repeat(PISO[:HC] == v_, E, 0), E, 1)] = q
+    for n, X, Y, fl, f, dp, e, g in sorted(O, key=lambda q: q[2]):
+        if Y > HC * G or g in fora: continue
+        im = im_(n); wd = im.width * e; a, b = max(0, round((X - wd / 2) * E / G)), round((X + wd / 2) * E / G); y = round(Y * E / G)
+        if n == "torreF": mp[y - 14:y, a:b] = (64, 60, 76); mp[y - 14:y - 12, a:b] = (112, 108, 122)
+        elif n == "portaria": mp[y - 6:y, a:b] = (70, 66, 82); mp[y - 5:y, a + 5:b - 5] = (150, 148, 150)
+        elif n in CASAS: mp[y - 4:y, a:b] = (70, 62, 70) if n != "tendaJ" else (110, 44, 40)
+        elif n == "torreR": mp[y - 5:y, a:b] = (64, 60, 76)
+        elif n[:5] == "tenda": mp[y - 2:y, a:b] = (196, 186, 160) if g == "campo" else (132, 100, 72)
+        elif n[:7] == "drakkar" or n[:6] == "barcoL": mp[y - 2:y, a:b] = (44, 34, 34)
+        elif n[:3] in ("pin", "car"): mp[max(0, y - 2):y, max(0, a + 1):b] = (58, 78, 56)
+        elif n[:3] in ("roc", "run"): mp[max(0, y - 1):y, a:b] = (112, 114, 118)
+    return Image.fromarray(mp)
+for f in os.listdir(OUT):
+    if f.startswith(("up-p", "up-mapa")) or f[:4] in {f"up-{i}" for i in range(10)}: os.remove(f"{OUT}/{f}")
+mapinha(("vila",)).save(f"{OUT}/up-mapa.png", optimize=True); mapinha(("campo", "campoA", "frota", "barco0", "barco1", "barco2", "jaula")).save(f"{OUT}/up-mapa-fim.png", optimize=True)
+CH = []
+for y in range(0, PH, 512):
+    for x in range(0, PW, 512):
+        t = M[y:y + 512, x:x + 512]
+        if t.max() < 14 or (y >= HC * G and not any(x < (q[1] + q[3]) * G + 16 and x + 512 > q[1] * G - 16 and y < (q[2] + q[4]) * G + 30 and y + 512 > q[2] * G - 16 for q in SALAS.values())): continue
+        Image.fromarray(t).quantize(256, method=Image.MEDIANCUT, dither=Image.NONE).save(f"{OUT}/up-{x // 512}-{y // 512}.png", optimize=True); CH.append([x // 512, y // 512])
+us = {n for n, *_ in O} | {"machado", "arieteN", "grade", "estabuloQ", "drakkarQ", "balistaF", "balistaQ", "ariete", "escada", "catap", "corda", "cordaG", "engren", "madeiras", "toras", "entul1", "entul0", "muroR1", "fogo0", "queimado", "rolo1", "cestoP", "caixA", "caixQ", "sacoA", "escudoP", "palicB", "blocos", "pedras", "barrisW", "tochaR", "madeiras", "racE", "bauP", "corvoA", "corvoB", "flechas", "lenhaP", "sino", "guincho", "carneiro", "elmos", "espet"}
+FR = sorted([n for n in IMG if n.split("#")[0] in us], key=lambda n: -IMG[n].height); pg, PGS, x, y, lh = {}, [], 0, 0, 0; S_ = 1024
+for n in FR:
+    im = IMG[n]; w, h = im.width + 2, im.height + 2
+    if not PGS or x + w > S_: x, y, lh = 0, y + lh if PGS else 0, 0
+    if not PGS or y + h > S_: PGS.append((Image.new("RGBA", (S_, S_)), {})); x = y = lh = 0
+    PGS[-1][0].paste(im, (x + 1, y + 1)); PGS[-1][1][n] = {"frame": {"x": x + 1, "y": y + 1, "w": im.width, "h": im.height}, "rotated": False, "trimmed": False, "sourceSize": {"w": im.width, "h": im.height}, "spriteSourceSize": {"x": 0, "y": 0, "w": im.width, "h": im.height}}; pg[n] = len(PGS) - 1; x += w; lh = max(lh, h)
+for i, (im, fr) in enumerate(PGS): im = im.crop((0, 0, S_, im.getbbox()[3] + 1)); im.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{OUT}/up-p{i}.png", optimize=True) if 0 else im.save(f"{OUT}/up-p{i}.png", optimize=True); json.dump({"frames": fr, "meta": {"image": f"up-p{i}.png", "size": {"w": im.width, "h": im.height}, "scale": "1"}}, open(f"{OUT}/up-p{i}.json", "w"), separators=(",", ":"))
+px_ = lambda L: [[round(x * G), round(y * G)] for x, y in L]
+D = {"G": G, "world": {"cols": PW // 32, "rows": PH // 32}, "hc": HC * G, "ch": CH, "pg": pg, "o": O, "sol": RET, "gs": GSOL, "luz": LUZ, "fogo": FOGO, "bal": sorted(BAL), "portas": PORTAS, "casas": REFUGIO, "esc": ESC, "int": INT, "set": {k_: [v_[0], *[q * G for q in v_[1:]]] for k_, v_ in SET.items()}, "salas": {k_: [v_[0], *[q * G for q in v_[1:5]], v_[5]] for k_, v_ in SALAS.items()}, "agua": REG, "piso": ["".join(map(str, l_)) for l_ in PISO[:HC]],
+     "vao": VAO, "poi": {"fogueiras": px_(FOGC), "barcos": px_(BARCOS), "runas": px_([RUNAS])[0], "ringue": px_([RINGUE])[0], "bras": BRAS, "trono": px_([TRONO])[0], "circulo": px_([[9.6, 69.6]])[0]}}
+open("scripts/source/dunmere-data.js", "w").write("/* gerado por scripts/build_dunmere.py — não editar à mão */\nconst __UPD = " + json.dumps(D, ensure_ascii=False, separators=(",", ":"), default=int) + ";\n")
+print("áreas", len(SET), "interiores", len(SALAS), "chão", len(CH), "páginas", len(PGS), PORTAS, "MB", round(sum(os.path.getsize(f"{OUT}/{f}") for f in os.listdir(OUT)) / 1e6, 1))

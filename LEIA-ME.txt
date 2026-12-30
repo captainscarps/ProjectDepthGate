@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.430 · cache ded-web-v6.62.1-botoes-derrota)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.431 · cache ded-web-v6.63.0-ultimo-portao)
+
+P216.431 — O ÚLTIMO PORTÃO (MISSÃO DO DRAVEN)
+- Nova missão exclusiva do Guerreiro em Dunmere, Escócia, 1380: 5 atos, 7 áreas, 7 interiores, 6 atividades, cerco em 3 frentes,
+  defesa do vão e o chefe Jarl Hrafn em 2 fases. Português e inglês, vozes em inglês.
+- Libera com 3 portais vencidos (só Guerreiro). Na revisita, as atividades e o cerco recomeçam sem repetir prêmios.
+- Quem cai diante do Jarl volta direto para a luta; o ponto de salvamento das missões vale também para Dunmere.
+- Recursos usados e o que ainda pode ser produzido: docs/dunmere-recursos.md.
 
 P216.430 — BOTÕES DA TELA DE RESULTADO
 - ponto-missao.js: Td.show distribui os botões pela largura real de cada rótulo.

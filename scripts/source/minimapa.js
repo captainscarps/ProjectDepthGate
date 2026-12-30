@@ -7,12 +7,12 @@
    • Marcas: porta, porta trancada, portal, gente, aliado, inimigo, chefe, objetivo e herói — cores em __MAPAC.
    Para uma região nova: nada é obrigatório. Opcional: desenho em art-src/minimapas, nome em __MAPAT, S.__mmAlvo = {x,y} (objetivo). */
 const __MAPAC = { porta: 0xffd27a, trancada: 0xc8443c, portal: 0xc48aff, gente: 0x8ae0ff, inimigo: 0xff5a4a, aliado: 0x9ce64e, alvo: 0xffb020, heroi: 0xffffff, aro: 0x1c120c };
-const __MAPAT = { kagoshima: ["KAGOSHIMA", "KAGOSHIMA"], mata: ["FLORESTA OCULTA", "HIDDEN FOREST"], dorf: ["CAVERNAS DORF", "DORF CAVES"] };
+const __MAPAT = { kagoshima: ["KAGOSHIMA", "KAGOSHIMA"], mata: ["FLORESTA OCULTA", "HIDDEN FOREST"], dunmere: ["DUNMERE", "DUNMERE"], dorf: ["CAVERNAS DORF", "DORF CAVES"] };
 const __MAPA = { W: 96, H: 78, K: 4, dir: "assets/pixel-art/minimapas/",
-  chave(S) { const l = S.level, f = l?.floorId; if (S.isDorfCave) return "dorf"; if (S.__kg && l.id === "kagoshima") return "kagoshima"; if (S.__mt && l.id === "mata") return "mata"; return l?.id === "castle" && (f === "f0" || f === "b1") ? "castelo_" + f : l?.id },
+  chave(S) { const l = S.level, f = l?.floorId; if (S.isDorfCave) return "dorf"; if (S.__kg && l.id === "kagoshima") return "kagoshima"; if (S.__mt && l.id === "mata") return "mata"; if (S.__up && l.id === "dunmere") return "dunmere"; return l?.id === "castle" && (f === "f0" || f === "b1") ? "castelo_" + f : l?.id },
   /* região aberta com desenho próprio: tamanho em células, portas de casas e a sala onde está um ponto */
-  aberta(S) { const Z = S.__kg && S.level?.id === "kagoshima" ? S.__kg : S.__mt && S.level?.id === "mata" ? S.__mt : null; if (!Z) return null; const kg = Z === S.__kg, D = kg ? __KG : __MTD;
-    return { Z, D, sala: (x, y) => (kg ? __KA : __MA).sala(x, y), oculta: id => (id === "i_raposa" || id === "i_gruta2") && !Z.gruta, tex: kg ? "kg-mapa" : Z.cura && S.scene.get("UI").textures.exists("mt-mapa-viva") ? "mt-mapa-viva" : "mt-mapa", cols: D.world.cols, rows: Math.round(D.hc / 32) } },
+  aberta(S) { const i = S.level?.id, Z = S.__kg && i === "kagoshima" ? S.__kg : S.__mt && i === "mata" ? S.__mt : S.__up && i === "dunmere" ? S.__up : null; if (!Z) return null; const kg = Z === S.__kg, up = Z === S.__up, D = kg ? __KG : up ? __UPD : __MTD, T = S.scene.get("UI").textures;
+    return { Z, D, sala: (x, y) => (kg ? __KA : up ? __UP : __MA).sala(x, y), oculta: id => up ? !!__UP.PAI[id] || id === "i_tenda" && Z.E?.a < 3 : (id === "i_raposa" || id === "i_gruta2") && !Z.gruta, tex: kg ? "kg-mapa" : up ? Z.E?.a >= 6 && !Z.sonho && T.exists("up-mapa-fim") ? "up-mapa-fim" : "up-mapa" : Z.cura && T.exists("mt-mapa-viva") ? "mt-mapa-viva" : "mt-mapa", cols: D.world.cols, rows: Math.round(D.hc / 32) } },
   /* desenho pronto da fase (carregado quando ela abre) ou null */
   arte(S, U, k) { const D = S.dungeon, m = __MAPAD.m[k]; if (!m || S.level.endless || S.level.isRift || S.isRift || D.cols !== m[0] || D.rows !== m[1]) return null; let n = 0; for (const r of D.grid) for (const v of r) v || n++; if (Math.abs(n - m[2]) > m[2] * .12) return null;
     const t = "mm-" + k; if (!U.textures.exists(t)) { const Q = __MAPA.fila ||= {}; if (!Q[t]) { Q[t] = 1; U.load.image(t, __MAPA.dir + k + ".png"); U.load.isLoading() || U.load.start() } } return t },
