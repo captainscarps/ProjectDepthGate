@@ -162,22 +162,24 @@ def parapeitoF(w, sem=0):                                                       
     n = max(1, round(w / 46)); p = w / n
     for i in range(n): x = round(i * p + p * .2); dente(o, x, 0, round(p * .6), 14, 9, al)
     return o, al
-def muroH(x0, x1, yb, frente=True, tras=True):
+def corta(ab, y):                                                               # um parapeito comprido em pedaços de até 520 px
+    a, w = round(ab[0] * G), round(ab[1] * G) - round(ab[0] * G); k = 0; R = []
+    while k < w: d = min(460, w - k) if w - k > 520 else w - k; R.append((a + k, y, d)); k += d
+    return R
+def muroH(x0, x1, yb, tr=None, fr=None):                                        # tr/fr = (início, fim) do parapeito de trás/da frente quando ele para no encontro com outra muralha: o canto fica aberto
     X0, X1, Y1 = round(x0 * G), round(x1 * G), round(yb * G); w = X1 - X0; T = Y1 - 230; F = Y1 - 150                                   # piso de T a F; face de F a Y1
     M[T - 6:F, X0:X1] = tx("laje")[T - 6:F, X0:X1]; M[T:T + 9, X0:X1] = (M[T:T + 9, X0:X1] * .62).astype(np.uint8); M[T + 9:T + 13, X0:X1] = (M[T + 9:T + 13, X0:X1] * .82).astype(np.uint8)
     f = tijoloM(150, w).astype(np.float32); mg = N2[F:Y1, X0:X1] + N1[F:Y1, X0:X1] * .5; f *= (1.06 - .2 * np.linspace(0, 1, 150) ** 1.5)[:, None, None]; f[:46] *= np.linspace(.62, 1, 46)[:, None, None]; mm = (np.arange(150)[:, None] > 104 + 46 * (1 - mg)) & (N3[F:Y1, X0:X1] > .42); f[mm] = f[mm] * .66 + np.array((66, 80, 50)) * .34; M[F:Y1, X0:X1] = np.clip(f, 0, 255); M[Y1 - 16:Y1 - 14, X0:X1] = (96, 92, 102); M[Y1 - 14:Y1, X0:X1] = np.clip(M[Y1 - 14:Y1, X0:X1] * 1.08, 0, 255).astype(np.uint8); M[Y1 - 1, X0:X1] = ESC_
-    if tras:                                                                    # parapeito de trás, visto pelo lado do piso
-        SOL.append([X0, T - 14, w, 16]); k = 0
-        while k < w: d = min(460, w - k) if w - k > 520 else w - k; TRAS.append((X0 + k, T + 6, d)); k += d
-    k = 0
-    while k < w and frente: d = min(460, w - k) if w - k > 520 else w - k; AMEIAS.append((X0 + k, F + 20, d)); k += d
+    if 1:                                                                    # parapeito de trás, visto pelo lado do piso
+        SOL.append([X0, T - 14, w, 16]); TRAS.extend(corta(tr or (x0, x1), T + 6))
+    AMEIAS.extend(corta(fr or (x0, x1), F + 20))
     SOL.append([X0, F + 2, w, 150 - 2]); piso(6, x0, yb - 4.8, x1 - x0, 4.8)
 def sombraMuro(X, A, B, larg=46):                                               # sombra da muralha no chão do lado leste, com a ponta em diagonal
     for i in range(larg): y0 = min(B, A + i); M[y0:B, X + i] = (M[y0:B, X + i] * (.64 if i < larg - 8 else .8)).astype(np.uint8)
 def muroV(x, y0, y1, vao=None):                                                 # muralha norte-sul vista de cima; vao = (fim do trecho norte, começo do trecho sul)
     X, L = round(x * G), round(LV * G)
     for a, b, ponta in ([(y0, y1, 0)] if vao is None else [(y0, vao[0], 1), (vao[1], y1, 2)]):
-        A, B = round(a * G), round(b * G); sombraMuro(X + L, A, B + (150 if ponta == 1 else 0)); M[A:B, X:X + L] = tx("laje")[A:B, X:X + L]; M[A:B, X + 26:X + 34] = (M[A:B, X + 26:X + 34] * .66).astype(np.uint8)
+        A, B = round(a * G), round(b * G); sombraMuro(X + L, round(17.4 * G) - 150 if x < 40 and a < 14 else A, B + (150 if ponta == 1 else 0)); M[A:B, X:X + L] = tx("laje")[A:B, X:X + L]; M[A:B, X + 26:X + 34] = (M[A:B, X + 26:X + 34] * .66).astype(np.uint8)
         LATER.extend([(X, A, B), (X + L - 26, A, B)]); ALTO.append([X, A - 20, L, B - A + 60])
         for bx in (X, X + L - 26):
             M[A:B, bx:bx + 26] = (142, 138, 143); M[A:B, bx + 2:bx + 5] = (172, 168, 170); M[A:B, bx + 21:bx + 24] = (112, 108, 116); M[A:B, bx] = M[A:B, bx + 25] = ESC_; n = max(1, round((B - A) / 46)); p_ = (B - A) / n
@@ -219,14 +221,16 @@ def escadaN(x0, x1, ytopo, fora):                                              #
     M[T:T + P, X0:X1] = tx("laje")[T:T + P, X0:X1]; M[T:T + 7, X0:X1] = (M[T:T + 7, X0:X1] * .66).astype(np.uint8); M[T + P - 3:T + P, a:b] = (196, 192, 190); degraus(a, b, T + P, n, (146, 142, 145), int(x0)); guarda(gx, T, B + 12, fora)
     TRAS.append((X0, T + 6, X1 - X0)); LATER.append((gx, T, B - 40)); ALTO.append([X0 - 4, T - 20, X1 - X0 + 8, P + n * 16 - 20]); SOL.append([X0, T - 14, X1 - X0, 16]); SOL.append([gx - 3, T, 22, B + 14 - T]); piso(1, x0, ytopo, x1 - x0, (B - T) / G); ESCS.append((X0, T - 40, X1, B + 14))
 XO, XL = 12.2, 61.8                                                               # muralhas oeste e leste (a leste cresce para fora)
-muroH(XO, 33.8, 17.4); muroH(42.2, XL + LV, 17.4); muroV(XO, 12.8, 43.4); muroV(XL, 12.8, 43.4, (27.3, 32.7)); muroH(XO, 33, 48); muroH(43, XL + LV, 48)
+CO, CL = XO + LV - 26 / 48, XL + 26 / 48                                          # quina de dentro dos cantos oeste e leste
+muroH(XO, 33.8, 17.4, fr=(CO, 33.8)); muroH(42.2, XL + LV, 17.4, fr=(42.2, CL)); muroV(XO, 12.8, 43.4); muroV(XL, 12.8, 43.4, (27.3, 32.7)); muroH(XO, 33, 48, tr=(CO, 33)); muroH(43, XL + LV, 48, tr=(43, CL))
 VS, VN = 48 - 230 / 48, 17.4 - 230 / 48                                         # linha de cima do adarve sul e do norte
-for x in (XO, XL): abre(x + .55, VN - .1, LV - 1.1, 1.9); abre(x + .55, VS - 1.1, LV - 1.1, 1.3)     # os cantos: um piso só
+for x in (XO, XL): abre(x + .55, VN - .1, LV - 1.1, 1.9); abre(x + .55, VS - 1.1, LV - 1.1, 1.45); abre(x + .55, VN + 1.7, LV - 1.1, 3.2, False)     # os cantos: um piso só
 abre(XO + LV - .56, VN + .05, .62, 1.55); abre(XL - .05, VN + .05, .62, 1.55); abre(XO + LV - .56, VS, .62, 1.6); abre(XL - .05, VS, .62, 1.6)
 def fechaO(X, y0, y1, lado):                                                    # parapeito lateral nas pontas leste e oeste dos adarves: antes ali havia um bloqueio sem desenho
     A, B = round(y0 * G), round(y1 * G); n = max(1, round((B - A) / 46)); p_ = (B - A) / n; M[A:B, X:X + 26] = (142, 138, 143); M[A:B, X + 2:X + 5] = (172, 168, 170); M[A:B, X + 21:X + 24] = (112, 108, 116); M[A:B, X] = M[A:B, X + 25] = ESC_; [dente(M, X, A + round(i * p_) + 3, 26, 12, 20) for i in range(n)]; SOL.append([X, A, 26, B - A])
 for y in (VN, VS): fechaO(round(XO * G), y - .75, y + 1.68, 0); fechaO(round((XL + LV) * G) - 26, y - .75, y + 1.68, 1)
 sombraMuro(round((XL + LV) * G), round(VS * G), 48 * G)
+for x, a, b in ((XO, VN + .27, VN + 1.8), (XO, VS - 1.1, VS + 1.66), (XL, VN + 1.6, VN + 1.8), (XL, VS - 1.1, VS)): z = np.s_[round(a * G):round(b * G), round(x * G) + 26:round(x * G) + 34]; M[z] = (M[z] * .66).astype(np.uint8)      # a sombra do parapeito segue inteira pelo canto
 escadaN(XO + LV, XO + LV + 2, 35.4, 1); abre(XO + LV - .56, 35.45, .6, 1.2); escadaN(XL - 2, XL, 35.4, -1); abre(XL - .04, 35.45, .6, 1.2)
 for a_, b_, y_e, al_ in FALESC:                                               # lance talhado na rocha, entre a trilha do farol e a praia
     X0, X1, Y0 = round(a_ * G), round(b_ * G), round(y_e * G) - 14; n = math.ceil((al_ * G + 26) / 16); degraus(X0, X1, Y0, n, (124, 122, 124), 31); guarda(X0 - 14, Y0 - 8, Y0 + n * 16 + 10, 1, (112, 112, 118)); guarda(X1 - 2, Y0 - 8, Y0 + n * 16 + 10, 1, (112, 112, 118)); SOL.extend([[X0 - 16, Y0 - 6, 18, n * 16 + 16], [X1 - 2, Y0 - 6, 18, n * 16 + 16]]); piso(1, a_, y_e, b_ - a_, al_); ESCS.append((X0 - 20, Y0 - 20, X1 + 20, Y0 + n * 16 + 20))

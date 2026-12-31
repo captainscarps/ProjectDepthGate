@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.436 · cache ded-web-v6.68.0-dunmere-profundidade)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.437 · cache ded-web-v6.69.0-dunmere-cantos)
+
+P216.437 — CANTOS DA MURALHA DE DUNMERE
+
+- Parapeitos dos trechos sul (de trás) e norte (da frente) param na quina de dentro (`tr`/`fr` em `muroH`), em vez de cruzar o adarve norte-sul.
+- Canto noroeste: retirado o bloqueio invisível que restava da face da muralha; sombra da muralha não cai mais sobre o piso do adarve norte.
 
 P216.436 — DUNMERE COM PROFUNDIDADE
 

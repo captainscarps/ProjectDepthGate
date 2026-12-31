@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.437",
+   "data": "30/12/2026",
+   "titulo": "Cantos da muralha de Dunmere",
+   "linhas": [
+    "Os quatro cantos da muralha estão abertos: o parapeito não atravessa mais o caminho nem corta quem passa por ali.",
+    "Dá para seguir andando pela muralha oeste até o trecho norte, onde antes havia uma parede invisível."
+   ]
+  },
+  {
    "v": "p216.436",
    "data": "30/12/2026",
    "titulo": "Dunmere com profundidade",
