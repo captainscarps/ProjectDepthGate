@@ -51,3 +51,8 @@ jogo já usava. Duncan, Morag, Fergus e o arqueiro andando de frente e de costas
 ## 8. Paredes invisíveis e carga (p216.438)
 - O mapa de base só tem chão dentro dos retângulos de `SET`; o que sobra entre eles é parede sem desenho. `VIAS` (build_dunmere_grava.py) abre esses trechos e `base32()` lista qualquer lugar livre sem chão: a lista tem de sair vazia.
 - `warrior-dun.png`: alfa 254 marca o que o herói carrega (não recebe a cor da armadura). Armadura lendária (`-nh`) usa as cores da folha de elmo.
+
+## 9. Entradas e saídas de gente (p216.439)
+- À vista do jogador ninguém nasce nem é apagado: `__upChega` traz a pessoa andando (de onde estava, da beira da tela ou de uma porta) e `N.some()` a leva embora do mesmo jeito. `N.some(1)` apaga na hora: só com a tela escura.
+- Na missão: `poe` muda uma pessoa de lugar, `troca` muda um grupo inteiro, `encara` vira as duplas uma para a outra.
+- Costa: `costa` é uma curva contínua; a borda oeste da areia e a terra do campo usam ruído com distância, nunca retângulo.

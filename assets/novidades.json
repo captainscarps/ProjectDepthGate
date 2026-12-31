@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.439",
+   "data": "31/12/2026",
+   "titulo": "A gente de Dunmere anda de verdade",
+   "linhas": [
+    "Ninguém mais surge do nada nem some na sua frente: quem chega vem andando ou sai de uma porta, e quem vai embora sai andando.",
+    "Quem conversa fica de frente para quem ouve, e Draven se vira para a pessoa com quem fala.",
+    "Quem está andando continua o caminho durante as conversas, em vez de congelar no meio do passo.",
+    "A costa da praia foi redesenhada: a areia, a espuma e a água seguem uma curva só, sem cortes retos.",
+    "A areia entra no mato aos poucos, e a terra do campo dos refugiados não tem mais bordas quadradas."
+   ]
+  },
+  {
    "v": "p216.438",
    "data": "30/12/2026",
    "titulo": "Dunmere: muralha livre, forja e carga",

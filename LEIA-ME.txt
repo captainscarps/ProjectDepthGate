@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.438 · cache ded-web-v6.70.0-dunmere-muralha)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.439 · cache ded-web-v6.71.0-dunmere-gente)
+
+P216.439 — A GENTE DE DUNMERE ANDA DE VERDADE
+
+- NPCs entram e saem andando (beira da tela ou porta) em todas as trocas de ato; grupos trocados sem apagar e recriar; caminhada segue durante os diálogos.
+- Duplas de frente uma para a outra; quem fala olha para o herói e o herói para quem fala.
+- Costa da praia contínua (fim dos degraus retos em y = 46 e y = 49); borda areia/mato e terra do campo com forma natural.
 
 P216.438 — DUNMERE: MURALHA LIVRE, FORJA E CARGA
 

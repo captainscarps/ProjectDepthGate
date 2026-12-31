@@ -81,7 +81,7 @@ def pisoM(v, m): q = m[G // 2::G, G // 2::G]; PISO[:q.shape[0], :q.shape[1]][q] 
 SET = {"charneca": ("Charneca de Dunmere", 0, 67, 61, 27), "refugiados": ("Campo dos Refugiados", 0, 49, 61, 18), "muralha": ("Muralha e Portão", 11, 41, 55, 8), "patio": ("Pátio de Dunmere", 14, 19, 48, 22), "torre": ("Torre da Família", 14, 1, 50, 18), "falesia": ("Falésia e Farol", 66, 1, 23, 46), "praia": ("Praia dos Barcos Longos", 61, 47, 51, 47)}
 # ── mar ──
 y_ = np.arange(PH) / G
-costa = np.where(y_ < 47, 87.6 + .7 * np.sin(y_ * .62) + .5 * np.sin(y_ * 1.9), 83.4 + 1.1 * np.sin(y_ * .21 + 1) + .45 * np.sin(y_ * .9)); costa[(y_ >= 46) & (y_ < 49)] = np.interp(y_[(y_ >= 46) & (y_ < 49)], [46, 49], [87.6, 83.6])
+costa = np.where(y_ < 47, 87.6 + .7 * np.sin(y_ * .62) + .5 * np.sin(y_ * 1.9), 83.4 + 1.1 * np.sin(y_ * .21 + 1) + .45 * np.sin(y_ * .9)); _a, _b = 45 * G, round(50.4 * G); _t = np.linspace(0, 1, _b - _a); _t = _t * _t * (3 - 2 * _t); costa[_a:_b] = costa[_a - 1] * (1 - _t) + costa[_b] * _t + .22 * np.sin(np.linspace(0, 3 * np.pi, _b - _a))       # a falésia e a praia se encontram numa curva só (antes havia dois degraus retos na emenda)
 D0 = (XX / G - costa[:, None]).astype(np.float32) + (N2 - .5) * .5 + (N3 - .5) * .12; D0[HC * G:] = -9
 AGP = D0 > 0; PRAIA = YY > 47 * G
 # ── chão ──
@@ -91,11 +91,13 @@ for lim, cor, n in ((.60, (104, 70, 96), 5), (.66, (126, 84, 118), 6)):         
 EST = [linhaP([(9.5, 88), (12, 82), (18, 78.6), (25, 74), (31, 69.4), (36, 64), (38, 58), (38, 47)], 2.2), linhaP([(18, 78.6), (28, 82), (40, 84), (51, 85)], 1.3), linhaP([(12, 82), (8.5, 76), (9.6, 72)], 1.1), linhaP([(36, 64), (26, 61), (20, 56)], 1.3), linhaP([(37, 62), (47, 60), (54, 56)], 1.3), linhaP([(40, 84), (45, 77), (54, 73)], 1.)]
 FALT = [linhaP([(60, 31.5), (66, 31.5), (69, 30), (71, 26), (74, 20), (77, 15), (77, 12.4)], 1.7), linhaP([(68, 31), (70, 37), (72, 42), (72, 48)], 1.7), linhaP([(75, 19), (81, 21), (84, 25)], 1.1)]
 for g_ in (EST, FALT): m = org(np.logical_or.reduce(g_), 13); zona("terra", m & ~AGP, "mato"); pisoM(2, m)
-m = org(ret(24, 51, 29, 13), 30); zona("terra", m & ((N2 + N3 * .4) > .62), None)
+m = (N2 + N3 * .4 + (N1 - .5) * .5 - 1.1 * np.clip(np.sqrt(((XX / G - 38.5) / 16.5) ** 2 + ((YY / G - 57.4) / 7.6) ** 2) - .62, 0, 2)) > .62; m &= (YY > 49.5 * G) & (YY < 68 * G) & (XX < 58 * G); zona("terra", m, None)     # terra batida do campo: some aos poucos para fora, sem borda reta
 m = org(uniao([(15.8, 18.4, 45.2, 23.6)]), 34, .62); zona("terra", m, "mato"); pisoM(2, m)
 m = org(uniao([(35, 17, 6, 27), (15, 29.4, 46.8, 4.6), (27, 25, 22, 13), (17, 28, 10, 3), (49, 28, 11, 3)]), 14); zona("pedra", m, None); pisoM(1, m); j = m & ((N1 * .6 + N2 * .5) > .66) & (N3 > .5); M[j] = (M[j] * .7 + np.array((92, 92, 70)) * .3).astype(np.uint8)
 e = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~m; M[e] = (M[e] * .7).astype(np.uint8)
-m = org(ret(64.5, 47.4, 48, 46.6), 20, .3) & PRAIA & (YY < HC * G); zona("areia", m, "mato"); pisoM(5, m); AR = m
+_o = 64.3 + 1.0 * np.sin(y_ * .43 + .6) + .55 * np.sin(y_ * 1.07 + 2) + .25 * np.sin(y_ * 2.3); _d = (XX / G - _o[:, None]).astype(np.float32) + (N2 - .5) * 1.5 + (N3 - .5) * .7        # a areia entra no mato em línguas, com capim seco e areia espalhada na passagem
+_y = PRAIA & (YY > 47.4 * G) & (YY < HC * G); q = _y & (_d > -1.5) & (_d <= 0); M[q] = (M[q] * .5 + tx("seca")[q] * .5).astype(np.uint8); q = _y & (_d > -.9) & (_d <= 0) & (N3 + N2 * .3 > .62); M[q] = (M[q] * .35 + tx("areia")[q] * .65).astype(np.uint8)
+m = (_d > 0) & _y; zona("areia", m, "mato"); pisoM(5, m); AR = m; q = m & (_d < 1.1) & (N3 + N1 * .3 > .8); M[q] = (M[q] * .4 + tx("seca")[q] * .6).astype(np.uint8)
 j = m & (N1 + N2 * .3 > .86); M[j] = (M[j] * .9).astype(np.uint8)
 M = np.clip(M * (np.round((.86 + .24 * N1) * 24) / 24)[..., None], 0, 255).astype(np.uint8)
 # beira do mar: areia molhada, espuma, raso e fundo; na falésia, pedra escura
