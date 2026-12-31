@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.438",
+   "data": "30/12/2026",
+   "titulo": "Dunmere: muralha livre, forja e carga",
+   "linhas": [
+    "Parede invisível removida: o corredor da muralha oeste e a faixa da muralha leste agora são livres de parapeito a parapeito.",
+    "Draven carregando mantimentos com armadura lendária aparece com as cores certas, sem os pontos no corpo, e o saco mantém a cor dele.",
+    "Duncan trabalha em frente à fornalha e bate numa bigorna de verdade, com faíscas.",
+    "Piso do pátio da forja mais limpo."
+   ]
+  },
+  {
    "v": "p216.437",
    "data": "30/12/2026",
    "titulo": "Cantos da muralha de Dunmere",

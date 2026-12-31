@@ -45,6 +45,13 @@ for y in range(qh):
             feito[y:y1, x:x1] = True; RET.append([x * Q, y * Q, (x1 - x) * Q, (y1 - y) * Q]); x = x1
         else: x += 1
 print("retângulos:", len(RET), "· objetos:", len(O))
+VIAS = [[17, 17, 5, 46], [93, 8, 10, 55], [1, 72, 17, 2]]                                        # chão do mapa de base (células de 32 px: x, y, l, a) fora dos retângulos das áreas: sem isto, parede invisível nas muralhas oeste e leste
+def base32():                                                                  # conferência: todo lugar livre do cenário precisa ter chão no mapa de base
+    F = np.zeros((HC * G // 32, PW // 32), bool)
+    for v_ in SET.values(): x, y, w, h = [int(q * G / 32 + .5) for q in v_[1:5]]; F[y:y + h, x:x + w] = True
+    for x, y, w, h in VIAS: F[y:y + h, x:x + w] = True
+    f = ~bl[:HC * G // Q, :]; n = np.repeat(np.repeat(~F, 32 // Q, 0), 32 // Q, 1); q = f[:n.shape[0], :n.shape[1]] & n[:f.shape[0]]; yy, xx = np.nonzero(q); k, l, st, ce = cv2.connectedComponentsWithStats(q.astype(np.uint8), connectivity=8); print("parede do mapa de base em lugar livre (blocos, x, y, l, a):", [(int(a[4]), *[round(float(v) * Q / G, 1) for v in a[:4]]) for a in st[1:]])
+base32()
 def invisiveis():                                                              # conferência: bloqueio ao lado do caminho sem nada desenhado em cima (parede invisível)
     V_ = np.zeros((PH, PW), bool)
     for n, X, Y, fl, f, dp, e, g in O:
@@ -98,6 +105,6 @@ for n in FR:
 for i, (im, fr) in enumerate(PGS): im = im.crop((0, 0, S_, im.getbbox()[3] + 1)); im.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{OUT}/up-p{i}.png", optimize=True) if 0 else im.save(f"{OUT}/up-p{i}.png", optimize=True); json.dump({"frames": fr, "meta": {"image": f"up-p{i}.png", "size": {"w": im.width, "h": im.height}, "scale": "1"}}, open(f"{OUT}/up-p{i}.json", "w"), separators=(",", ":"))
 px_ = lambda L: [[round(x * G), round(y * G)] for x, y in L]
 D = {"G": G, "world": {"cols": PW // 32, "rows": PH // 32}, "hc": HC * G, "ch": CH, "pg": pg, "o": O, "sol": RET, "gs": GSOL, "luz": LUZ, "fogo": FOGO, "bal": sorted(BAL), "portas": PORTAS, "casas": REFUGIO, "esc": ESC, "int": INT, "set": {k_: [v_[0], *[q * G for q in v_[1:]]] for k_, v_ in SET.items()}, "salas": {k_: [v_[0], *[q * G for q in v_[1:5]], v_[5]] for k_, v_ in SALAS.items()}, "agua": REG, "piso": ["".join(map(str, l_)) for l_ in PISO[:HC]],
-     "alto": ALTO, "vao": VAO, "poi": {"fogueiras": px_(FOGC), "barcos": px_(BARCOS), "runas": px_([RUNAS])[0], "ringue": px_([RINGUE])[0], "bras": BRAS, "trono": px_([TRONO])[0], "circulo": px_([[9.6, 69.6]])[0]}}
+     "vias": VIAS, "alto": ALTO, "vao": VAO, "poi": {"fogueiras": px_(FOGC), "barcos": px_(BARCOS), "runas": px_([RUNAS])[0], "ringue": px_([RINGUE])[0], "bras": BRAS, "trono": px_([TRONO])[0], "circulo": px_([[9.6, 69.6]])[0]}}
 open("scripts/source/dunmere-data.js", "w").write("/* gerado por scripts/build_dunmere.py — não editar à mão */\nconst __UPD = " + json.dumps(D, ensure_ascii=False, separators=(",", ":"), default=int) + ";\n")
 print("áreas", len(SET), "interiores", len(SALAS), "chão", len(CH), "páginas", len(PGS), PORTAS, "MB", round(sum(os.path.getsize(f"{OUT}/{f}") for f in os.listdir(OUT)) / 1e6, 1))

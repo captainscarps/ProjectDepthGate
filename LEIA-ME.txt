@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.437 · cache ded-web-v6.69.0-dunmere-cantos)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.438 · cache ded-web-v6.70.0-dunmere-muralha)
+
+P216.438 — DUNMERE: MURALHA LIVRE, FORJA E CARGA
+
+- Mapa de base aberto nas muralhas oeste e leste (`VIAS`); conferência automática `base32()` no gerador.
+- Folha do Draven carregando: armadura lendária pintada a partir da folha de elmo (antes, comparação entre desenhos diferentes enchia o herói de pontos); saco e balde protegidos por alfa 254.
+- Duncan em frente à fornalha, bigorna no cepo no ponto da batida, faíscas; carvão do piso reduzido.
 
 P216.437 — CANTOS DA MURALHA DE DUNMERE
 

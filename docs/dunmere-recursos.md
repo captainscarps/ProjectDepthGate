@@ -47,3 +47,7 @@ jogo já usava. Duncan, Morag, Fergus e o arqueiro andando de frente e de costas
 - Camadas: parapeito de trás é objeto (`TRAS`); parapeito lateral e mureta (`parV*`) mudam de camada conforme o herói esteja em cima ou no chão (dunmere.js).
 - Casas: `monta` (corpo contínuo + portal que avança), `volume` (beiral, telhado, pé da parede). Terreno: `rodeiras`, `pisado`, `lama`, `espalha`.
 - PixelLab: varal, secador de peixe, manta de cerco, cruz celta, estátua do antepassado e tapeçaria.
+
+## 8. Paredes invisíveis e carga (p216.438)
+- O mapa de base só tem chão dentro dos retângulos de `SET`; o que sobra entre eles é parede sem desenho. `VIAS` (build_dunmere_grava.py) abre esses trechos e `base32()` lista qualquer lugar livre sem chão: a lista tem de sair vazia.
+- `warrior-dun.png`: alfa 254 marca o que o herói carrega (não recebe a cor da armadura). Armadura lendária (`-nh`) usa as cores da folha de elmo.
