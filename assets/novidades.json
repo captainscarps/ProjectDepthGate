@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.444",
+   "data": "31/12/2026",
+   "titulo": "Babilônia: cenários no lugar certo",
+   "linhas": [
+    "Zigurate: a escadaria agora é larga e reta, com corrimão dos dois lados, e ninguém mais anda por cima do parapeito. O templo azul ficou com uma só entrada no alto, e os nichos das paredes não parecem mais portas.",
+    "Templo das Lamparinas: bacia no centro do arco, candelabros dos dois lados, lamparinas nas prateleiras da parede e a pedra dos nomes no chão da sala.",
+    "Oficina do Ashan: sala nova, com cada móvel encostado na parede ou no piso e o painel do leão à vista. A cervejaria da Kuba ganhou um balcão de frente.",
+    "Pátio dos oleiros: os tijolos secam em esteiras rentes ao chão e dá para passar por cima. Mesas, tijolos azuis e canteiros agora têm a mesma vista das casas."
+   ]
+  },
+  {
    "v": "p216.443",
    "data": "31/12/2026",
    "titulo": "Os Sete Portões: a missão completa da Arthelia",

@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.443 · cache ded-web-v6.75.0-sete-portoes)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.444 · cache ded-web-v6.76.0-cenarios-babilonia)
+
+P216.444 — BABILÔNIA: COERÊNCIA DOS CENÁRIOS
+- Escadaria do zigurate reta e larga (escadaria-0), corredor de colisão igual aos degraus (CX ± 66); templo colado uma só vez; nichos refeitos com o tijolo da parede.
+- Interiores: as coordenadas das peças usam a imagem INTEIRA da sala (400x336, sem recorte), porta no x 200. Peças de frente no lote9; oficina nova em intofic3.
+- Nomes de peça são compartilhados entre fundo, norte e mercado: não repetir (bancaF já é a barraca azul do mercado).
+- Coisas rentes ao chão (esteiras de tijolos) são assadas no mapa, sem colisão.
+- Colisões invisíveis grandes entram depois das sombras, para não escurecer o chão.
 
 P216.443 — OS SETE PORTÕES (MISSÃO COMPLETA)
 - Missão da Maga: scripts/source/irkal-falas.js (roteiro PT/EN), irkal-missao.js (atos, atividades, poderes, descida, Ammit, subida, finais) e irkal.js (fase, entrada, diário, revisita). Progresso em q_ik e q_ikE; a chave antiga da prévia (q_ikP) não conta.

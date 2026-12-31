@@ -88,8 +88,8 @@ for n, x in (("casaB", 1.75), ("casaF", 5.85), ("loja", 10.55), ("casaH", 13.95)
 for n, x, y in (("casaE", 2.4, 53.3), ("casaA", 6.3, 53.4), ("casaI", 9.1, 53.2), ("nobre2", 12.6, 53.4), ("casaB", 17.3, 53.3), ("casaD", 26.9, 53.3), ("casaC", 30.7, 53.4), ("escada2", 34.9, 53.4), ("casaH", 38.3, 53.2), ("casaE", 41.4, 53.4), ("casaC", 4.0, 49.4), ("casaD", 10.4, 49.5), ("casaA", 16.6, 49.4), ("casaE", 27.6, 49.5), ("casaB", 33.0, 49.4), ("casaA", 39.6, 49.4)): poe(n, x, y)
 for x, y, r_ in ((4.85, 57.9, 210), (6.5, 57.0, 95), (7.35, 57.0, 95), (9.75, 57.9, 230), (16.1, 55.6, 85), (17.4, 55.6, 85), (18.7, 55.6, 85), (32.7, 57.8, 160), (33.6, 56.6, 70), (26.3, 55.4, 70)): luz(x, y, r_, 0xffa050)
 # lado norte da rua: cada casa com o seu comércio na porta
-for n, x, y in (("escadote", .45, 58.45), ("anforas", 3.45, 58.85), ("lira", .95, 60.2), ("almofadas", 2.3, 60.5), ("mesa", 7.0, 59.6), ("banco", 6.05, 59.85), ("pithos", 7.9, 58.75), ("gato", 7.95, 59.35), ("temperos", 8.75, 59.35), ("temperos", 10.95, 59.3), ("romas", 11.65, 58.85), ("bancaV", 12.95, 60.6), ("bancaT", 15.5, 60.6), ("vasoP", 16.15, 58.8), ("bancoP", 19.0, 59.0),
- ("bancaF", 28.0, 60.6), ("papiro", 28.3, 58.55), ("papiro", 30.95, 58.55), ("sacos", 30.75, 60.55), ("bancaV", 34.7, 60.6), ("j45", 36.0, 60.6), ("cambio", 37.55, 60.4), ("tear", 40.75, 58.9), ("pithos", 43.7, 59.0), ("lampadas", 40.7, 60.75), ("j10", 14.15, 60.75), ("tabuas", 25.2, 58.9)): poe(n, x, y)
+for n, x, y in (("escadote", .45, 58.45), ("anforas", 3.45, 58.85), ("lira", .95, 60.2), ("almofadas", 2.3, 60.5), ("mesa", 7.0, 59.6), ("banco", 6.05, 59.85), ("pithos", 7.9, 58.75), ("gato", 7.95, 59.35), ("temperos", 8.75, 59.35), ("temperos", 10.95, 59.3), ("romas", 11.65, 58.85), ("bancaV", 12.95, 60.6), ("bancaT", 15.5, 60.6), ("vasoP", 16.15, 58.8), ("bancoP", 18.1, 58.95),
+ ("bancaF", 28.0, 60.6), ("papiro", 28.3, 58.55), ("papiro", 30.95, 58.55), ("sacos", 30.75, 60.55), ("bancaV", 34.7, 60.6), ("j45", 36.0, 60.6), ("cambio", 37.55, 60.4), ("tear", 39.6, 58.95), ("pithos", 43.7, 59.0), ("lampadas", 40.7, 60.75), ("j10", 14.15, 60.75), ("tabuas", 25.2, 58.9)): poe(n, x, y)
 # lado sul: tapetes no chão, bancas e o pequeno altar
 for n, x, y in (("cobres", 2.5, 63.75), ("lampadas", 5.3, 64.8), ("bancaF", 9.9, 64.6), ("camelop", 13.2, 64.4), ("jarrosT", 15.75, 64.45), ("sombra", 15.75, 64.55), ("altar", 18.3, 64.1), ("tabuas", 17.35, 64.15), ("incenso", 18.95, 64.2),
  ("floreira", 26.0, 64.2), ("tinas", 28.3, 64.35), ("bancaT", 31.6, 64.6), ("melancia", 34.3, 64.5), ("peixe", 40.55, 63.8), ("peixes", 41.7, 63.75)): poe(n, x, y)
@@ -98,7 +98,7 @@ luz(5.3, 64.2, 190, 0xffb060); luz(40.7, 60.1, 190, 0xffb060)
 # avenida: pilares de fogo, estandartes e vasos em pares
 for x in (19.45, 24.55): poe("pilar", x, 63.4); luz(x, 62.2, 245)
 fogo(20.0, 57.5); fogo(24.4, 57.5)
-for x in (19.4, 24.6): poe("azulB", x, 60.3); poe("vasoP", x, 65.2)
+for x in (19.4, 24.6): poe("azulB", x, 60.3);
 for x in (19.55, 24.45): poe("rubroB", x, 73.6)
 # pátio das caravanas (oeste) e largo da fonte e do poço (leste)
 for n, x, y in (("cerca", .95, 66.95), ("tenda", 3.4, 66.7), ("cao", 5.1, 67.05), ("camelo", 7.0, 66.9), ("cocho", 9.2, 67.05), ("galinhas", 10.7, 66.3), ("j21", 4.6, 66.0), ("sela", 1.0, 64.4), ("sacos", 11.5, 67.0), ("carga", 12.7, 66.8), ("carroca", 14.6, 66.8), ("canico", 15.9, 66.6), ("romazeira", 17.4, 67.0),
