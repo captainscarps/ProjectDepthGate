@@ -2,6 +2,15 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.445",
+   "data": "31/12/2026",
+   "titulo": "Cortar madeira e pegar água com a sua armadura",
+   "linhas": [
+    "Na Morada do Descanso, o herói agora corta madeira e enche o balde com a armadura que está vestindo. Antes, ele voltava ao traje comum durante a ação.",
+    "Vale para as 14 armaduras únicas das nove classes, para as variantes raras e para os heróis de cabeça descoberta, com as cores certas."
+   ]
+  },
+  {
    "v": "p216.444",
    "data": "31/12/2026",
    "titulo": "Babilônia: cenários no lugar certo",

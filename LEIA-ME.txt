@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.444 · cache ded-web-v6.76.0-cenarios-babilonia)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.445 · cache ded-web-v6.77.0-acoes-skins)
+
+P216.445 — MADEIRA E ÁGUA EM TODAS AS SKINS
+- 44 folhas novas: <classe>-<armadura>-chop.png e -agua.png (14 armaduras únicas e 8 "-nh"), a partir da pose de pesca de cada skin. Geração: gerar_lenha_herois.py e gerar_balde_herois.py; montagem: build_lenha_herois.py e build_balde_herois.py (VARS, SEQ).
+- lago-coracao.tpl.js: a folha da ação sai da armadura única, da cabeça descoberta ou do traje da classe (listas __PQU e __PQV de pesca.js); cores e variantes raras são pintadas por cima com __haDerive.
+- Armadura única nova: criar também as folhas -chop e -agua, além de -fish, e incluir em VARS e __PQU.
 
 P216.444 — BABILÔNIA: COERÊNCIA DOS CENÁRIOS
 - Escadaria do zigurate reta e larga (escadaria-0), corredor de colisão igual aos degraus (CX ± 66); templo colado uma só vez; nichos refeitos com o tijolo da parede.

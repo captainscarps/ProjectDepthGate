@@ -49,14 +49,16 @@ function __lgInit(S) {
   const say = (x, y, t, h = 900) => { const o = S.add.text(x, y, t, { ...Le, fontSize: "10px", color: "#f2e6c8", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5).setDepth(9200); S.tweens.add({ targets: o, y: y - 12, alpha: { from: 1, to: 0 }, delay: h, duration: 700, onComplete: () => o.destroy() }) };
   spot(__LG.door[0], __LG.door[1] + 10, () => L3("Entrar na cabana", "Enter the cabin"), () => { S.game.audioEngine?.sfx?.("sfx-door-open"); hop(__CABD.in[0], __CABD.in[1], 0, -1) });
   /* ── o herói em ação: a folha entra no lugar da animação dele e sai quando termina ou ele anda ── */
-  const sheet = (suf, then) => { const V = S.playerVisual, m = V?.mk2, cls = (V?.animPrefix || "").replace(/^mk4b-/, "").replace(/-.*$/, "");
+  const sheet = (suf, then) => { const V = S.playerVisual, m = V?.mk2; let P = V?.animPrefix || ""; const cls = P.replace(/^mk4b-/, "").replace(/-.*$/, "");
     if (!m || !__LG_CLS.includes(cls)) return null;
-    const t0 = `mk4b-${cls}-t0`, base = t0 + suf, P = V.animPrefix, own = /^mk4b-[a-z]+-t\d/.test(P) && !/-nh$/.test(P) && P !== t0, key = own ? P + suf : base;
-    const go = () => { if (own && !S.textures.exists(key)) try { __haDerive(S, t0, P, t0, P, [suf], 1) } catch (e) {} S.sys.isActive() && then(V, m, S.textures.exists(key) ? key : base) };
+    /* p216.445: de qual folha vem a ação: armadura única, cabeça descoberta (lendária) ou traje da classe; as cores e as variantes raras são pintadas por cima dela */
+    const t0 = `mk4b-${cls}-t0`; if (P === `mk4b-${cls}`) P = t0;
+    const nh = /-nh$/.test(P) && __PQV.includes(cls + "-nh"), uni = nh ? null : __PQU.find(u => P === "mk4b-" + u || P.startsWith(`mk4b-${u}-`)), id = nh ? cls + "-nh" : uni || cls, src = nh ? `mk4b-${cls}-nh` : uni ? "mk4b-" + uni : t0, base = src + suf, key = P + suf;
+    const go = () => { if (P !== src && !S.textures.exists(key) && S.textures.exists(base)) try { nh ? __haDerive(S, t0, P.slice(0, -3), src, P, [suf], 1) : __haDerive(S, src, P, src, P, [suf], 1) } catch (e) { console.warn("[lago] cor da ação", e) } S.sys.isActive() && then(V, m, S.textures.exists(key) ? key : base) };
     if (S.textures.exists(base)) return go(), 1;
     /* o filtro de folhas sob demanda (limpeza-assets.js) seguraria o pedido: __hBypass deixa passar */
     const L = S.load, op = L.path; let byp = 0; try { __hBypass++; byp = 1 } catch (e) {}
-    try { L.setPath(""); L.spritesheet(base, `assets/pixel-art/characters/${cls}${suf}.png`, { frameWidth: 208, frameHeight: 208 }) } finally { L.setPath(op); if (byp) try { __hBypass-- } catch (e) {} }
+    try { L.setPath(""); L.spritesheet(base, `assets/pixel-art/characters/${id}${suf}.png`, { frameWidth: 208, frameHeight: 208 }) } finally { L.setPath(op); if (byp) try { __hBypass-- } catch (e) {} }
     L.once("filecomplete-spritesheet-" + base, go); L.isLoading() || L.start(); return 1 };
   const FOOT = 12;
   /* ACT: {suf, sg, x, y, frames:[[quadro, ms]…], loops, on(quadro, volta), done()} */

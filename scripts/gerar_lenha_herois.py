@@ -21,6 +21,31 @@ SUBJ = {
  "shaman": "an indigenous Amazonian warrior woman with a very long black ponytail tied with green leaves, red face paint, green leaf top and loincloth, green arm and shin wraps",
  "druid": "a druid in a long green leafy hooded cloak with small antlers, wooden staff with a green gem on the back",
 }
+# armaduras únicas e cabeça descoberta das lendárias (mesma lista da pesca)
+SUBJ.update({
+ "warrior-saqueador": "a viking raider with long blond hair and beard, brown fur collar, steel shoulder plates, leather tunic, blue trousers, round wooden shield on his back and a sheathed sword at the hip",
+ "warrior-dh": "a knight in dark red and black dragon scale armour, closed red helmet with a flaming orange crest, round shield on his back and a sheathed sword at the hip",
+ "warrior-templario": "a bearded templar knight with a brown hood, chain mail, a long white tabard with a red cross, white shield on his back and a sheathed sword at the hip",
+ "warrior-nh": "a bareheaded dark haired bearded knight in polished steel plate armour with a white fur collar, round shield on his back and a sheathed sword at the hip",
+ "berserker-oni": "a samurai in engraved silver armour with a silver horned oni mask helmet, black and gold plated skirt, sheathed katana at the hip",
+ "berserker-ronin": "a ronin samurai with a black topknot and headband, worn dark red lamellar armour, black trousers and straw sandals, sheathed katana at the hip",
+ "berserker-nh": "a bareheaded samurai with a black topknot in dark navy blue lamellar armour with gold trim, sheathed katana at the hip",
+ "archer-rubro": "a samurai archer in crimson red and black armour with a black horned helmet and a red demon mask, golden bow and quiver of arrows on his back",
+ "archer-kyudo": "a kyudo archer with a black topknot, one bare shoulder, black kimono top, long dark green hakama trousers and white socks, bow and quiver on his back",
+ "archer-nh": "a bareheaded samurai archer with a black topknot in green lamellar armour, bow and quiver of arrows on his back",
+ "mage-vendaval": "a slender woman mage with very long teal hair and a golden tiara, long red cape over a red robe with gold trim",
+ "mage-nh": "a slender woman mage with long black hair, dark purple cloak over a crimson robe with gold trim",
+ "rogue-esmeralda": "a woman with long black hair and a golden tiara, emerald green dress with gold armour details, long green sleeves and golden sandals",
+ "rogue-nh": "a woman rogue with red hair in a ponytail, brown leather top, bare arms, brown trousers and boots, daggers sheathed at the belt",
+ "necromancer-ossos": "a skeletal necromancer with a skull face in a ragged dark purple hooded robe, bone ribs showing, a staff with a purple crystal strapped on his back",
+ "necromancer-nh": "a gaunt bald grey skinned necromancer in a long dark brown robe, his bone staff with a red orb strapped on his back",
+ "hunter-lobo": "a red bearded hunter with a grey hood, thick grey wolf fur collar, long grey cloak and trousers, a crossbow on his back",
+ "hunter-nh": "a hunter with messy black hair, thick orange fur cloak, dark bracers and boots, a crossbow on his back",
+ "druid-corvo": "a druid with a black wolf-like feathered hood, long cloak of black raven feathers, dark leather, wooden staff on the back",
+ "druid-selvagem": "a wild druid with a white painted bone mask, black hair with small horns, fur shoulders, leather and grass skirt, a leafy staff on the back",
+ "druid-nh": "a bearded druid with long brown hair and a leaf crown, long green leafy cloak, wooden staff with a green gem on the back",
+ "shaman-penas": "an indigenous warrior woman with a big white feathered headdress, long black hair, light leather top and loincloth, fur boots, a blue-tipped spear on her back",
+})
 AX = {"shaman": "the axe takes the place of the blue-tipped spear, which is gone; "}      # correções de texto por classe
 def canvas(c):
     if c == "shaman":      # a folha de pesca da Araí é da arte antiga: parte do sprite atual, em tamanho nativo (128)

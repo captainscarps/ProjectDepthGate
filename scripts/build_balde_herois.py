@@ -5,14 +5,15 @@ Saída: assets/pixel-art/characters/<classe>-agua.png — 8 quadros de 208×208:
 import json, os
 import numpy as np
 from PIL import Image
-from build_lenha_herois import frame, legs, ROOT, CH, G, FS, M
+from build_lenha_herois import frame, legs, body, VARS, ROOT, CH, G, FS, M
 SRC = os.path.join(ROOT, "scripts/art-src/balde")
 W4, W5, W3 = [0, 1, 2, 3, 4, 5, 7, 8], [0, 1, 2, 3, 5, 6, 7, 8], [0, 1, 2, 2, 3, 4, 7, 8]     # água começa no quadro 4, 5 ou 3 da tira
 SEQ = {"warrior": W4, "berserker": W5, "archer": W4, "mage": W3, "rogue": W5, "necromancer": W5, "hunter": W3, "shaman": W5, "druid": W5}
+SEQ.update({c: W4 if c in ("warrior-saqueador", "warrior-nh", "rogue-nh", "necromancer-nh", "druid-corvo", "druid-selvagem") else W5 for c in VARS}); SEQ["mage-nh"] = [0, 1, 2, 3, 6, 6, 7, 8]
 if __name__ == "__main__":
     out = {}
     for c, seq in SEQ.items():
-        pm, pf = legs(np.array(Image.open(os.path.join(CH, f"{c}-pack-t0-body.png")).convert("RGBA").crop((0, 0, 128, 128))))
+        pm, pf = legs(np.array(Image.open(body(c)).convert("RGBA").crop((0, 0, 128, 128))))
         st = Image.open(os.path.join(SRC, f"{c}-agua.png")).convert("RGBA"); s = G if c == "shaman" else 170
         fr = [frame(st.crop((i * G, 0, i * G + G, G)), s) for i in seq]; fm, ff = legs(fr[0]); dx, dy = round(pm + M - fm), round(pf + M - ff)
         sheet = Image.new("RGBA", (FS * 8, FS)); blue = []
