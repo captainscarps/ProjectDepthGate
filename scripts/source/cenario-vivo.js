@@ -244,7 +244,7 @@ function __cvSetup(S, hub) {
   };
 
   /* 4 ── sombra no formato: a silhueta do objeto deitada no chão, no lugar da bolinha escura */
-  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima|mata|dunmere)$/.test(id);   // cenários montados: a sombra já está na arte
+  const somb = new Map(), semS = /^(industrial|castle|navio|mansao|coliseu|kagoshima|mata|dunmere|irkal)$/.test(id);   // cenários montados: a sombra já está na arte
   /* p216.421: a céu aberto a sombra é a silhueta deitada para baixo e para a direita (luz de cima, à esquerda, a mesma pintada no chão da
      floresta, do lago e da fazenda), em qualquer nível de gráfico; a elipse que existia embaixo do objeto sai */
   /* p216.435: padrão único (o mesmo de scripts/sombra_chao.py, usado nos mapas pintados). A sombra nasce na BASE VISÍVEL de cada coluna do desenho, não na última
@@ -261,7 +261,7 @@ function __cvSetup(S, hub) {
     const t = X.exists(k) ? X.get(k) : X.createCanvas(k, W2, H2), g = t.getContext(), I = g.createImageData(W2, H2), d = I.data; for (let i = 0; i < M.length; i++) if (M[i]) { d[i * 4] = 10; d[i * 4 + 1] = 16; d[i * 4 + 2] = 14; d[i * 4 + 3] = 190 }
     if (cat !== "deitado") for (const x of ch) for (let e = 0; e < 2; e++) { const i = ((Math.round(B[x]) - y0 + 1 + e) * W2 + x) * 4; if (i + 3 < d.length) { d[i] = 6; d[i + 1] = 10; d[i + 2] = 10; d[i + 3] = 255 } }      // linha de contato no pé
     g.putImageData(I, 0, 0); t.refresh(); geo.set(k, { y: y0 - h }); return k };
-  const semTudo = semS && !/^(kagoshima|mata|dunmere)$/.test(id);
+  const semTudo = semS && !/^(kagoshima|mata|dunmere|irkal)$/.test(id);
   const sombras = (ms) => {
     if ((V.st = (V.st || 0) - ms) > 0) return; V.st = 700; const q = sol || Q() >= 1; if (semTudo || hub) return;
     for (const [o, z] of somb) if (!o.active) { z.destroy(); somb.delete(o) } else z.setVisible(q && o.visible && o.alpha > .4 && Math.abs(o.x - z.__x) + Math.abs(o.y - z.__y) < 2);

@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.441",
+   "data": "31/12/2026",
+   "titulo": "Babilônia, a Cidade Acesa (prévia)",
+   "linhas": [
+    "Arthelia (Maga): depois do segundo portal selado, na volta da Floresta da Cripta, um caco de espelho mostra o caminho para a Babilônia, que o mundo de fora pensa ter virado pó. É de lá que veio a família dela, antes do Egito.",
+    "Esta é uma prévia da próxima missão, Os Sete Portões: já dá para andar pela estrada do deserto, pelo oásis, pelo Portão Azul e pelo mercado à noite.",
+    "A Guardiã guarda o caminho: a Babilônia aparece no menu de portais dela, e um portal na estrada traz você de volta à floresta.",
+    "A história, as conversas com os moradores, os inimigos e o resto da cidade chegam nas próximas atualizações."
+   ]
+  },
+  {
    "v": "p216.440",
    "data": "31/12/2026",
    "titulo": "O preço de cada portão",

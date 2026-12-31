@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.440 · cache ded-web-v6.72.0-dunmere-finais)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.441 · cache ded-web-v6.73.0-irkal-previa)
+
+P216.441 — BABILÔNIA, A CIDADE ACESA (PRÉVIA)
+- Fase nova "irkal", só da Maga: estrada do deserto, oásis, Portão Azul e mercado, de noite. Aberta com 2 portais selados (na volta da Cripta ou no menu da Guardiã).
+- Mapa em scripts/build_irkal.py, gente em build_irkal_gente.py, arte em gerar_irkal.py (PixelLab), fase e entrada em scripts/source/irkal.js.
+- Prévia: sem história, inimigos nem prêmios. A chave q_ikP só marca que a cena do espelho já foi vista; a missão completa usará outra.
 
 P216.440 — O PREÇO DE CADA PORTÃO
 

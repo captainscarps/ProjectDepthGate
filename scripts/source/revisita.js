@@ -72,7 +72,7 @@ function __revisitMenu(S) {
   function askOk() { if (cs === 0) go2(ask); else askClose() }
   function go(i) { if (closed) return; if (i >= items.length) return close(); askOpen(i) }
   function go2(i) { if (closed) return; const id = items[i].id; shut();
-    if (nova(id)) { S.uiOpen = !1; S.physics?.resume?.(); return id !== "kagoshima" || __KA.st(S) ? __qGo(S, id) : __kgComeca(S, 1) }
+    if (nova(id)) { S.uiOpen = !1; S.physics?.resume?.(); if (id === "irkal" && !__IK.st(S)) return __ikComeca(S); return id !== "kagoshima" || __KA.st(S) ? __qGo(S, id) : __kgComeca(S, 1) }
     const n = __rvBump(S, id); S.game.events.emit("ui:banner", __L3(`✦ REVISITANDO: ${__rvName(id).toUpperCase()} ✦`, `✦ REVISITING: ${__rvName(id).toUpperCase()} ✦`, `✦ REVISITANDO: ${__rvName(id).toUpperCase()} ✦`), "#ffd24a");
     __goLevel(S, id, { revisit: n }) }
   const mv = (dx, dy) => { if (sel >= items.length) { if (dy < 0) sel = items.length - 1; draw(); return }
