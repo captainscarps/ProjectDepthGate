@@ -15,9 +15,12 @@ def linha(q, cada):
     o = []; x0, y0 = pes(q[0])
     for a in q: x, y = pes(a) if cada else (x0, y0); o.append(nd.shift(a, (round(121 - y), round(64 - x), 0), order=0, cval=0))
     return o
-for n in ("kuba", "mercador", "aguadeira", "velho", "carregador", "gordo", "azulia", "jovem", "anciana"):
+import sys
+NOVOS = sys.argv[1:]                                                            # sem argumentos refaz todos; depois sempre: python3 -I scripts/proporcao.py irkal
+for n in ("kuba", "mercador", "aguadeira", "velho", "carregador", "gordo", "azulia", "jovem", "anciana", "nadira", "sabit", "iltani", "zamir", "arad", "ashan", "neti", "belit"):
     o = Image.new("RGBA", (1024, 640))
     for r, k in enumerate(("walk", "idle", "talk", "walk-n", "walk-s")):
         f = f"{D}/{n}/{k}.png"; f = f if os.path.exists(f) else f"{D}/{n}/idle.png"; im = Image.open(f); q = [dura(im.crop((i * 128, 0, i * 128 + 128, 128))) for i in range(1, 9)]
         for c, a in enumerate(linha(q, k.startswith("walk"))): o.paste(Image.fromarray(a), (c * 128, r * 128))
+    if NOVOS and n not in NOVOS: continue
     o.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{O}/gente-{n}.png", optimize=True); print(n, pes(dura(Image.open(f"{D}/{n}/idle.png").crop((0, 0, 128, 128)))))

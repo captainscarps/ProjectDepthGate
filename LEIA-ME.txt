@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.441 · cache ded-web-v6.73.0-irkal-previa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.442 · cache ded-web-v6.74.0-direcoes-trilha)
+
+P216.442 — DIREÇÕES, PROPORÇÕES, TRILHA E BABILÔNIA NORTE
+- Direções: 119 folhas de costas e de frente (scripts/gerar_direcoes.py, direcoes_cores.py, build_direcoes.py -> assets/pixel-art/direcoes) e módulo scripts/source/direcoes.js, que escolhe a vista pela velocidade real e impede andar de ré em qualquer cena.
+- Proporção: scripts/proporcao.py (47 pessoas) e proporcao_refugio.py (50 folhas do Refúgio e dos NPCs antigos); tabela em proporcao-tabela.json.
+- Verificação fixa: scripts/validar_gente.py, chamada pelo verify-all.js (altura, cabeça e direção). Regra escrita no AGENTS.md.
+- Trilha: 42 faixas (scripts/gerar_trilha.py) e gerenciador scripts/source/trilha.js (exploração, combate, chefe, cena, vitória e derrota).
+- Sons do lugar: scripts/gerar_sons_lugar.py e scripts/source/sons-lugar.js. Volume dos diálogos nas Configurações.
+- Babilônia: canal, oleiros, jardins e zigurate (build_irkal_norte.py); mundo de baixo e interiores já no mapa, ainda sem acesso (build_irkal_fundo.py).
 
 P216.441 — BABILÔNIA, A CIDADE ACESA (PRÉVIA)
 - Fase nova "irkal", só da Maga: estrada do deserto, oásis, Portão Azul e mercado, de noite. Aberta com 2 portais selados (na volta da Cripta ou no menu da Guardiã).

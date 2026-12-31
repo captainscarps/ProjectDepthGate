@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import crypto from 'crypto';
+import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -273,6 +274,15 @@ try {
     if (!html.includes(`<meta name="dg-version" content="${ver}">`)) logFail(`index.html sem <meta name="dg-version" content="${ver}">. Rode: python3 scripts/build_asset_versions.py`);
   }
 } catch (e) { logFail('Falha ao conferir as notas de atualização: ' + e.message); }
+
+console.log('\n--- 6. Proporção dos personagens e direção em que andam ---');
+{
+  const r = spawnSync('python3', ['-I', path.join(ROOT, 'scripts', 'validar_gente.py')], { encoding: 'utf8' });
+  if (r.error) logWarn('python3 não encontrado: rode scripts/validar_gente.py à mão antes de publicar.');
+  else if (/ModuleNotFoundError/.test(r.stderr || '')) logWarn('faltam numpy/Pillow para scripts/validar_gente.py; rode à mão antes de publicar.');
+  else if (r.status !== 0) logFail((r.stdout + r.stderr).trim());
+  else logPass(r.stdout.trim());
+}
 
 console.log('\n====================================================');
 if (errors === 0) {

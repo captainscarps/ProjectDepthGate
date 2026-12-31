@@ -35,6 +35,15 @@ Leia antes de publicar.
 7. `git fetch` e confira que não há commits novos no remoto (`git rev-list --count HEAD..origin/main` = 0); depois
    `git push origin HEAD:main` e `git push origin HEAD:atualizacoes-valdrak-refugio`.
 
+## REGRA OBRIGATÓRIA: gente bem desenhada (pedido repetido do Rafael)
+
+1. **Ninguém desproporcional.** Personagem novo do PixelLab costuma vir com a cabeça grande (1/5 do corpo; os heróis têm 1/6,5).
+   Registre o personagem em `scripts/proporcao-tabela.json` e rode `python3 -I scripts/proporcao.py <região>` (ou
+   `proporcao_refugio.py`). No jogo: adulto de 41 a 50 px de altura, criança de 30 a 38 px, sempre conferido AO LADO do herói.
+2. **Ninguém anda de costas.** Quem anda precisa de lado, costas e frente. Descubra para que lado a folha original olha antes de
+   espelhar. Inimigos, chefes e companheiros usam `scripts/source/direcoes.js` (arte: `gerar_direcoes.py` → `build_direcoes.py`).
+3. `scripts/validar_gente.py` confere as duas coisas e roda dentro do `verify-all.js`: sem ele verde, não publica.
+
 ## Outras regras do projeto
 
 - O jogo roda do bundle `assets/index-D6qIWtA7-p209.js`. Como ele é montado, o que pode ser re-executado e onde mexer

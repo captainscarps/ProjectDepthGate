@@ -104,8 +104,7 @@ for x in (19.55, 24.45): poe("rubroB", x, 73.6)
 for n, x, y in (("cerca", .95, 66.95), ("tenda", 3.4, 66.7), ("cao", 5.1, 67.05), ("camelo", 7.0, 66.9), ("cocho", 9.2, 67.05), ("galinhas", 10.7, 66.3), ("j21", 4.6, 66.0), ("sela", 1.0, 64.4), ("sacos", 11.5, 67.0), ("carga", 12.7, 66.8), ("carroca", 14.6, 66.8), ("canico", 15.9, 66.6), ("romazeira", 17.4, 67.0),
  ("romazeira", 26.4, 67.0), ("fonte", 28.6, 66.6), ("pombos", 27.6, 65.5), ("bancoP", 30.5, 67.0), ("figueira", 32.3, 67.05), ("forno", 33.9, 66.9), ("paes", 35.0, 67.0), ("mesa", 36.3, 67.05), ("banco", 37.3, 67.1), ("poco", 37.6, 65.4), ("j28", 38.6, 65.5), ("j30", 38.95, 65.65), ("j59", 38.3, 66.0), ("figueira", 42.7, 65.4), ("varal", 40.2, 66.9), ("tinas", 42.0, 67.05), ("cerca", 43.4, 67.0)): poe(n, x, y)
 luz(33.9, 66.6, 150); luz(18.3, 63.6, 150)
-SOL += [[0, T0, round(19.85 * G), round((F1 - 2.6 - Y0) * G)], [round(24.74 * G), T0, PW, round((F1 - 2.6 - Y0) * G)], [round(19.8 * G), T0, round(5 * G), round(6.3 * G)]]        # atrás das casas não se anda; a avenida termina (por enquanto) antes da segunda área
-for n, x, y in (("carroca", 21.0, 55.35), ("carga", 22.75, 55.3), ("tijolos", 23.7, 55.45), ("pithos", 20.0, 55.45), ("sacos", 21.95, 55.5), ("romas", 24.4, 55.4)): poe(n, x, y)
+SOL += [[0, T0, round(19.85 * G), round((F1 - 2.6 - Y0) * G)], [round(24.74 * G), T0, PW, round((F1 - 2.6 - Y0) * G)]]        # atrás das casas não se anda; a avenida segue até o canal (build_irkal_norte.py)
 SOL += [[-20, T0, 24, PH], [PW - 6, T0, 24, PH], [0, PH - 26, PW, 26]]
 # ── chão ──
 hh = PH - T0; yy, xx = np.mgrid[0:hh, 0:PW]; rng = np.random.default_rng(7)
@@ -188,6 +187,14 @@ for n, x, y, o in GE:
         for t in np.linspace(0, 1, 60):
             X, Y = (a[0] + (b[0] - a[0]) * t) * G, (a[1] + (b[1] - a[1]) * t) * G; q = [s_ for s_ in SOL if s_[0] - 8 < X < s_[0] + s_[2] + 8 and s_[1] - 1 < Y < s_[1] + s_[3] + 5]
             if q: print("CAMINHO BLOQUEADO", n, round(X / G, 1), round(Y / G, 1), [round(v / G, 1) for v in q[0]]); break
+# ── junta o norte (canal, oleiros, zigurate, jardins) ──
+import pickle
+MM_, AGM = np.array(M), AG
+N = pickle.load(open("/tmp/irk/norte.pkl", "rb")); M = np.concatenate([N["M"], M], 0); bl = np.concatenate([np.zeros((T0 // Q, PW // Q), bool), bl], 0); O = N["O"] + O; SOL = N["SOL"] + SOL; LUZ = N["LUZ"] + LUZ; GE = N["GE"] + GE; [IMG.setdefault(k, v) for k, v in N["IMG"].items()]; ANI = {**N["ANI"], **ANI}; T1, T0, Y1, Y0 = T0, 0, Y0, 0; hh = PH; POI = N["POI"]
+CN = N["AG"]; cy = np.nonzero(CN.any(1))[0]; cy0, cy1 = int(cy[0]) // 2 * 2, (int(cy[-1]) + 2) // 2 * 2; Image.fromarray((CN[cy0:cy1:2, ::2] * 255).astype(np.uint8)).save("assets/pixel-art/agua/irkal-canal-m.png", optimize=True)
+# ── mundo de baixo e interiores (build_irkal_fundo.py), à direita da cidade ──
+FU = pickle.load(open("/tmp/irk/fundo.pkl", "rb")); XI = FU["XI"]; O = O + FU["O"]; SOL = SOL + FU["SOL"]; LUZ = LUZ + FU["LUZ"]; [IMG.__setitem__(k, v) for k, v in FU["IMG"].items() if k not in IMG or k in FU["SOLTAS"]]; Image.fromarray((FU["poca"][::2, ::2] * 255).astype(np.uint8)).save("assets/pixel-art/agua/irkal-poca-m.png", optimize=True)
+[Image.new('RGBA', Image.open(f'assets/pixel-art/agua/{n}-m.png').size, (0, 0, 0, 0)).save(f'assets/pixel-art/agua/{n}-r.webp', quality=74) for n in ('irkal-canal', 'irkal-poca')]
 # ── gravação ──
 for f in os.listdir(OUT):
     if f.startswith("ik-"): os.remove(f"{OUT}/{f}")
@@ -196,7 +203,11 @@ for y in range(T0 // 512 * 512, PH, 512):
     for x in range(0, PW, 512):
         t = np.zeros((512, 512, 3), np.uint8); y0 = max(y, T0); q = M[y0 - T0:y + 512 - T0, x:x + 512]; t[y0 - y:y0 - y + q.shape[0], :q.shape[1]] = q
         Image.fromarray(t).quantize(256, method=Image.MEDIANCUT, dither=Image.NONE).save(f"{OUT}/ik-{x // 512}-{y // 512}.png", optimize=True); CH.append([x // 512, y // 512])
-us = {o[0] for o in O}; F = [n for n in IMG if n.split("#")[0] in us and ("#" in n or n not in ANI)]; F.sort(key=lambda n: -IMG[n].height); pag, cur, x, y, lh, PG = [], {}, 0, 0, 0, {}; at = Image.new("RGBA", (2048, 2048))
+for y in range(0, FU["M"].shape[0], 512):
+    for x in range(0, FU["M"].shape[1], 512):
+        t = np.zeros((512, 512, 3), np.uint8); q = FU["M"][y:y + 512, x:x + 512]; t[:q.shape[0], :q.shape[1]] = q
+        if t.max() > 40: Image.fromarray(t).quantize(256, method=Image.MEDIANCUT, dither=Image.NONE).save(f"{OUT}/ik-{(XI + x) // 512}-{y // 512}.png", optimize=True); CH.append([(XI + x) // 512, y // 512])
+us = {o[0] for o in O} | set(FU["SOLTAS"]) | {"farol1", "canteiro", "bote", "boteV"}; F = [n for n in IMG if n.split("#")[0] in us and ("#" in n or n not in ANI)]; F.sort(key=lambda n: -IMG[n].height); pag, cur, x, y, lh, PG = [], {}, 0, 0, 0, {}; at = Image.new("RGBA", (2048, 2048))
 def fecha():
     i = len(pag); b = at.getbbox(); im = at.crop((0, 0, 2048, min(2048, b[3] + 2))); im.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{OUT}/ik-p{i}.png", optimize=True); json.dump({"frames": cur, "meta": {"scale": "1", "size": {"w": im.width, "h": im.height}}}, open(f"{OUT}/ik-p{i}.json", "w"), separators=(",", ":")); pag.append(len(cur))
 for n in F:
@@ -206,10 +217,10 @@ for n in F:
     at.paste(im, (x, y)); cur[n] = {"frame": {"x": x, "y": y, "w": im.width, "h": im.height}, "rotated": False, "trimmed": False, "spriteSourceSize": {"x": 0, "y": 0, "w": im.width, "h": im.height}, "sourceSize": {"w": im.width, "h": im.height}}; PG[n] = len(pag); x += im.width + 2; lh = max(lh, im.height)
 fecha()
 Image.fromarray((AG[S][::2, ::2] * 255).astype(np.uint8)).save("assets/pixel-art/agua/irkal-m.png", optimize=True)
-DA = {"G": G, "world": {"cols": -(-PW // 32), "rows": -(-PH // 32)}, "y0": T0, "hc": PH, "portas": {}, "salas": {}, "int": {}, "casas": [], "ch": CH, "pg": PG, "ani": ANI, "o": O, "sol": [[int(v) for v in q] for q in SOL], "luz": LUZ, "gente": GE, "agua": [["irkal", ox, oy + T0, 384, 192, "agua"]], "set": {"deserto": ["Estrada da Babilônia", 0, 3264, PW, PH - 3264], "mercado": ["Mercado da Babilônia", 0, T0, PW, 3264 - T0]}}
+DA = {"G": G, "world": {"cols": -(-(XI + FU["M"].shape[1]) // 32), "rows": -(-PH // 32)}, "y0": T0, "hc": PH, "portas": {}, "salas": FU["SALA"], "int": {}, "casas": [], "ch": CH, "pg": PG, "ani": ANI, "o": O, "sol": [[int(v) for v in q] for q in SOL], "luz": LUZ, "gente": GE, "poi": POI, "agua": [["irkal", ox, oy + T1, 384, 192, "agua"], ["irkal-canal", 0, cy0, PW, cy1 - cy0, "agua"], *[[*q, "agua"] for q in FU["AGUA"]]], "set": {"deserto": ["Estrada da Babilônia", 0, 3264, PW, PH - 3264], "mercado": ["Mercado da Babilônia", 0, 2300, PW, 964], "canal": ["Canal dos Oleiros", 0, 1160, PW, 1140], "zigurate": ["Zigurate das Lamparinas", 0, 0, PW, 1160]}}
 open("scripts/source/irkal-data.js", "w").write("/* gerado por scripts/build_irkal.py — não editar à mão */\nconst __IKD = " + json.dumps(DA, ensure_ascii=False, separators=(",", ":")) + ";\n")
 cp = Image.fromarray(M).convert("RGBA")
-for n, X, Y, fp, sm in sorted(O, key=lambda q: q[2]):
+for n, X, Y, fp, sm in sorted([q for q in O if q[1] < PW + 60], key=lambda q: q[2]):
     im = fl(IMG[n]) if fp else IMG[n]; x, y = round(X - im.width / 2), Y - im.height - T0; cp.alpha_composite(im, (max(0, x), max(0, y)), (max(0, -x), max(0, -y))) if x < PW and y < hh and y + im.height > 0 else None
 cp.convert("RGB").save(f"{PREV}/mapa.png"); C_ = np.array(cp.convert("RGB")); C_[np.repeat(np.repeat(bl, Q, 0), Q, 1)[:hh, :PW]] = (C_[np.repeat(np.repeat(bl, Q, 0), Q, 1)[:hh, :PW]] * .55 + np.array((110, 0, 0))).astype(np.uint8); Image.fromarray(C_).save(f"{PREV}/col.png")
 mm = Image.new("RGB", (W * 2, H * 2), (26, 22, 30)); mm.paste(Image.fromarray((np.array(cp.convert("RGB").resize((W * 2, (H - Y0) * 2), Image.BOX)) * .9).astype(np.uint8)), (0, Y0 * 2)); mm.save(f"{OUT}/ik-mapa.png", optimize=True)

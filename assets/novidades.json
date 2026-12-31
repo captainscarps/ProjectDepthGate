@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.442",
+   "data": "31/12/2026",
+   "titulo": "Ninguém mais anda de costas, música em cada fase e a Babilônia maior",
+   "linhas": [
+    "Todos os inimigos, chefes, companheiros e moradores que andam ganharam desenho de costas e de frente: subindo a tela você vê as costas, descendo vê o rosto. São mais de 100 personagens redesenhados. A Maria da taverna, que servia as mesas de ré, também foi corrigida.",
+    "Proporções revistas: moradores de Dunmere, Kagoshima, Floresta Oculta, Babilônia e Refúgio tinham a cabeça grande demais perto dos heróis. Agora todos têm o mesmo corpo e a mesma altura de gente.",
+    "Trilha sonora nova: cada fase tem a sua música, com uma segunda faixa que entra quando a luta começa e sai sem recomeçar a principal. Chefes, vitória, derrota e os momentos de Dunmere também têm temas próprios.",
+    "Sons do lugar: fogueiras, água, portais, lava, bandeiras e correntes soam de onde estão, mais fortes de perto e do lado certo.",
+    "Novo controle nas Configurações: volume dos diálogos, separado dos efeitos.",
+    "Babilônia (prévia, Arthelia): a cidade cresceu. Dá para seguir a avenida até o Canal dos Oleiros, atravessar a ponte, passear pelos jardins e subir a escadaria do Zigurate das Lamparinas."
+   ]
+  },
+  {
    "v": "p216.441",
    "data": "31/12/2026",
    "titulo": "Babilônia, a Cidade Acesa (prévia)",

@@ -98,7 +98,7 @@ function __tvBuild(H) {
   const go = () => {
     if (!mar.active) return; if (H.__tvTalk === "maria") { H.time.delayedCall(1200, go); return }
     const to = route % 2 === 0 ? P[(route / 2 | 0) % P.length] : C0; route++;
-    const d = Math.hypot(to[0] - mar.x, to[1] - mar.y); mar.setFlipX(to[0] < mar.x); mar.play("maria-walk", !0);
+    const d = Math.hypot(to[0] - mar.x, to[1] - mar.y); mar.setFlipX(to[0] > mar.x); mar.play("maria-walk", !0);
     H.tweens.add({ targets: mar, x: to[0], y: to[1], duration: d / 30 * 1000, onUpdate: () => { mar.setDepth(mar.y - FO); mp.x = mar.x; mp.y = mar.y - FO },
       onComplete: () => { if (to === C0) { mar.play("maria-idle", !0); H.time.delayedCall(1800 + rnd() * 1500, go) } else { mar.play("maria-serve", !0); mar.once("animationcomplete", () => { mar.play("maria-idle2", !0); H.time.delayedCall(1400 + rnd() * 1600, go) }) } } });
   };
