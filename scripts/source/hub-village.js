@@ -544,7 +544,7 @@ __forgeWeaponsShop(fromSmith,mode){
       if(cc<pr){try{if(!this.__ljToldCob){this.__ljToldCob=1;const sm=this.smith,sx=sm?.f?.x??this.playerX,sy=(sm?.f?.y??this.playerY)-46;this.__say(sx,sy,L3b("Sem Pedra Cobalto, sem forja. Desça às Cavernas Dorf e minere os veios azuis.","No Cobalt Stone, no forging. Go down to the Dorf Caves and mine the blue veins.","Sin Piedra Cobalto, no hay forja. Baja a las Cavernas Dorf y mina las vetas azules."),4600,"#bcd4ff","male")}}catch(_){}
         return{ok:!1,msg:L3b("Pedra Cobalto insuficiente! Minere nas Cavernas Dorf.","Not enough Cobalt Stone! Mine it in the Dorf Caves.","¡Piedra Cobalto insuficiente! Mina en las Cavernas Dorf.")}}
       cc=setCoins(cc-pr);if(pr!==wp.price){try{localStorage.removeItem(window.__gtDiscKey(this))}catch(_){}}
-      const it={id:wp.id,rarity:"UNIQUE",seed:Date.now(),uniqueForge:!0,breaksOnDeath:!0};
+      const it={id:wp.id,rarity:"UNIQUE",seed:window.__fjSd||Date.now(),uniqueForge:!0,breaksOnDeath:!0};
       if(isCamp){const c=__cData(this);if(c&&c.d){c.d.player=c.d.player||{};c.d.player.forgeCoins=cc;(c.d.player.items=c.d.player.items||[]).push(it);localStorage.setItem(Wt("campaign",c.sl),JSON.stringify(c.d))}}
       else{const e=Nn(slot);if(e.ok){e.data.player=e.data.player||{};e.data.player.forgeCoins=cc;(e.data.player.items=e.data.player.items||[]).push(it);localStorage.setItem(Wt("endless",slot),JSON.stringify(e.data))}}
       this.forgeCoinHud?.active&&this.forgeCoinHud.setText(`◆ ${cc}`);window.__advancedAudio?.playMetalClang?.("E5");

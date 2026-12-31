@@ -4,20 +4,21 @@
    • Gasto, só na campanha (no Modo Infinito não existe o lago): peças do ferreiro (loja-nova.js) e a forja de
      itens da mochila (forge.js).
    • Onde se vê: quadro MATERIAIS DA FORJA no Inventário, placa na loja do ferreiro e topo da janela da forja.
-   Por herói, em depthgate:mat:<etiqueta>: { w: madeira, a: água, c: [árvores cortadas], h: dica já mostrada }.       */
+   Ferro (p216.446): só vem de desmontar armas e só é gasto em armaduras; minijogo e desmonte em forja-mini.js.
+   Por herói, em depthgate:mat:<etiqueta>: { w: madeira, a: água, f: ferro, c: [árvores cortadas], h: dica já mostrada }.       */
 const __MT_WOOD = 2;
 const __mtKey = S => "depthgate:mat:" + __hmTag(S);   // a mesma etiqueta do martelo (vale na run, no Refúgio e no inventário aberto no Refúgio)
 const __mtOn = S => S?.__hubInv ? S.mode !== "endless" : !!S?.fromForest || (S?.game?.registry || S?.registry)?.get?.("mode") !== "endless";
-function __mtGet(S) { let d = {}; try { d = JSON.parse(localStorage.getItem(__mtKey(S)) || "{}") || {} } catch (e) {} return { w: d.w | 0, a: d.a | 0, c: Array.isArray(d.c) ? d.c : [], h: d.h | 0 } }
+function __mtGet(S) { let d = {}; try { d = JSON.parse(localStorage.getItem(__mtKey(S)) || "{}") || {} } catch (e) {} return { w: d.w | 0, a: d.a | 0, f: d.f | 0, c: Array.isArray(d.c) ? d.c : [], h: d.h | 0 } }
 function __mtSet(S, o) { const d = Object.assign(__mtGet(S), o); try { localStorage.setItem(__mtKey(S), JSON.stringify(d)) } catch (e) {} return d }
-const __mtHas = (S, c) => { if (!c || !__mtOn(S)) return !0; const d = __mtGet(S); return d.w >= c[0] && d.a >= c[1] };
-function __mtPay(S, c) { if (!c || !__mtOn(S)) return !0; if (!__mtHas(S, c)) return !1; const d = __mtGet(S); __mtSet(S, { w: d.w - c[0], a: d.a - c[1] }); return !0 }
+const __mtHas = (S, c) => { if (!c || !__mtOn(S)) return !0; const d = __mtGet(S); return d.w >= c[0] && d.a >= c[1] && d.f >= (c[2] || 0) };
+function __mtPay(S, c) { if (!c || !__mtOn(S)) return !0; if (!__mtHas(S, c)) return !1; const d = __mtGet(S); __mtSet(S, { w: d.w - c[0], a: d.a - c[1], f: d.f - (c[2] || 0) }); return !0 }
 /* custo de uma peça do ferreiro, pelo preço cheio em cobalto; e da fusão, pela raridade dos 3 itens */
-const __mtCost = p => [Math.max(1, Math.round((+p || 0) / 50)), Math.max(1, Math.round((+p || 0) / 90))];
+const __mtCost = (p, arm) => [Math.max(1, Math.round((+p || 0) / 50)), Math.max(1, Math.round((+p || 0) / 90)), arm ? Math.max(2, Math.round((+p || 0) / 45)) : 0];   // ferro: só armadura
 const __MT_FUSE = { COMMON: [1, 1], UNCOMMON: [1, 1], RARE: [2, 1], EPIC: [3, 2], LEGENDARY: [4, 2], RELIC: [2, 1] };
-const __mtMiss = (S, c) => { const d = __mtGet(S), w = Math.max(0, c[0] - d.w), a = Math.max(0, c[1] - d.a), L = (p, e) => __L3(p, e, e);
-  const t = [w && `${w} ${L("de madeira", "wood")}`, a && `${a} ${L("de água", "water")}`].filter(Boolean).join(L(" e ", " and "));
-  return L(`Falta ${t}. Busque na Morada do Descanso.`, `You need ${t} more. Gather it at the Haven of Rest.`) };
+const __mtMiss = (S, c) => { const d = __mtGet(S), w = Math.max(0, c[0] - d.w), a = Math.max(0, c[1] - d.a), f = Math.max(0, (c[2] || 0) - d.f), L = (p, e) => __L3(p, e, e);
+  const t = [w && `${w} ${L("de madeira", "wood")}`, a && `${a} ${L("de água", "water")}`, f && `${f} ${L("de ferro", "iron")}`].filter(Boolean), tj = t.length > 1 ? t.slice(0, -1).join(", ") + L(" e ", " and ") + t[t.length - 1] : t[0], onde = [f && L("Desmonte armas para ter ferro.", "Dismantle weapons to get iron."), (w || a) && L("Madeira e água: Morada do Descanso.", "Wood and water: Haven of Rest.")].filter(Boolean).join(" ");
+  return L(`Falta ${tj}. ${onde}`, `You need ${tj} more. ${onde}`) };
 try { Object.assign(window, { __mtGet, __mtSet, __mtHas, __mtPay, __mtCost, __mtOn }) } catch (e) {}
 { const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath("");
   for (const [k, f] of [["mat-w", "madeira"], ["mat-a", "agua"]]) this.textures.exists(k) || L.image(k, `assets/pixel-art/ui/materiais/${f}.png`); L.setPath(op) } catch (e) {} return r } }
@@ -47,11 +48,11 @@ function __mtInv(C) {
   if (!M?.box?.active) {
     const x0 = 336, y0 = 290, box = ui.add.container(0, 0), g = ui.add.graphics(); box.__noPaper = 1; C.root.add(box); box.add(g); M = C.__mt = { box, q: {} };
     box.add(ui.add.text(x0, y0, __L3("MATERIAIS DA FORJA", "FORGE MATERIALS", "FORGE MATERIALS"), { ...Le, fontStyle: "bold", fontSize: "8px", color: "#8a1f1a" }));
-    [["w", "mat-w", __L3("Madeira", "Wood", "Wood")], ["a", "mat-a", __L3("Água", "Water", "Water")], ["c", "lj-i-cobalto", __L3("Cobalto", "Cobalt", "Cobalt")]].forEach(([k, tx, nm], i) => {
-      const x = x0 + i * 80, y = y0 + 12; g.fillStyle(0xdcc28e, 1).fillRoundedRect(x, y, 75, 28, 4).lineStyle(1, 0xa07a48, 1).strokeRoundedRect(x, y, 75, 28, 4);
-      const q = ui.add.text(x + 30, y + 3, "0", { ...Le, fontStyle: "bold", fontSize: "11px", color: "#3a2210" }); box.add([__mtImg(ui, x + 15, y + 14, tx, 22), q, ui.add.text(x + 30, y + 17, nm, { ...Le, fontSize: "7.5px", color: "#4a2f16" })]); M.q[k] = q });
+    [["w", "mat-w", __L3("Madeira", "Wood", "Wood")], ["a", "mat-a", __L3("Água", "Water", "Water")], ["f", "mat-f", __L3("Ferro", "Iron", "Iron")], ["c", "lj-i-cobalto", __L3("Cobalto", "Cobalt", "Cobalt")]].forEach(([k, tx, nm], i) => {
+      const x = x0 + i * 60, y = y0 + 12; g.fillStyle(0xdcc28e, 1).fillRoundedRect(x, y, 56, 28, 4).lineStyle(1, 0xa07a48, 1).strokeRoundedRect(x, y, 56, 28, 4);
+      const q = ui.add.text(x + 24, y + 3, "0", { ...Le, fontStyle: "bold", fontSize: "11px", color: "#3a2210" }); box.add([__mtImg(ui, x + 12, y + 14, tx, 18), q, ui.add.text(x + 24, y + 17, nm, { ...Le, fontSize: "7px", color: "#4a2f16" })]); M.q[k] = q });
   }
-  const d = __mtGet(S); M.q.w.setText(String(d.w)); M.q.a.setText(String(d.a)); M.q.c.setText(String(window.__getForgeCoins?.(S) ?? 0)); M.box.setVisible(!0);
+  const d = __mtGet(S); M.q.w.setText(String(d.w)); M.q.a.setText(String(d.a)); M.q.f.setText(String(d.f)); M.q.c.setText(String(window.__getForgeCoins?.(S) ?? 0)); M.box.setVisible(!0);
 }
 { const T0 = __invTab; __invTab = function (C) { const r = T0.apply(this, arguments);
   try { if (!C.__mtR) { C.__mtR = 1; const R0 = C.refresh; C.refresh = function () { const v = R0.apply(this, arguments); try { __mtInv(this) } catch (e) {} return v } } __mtInv(C) } catch (e) { console.warn("[materiais]", e) } return r } }

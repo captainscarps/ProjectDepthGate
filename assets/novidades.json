@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.446",
+   "data": "31/12/2026",
+   "titulo": "A forja agora é com as suas mãos",
+   "linhas": [
+    "No Ferreiro, forjar uma peça virou um minijogo: escolha o acabamento, aqueça o ferro no fole, martele no ritmo e tempere na água ou no óleo.",
+    "A sua habilidade decide a qualidade: tosca, comum, fina (+1) ou obra-prima (+2, com um bônus a mais). O acabamento dá mais força, mais agilidade ou mais vida.",
+    "Novo material na campanha: ferro. Ele só vem de desmontar armas, na mochila ou no Ferreiro, e é usado para forjar armaduras. Quanto mais rara a arma, mais ferro.",
+    "A água deixa a peça mais forte, mas pode rachar um trabalho ruim. Se rachar, a Pedra Cobalto não se perde.",
+    "Sem paciência? A Forja rápida entrega a peça pronta, com qualidade comum. Quem tem o Martelo de Forjador acerta os golpes com mais folga."
+   ]
+  },
+  {
    "v": "p216.445",
    "data": "31/12/2026",
    "titulo": "Cortar madeira e pegar água com a sua armadura",

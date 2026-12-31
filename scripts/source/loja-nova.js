@@ -388,6 +388,7 @@ Fl.prototype.__petShop = function () { if (this.panel) return; const a = this.__
   try { for (const c of this.children.list.slice()) if (!was.has(c) && c.type === "Container" && c.depth === 9800) c.destroy() } catch (e) {}
   if (!D?.weaponsList) return; mode = this.__ljCat0;
   const cob = 0x7fb2ff, sell = __ljHubSell(S);
+  const custo = wp => __mtCost(wp.price, Xt[wp.id]?.type === "armor");   // armadura também pede ferro (forja-mini.js)
   const ent = (wp, cat) => ({ k: cat + ":" + wp.id, wp, cat, ic: S.textures.exists("items-hd") && S.textures.get("items-hd").has(wp.id) ? "items-hd" : (S.textures.exists(wp.icon) ? wp.icon : "icon-sword"),
     fr: S.textures.exists("items-hd") && S.textures.get("items-hd").has(wp.id) ? wp.id : void 0, tint: wp.locked ? 0x000000 : (wp.tint != null && !/^farm-ic-/.test(wp.icon) ? wp.tint : null),
     name: wp.locked && wp.secret ? "???" : wp.name, col: __ljDark(wp.color || "#3b2416"), type: cat === "enc" ? __ljL("Encomenda", "Commission", "Encargo") : cat === "def" ? __ljL("Armadura da forja", "Forge armor", "Armadura de forja") : __ljL("Arma da forja", "Forge weapon", "Arma de forja"),
@@ -395,9 +396,10 @@ Fl.prototype.__petShop = function () { if (this.panel) return; const a = this.__
     desc: (D.ownTxt?.(wp)?.[0] || "") + (D.isCamp ? "  " + __ljL("Quebra se morrer na run.", "Breaks if you die in the run.", "Se rompe si mueres.") : ""),
     stats: String(wp.stats || "").split(" · ").slice(0, 4).map(s => [s, "", ""]), price: wp.locked || wp.special ? "" : S.__alPrice(wp.price), pic: "lj-i-cobalto",
     tag: wp.locked ? "?" : wp.special ? "✓" : "", lock: wp.locked ? __ljL("Ainda não. Cumpra o feito e eu forjo.", "Not yet. Accomplish the deed and I'll forge it.", "Aún no. Cumple la hazaña y la forjo.") : wp.special ? __ljL("Já entregue pelo ferreiro.", "Already delivered by the blacksmith.", "Ya entregado por el herrero.") : null,
-    confirm: !wp.locked && !wp.special, btn: wp.locked ? __ljL("Trancada", "Locked", "Locked") : wp.special ? __ljL("Entregue", "Delivered", "Delivered") : __ljL("Forjar", "Forge", "Forjar"), mats: D.isCamp && !wp.locked && !wp.special ? __mtCost(wp.price) : null, dim: D.getCoins() < S.__alPrice(wp.price) || D.isCamp && !wp.locked && !wp.special && !__mtHas(S, __mtCost(wp.price)) });
+    confirm: !wp.locked && !wp.special, btn: wp.locked ? __ljL("Trancada", "Locked", "Locked") : wp.special ? __ljL("Entregue", "Delivered", "Delivered") : __ljL("Forjar", "Forge", "Forjar"), mats: D.isCamp && !wp.locked && !wp.special ? custo(wp) : null, dim: D.getCoins() < S.__alPrice(wp.price) || D.isCamp && !wp.locked && !wp.special && !__mtHas(S, custo(wp)) });
   const tabs = [];
   !D.isCamp && tabs.push({ label: __ljL("Consertar", "Repair", "Reparar"), ic: "lj-i-cobalto", fn: () => S.__forgeRepairPanel(D.slot, [...D.weaponsList, ...D.armorsList, ...D.encList.filter(e => !e.special && !e.locked)], D.getCoins, D.setCoins) });
+  D.isCamp && tabs.push({ label: __ljL("Desmontar", "Dismantle", "Desmontar"), ic: "mat-f", fn: () => __fjDesmonta(S) });
   tabs.push({ label: __ljL("Melhorias", "Upgrades", "Mejoras"), ic: "lj-i-melhorias", fn: () => S.openBlacksmith() });
   __lojaAbrir(S, { hub: 1, med: 1, medMsg: 1, medNoLines: 1, medPor: "ferreiro", medName: __ljL("FERREIRO", "BLACKSMITH", "HERRERO"), medHello: ["Aço bom pede fogo paciente. Em que posso ajudar?", "Good steel needs patient fire. How can I help?", "El buen acero pide fuego paciente. ¿En qué te ayudo?"],
     medPrev: e => e.cat === "def" && e.wp && !e.wp.locked ? e.wp.id : null, medEq: () => { try { if (D.isCamp) { const c = __cData(S); return { ...(c?.d?.player?.equipment || {}) } } const r = Nn(D.slot); return r.ok ? { ...(r.data.player?.equipment || {}) } : {} } catch (er) { return {} } },
@@ -408,5 +410,7 @@ Fl.prototype.__petShop = function () { if (this.panel) return; const a = this.__
       ...(D.encList.length ? [{ id: "enc", label: __ljL("Encomendas", "Commissions", "Encargos"), ic: "lj-i-encomendas" }] : [])],
     money: () => ({ n: D.getCoins(), ic: "lj-i-cobalto" }), mats: D.isCamp ? () => __mtGet(S) : null,
     buy: { list: () => [...D.weaponsList.map(w => ent(w, "arm")), ...D.armorsList.map(w => ent(w, "def")), ...D.encList.map(w => ent(w, "enc"))] },
-    sell, act: __ljAct(e => { if (e.mats && D.getCoins() >= S.__alPrice(e.wp.price) && !__mtHas(S, e.mats)) return { ok: !1, msg: __mtMiss(S, e.mats) }; const r = D.doBuy(e.wp); r?.ok && e.mats && __mtPay(S, e.mats); return r?.ok ? { ok: !0, msg: r.msg } : { ok: !1, msg: r?.msg || __ljL("Pedra Cobalto insuficiente!", "Not enough Cobalt Stone!", "¡Piedra Cobalto insuficiente!") } }, sell) });
+    sell, act: __ljAct(e => { if (e.mats && D.getCoins() >= S.__alPrice(e.wp.price) && !__mtHas(S, e.mats)) return { ok: !1, msg: __mtMiss(S, e.mats) }; if (D.getCoins() < S.__alPrice(e.wp.price)) { const r = D.doBuy(e.wp); return { ok: !1, msg: r?.msg || __ljL("Pedra Cobalto insuficiente!", "Not enough Cobalt Stone!", "¡Piedra Cobalto insuficiente!") } }
+      /* p216.446: a compra virou o minijogo da forja; a peça sai com a qualidade que o jogador conseguiu */
+      return { forja: () => __fjAbrir(S, { e, mats: e.mats, cob: D.getCoins(), preco: S.__alPrice(e.wp.price), entrega: sd => { window.__fjSd = sd; try { return D.doBuy(e.wp) } finally { window.__fjSd = 0 } }, fim: () => S.__forgeWeaponsShop(!0, e.cat === "def" ? "arm" : e.cat === "enc" ? "enc" : "wpn") }) } }, sell) });
 }}

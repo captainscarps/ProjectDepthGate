@@ -60,8 +60,8 @@ function __lojaMed(S, C) {
   const pB = add(S.add.zone(X + 52, 89, 12, 12).setOrigin(0).setInteractive({ useHandCursor: !0 })), pBt = T(X + 58, 89, "+", 10, "#5a3a1a").setOrigin(.5, 0);
   const tLb = T(X, 105, L3("Total", "Total", "Total"), 8, "#24150e"), tIc = IM(X + 40, 110, "lj-i-moeda").setDisplaySize(8, 8), tTx = T(X + 46, 103, "", 9);
   /* madeira e água: o custo da peça ao lado do preço, e o que o herói tem numa placa sob a prateleira (materiais.js) */
-  const mk = [["w", "mat-w", 22], ["a", "mat-a", 44]].map(([k, tx, dx]) => ({ k, i: add(__mtImg(S, X + dx + 4, 109, tx, 10)).setVisible(!1), t: T(X + dx + 11, 103, "", 9).setVisible(!1) }));
-  const mb = C.mats && [NS(14, 144, "lm-botao", 92, 16, 10), add(S.add.rectangle(60, 152, 62, 9, 0x140d09, 1)), ...[["w", "mat-w", 38], ["a", "mat-a", 68]].map(([k, tx, x]) => { add(__mtImg(S, x, 152, tx, 10)); const t = T(x + 8, 146.5, "0", 8.5, "#ffe9a8"); t.__k = k; return t })];
+  const mk = [["w", "mat-w", 19], ["a", "mat-a", 37], ["f", "mat-f", 54]].map(([k, tx, dx]) => ({ k, i: add(__mtImg(S, X + dx + 4, 109, tx, 10)).setVisible(!1), t: T(X + dx + 11, 103, "", 9).setVisible(!1) }));
+  const mb = C.mats && [NS(14, 144, "lm-botao", 122, 16, 10), add(S.add.rectangle(75, 152, 92, 9, 0x140d09, 1)), ...[["w", "mat-w", 38], ["a", "mat-a", 68], ["f", "mat-f", 98]].map(([k, tx, x]) => { add(__mtImg(S, x, 152, tx, 10)); const t = T(x + 8, 146.5, "0", 8.5, "#ffe9a8"); t.__k = k; return t })];
   const bBg = NS(X - 4, 116, "lm-botao", 76, 26, 10), bTx = T(X + 34, 123, "", 10, __LM_GOLD, { px: 1, ...__LM_ST }).setOrigin(.5, 0), bZ = add(S.add.zone(X - 4, 116, 76, 26).setOrigin(0).setInteractive({ useHandCursor: !0 }));
   const seal = IM(365, 121, "lm-lacre").setOrigin(.5);
   // ── herói de prévia: veste a armadura selecionada (ferreiro) ──
@@ -133,7 +133,7 @@ function __lojaMed(S, C) {
     v: ["A dourada protege, mas não dura. Use na hora certa.", "The golden one protects, but it doesn't last. Use it at the right moment.", "La dorada protege, pero no dura. Úsala en el momento justo.", "smug"],
     d: ["A laranja acende a fúria. Cuidado para não se queimar.", "The orange one kindles fury. Careful not to get burned.", "La naranja enciende la furia. Cuidado con quemarte.", "aggression"],
     a: ["A azul devolve a magia na hora. É o meu orgulho.", "The blue one restores your magic at once. My pride and joy.", "La azul devuelve la magia al instante. Mi orgullo.", "smile"] };
-  const entryLine = e => { if (!e) return [L.tab === "sell" ? L3("Nada para vender por aqui.", "Nothing to sell here.", "Nada que vender aquí.") : L3("Hoje não sobrou nada, desculpe.", "Nothing left today, sorry.", "Hoy no queda nada, perdón."), "sadness"];
+  const entryLine = e => { if (!e) return [C.medVazio ? L3(...C.medVazio) : L.tab === "sell" ? L3("Nada para vender por aqui.", "Nothing to sell here.", "Nada que vender aquí.") : L3("Hoje não sobrou nada, desculpe.", "Nothing left today, sorry.", "Hoy no queda nada, perdón."), "sadness"];
     if (L.tab === "sell") return [L3(`Hmm, ${e.name}... posso dar ${e.price} por isso.`, `Hmm, ${e.name}... I can give ${e.price} for it.`, `Hmm, ${e.name}... puedo darte ${e.price}.`), "doubt"];
     const l = !C.medNoLines && LINES[e.k]; if (l) return [L3(l[0], l[1], l[2]), l[3]];
     if (e.lock) return [e.lock, "calm"];
@@ -158,6 +158,7 @@ function __lojaMed(S, C) {
     if (e.confirm && L.ask !== e.k) { L.ask = e.k; L.draw(); sfx("sfx-ui-tab"); return }
     L.ask = null; let r = null; const q = L.q;
     try { r = C.act(e, L.q, L.tab) } catch (err) { console.warn("[loja]", err); r = { ok: !1, msg: "!" } }
+    if (r?.forja) { L.close(); r.forja(); return }   // ferreiro: abre o minijogo (forja-mini.js)
     if (r?.ok) { sfx("sfx-item-pickup"); L.burst(card, L.tab === "sell" ? 0xffd24a : 0xc08cf0);
       if (card) { S.tweens.add({ targets: card.ic, scale: card.ic.scale * 1.5, y: card.ic.y - 8, alpha: .2, duration: 260, yoyo: !0, ease: "Cubic.easeOut" }) }
       S.tweens.add({ targets: [seal], scale: 1.5, duration: 120, yoyo: !0 }); S.tweens.add({ targets: mny, scaleX: 1.08, scaleY: 1.08, duration: 110, yoyo: !0 });
@@ -220,7 +221,7 @@ function __lojaMed(S, C) {
       qTx.setText(String(L.q)); mBt.setAlpha(L.q > 1 ? 1 : .4); pBt.setAlpha(L.q < qm ? 1 : .4);
       const hp = e.price != null && e.price !== "" && !isNaN(+e.price); for (const x of [tLb, tIc, tTx]) x.setVisible(hp && !pid); tTx.setText(hp ? String(+e.price * L.q) : ""); tIc.setTexture(e.pic || m.ic || "lj-i-moeda").setDisplaySize(8, 8).setTint(e.pict ?? m.tint ?? 0xffffff); tIc.setX(tTx.x - 7);
       if (!pid && dSt.y + dSt.displayHeight > dDs.y + 1) dDs.setVisible(!1);   // texto longo (peça trancada): sem a segunda linha por cima
-      const mt = hp && e.mats && L.tab === "buy" ? e.mats : null, own = mt && C.mats?.(); for (const q of mk) { q.i.setVisible(!!mt); q.t.setVisible(!!mt); if (mt) { const v = mt[q.k === "w" ? 0 : 1]; q.t.setText(String(v)).setColor((own?.[q.k] ?? 0) < v ? "#9a2f1c" : "#24150e") } }
+      const mt = hp && e.mats && L.tab === "buy" ? e.mats : null, own = mt && C.mats?.(); for (const q of mk) { const v = mt ? mt[{ w: 0, a: 1, f: 2 }[q.k]] || 0 : 0; q.i.setVisible(v > 0); q.t.setVisible(v > 0); if (v) { q.t.setText(String(v)).setColor((own?.[q.k] ?? 0) < v ? "#9a2f1c" : "#24150e") } }
       if (mt) { tLb.setVisible(!1); tIc.setVisible(!0).setX(X + 1); tTx.setVisible(!0).setX(X + 6).setFontSize("8px").setY(103.5) } else tTx.setX(X + 46).setFontSize("9px").setY(103);
       /* p216.421: nada pode passar por cima da linha do preço (y 102): atributos e descrição encolhem ou saem */
       if (dTp.y + dTp.displayHeight > dSt.y && pid) dSt.setY(Math.min(78, dTp.y + dTp.displayHeight + 1));
@@ -244,6 +245,7 @@ function __lojaMed(S, C) {
   bg.setAlpha(0); S.tweens.add({ targets: bg, alpha: .74, duration: 200 });
   mol.setAlpha(0).setScale(.96); S.tweens.add({ targets: mol, alpha: 1, scale: 1, duration: 220, ease: "Cubic.easeOut" });
   const py = plc.y, ptx = pTx.y; plc.y = py - 30; pTx.y = ptx - 30; S.tweens.add({ targets: plc, y: py, duration: 420, ease: "Bounce.easeOut", delay: 60 }); S.tweens.add({ targets: pTx, y: ptx, duration: 420, ease: "Bounce.easeOut", delay: 60 });
+  L.draw();   // antes da entrada animada: ela guarda a posição final de cada texto (aberta direto em Armaduras, os atributos voltavam para trás do herói)
   for (const x of [scr, dNm, dLn, dBox, dIc, dTp, dDs, dSt, qLb, qTx, mBt, pBt, tLb, tIc, tTx, bBg, bTx, seal]) { if (C.mats && (x === tIc || x === tTx)) continue; x.__dx = x.x; x.setX(x.x + 24); x.setAlpha(0); S.tweens.add({ targets: x, x: x.__dx, alpha: 1, duration: 300, delay: 120, ease: "Cubic.easeOut" }) }
   S.__fixScroll?.(o);
   L.say(hello(), "smile"); sfx("sfx-ui-open"); L.draw();

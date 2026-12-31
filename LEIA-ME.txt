@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.445 · cache ded-web-v6.77.0-acoes-skins)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.446 · cache ded-web-v6.78.0-forja)
+
+P216.446 — FORJA COM MINIJOGO E FERRO
+- scripts/source/forja-mini.js: minijogo do ferreiro (preparar, aquecer, martelar, temperar), a partir do protótipo da bigorna; vale na campanha e no Infinito. Cobalto e ferro só são cobrados com a peça pronta; madeira e água, ao acender.
+- Qualidade gravada na semente da peça: hora × 1000 + código (qualidade + 4×acabamento + 12×têmpera + 24×bônus). Sementes acima de 1e15 têm código; as antigas ficam como eram.
+- Ferro (campo f em depthgate:mat): só vem de desmontar armas (1, 1, 2, 3, 4, 5 por raridade) e só é gasto em armadura (preço ÷ 45, mínimo 2). Só na campanha.
+- Desmontar: botão da mochila (na fase e no Refúgio) e aba do ferreiro (__fjDesmonta). Peças da forja não se desmontam.
+- Arte: scripts/art-src/forja, gerar_forja_oficina.py, build_forja_mini.py. Sons: ambient/bioma/forja-*.mp3.
 
 P216.445 — MADEIRA E ÁGUA EM TODAS AS SKINS
 - 44 folhas novas: <classe>-<armadura>-chop.png e -agua.png (14 armaduras únicas e 8 "-nh"), a partir da pose de pesca de cada skin. Geração: gerar_lenha_herois.py e gerar_balde_herois.py; montagem: build_lenha_herois.py e build_balde_herois.py (VARS, SEQ).
