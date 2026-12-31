@@ -56,3 +56,9 @@ jogo já usava. Duncan, Morag, Fergus e o arqueiro andando de frente e de costas
 - À vista do jogador ninguém nasce nem é apagado: `__upChega` traz a pessoa andando (de onde estava, da beira da tela ou de uma porta) e `N.some()` a leva embora do mesmo jeito. `N.some(1)` apaga na hora: só com a tela escura.
 - Na missão: `poe` muda uma pessoa de lugar, `troca` muda um grupo inteiro, `encara` vira as duplas uma para a outra.
 - Costa: `costa` é uma curva contínua; a borda oeste da areia e a terra do campo usam ruído com distância, nunca retângulo.
+
+## 10. Finais, brecha e chefe (p216.440)
+- Escolha em `upE.p.esc` (1 abre de manhã, 2 fechado com guarda), lida por `__UP.esc(S)`. Falas: `fim1/2`, `pos/pos2`, `volta1/2`, `hub1/2`, `castelo1/2`, `rei/reiSela/reiLuta`.
+- `gente-*.png`: TODAS as folhas olham para a esquerda. Quem foi desenhado para a direita leva 1 em `GENTE` (build_dunmere_gente.py); conferir a linha de caminhada ao acrescentar alguém.
+- Brecha: `brecha()` em build_dunmere_grava.py gera o remendo de chão `brecha` e as cargas `entB1..3`; `corteV` corta os parapeitos laterais enquanto ela existe.
+- Piso que termina: `soleira()` (laje inteira ou nenhuma). Jarl: golpes em `Z.dbg.golpes`.

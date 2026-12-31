@@ -29,7 +29,7 @@ def grava(L, F, f, cor=256):
         for c, a in enumerate((q or [])[:8]): o.paste(Image.fromarray(a), (c * F, r * F))
     o.quantize(cor, method=Image.FASTOCTREE, dither=Image.NONE).save(f, optimize=True)
 vira = lambda q: q and [a[:, ::-1] for a in q]
-GENTE = {n: 0 for n in "alasdair maud ishbel ewan duncan morag fergus eirik padeiro pastor refua refub refuc milicia".split()}; GENTE["arqueiro"] = 1   # 1 = o desenho olha para a direita
+GENTE = {n: 0 for n in "alasdair maud ishbel ewan duncan morag fergus eirik padeiro pastor refua refub refuc milicia".split()}; GENTE.update(arqueiro=1, ewan=1, ishbel=1, refub=1)   # (p216.440: Ewan, Ishbel e a mãe com o bebê estavam com 0 e andavam de costas) 1 = o desenho olha para a direita
 ROSTO = {"alasdair": 1, "maud": 1, "ishbel": 0, "ewan": 1, "duncan": 0, "morag": 1, "fergus": 1, "eirik": 2, "hrafn": 2, "saqueador": 0}
 for n, fl in GENTE.items():
     L = []

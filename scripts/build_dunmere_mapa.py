@@ -24,8 +24,15 @@ def tocha(x, y, n="tochaR"): X, Y, im = pos(n, x, y, s=(10, 8), f=False); LUZ.ap
 def fogo(n, x, y, r=150, g=None): X, Y, im = pos(n, x, y, f=False, g=g); LUZ.append([X, Y - 24, r, 0xff9a4a] if not g else [X, Y - 24, r, 0xff9a4a, g]); return X, Y
 # ── castelo ──
 casa("torreF", 38, 18.6, "i_salao", 62); X, Y, im = pos("portaria", 38, 48.3, s=False, f=True, sm=0); lt = (PORT["w"] - PORT["vao"]) // 2; pw = PORT["w"]
-for a, b in ((X - pw // 2, X - pw // 2 + lt), (X - pw // 2 + pw - lt, X + pw // 2)): SOL.append([a, Y - 250, b - a, 248])
-M[Y - 250:Y + 4, X - PORT["vao"] // 2:X + PORT["vao"] // 2] = (tx("laje")[Y - 250:Y + 4, X - PORT["vao"] // 2:X + PORT["vao"] // 2] * np.linspace(.62, .9, 254)[:, None, None]).astype(np.uint8); piso(1, 35.6, 43, 5, 5.4)
+for a, b in ((X - pw // 2, X - pw // 2 + lt + 9), (X - pw // 2 + pw - lt - 9, X + pw // 2)): SOL.append([a, Y - 250, b - a, 248])       # +9: ninguém fica com o corpo dentro da ombreira
+def soleira(xa, xb, ya, yb, som, sobra=34, lado=0, mudo=7):                    # calçada que termina pedra por pedra (p216.440): cada laje entra inteira ou não entra; na ponta, lajes soltas, terra por cima e mato nas juntas
+    x0, x1, y1 = xa - 40, xb + 40, yb + sobra + 40; T = tx("laje")[ya:y1, x0:x1].astype(np.float32); base = M[ya:y1, x0:x1].copy(); lum = T.mean(2); r = np.random.RandomState(mudo); k, l, st, ce = cv2.connectedComponentsWithStats((lum > 97).astype(np.uint8), connectivity=4); fica = np.zeros(k, bool)
+    for i in range(1, k):
+        cx, cy = ce[i]; cx += x0; cy += ya; lim = yb - 8 + sobra * (.35 + .5 * math.sin(cx * .021 + mudo) ** 2 + .35 * r.rand()) - (abs(cx - (xa + xb) / 2) / (xb - xa) * 2) ** 3 * 26; fica[i] = st[i][4] > 30 and cy < lim and (xa - lado < cx < xb + lado or cy < yb - 30)
+    m = fica[l]; m = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; yy, xx = np.mgrid[ya:y1, x0:x1]; m |= (yy < yb - 60); m &= ((xx >= xa) & (xx < xb)) | (yy > yb); s_ = np.interp(yy, [ya, yb], som)
+    n = N2[ya:y1, x0:x1] * .65 + N3[ya:y1, x0:x1] * .35; f = np.clip((yy - (yb - 46)) / 90, 0, 1); suj = m & (n < f * .62); t = tx("terra")[ya:y1, x0:x1].astype(np.float32); o = T * s_[..., None]; o[suj] = o[suj] * .3 + t[suj] * .7
+    so = (cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~m & (yy > yb - 60); so[:4] = False; b = base.astype(np.float32); fora = ~m & (yy > yb - 60) & (xx >= xa) & (xx < xb) & ((yy < yb - 34) | (n + (yy - yb + 34) / 70 < .86)); b[fora] = t[fora] * .92; b[so] *= .56; b[m] = o[m]; lu = m & ~(np.roll(m, 1, 0)) & (yy > yb); b[lu] = np.clip(b[lu] * 1.14, 0, 255); M[ya:y1, x0:x1] = np.clip(b, 0, 255).astype(np.uint8)
+soleira(X - PORT["vao"] // 2, X + PORT["vao"] // 2, Y - 250, Y - 2, (.62, .9)); piso(1, 35.6, 43, 5, 5.4)
 VAO = [X - PORT["vao"] // 2, Y - 250, PORT["vao"], 250]
 for x, y, w in TRAS: O.append([f"parF{w}", x + w // 2, y, 0, 0, y - 2, 1, ""])                       # parapeito do lado de lá: esconde quem está atrás e no chão, fica atrás de quem está em cima
 for i, (x, a, b) in enumerate(LATER):                                         # parapeitos laterais e mureta da escada: recorte do próprio desenho; o jogo troca a camada conforme o herói esteja em cima ou embaixo

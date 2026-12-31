@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.439 · cache ded-web-v6.71.0-dunmere-gente)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.440 · cache ded-web-v6.72.0-dunmere-finais)
+
+P216.440 — O PREÇO DE CADA PORTÃO
+
+- Finais de Dunmere reescritos e ligados à campanha (Observador, Aelric, selos, Guardiã, castelo e epílogo); falas por final, vozes em inglês; portão com guarda no final 2.
+- Jarl Hrafn: investida, giro, recuo, passo do corvo e fenda; rodeia o herói na meia distância.
+- Brecha do cerco refeita como desabamento da muralha, com colisão; estábulo queimado; calçamento do portão com fim irregular; ombreiras com bloqueio certo.
+- Folhas de Ewan, Ishbel e mãe com bebê viradas para o lado certo.
 
 P216.439 — A GENTE DE DUNMERE ANDA DE VERDADE
 

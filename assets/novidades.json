@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.440",
+   "data": "31/12/2026",
+   "titulo": "O preço de cada portão",
+   "linhas": [
+    "Os dois finais de Dunmere foram reescritos e agora conversam com a história principal: a voz da Névoa, o rei Aelric, os selos e o que espera Draven em Valdrak.",
+    "A sua escolha tem consequência: no portão com guarda, ele fica fechado e os vigias abrem para quem chega. Cada morador tem falas próprias para cada final, e a Guardiã, o castelo e o epílogo também se lembram.",
+    "Jarl Hrafn luta melhor: investida de escudo, giro de machado, salto para trás, revoada de corvos que o leva às suas costas e uma fenda que racha o chão. Ele também rodeia você em vez de só andar para cima.",
+    "A brecha do cerco é um desabamento de verdade na muralha, com pedras que você empurra até fechar a passagem. O estábulo queimado também foi redesenhado.",
+    "O calçamento do portão termina pedra por pedra, com terra e mato, e ninguém mais entra na parede do arco.",
+    "Ewan, Ishbel e a mãe com o bebê não andam mais de costas."
+   ]
+  },
+  {
    "v": "p216.439",
    "data": "31/12/2026",
    "titulo": "A gente de Dunmere anda de verdade",
