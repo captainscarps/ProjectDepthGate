@@ -44,7 +44,7 @@ __MAPA.compoe = function (S, M, U, A, k) { const T = U.textures, K = __MAPA.K, w
   x.restore(); X.refresh(); M.pr = !nome || pronto; return X };
 /* objetivo atual da região, venha de onde vier */
 __MAPA.alvo = S => S.__mmAlvo || S.__kg?.alvo || S.__mt?.alvo || (S.__nvMk?.active ? { x: S.__nvMk.x, y: S.__nvMk.y + 24 } : null) || (S.level?.id !== "industrial" || S.__danN?.so ? null : S.__danN?.alvo) || null;
-Id.prototype.redraw = function (i, t) { const U = this.scene, S = U.scene?.get?.("Game"), e = this.map, on = !this.touchOn; for (const o of [this.panel, this.map, this.title]) o?.setVisible(on); this.parch?.setVisible(!1);
+Id.prototype.redraw = function (i, t) { const U = this.scene, S = U.scene?.get?.("Game"), e = this.map, on = !this.touchOn && !S?.__semMapa; for (const o of [this.panel, this.map, this.title]) o?.setVisible(on); this.parch?.setVisible(!1);
   if (!on || !S?.dungeon?.grid || !S.level || !S.sys?.isActive?.() || S.enemies && !S.enemies.children) { this.img?.setVisible(!1); return } const n = performance.now(); if (this.__rl && n - this.__rl < 80) return; this.__rl = n;
   const A = __MAPA.aberta(S), k = __MAPA.chave(S), cols = A ? A.cols : S.dungeon.cols, rows = A ? A.rows : S.dungeon.rows, px = (t?.x ?? 0) / 32, py = (t?.y ?? 0) / 32, Vs = !A && !S.level.endless && !S.isDorfCave && __MAPAD.v[k];
   if (Vs) { const d = Vs.find(([x, y, w, h]) => px >= x && py >= y && px < x + w && py < y + h); if (d) this.vs = d; else if (!Vs.includes(this.vs)) this.vs = Vs[0] } const nv = this.setWorld(cols, rows, Vs ? this.vs : null); nv && this.layout();

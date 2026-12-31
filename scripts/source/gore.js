@@ -10,8 +10,8 @@
 const __GORE_MAT = (k) => {
   k = String(k || "");
   if (/SKELETON|BONE_GOLEM|NECRO_SERVANT/.test(k)) return "bone";
-  if (/GHOST|NECRO_SHADE|ASH_SPIRIT/.test(k)) return "spirit";
-  if (/COLOSSUS|GOLEM|STATUE|ELEMENTAL|CRYSTAL|METEORO|MECH_|MAGMA|ABYSS_GUARDIAN|MIMIC/.test(k)) return "stone";
+  if (/GHOST|NECRO_SHADE|ASH_SPIRIT|SOMBRA_CANAL|GALLA/.test(k)) return "spirit";
+  if (/COLOSSUS|GOLEM|STATUE|ELEMENTAL|CRYSTAL|METEORO|MECH_|MAGMA|ABYSS_GUARDIAN|MIMIC|ARGILA|LAMASSU/.test(k)) return "stone";
   if (/CURSED_|WILD_ENT/.test(k)) return "plant";
   if (/SHADOW_DEMON|^DEMON|FROST_DEMON|DEMON_CASTER|SPY_EYE_VOID|BEHOLDER/.test(k)) return "ichor";
   return "flesh";

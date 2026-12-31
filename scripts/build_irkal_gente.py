@@ -24,3 +24,9 @@ for n in ("kuba", "mercador", "aguadeira", "velho", "carregador", "gordo", "azul
         for c, a in enumerate(linha(q, k.startswith("walk"))): o.paste(Image.fromarray(a), (c * 128, r * 128))
     if NOVOS and n not in NOVOS: continue
     o.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{O}/gente-{n}.png", optimize=True); print(n, pes(dura(Image.open(f"{D}/{n}/idle.png").crop((0, 0, 128, 128)))))
+# O Reflexo: a própria Arthelia vista na água (folha de direções da heroína, virada e azulada)
+if not NOVOS or "reflexo" in NOVOS:
+    M = Image.open("assets/pixel-art/characters/mage-pack-dirs.png").convert("RGBA"); c = lambda r, i: M.crop((i * 128, r * 128, i * 128 + 128, r * 128 + 128)); es = lambda im: im.transpose(Image.FLIP_LEFT_RIGHT); o = Image.new("RGBA", (1024, 640))
+    for i in range(8):
+        for r, q in enumerate((es(c(2, i + 1)), es(c(2, 0)), es(c(2, 0)), c(1, i + 1), c(0, i + 1))): o.paste(q, (i * 128, r * 128))
+    a = np.array(o).astype(float); l = a[..., :3].mean(2, keepdims=True); a[..., :3] = np.clip((l * .55 + a[..., :3] * .45) * np.array((.66, 1.05, 1.3)) + 14, 0, 255); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); a[a[..., 3] == 0] = 0; Image.fromarray(a.astype(np.uint8)).quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(f"{O}/gente-reflexo.png", optimize=True)

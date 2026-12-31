@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.442 · cache ded-web-v6.74.0-direcoes-trilha)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.443 · cache ded-web-v6.75.0-sete-portoes)
+
+P216.443 — OS SETE PORTÕES (MISSÃO COMPLETA)
+- Missão da Maga: scripts/source/irkal-falas.js (roteiro PT/EN), irkal-missao.js (atos, atividades, poderes, descida, Ammit, subida, finais) e irkal.js (fase, entrada, diário, revisita). Progresso em q_ik e q_ikE; a chave antiga da prévia (q_ikP) não conta.
+- O que os portões tiram fica só na cena (Z.pod) e nunca é gravado: sair, cair ou fechar devolve tudo.
+- Mapa: três interiores, sete salas e o salão da Rainha em build_irkal_fundo.py; norte em build_irkal_norte.py; junte com build_irkal.py.
+- Inimigos novos: Sombra do Canal, Guarda de Argila, Homem-Escorpião, Lamassu Partido, Galla; chefe AMMIT (gerar_irkal_inimigos.py, build_irkal_inimigos.py).
+- Vozes em inglês: scripts/gravar_irkal.py (elenco novo no ElevenLabs; Arthelia, Reflexo e Guardiã com as vozes de sempre).
+- Prêmio: veu_sete_portoes (+3 dano mágico, +4 vida, +4 velocidade).
 
 P216.442 — DIREÇÕES, PROPORÇÕES, TRILHA E BABILÔNIA NORTE
 - Direções: 119 folhas de costas e de frente (scripts/gerar_direcoes.py, direcoes_cores.py, build_direcoes.py -> assets/pixel-art/direcoes) e módulo scripts/source/direcoes.js, que escolhe a vista pela velocidade real e impede andar de ré em qualquer cena.

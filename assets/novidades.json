@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.443",
+   "data": "31/12/2026",
+   "titulo": "Os Sete Portões: a missão completa da Arthelia",
+   "linhas": [
+    "Só para a Arthelia (Maga), depois do segundo portal selado: na volta à floresta, um caco de espelho mostra a irmã dela, Nadira, descendo uma escada na Babilônia. A missão agora vai do começo ao fim, com vozes em inglês.",
+    "Na cidade: reúna três lamparinas com o barqueiro Zamir, no templo do zigurate e com o oleiro Ashan. À noite, fique perto da luz: as Sombras do Canal puxam quem anda no escuro.",
+    "A descida: em cada portão, Neti pede uma coisa sua. O mapa, a velocidade, as poções, metade da mana, as técnicas e, por fim, o cajado. Cada sala tem um desafio feito para o que sobrou. Sair, cair ou fechar o jogo devolve tudo.",
+    "Chefe novo: Ammit, a Devoradora de Corações, em três fases com espelhos, braseiros e a balança. Depois, suba os sete portões protegendo Nadira, com cada poder voltando mais forte.",
+    "Dois finais para Belit, a Rainha de Baixo, e um acessório lendário da Maga: o Véu dos Sete Portões.",
+    "Seis atividades opcionais na cidade, e cada uma alivia um portão. Depois da missão, a Babilônia fica aberta de dia no menu da Guardiã, com Nadira trabalhando na cervejaria."
+   ]
+  },
+  {
    "v": "p216.442",
    "data": "31/12/2026",
    "titulo": "Ninguém mais anda de costas, música em cada fase e a Babilônia maior",

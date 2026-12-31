@@ -321,6 +321,6 @@
     FRANKY: "Mansão — Laboratório do Franky", CTHULHU: "A Maré — fim do mapa dos rios",
     IRON_GOLEM: "Industrial City — Grande Fundição; também no Modo Infinito", MAGMA_TITAN: "Modo Infinito — Vulcão"
   });
-  Object.assign(__BK_EXTRA_WHERE, { KAPPA: "Kagoshima — canais e cais", KARASU: "Kagoshima — telhados e monte", RIVER_TENGU: "Kagoshima — Domínio do Tengu", SAQUEADOR: "Dunmere — praia, muralha e pátio", PAREDE_ESCUDO: "Dunmere — praia, muralha e pátio", ARQUEIRO_FOGO: "Dunmere — praia, muralha e pátio", FURIA_CORVO: "Dunmere — praia, muralha e pátio", HRAFN: "Dunmere — diante do Último Portão" });
+  Object.assign(__BK_EXTRA_WHERE, { KAPPA: "Kagoshima — canais e cais", KARASU: "Kagoshima — telhados e monte", RIVER_TENGU: "Kagoshima — Domínio do Tengu", SAQUEADOR: "Dunmere — praia, muralha e pátio", PAREDE_ESCUDO: "Dunmere — praia, muralha e pátio", ARQUEIRO_FOGO: "Dunmere — praia, muralha e pátio", FURIA_CORVO: "Dunmere — praia, muralha e pátio", HRAFN: "Dunmere — diante do Último Portão", SOMBRA_CANAL: "Babilônia — canal, à noite; Sete Portões", GUARDA_ARGILA: "Babilônia — do primeiro ao quinto portão", HOMEM_ESCORPIAO: "Babilônia — do segundo ao quinto portão", LAMASSU_PARTIDO: "Babilônia — quarto portão", GALLA: "Babilônia — a subida dos Sete Portões", AMMIT: "Babilônia — Salão da Rainha de Baixo" });
   ["FRANKY", "CTHULHU", "IRON_GOLEM", "MAGMA_TITAN"].forEach(k => __BK_BOSSES.includes(k) || __BK_BOSSES.splice(__BK_BOSSES.length - 1, 0, k));
 }
