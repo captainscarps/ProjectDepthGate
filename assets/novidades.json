@@ -2,6 +2,20 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.449",
+   "data": "01/01/2027",
+   "titulo": "A Carga",
+   "linhas": [
+    "Missão nova da Seris (Ladina) e do Valthor (Necromante): Port-Séverin, 1720, uma cidade lacrada onde um sino acorda os mortos.",
+    "Abre com a Guardiã depois de três portais concluídos: um deles precisa ser as Ilhas, para a Seris, ou a Floresta Morta, para o Valthor.",
+    "Os dois jogam juntos: o companheiro luta ao seu lado, abre o que você não consegue e pode ser levantado quando cai.",
+    "Veneno e maldição no mesmo inimigo causam o Golpe em Dupla, uma explosão que atinge quem está perto.",
+    "Quando o sino tocar, esconda-se com a Seris ou ande com calma com o Valthor.",
+    "Enfrente o Doutor Corvin em duas fases, decida o destino da última página e ganhe meia moeda lendária.",
+    "Quatro atividades pela cidade e uma revisita com sol. Diálogos dublados em inglês."
+   ]
+  },
+  {
    "v": "p216.448",
    "data": "01/01/2027",
    "titulo": "Jogo mais leve",

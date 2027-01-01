@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.448 · cache ded-web-v6.80.0-limpeza)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.449 · cache ded-web-v6.81.0-carga)
+
+P216.449 — A CARGA (SERIS E VALTHOR EM PORT-SÉVERIN)
+- Missão em cinco atos só da Ladina e do Necromante, com o outro como companheiro (__kgIrmao ficou genérico), ciclo do sino, quatro atividades, escolha final e revisita com sol.
+- Chefe Doutor Corvin em duas fases; inimigos de combate são os da floresta morta e do cemitério, os carregadores só levam pedras.
+- Arquivos: severin-data.js (gerado por build_severin.py), severin-falas.js, severin-missao.js, severin.js; vozes por gravar_severin.py (135 falas em inglês).
+- validar_gente.py passou a conferir também o elenco de Port-Séverin.
 
 P216.448 — LIMPEZA GERAL E SITE MAIS LEVE
 - O site publicado passa a levar só o jogo (_config.yml): scripts, fontes de arte e ferramentas ficam fora (cerca de 510 MB).

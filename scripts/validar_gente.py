@@ -22,6 +22,14 @@ for r, (js, rx, pad) in ESC.items():
         if 40 <= alt <= 50 and not 4.9 <= h / (ch * kf) <= 8.2: E.append(f"{c}: cabeça de 1/{h / (ch * kf):.1f} do corpo")
         for l, nome in ((3, "costas"), (4, "frente")):
             if A[:128, :128].any() and A.shape[0] >= 640 and not A[l * 128:l * 128 + 128, :128].any() and re.search(rf'"{k}",[^\]]*\{{[^}}]*rota', open("scripts/source/irkal-data.js", encoding="utf-8").read() if r == "irkal" else ""): E.append(f"{c}: anda sem vista de {nome}")
+# A Carga: elenco adaptado de folhas que já existiam (adaptar_praga.py) e o Doutor Corvin; a escala e as vistas ficam em __SV.GENTE
+sv = open("scripts/source/severin.js", encoding="utf-8").read(); sv = sv[sv.index("GENTE: {"):sv.index("\n  }\n};")]
+for k, e in re.findall(r"(\w+): \{ (e: [01],.*?) \}(?=,|\n|$)", sv):
+    n += 1; c = "praga/" + k; h = float(re.search(r"h: ([\d.]+)", e)[1]); t = re.search(r't: "([^"]+)"', e); w = int((re.search(r"w: (\d+)", e) or [0, 128])[1]); i0 = int(re.search(r"idle: \[(\d+)", e)[1])
+    if c not in T: E.append(f"{c}: falta em scripts/proporcao-tabela.json"); continue
+    im = Image.open(f"assets/pixel-art/{t[1] if t else 'praga/' + k}.png").convert("RGBA"); nc = im.width // w; q = np.array(im.crop((i0 % nc * w, i0 // nc * w, i0 % nc * w + w, i0 // nc * w + w)))[..., 3] > 60; y = np.nonzero(q.any(1))[0]; H = (y[-1] - y[0] + 1) * h; lim = (30, 38.5) if T[c][0] < 40 else (40.5, 54 if T[c][0] >= 48 else 50.5)   # acima de 50: chapéu do Corvin e carga nas costas
+    if not lim[0] <= H <= lim[1]: E.append(f"{c}: {H:.1f} px de altura no jogo (deveria ter {lim[0]} a {lim[1]})")
+    if "walk:" in e and k not in ("etienne", "morador3") and not ("costas:" in e or "dir: 1" in e): E.append(f"{c}: anda sem vista de costas e de frente")
 SEM = {"elf-3": "quase não sai do lugar", "peasant-2": "anda só na horizontal", "pet-rato": "pequeno, corre de lado", "pet-rato-marrom": "idem", "pet-rato-cinza": "idem", "pet-rato-dourado": "idem", "boss-gorgon-forest-hd": "o corpo de cobra já fica de frente"}
 D = json.load(open("scripts/art-src/direcoes/medidas.json"))
 for t in D:
