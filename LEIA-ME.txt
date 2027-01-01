@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.449 · cache ded-web-v6.81.0-carga)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.450 · cache ded-web-v6.82.0-reforma)
+
+P216.450 — Três portais de cara nova
+
+- `scripts/source/reforma.js` + `scripts/build_reforma.py`: Catacumbas, Fortaleza do Dragão e salas de pedra das Ruínas com piso, paredes, objetos e enfeites novos, montados com arte já composta do jogo (sem custo de PixelLab, +2,3 MB).
+- Só aparência: colisões, enigmas, portas, baús e inimigos conferidos idênticos ao jogo anterior. `level-puzzles.js` usa o tamanho antigo dos objetos (`S.__vis0`) para escolher o lugar das peças.
+- Enfeites novos entram depois dos enigmas e nunca encostam neles, em portas ou passagens. Modo infinito não muda.
 
 P216.449 — A CARGA (SERIS E VALTHOR EM PORT-SÉVERIN)
 - Missão em cinco atos só da Ladina e do Necromante, com o outro como companheiro (__kgIrmao ficou genérico), ciclo do sino, quatro atividades, escolha final e revisita com sol.

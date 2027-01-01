@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.450",
+   "data": "01/01/2027",
+   "titulo": "Três portais de cara nova",
+   "linhas": [
+    "Fortaleza do Dragão: lajes de pedra queimada, paredes de rocha, estandartes vermelhos, estátuas de dragão, colunas negras e braseiros altos.",
+    "Ruínas: chão de pedra tomado pelo musgo, paredes entalhadas, colunas cobertas de hera, estelas e cruzes antigas nas salas de pedra.",
+    "Catacumbas: piso e paredes novos nas dez salas, com túmulos, caixões, pilhas de ossos, estátuas e castiçais.",
+    "Nada mudou de lugar: portas, enigmas, baús, chefes e o seu progresso continuam iguais."
+   ]
+  },
+  {
    "v": "p216.449",
    "data": "01/01/2027",
    "titulo": "A Carga",

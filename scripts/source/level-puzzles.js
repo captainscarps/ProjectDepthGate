@@ -69,7 +69,7 @@ const lit=(x,y,col,rad,i)=>{try{return S.lighting?.addLight?.({x,y,radius:rad,in
 const SOLC=new Set,VIS=new Set,BAN=new Set;
 for(const o of solids?.getChildren?.()||[]){const b=o.body;if(!b)continue;for(let c=Math.floor(b.x/T);c<=Math.floor((b.x+b.width-1)/T);c++)for(let r=Math.floor(b.y/T);r<=Math.floor((b.y+b.height-1)/T);r++)SOLC.add(K(c,r))}
 const foes=new Set(S.enemies?.getChildren?.()||[]);
-for(const o of S.children.list){if(!o.visible||!o.texture||o===S.player||foes.has(o)||o.blendMode===ADD||o.depth<1.5)continue;const k=o.texture.key;if(k==="light"||k==="__DEFAULT"||k==="__MISSING")continue;const w=o.displayWidth,h=o.displayHeight;if(!w||!h||w>T*9||h>T*9)continue;
+for(let o of S.children.list){const v0=S.__vis0?.get(o);/* fase com arte nova: vale o lugar que o objeto ocupava antes */if(v0===null)continue;v0&&(o=v0);if(!o.visible||!o.texture||o===S.player||foes.has(o)||o.blendMode===ADD||o.depth<1.5)continue;const k=o.texture.key;if(k==="light"||k==="__DEFAULT"||k==="__MISSING")continue;const w=o.displayWidth,h=o.displayHeight;if(!w||!h||w>T*9||h>T*9)continue;
 const x0=o.x-w*o.originX,y0=o.y-h*o.originY,x1=x0+w,y1=y0+h;for(let c=Math.floor(x0/T)-1;c<=Math.floor(x1/T)+1;c++)for(let r=Math.floor(y0/T)-1;r<=Math.floor((y1+20)/T)+1;r++){const cx0=c*T+3,cx1=c*T+T-3,cy0=r*T-18,cy1=r*T+T-4;if(x1>cx0&&x0<cx1&&y1>cy0&&y0<cy1)VIS.add(K(c,r))}}
 for(const o of D.objects||[]){if(!o?.hazard)continue;const w=o.displayWidth||T,h=o.displayHeight||T;for(let c=Math.floor((o.x-w/2)/T)-1;c<=Math.floor((o.x+w/2)/T)+1;c++)for(let r=Math.floor((o.y-h/2)/T)-1;r<=Math.floor((o.y+h/2)/T)+1;r++)BAN.add(K(c,r))}
 for(const k of D.__water||[])BAN.add(k);
