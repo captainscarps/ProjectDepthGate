@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.452 · cache ded-web-v6.84.0-arvores)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.453 · cache ded-web-v6.85.0-colisao)
+
+P216.453 — Objetos com corpo e salas mais livres
+
+- `scripts/source/reforma.js`: `__RFM_FP` dá a cada peça a base sólida; `__rfmCorpos` só põe o corpo se a sala continuar toda alcançável; folga de 7 px nas paredes dos lados (só o herói); menos enfeites, sempre encostados na parede do fundo.
+- `scripts/build_reforma.py`: tabela de proporção com o herói (caixões, castiçais, pilhas, braseiros, caixotes).
+- `scripts/source/ambiente.js`: uma poça por sala, longe de objetos; colunas não fazem mais sombra quadrada no chão.
+- Conferido por varredura: todos os objetos de interação e salas das quatro fases continuam alcançáveis.
 
 P216.452 — Florestas com árvores novas
 

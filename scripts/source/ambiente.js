@@ -94,7 +94,9 @@ function __ambTex(S) {
 /* canvas da fase: sombras de contato + manchas + rachaduras + poças (meia resolução, uma vez) */
 function __ambPaint(S, C, R) {
   const D = S.dungeon, T = dt, cols = D.cols, rows = D.rows, G = D.grid;
-  const solid = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || G[r][c] !== 0;
+  const reforma = !D.level?.endless && typeof __RFM === "object" && __RFM[D.level?.id] && S.textures.exists(`rfm-${D.level.id}-p`), col1 = reforma ? __rfmUm(D.level.id) : null;     // fases com arte nova
+  const solid = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows || G[r][c] !== 0 && !col1?.has(c + "," + r);
+  const poc = new Map, cabe = (c, r) => { if (!reforma) return !0; const q = __RFM_S[D.level.id].salas.find(q => c >= q.r[0] && c < q.r[0] + q.r[2] && r >= q.r[1] && r < q.r[1] + q.r[3]); if (!q) return !/^(catacombs|ruins)$/.test(D.level.id) && r > 48; if (poc.get(q.id)) return !1; const x = (c + .5) * T, y = (r + .5) * T; for (const b of S.physics.world.staticBodies) if (b.enable && b.x < x + 62 && b.right > x - 62 && b.y < y + 46 && b.bottom > y - 40) return !1; poc.set(q.id, 1); return !0 };     // uma poça por sala, longe dos objetos
   const pronto = /^(castle|vulcao|kagoshima|mata|dunmere|irkal|severin)$/.test(D.level?.id || "");   // cenário montado: sombra e veios já estão na arte (p216.412: no Vulcão a sombra por bloco desenhava um quadrado em volta das poças e os veios passavam por cima das pedras)
   const K = .5, W = pronto ? 4 : Math.ceil(cols * T * K), H = pronto ? 4 : Math.ceil(rows * T * K);
   const key = "amb-floor-" + (D.level?.id || "x");
@@ -172,7 +174,7 @@ function __ambPaint(S, C, R) {
       if (solid(c, r) || (D.level?.id === "ruins" && r >= (D.__rfRow ?? 49) - 2) || R() > .16) continue;
       const cx = (c + .5) * t, cy = (r + .5) * t, blobs = [];
       for (let k = 0; k < 4 + R() * 4; k++) blobs.push([cx + (R() - .5) * t * 2, cy + (R() - .5) * t * 1.1, t * (.22 + R() * .42)]);
-      if (!blobs.every(([x, y, rr]) => [[0, 0], [rr, 0], [-rr, 0], [0, rr], [0, -rr]].every(([a, b]) => !solid(Math.floor((x + a) / t), Math.floor((y + b) / t))))) continue;
+      if (!blobs.every(([x, y, rr]) => [[0, 0], [rr, 0], [-rr, 0], [0, rr], [0, -rr]].every(([a, b]) => !solid(Math.floor((x + a) / t), Math.floor((y + b) / t))))) continue; if (!cabe(c, r)) continue;
       /* forma: soma das manchas + ondulação, pixel a pixel; a pedra continua aparecendo no fundo da água */
       const x0 = Math.floor(cx - t * 2.2), y0 = Math.floor(cy - t * 1.6), w2 = Math.ceil(t * 4.4), h2 = Math.ceil(t * 3.2), f1 = R() * 9, f2 = R() * 9, M2 = new Uint8Array(w2 * h2);
       for (let b = 0; b < h2; b++) for (let a = 0; a < w2; a++) { let v = 0; const X = x0 + a, Y = y0 + b; for (const [x, y, rr] of blobs) { const q = ((X - x) / rr) ** 2 + ((Y - y) / (rr * .55)) ** 2; if (q < 2.4) v += (1 - q / 2.4) ** 2 } v += (Math.sin(X * .55 + f1) + Math.sin(Y * .8 + f2 + X * .2) + Math.sin(X * .23 - Y * .5 + f1)) * .035; if (v > .3 && !solid(Math.floor(X / t), Math.floor(Y / t))) M2[b * w2 + a] = v > .42 ? 2 : 1 }
@@ -190,7 +192,7 @@ function __ambPaint(S, C, R) {
       const cx = (c + .5) * t, cy = (r + .5) * t, blobs = [];
       for (let k = 0; k < 3 + R() * 4; k++) blobs.push([cx + (R() - .5) * t * 2.4, cy + (R() - .5) * t * 1.6, t * (.5 + R() * .7)]);
       const ok = blobs.every(([x, y, rr]) => !solid(Math.floor(x / t), Math.floor(y / t)) && !solid(Math.floor((x + rr) / t), Math.floor(y / t)) && !solid(Math.floor((x - rr) / t), Math.floor(y / t)) && !solid(Math.floor(x / t), Math.floor((y + rr * .6) / t)) && !solid(Math.floor(x / t), Math.floor((y - rr * .6) / t)));
-      if (!ok) continue;
+      if (!ok || !cabe(c, r)) continue;
       if (D.level?.id === "glacial" && D.groundLayer?.getTileAt?.(c, r) == null) continue;      // na mata nevada o lago já é gelo
       /* p216.414: forma única e irregular (antes eram elipses com o contorno aparecendo por dentro) */
       const x0 = Math.floor(cx - t * 2.6), y0 = Math.floor(cy - t * 2), w2 = Math.ceil(t * 5.2), h2 = Math.ceil(t * 4), f1 = R() * 9, f2 = R() * 9, M2 = new Uint8Array(w2 * h2);

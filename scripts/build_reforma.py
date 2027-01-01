@@ -88,6 +88,9 @@ def preso():                                                                    
     W_, H_ = 46, 84; o = np.zeros((H_, W_, 4)); yy, xx = np.mgrid[:H_, :W_]; m = (xx >= 3 + np.maximum(0, 9 - yy) * .9) & (xx <= W_ - 4 - np.maximum(0, 14 - yy) * .8) & (yy >= 2) & (yy <= H_ - 2 - np.maximum(0, np.abs(xx - W_ / 2) - 17)); g = np.linspace(0, 1, H_)[:, None]; o[..., :3] = np.array((150, 200, 240)) * (1 - g[..., None]) + np.array((62, 104, 168)) * g[..., None]; s = np.array(esc(AT["up:antepassado"], .66)).astype(float); sh, sw = s.shape[:2]; y0, x0 = H_ - 6 - sh, (W_ - sw) // 2; z = o[y0:y0 + sh, x0:x0 + sw]; k = (s[..., 3:] > 0) * .62; z[..., :3] = z[..., :3] * (1 - k) + s[..., :3] * np.array((.45, .62, .9)) * k
     for a, b, t in ((8, 40, .55), (13, 46, .3), (31, 70, .28), (35, 74, .45)): f = np.abs(xx - (a + (yy - 8) * .10)) < 1.1; f &= (yy > 8) & (yy < b); o[f, :3] = o[f, :3] * (1 - t) + np.array((236, 248, 255)) * t
     o[..., 3] = m * 255.; b = m & ~nd.binary_erosion(m); o[b, :3] = (30, 54, 98); b2 = nd.binary_erosion(m) & ~nd.binary_erosion(m, iterations=2); o[b2, :3] = o[b2, :3] * .4 + np.array((190, 226, 250)) * .6; return neve(o, 6, 4)
+# proporção com o herói (uns 46 px de altura): caixão de gente, castiçal na cintura, pilhas até o joelho
+ESC |= {(f, n): k for f in FA for n, k in (("velaM", .56), ("ossos", .66), ("ossos2", .5), ("entulho", .56), ("entulho2", .56), ("braseiro", .78), ("estand", .84), ("correntes", .84), ("racE", .78), ("racS", .78), ("rocha", .42), ("ruina", .68), ("muro0", .5), ("muro1", .78), ("blocos", .66), ("cruz", .78), ("estela", .6), ("runaB", .6), ("runaD", .6), ("toco", .84))}
+ESC |= {("catacombs", "caixF"): .58, ("catacombs", "caixG"): .58, ("catacombs", "caixaoP"): .86, ("catacombs", "caixaC"): .54, ("catacombs", "lap3"): .9, ("catacombs", "lap4"): .9, ("catacombs", "lap6"): .9, ("fortress", "caixa"): .76, ("fortress", "barril"): .8, ("ruins", "fonte"): .84, ("ruins", "colunaQ"): .84, ("glacial", "pedras"): .4, ("glacial", "arvore"): .7, ("glacial", "caixF"): .58, ("glacial", "caixG"): .58}
 for f in sys.argv[1:] or FA:
     piso, q = mat(f); H, W = piso.shape[:2]; L = FA[f]; mus = None
     if f == "ruins": mus = tom(costura(mapa("dunmere", "up", 300, 3350, 620, 300), np.zeros((300, 620), bool), 512, 512, 64, 20, 8), 1.0, (.62, .78, .56))
@@ -132,8 +135,8 @@ for f in sys.argv[1:] or FA:
     # tampo dos blocos de parede que ficam no meio das salas
     t = piso[100:132, 200:232] * 1.22; t[0] *= 1.35; t[-1] *= .5; P["tampo"] = limpa(np.dstack([t, np.full((32, 32), 255.)]))
     if f == "glacial":
-        t[...] = mus[100:132, 200:232] * 1.02; t[-2:] *= .75; P["tampo"] = limpa(np.dstack([t, np.full((32, 32), 255.)])); P["monte"] = limpa(monte(34, 17, 2)); P["monte2"] = limpa(monte(24, 12, 5)); P["monteG"] = limpa(monte(62, 28, 9)); P["preso"] = limpa(preso())
-        for n, k, e in (("cristalG", "dx-crystal1-1", 1.25), ("cristal", "dx-crystal1-2", 1), ("cristal2", "dx-crystal1-3", 1)): P[n] = esc(limpa(cristal(k)), e)
+        t[...] = mus[100:132, 200:232] * 1.02; t[-2:] *= .75; P["tampo"] = limpa(np.dstack([t, np.full((32, 32), 255.)])); P["monte"] = limpa(monte(34, 17, 2)); P["monte2"] = limpa(monte(24, 12, 5)); P["monteG"] = limpa(monte(46, 20, 9)); P["preso"] = esc(limpa(preso()), .84)
+        for n, k, e in (("cristalG", "dx-crystal1-1", .95), ("cristal", "dx-crystal1-2", .84), ("cristal2", "dx-crystal1-3", 1)): P[n] = esc(limpa(cristal(k)), e)
     if f == "catacombs":
         for n, cx in (("tumA", "sv:caixao2"), ("tumB", "sv:caixaoA")):
             o = np.zeros((92, 72, 4)); o[24:58, 4:68, :3] = piso[300:334, 200:264] * 1.2; o[58:92, 4:68, :3] = q[14:48, 20:84] * 1.1; o[24:92, 4:68, 3] = 255; o[24:26, 4:68, :3] *= 1.35; o[56:60, 4:68, :3] *= 1.3; o[60:62, 4:68, :3] *= .35; o[23:92, 3] = o[23:92, 68] = (20, 15, 14, 255); o[23, 3:69] = o[91, 3:69] = (20, 15, 14, 255); o = limpa(o); c = limpa(tom(np.array(AT[cx]).astype(float), .9, (.92, .84, .72))); c = esc(c, min(1, 62 / c.width)); o.alpha_composite(c, (36 - c.width // 2, 54 - c.height)); P[n] = o
