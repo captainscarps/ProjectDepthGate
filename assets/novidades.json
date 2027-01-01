@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.451",
+   "data": "01/01/2027",
+   "titulo": "Cidadela Glacial de cara nova",
+   "linhas": [
+    "Salas e corredores da Cidadela com lajes de pedra cobertas de neve e paredes de rocha com beirais e pingentes de gelo.",
+    "Guerreiros antigos presos em blocos de gelo, cristais grandes, colunas nevadas, caixões, estandartes e árvores congeladas.",
+    "Na floresta nevada, montes de neve e cristais ganharam desenho novo.",
+    "Nada mudou de lugar: portas, enigmas, baús, chefe e o seu progresso continuam iguais."
+   ]
+  },
+  {
    "v": "p216.450",
    "data": "01/01/2027",
    "titulo": "Três portais de cara nova",

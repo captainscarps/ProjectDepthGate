@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.450 · cache ded-web-v6.82.0-reforma)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.451 · cache ded-web-v6.83.0-glacial)
+
+P216.451 — Cidadela Glacial de cara nova
+
+- `scripts/source/reforma.js` + `scripts/build_reforma.py` (fase `glacial`): piso com neve, paredes com pingentes, topo das paredes, guerreiros no gelo, cristais e montes de neve, montados com arte já composta do jogo (sem custo de PixelLab, +0,5 MB).
+- `scripts/source/ambiente.js`: montes de neve e cristais soltos usam a arte nova; saem as manchas ovais claras ao pé das paredes. Modo infinito não muda.
+- Só aparência: colisões e peças de enigma conferidas idênticas às da versão anterior.
 
 P216.450 — Três portais de cara nova
 

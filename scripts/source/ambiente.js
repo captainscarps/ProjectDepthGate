@@ -157,7 +157,7 @@ function __ambPaint(S, C, R) {
       for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(cx + Math.cos(a + 1.57) * k * 2.2, cy + Math.sin(a + 1.57) * k * 2.2); g.lineTo(cx + Math.cos(a) * 9 + Math.cos(a + 1.57) * k * 2.8, cy + Math.sin(a) * 9 + Math.sin(a + 1.57) * k * 2.8); g.stroke() }
     }
     // glacial: montinhos de neve no pé das paredes
-    if (C.frost && solid(c, r - 1) && R() < .45) {
+    if (C.frost && solid(c, r - 1) && !(S.textures.exists("rfm-glacial-p") && !S.level?.endless) && R() < .45) {
       const cx = x + R() * t, cy = y + t * .18, rx = t * (.3 + R() * .5);
       g.fillStyle = "rgba(236,246,255,.75)"; g.beginPath(); g.ellipse(cx, cy, rx, rx * .38, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = "rgba(180,205,230,.5)"; g.beginPath(); g.ellipse(cx, cy + rx * .22, rx * .9, rx * .16, 0, 0, Math.PI); g.fill();
@@ -350,7 +350,8 @@ function __ambSetup(S) {
     if (keys.length) for (let r = 1; r < D.rows - 1; r++) for (let c = 1; c < D.cols - 1; c++) {
       if (solid(c, r) || !(solid(c, r - 1) || solid(c - 1, r) || solid(c + 1, r)) || R() > .07) continue;
       const k = keys[(R() * keys.length) | 0], x = c * T + T * (.25 + R() * .5), y = r * T + T * (solid(c, r - 1) ? .55 : .6 + R() * .3);
-      const o = S.add.image(x, y, k).setOrigin(.5, 1).setScale(k === "ice-crystal" ? .55 + R() * .25 : .6 + R() * .3).setFlipX(R() < .5).setDepth(y);
+      const novo = S.textures.exists("rfm-glacial-p") && !S.level?.endless && (k === "ice-crystal" ? ["cristal2", "cristal2", "cristal"] : ["monte", "monte2", solid(c, r - 1) && !solid(c - 1, r) && !solid(c + 1, r) ? "monteG" : "monte2"])[(R() * 3) | 0];   // arte nova da Cidadela Glacial
+      const o = (novo ? S.add.image(x, y, "rfm-glacial-p", novo) : S.add.image(x, y, k).setScale(k === "ice-crystal" ? .55 + R() * .25 : .6 + R() * .3)).setOrigin(.5, 1).setFlipX(R() < .5).setDepth(y);
       A.objs.push(o);
     }
   }
