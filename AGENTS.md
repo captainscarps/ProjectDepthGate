@@ -51,3 +51,9 @@ Leia antes de publicar.
   (`python3 scripts/patch_ajustes.py`).
 - Nunca coloque segredos (Supabase, Google Client Secret, chaves PixelLab/ElevenLabs) em código, commits ou conversas.
 - Dublagem: reutilize a voz que cada personagem já usa (`scripts/gravar_valdrak.py`, elenco `CAST`).
+
+## Tamanho do site (limite de 1 GB do GitHub Pages)
+
+- O site publica só o jogo: `_config.yml` deixa de fora `scripts/`, `art-src/` e as outras pastas de trabalho. Pasta nova na raiz que não seja do jogo entra nessa lista.
+- Depois de criar imagens, rode `python3 scripts/otimizar_png.py <pasta>` (sem perda, conferido pixel a pixel).
+- A dublagem em português (desligada) fica em `scripts/art-src/voz-pt/`, com o manifesto completo; para religar, devolva a pasta a `assets/audio/voice/pt` e as entradas `pt` ao manifesto.

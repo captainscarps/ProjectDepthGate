@@ -379,23 +379,14 @@ server.listen(PORT, '127.0.0.1', async () => {
       // 5. Testar Decodificação no Web Audio Context
       console.log('\n--- Testando decodificação de todas as novas vozes no Web Audio Context ---');
       const audioList = [
-        'assets/audio/voice/pt/16f82f5a.mp3',
         'assets/audio/voice/en/16f82f5a.mp3',
-        'assets/audio/voice/pt/dc8b1347.mp3',
         'assets/audio/voice/en/dc8b1347.mp3',
-        'assets/audio/voice/pt/43ca8171.mp3',
         'assets/audio/voice/en/43ca8171.mp3',
-        'assets/audio/voice/pt/643f69aa.mp3',
         'assets/audio/voice/en/643f69aa.mp3',
-        'assets/audio/voice/pt/1bf0c909.mp3',
         'assets/audio/voice/en/1bf0c909.mp3',
-        'assets/audio/voice/pt/6d2e9efe.mp3',
         'assets/audio/voice/en/6d2e9efe.mp3',
-        'assets/audio/voice/pt/ef99c92c.mp3',
         'assets/audio/voice/en/ef99c92c.mp3',
-        'assets/audio/voice/pt/16aab5c2.mp3',
         'assets/audio/voice/en/16aab5c2.mp3',
-        'assets/audio/voice/pt/d45de6a2.mp3',
         'assets/audio/voice/en/d45de6a2.mp3'
       ];
 

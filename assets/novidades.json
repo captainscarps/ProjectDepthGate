@@ -2,6 +2,16 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.448",
+   "data": "01/01/2027",
+   "titulo": "Jogo mais leve",
+   "linhas": [
+    "O jogo ficou cerca de 210 MB menor: menos para baixar e para guardar no aparelho.",
+    "Nenhuma imagem perdeu qualidade: os desenhos são os mesmos, só ocupam menos espaço.",
+    "A dublagem em inglês, as músicas e os vídeos continuam iguais."
+   ]
+  },
+  {
    "v": "p216.447",
    "data": "31/12/2026",
    "titulo": "O dia passa, e cada um tem a sua vida",

@@ -1,0 +1,28 @@
+# Site publicado (GitHub Pages): vai para o ar só o que o jogo usa. Fontes de arte, scripts e ferramentas continuam no repositório,
+# mas não ocupam o limite de 1 GB do site. Novas pastas de trabalho na raiz devem entrar nesta lista.
+title: DEPTHGATE
+exclude:
+  - scripts
+  - art-src
+  - art-source
+  - docs
+  - ferramentas
+  - desktop
+  - node_modules
+  - server.cjs
+  - package.json
+  - package-lock.json
+  - supabase-ranking.sql
+  - teste-gamepad.html
+  - gerar_sprites_folhas.py
+  - gerar_sprites_indigena.py
+  - AGENTS.md
+  - ATUALIZAR-DO-GITHUB.bat
+  - CLAUDE.md
+  - COMO-ATIVAR-RANKING-ONLINE.txt
+  - ENVIAR-PARA-GITHUB.bat
+  - GEMINI.md
+  - INICIAR-JOGO.bat
+  - LEIA-ME.txt
+  - README.md
+  - _config.yml
