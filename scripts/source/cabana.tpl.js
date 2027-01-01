@@ -1,7 +1,7 @@
 /* ══ Cabana do Lago Sereno: interior e funções (p216.384) ═══════════════════════════════════════════════════════════
    • Quatro salas no canto livre do mapa da floresta (colunas 103–130, linhas 47–66), ligadas à porta da cabana por escurecer de tela.
-   • CAMA — dormir 12 h: vida cheia, poções de vida no máximo (as da Herborista não têm máximo) e amanhece; vale uma vez por portal concluído (não acumula). Dormir 6 h: vida
-     cheia e o dia vira noite (ou a noite vira dia), sem limite. A noite vale para as fases ao ar livre da campanha e para o Refúgio.
+   • CAMA — dormir até de manhã: vida cheia, poções de vida no máximo (as da Herborista não têm máximo) e o relógio do mundo vai para as 7h; vale uma vez por portal concluído
+     (não acumula). Dormir 6 h: vida cheia e o relógio avança 6 horas, sem limite. Relógio, luz do dia e rotina dos moradores: rotina.js.
    • BONECOS — alvos de verdade (inimigos sem IA que não morrem nem dão XP): recebem todos os golpes, habilidades e efeitos. Mostram
      último golpe, total e dano por segundo. Na sala, o recurso fica cheio e as recargas caem para no máximo 0,6 s.
    • LIVRO — cristais, colecionáveis e a magia do clima: sol, tempestade, outono e inverno por 5 minutos, também nas outras fases ao
@@ -32,10 +32,11 @@ const __cbDone = S => __HUBD.filter(id => __isPortalDone(S, id)).length;
 /* ───── noite: azul multiplicado por cima do cenário (vale em qualquer qualidade gráfica) e um lampião suave no herói ───── */
 const __cbVeil = (S, c) => { const k = S.cameras.main, q = S.add.rectangle(k.width / 2, k.height / 2, k.width * 1.4, k.height * 1.4, c, 1).setScrollFactor(0).setDepth(8984).setBlendMode(j.BlendModes.MULTIPLY); q.__lzSkip = 1; return q };
 const __cbLamp = S => S.add.image(0, 0, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb060).setScale(1.5).setAlpha(.3).setDepth(8986);
-function __cbLight(S) {
-  const m = __cbMagic(S), ins = __cbIn(S), night = !!__cbGet(S).n && m !== "sol" && m !== "outono", on = night && !ins, key = ins + "|" + night; if (S.__cbLk === key) return; S.__cbLk = key;
-  const Z = S.__cbN || (S.__cbN = {}); if (on && !Z.v) { Z.v = __cbVeil(S, S.levelId === "vulcao" || S.levelId === "morta" ? 0x9aa2d0 : 0x6c7cc0); Z.l = __cbLamp(S) } Z.v?.setVisible(on); Z.l?.setVisible(on);
-  S.__lz?.amb?.setVisible?.(!ins); for (const w of S.__cb?.lit || []) w.setVisible(on); for (const w of S.__cb?.panes || []) w.setVisible(night);
+function __cbLight(S) {   // a cor vem da hora (rotina.js): amanhece e anoitece aos poucos
+  const m = __cbMagic(S), ins = __cbIn(S), sol = m === "sol" || m === "outono", h = __REL.h(S), forte = S.levelId === "vulcao" || S.levelId === "morta", cor = sol ? 0xffffff : __REL.cor(h, forte ? .35 : 0), esc = sol ? 0 : __REL.escuro(h), on = cor !== 0xffffff && !ins, night = esc > .3;
+  const Z = S.__cbN || (S.__cbN = {}); if (on && !Z.v) { Z.v = __cbVeil(S, cor); Z.l = __cbLamp(S) } if (Z.v) { Z.v.setVisible(on); on && Z.c !== cor && Z.v.setFillStyle(Z.c = cor, 1); Z.l.setVisible(on && esc > .15).setAlpha(.3 * esc) }
+  const key = ins + "|" + night; if (S.__cbLk === key) return; S.__cbLk = key;
+  S.__lz?.amb?.setVisible?.(!ins); for (const w of S.__cb?.lit || []) w.setVisible(night && !ins); for (const w of S.__cb?.panes || []) w.setVisible(night);
 }
 
 /* ───── estações: cópias repintadas das texturas da floresta ───── */
@@ -198,14 +199,14 @@ function __cbPanel(S, cfg) {
 
 /* ───── cama ───── */
 function __cbBed(S) {
-  const d = __cbGet(S), n = __cbDone(S), can = n > (d.s || 0), noite = !!d.n;
-  __cbPanel(S, { id: "cama", sel: can ? 0 : 1, title: __cbL("DESCANSAR", "REST"), sub: noite ? __cbL("É noite lá fora.", "It is night outside.") : __cbL("É dia lá fora.", "It is day outside."),
-    items: [{ label: __cbL("Dormir 12 horas", "Sleep 12 hours"), off: !can, sub: can ? __cbL("Recupera a vida e as poções, as árvores voltam e você acorda de manhã", "Restores health and potions, trees grow back and you wake at dawn") : n ? __cbL("Conclua mais um portal para dormir 12 horas de novo", "Complete one more portal to sleep 12 hours again") : __cbL("Conclua um portal para poder dormir 12 horas", "Complete a portal to be able to sleep 12 hours") },
-      { label: __cbL("Dormir 6 horas", "Sleep 6 hours"), sub: noite ? __cbL("Recupera a vida, as árvores voltam e você acorda de dia", "Restores health, trees grow back and you wake in daylight") : __cbL("Recupera a vida, as árvores voltam e você acorda à noite", "Restores health, trees grow back and you wake at night") }, { label: __cbL("Ficar acordado", "Stay awake"), sub: "" }],
+  const d = __cbGet(S), n = __cbDone(S), can = n > (d.s || 0), h = __REL.h(S), seis = (h + 6) % 24, T = __REL.txt;
+  __cbPanel(S, { id: "cama", sel: can ? 0 : 1, title: __cbL("DESCANSAR", "REST"), sub: __cbL(`São ${T(h)}, ${__REL.periodo(h)}.`, `It is ${T(h)}, ${__REL.periodo(h)}.`),
+    items: [{ label: __cbL("Dormir até de manhã", "Sleep until morning"), off: !can, sub: can ? __cbL("Recupera a vida e as poções, as árvores voltam e você acorda às 7h", "Restores health and potions, trees grow back and you wake at 07:00") : n ? __cbL("Conclua mais um portal para dormir a noite toda de novo", "Complete one more portal to sleep the whole night again") : __cbL("Conclua um portal para poder dormir a noite toda", "Complete a portal to be able to sleep the whole night") },
+      { label: __cbL("Dormir 6 horas", "Sleep 6 hours"), sub: __cbL(`Recupera a vida, as árvores voltam e você acorda às ${T(seis)}`, `Restores health, trees grow back and you wake at ${T(seis)}`) }, { label: __cbL("Ficar acordado", "Stay awake"), sub: "" }],
     pick: i => { if (i > 1) return; const cam = S.cameras.main, P = S.player; S.uiOpen = !0; P.setVelocity(0, 0); cam.fadeOut(700, 0, 0, 0); S.game.audioEngine?.sfx?.("sfx-ui-close");
-      const U = S.scene.get("UI"), tt = U?.add.text(Math.round(_ / 2), Math.round(st / 2), i ? __cbL("6 horas depois…", "6 hours later…") : __cbL("12 horas depois…", "12 hours later…"), { fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "16px", color: "#f2e0b0", stroke: "#000", strokeThickness: 3 }).setOrigin(.5).setDepth(9980).setAlpha(0); tt && U.tweens.add({ targets: tt, alpha: 1, delay: 650, duration: 400, hold: 900, yoyo: !0, onComplete: () => tt.destroy() });
-      S.time.delayedCall(2500, () => { __mtSleep(S); P.hp = P.maxHp; S.game.events.emit("hud:hp", P.hp, P.maxHp); if (!i) { S.potions.count = S.potions.max; S.game.events.emit("hud:potions", S.potions.count, S.potions.max); __cbSet(S, { s: n, n: 0 }) } else __cbSet(S, { n: noite ? 0 : 1 });
-        S.__cbLk = null; __cbLight(S); cam.fadeIn(900, 0, 0, 0); S.uiOpen = !1; S.effects?.burstTinted?.(P.x, P.y - 8, 0x8ae0b0, 16); S.requestSave?.(400); const N = __cbGet(S).n; S.game.events.emit("ui:banner", N ? __cbL("A NOITE CAIU", "NIGHT HAS FALLEN") : __cbL("AMANHECEU", "MORNING HAS COME"), N ? "#9ab8ff" : "#ffd98a") }) } });
+      const U = S.scene.get("UI"), tt = U?.add.text(Math.round(_ / 2), Math.round(st / 2), i ? __cbL("6 horas depois…", "6 hours later…") : __cbL("Na manhã seguinte…", "The next morning…"), { fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "16px", color: "#f2e0b0", stroke: "#000", strokeThickness: 3 }).setOrigin(.5).setDepth(9980).setAlpha(0); tt && U.tweens.add({ targets: tt, alpha: 1, delay: 650, duration: 400, hold: 900, yoyo: !0, onComplete: () => tt.destroy() });
+      S.time.delayedCall(2500, () => { __mtSleep(S); P.hp = P.maxHp; S.game.events.emit("hud:hp", P.hp, P.maxHp); if (!i) { S.potions.count = S.potions.max; S.game.events.emit("hud:potions", S.potions.count, S.potions.max); __cbSet(S, { s: n }); __REL.ate(S, __RT_T.acorda) } else __REL.soma(S, 360);
+        S.__cbLk = null; __cbLight(S); cam.fadeIn(900, 0, 0, 0); S.uiOpen = !1; S.effects?.burstTinted?.(P.x, P.y - 8, 0x8ae0b0, 16); S.requestSave?.(400); const N = __cbGet(S).n; S.game.events.emit("ui:banner", N ? __cbL("A NOITE CAIU", "NIGHT HAS FALLEN") : __REL.h(S) < 12 ? __cbL("AMANHECEU", "MORNING HAS COME") : __cbL("VOCÊ DESCANSOU", "YOU FEEL RESTED"), N ? "#9ab8ff" : "#ffd98a") }) } });
 }
 
 /* ───── livro ───── */

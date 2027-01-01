@@ -94,9 +94,9 @@ function __tvBuild(H) {
   // Maria entre as mesas: anda de um ponto ao outro e serve
   const P = J.spots.maria.map(p => [X + p[0], Y + p[1]]), C0 = [X + J.spots.counter[0], Y + J.spots.counter[1]];
   const mar = H.add.sprite(C0[0], C0[1], "maria", 0).setOrigin(.5, 1).setScale(SC * .4161).setDepth(C0[1] - FO).play("maria-idle");
-  const mp = { x: mar.x, y: mar.y - FO }; let route = 0;
+  const mp = { x: mar.x, y: mar.y - FO }; let route = 0, pausa = 0;
   const go = () => {
-    if (!mar.active) return; if (H.__tvTalk === "maria") { H.time.delayedCall(1200, go); return }
+    if (!mar.active || pausa) return; if (H.__tvTalk === "maria") { H.time.delayedCall(1200, go); return }
     const to = route % 2 === 0 ? P[(route / 2 | 0) % P.length] : C0; route++;
     const d = Math.hypot(to[0] - mar.x, to[1] - mar.y); mar.setFlipX(to[0] > mar.x); mar.play("maria-walk", !0);
     H.tweens.add({ targets: mar, x: to[0], y: to[1], duration: d / 30 * 1000, onUpdate: () => { mar.setDepth(mar.y - FO); mp.x = mar.x; mp.y = mar.y - FO },
@@ -104,21 +104,21 @@ function __tvBuild(H) {
   };
   H.time.delayedCall(1500, go);
   // fregueses parados conversando nas mesas
-  const PAT = [], H_ = 31;
+  const PAT = [], H_ = 31; H.__tvG = { farias: far, maria: mar, pat: {}, c0: C0, anda: on => { if (on) { route = 0; pausa = 0; mar.play("maria-idle", !0); mp.x = mar.x; mp.y = mar.y - FO; mar.setDepth(mar.y - FO); H.time.delayedCall(900, go) } else { pausa = 1; H.tweens.killTweensOf(mar) } } };
   for (const [k, n, fx, fy, left] of __TV_PATRONS) {
     if (!H.textures.exists("vkv-" + k)) continue;
     mk("vkv-i-" + k, "vkv-" + k, 0, n - 1, 6);
     const kid = k.startsWith("menino"), bh = kid ? 74 : 68, s_ = (kid ? 22 : H_) / bh;
     const sp = H.add.sprite(X + fx, Y + fy, "vkv-" + k, 0).setOrigin(.5, .99).setScale(s_).setFlipX(!!left).setDepth(Y + fy - FO);
-    sp.play({ key: "vkv-i-" + k, startFrame: (rnd() * n) | 0 }); PAT.push(sp);
+    sp.play({ key: "vkv-i-" + k, startFrame: (rnd() * n) | 0 }); PAT.push(sp); H.__tvG.pat[k] = sp;
   }
   const CHAT = [L3("…e o dragão nem viu de onde veio a flecha!", "…and the dragon never saw where the arrow came from!", "…¡y el dragón ni vio de dónde vino la flecha!"), L3("Mais uma rodada, Farias!", "Another round, Farias!", "¡Otra ronda, Farias!"),
     L3("Dizem que o castelo de Valdrak ainda respira.", "They say Valdrak castle still breathes.", "Dicen que el castillo de Valdrak todavía respira."), L3("Essa sopa tem gosto de bota velha… e eu adoro.", "This stew tastes like an old boot… and I love it.", "Esta sopa sabe a bota vieja… y me encanta."),
     L3("Viu a doca nova? Tem peixe pulando até de dia.", "Seen the new dock? Fish jump even in daylight.", "¿Viste el muelle nuevo? Los peces saltan hasta de día."), L3("Shh! A Maria está vindo.", "Shh! Maria's coming.", "¡Shh! Viene María."),
     L3("Aposto três moedas que ele não volta do próximo portal.", "Three coins says they don't come back from the next gate.", "Apuesto tres monedas a que no vuelve del próximo portal."), L3("Ha! Essa foi boa!", "Ha! Good one!", "¡Ja! ¡Esa fue buena!")];
-  H.time.addEvent({ delay: 4200, loop: !0, callback: () => { if (!H.__tv || H.__hubDlgO || rnd() < .35 || !PAT.length) return; const p = PAT[(rnd() * PAT.length) | 0]; try { H.__say(p.x, p.y - 30, CHAT[(rnd() * CHAT.length) | 0], 2600, "#f2e6c8") } catch (e) { } } });
+  H.time.addEvent({ delay: 4200, loop: !0, callback: () => { if (!H.__tv || H.__hubDlgO || rnd() < .35 || !PAT.length) return; const vis = PAT.filter(q => q.visible), p = vis[(rnd() * vis.length) | 0]; if (!p) return; try { H.__say(p.x, p.y - 30, CHAT[(rnd() * CHAT.length) | 0], 2600, "#f2e6c8") } catch (e) { } } });
   // heróis na taverna: alguns dos heróis da vila passam a ficar aqui dentro (mesma conversa de sempre)
-  const moveHeroes = () => {
+  const moveHeroes = () => { return;   // p216.447: quem está na taverna sai da rotina de cada um (rotina-dados.js)
     if (!H.heroes) return; let n = 0;
     for (const [id, fx, fy, face] of __TV_HEROES) {
       if (n >= 4) break; const h = H.heroes.find(q => q.id === id); if (!h) continue; n++;
@@ -152,7 +152,7 @@ function __tvBuild(H) {
       cam.once("camerafadeoutcomplete", () => {
         __tvMode(H, !0); const I = H.M.interior; H.playerX = I.spawn[0]; H.playerY = I.spawn[1]; H.facing = { x: 0, y: -1 };
         H.rig.container.setPosition(H.playerX, H.playerY); H.__area("in"); cam.fadeIn(260, 0, 0, 0); H.__busy = !1;
-        if (!H.__tvHi) { H.__tvHi = 1; H.time.delayedCall(500, () => talk("farias")) }
+        if (!H.__tvHi) { H.__tvHi = 1; H.time.delayedCall(500, () => far.visible && talk("farias")) }
       });
     };
   }

@@ -167,7 +167,7 @@ function __pqBuild(H) {
   const drawLineOld = () => { if (!F.spot) return; const [hx, hy] = hand(); line.clear().lineStyle(1, 0x5a3a1c, 1).lineBetween(hx, hy, hx + (H.facing?.x || 0) * 6, hy - 10).lineStyle(1, 0xeef4f8, .75).lineBetween(hx + (H.facing?.x || 0) * 6, hy - 10, bob.x, bob.y - 2); line.setDepth(H.playerY + 2) };
   const end = (outro) => { F.st = 0; bob.setVisible(!1); line.clear(); F.ev?.remove(); F.ev = null; H.tweens.killTweensOf(bob); F.spot = null;
     if (!outro && ROD.vis) rodPlay([[0, ROD.ang, ROD.bend], [.5, -70, .05], [1, -60, 0]], 300, () => rodHide(0)) };
-  const hour = () => new Date().getHours();
+  const hour = () => { try { return __REL.h(H) } catch (e) { return new Date().getHours() } };   // relógio do mundo (rotina.js)
   const ok = (s, sp) => !s[8] || (s[8] === "night" ? (hour() >= 19 || hour() < 6) : s[8] === "morning" ? (hour() >= 6 && hour() < 11) : s[8] === "deep" ? sp.deep : !0);
   const roll = sp => { const pool = __PZ_SPECIES.filter(s => ok(s, sp)).map(s => [s, s[5] * (sp.deep && s[4] >= 2 ? 2.2 : 1)]); let t = pool.reduce((a, b) => a + b[1], 0) * rnd(); for (const [s, w] of pool) { if ((t -= w) <= 0) return s } return pool[0][0] };
   const cast = sp => {

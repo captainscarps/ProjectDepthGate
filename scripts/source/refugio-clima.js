@@ -23,12 +23,11 @@ function __rcTick(H) {
   __cbSky(H);
   if (!ins) __rcSeason(H, m);
   if (!ins && !m && !H.__cbK?.f) __rcSave(H, W.weather);
-  // hora do dia: chuva escurece um pouco mais; a magia do Sol abre o céu
-  if (H.__rcA == null) H.__rcA = H.__rfSkyA ?? .26;
-  const a = m === "sol" ? 0 : H.__rcA; if (H.__rfSkyA !== a) { H.__rfSkyA = a; H.shade?.setAlpha(ins ? Math.min(.12, a) : a).setVisible(a > 0) }
-  const night = H.fromForest && !!__cbGet(H).n && m !== "sol" && m !== "outono";
-  if (night && !H.__rcN) H.__rcN = { v: __cbVeil(H, 0x6c7cc0), l: __cbLamp(H) };
-  if (H.__rcN) { H.__rcN.v.setVisible(night && !ins); H.__rcN.l.setVisible(night) }
+  // luz do dia pelo relógio do mundo (rotina.js); a magia do Sol e a do Outono mantêm o dia
+  const h = __REL.h(H), dia = m === "sol" || m === "outono", esc = dia ? 0 : __REL.escuro(h), cor = dia ? 0xffffff : __REL.cor(h), on = cor !== 0xffffff;
+  H.__rfSkyA = 0; H.shade?.setFillStyle(0x0c1430, 1).setAlpha(ins ? .08 + .2 * esc : 0).setVisible(ins);
+  if (on && !H.__rcN) H.__rcN = { v: __cbVeil(H, cor), l: __cbLamp(H) };
+  if (H.__rcN) { H.__rcN.v.setFillStyle(cor, 1).setVisible(on && !ins); H.__rcN.l.setVisible(esc > .2).setAlpha(.3 * esc) }
 }
 { const C0 = Fl.prototype.create; Fl.prototype.create = function () {
   const r = C0.apply(this, arguments), H = this;

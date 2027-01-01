@@ -1,4 +1,12 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.446 · cache ded-web-v6.78.0-forja)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.447 · cache ded-web-v6.79.0-rotina)
+
+P216.447 — RELÓGIO DO MUNDO E ROTINA DOS MORADORES (REFÚGIO E FAZENDA)
+- scripts/source/rotina-dados.js: tudo o que se ajusta (velocidade do relógio, períodos, casas, portas, lugares, horário de cada loja e de cada morador). Morador novo = uma linha; região nova = uma entrada em __RT_REG e um adaptador.
+- scripts/source/rotina.js: relógio único (campo r, em minutos, na chave <história>:cabana; 1 min de jogo = 1 s, 2,5× mais rápido das 19h às 6h; para em falas, lojas e pausa), cor da luz por hora, navegação A* e o motor (agenda, portas com fila, desvio, estado calculado pela hora ao entrar no mapa).
+- rotina-refugio.js e rotina-fazenda.js ligam o motor a quem já existia; rotina-relogio.js mostra a hora. A noite antiga (campo n) agora sai do relógio; cama da cabana: dormir 6 h avança 6 h, dormir até de manhã vai para as 7h. A pesca do Refúgio usa a hora do jogo.
+- Lojas: Forja, Vendedor, Sarah e Fazenda 7h–18h, Taverna 10h–22h. Fechadas, respondem com a caixa de fala e dizem quando abrem. Fogueira do Refúgio: descansar até de manhã ou esperar o anoitecer.
+- Exceções de missão: Rafael espera na forja enquanto o resgate do Brokk não é agradecido; o Capitão Scarps não sai da doca durante a missão do navio. Valthor (noite) e o Pajé (vigia da fogueira) têm horário próprio.
+- Arte: scripts/gerar_rotina.py (PixelLab) e scripts/build_rotina.py → assets/pixel-art/rotina; som da noite em gerar_sons_lugar.py. Vale também no Refúgio do Modo Infinito, com relógio próprio de cada espaço.
 
 P216.446 — FORJA COM MINIJOGO E FERRO
 - scripts/source/forja-mini.js: minijogo do ferreiro (preparar, aquecer, martelar, temperar), a partir do protótipo da bigorna; vale na campanha e no Infinito. Cobalto e ferro só são cobrados com a peça pronta; madeira e água, ao acender.

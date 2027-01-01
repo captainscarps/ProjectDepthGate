@@ -74,7 +74,8 @@ function __olBuild(H) {
   const dogDir = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "l" : "r") : (dy < 0 ? "u" : "d");
   const upd = (_t, ms) => {
     if (!s.active) return; const dt = Math.min(.05, ms / 1000);
-    if (H.__olTalk) { O.t = Math.max(O.t, .3) } else {
+    s.setVisible(!O.fora); sh.setVisible(!O.fora);                                             // rotina.js: a caminho de casa ou em casa, quem aparece é a folha de caminhada
+    if (O.fora) { } else if (H.__olTalk) { O.t = Math.max(O.t, .3) } else {
       O.swap -= dt; if (O.swap <= 0 && !O.going) swapArea();
       if (O.mode === "move" && O.tgt) {
         const dx = O.tgt[0] - O.x, dy = O.tgt[1] - O.y, d = Math.hypot(dx, dy), st = O.R.spd * dt;
@@ -84,10 +85,10 @@ function __olBuild(H) {
     }
     s.setPosition(O.x, O.y).setDepth(O.y - O.R.fo); sh.setPosition(O.x, O.y).setDepth(O.y - O.R.fo - 1);
     // Mussarela: corre atrás da Olivia lá fora; quando ela entra, espera sentada na porta
-    const tg = O.area === "out" && !O.going ? [O.x + (s.flipX ? 16 : -16), O.y + 4] : [OUT.door[0] + 14, OUT.door[1] + 10];
+    const F = O.fora, casa = F && H.__rt?.casa[F.d.casa], tg = F ? F.area === "fora" && F.al > .5 ? [F.x + (F.fx < 0 ? -15 : 15), F.y + 4] : F.area === "casa" && casa ? [casa.x + 15, casa.frente[1] + 2] : [OUT.door[0] + 14, OUT.door[1] + 10] : O.area === "out" && !O.going ? [O.x + (s.flipX ? 16 : -16), O.y + 4] : [OUT.door[0] + 14, OUT.door[1] + 10];
     const ddx = tg[0] - D.x, ddy = tg[1] - D.y, dd = Math.hypot(ddx, ddy);
     if (dd > 6) { const sp = (dd > 50 ? 95 : 60) * dt; D.x += ddx / dd * Math.min(sp, dd); D.y += ddy / dd * Math.min(sp, dd); D.dir = dogDir(ddx, ddy); D.s.anims.currentAnim?.key !== "mz-w-" + D.dir && D.s.play("mz-w-" + D.dir) }
-    else { const fd = O.area === "out" ? dogDir(O.x - D.x, O.y - D.y) : "u"; D.s.anims.currentAnim?.key !== "mz-i-" + fd && D.s.play("mz-i-" + fd) }
+    else { const fd = F ? "d" : O.area === "out" ? dogDir(O.x - D.x, O.y - D.y) : "u"; D.s.anims.currentAnim?.key !== "mz-i-" + fd && D.s.play("mz-i-" + fd) }
     D.s.setPosition(D.x, D.y).setDepth(D.y - 20);
     // Fumaça: passeia devagar pela forja e chega perto da Olivia quando ela está lá dentro
     if (C.tgt) { const cx = C.tgt[0] - C.x, cy = C.tgt[1] - C.y, cd = Math.hypot(cx, cy), st = 34 * dt; if (cd <= st) { C.tgt = null; C.s.play("gato-o-idle", !0); C.t = 2 + rnd() * 3 } else { C.x += cx / cd * st; C.y += cy / cd * st; C.s.setFlipX(cx < 0) } }
@@ -95,7 +96,7 @@ function __olBuild(H) {
     C.s.setPosition(C.x, C.y).setDepth(C.y - IN.fo);
   };
   H.events.on("update", upd); H.events.once("shutdown", () => H.events.off("update", upd));
-  H.__ol = O; H.__olSwap = () => { O.swap = 0 };
+  H.__ol = O; O.OUT = OUT; H.__olSwap = () => { O.swap = 0 };
   // conversa
   const LN = (__OL_L && __OL_L.scenes) || {}, line = id => (LN[id] || []).map(([who, pt, en, es, e]) => ({ who: "olivia", e: e || "talk", t: L3(pt, en, es) }));
   let n = -1, first = !0;
@@ -106,7 +107,7 @@ function __olBuild(H) {
     H.__hubDlg(line(id), () => { H.__olTalk = 0; s.play("olivia-idle", !0); if (O.going) goTo(O.R.door) });
   };
   const px = { x: 0, y: 0 }, far = { x: -9999, y: -9999 };
-  const dyn = a => () => { if (O.area !== a || O.going) return far; px.x = O.x; px.y = O.y - O.R.fo; return px };
+  const dyn = a => () => { if (O.area !== a || O.going || O.fora) return far; px.x = O.x; px.y = O.y - O.R.fo; return px };
   H.inters.push({ area: "out", id: "olivia", x: 0, y: 0, r: 26, dyn: dyn("out"), label: "OLIVIA", desc: L3("Conversar", "Talk", "Hablar"), act: () => !H.__tv && talk() });
   H.inters.push({ area: "in", id: "olivia-in", x: 0, y: 0, r: 30, dyn: () => H.__tv ? far : dyn("in")(), label: "OLIVIA", desc: L3("Conversar", "Talk", "Hablar"), act: () => !H.__tv && talk() });
   H.inters.push({ area: "out", id: "mussarela", x: 0, y: 0, r: 22, dyn: () => D, label: "MUSSARELA", desc: L3("Fazer carinho", "Pet", "Acariciar"), act: () => { hearts(D.x, D.y - 18); try { H.__say(D.x, D.y - 22, L3("Au au!", "Woof!", "¡Guau!"), 1300, "#ffd27a"); H.game.audioEngine?.sfx?.("sfx-dog-happy") } catch (e) { } } });

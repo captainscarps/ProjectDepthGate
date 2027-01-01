@@ -72,6 +72,8 @@ function __fzInit(S) {
       for (let i = 0; i < __FZ.ck[0]; i++) for (let j = 0; j < __FZ.ck[1]; j++) im(`fz-chao-${i}-${j}`, `chao-${i}-${j}`);
       if (!X.exists("fz-pecas")) { n++; L.atlas("fz-pecas", __FZ_DIR + "pecas.png", __FZ_DIR + "pecas.json") }
       sh("fz-moinho", "moinho", 432, 432); sh("fz-abelhas", "abelhas", 48, 96); sh("fz-aves", "aves", 48, 48); sh("fz-vacas", "vacas", 112, 96); sh("fz-porcos", "porcos", 96, 72);
+      for (const [k, w, h] of [["vacas", 112, 96], ["porcos", 96, 72], ["aves", 48, 48]]) if (!X.exists("fz-dorme-" + k)) { n++; L.spritesheet("fz-dorme-" + k, __RT_DIR + `dorme-${k}.png`, { frameWidth: w, frameHeight: h }) }
+      if (!X.exists("rt-g-ziel")) { n++; __rtFila(L, X, "fazenda") }
       const NP = "assets/pixel-art/npc/"; for (const id in __FZ_ROSTO) { if (!X.exists(id)) { n++; L.spritesheet(id, NP + id + ".png", { frameWidth: 128, frameHeight: 192 }) } for (const e of __FZ_ROSTO[id]) { const k = `${id}-p-${e}`; if (!X.exists(k)) { n++; L.image(k, NP + k + ".png") } } }
     } finally { L.setPath(op); if (b) try { __hBypass-- } catch (e) {} }
     const fim = () => { if (Z.ready || !S.sys.isActive()) return; if (!X.exists("fz-pecas") || !X.exists("fz-chao-0-0")) { Z.ld = 0; S.time.delayedCall(1200, () => Z.load()); return } Z.ready = 1; try { build() } catch (e) { console.warn("[fazenda]", e) } Z.load() };
@@ -93,17 +95,17 @@ function __fzInit(S) {
     S.add.text(lx, ly - 61, L3("Fazenda do Ziel", "Ziel's Farm"), { ...TF, fontSize: "15px", resolution: 3 }).setOrigin(.5).setDepth(ly + .1);
     /* placas de adoção */
     for (const e in __FZ_ESP) { const D = __FZ_ESP[e], p = E[e], x = p ? (p[0] + p[2]) / 2 + D.sg[0] : vx + 118, y = p ? p[1] + D.sg[1] : vy + 16, dz = p ? p[1] + .5 : y; at("placa", x, y, dz);   // pendurada na cerca
-      const id = __PET_BY(e)[0], q = __PETS[id]; if (X.exists(q.tex)) S.add.image(x, y - 28 - ({ cao: 3, lobo: 3, gato: 3, rato: 4, galinha: 2, porco: 3 }[e] || 0), q.tex, q.a.idle[0]).setScale(Math.min(30 / (q.fw * .72), 17 / (q.fh * .55), 1)).setDepth(dz + .1);
-      p || G.solid(x, y - 4, 12, 6); G.spot(x, y + (p ? -30 : 12), () => L3(`Adotar: ${D.t[0]}`, `Adopt: ${D.t[1]}`), () => __fzShop(S, e)) }
+      const id = __PET_BY(e)[0], q = __PETS[id]; if (X.exists(q.tex)) (Z.icones ??= [])[Z.icones.length] = S.add.image(x, y - 28 - ({ cao: 3, lobo: 3, gato: 3, rato: 4, galinha: 2, porco: 3 }[e] || 0), q.tex, q.a.idle[0]).setScale(Math.min(30 / (q.fw * .72), 17 / (q.fh * .55), 1)).setDepth(dz + .1);
+      p || G.solid(x, y - 4, 12, 6); G.spot(x, y + (p ? -30 : 12), () => Z.rt && !Z.rt.aberto("fazenda") ? L3(`${D.t[0]}: fechado`, `${D.t[1]}: closed`) : L3(`Adotar: ${D.t[0]}`, `Adopt: ${D.t[1]}`), () => Z.rt && !Z.rt.aberto("fazenda") ? Z.rt.fechado("fazenda") : __fzShop(S, e)) }
     for (const id of __PET_ALL) __petAnims(S.anims, id);
-    bichos(); pets(); gente(); fumaca();
+    bichos(); pets(); gente(); fumaca(); try { Z.rt = __rtFazenda(S, Z, G) } catch (e) { console.warn("[rotina] fazenda", e) }
   };
 
   /* ── o casal da fazenda ── */
   const gente = () => { Z.np = {}; const A = S.anims;
     for (const id in __FZ_ROSTO) { if (!S.textures.exists(id)) continue; ["idle", "talk", "special"].forEach((a, i) => A.exists(`${id}-${a}`) || A.create({ key: `${id}-${a}`, frames: A.generateFrameNumbers(id, { start: i * 8, end: i * 8 + 7 }), frameRate: [5, 8, 8][i], repeat: a === "special" ? 1 : -1 }));
-      const [x, y] = id === "ziel" ? __FZ.dono : __FZ.esposa, N = __qNpc(S, id, x, y, { faceLeft: !0 }); if (!N) continue; N.spr.setOrigin(.5, 188 / 192); N.id = id; N.x = x; N.y = y; N.oi = 0; Z.np[id] = N; G.solid(x, y - 4, 20, 8);
-      G.spot(x, y + 10, () => id === "ziel" ? L3("Falar com o Ziel", "Talk to Ziel") : L3("Falar com a Dona Yonne", "Talk to Dona Yonne"), () => fala(N)).hintUp = 68 } };
+      const [x, y] = id === "ziel" ? __FZ.dono : __FZ.esposa, N = __qNpc(S, id, x, y, { faceLeft: !0 }); if (!N) continue; N.spr.setOrigin(.5, 188 / 192); N.id = id; N.x = x; N.y = y; N.oi = 0; Z.np[id] = N; N.sol = G.solid(x, y - 4, 20, 8);
+      N.sp = G.spot(x, y + 10, () => id === "ziel" ? L3("Falar com o Ziel", "Talk to Ziel") : L3("Falar com a Dona Yonne", "Talk to Dona Yonne"), () => N.rua ? N.rua() : fala(N)); N.sp.hintUp = 68 } };
   const gesto = N => { if (N.spr.__lock) return; N.spr.__lock = 1; N.spr.play(N.id + "-special"); S.time.delayedCall(2050, () => { N.spr.__lock = 0 }) };
   const fala = N => { if (S.uiOpen) return; N.spr.__lock = 0; N.spr.setFlipX(S.player.x > N.x); const id = N.id, D = __fzFalas(L3)[id], k = "fz2_" + id, met = __Q.get(S, k), nome = id === "ziel" ? "ZIEL" : "DONA YONNE"; let q;
     if (!met) { __Q.set(S, k, 1); q = D.intro } else { N.i = (N.i ?? (Math.random() * D.pool.length | 0)) + 1; q = D.pool[N.i % D.pool.length] }
@@ -119,17 +121,23 @@ function __fzInit(S) {
   const ponto = r => { for (let k = 0; k < 30; k++) { const x = rnd(r.x0, r.x1), y = rnd(r.y0, r.y1); if (livre(r, x, y)) return [x, y] } return [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2] };
   const passo = (o, r, tx, ty, sp, s) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < sp * s + .6) { o.x = tx; o.y = ty; return 0 } const nx = o.x + dx / d * sp * s, ny = o.y + dy / d * sp * s;
     if (livre(r, nx, ny)) { o.x = nx; o.y = ny } else if (livre(r, nx, o.y) && Math.abs(dx) > 1) o.x = nx; else if (livre(r, o.x, ny) && Math.abs(dy) > 1) o.y = ny; else return livre(r, o.x, o.y) ? 0 : (o.x = nx, o.y = ny, d); return d };
-  const bicho = (tex, row, cols, r, o) => { const [x, y] = o.at || ponto(r), s = S.add.sprite(x, y, tex, row * cols + 1).setOrigin(.5, o.oy ?? .94).setScale(o.sc || 1).setDepth(y); const b = { s, x, y, r, row, cols, m: "idle", t: rnd(.3, 4), dir: 2, f: 0, tx: x, ty: y, ...o }; Z.an.push(b); return b };
+  const bicho = (tex, row, cols, r, o) => { const [x, y] = o.at || ponto(r), s = S.add.sprite(x, y, tex, row * cols + 1).setOrigin(.5, o.oy ?? .94).setScale(o.sc || 1).setDepth(y); const b = { s, tex, x, y, r, row, cols, m: "idle", t: rnd(.3, 4), dir: 2, f: 0, tx: x, ty: y, ...o }; Z.an.push(b); return b };
   const bichos = () => {
     const g = area(E.galinha, [22, 40, 24, 12]), v = area(E.vaca, [44, 58, 44, 8]), p = area(E.porco, [34, 48, 34, 8]);
     const hens = [0, 1, 2, 3, 0, 1, 3, 2, 1].map(k => bicho("fz-aves", k, 15, g, { k: "gal", sp: 26, sc: .85, fuga: 44 })); bicho("fz-aves", 4, 15, g, { k: "galo", sp: 24, sc: .95, fuga: 0 });
     for (let i = 0; i < 6; i++) bicho("fz-aves", 5, 15, g, { k: "pinto", sp: 34, sc: .85, mae: hens[i % 2 ? 5 : 0], fuga: 34 });
     for (const k of [0, 1, 2, 0]) bicho("fz-vacas", k, 15, v, { k: "vaca", sp: 13, oy: .95, com: 1 }); for (const k of [0, 0, 1, 2, 0]) bicho("fz-porcos", k, 15, p, { k: "porco", sp: 17, oy: .95, com: 1 }) };
   const quadro = b => { const c = b.m === "eat" ? 12 + [0, 1, 2, 1, 0, 1, 1, 0][(b.f | 0) % 8] : [0, 3, 6, 9][b.dir] + (b.m === "walk" ? [0, 1, 2, 1][(b.f | 0) % 4] : 1); b.s.setFrame(b.row * b.cols + c).setFlipX(b.m === "eat" && b.esq) };
+  /* noite: cada um vai para o seu canto e dorme; de manhã acordam aos poucos */
+  const DORME = { "fz-vacas": ["vacas", .95], "fz-porcos": ["porcos", .95], "fz-aves": ["aves", .94] };
+  const deita = b => { const q = DORME[b.tex]; b.m = "dorme"; b.zz = rnd(0, 6); b.vira = Math.random() < .5; b.s.setTexture("fz-dorme-" + q[0], b.row).setFlipX(b.vira) }, levanta = b => { b.m = "idle"; b.t = rnd(.4, 2); b.dir = b.vira ? 1 : 2; b.s.setTexture(b.tex, b.row * b.cols + 1).setFlipX(!1).setScale(b.sc || 1) };
+  Z.sono = (nt, ja) => { for (const b of Z.an) { b.nt = nt; b.soninho = ja ? 0 : rnd(1, 22); if (ja) { if (nt && b.m !== "dorme") { const c = b.canto || ponto(b.r); b.x = c[0]; b.y = c[1]; deita(b); b.s.setPosition(b.x, b.y).setDepth(b.y) } else if (!nt && b.m === "dorme") levanta(b) } } for (const p of Z.pets) p.nt = nt };
   const anda = (b, s, P) => {
+    if (b.nt && b.m !== "dorme" && (b.soninho -= s) < 0) { b.canto ||= ponto(b.r); if (Math.hypot(b.canto[0] - b.x, b.canto[1] - b.y) < 5 || b.soninho < -16) { deita(b); b.s.setPosition(b.x, b.y).setDepth(b.y); return } if (b.m !== "walk" || !b.indo) { b.m = "walk"; b.indo = 1; [b.tx, b.ty] = b.canto; b.lim = 16 } }
+    if (b.m === "dorme") { if (!b.nt && (b.soninho -= s) < 0) { b.indo = 0; levanta(b) } else { b.zz += s; b.s.setScale((b.sc || 1), (b.sc || 1) * (1 + .022 * Math.sin(b.zz * 1.7))); return } }
     b.t -= s; let sp = b.sp;
     const dh = b.fuga && P ? Math.hypot(P.x - b.x, P.y - b.y) : 1e9;
-    if (dh < b.fuga && !(b.sus > 0)) { b.sus = 1.1; const a = Math.atan2(b.y - P.y, b.x - P.x) + rnd(-.6, .6); let k = 0, x, y; do { const q = a + k * .5 * (k % 2 ? 1 : -1); x = b.x + Math.cos(q) * 74; y = b.y + Math.sin(q) * 54 } while (!livre(b.r, x, y) && ++k < 9); if (k < 9) { b.tx = x; b.ty = y; b.m = "walk"; b.k === "gal" && Math.random() < .5 && snd("galinha", .3); pena(b) } }
+    if (dh < b.fuga && !(b.sus > 0) && !b.nt) { b.sus = 1.1; const a = Math.atan2(b.y - P.y, b.x - P.x) + rnd(-.6, .6); let k = 0, x, y; do { const q = a + k * .5 * (k % 2 ? 1 : -1); x = b.x + Math.cos(q) * 74; y = b.y + Math.sin(q) * 54 } while (!livre(b.r, x, y) && ++k < 9); if (k < 9) { b.tx = x; b.ty = y; b.m = "walk"; b.k === "gal" && Math.random() < .5 && snd("galinha", .3); pena(b) } }
     if (b.sus > 0) { b.sus -= s; sp *= 3.1 }
     if (b.m !== "walk" && b.t <= 0) {
       if (b.m === "idle" && Math.random() < (b.com ? .5 : .62)) { b.m = "eat"; b.t = b.com ? rnd(3, 7) : rnd(1.2, 3); b.esq = b.dir === 1 || b.dir !== 2 && Math.random() < .5; b.f = 0 }
@@ -150,7 +158,7 @@ function __fzInit(S) {
         const lb = S.add.text(x, y, D.nm, { ...Le, fontSize: "9px", color: dono ? "#a8e08a" : "#f6e2b0", stroke: "#1a100a", strokeThickness: 3, resolution: 3 }).setOrigin(.5, 1).setDepth(9100).setAlpha(0);
         Z.pets.push({ id, D, K, s, sh, lb, r, x, y, fly, POL, m: "idle", t: rnd(.5, 4), tx: x, ty: y, z: y, u: 1, sp: (e === "rato" ? 40 : e === "gato" ? 34 : e === "galinha" ? 26 : e === "porco" ? 18 : 38) * __petStt(id)[2] ** .5, hh: D.fh * sc * (fly ? .5 : .72) + 4 }) }) } };
   const petU = (p, s, P) => {
-    p.t -= s; const K = p.K, S1 = p.s;
+    p.t -= s; const K = p.K, S1 = p.s; if (p.nt && p.m !== "walk" && p.m !== "fly") p.t = Math.max(p.t, rnd(2, 8));   // à noite ficam quietos
     if (p.fly) { if (p.m === "idle" && p.t <= 0) { const q = pick(p.POL.filter(q => !Z.pets.some(o => o.fly && Math.hypot(o.tx - q[0], o.ty - q[1]) < 12))) || pick(p.POL); p.x0 = p.x; p.y0 = p.y; p.z0 = p.z; [p.tx, p.ty, p.z1] = q; p.u = 0; p.d = Math.max(.7, Math.hypot(p.tx - p.x, p.ty - p.y) / (84 * __petStt(p.id)[2])); p.m = "fly"; S1.play(K.walk); S1.setFlipX(p.tx < p.x); Math.random() < .25 && Z.perto && snd("ave", .16) }
       if (p.m === "fly") { p.u = Math.min(1, p.u + s / p.d); const e = p.u; p.x = p.x0 + (p.tx - p.x0) * e; p.y = p.y0 + (p.ty - p.y0) * e - Math.sin(e * Math.PI) * 18; p.z = Math.max(p.z0, p.z1); if (e >= 1) { p.m = "idle"; p.t = rnd(2, 7); p.z = p.z1; S1.play(K.idle) } }
       S1.setPosition(p.x, p.y).setDepth(p.z) }
@@ -169,10 +177,10 @@ function __fzInit(S) {
     if (!Z.seen) { Z.seen = 1; S.time.delayedCall(700, () => { try { __rtTitle(S, L3("Fazenda do Ziel", "Ziel's Farm"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }) }
     if (S.__petId !== Z.act0) { Z.act0 = S.__petId; pets() }                            // adotou ou trocou: o cercado acompanha
     const near = o => o.x > v.x - 160 && o.x < v.right + 160 && o.y > v.y - 160 && o.y < v.bottom + 200;
-    for (const b of Z.an) near(b) && anda(b, s, P); for (const p of Z.pets) near(p) && petU(p, s, P);
-    for (const k in Z.np) { const N = Z.np[k], d = Math.hypot(P.x - N.x, P.y - N.y); if (d < 130 && !N.oi && !S.uiOpen) { N.oi = 1; k === "esposa" && (N.spr.setFlipX(P.x > N.x), gesto(N)) } else if (d > 420) N.oi = 0 }
+    Z.rt?.tick(ms); for (const b of Z.an) near(b) && anda(b, s, P); for (const p of Z.pets) near(p) && petU(p, s, P);
+    for (const k in Z.np) { const N = Z.np[k], d = Math.hypot(P.x - N.x, P.y - N.y); if (d < 130 && !N.oi && !S.uiOpen && N.spr.visible) { N.oi = 1; k === "esposa" && (N.spr.setFlipX(P.x > N.x), gesto(N)) } else if (d > 420) N.oi = 0 }
     const vv = __FZ.viv; Z.perto = Math.hypot(P.x - vv[0] - vv[2] / 2, P.y - vv[1]) < 330;
-    if ((amb -= s) <= 0) { amb = rnd(2.5, 6.5); const L = Z.an.map(b => [b, Math.hypot(b.x - P.x, b.y - P.y)]).filter(q => q[1] < 420 && q[0].k !== "pinto"); const q = pick(L); if (q) { const vol = .34 * (1 - q[1] / 460); q[0].k === "vaca" ? Math.random() < .45 && snd("vaca", vol) : q[0].k === "galo" ? Math.random() < .5 && snd("galo", vol * .8) : snd(q[0].k === "porco" ? "porco" : "galinha", vol) } } };
+    if ((amb -= s) <= 0) { amb = rnd(2.5, 6.5); if (Z.rt?.noite) { amb = 20; return } const L = Z.an.map(b => [b, Math.hypot(b.x - P.x, b.y - P.y)]).filter(q => q[1] < 420 && q[0].k !== "pinto"); const q = pick(L); if (q) { const vol = .34 * (1 - q[1] / 460); q[0].k === "vaca" ? Math.random() < .45 && snd("vaca", vol) : q[0].k === "galo" ? Math.random() < .5 && snd("galo", vol * .8) : snd(q[0].k === "porco" ? "porco" : "galinha", vol) } } };
   S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); S.__fz = null });
   /* placa de direção na clareira do lago */
   if (S.textures.exists("lago-seta") && __LG.seta) { const [x, y] = __LG.seta; S.add.image(x, y, "lago-seta").setOrigin(.5, 1).setDepth(y); G.solid(x, y - 4, 10, 6); G.spot(x, y + 12, () => L3("Ler a placa", "Read the sign"), () => G.say(x, y - 50, L3("Fazenda do Ziel", "Ziel's Farm"), 2200)) }

@@ -2148,7 +2148,7 @@ inp?.justDown("INTERACT")&&this.tryInteract();inp?.justDown("ATTACK")&&this.__at
 const sp=(this.__mr>.6&&!(this.__dashT>0)?168:96)*(this.__form?.speed||1);if(this.__dashT>0){this.__dashT-=e;vx=this.__dashV.x*3.2;vy=this.__dashV.y*3.2}if(vx||vy){const nx=this.playerX+vx*sp*e,ny=this.playerY+vy*sp*e,px=this.playerX,py=this.playerY;const __pf=(this.__pfree||this.__free);__pf.call(this,nx,this.playerY)&&(this.playerX=nx);__pf.call(this,this.playerX,ny)&&(this.playerY=ny);if(this.path){Math.hypot(this.playerX-px,this.playerY-py)<sp*e*.2?(this.__stuck=(this.__stuck||0)+e):(this.__stuck=0);if(this.__stuck>.45){const o=this.pending;this.path=null;this.pending=null;this.__stuck=0;if(o){const tt=o.dyn?.(),ox=tt?tt.x:o.x,oy=tt?tt.y:o.y;Math.hypot(ox-this.playerX,oy-this.playerY)<o.r+20&&this.__do(o)}}}Math.abs(vx)>Math.abs(vy)?this.facing={x:Math.sign(vx),y:0}:this.facing={x:0,y:Math.sign(vy)}}
 this.fakeBody.velocity.x=vx*sp;this.fakeBody.velocity.y=vy*sp;
 /* porta da forja: entra andando para cima; sai andando para baixo */
-const M=this.M,D=M.house.door;if(this.area==="out"){const nd=Math.abs(this.playerX-D[0])<14&&this.playerY<D[1]+3&&vy<-.3;nd&&!this.__busy&&this.__enter();const open=Math.hypot(this.playerX-D[0],this.playerY-D[1])<44;if(open!==this.doorOpen){this.doorOpen=open;const f=(this.house.anims.currentFrame?.index??1)-1;this.house.play({key:open?"vh-house-o":"vh-house-c",startFrame:f%12})}}
+const M=this.M,D=M.house.door;if(this.area==="out"){const nd=Math.abs(this.playerX-D[0])<14&&this.playerY<D[1]+3&&vy<-.3;nd&&!this.__busy&&this.__enter();const open=Math.hypot(this.playerX-D[0],this.playerY-D[1])<44||!!this.__portaNpc;if(open!==this.doorOpen){this.doorOpen=open;const f=(this.house.anims.currentFrame?.index??1)-1;this.house.play({key:open?"vh-house-o":"vh-house-c",startFrame:f%12})}}
 else{const X=M.interior.door;Math.abs(this.playerX-X[0])<14&&this.playerY>X[1]-8&&vy>.3&&!this.__busy&&this.__leave()}
 this.rig.container.setPosition(this.playerX,this.playerY).setDepth(this.playerY);this.rig.update(e,{x:this.playerX,y:this.playerY,facing:this.facing,body:this.fakeBody,dead:!1,invuln:0,moveRatio:this.__dashT>0?null:(this.fakeBody.velocity.x||this.fakeBody.velocity.y)?(this.__mr||1):0});
 this.__smithTick(e);this.__hunterTick(e);this.__herbTick(e);this.__dogTick(e);this.__heroesTick(e);
@@ -2225,7 +2225,7 @@ const rig=new Qe(this,pe[id],{x,y,scale:.6,isPreview:!0});rig.container.setDepth
 const visited=home==="castle"?fin:done.includes(home);const h={id,x,y,rig,face:{x:0,y:1},about,after,visited,n:0,body:{velocity:{x:0,y:0}}};this.heroes.push(h);
 this.inters.push({area:"out",id:"hero-"+id,x,y,ay:y+14,r:30,label:name,desc:L3("Conversar","Talk","Hablar"),act:()=>this.__heroTalk(h)})}}
 __heroTalk(h){const L3=__L3,first=h.n++%2===0,t=h.visited?(first?h.after:h.about):h.about;h.face={x:Math.sign(this.playerX-h.x)||1,y:0};this.__say(h.x,h.y-40,`${(__HN[h.id]??h.id).toUpperCase()}: ${t}`,3600,h.visited&&first?"#b8f0a0":"#fff3c4",/ROGUE|MAGE|SHAMAN/.test(h.id)?"female":"male")}
-__heroesTick(e){for(const h of this.heroes||[]){if(this.area==="out"&&Math.hypot(this.playerX-h.x,this.playerY-h.y)<60){const dx=this.playerX-h.x,dy=this.playerY-h.y;h.face=Math.abs(dx)>Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)}}h.rig.update(e,{x:h.x,y:h.y,facing:h.face,body:h.body,dead:!1,invuln:0})}}
+__heroesTick(e){for(const h of this.heroes||[]){if(!h.anda&&(this.area==="out"||h.y<700&&h.x>1100)&&Math.hypot(this.playerX-h.x,this.playerY-h.y)<60){const dx=this.playerX-h.x,dy=this.playerY-h.y;h.face=Math.abs(dx)>Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)}}h.rig.update(e,{x:h.x,y:h.y,facing:h.face,body:h.body,dead:!1,invuln:0})}}
 /* ── Herborista: cabana, canteiro, estante e o caldeirão; loja de poções sem limite ── */
 __herbInit(){const B=this.M.herb;if(!B||!this.textures.exists("vh-herb-hut"))return;const ADD=j.BlendModes.ADD;
 this.add.image(B.hut[0],B.hut[1],"vh-herb-hut").setOrigin(.5,1).setDepth(B.hut[1]);this.add.image(B.bed[0],B.bed[1],"vh-herb-bed").setOrigin(.5,1).setDepth(B.bed[1]);this.add.image(B.shelf[0],B.shelf[1],"vh-herb-shelf").setOrigin(.5,1).setDepth(B.shelf[1]);
@@ -19524,12 +19524,12 @@ function __rfResidents(H) {
     const s = H.add.sprite(x, y, tex, 0).setOrigin(.5, 1).setScale(sc).setDepth(y);
     A.exists(anim) && s.play(anim);
     o.flip && s.setFlipX(!0);
-    __rfShadow(H, x, y, 18, 5, .28).setDepth(y - 1);
+    const sb = __rfShadow(H, x, y, 18, 5, .28).setDepth(y - 1);
     __rfCollSet(H, x - 6, y - 6, x + 6, y, "1");
     let k = 0;
     H.inters.push({ area: "out", id: "res-" + tex, x, y: y + 2, ay: y + 12, r: 30, label: o.name, desc: "", act: () => { const l = lines[k++ % lines.length]; H.__say?.(x, y - (o.h ?? 46), l, 3000, "#fff3c4") } });
     const lb = H.add.text(x, y - (o.h ?? 46) + 8, o.name, { ...Le, fontSize: "8px", color: "#cfe0a0", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5, 1).setScale(.6).setDepth(9100).setAlpha(.85);
-    H.labels.push(lb);
+    H.labels.push(lb); (H.__rfRes ??= {})[tex] = { s, sh: sb, lb };
     return s;
   };
   const C = H.M.spots.campfire;
@@ -19543,7 +19543,7 @@ function __rfResidents(H) {
     if (kid) {                                                // corre de um lado para o outro na frente do cercado
       __rfCollSet(H, 238, 556, 250, 562, "0");
       let dir = 1;
-      H.time.addEvent({ delay: 3800, loop: !0, callback: () => { if (!kid.active) return; dir = -dir; kid.setFlipX(dir < 0); A.exists("menino-run") && kid.play("menino-run"); H.tweens.add({ targets: kid, x: kid.x + dir * 46, duration: 1300, onComplete: () => A.exists("menino-idle") && kid.play("menino-idle") }) } });
+      H.time.addEvent({ delay: 3800, loop: !0, callback: () => { if (!kid.active || kid.__fora) return; dir = -dir; kid.setFlipX(dir < 0); A.exists("menino-run") && kid.play("menino-run"); H.tweens.add({ targets: kid, x: kid.x + dir * 46, duration: 1300, onComplete: () => A.exists("menino-idle") && kid.play("menino-idle") }) } });
     }
   }
   if (q("cc") === 2) add("carcereiro", "carcereiro-idle", 584, 336, .5, [
@@ -20026,9 +20026,9 @@ function __tvBuild(H) {
   // Maria entre as mesas: anda de um ponto ao outro e serve
   const P = J.spots.maria.map(p => [X + p[0], Y + p[1]]), C0 = [X + J.spots.counter[0], Y + J.spots.counter[1]];
   const mar = H.add.sprite(C0[0], C0[1], "maria", 0).setOrigin(.5, 1).setScale(SC * .4161).setDepth(C0[1] - FO).play("maria-idle");
-  const mp = { x: mar.x, y: mar.y - FO }; let route = 0;
+  const mp = { x: mar.x, y: mar.y - FO }; let route = 0, pausa = 0;
   const go = () => {
-    if (!mar.active) return; if (H.__tvTalk === "maria") { H.time.delayedCall(1200, go); return }
+    if (!mar.active || pausa) return; if (H.__tvTalk === "maria") { H.time.delayedCall(1200, go); return }
     const to = route % 2 === 0 ? P[(route / 2 | 0) % P.length] : C0; route++;
     const d = Math.hypot(to[0] - mar.x, to[1] - mar.y); mar.setFlipX(to[0] > mar.x); mar.play("maria-walk", !0);
     H.tweens.add({ targets: mar, x: to[0], y: to[1], duration: d / 30 * 1000, onUpdate: () => { mar.setDepth(mar.y - FO); mp.x = mar.x; mp.y = mar.y - FO },
@@ -20036,21 +20036,21 @@ function __tvBuild(H) {
   };
   H.time.delayedCall(1500, go);
   // fregueses parados conversando nas mesas
-  const PAT = [], H_ = 31;
+  const PAT = [], H_ = 31; H.__tvG = { farias: far, maria: mar, pat: {}, c0: C0, anda: on => { if (on) { route = 0; pausa = 0; mar.play("maria-idle", !0); mp.x = mar.x; mp.y = mar.y - FO; mar.setDepth(mar.y - FO); H.time.delayedCall(900, go) } else { pausa = 1; H.tweens.killTweensOf(mar) } } };
   for (const [k, n, fx, fy, left] of __TV_PATRONS) {
     if (!H.textures.exists("vkv-" + k)) continue;
     mk("vkv-i-" + k, "vkv-" + k, 0, n - 1, 6);
     const kid = k.startsWith("menino"), bh = kid ? 74 : 68, s_ = (kid ? 22 : H_) / bh;
     const sp = H.add.sprite(X + fx, Y + fy, "vkv-" + k, 0).setOrigin(.5, .99).setScale(s_).setFlipX(!!left).setDepth(Y + fy - FO);
-    sp.play({ key: "vkv-i-" + k, startFrame: (rnd() * n) | 0 }); PAT.push(sp);
+    sp.play({ key: "vkv-i-" + k, startFrame: (rnd() * n) | 0 }); PAT.push(sp); H.__tvG.pat[k] = sp;
   }
   const CHAT = [L3("…e o dragão nem viu de onde veio a flecha!", "…and the dragon never saw where the arrow came from!", "…¡y el dragón ni vio de dónde vino la flecha!"), L3("Mais uma rodada, Farias!", "Another round, Farias!", "¡Otra ronda, Farias!"),
     L3("Dizem que o castelo de Valdrak ainda respira.", "They say Valdrak castle still breathes.", "Dicen que el castillo de Valdrak todavía respira."), L3("Essa sopa tem gosto de bota velha… e eu adoro.", "This stew tastes like an old boot… and I love it.", "Esta sopa sabe a bota vieja… y me encanta."),
     L3("Viu a doca nova? Tem peixe pulando até de dia.", "Seen the new dock? Fish jump even in daylight.", "¿Viste el muelle nuevo? Los peces saltan hasta de día."), L3("Shh! A Maria está vindo.", "Shh! Maria's coming.", "¡Shh! Viene María."),
     L3("Aposto três moedas que ele não volta do próximo portal.", "Three coins says they don't come back from the next gate.", "Apuesto tres monedas a que no vuelve del próximo portal."), L3("Ha! Essa foi boa!", "Ha! Good one!", "¡Ja! ¡Esa fue buena!")];
-  H.time.addEvent({ delay: 4200, loop: !0, callback: () => { if (!H.__tv || H.__hubDlgO || rnd() < .35 || !PAT.length) return; const p = PAT[(rnd() * PAT.length) | 0]; try { H.__say(p.x, p.y - 30, CHAT[(rnd() * CHAT.length) | 0], 2600, "#f2e6c8") } catch (e) { } } });
+  H.time.addEvent({ delay: 4200, loop: !0, callback: () => { if (!H.__tv || H.__hubDlgO || rnd() < .35 || !PAT.length) return; const vis = PAT.filter(q => q.visible), p = vis[(rnd() * vis.length) | 0]; if (!p) return; try { H.__say(p.x, p.y - 30, CHAT[(rnd() * CHAT.length) | 0], 2600, "#f2e6c8") } catch (e) { } } });
   // heróis na taverna: alguns dos heróis da vila passam a ficar aqui dentro (mesma conversa de sempre)
-  const moveHeroes = () => {
+  const moveHeroes = () => { return;   // p216.447: quem está na taverna sai da rotina de cada um (rotina-dados.js)
     if (!H.heroes) return; let n = 0;
     for (const [id, fx, fy, face] of __TV_HEROES) {
       if (n >= 4) break; const h = H.heroes.find(q => q.id === id); if (!h) continue; n++;
@@ -20084,7 +20084,7 @@ function __tvBuild(H) {
       cam.once("camerafadeoutcomplete", () => {
         __tvMode(H, !0); const I = H.M.interior; H.playerX = I.spawn[0]; H.playerY = I.spawn[1]; H.facing = { x: 0, y: -1 };
         H.rig.container.setPosition(H.playerX, H.playerY); H.__area("in"); cam.fadeIn(260, 0, 0, 0); H.__busy = !1;
-        if (!H.__tvHi) { H.__tvHi = 1; H.time.delayedCall(500, () => talk("farias")) }
+        if (!H.__tvHi) { H.__tvHi = 1; H.time.delayedCall(500, () => far.visible && talk("farias")) }
       });
     };
   }
@@ -20168,7 +20168,8 @@ function __olBuild(H) {
   const dogDir = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "l" : "r") : (dy < 0 ? "u" : "d");
   const upd = (_t, ms) => {
     if (!s.active) return; const dt = Math.min(.05, ms / 1000);
-    if (H.__olTalk) { O.t = Math.max(O.t, .3) } else {
+    s.setVisible(!O.fora); sh.setVisible(!O.fora);                                             // rotina.js: a caminho de casa ou em casa, quem aparece é a folha de caminhada
+    if (O.fora) { } else if (H.__olTalk) { O.t = Math.max(O.t, .3) } else {
       O.swap -= dt; if (O.swap <= 0 && !O.going) swapArea();
       if (O.mode === "move" && O.tgt) {
         const dx = O.tgt[0] - O.x, dy = O.tgt[1] - O.y, d = Math.hypot(dx, dy), st = O.R.spd * dt;
@@ -20178,10 +20179,10 @@ function __olBuild(H) {
     }
     s.setPosition(O.x, O.y).setDepth(O.y - O.R.fo); sh.setPosition(O.x, O.y).setDepth(O.y - O.R.fo - 1);
     // Mussarela: corre atrás da Olivia lá fora; quando ela entra, espera sentada na porta
-    const tg = O.area === "out" && !O.going ? [O.x + (s.flipX ? 16 : -16), O.y + 4] : [OUT.door[0] + 14, OUT.door[1] + 10];
+    const F = O.fora, casa = F && H.__rt?.casa[F.d.casa], tg = F ? F.area === "fora" && F.al > .5 ? [F.x + (F.fx < 0 ? -15 : 15), F.y + 4] : F.area === "casa" && casa ? [casa.x + 15, casa.frente[1] + 2] : [OUT.door[0] + 14, OUT.door[1] + 10] : O.area === "out" && !O.going ? [O.x + (s.flipX ? 16 : -16), O.y + 4] : [OUT.door[0] + 14, OUT.door[1] + 10];
     const ddx = tg[0] - D.x, ddy = tg[1] - D.y, dd = Math.hypot(ddx, ddy);
     if (dd > 6) { const sp = (dd > 50 ? 95 : 60) * dt; D.x += ddx / dd * Math.min(sp, dd); D.y += ddy / dd * Math.min(sp, dd); D.dir = dogDir(ddx, ddy); D.s.anims.currentAnim?.key !== "mz-w-" + D.dir && D.s.play("mz-w-" + D.dir) }
-    else { const fd = O.area === "out" ? dogDir(O.x - D.x, O.y - D.y) : "u"; D.s.anims.currentAnim?.key !== "mz-i-" + fd && D.s.play("mz-i-" + fd) }
+    else { const fd = F ? "d" : O.area === "out" ? dogDir(O.x - D.x, O.y - D.y) : "u"; D.s.anims.currentAnim?.key !== "mz-i-" + fd && D.s.play("mz-i-" + fd) }
     D.s.setPosition(D.x, D.y).setDepth(D.y - 20);
     // Fumaça: passeia devagar pela forja e chega perto da Olivia quando ela está lá dentro
     if (C.tgt) { const cx = C.tgt[0] - C.x, cy = C.tgt[1] - C.y, cd = Math.hypot(cx, cy), st = 34 * dt; if (cd <= st) { C.tgt = null; C.s.play("gato-o-idle", !0); C.t = 2 + rnd() * 3 } else { C.x += cx / cd * st; C.y += cy / cd * st; C.s.setFlipX(cx < 0) } }
@@ -20189,7 +20190,7 @@ function __olBuild(H) {
     C.s.setPosition(C.x, C.y).setDepth(C.y - IN.fo);
   };
   H.events.on("update", upd); H.events.once("shutdown", () => H.events.off("update", upd));
-  H.__ol = O; H.__olSwap = () => { O.swap = 0 };
+  H.__ol = O; O.OUT = OUT; H.__olSwap = () => { O.swap = 0 };
   // conversa
   const LN = (__OL_L && __OL_L.scenes) || {}, line = id => (LN[id] || []).map(([who, pt, en, es, e]) => ({ who: "olivia", e: e || "talk", t: L3(pt, en, es) }));
   let n = -1, first = !0;
@@ -20200,7 +20201,7 @@ function __olBuild(H) {
     H.__hubDlg(line(id), () => { H.__olTalk = 0; s.play("olivia-idle", !0); if (O.going) goTo(O.R.door) });
   };
   const px = { x: 0, y: 0 }, far = { x: -9999, y: -9999 };
-  const dyn = a => () => { if (O.area !== a || O.going) return far; px.x = O.x; px.y = O.y - O.R.fo; return px };
+  const dyn = a => () => { if (O.area !== a || O.going || O.fora) return far; px.x = O.x; px.y = O.y - O.R.fo; return px };
   H.inters.push({ area: "out", id: "olivia", x: 0, y: 0, r: 26, dyn: dyn("out"), label: "OLIVIA", desc: L3("Conversar", "Talk", "Hablar"), act: () => !H.__tv && talk() });
   H.inters.push({ area: "in", id: "olivia-in", x: 0, y: 0, r: 30, dyn: () => H.__tv ? far : dyn("in")(), label: "OLIVIA", desc: L3("Conversar", "Talk", "Hablar"), act: () => !H.__tv && talk() });
   H.inters.push({ area: "out", id: "mussarela", x: 0, y: 0, r: 22, dyn: () => D, label: "MUSSARELA", desc: L3("Fazer carinho", "Pet", "Acariciar"), act: () => { hearts(D.x, D.y - 18); try { H.__say(D.x, D.y - 22, L3("Au au!", "Woof!", "¡Guau!"), 1300, "#ffd27a"); H.game.audioEngine?.sfx?.("sfx-dog-happy") } catch (e) { } } });
@@ -20377,7 +20378,7 @@ function __pqBuild(H) {
   const drawLineOld = () => { if (!F.spot) return; const [hx, hy] = hand(); line.clear().lineStyle(1, 0x5a3a1c, 1).lineBetween(hx, hy, hx + (H.facing?.x || 0) * 6, hy - 10).lineStyle(1, 0xeef4f8, .75).lineBetween(hx + (H.facing?.x || 0) * 6, hy - 10, bob.x, bob.y - 2); line.setDepth(H.playerY + 2) };
   const end = (outro) => { F.st = 0; bob.setVisible(!1); line.clear(); F.ev?.remove(); F.ev = null; H.tweens.killTweensOf(bob); F.spot = null;
     if (!outro && ROD.vis) rodPlay([[0, ROD.ang, ROD.bend], [.5, -70, .05], [1, -60, 0]], 300, () => rodHide(0)) };
-  const hour = () => new Date().getHours();
+  const hour = () => { try { return __REL.h(H) } catch (e) { return new Date().getHours() } };   // relógio do mundo (rotina.js)
   const ok = (s, sp) => !s[8] || (s[8] === "night" ? (hour() >= 19 || hour() < 6) : s[8] === "morning" ? (hour() >= 6 && hour() < 11) : s[8] === "deep" ? sp.deep : !0);
   const roll = sp => { const pool = __PZ_SPECIES.filter(s => ok(s, sp)).map(s => [s, s[5] * (sp.deep && s[4] >= 2 ? 2.2 : 1)]); let t = pool.reduce((a, b) => a + b[1], 0) * rnd(); for (const [s, w] of pool) { if ((t -= w) <= 0) return s } return pool[0][0] };
   const cast = sp => {
@@ -25784,6 +25785,7 @@ function __hbMake(H) {
     const R = S.refHud;
     if (!show) { vis(!1); S.__hbBottom = 0; return r }
     const mob = this.mode === "mob", Rs = g.resource, hasR = !!Rs?.def;
+    S.__hbMob = mob;
     if (mob) { this.__uc?.setVisible(!1); for (const o of [this.mhp, this.mname, this.mlvlT, this.muf, this.hpF, this.rsF, this.mlvl]) o?.setVisible(!1); B.place(6, 4, !0, !hasR) }
     else B.place(8, 66, !1, !hasR);
     /* PC: globos e barra de XP de baixo saem (as barras mostram o mesmo) */
@@ -29901,7 +29903,7 @@ const __HDIRS={warrior:{t:[0,1,2,3,4],n:[8,8,8,8,8,8,8,8],c:9},druid:{t:[0,1,2,3
 {const P0=bo.prototype.preload;bo.prototype.preload=function(){const r=P0.apply(this,arguments);try{const L=this.load,op=L.path;L.setPath("");
  for(const[c,o]of Object.entries(__HDIRS))for(const t of o.t){const k=`mk4b-${c}-t${t}-dirs`;this.textures.exists(k)||L.spritesheet(k,`assets/pixel-art/characters/${o.f??`${c}-pack-t${t}-dirs.png`}`,{frameWidth:128,frameHeight:128})}L.setPath(op)}catch(e){}return r}}
 {const U0=Qe.prototype.update;Qe.prototype.update=function(i,t){const r=U0.apply(this,arguments);try{const m=this.mk2;if(!m||this.deadPose||window.__noHeroDirs)return r;
- let key=`${this.animPrefix}-dirs`;/* p216.106: o herói do Refúgio usa a folha base (mk4b-<classe>), sem camada: cai na folha de direções da camada 0 */if(!this.scene.textures.exists(key)&&/^mk4b-[a-z]+$/.test(this.animPrefix))key=`${this.animPrefix}-t0-dirs`;if(!this.scene.textures.exists(key))key=__hdFall(this.scene.textures,this.animPrefix,"-dirs");if(!key){this.__hd=null;return r}
+ let key=this.__dirK&&this.scene.textures.exists(this.__dirK)?this.__dirK:`${this.animPrefix}-dirs`;/* __dirK: herói morador do Refúgio (rotina-refugio.js) *//* p216.106: o herói do Refúgio usa a folha base (mk4b-<classe>), sem camada: cai na folha de direções da camada 0 */if(!this.scene.textures.exists(key)&&/^mk4b-[a-z]+$/.test(this.animPrefix))key=`${this.animPrefix}-t0-dirs`;if(!this.scene.textures.exists(key))key=__hdFall(this.scene.textures,this.animPrefix,"-dirs");if(!key){this.__hd=null;return r}
  const busy=this.attackState==="attack"||this.__skBusy||!!this.__skA||(t?.dashTimer??0)>0||this.castTimer>0||this.hurtAnimT>0||!!t?.guarding;if(busy){return r}
  const vx=t?.body?.velocity.x??0,vy=t?.body?.velocity.y??0,sp=Math.hypot(vx,vy),C=this.container;
  if(sp>20){const ax=Math.abs(vx)/sp,ay=Math.abs(vy)/sp,pr=this.__hd?.row,h=.07;
@@ -37008,8 +37010,8 @@ window.__lgDbg = () => { const S = window.__DED_GAME?.scene?.getScene?.("Game");
 /*__CABANA__*/
 /* ══ Cabana do Lago Sereno: interior e funções (p216.384) ═══════════════════════════════════════════════════════════
    • Quatro salas no canto livre do mapa da floresta (colunas 103–130, linhas 47–66), ligadas à porta da cabana por escurecer de tela.
-   • CAMA — dormir 12 h: vida cheia, poções de vida no máximo (as da Herborista não têm máximo) e amanhece; vale uma vez por portal concluído (não acumula). Dormir 6 h: vida
-     cheia e o dia vira noite (ou a noite vira dia), sem limite. A noite vale para as fases ao ar livre da campanha e para o Refúgio.
+   • CAMA — dormir até de manhã: vida cheia, poções de vida no máximo (as da Herborista não têm máximo) e o relógio do mundo vai para as 7h; vale uma vez por portal concluído
+     (não acumula). Dormir 6 h: vida cheia e o relógio avança 6 horas, sem limite. Relógio, luz do dia e rotina dos moradores: rotina.js.
    • BONECOS — alvos de verdade (inimigos sem IA que não morrem nem dão XP): recebem todos os golpes, habilidades e efeitos. Mostram
      último golpe, total e dano por segundo. Na sala, o recurso fica cheio e as recargas caem para no máximo 0,6 s.
    • LIVRO — cristais, colecionáveis e a magia do clima: sol, tempestade, outono e inverno por 5 minutos, também nas outras fases ao
@@ -37040,10 +37042,11 @@ const __cbDone = S => __HUBD.filter(id => __isPortalDone(S, id)).length;
 /* ───── noite: azul multiplicado por cima do cenário (vale em qualquer qualidade gráfica) e um lampião suave no herói ───── */
 const __cbVeil = (S, c) => { const k = S.cameras.main, q = S.add.rectangle(k.width / 2, k.height / 2, k.width * 1.4, k.height * 1.4, c, 1).setScrollFactor(0).setDepth(8984).setBlendMode(j.BlendModes.MULTIPLY); q.__lzSkip = 1; return q };
 const __cbLamp = S => S.add.image(0, 0, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffb060).setScale(1.5).setAlpha(.3).setDepth(8986);
-function __cbLight(S) {
-  const m = __cbMagic(S), ins = __cbIn(S), night = !!__cbGet(S).n && m !== "sol" && m !== "outono", on = night && !ins, key = ins + "|" + night; if (S.__cbLk === key) return; S.__cbLk = key;
-  const Z = S.__cbN || (S.__cbN = {}); if (on && !Z.v) { Z.v = __cbVeil(S, S.levelId === "vulcao" || S.levelId === "morta" ? 0x9aa2d0 : 0x6c7cc0); Z.l = __cbLamp(S) } Z.v?.setVisible(on); Z.l?.setVisible(on);
-  S.__lz?.amb?.setVisible?.(!ins); for (const w of S.__cb?.lit || []) w.setVisible(on); for (const w of S.__cb?.panes || []) w.setVisible(night);
+function __cbLight(S) {   // a cor vem da hora (rotina.js): amanhece e anoitece aos poucos
+  const m = __cbMagic(S), ins = __cbIn(S), sol = m === "sol" || m === "outono", h = __REL.h(S), forte = S.levelId === "vulcao" || S.levelId === "morta", cor = sol ? 0xffffff : __REL.cor(h, forte ? .35 : 0), esc = sol ? 0 : __REL.escuro(h), on = cor !== 0xffffff && !ins, night = esc > .3;
+  const Z = S.__cbN || (S.__cbN = {}); if (on && !Z.v) { Z.v = __cbVeil(S, cor); Z.l = __cbLamp(S) } if (Z.v) { Z.v.setVisible(on); on && Z.c !== cor && Z.v.setFillStyle(Z.c = cor, 1); Z.l.setVisible(on && esc > .15).setAlpha(.3 * esc) }
+  const key = ins + "|" + night; if (S.__cbLk === key) return; S.__cbLk = key;
+  S.__lz?.amb?.setVisible?.(!ins); for (const w of S.__cb?.lit || []) w.setVisible(night && !ins); for (const w of S.__cb?.panes || []) w.setVisible(night);
 }
 
 /* ───── estações: cópias repintadas das texturas da floresta ───── */
@@ -37206,14 +37209,14 @@ function __cbPanel(S, cfg) {
 
 /* ───── cama ───── */
 function __cbBed(S) {
-  const d = __cbGet(S), n = __cbDone(S), can = n > (d.s || 0), noite = !!d.n;
-  __cbPanel(S, { id: "cama", sel: can ? 0 : 1, title: __cbL("DESCANSAR", "REST"), sub: noite ? __cbL("É noite lá fora.", "It is night outside.") : __cbL("É dia lá fora.", "It is day outside."),
-    items: [{ label: __cbL("Dormir 12 horas", "Sleep 12 hours"), off: !can, sub: can ? __cbL("Recupera a vida e as poções, as árvores voltam e você acorda de manhã", "Restores health and potions, trees grow back and you wake at dawn") : n ? __cbL("Conclua mais um portal para dormir 12 horas de novo", "Complete one more portal to sleep 12 hours again") : __cbL("Conclua um portal para poder dormir 12 horas", "Complete a portal to be able to sleep 12 hours") },
-      { label: __cbL("Dormir 6 horas", "Sleep 6 hours"), sub: noite ? __cbL("Recupera a vida, as árvores voltam e você acorda de dia", "Restores health, trees grow back and you wake in daylight") : __cbL("Recupera a vida, as árvores voltam e você acorda à noite", "Restores health, trees grow back and you wake at night") }, { label: __cbL("Ficar acordado", "Stay awake"), sub: "" }],
+  const d = __cbGet(S), n = __cbDone(S), can = n > (d.s || 0), h = __REL.h(S), seis = (h + 6) % 24, T = __REL.txt;
+  __cbPanel(S, { id: "cama", sel: can ? 0 : 1, title: __cbL("DESCANSAR", "REST"), sub: __cbL(`São ${T(h)}, ${__REL.periodo(h)}.`, `It is ${T(h)}, ${__REL.periodo(h)}.`),
+    items: [{ label: __cbL("Dormir até de manhã", "Sleep until morning"), off: !can, sub: can ? __cbL("Recupera a vida e as poções, as árvores voltam e você acorda às 7h", "Restores health and potions, trees grow back and you wake at 07:00") : n ? __cbL("Conclua mais um portal para dormir a noite toda de novo", "Complete one more portal to sleep the whole night again") : __cbL("Conclua um portal para poder dormir a noite toda", "Complete a portal to be able to sleep the whole night") },
+      { label: __cbL("Dormir 6 horas", "Sleep 6 hours"), sub: __cbL(`Recupera a vida, as árvores voltam e você acorda às ${T(seis)}`, `Restores health, trees grow back and you wake at ${T(seis)}`) }, { label: __cbL("Ficar acordado", "Stay awake"), sub: "" }],
     pick: i => { if (i > 1) return; const cam = S.cameras.main, P = S.player; S.uiOpen = !0; P.setVelocity(0, 0); cam.fadeOut(700, 0, 0, 0); S.game.audioEngine?.sfx?.("sfx-ui-close");
-      const U = S.scene.get("UI"), tt = U?.add.text(Math.round(_ / 2), Math.round(st / 2), i ? __cbL("6 horas depois…", "6 hours later…") : __cbL("12 horas depois…", "12 hours later…"), { fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "16px", color: "#f2e0b0", stroke: "#000", strokeThickness: 3 }).setOrigin(.5).setDepth(9980).setAlpha(0); tt && U.tweens.add({ targets: tt, alpha: 1, delay: 650, duration: 400, hold: 900, yoyo: !0, onComplete: () => tt.destroy() });
-      S.time.delayedCall(2500, () => { __mtSleep(S); P.hp = P.maxHp; S.game.events.emit("hud:hp", P.hp, P.maxHp); if (!i) { S.potions.count = S.potions.max; S.game.events.emit("hud:potions", S.potions.count, S.potions.max); __cbSet(S, { s: n, n: 0 }) } else __cbSet(S, { n: noite ? 0 : 1 });
-        S.__cbLk = null; __cbLight(S); cam.fadeIn(900, 0, 0, 0); S.uiOpen = !1; S.effects?.burstTinted?.(P.x, P.y - 8, 0x8ae0b0, 16); S.requestSave?.(400); const N = __cbGet(S).n; S.game.events.emit("ui:banner", N ? __cbL("A NOITE CAIU", "NIGHT HAS FALLEN") : __cbL("AMANHECEU", "MORNING HAS COME"), N ? "#9ab8ff" : "#ffd98a") }) } });
+      const U = S.scene.get("UI"), tt = U?.add.text(Math.round(_ / 2), Math.round(st / 2), i ? __cbL("6 horas depois…", "6 hours later…") : __cbL("Na manhã seguinte…", "The next morning…"), { fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: "16px", color: "#f2e0b0", stroke: "#000", strokeThickness: 3 }).setOrigin(.5).setDepth(9980).setAlpha(0); tt && U.tweens.add({ targets: tt, alpha: 1, delay: 650, duration: 400, hold: 900, yoyo: !0, onComplete: () => tt.destroy() });
+      S.time.delayedCall(2500, () => { __mtSleep(S); P.hp = P.maxHp; S.game.events.emit("hud:hp", P.hp, P.maxHp); if (!i) { S.potions.count = S.potions.max; S.game.events.emit("hud:potions", S.potions.count, S.potions.max); __cbSet(S, { s: n }); __REL.ate(S, __RT_T.acorda) } else __REL.soma(S, 360);
+        S.__cbLk = null; __cbLight(S); cam.fadeIn(900, 0, 0, 0); S.uiOpen = !1; S.effects?.burstTinted?.(P.x, P.y - 8, 0x8ae0b0, 16); S.requestSave?.(400); const N = __cbGet(S).n; S.game.events.emit("ui:banner", N ? __cbL("A NOITE CAIU", "NIGHT HAS FALLEN") : __REL.h(S) < 12 ? __cbL("AMANHECEU", "MORNING HAS COME") : __cbL("VOCÊ DESCANSOU", "YOU FEEL RESTED"), N ? "#9ab8ff" : "#ffd98a") }) } });
 }
 
 /* ───── livro ───── */
@@ -38030,12 +38033,11 @@ function __rcTick(H) {
   __cbSky(H);
   if (!ins) __rcSeason(H, m);
   if (!ins && !m && !H.__cbK?.f) __rcSave(H, W.weather);
-  // hora do dia: chuva escurece um pouco mais; a magia do Sol abre o céu
-  if (H.__rcA == null) H.__rcA = H.__rfSkyA ?? .26;
-  const a = m === "sol" ? 0 : H.__rcA; if (H.__rfSkyA !== a) { H.__rfSkyA = a; H.shade?.setAlpha(ins ? Math.min(.12, a) : a).setVisible(a > 0) }
-  const night = H.fromForest && !!__cbGet(H).n && m !== "sol" && m !== "outono";
-  if (night && !H.__rcN) H.__rcN = { v: __cbVeil(H, 0x6c7cc0), l: __cbLamp(H) };
-  if (H.__rcN) { H.__rcN.v.setVisible(night && !ins); H.__rcN.l.setVisible(night) }
+  // luz do dia pelo relógio do mundo (rotina.js); a magia do Sol e a do Outono mantêm o dia
+  const h = __REL.h(H), dia = m === "sol" || m === "outono", esc = dia ? 0 : __REL.escuro(h), cor = dia ? 0xffffff : __REL.cor(h), on = cor !== 0xffffff;
+  H.__rfSkyA = 0; H.shade?.setFillStyle(0x0c1430, 1).setAlpha(ins ? .08 + .2 * esc : 0).setVisible(ins);
+  if (on && !H.__rcN) H.__rcN = { v: __cbVeil(H, cor), l: __cbLamp(H) };
+  if (H.__rcN) { H.__rcN.v.setFillStyle(cor, 1).setVisible(on && !ins); H.__rcN.l.setVisible(esc > .2).setAlpha(.3 * esc) }
 }
 { const C0 = Fl.prototype.create; Fl.prototype.create = function () {
   const r = C0.apply(this, arguments), H = this;
@@ -38143,6 +38145,8 @@ function __fzInit(S) {
       for (let i = 0; i < __FZ.ck[0]; i++) for (let j = 0; j < __FZ.ck[1]; j++) im(`fz-chao-${i}-${j}`, `chao-${i}-${j}`);
       if (!X.exists("fz-pecas")) { n++; L.atlas("fz-pecas", __FZ_DIR + "pecas.png", __FZ_DIR + "pecas.json") }
       sh("fz-moinho", "moinho", 432, 432); sh("fz-abelhas", "abelhas", 48, 96); sh("fz-aves", "aves", 48, 48); sh("fz-vacas", "vacas", 112, 96); sh("fz-porcos", "porcos", 96, 72);
+      for (const [k, w, h] of [["vacas", 112, 96], ["porcos", 96, 72], ["aves", 48, 48]]) if (!X.exists("fz-dorme-" + k)) { n++; L.spritesheet("fz-dorme-" + k, __RT_DIR + `dorme-${k}.png`, { frameWidth: w, frameHeight: h }) }
+      if (!X.exists("rt-g-ziel")) { n++; __rtFila(L, X, "fazenda") }
       const NP = "assets/pixel-art/npc/"; for (const id in __FZ_ROSTO) { if (!X.exists(id)) { n++; L.spritesheet(id, NP + id + ".png", { frameWidth: 128, frameHeight: 192 }) } for (const e of __FZ_ROSTO[id]) { const k = `${id}-p-${e}`; if (!X.exists(k)) { n++; L.image(k, NP + k + ".png") } } }
     } finally { L.setPath(op); if (b) try { __hBypass-- } catch (e) {} }
     const fim = () => { if (Z.ready || !S.sys.isActive()) return; if (!X.exists("fz-pecas") || !X.exists("fz-chao-0-0")) { Z.ld = 0; S.time.delayedCall(1200, () => Z.load()); return } Z.ready = 1; try { build() } catch (e) { console.warn("[fazenda]", e) } Z.load() };
@@ -38164,17 +38168,17 @@ function __fzInit(S) {
     S.add.text(lx, ly - 61, L3("Fazenda do Ziel", "Ziel's Farm"), { ...TF, fontSize: "15px", resolution: 3 }).setOrigin(.5).setDepth(ly + .1);
     /* placas de adoção */
     for (const e in __FZ_ESP) { const D = __FZ_ESP[e], p = E[e], x = p ? (p[0] + p[2]) / 2 + D.sg[0] : vx + 118, y = p ? p[1] + D.sg[1] : vy + 16, dz = p ? p[1] + .5 : y; at("placa", x, y, dz);   // pendurada na cerca
-      const id = __PET_BY(e)[0], q = __PETS[id]; if (X.exists(q.tex)) S.add.image(x, y - 28 - ({ cao: 3, lobo: 3, gato: 3, rato: 4, galinha: 2, porco: 3 }[e] || 0), q.tex, q.a.idle[0]).setScale(Math.min(30 / (q.fw * .72), 17 / (q.fh * .55), 1)).setDepth(dz + .1);
-      p || G.solid(x, y - 4, 12, 6); G.spot(x, y + (p ? -30 : 12), () => L3(`Adotar: ${D.t[0]}`, `Adopt: ${D.t[1]}`), () => __fzShop(S, e)) }
+      const id = __PET_BY(e)[0], q = __PETS[id]; if (X.exists(q.tex)) (Z.icones ??= [])[Z.icones.length] = S.add.image(x, y - 28 - ({ cao: 3, lobo: 3, gato: 3, rato: 4, galinha: 2, porco: 3 }[e] || 0), q.tex, q.a.idle[0]).setScale(Math.min(30 / (q.fw * .72), 17 / (q.fh * .55), 1)).setDepth(dz + .1);
+      p || G.solid(x, y - 4, 12, 6); G.spot(x, y + (p ? -30 : 12), () => Z.rt && !Z.rt.aberto("fazenda") ? L3(`${D.t[0]}: fechado`, `${D.t[1]}: closed`) : L3(`Adotar: ${D.t[0]}`, `Adopt: ${D.t[1]}`), () => Z.rt && !Z.rt.aberto("fazenda") ? Z.rt.fechado("fazenda") : __fzShop(S, e)) }
     for (const id of __PET_ALL) __petAnims(S.anims, id);
-    bichos(); pets(); gente(); fumaca();
+    bichos(); pets(); gente(); fumaca(); try { Z.rt = __rtFazenda(S, Z, G) } catch (e) { console.warn("[rotina] fazenda", e) }
   };
 
   /* ── o casal da fazenda ── */
   const gente = () => { Z.np = {}; const A = S.anims;
     for (const id in __FZ_ROSTO) { if (!S.textures.exists(id)) continue; ["idle", "talk", "special"].forEach((a, i) => A.exists(`${id}-${a}`) || A.create({ key: `${id}-${a}`, frames: A.generateFrameNumbers(id, { start: i * 8, end: i * 8 + 7 }), frameRate: [5, 8, 8][i], repeat: a === "special" ? 1 : -1 }));
-      const [x, y] = id === "ziel" ? __FZ.dono : __FZ.esposa, N = __qNpc(S, id, x, y, { faceLeft: !0 }); if (!N) continue; N.spr.setOrigin(.5, 188 / 192); N.id = id; N.x = x; N.y = y; N.oi = 0; Z.np[id] = N; G.solid(x, y - 4, 20, 8);
-      G.spot(x, y + 10, () => id === "ziel" ? L3("Falar com o Ziel", "Talk to Ziel") : L3("Falar com a Dona Yonne", "Talk to Dona Yonne"), () => fala(N)).hintUp = 68 } };
+      const [x, y] = id === "ziel" ? __FZ.dono : __FZ.esposa, N = __qNpc(S, id, x, y, { faceLeft: !0 }); if (!N) continue; N.spr.setOrigin(.5, 188 / 192); N.id = id; N.x = x; N.y = y; N.oi = 0; Z.np[id] = N; N.sol = G.solid(x, y - 4, 20, 8);
+      N.sp = G.spot(x, y + 10, () => id === "ziel" ? L3("Falar com o Ziel", "Talk to Ziel") : L3("Falar com a Dona Yonne", "Talk to Dona Yonne"), () => N.rua ? N.rua() : fala(N)); N.sp.hintUp = 68 } };
   const gesto = N => { if (N.spr.__lock) return; N.spr.__lock = 1; N.spr.play(N.id + "-special"); S.time.delayedCall(2050, () => { N.spr.__lock = 0 }) };
   const fala = N => { if (S.uiOpen) return; N.spr.__lock = 0; N.spr.setFlipX(S.player.x > N.x); const id = N.id, D = __fzFalas(L3)[id], k = "fz2_" + id, met = __Q.get(S, k), nome = id === "ziel" ? "ZIEL" : "DONA YONNE"; let q;
     if (!met) { __Q.set(S, k, 1); q = D.intro } else { N.i = (N.i ?? (Math.random() * D.pool.length | 0)) + 1; q = D.pool[N.i % D.pool.length] }
@@ -38190,17 +38194,23 @@ function __fzInit(S) {
   const ponto = r => { for (let k = 0; k < 30; k++) { const x = rnd(r.x0, r.x1), y = rnd(r.y0, r.y1); if (livre(r, x, y)) return [x, y] } return [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2] };
   const passo = (o, r, tx, ty, sp, s) => { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d < sp * s + .6) { o.x = tx; o.y = ty; return 0 } const nx = o.x + dx / d * sp * s, ny = o.y + dy / d * sp * s;
     if (livre(r, nx, ny)) { o.x = nx; o.y = ny } else if (livre(r, nx, o.y) && Math.abs(dx) > 1) o.x = nx; else if (livre(r, o.x, ny) && Math.abs(dy) > 1) o.y = ny; else return livre(r, o.x, o.y) ? 0 : (o.x = nx, o.y = ny, d); return d };
-  const bicho = (tex, row, cols, r, o) => { const [x, y] = o.at || ponto(r), s = S.add.sprite(x, y, tex, row * cols + 1).setOrigin(.5, o.oy ?? .94).setScale(o.sc || 1).setDepth(y); const b = { s, x, y, r, row, cols, m: "idle", t: rnd(.3, 4), dir: 2, f: 0, tx: x, ty: y, ...o }; Z.an.push(b); return b };
+  const bicho = (tex, row, cols, r, o) => { const [x, y] = o.at || ponto(r), s = S.add.sprite(x, y, tex, row * cols + 1).setOrigin(.5, o.oy ?? .94).setScale(o.sc || 1).setDepth(y); const b = { s, tex, x, y, r, row, cols, m: "idle", t: rnd(.3, 4), dir: 2, f: 0, tx: x, ty: y, ...o }; Z.an.push(b); return b };
   const bichos = () => {
     const g = area(E.galinha, [22, 40, 24, 12]), v = area(E.vaca, [44, 58, 44, 8]), p = area(E.porco, [34, 48, 34, 8]);
     const hens = [0, 1, 2, 3, 0, 1, 3, 2, 1].map(k => bicho("fz-aves", k, 15, g, { k: "gal", sp: 26, sc: .85, fuga: 44 })); bicho("fz-aves", 4, 15, g, { k: "galo", sp: 24, sc: .95, fuga: 0 });
     for (let i = 0; i < 6; i++) bicho("fz-aves", 5, 15, g, { k: "pinto", sp: 34, sc: .85, mae: hens[i % 2 ? 5 : 0], fuga: 34 });
     for (const k of [0, 1, 2, 0]) bicho("fz-vacas", k, 15, v, { k: "vaca", sp: 13, oy: .95, com: 1 }); for (const k of [0, 0, 1, 2, 0]) bicho("fz-porcos", k, 15, p, { k: "porco", sp: 17, oy: .95, com: 1 }) };
   const quadro = b => { const c = b.m === "eat" ? 12 + [0, 1, 2, 1, 0, 1, 1, 0][(b.f | 0) % 8] : [0, 3, 6, 9][b.dir] + (b.m === "walk" ? [0, 1, 2, 1][(b.f | 0) % 4] : 1); b.s.setFrame(b.row * b.cols + c).setFlipX(b.m === "eat" && b.esq) };
+  /* noite: cada um vai para o seu canto e dorme; de manhã acordam aos poucos */
+  const DORME = { "fz-vacas": ["vacas", .95], "fz-porcos": ["porcos", .95], "fz-aves": ["aves", .94] };
+  const deita = b => { const q = DORME[b.tex]; b.m = "dorme"; b.zz = rnd(0, 6); b.vira = Math.random() < .5; b.s.setTexture("fz-dorme-" + q[0], b.row).setFlipX(b.vira) }, levanta = b => { b.m = "idle"; b.t = rnd(.4, 2); b.dir = b.vira ? 1 : 2; b.s.setTexture(b.tex, b.row * b.cols + 1).setFlipX(!1).setScale(b.sc || 1) };
+  Z.sono = (nt, ja) => { for (const b of Z.an) { b.nt = nt; b.soninho = ja ? 0 : rnd(1, 22); if (ja) { if (nt && b.m !== "dorme") { const c = b.canto || ponto(b.r); b.x = c[0]; b.y = c[1]; deita(b); b.s.setPosition(b.x, b.y).setDepth(b.y) } else if (!nt && b.m === "dorme") levanta(b) } } for (const p of Z.pets) p.nt = nt };
   const anda = (b, s, P) => {
+    if (b.nt && b.m !== "dorme" && (b.soninho -= s) < 0) { b.canto ||= ponto(b.r); if (Math.hypot(b.canto[0] - b.x, b.canto[1] - b.y) < 5 || b.soninho < -16) { deita(b); b.s.setPosition(b.x, b.y).setDepth(b.y); return } if (b.m !== "walk" || !b.indo) { b.m = "walk"; b.indo = 1; [b.tx, b.ty] = b.canto; b.lim = 16 } }
+    if (b.m === "dorme") { if (!b.nt && (b.soninho -= s) < 0) { b.indo = 0; levanta(b) } else { b.zz += s; b.s.setScale((b.sc || 1), (b.sc || 1) * (1 + .022 * Math.sin(b.zz * 1.7))); return } }
     b.t -= s; let sp = b.sp;
     const dh = b.fuga && P ? Math.hypot(P.x - b.x, P.y - b.y) : 1e9;
-    if (dh < b.fuga && !(b.sus > 0)) { b.sus = 1.1; const a = Math.atan2(b.y - P.y, b.x - P.x) + rnd(-.6, .6); let k = 0, x, y; do { const q = a + k * .5 * (k % 2 ? 1 : -1); x = b.x + Math.cos(q) * 74; y = b.y + Math.sin(q) * 54 } while (!livre(b.r, x, y) && ++k < 9); if (k < 9) { b.tx = x; b.ty = y; b.m = "walk"; b.k === "gal" && Math.random() < .5 && snd("galinha", .3); pena(b) } }
+    if (dh < b.fuga && !(b.sus > 0) && !b.nt) { b.sus = 1.1; const a = Math.atan2(b.y - P.y, b.x - P.x) + rnd(-.6, .6); let k = 0, x, y; do { const q = a + k * .5 * (k % 2 ? 1 : -1); x = b.x + Math.cos(q) * 74; y = b.y + Math.sin(q) * 54 } while (!livre(b.r, x, y) && ++k < 9); if (k < 9) { b.tx = x; b.ty = y; b.m = "walk"; b.k === "gal" && Math.random() < .5 && snd("galinha", .3); pena(b) } }
     if (b.sus > 0) { b.sus -= s; sp *= 3.1 }
     if (b.m !== "walk" && b.t <= 0) {
       if (b.m === "idle" && Math.random() < (b.com ? .5 : .62)) { b.m = "eat"; b.t = b.com ? rnd(3, 7) : rnd(1.2, 3); b.esq = b.dir === 1 || b.dir !== 2 && Math.random() < .5; b.f = 0 }
@@ -38221,7 +38231,7 @@ function __fzInit(S) {
         const lb = S.add.text(x, y, D.nm, { ...Le, fontSize: "9px", color: dono ? "#a8e08a" : "#f6e2b0", stroke: "#1a100a", strokeThickness: 3, resolution: 3 }).setOrigin(.5, 1).setDepth(9100).setAlpha(0);
         Z.pets.push({ id, D, K, s, sh, lb, r, x, y, fly, POL, m: "idle", t: rnd(.5, 4), tx: x, ty: y, z: y, u: 1, sp: (e === "rato" ? 40 : e === "gato" ? 34 : e === "galinha" ? 26 : e === "porco" ? 18 : 38) * __petStt(id)[2] ** .5, hh: D.fh * sc * (fly ? .5 : .72) + 4 }) }) } };
   const petU = (p, s, P) => {
-    p.t -= s; const K = p.K, S1 = p.s;
+    p.t -= s; const K = p.K, S1 = p.s; if (p.nt && p.m !== "walk" && p.m !== "fly") p.t = Math.max(p.t, rnd(2, 8));   // à noite ficam quietos
     if (p.fly) { if (p.m === "idle" && p.t <= 0) { const q = pick(p.POL.filter(q => !Z.pets.some(o => o.fly && Math.hypot(o.tx - q[0], o.ty - q[1]) < 12))) || pick(p.POL); p.x0 = p.x; p.y0 = p.y; p.z0 = p.z; [p.tx, p.ty, p.z1] = q; p.u = 0; p.d = Math.max(.7, Math.hypot(p.tx - p.x, p.ty - p.y) / (84 * __petStt(p.id)[2])); p.m = "fly"; S1.play(K.walk); S1.setFlipX(p.tx < p.x); Math.random() < .25 && Z.perto && snd("ave", .16) }
       if (p.m === "fly") { p.u = Math.min(1, p.u + s / p.d); const e = p.u; p.x = p.x0 + (p.tx - p.x0) * e; p.y = p.y0 + (p.ty - p.y0) * e - Math.sin(e * Math.PI) * 18; p.z = Math.max(p.z0, p.z1); if (e >= 1) { p.m = "idle"; p.t = rnd(2, 7); p.z = p.z1; S1.play(K.idle) } }
       S1.setPosition(p.x, p.y).setDepth(p.z) }
@@ -38240,10 +38250,10 @@ function __fzInit(S) {
     if (!Z.seen) { Z.seen = 1; S.time.delayedCall(700, () => { try { __rtTitle(S, L3("Fazenda do Ziel", "Ziel's Farm"), L3("Floresta de Eldervale", "Eldervale Forest")) } catch (e) {} }) }
     if (S.__petId !== Z.act0) { Z.act0 = S.__petId; pets() }                            // adotou ou trocou: o cercado acompanha
     const near = o => o.x > v.x - 160 && o.x < v.right + 160 && o.y > v.y - 160 && o.y < v.bottom + 200;
-    for (const b of Z.an) near(b) && anda(b, s, P); for (const p of Z.pets) near(p) && petU(p, s, P);
-    for (const k in Z.np) { const N = Z.np[k], d = Math.hypot(P.x - N.x, P.y - N.y); if (d < 130 && !N.oi && !S.uiOpen) { N.oi = 1; k === "esposa" && (N.spr.setFlipX(P.x > N.x), gesto(N)) } else if (d > 420) N.oi = 0 }
+    Z.rt?.tick(ms); for (const b of Z.an) near(b) && anda(b, s, P); for (const p of Z.pets) near(p) && petU(p, s, P);
+    for (const k in Z.np) { const N = Z.np[k], d = Math.hypot(P.x - N.x, P.y - N.y); if (d < 130 && !N.oi && !S.uiOpen && N.spr.visible) { N.oi = 1; k === "esposa" && (N.spr.setFlipX(P.x > N.x), gesto(N)) } else if (d > 420) N.oi = 0 }
     const vv = __FZ.viv; Z.perto = Math.hypot(P.x - vv[0] - vv[2] / 2, P.y - vv[1]) < 330;
-    if ((amb -= s) <= 0) { amb = rnd(2.5, 6.5); const L = Z.an.map(b => [b, Math.hypot(b.x - P.x, b.y - P.y)]).filter(q => q[1] < 420 && q[0].k !== "pinto"); const q = pick(L); if (q) { const vol = .34 * (1 - q[1] / 460); q[0].k === "vaca" ? Math.random() < .45 && snd("vaca", vol) : q[0].k === "galo" ? Math.random() < .5 && snd("galo", vol * .8) : snd(q[0].k === "porco" ? "porco" : "galinha", vol) } } };
+    if ((amb -= s) <= 0) { amb = rnd(2.5, 6.5); if (Z.rt?.noite) { amb = 20; return } const L = Z.an.map(b => [b, Math.hypot(b.x - P.x, b.y - P.y)]).filter(q => q[1] < 420 && q[0].k !== "pinto"); const q = pick(L); if (q) { const vol = .34 * (1 - q[1] / 460); q[0].k === "vaca" ? Math.random() < .45 && snd("vaca", vol) : q[0].k === "galo" ? Math.random() < .5 && snd("galo", vol * .8) : snd(q[0].k === "porco" ? "porco" : "galinha", vol) } } };
   S.events.on("update", U); S.events.once("shutdown", () => { S.events.off("update", U); S.__fz = null });
   /* placa de direção na clareira do lago */
   if (S.textures.exists("lago-seta") && __LG.seta) { const [x, y] = __LG.seta; S.add.image(x, y, "lago-seta").setOrigin(.5, 1).setDepth(y); G.solid(x, y - 4, 10, 6); G.spot(x, y + 12, () => L3("Ler a placa", "Read the sign"), () => G.say(x, y - 50, L3("Fazenda do Ziel", "Ziel's Farm"), 2200)) }
@@ -41706,6 +41716,381 @@ function __fjAbrir(S, o_) {   // o_: { e: entrada da loja, mats: [madeira, água
 }
 Object.assign(window, { __fjAbrir, __fjDesmonta, __fjCode });
 /*__FORJAMINI__*/
+/*__RTDADOS__*/
+/* ══ Rotina dos moradores: dados (p216.447) ═══════════════════════════════════════════════════════════════════════════
+   Tudo o que se ajusta fica aqui: velocidade do relógio, horários, casas, portas, lugares e a rotina de cada morador. O motor está em rotina.js.
+   Região nova: some uma entrada em __RT_REG. Morador novo: uma linha em `gente`. Posições = PÉS, em pixels do mapa. Horas em decimal (6.5 = 06:30).
+   rot: [hora em que SAI, lugar] em ordem; o último lugar vale até a primeira hora do dia seguinte. jit: atraso ou adianto sorteado por dia, em minutos.
+   Folhas: scripts/build_rotina.py (GENTE = altura do desenho em pixels). */
+const __RT_H = { /*GENTE*/"ferreiro":104,"farias":100,"sarah":100,"mercador":71,"scarps":94,"ziel":100,"esposa":100,"rapaz":65,"moca":62,"lavrador":66,"elfa":62,"alline":104,"aprendiz":54,"carcereiro":56,"maria":104,"olivia":104,"paje":48,"menino":75,"elfo":65,"feirante":63,"crianca":75/*FIM*/ };
+const __RT_T = {
+  minSeg: 1, noiteX: 2.5,                                                     // 1 minuto de jogo por segundo; das 19 às 6 corre 2,5 vezes mais rápido
+  amanhecer: 6, manha: 7, tarde: 12, entardecer: 17, noite: 19, madrugada: 0,  // períodos
+  abre: 7, fecha: 18, acorda: 7, anoitece: 18, inicio: 8 };
+const __RT_REG = {
+  refugio: {
+    vel: 34, alt: 28, porMin: 1,
+    /* casa: [desenho, x, y da base] · porta: [x, y do limiar] · vao e janelas em pixels do desenho */
+    casas: {
+      c_ferreiro: { n: ["Casa do Rafael", "Rafael's House"], tex: "rt-casa-ferreiro", at: [98, 786], vao: [47, 81, 15, 31], jan: [[39, 61, 11, 9], [62, 61, 11, 9], [21, 91, 11, 9], [80, 91, 11, 9]] },
+      c_gatos: { n: ["Casa da Alline", "Alline's House"], tex: "rt-casa-gatos", at: [222, 786], vao: [42, 84, 18, 30], jan: [[44, 46, 15, 16], [18, 84, 15, 9], [71, 84, 14, 8]] },
+      c_mercador: { n: ["Casa do Vendedor", "The Vendor's House"], tex: "rt-casa-mercador", at: [335, 791], vao: [36, 79, 14, 27], jan: [[26, 54, 10, 11], [50, 54, 11, 11]] },
+      estalagem: { n: ["Estalagem", "Inn"], tex: "rt-casa-estalagem", at: [482, 786], vao: [65, 94, 27, 37], jan: [[32, 66, 10, 12], [61, 66, 10, 12], [89, 66, 10, 12], [118, 66, 10, 12]], sempre: 1 },
+      c_sarah: { n: ["Casa da Sarah", "Sarah's House"], src: ["vh-herb-hut", null, 896, 228], vao: [108, 92, 15, 26], jan: [[87, 98, 9, 9], [135, 98, 9, 9]] },
+      c_doca: { n: ["Casa da Doca", "Dock House"], src: ["rf-dock", "d0", 595, 890], vao: [44, 73, 14, 25], jan: [[22, 68, 10, 9], [71, 68, 10, 9]] },
+    },
+    /* passagens para dentro: [x, y] do lado de fora e do lado de dentro */
+    portas: {
+      forja: { fora: [464, 292], dentro: ["forja", 1248, 244], casa: 1 },
+      taverna: { fora: [129, 288], dentro: ["taverna", 1392, 554], src: ["vh-props", "cabin", 132, 300], vao: [61, 112, 19, 25], jan: [[30, 120, 5, 11], [44, 120, 5, 11], [119, 104, 5, 11]] },
+    },
+    lugares: {
+      bigorna: { a: "forja", p: [1359, 200], v: "lado" }, fornalha: { a: "forja", p: [1382, 144], v: "lado" }, alline: { a: "forja", p: [1286, 204] },
+      barraca: { p: [400, 426] }, caldeirao: { p: [931, 297] }, canteiro: { p: [748, 262], v: "costas" }, doca: { p: [715, 856] },
+      almoco: { p: [486, 496], v: "frente" }, fogueira: { p: [482, 480] }, durgan: { p: [584, 336] }, cercado: { p: [244, 562] }, brincar: { p: [520, 372] },
+      balcao: { a: "taverna", p: [1392, 446], via: [[1334, 432], [1302, 432]], v: "frente" }, salao: { a: "taverna", p: [1392, 463] },
+      m1: { a: "taverna", p: [1520, 472], v: "lado" }, m2: { a: "taverna", p: [1272, 528], v: "lado", d: 1 }, m3: { a: "taverna", p: [1518, 530], v: "lado" }, m4: { a: "taverna", p: [1428, 463], v: "lado" }, m5: { a: "taverna", p: [1360, 514], v: "lado", d: 1 }, m6: { a: "taverna", p: [1362, 463], v: "lado", d: 1 }, m7: { a: "taverna", p: [1282, 556], v: "lado", d: 1 },
+      h_war: { p: [464, 386] }, h_ber: { p: [588, 486] }, h_arc: { p: [344, 606] }, h_rog: { p: [300, 494] }, h_mag: { p: [694, 346] }, h_dru: { p: [738, 318] }, h_sha: { p: [262, 376] }, h_nec: { p: [452, 644] }, h_hun: { p: [792, 622] },
+      t_ber: { a: "taverna", p: [1312, 492], d: 1 }, t_rog: { a: "taverna", p: [1484, 496] }, t_hun: { a: "taverna", p: [1440, 514] }, t_dru: { a: "taverna", p: [1336, 466], d: 1 }, t_sha: { a: "taverna", p: [1254, 480], d: 1 }, t_nec: { a: "taverna", p: [1536, 516] },
+      f1: { p: [552, 486] }, f2: { p: [470, 444] }, f3: { p: [556, 452] },
+    },
+    /* estabelecimentos: abre/fecha próprios, responsável e o ponto de uso */
+    est: {
+      forja: { n: ["FORJA", "FORGE"], abre: 7, fecha: 18, resp: "rafael", papel: "ferreiro" }, barraca: { n: ["VENDEDOR", "VENDOR"], abre: 7, fecha: 18, resp: "vendedor", papel: "comerciante", it: "vendor" },
+      herborista: { n: ["SARAH", "SARAH"], abre: 7, fecha: 18, resp: "sarah", papel: "herborista", it: "herb" }, taverna: { n: ["TAVERNA", "TAVERN"], abre: 10, fecha: 22, resp: "farias", papel: "taverneiro", it: "cabin" },
+    },
+    /* av = quem já existe no Refúgio (o motor esconde e mostra) · g = folha de caminhada · heroi = classe (usa o próprio boneco) · por = retrato */
+    gente: [
+      { id: "rafael", n: "RAFAEL", g: "ferreiro", por: "ferreiro", casa: "c_ferreiro", posto: "bigorna", rot: [[6.55, "bigorna"], [12, "almoco"], [12.75, "bigorna"], [18, "casa"]] },
+      { id: "brokk", n: "BROKK", g: "aprendiz", casa: "c_ferreiro", posto: "fornalha", rot: [[6.75, "fornalha"], [18.15, "casa"]], se: "brokk" },
+      { id: "olivia", n: "OLIVIA", g: "olivia", por: "olivia", casa: "c_ferreiro", posto: "brincar", kid: 1, vel: 44, rot: [[7.6, "brincar"], [17.6, "casa"]] },
+      { id: "alline", n: "ALLINE", g: "alline", por: "alline", casa: "c_gatos", posto: "alline", rot: [[7.1, "alline"], [17.5, "casa"]], se: "alline" },
+      { id: "menino", n: ["MENINO", "BOY"], g: "menino", casa: "c_gatos", posto: "cercado", kid: 1, vel: 42, rot: [[7.8, "cercado"], [17.3, "casa"]], se: "menino" },
+      { id: "vendedor", n: ["VENDEDOR", "VENDOR"], g: "mercador", casa: "c_mercador", posto: "barraca", rot: [[6.6, "barraca"], [18.05, "casa"]] },
+      { id: "sarah", n: "SARAH", g: "sarah", por: "herborista", casa: "c_sarah", posto: "caldeirao", rot: [[6.2, "canteiro"], [6.75, "caldeirao"], [12.2, "canteiro"], [13, "caldeirao"], [18.1, "casa"]] },
+      { id: "farias", n: "FARIAS", g: "farias", por: "farias", casa: "estalagem", posto: "balcao", rot: [[9.2, "balcao"], [22.15, "casa"]] },
+      { id: "maria", n: "MARIA", g: "maria", por: "maria", casa: "estalagem", posto: "salao", rot: [[9.35, "salao"], [22.3, "casa"]] },
+      { id: "scarps", n: ["CAPITÃO SCARPS", "CAPTAIN SCARPS"], g: "scarps", por: "scarps", casa: "c_doca", posto: "doca", rot: [[6.1, "doca"], [20, "casa"]], se: "scarps" },
+      { id: "paje", n: ["PAJÉ", "SHAMAN ELDER"], g: "paje", casa: "estalagem", posto: "fogueira", rot: [[2.5, "casa"], [10.5, "fogueira"]], se: "paje" },
+      { id: "durgan", n: "DURGAN", g: "carcereiro", casa: "estalagem", posto: "durgan", rot: [[6.9, "durgan"], [18.3, "casa"]], se: "carcereiro" },
+      { id: "elfo", g: "elfo", casa: "estalagem", posto: "m1", rot: [[10.4, "m1"], [21.6, "casa"]] }, { id: "rapaz", g: "rapaz", casa: "c_mercador", posto: "m2", rot: [[10.9, "m2"], [21.2, "casa"]] },
+      { id: "moca", g: "moca", casa: "c_gatos", posto: "m3", rot: [[10.6, "m3"], [20.6, "casa"]] }, { id: "feirante", g: "feirante", casa: "c_mercador", posto: "m4", rot: [[11.4, "m4"], [21.8, "casa"]] },
+      { id: "lavrador", g: "lavrador", casa: "c_mercador", posto: "m5", rot: [[11.8, "m5"], [20.9, "casa"]] }, { id: "elfa", g: "elfa", casa: "estalagem", posto: "m6", rot: [[12.3, "m6"], [21.4, "casa"]] },
+      { id: "crianca", g: "crianca", casa: "c_gatos", posto: "m7", kid: 1, rot: [[10.65, "m7"], [20.65, "casa"]] },
+      { id: "WARRIOR", heroi: 1, casa: "estalagem", rot: [[7.3, "h_war"], [18.6, "f1"], [21.5, "casa"]] }, { id: "BERSERKER", heroi: 1, casa: "estalagem", rot: [[7.9, "h_ber"], [15, "t_ber"], [21.7, "casa"]] },
+      { id: "ARCHER", heroi: 1, casa: "estalagem", rot: [[6.8, "h_arc"], [18.9, "f2"], [21.1, "casa"]] }, { id: "ROGUE", heroi: 1, casa: "estalagem", rot: [[9.1, "h_rog"], [14, "t_rog"], [22, "casa"]] },
+      { id: "MAGE", heroi: 1, casa: "estalagem", rot: [[7.5, "h_mag"], [19.1, "casa"]] }, { id: "DRUID", heroi: 1, casa: "estalagem", rot: [[6.4, "h_dru"], [16, "t_dru"], [20.8, "casa"]] },
+      { id: "SHAMAN", heroi: 1, casa: "estalagem", rot: [[6.6, "h_sha"], [18.4, "f3"], [21.9, "casa"]] }, { id: "NECROMANCER", heroi: 1, casa: "estalagem", rot: [[4.6, "casa"], [12.5, "h_nec"]] },   // Valthor é da noite: dorme de manhã
+      { id: "HUNTER", heroi: 1, casa: "estalagem", rot: [[6.3, "h_hun"], [15.5, "t_hun"], [21, "casa"]] },
+    ] },
+  fazenda: {
+    vel: 52, alt: 47, porMin: 1,
+    casas: { c_fazenda: { n: ["Casa da fazenda", "Farmhouse"], src: ["fz-pecas", "casa", 5592, 578], vao: [104, 222, 35, 54], apaga: [[175, 220, 26, 28], [113, 170, 18, 19]], acesa: [[42, 220, 28, 28]] } },
+    portas: {},
+    lugares: { celeiro: { p: [5872, 652] }, vacas: { p: [5256, 838], v: "frente" }, galinhas: { p: [6430, 842], v: "frente" }, horta: { p: [5736, 322], v: "costas" }, varanda: { p: [5650, 624] }, girassois: { p: [5180, 760], v: "costas" } },
+    est: { fazenda: { n: ["FAZENDA DO ZIEL", "ZIEL'S FARM"], abre: 7, fecha: 18, resp: "ziel", papel: "fazendeiro" } },
+    gente: [
+      { id: "ziel", n: "ZIEL", g: "ziel", por: "ziel", alt: 47, casa: "c_fazenda", posto: "celeiro", rot: [[6.2, "galinhas"], [6.7, "celeiro"], [9, "vacas"], [10.2, "celeiro"], [12, "casa"], [13, "celeiro"], [15.5, "galinhas"], [16.5, "celeiro"], [18.05, "casa"]] },
+      { id: "esposa", n: "DONA YONNE", g: "esposa", por: "esposa", alt: 44.5, casa: "c_fazenda", posto: "varanda", rot: [[6.6, "horta"], [9.3, "varanda"], [11.6, "casa"], [13.3, "varanda"], [15, "girassois"], [16.3, "varanda"], [17.7, "casa"]] },
+    ] },
+};
+/*__RTDADOS__*/
+/*__ROTINA__*/
+/* ══ Relógio do mundo e rotina dos moradores (p216.447) ═════════════════════════════════════════════════════════════════
+   1. RELÓGIO: um só para o jogo inteiro, guardado junto do estado da cabana (<chave da história>:cabana, campo r = minutos desde o 1º dia).
+      Anda nas fases, na Floresta, na Fazenda e no Refúgio; para em falas, lojas e pausa. A noite antiga (n) passou a sair dele.
+   2. MORADORES: cada um tem casa, posto e horários (rotina-dados.js). Andam de verdade: A* na grade do mapa, pelas portas, uma pessoa por vez em cada
+      porta, desviando de quem cruza. O desenho de trabalho de cada um (bigorna, barraca…) é o que já existia; na rua entra a folha de caminhada.
+   3. Ao entrar num mapa, a posição de cada um é CALCULADA pela hora (em casa, no posto ou no meio do caminho): nada recomeça do zero.
+   4. ESTABELECIMENTOS fecham na hora; a porta continua respondendo, com a caixa de fala do jogo. Missão pendente segura o responsável no posto.
+   Nada aqui é específico de um morador: região nova = dados novos + um adaptador (__rtRefugio, __rtFazenda).                                 */
+const __REL = {
+  m: null, k: null, sv: 0,
+  chave(S) { return __cbKey(S) },
+  min(S) { const k = this.chave(S); if (this.k !== k || this.m == null) { let d = {}; try { d = JSON.parse(localStorage.getItem(k) || "{}") } catch (e) {} this.k = k; this.m = typeof d.r === "number" ? d.r : (d.n ? 21 : __RT_T.inicio) * 60 } return this.m },
+  h(S) { return this.min(S) / 60 % 24 },
+  dia(S) { return Math.floor(this.min(S) / 1440) },
+  noite(h) { return h >= __RT_T.noite || h < __RT_T.amanhecer },
+  salva(S) { this.sv = 0; this.min(S); __cbSet(S, {}) },
+  /* pula para a próxima vez que der `h` horas (sempre para a frente) */
+  ate(S, h) { const m = this.min(S), d = ((h * 60 - m % 1440) % 1440 + 1440) % 1440 || 1440; this.m = m + d; this.salva(S); return d },
+  soma(S, min) { this.m = this.min(S) + min; this.salva(S) },
+  passo(S, ms) { this.min(S); this.m += ms / 1e3 * __RT_T.minSeg * (this.noite(this.h(S)) ? __RT_T.noiteX : 1); if ((this.sv += ms) > 8e3) this.salva(S) },
+  txt(h) { const t = Math.floor(((h % 24) + 24) % 24 * 60 + 1e-6); return String(t / 60 | 0).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0") },
+  periodo(h) { const T = __RT_T; return h < T.amanhecer ? __cbL("madrugada", "small hours") : h < T.manha ? __cbL("amanhecer", "dawn") : h < T.tarde ? __cbL("manhã", "morning") : h < T.entardecer ? __cbL("tarde", "afternoon") : h < T.noite ? __cbL("entardecer", "dusk") : __cbL("noite", "night") },
+  /* cor que multiplica o cenário ao ar livre, de hora em hora */
+  COR: [[0, 0x5c6cb4], [4.6, 0x6272b8], [5.5, 0x9a8ec6], [6.2, 0xf0c2b0], [7.1, 0xffffff], [16.8, 0xffffff], [17.7, 0xffd9ae], [18.5, 0xe4a69c], [19.3, 0x8c88c8], [20.3, 0x6c7cc0], [24, 0x5c6cb4]],
+  cor(h, suave = 0) { const C = this.COR; let i = 1; while (i < C.length - 1 && C[i][0] < h) i++; const [a, x] = C[i - 1], [b, y] = C[i], t = Math.max(0, Math.min(1, (h - a) / (b - a || 1))), f = s => { const p = x >> s & 255, q = y >> s & 255, v = p + (q - p) * t; return Math.round(v + (255 - v) * suave) }; return f(16) << 16 | f(8) << 8 | f(0) },
+  escuro(h) { const c = this.cor(h); return Math.max(0, Math.min(1, (255 - (c >> 16 & 255)) / 147)) },
+};
+{ const G0 = __cbGet; __cbGet = function (S) { const d = G0(S); try { d.r = __REL.min(S); d.n = __REL.noite(d.r / 60 % 24) ? 1 : 0 } catch (e) {} return d } }
+
+/* ───── o relógio anda em toda cena jogável; parado quando há fala, loja, menu ou pausa ───── */
+{ const liga = (C, parado) => { const C0 = C.prototype.create; C.prototype.create = function () { const r = C0.apply(this, arguments), S = this;
+    try { const f = (t, ms) => { try { if (!parado(S)) __REL.passo(S, Math.min(100, ms)) } catch (e) { S.__relE || (S.__relE = 1, console.warn("[relógio]", e)) } }; S.events.on("update", f); S.events.once("shutdown", () => { S.events.off("update", f); try { __REL.salva(S) } catch (e) {} }) } catch (e) { console.warn("[relógio]", e) } return r } };
+  liga(Sd, S => S.uiOpen || S.state && S.state !== "playing" || S.transitioning || S.player?.dead); liga(Fl, H => H.panel || H.__pz || H.__hubDlgO || H.__busy) }
+
+/* ───── navegação: grade de passagem + A* (8 direções), sem cortar quina, preferindo chão batido e longe das paredes ───── */
+function __rtNav(x0, y0, w, h, cel, livre, custo) {
+  const W = Math.ceil(w / cel), A = Math.ceil(h / cel), N = W * A, L = new Uint8Array(N), C = new Float32Array(N);
+  const V = { x0, y0, cel, W, A, L, refaz() { for (let j = 0; j < A; j++) for (let i = 0; i < W; i++) L[j * W + i] = livre(x0 + (i + .5) * cel, y0 + (j + .5) * cel) ? 1 : 0; for (let j = 0; j < A; j++) for (let i = 0; i < W; i++) { const k = j * W + i; let n = 0; if (L[k]) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = i + a, Y = j + b; (X < 0 || Y < 0 || X >= W || Y >= A || !L[Y * W + X]) && n++ } C[k] = 1 + n * .22 + (custo ? custo(x0 + (i + .5) * cel, y0 + (j + .5) * cel) : 0) } },
+    em(x, y) { const i = Math.floor((x - x0) / cel), j = Math.floor((y - y0) / cel); return i < 0 || j < 0 || i >= W || j >= A ? -1 : j * W + i },
+    ok(x, y) { const k = this.em(x, y); return k >= 0 && L[k] === 1 },
+    pt(k) { return [x0 + (k % W + .5) * cel, y0 + ((k / W | 0) + .5) * cel] },
+    perto(x, y, R = 12) { const k0 = this.em(x, y); if (k0 >= 0 && L[k0]) return k0; const ci = Math.floor((x - x0) / cel), cj = Math.floor((y - y0) / cel); let b = -1, bd = 1e9; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = ci + i, Y = cj + j; if (X < 0 || Y < 0 || X >= W || Y >= A || !L[Y * W + X]) continue; const d = i * i + j * j; d < bd && (bd = d, b = Y * W + X) } return b },
+    reta(a, b) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / (cel * .4)); let c0 = 0; for (let i = 0; i <= n; i++) { const k = this.em(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); if (k < 0 || !L[k]) return !1; c0 = Math.max(c0, C[k]) } return c0 },
+    /* devolve os pontos do caminho ou null; `evita` = [[x, y, raio]…] encarece lugares ocupados */
+    rota(de, ate, evita) { const s = this.perto(de[0], de[1]), e = this.perto(ate[0], ate[1]); if (s < 0 || e < 0) return null; if (s === e) return [ate];
+      const g = new Float32Array(N).fill(1e9), pai = new Int32Array(N).fill(-1), fe = new Uint8Array(N), ei = e % W, ej = e / W | 0, hp = [], hf = []; const H = k => { const a = Math.abs(k % W - ei), b = Math.abs((k / W | 0) - ej); return Math.max(a, b) + .414 * Math.min(a, b) };
+      const poe = (k, f) => { let i = hp.length; hp.push(k); hf.push(f); while (i) { const p = i - 1 >> 1; if (hf[p] <= f) break; hp[i] = hp[p]; hf[i] = hf[p]; i = p } hp[i] = k; hf[i] = f }, tira = () => { const r = hp[0], k = hp.pop(), f = hf.pop(), n = hp.length; if (n) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; c + 1 < n && hf[c + 1] < hf[c] && c++; if (hf[c] >= f) break; hp[i] = hp[c]; hf[i] = hf[c]; i = c } hp[i] = k; hf[i] = f } return r };
+      const ex = evita?.length ? k => { const [x, y] = this.pt(k); let z = 0; for (const [a, b, r] of evita) if (Math.hypot(x - a, y - b) < r) z += 14; return z } : null;
+      g[s] = 0; poe(s, H(s)); let achou = !1;
+      while (hp.length) { const k = tira(); if (fe[k]) continue; fe[k] = 1; if (k === e) { achou = !0; break } const i = k % W, j = k / W | 0;
+        for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const X = i + a, Y = j + b; if (X < 0 || Y < 0 || X >= W || Y >= A) continue; const n = Y * W + X; if (!L[n] || fe[n] || a && b && (!L[j * W + X] || !L[Y * W + i])) continue; const q = g[k] + (a && b ? 1.414 : 1) * (C[n] + (ex ? ex(n) : 0)); if (q < g[n]) { g[n] = q; pai[n] = k; poe(n, q + H(n)) } } }
+      if (!achou) return null; const P = []; for (let k = e; k >= 0 && k !== s; k = pai[k]) P.unshift(this.pt(k));
+      /* estica os trechos retos: menos quinas, sem passar por cima de nada nem colar na parede */
+      const Q = []; let a = de, i = 0; while (i < P.length) { let u = i; for (let t = Math.min(P.length - 1, i + 14); t > i; t--) { const c = this.reta(a, P[t]); if (c !== !1 && c < 1.7) { u = t; break } } Q.push(P[u]); a = P[u]; i = u + 1 }
+      if (this.L[this.em(ate[0], ate[1])] === 1) Q[Q.length - 1] = ate; return Q } };
+  V.refaz(); return V }
+
+/* ───── motor ───── */
+const __rtNome = n => Array.isArray(n) ? __cbL(...n) : n || "";
+const __rtTit = n => n.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+const __rtHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h ^ h >>> 13) >>> 0) / 4294967296 };
+/* folhas de caminhada e casas: entram no carregamento do lugar */
+const __RT_DIR = "assets/pixel-art/rotina/";
+function __rtFila(L, X, reg) { const D = __RT_REG[reg]; for (const g of new Set(D.gente.map(a => a.g).filter(Boolean))) X.exists("rt-g-" + g) || L.spritesheet("rt-g-" + g, __RT_DIR + `g-${g}.png`, { frameWidth: 128, frameHeight: 128 }); X.exists("rt-fechado-p-talk") || L.image("rt-fechado-p-talk", __RT_DIR + "fechado.png") }
+function __rtMotor(S, reg, ad) {
+  const D = __RT_REG[reg], R = { S, reg, D, ad, at: [], por: {}, pt: {}, casa: {}, t0: null, log: [], noite: null }, ADD = j.BlendModes.ADD;
+  const h = () => __REL.h(S), L3 = __cbL;
+  R.h = h;
+  /* ── casas e portas ── */
+  const quadro = (o) => { const f = S.textures.getFrame(o.src ? o.src[0] : o.tex, o.src ? o.src[1] ?? void 0 : void 0); return f };
+  const recorte = (o, k, r, pinta) => { if (S.textures.exists(k)) return k; const f = quadro(o), [x, y, w, hh] = r, t = S.textures.createCanvas(k, w, hh), c = t.getContext("2d", { willReadFrequently: !0 }); c.drawImage(f.source.image, f.cutX + x, f.cutY + y, w, hh, 0, 0, w, hh); if (pinta) { const I = c.getImageData(0, 0, w, hh); pinta(I.data); c.putImageData(I, 0, 0) } t.refresh(); return k };
+  const acende = d => { for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2], l = (r + g + b) / 765; if (b > r + 8 || b > g + 14 || l < .3 && b >= r - 12) { const k = .62 + l * .8; d[i] = Math.min(255, 255 * k); d[i + 1] = Math.min(255, 196 * k); d[i + 2] = Math.min(255, 96 * k) } } };
+  const apaga = d => { for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2]; if (r > 150 && g > 110 && r > b + 40) { const l = r / 255; d[i] = 46 * l; d[i + 1] = 56 * l; d[i + 2] = 92 * l } } };
+  const monta = (id, o, prof) => {
+    const f = o.tex || o.src ? quadro(o) : null, [ax, ay] = o.at || (o.src ? o.src.slice(2) : o.fora), w = f?.cutWidth || 0, hh = f?.cutHeight || 0, X = ax - Math.round(w / 2), Y = ay - hh, P = R.pt[id] = { id, o, fila: [], dono: null, ab: 0, alvo: 0, gente: new Set(), dentro: o.dentro || null };
+    if (o.tex && S.textures.exists(o.tex)) { P.img = S.add.image(ax, ay, o.tex).setOrigin(.5, 1).setDepth(prof(ay)) }
+    if (o.vao) { const [x, y, vw, vh] = o.vao; P.x = X + x + vw / 2; P.y = Y + y + vh + 1; const d = prof(ay);
+      P.fundo = S.add.rectangle(X + x, Y + y, vw, vh, 0x1c1008).setOrigin(0).setDepth(d + .1).setVisible(!1); P.luz = S.add.rectangle(X + x + 1, Y + y + 2, vw - 2, vh - 3, 0xffb45a, .55).setOrigin(0).setDepth(d + .12).setVisible(!1);
+      P.folha = S.add.image(X + x, Y + y, recorte(o, "rt-porta-" + id, o.vao)).setOrigin(0).setDepth(d + .4).setVisible(!1) } else { P.x = o.fora[0]; P.y = o.fora[1] }
+    P.prof = prof(ay) + .3; P.frente = [P.x, P.y + (ad.recuo || 10)];
+    P.vidros = (o.jan || o.acesa || []).map((r, i) => ({ s: o.jan ? S.add.image(X + r[0], Y + r[1], recorte(o, `rt-jan-${id}-${i}`, r, acende)).setOrigin(0).setDepth(prof(ay) + .05).setVisible(!1) : null, g: S.add.image(X + r[0] + r[2] / 2, Y + r[1] + r[3] / 2, "light").setBlendMode(ADD).setTint(0xffb860).setScale(ad.brilho || .13).setAlpha(.42).setDepth(8990).setVisible(!1) })); for (const v of P.vidros) v.g.__lzSkip = 1;
+    P.escuros = (o.apaga || []).map((r, i) => S.add.image(X + r[0], Y + r[1], recorte(o, `rt-esc-${id}-${i}`, r, apaga)).setOrigin(0).setDepth(prof(ay) + .05).setVisible(!1)); return P };
+  for (const id in D.casas) { try { R.casa[id] = monta(id, D.casas[id], ad.prof) } catch (e) { console.warn("[rotina] casa", id, e) } }
+  for (const id in D.portas) { try { monta(id, D.portas[id], ad.prof) } catch (e) { console.warn("[rotina] porta", id, e) } }
+  const portaDe = area => Object.values(R.pt).find(p => p.dentro?.[0] === area);
+  /* ── moradores ── */
+  const dados = a => a.d, lug = (a, k) => k === "casa" ? { casa: a.d.casa } : D.lugares[k];
+  for (const d of D.gente) { if (d.se && !ad.existe?.(d.se, d) || d.heroi && !ad.existe?.("heroi", d)) continue;
+    const a = { id: d.id, d, nome: __rtNome(d.n), st: "novo", vel: (d.vel || D.vel) * (.95 + __rtHash(d.id + "v") * .1), x: 0, y: 0, area: "fora", v: "frente", fx: 1, al: 1, passo: 0, ox: 0, esp: 0, av: null, k: null }; R.at.push(a); R.por[d.id] = a }
+  const jit = (a, i) => { const dia = __REL.dia(S); return (__rtHash(a.id + dia + "-" + i) - .5) * 9 / 60 };                          // ± 4,5 min, sempre igual no mesmo dia
+  /* o que a agenda manda agora: [lugar, horas desde a saída, lugar anterior] */
+  const agenda = (a, H = h()) => { const r = a.d.rot; let i = -1; for (let k = 0; k < r.length; k++) if (H >= r[k][0] + jit(a, k)) i = k; const ant = (i < 0 ? r.length - 1 : i), t = i < 0 ? H + 24 - r[ant][0] - jit(a, ant) : H - r[i][0] - jit(a, i); return [r[ant][1], t, r[(ant + r.length - 1) % r.length][1]] };
+  R.agenda = agenda; const quer = a => ad.missao?.(a) ? a.d.posto : agenda(a)[0];
+  const area = l => l.casa ? "casa" : l.a || "fora";
+  /* roteiro de um lugar ao outro: andar dentro, porta, andar fora, porta… */
+  const roteiro = (a, de, ate, evita) => {
+    const L = [], A = { area: de.area, p: [de.x, de.y] }, B = area(ate), via = ate.via || [];
+    const anda = (ar, p, q, extra = []) => { const n = ad.nav(ar); if (!n) return !0; const r = n.rota(p, extra.length ? extra[extra.length - 1] : q, evita); if (!r) return !1; L.push({ t: "anda", ar, pts: [...r, ...extra.slice().reverse().slice(1), ...(extra.length ? [q] : []), ...(extra.length || Math.hypot(r[r.length - 1][0] - q[0], r[r.length - 1][1] - q[1]) < 1 ? [] : [q])] }); return !0 };
+    const mesmo = !ate.casa && B === A.area; if (mesmo) return anda(B, A.p, ate.p, via) ? L : null;
+    if (A.area === "casa") { const p = R.casa[a.d.casa]; L.push({ t: "sai", p }); A.p = p.frente }
+    else if (A.area !== "fora") { const p = portaDe(A.area), v0 = de.via || []; if (!p) return null; const n = ad.nav(A.area), ini = v0.length ? v0[v0.length - 1] : A.p, r = n.rota(ini, [p.dentro[1], p.dentro[2]], evita); if (!r) return null; L.push({ t: "anda", ar: A.area, pts: [...v0, ...r, [p.dentro[1], p.dentro[2]]] }, { t: "sai", p }); A.p = p.frente }
+    if (B === "casa") { const p = R.casa[ate.casa]; if (!anda("fora", A.p, p.frente)) return null; L.push({ t: "entra", p }); return L }
+    if (B !== "fora") { const p = portaDe(B); if (!p || !anda("fora", A.p, p.frente)) return null; L.push({ t: "entra", p }); return anda(B, [p.dentro[1], p.dentro[2]], ate.p, via) ? L : null }
+    return anda("fora", A.p, ate.p) ? L : null };
+  R.roteiro = roteiro;
+  const larga = a => { for (const k in R.pt) { const p = R.pt[k], i = p.fila.indexOf(a); i >= 0 && p.fila.splice(i, 1); p.gente.delete(a); p.dono === a && (p.dono = null) } };
+  const chega = (a, k, l) => { a.k = k; a.rt = null; a.st = l.casa ? "casa" : "fica"; a.er = 0; a.ult = k; if (l.casa) { a.area = "casa"; a.al = 0; R.casa[l.casa].gente.add(a) } else { a.area = l.a || "fora"; [a.x, a.y] = l.p; a.v = l.v || "frente"; a.fx = l.d ? -1 : 1; a.al = 1 } a.ox = 0 };
+  const parte = (a, k) => { const w = a.st === "fica" && ad.saida?.(a); if (w) { [a.x, a.y] = w; w[2] && (a.area = w[2]) } const l = lug(a, k), de = { area: a.area, x: a.x, y: a.y, via: a.st === "fica" && !w ? lug(a, a.k)?.via : null }, ev = R.at.filter(b => b !== a && b.st === "fica" && b.area === "fora").map(b => [b.x, b.y, 14]), r = roteiro(a, de, l, ev) || roteiro(a, de, l);
+    if (!r) { a.er = (a.er || 0) + 1; a.esp = 4; a.er === 2 && (R.log.push([a.id, k, __REL.txt(h())]), console.warn("[rotina] sem caminho:", a.id, "→", k)); return !1 }
+    R.pt[a.d.casa]?.gente.delete(a); a.k0 = a.k; a.k = k; a.rt = r; a.i = 0; a.j = 0; a.st = "anda"; a.er = 0; return !0 };
+  /* põe cada um onde a hora manda: usado ao entrar no mapa e quando o tempo pula (dormir, descansar) */
+  R.arruma = () => { for (const k in R.pt) { const p = R.pt[k]; p.fila.length = 0; p.dono = null; p.gente.clear(); p.ab = 0 }
+    for (const a of R.at) { const [k, t, k0] = ad.missao?.(a) ? [a.d.posto, 99, a.d.posto] : agenda(a), l = lug(a, k), l0 = lug(a, k0); a.esp = 0; a.fala = 0; let seg = t * 60 / (__RT_T.minSeg * (__REL.noite(h()) ? __RT_T.noiteX : 1)) - .5;
+      if (seg < 90 && k !== k0) { chega(a, k0, l0); if (parte(a, k)) { /* anda de mentira até o ponto do caminho em que ele já estaria */ let g = 0; while (seg > 0 && a.st !== "fica" && a.st !== "casa" && g++ < 4e3) { passo(a, .1, !0); seg -= .1 } continue } }
+      larga(a); chega(a, k, l) } R.t0 = __REL.min(S); R.noite = null; for (const a of R.at) ad.mostra(a, R) };
+  const PORTA = .75;
+  function passo(a, s, mudo) {
+    if (a.esp > 0) { a.esp -= s; a.passo = 0; return }
+    const E = a.rt?.[a.i]; if (!E) { const k = a.k; larga(a); chega(a, k, lug(a, k)); return }
+    if (E.t === "anda") { a.area = E.ar; const P = E.pts[a.j]; if (!P) { a.i++; a.j = 0; return }
+      const dx = P[0] - a.x, dy = P[1] - a.y, d = Math.hypot(dx, dy), v = a.vel * s, prox = a.rt[a.i + 1], fim = a.j === E.pts.length - 1;
+      if (prox?.t === "entra" && !mudo) { const p = prox.p; p.fila.includes(a) || d > 46 || !fim || p.fila.push(a); const pos = p.fila.indexOf(a), n = pos + (p.dono && p.dono !== a ? 1 : 0); if (n > 0 && fim && d < 16 + n * 13) { a.passo = 0; a.v = Math.abs(dx) > Math.abs(dy) ? "lado" : "costas"; a.v === "lado" && (a.fx = dx > 0 ? -1 : 1); return } }      // espera a vez, na fila da porta
+      if (d <= v) { a.x = P[0]; a.y = P[1]; a.j++; a.passo = a.vel; if (a.j >= E.pts.length) { a.i++; a.j = 0 } return }
+      const ux = dx / d, uy = dy / d; a.x += ux * v; a.y += uy * v; a.passo = a.vel; a.ux = ux; a.uy = uy;
+      if (!mudo) { /* quem vem de frente: cada um abre para a sua direita, se houver espaço */ let ob = 0; const ve = (x, y, r) => { const qx = x - a.x, qy = y - a.y, f = qx * ux + qy * uy; f > -6 && f < r && Math.abs(qx * uy - qy * ux) < ad.corpo && (ob = 1) }; for (const b of R.at) b !== a && b.area === a.area && b.al > .3 && ve(b.x + (b.ox || 0), b.y + (b.oy || 0), 34); const P0 = ad.heroi?.(); P0 && P0[2] === a.area && ve(P0[0], P0[1], 30);
+        const al = ob ? ad.corpo : 0, n = ad.nav(a.area), tx = -uy * al, ty = ux * al, q = Math.min(1, s * 5), ok = !al || !n || n.ok(a.x + tx, a.y + ty); a.ox += ((ok ? tx : 0) - a.ox) * q; a.oy = (a.oy || 0) + ((ok ? ty : 0) - (a.oy || 0)) * q }
+      const lado = Math.abs(ux) > Math.abs(uy) * (a.v === "lado" ? .8 : 1.15); a.v = lado ? "lado" : uy < 0 ? "costas" : "frente"; if (Math.abs(ux) > .12) a.fx = ux > 0 ? -1 : 1; return }
+    const p = E.p;                                                                                                                 // porta: um por vez
+    if (!a.pt) { if (p.dono && p.dono !== a) { p.fila.includes(a) || p.fila.push(a); a.passo = 0; return } if (!mudo && p.fila.length && p.fila[0] !== a) { p.fila.includes(a) || p.fila.push(a); a.passo = 0; return } p.dono = a; const i = p.fila.indexOf(a); i >= 0 && p.fila.splice(i, 1); a.pt = { u: 0 }; if (!mudo) ad.somPorta?.(a, p) }
+    const T = a.pt; T.u += s / PORTA; const u = Math.min(1, T.u), dentro = p.dentro, f = p.frente, alto = f[1] - p.y + 3; p.alvo = u < .8 ? 1 : 0; a.ox = a.oy = 0;
+    if (E.t === "entra") { a.area = "fora"; a.v = "costas"; a.passo = u < .85 ? a.vel * .7 : 0; a.x = p.x; a.y = f[1] - alto * Math.min(1, u * 1.25); a.al = u < .55 ? 1 : Math.max(0, 1 - (u - .55) / .35) }
+    else { if (u < .3 && dentro) { a.al = Math.max(0, 1 - u / .2) } else { a.area = "fora"; a.v = "frente"; const w = Math.max(0, (u - .3) / .7); a.passo = a.vel * .7; a.x = p.x; a.y = f[1] - alto * (1 - w); a.al = Math.min(1, w / .35) } }
+    if (T.u >= 1) { a.pt = null; p.dono = null; p.alvo = 0; if (E.t === "entra" && dentro) { a.area = dentro[0]; a.x = dentro[1]; a.y = dentro[2]; a.al = 1 } else if (E.t === "sai") { a.al = 1; a.x = f[0]; a.y = f[1] } a.i++; a.j = 0; if (!a.rt[a.i]) { const k = a.k; larga(a); chega(a, k, lug(a, k)) } } }
+  /* ── estabelecimentos ── */
+  R.aberto = id => { const e = D.est[id], a = R.por[e.resp]; if (!a) return !0; if (ad.missao?.(a)) return !0; const H = h(); return H >= e.abre && H < e.fecha && !(a.st === "anda" && a.k !== "casa" && a.k0 === "casa" && H < e.abre + 1) };
+  R.atende = id => { const a = R.por[D.est[id].resp]; return R.aberto(id) && (!a || a.st === "fica" && a.k === a.d.posto) };                                         // aberto e com o responsável no posto (na hora do almoço não há quem atenda)
+  R.recado = id => { const e = D.est[id], a = R.por[e.resp], n = a.d.papel || e.papel, hr = e.abre + "h", hE = __REL.txt(e.abre), H = h(), q = __rtTit(a.nome), N = id === "barraca" ? L3("O vendedor", "The vendor") : a.id === "ziel" ? "Ziel" : q;
+    if (H >= e.abre - 1.2 && H < e.abre + 1 && a.st === "anda") return L3(`Ainda está fechado. ${N} já saiu de casa e vem vindo. Abre às ${hr}.`, `Still closed. ${N} has already left home and is on the way. Opens at ${hE}.`);
+    if (H >= e.abre && H < e.fecha) return L3(`${N} deu uma saída e já volta.`, `${N} has stepped out and will be right back.`);
+    const vai = a.st === "anda" && a.k === "casa", foi = vai ? "está indo" : "já foi", went = vai ? "is heading" : "has gone";
+    return { ferreiro: L3(`O estabelecimento está fechado. ${N}, o ferreiro, ${foi} para casa descansar. Volte pela manhã: a forja abre às ${hr}.`, `The establishment is closed. ${N}, the blacksmith, ${went} home to rest. Come back in the morning: the forge opens at ${hE}.`),
+      comerciante: L3(`A barraca está fechada. ${N} encerrou o expediente e ${foi} para casa descansar. Volte pela manhã, a partir das ${hr}.`, `The stall is closed. ${N} is done for the day and ${went} home to rest. Come back in the morning, from ${hE}.`),
+      herborista: L3(`O caldeirão está apagado. ${N} ${foi} para casa descansar. Volte pela manhã: ela atende a partir das ${hr}.`, `The cauldron is out. ${N} ${went} home to rest. Come back in the morning: she is here from ${hE}.`),
+      taverneiro: L3(`A taverna fecha durante a noite. ${N} ${foi} para casa descansar. Ela abre às ${hr} e fica aberta até as ${e.fecha}h.`, `The tavern is closed during the night. ${N} ${went} home to rest. It opens at ${hE} and stays open until ${__REL.txt(e.fecha)}.`),
+      fazendeiro: L3(`A fazenda está fechada. ${N} já terminou as atividades de hoje e foi descansar. Volte pela manhã, a partir das ${hr}.`, `The farm is closed. ${N} has finished today's work and gone to rest. Come back in the morning, from ${hE}.`) }[n] };
+  R.batida = id => { const p = R.casa[id], G = [...p.gente].filter(a => a.nome), H = h(), dorme = H >= 22 || H < 6, n = G.map(a => __rtTit(a.nome)), L = n.length > 3 ? n.slice(0, 3).join(", ") + L3(" e outros", " and others") : n.length > 1 ? n.slice(0, -1).join(", ") + L3(" e ", " and ") + n[n.length - 1] : n[0];
+    return !n.length ? L3("Ninguém responde. Todos estão fora a esta hora.", "No one answers. Everyone is out at this hour.") : n.length > 1 ? (dorme ? L3(`Silêncio. ${L} estão dormindo.`, `Silence. ${L} are asleep.`) : L3(`${L} estão em casa, descansando. Melhor não incomodar.`, `${L} are at home, resting. Better not to disturb them.`)) : (dorme ? L3(`Silêncio. ${L} está dormindo.`, `Silence. ${L} is asleep.`) : L3(`${L} está em casa, descansando. Melhor não incomodar.`, `${L} is at home, resting. Better not to disturb.`)) };
+  R.conversa = a => { const H = h(), ini = a.st === "anda"; return ini && a.k === "casa" ? (H > 11 && H < 14 ? L3("Hora do almoço. Já volto ao trabalho.", "Lunchtime. I'll be back at work soon.") : L3("Por hoje chega. Vou para casa descansar; amanhã cedo estou de volta.", "That's enough for today. I'm heading home to rest; I'll be back early tomorrow.")) : ini && a.k0 === "casa" ? L3("Bom dia! Estou a caminho do trabalho.", "Good morning! I'm on my way to work.") : a.k === "almoco" ? L3("Um prato quente perto do fogo. Daqui a pouco eu volto.", "A hot meal by the fire. I'll be back in a little while.") : a.k === "canteiro" ? L3("As flores precisam de água antes do sol forte. Já vou para o caldeirão.", "The flowers need water before the strong sun. I'll be at the cauldron soon.") : a.k === "horta" || a.k === "girassois" ? L3("A horta está linda hoje. Cuidado para não pisar nos canteiros!", "The garden looks lovely today. Mind the beds!") : a.k === "vacas" || a.k === "galinhas" ? L3("Estou vendo se está tudo certo com os bichos.", "Just checking the animals are all right.") : ini ? L3("Não posso parar agora, estou a caminho.", "Can't stop now, I'm on my way.") : L3("Está tudo em ordem por aqui.", "All is well around here.") };
+  /* ── a cada quadro ── */
+  let lz = 0; R.tick = ms => { const s = Math.min(.05, ms / 1e3), m = __REL.min(S); if (R.t0 == null || Math.abs(m - R.t0) > 12) R.arruma(); R.t0 = m; const livre = !ad.ocupado?.();
+    for (const a of R.at) { if (a.fala) { a.passo = 0; ad.mostra(a, R, s); continue }
+      if (a.st === "fica" || a.st === "casa") { a.passo = 0; if (a.esp > 0) a.esp -= s; else if (livre) { const k = quer(a); k !== a.k && !(ad.preso?.(a)) && parte(a, k) } }
+      else if (a.st === "anda") passo(a, s);
+      ad.mostra(a, R, s) }
+    for (const k in R.pt) { const p = R.pt[k]; p.ab += (p.alvo - p.ab) * Math.min(1, s * 14); const ab = p.ab > .04; if (p.folha) { p.fundo.setVisible(ab); p.luz.setVisible(ab && R.escuro > .3); p.folha.setVisible(ab).setScale(1 - .76 * p.ab, 1) } else ad.porta?.(p, ab) }
+    if ((lz -= ms) <= 0) { lz = 400; const H = h(); R.escuro = __REL.escuro(H); const cedo = H >= 17.6 && H < 22.3 || H >= 5 && H < 6.9; for (const k in R.pt) { const p = R.pt[k], n = [...p.gente].length, es = k in D.portas && Object.entries(D.est).some(([e, q]) => (e === k) && R.aberto(e)); p.vidros.forEach((v, i) => { const on = R.escuro > .25 && (k in D.portas ? es : cedo ? n > 0 : n > 0 && (i === 0 || p.o.sempre && i === 3)); v.s?.setVisible(on); v.g.setVisible(on && (!ad.fora || ad.fora())) }); p.escuros.forEach(v => v.setVisible(H >= 21.5 || H < 5.3)) }
+      const nt = __REL.noite(H); if (nt !== R.noite) { R.noite = nt; ad.noite?.(nt, R) } ad.est?.(R) } };
+  /* boneco de caminhada, comum a todas as regiões */
+  R.boneco = a => { if (a.s) return a.s; const g = a.d.g, K = "rt-g-" + g; if (!g || !S.textures.exists(K)) return null; const A = S.anims, alt = a.d.alt || (a.d.kid ? 19.5 : D.alt), esc = alt / __RT_H[g]; ["lado", "costas", "frente"].forEach((v, i) => { A.exists(`${K}-${v}`) || A.create({ key: `${K}-${v}`, frames: A.generateFrameNumbers(K, { start: i * 9 + 1, end: i * 9 + 8 }), frameRate: 9, repeat: -1 }) });
+    a.esc = esc; a.sh = S.add.ellipse(0, 0, alt * .5, alt * .15, 0, .28); a.s = S.add.sprite(0, 0, K, 18).setOrigin(.5, 122 / 128).setScale(esc); a.s.__rt = 1; return a.s };
+  R.prof = (a, d) => { const p = a.pt && a.area === "fora" && a.rt?.[a.i]?.p; return p && p.folha ? Math.max(d, p.prof) : d };                                        // na soleira: entre o escuro da porta e a folha
+  R.desenha = (a, on, prof, dy = 0) => { prof = R.prof(a, prof); const s = R.boneco(a); if (!s) return; on = on && a.al > .02; s.setVisible(on); a.sh.setVisible(on); if (!on) return; const x = a.x + (a.ox || 0), y = a.y + (a.oy || 0), K = "rt-g-" + a.d.g, q = { lado: 0, costas: 1, frente: 2 }[a.v];
+    s.setPosition(Math.round(x * 4) / 4, Math.round(y * 4) / 4 + dy).setDepth(prof).setAlpha(a.al).setFlipX(a.v === "lado" && a.fx < 0); a.sh.setPosition(x, y - .5 + dy).setDepth(prof - .5).setAlpha(a.al);
+    if (a.passo > 0) { const k = `${K}-${a.v}`; if (s.anims.currentAnim?.key !== k || !s.anims.isPlaying) s.play({ key: k, startFrame: a.qf || 0 }); s.anims.timeScale = a.passo / (a.d.alt || (a.d.kid ? 19.5 : D.alt)) * 8 / .95 / 9; a.qf = (s.anims.currentFrame?.index || 1) - 1; s.setScale(a.esc) }
+    else { s.anims.stop(); s.setFrame(q * 9); s.setScale(a.esc, a.esc * (1 + .012 * Math.sin(S.time.now / 480 + a.vel * 9))) } };
+  return R }
+window.__REL = __REL;
+/*__ROTINA__*/
+/*__RTREFUGIO__*/
+/* ══ Rotina dos moradores: Refúgio (p216.447) ═══════════════════════════════════════════════════════════════════════
+   Liga o motor (rotina.js) ao Refúgio: quem já existia (ferreiro na bigorna, vendedor, Sarah, taverna, heróis, moradores das missões) vira o
+   "desenho de trabalho" do morador; casas novas ao sul da praça; estabelecimentos fechados; fogueira para descansar; luz e silêncio da noite. */
+{ const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, X = this.textures, op = L.path; L.setPath(""); __rtFila(L, X, "refugio"); for (const n of ["ferreiro", "gatos", "mercador", "estalagem"]) X.exists("rt-casa-" + n) || L.image("rt-casa-" + n, __RT_DIR + `casa-${n}.png`); X.exists("rt-cepo") || L.image("rt-cepo", __RT_DIR + "bigorna.png"); X.exists("rt-barraca") || L.image("rt-barraca", __RT_DIR + "barraca-fechada.png"); L.setPath(op) } catch (e) { console.warn("[rotina]", e) } return r } }
+/* os outros heróis também andam de frente e de costas: folha reduzida por classe, solta ao sair do Refúgio */
+{ const P0 = Fl.prototype.preload; Fl.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, X = this.textures, eu = this.game.registry.get("hub:classId") || "WARRIOR", op = L.path; let b = 0; try { __hBypass++; b = 1 } catch (e) {} try { L.setPath(""); for (const d of __RT_REG.refugio.gente) { if (!d.heroi || d.id === eu) continue; const c = d.id.toLowerCase(), k = `rt-hd-${c}-dirs`; X.exists(k) || (L.spritesheet(k, __RT_DIR + `heroi-${c}.png`, { frameWidth: 128, frameHeight: 128 }), (this.__rtDirs ??= []).push(k)) } } finally { L.setPath(op); if (b) try { __hBypass-- } catch (e) {} } } catch (e) { console.warn("[rotina] heróis", e) } return r } }
+{ const F0 = __RFX.foot; __RFX.foot = function (k, fr, w, h) { return /^rt-casa-/.test(k) ? [w * .46, h * .38, 5] : F0.apply(this, arguments) } }
+function __rtRefugio(H) {
+  const M = H.M, FO = M.feetOff ?? 24, L3 = __cbL, far = -9999; if (!M?.coll) return;
+  const forja = () => H.__tvForge && H.__tv ? H.__tvForge : M0.interior, M0 = { interior: H.M.interior }, navs = {};
+  const sol = (rows, ox, oy) => (x, y) => { for (const dx of [-3.3, 3.3]) { const r = rows()[Math.floor((y - FO - oy) / M.g)]; if (!r || r[Math.floor((x + dx - ox) / M.g)] !== "0") return !1 } return !0 };
+  let chao = null; try { const im = H.textures.get(H.textures.exists("rf-ground") ? "rf-ground" : "vh-ground").getSourceImage(), c = document.createElement("canvas"); c.width = M.w / 8 | 0; c.height = M.h / 8 | 0; const x = c.getContext("2d", { willReadFrequently: !0 }); x.drawImage(im, 0, 0, c.width, c.height); chao = { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width } } catch (e) {}
+  const grama = (x, y) => { if (!chao) return 0; const i = ((y / 8 | 0) * chao.w + (x / 8 | 0)) * 4; return chao.d[i + 1] > chao.d[i] + 10 ? .5 : 0 };
+  const faz = () => { navs.fora = __rtNav(0, 0, M.w, M.h, 8, sol(() => H.M.coll, 0, 0), grama); const I = M0.interior, T = H.__tvI; navs.forja = __rtNav(I.x, I.y, I.w, I.h + 32, 8, sol(() => I.coll, I.x, I.y)); if (T) navs.taverna = __rtNav(T.x, T.y, T.w, T.h, 8, sol(() => T.coll, T.x, T.y)) };
+  const onde = () => H.area === "out" ? "fora" : H.__tv ? "taverna" : "forja", it = id => H.inters.find(o => o.id === id), rotulo = (t) => H.labels.find(l => l.text === t), res = k => H.__rfRes?.[k];
+  /* desenho de trabalho de cada um: {b: mostrar/esconder, em: onde fica parado?} */
+  const AV = {
+    rafael: a => ({ posto: 1, b: on => { const f = H.smith?.f; if (!f) return; f.setVisible(on); on ? f.anims.resume() : f.anims.pause(); if (!a.cepo && !on && H.textures.exists("rt-cepo")) a.cepo = H.add.image(f.x, f.y, "rt-cepo").setOrigin(f.originX, f.originY).setDepth(f.depth); a.cepo?.setVisible(!on).setScale(Math.abs(f.scaleX)) } }),
+    brokk: () => ({ posto: 1, b: on => H.apzB?.s?.setVisible(on) }), alline: () => ({ posto: 1, b: on => H.alline?.s?.setVisible(on) }),
+    sarah: () => ({ b: (on, a) => { const s = H.herb?.s; if (!s) return; s.setVisible(on && a.k !== "canteiro"); on || (H.herb.hi = !0) }, posto: 1 }),
+    vendedor: () => ({ posto: 1, b: on => { const s = H.__rtVend || (H.__rtVend = H.children.list.find(o => o.texture?.key === "merchant-npc" || o.texture?.key === "merchant")); s?.setVisible(on) } }),
+    farias: () => ({ posto: 1, b: on => H.__tvG?.farias.setVisible(on) }),
+    maria: () => ({ posto: 1, b: on => { const g = H.__tvG; if (!g) return; const s = g.maria; if (on === s.visible) return; if (on) { s.setPosition(...g.c0); s.setVisible(!0); g.anda(1) } else { g.anda(0); s.setVisible(!1) } }, pos: () => [H.__tvG.maria.x, H.__tvG.maria.y] }),
+    scarps: () => ({ posto: 1, b: on => { for (const s of H.__tbTudo || []) s.__rtv !== on && (s.__rtv = on, s.setVisible(on)) } }),
+    paje: () => ({ posto: 1, r: "paje", b: on => { const s = res("paje"); s?.s.setVisible(on); s?.sh.setVisible(on) } }),
+    durgan: () => ({ posto: 1, r: "carcereiro", b: on => { const s = res("carcereiro"); s?.s.setVisible(on); s?.sh.setVisible(on) } }),
+    menino: () => ({ posto: 1, r: "menino", b: on => { const s = res("menino"); if (!s) return; if (on === s.s.visible) return; H.tweens.killTweensOf(s.s); s.s.__fora = !on; on && s.s.setPosition(244, 562).play("menino-idle"); s.s.setVisible(on); s.sh.setVisible(on) }, pos: () => { const s = res("menino"); return [s.s.x, s.s.y] } }),
+    olivia: () => ({ posto: 1, b: (on, a) => { const O = H.__ol; if (!O) return; O.fora = on ? null : a; if (on && a.__olF) { O.area = "out"; O.R = O.OUT; O.x = a.x; O.y = a.y; O.going = 0; O.mode = "idle"; O.t = .6; O.swap = 50 + Math.random() * 30 } a.__olF = !on }, pos: () => { const O = H.__ol; return [O.x, O.y, O.area === "out" ? "fora" : "forja"] } }),
+  };
+  const TVK = { elfo: "elf-2-2", rapaz: "camp-rapaz-2", moca: "camp-moca-1", feirante: "peasant-3-3", lavrador: "camp-lavrador-1", elfa: "elf-3-0", crianca: "menino-1" };
+  for (const k in TVK) AV[k] = () => ({ posto: 1, b: on => H.__tvG?.pat[TVK[k]]?.setVisible(on) });
+  const heroi = a => (H.heroes || []).find(o => o.id === a.id);
+  const ad = {
+    recuo: 11, corpo: 9, brilho: .12, prof: y => y, nav: k => navs[k], fora: () => H.area === "out",
+    existe: (se, d) => se === "heroi" ? (H.heroes || []).some(o => o.id === d.id) : se === "brokk" ? !!H.apzB : se === "alline" ? !!H.alline : se === "scarps" ? !!H.__tb : !!res(se),
+    /* missão pendente: Rafael espera pela volta do Brokk; o Capitão espera quem foi ao navio */
+    missao: a => a.id === "rafael" ? H.fromForest && (s => s?.s === 3 && s.thanks)(window.__apzGet?.(H)) : a.id === "scarps" ? [1, 2].includes(__tbSt(H)) : !1,
+    ocupado: () => !!(H.__hubDlgO || H.panel || H.__busy), preso: a => H.__olTalk && a.id === "olivia" || H.__tvTalk === a.id,
+    heroi: () => [H.playerX, H.playerY + FO, onde()],
+    somPorta: (a, p) => { if (H.area === "out" && Math.hypot(H.playerX - p.x, H.playerY + FO - p.y) < 130) H.game.audioEngine?.sfx?.("sfx-door-open") },
+    saida: a => a.avOn && a.k === a.d.posto ? a.av?.pos?.() : null,
+    porta: (p, ab) => { if (p.id === "forja") H.__portaNpc = ab ? 1 : 0 },
+    mostra(a, R) {
+      const out = a.area === "fora", prof = out ? a.y : a.y - FO, no = a.st === "fica" && a.k === a.d.posto, vejo = onde() === a.area;
+      if (a.d.heroi) { const q = a.hq || (a.hq = heroi(a)); if (!q) return; const on = a.st !== "casa" && a.al > .02, c = q.rig.container; q.rig.__dirK ??= `rt-hd-${a.id.toLowerCase()}-dirs`; if (!a.lb) a.lb = H.labels.find(l => l.text === (__HN[a.id] ?? "").toUpperCase()) || null; q.x = a.x + (a.ox || 0); q.y = a.y + (a.oy || 0) - FO; q.anda = a.passo > 0; const v = a.passo > 0 ? a.vel * 2.4 : 0; q.body.velocity.x = a.v === "lado" ? -a.fx * v : 0; q.body.velocity.y = a.v === "costas" ? -v : a.v === "frente" ? v : 0;
+        if (a.passo > 0) q.face = a.v === "lado" ? { x: -a.fx, y: 0 } : { x: 0, y: a.v === "costas" ? -1 : 1 }; else if (a.st === "fica" && a.chk !== a.k) { a.chk = a.k; const l = D.lugares[a.k]; q.face = l?.a ? { x: l.d ? 1 : -1, y: 0 } : { x: 0, y: 1 } } if (a.passo > 0) a.chk = null;
+        c.setVisible(on).setAlpha(a.al).setPosition(q.x, q.y).setDepth(a.dep = R.prof(a, prof)); if (a.lb) { a.lb.setPosition(a.lb.x = q.x, q.y - 13).setVisible(on && vejo && !a.pt); } const i = a.it || (a.it = it("hero-" + a.id)); if (i) { i.area = on && !a.pt ? out ? "out" : "in" : "x"; if (!out && !vejo) i.area = "x"; i.x = q.x; i.y = q.y; i.ay = q.y + 14; if (!i.__rt) { i.__rt = 1; const f = i.act; i.act = function () { a.esp = Math.max(a.esp, 3.4); return f.apply(this, arguments) } } } return }
+      const A = a.av || (a.av = (AV[a.id] || (() => ({ b() {} })))(a)), T = no && a.k !== "canteiro"; if (a.avOn !== T || (H.time.now > (a.avT || 0))) { a.avT = H.time.now + 500; if (a.avOn && !T && A.pos && a.st !== "casa") { const p = A.pos(); a.x0 = p } A.b(T, a); a.avOn = T }
+      R.desenha(a, !T && a.st !== "casa", prof);
+      const i = a.fl || (a.fl = (H.inters.push({ area: "x", id: "rt-" + a.id, x: 0, y: 0, r: 24, label: a.nome, desc: L3("Conversar", "Talk"), act: () => fala(a) }), H.inters[H.inters.length - 1])); i.area = a.nome && !T && a.st !== "casa" && !a.pt && vejo ? out ? "out" : "in" : "x"; i.x = a.x; i.y = a.y - FO; i.ay = a.y - FO + 14;
+      const q = A.r ? res(A.r) : null, ids = { rafael: ["smith"], brokk: ["brokk"], alline: ["alline"], farias: ["farias"], maria: ["maria"], scarps: ["scarps"], paje: ["res-paje"], durgan: ["res-carcereiro"], menino: ["res-menino"] }[a.id] || []; for (const n of ids) { const o = it(n); if (o) { o.__ar ??= o.area; o.area = T ? o.__ar : "x" } } if (q?.lb) { q.lb.setVisible(T && H.area === "out"); a.id === "menino" && q.lb.setX(q.s.x) } },
+    est(R) {
+      if (R.noite) { for (const c of H.alCats || []) c.tgt || (c.t = 1e3); if (H.dog?.state === "sit") H.dog.t = 1e3 }      // bichos quietos à noite
+      const ab = k => R.aberto(k), b = ab("barraca"); if (H.__rtBar === void 0) H.__rtBar = H.children.list.find(o => o.texture?.key === "hub-stall") || null; H.__rtBar?.active && H.textures.exists("rt-barraca") && H.__rtBar.setTexture(b ? "hub-stall" : "rt-barraca");
+      const c = H.__rtCald ??= H.children.list.find(o => o.texture?.key === "vh-herb-caul"), hb = ab("herborista") && R.por.sarah?.k === "caldeirao"; if (c) { hb ? c.anims.resume() : c.anims.pause(); c.setTint(hb ? 0xffffff : 0x8a8a9a) } const sl = H.__rtSarah ??= rotulo("SARAH"); sl?.setVisible(H.area === "out" && hb);
+      for (const g of H.__rtGlow ??= H.children.list.filter(o => o.texture?.key === "light" && M.herb && Math.hypot(o.x - M.herb.boiler[0], o.y - M.herb.boiler[1] + 20) < 3)) g.setVisible(hb);
+      const fj = ab("forja"); for (const g of H.__rtFj ??= H.children.list.filter(o => o.texture?.key === "light" && (Math.hypot(o.x - M.house.x - 112, o.y - M.house.y - 104) < 3 || Math.hypot(o.x - M.house.x - 56, o.y - M.house.y - 92) < 3))) g.setVisible(fj); for (const f of H.__rtFum ??= H.children.list.filter(o => o.texture?.key === "vh-smoke")) f.setVisible(fj);
+      for (const id of ["vendor", "herb", "cabin", "door"]) { const o = it(id), e = { vendor: "barraca", herb: "herborista", cabin: "taverna", door: "forja" }[id]; if (!o || o.__rt) continue; o.__rt = 1; const f = o.act, d = o.desc, at = () => id === "cabin" || id === "door" ? ab(e) : R.atende(e); o.act = function () { return at() ? f.apply(this, arguments) : fechado(e) }; Object.defineProperty(o, "desc", { get: () => at() ? d : ab(e) ? L3("Ninguém no balcão", "No one at the counter") : L3("Fechado", "Closed"), set() {}, configurable: !0 }) }
+      for (const id of ["rack", "anvil", "forge"]) { const o = it(id); if (!o || o.__rt) continue; o.__rt = 1; const f = o.act; id === "rack" && (o.act = function () { return R.atende("forja") ? f.apply(this, arguments) : fechado("forja") }) } },
+    noite(nt) {
+      for (const f of H.__rfFF || []) f.o.active && f.o.setVisible(nt || R.escuro > .2);
+      __rtSom(H, nt); if (!nt) { for (const c of H.alCats || []) c.t = Math.min(c.t, 2); H.dog && (H.dog.t = Math.min(H.dog.t, 2)) } },
+  };
+  for (const k of H.__rtDirs || []) { const T = H.textures.get(k); for (let i = 36; i < 70; i++) T.has(i) || T.add(i, 0, 0, 0, 128, 128) }      // o boneco passa pelo número do quadro de perfil antes de trocar de folha
+  const D = __RT_REG.refugio, R = H.__rt = __rtMotor(H, "refugio", ad);
+  const fechado = e => { if (H.__hubDlgO || H.panel) return; H.game.audioEngine?.sfx?.("sfx-door-locked"); H.__hubDlg([{ name: __rtNome(D.est[e].n), por: "rt-fechado", e: "talk", t: R.recado(e) }]) }; R.fechado = fechado;
+  const fala = a => { if (H.__hubDlgO || H.panel) return; a.fala = 1; a.v = Math.abs(H.playerX - a.x) > Math.abs(H.playerY + FO - a.y) ? "lado" : H.playerY + FO < a.y ? "costas" : "frente"; a.v === "lado" && (a.fx = H.playerX > a.x ? -1 : 1); const t = R.conversa(a), fim = () => { a.fala = 0; a.esp = .3 };
+    if (a.d.por) H.__hubDlg([{ name: a.nome, por: a.d.por, e: "talk", t }], fim); else { H.__say(a.x, a.y - FO - 22, t, 2800, "#fff3c4"); H.time.delayedCall(2800, fim) } };
+  for (const id in D.casas) { const p = R.casa[id]; if (p) H.inters.push({ area: "out", id: "rt-" + id, x: p.x, y: p.frente[1] - FO, ay: p.frente[1] - FO + 6, r: 20, label: __rtNome(p.o.n).toUpperCase(), desc: L3("Bater na porta", "Knock on the door"), act: () => { H.game.audioEngine?.sfx?.("sfx-door-locked"); H.__say(p.x, p.y - FO - 34, R.batida(id), 3200) } });
+    if (p?.o.tex) { const lb = H.add.text(p.x, p.y - p.img.height - 1, __rtNome(p.o.n).toUpperCase(), { ...Le, fontSize: "8px", color: "#e8c873", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5, 1).setScale(.7).setDepth(9100).setAlpha(.9); H.labels.push(lb) } }
+  __rfxRebuild(H); faz(); R.arruma(); R.faz = faz; H.time.delayedCall(700, () => { try { faz(); R.escuro = 0 } catch (e) {} });
+  const up = (t, ms) => { try { R.tick(ms) } catch (e) { H.__rtE || (H.__rtE = 1, console.warn("[rotina]", e)) } }; H.events.on("update", up);
+  const dica = () => { for (const a of R.at) a.hq && a.dep != null && a.hq.rig.container.setDepth(a.dep);      // o boneco do herói repõe a própria profundidade a cada quadro
+    if (H.area === "out" || H.prompt?.visible || !H.hint?.active) return; const tv = !!H.__tv; if (!R.aberto(tv ? "taverna" : "forja")) H.hint.setText(tv ? L3("A taverna fechou. Saia pela porta", "The tavern has closed. Leave through the door") : L3("A forja fechou. Saia pela porta", "The forge has closed. Leave through the door")) }; H.events.on("postupdate", dica);
+  H.events.once("shutdown", () => { H.events.off("update", up); H.events.off("postupdate", dica); __rtSom(H, !1); H.__rt = null; for (const h of H.heroes || []) try { h.rig.container.setVisible(!1) } catch (e) {} const ks = H.__rtDirs || []; H.__rtDirs = null; setTimeout(() => { for (const k of ks) try { H.textures.remove(k) } catch (e) {} }, 60); for (const k of ["__rtVend", "__rtBar", "__rtCald", "__rtGlow", "__rtFj", "__rtFum", "__rtSarah", "__portaNpc", "__rfRes", "__tvG", "__tbTudo"]) H[k] = void 0 });
+}
+/* noite: grilos baixinhos no lugar da agitação do dia */
+function __rtSom(S, on) { try { const E = S.game.audioEngine, c = E?.ctx; if (!c || !E.ambientBus) return; const V = window.__rtSomV || (window.__rtSomV = { g: null }); if (on && !V.g) { const g = V.g = c.createGain(); g.gain.value = 0; g.connect(E.ambientBus); (V.b ||= fetch("assets/audio/ambient/lugar/noite.mp3").then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a))).then(b => { if (V.g !== g) return; const s = V.s = c.createBufferSource(); s.buffer = b; s.loop = !0; s.connect(g); s.start() }).catch(() => {}); g.gain.setTargetAtTime(.5, c.currentTime, 2) } else if (!on && V.g) { const g = V.g, s = V.s; V.g = V.s = null; g.gain.setTargetAtTime(0, c.currentTime, .8); setTimeout(() => { try { s?.stop(); g.disconnect() } catch (e) {} }, 4e3) } } catch (e) {} }
+{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { const r = C0.apply(this, arguments); try { __rtRefugio(this) } catch (e) { console.warn("[rotina] refúgio", e) } return r } }
+/* a porta da forja também se abre andando: fechada, avisa uma vez e não deixa entrar */
+{ const E0 = Fl.prototype.__enter; Fl.prototype.__enter = function () { const R = this.__rt; if (R && !R.aberto("forja")) { if (this.__busy || this.__hubDlgO || this.time.now < (this.__rtAv || 0)) return; this.__rtAv = this.time.now + 6e3; this.playerY += 2; return R.fechado("forja") } return E0.apply(this, arguments) } }
+{ const T0 = Fl.prototype.__herbTick; Fl.prototype.__herbTick = function () { const R = this.__rt; if (R && !(R.aberto("herborista") && R.por.sarah?.avOn)) return; return T0.apply(this, arguments) } }
+/* fogueira: descansar faz o tempo passar. É a saída para quem chega com tudo fechado */
+{ const R0 = Fl.prototype.__rest; Fl.prototype.__rest = function () { const H = this; if (!H.__rt || H.panel || H.__busy) return R0.apply(this, arguments); const T = __RT_T, L3 = __cbL, vai = h => () => { H.__pzClose(); H.__busy = !0; const c = H.cameras.main; H.game.audioEngine?.sfx?.("sfx-potion-use"); c.fadeOut(700, 0, 0, 0); H.time.delayedCall(1300, () => { __REL.ate(H, h); H.__rt?.arruma(); H.__rcTick?.(); c.fadeIn(900, 0, 0, 0); H.__busy = !1 }) };
+  __rtPergunta(H, L3("FOGUEIRA", "CAMPFIRE"), L3(`São ${__REL.txt(__REL.h(H))}, ${__REL.periodo(__REL.h(H))}.`, `It is ${__REL.txt(__REL.h(H))}, ${__REL.periodo(__REL.h(H))}.`), [[L3("Descansar até de manhã", "Rest until morning"), vai(T.acorda)], [L3("Esperar o anoitecer", "Wait for nightfall"), vai(T.anoitece)], [L3("Só se aquecer", "Just warm up"), () => { H.__pzClose(); R0.call(H) }]]) } }
+/* pergunta curta no painel de pausa do Refúgio (mesma moldura, teclado, controle e toque) */
+function __rtPergunta(H, tit, sub, opts) { const d = _ / 2, hh = 74 + opts.length * 30, Y = st / 2 - hh / 2, o = H.add.container(H.__ox, H.__oy).setDepth(9800).setScrollFactor(0).setScale(H.__us), a = H.add.rectangle(d, st / 2, _, st, 328450, .6).setInteractive(), n = H.add.graphics(); Dt(n, d - 150, Y, 300, hh); o.add([a, n]); __winSkin(H, o, d - 150, Y, 300, hh, 1) && n.clear();
+  o.add(H.add.text(d, Y + 22, tit, la).setOrigin(.5)); o.add(H.add.text(d, Y + 42, sub, { ...Le, fontSize: "9px" }).setOrigin(.5)); const items = opts.map(([lb], k) => { const t = H.add.text(d, Y + 68 + k * 28, lb, { ...ti, fontSize: "12px" }).setOrigin(.5).setInteractive({ useHandCursor: !0 }); Gt(t, 40, 8); t.on("pointerover", () => { H.__pz && (H.__pz.sel = k, H.__pzDraw()) }); t.on("pointerdown", (p, x, y, e) => { e?.stopPropagation?.(); H.__pz && (H.__pz.sel = k, H.__pzConfirm()) }); o.add(t); return t });
+  H.__fixScroll?.(o); H.panel = o; H.panelRows = null; H.__pz = { sel: 0, opts, items }; H.__padPv = { a: !0, x: !0, s: !0, u: !0, d: !0 }; H.__pzDraw(); H.game.audioEngine?.sfx?.("sfx-ui-open") }
+/* balão de fala perto da borda: entra inteiro na tela */
+{ const S0 = Fl.prototype.__say; Fl.prototype.__say = function () { const o = S0.apply(this, arguments); try { const v = this.cameras.main.worldView, m = o.displayWidth / 2 + 4; if (v.width > m * 2) o.x = Math.max(v.x + m, Math.min(v.right - m, o.x)) } catch (e) {} return o } }
+/*__RTREFUGIO__*/
+/*__RTFAZENDA__*/
+/* ══ Rotina dos moradores: Fazenda do Ziel (p216.447) ═══════════════════════════════════════════════════════════════
+   Ziel e Dona Yonne saem de casa pela porta, cuidam dos bichos e da horta, almoçam, voltam e dormem. À noite a fazenda fecha, os bichos dormem, a luz
+   do quarto apaga e só a da cozinha fica. Motor: rotina.js; horários e lugares: rotina-dados.js. */
+function __rtFazenda(S, Z, G) {
+  const L3 = __cbL, SO = __FZ.solid, [RX, RY, RW, RH] = __FZ.rect, T = 32, D = __RT_REG.fazenda; let nav = null;
+  const livre = (x, y) => { for (const [a, b, w, h] of SO) if (Math.abs(x - a) < w / 2 + 11 && Math.abs(y - b) < h / 2 + 7) return !1; for (const [a, b, w, h] of __FZ.walls) if (x > a * T - 8 && x < (a + w) * T + 8 && y > b * T - 4 && y < (b + h) * T + 8) return !1; return !0 };
+  nav = __rtNav((RX + 1) * T, (RY + 1) * T, (RW - 2) * T, (RH - 2) * T, 16, livre);
+  const dentro = () => S.roomManager?.activeRoom?.id === "fazenda" || S.player?.x > (RX - 2) * T, MV = (z, x, y) => { z.setPosition(x, y); z.body?.reset ? z.body.reset(x, y) : z.body?.updateFromGameObject?.() };
+  const ad = { recuo: 14, corpo: 15, brilho: .3, prof: y => y, nav: () => nav, fora: () => !0, ocupado: () => S.uiOpen, heroi: () => [S.player.x, S.player.y + 14, "fora"],
+    somPorta: (a, p) => { const d = Math.hypot(S.player.x - p.x, S.player.y - p.y); d < 420 && S.game.audioEngine?.sfx?.("sfx-door-open") },
+    mostra(a, R) { const N = Z.np[a.id]; if (!N) return; const l = D.lugares[a.k], pose = a.st === "fica" && !l?.v; if (a.on !== pose) { a.on = pose; N.spr.setVisible(pose); N.sh.setVisible(pose); if (pose) { N.x = a.x; N.y = a.y; N.spr.setPosition(a.x, a.y).setDepth(a.y); N.sh.setPosition(a.x, a.y).setDepth(a.y - 1) } N.rua = pose ? null : () => fala(a) }
+      R.desenha(a, !pose && a.st !== "casa", a.y); const em = a.st !== "casa" && !a.pt; N.x = a.x; N.y = a.y; N.sp.setPosition(em ? a.x : -9999, em ? a.y + 10 : -9999); const k = a.st === "fica" ? a.k : "-"; if (a.solo !== k) { a.solo = k; k === "-" || a.k === "casa" ? MV(N.sol, -9999, -9999) : MV(N.sol, a.x, a.y - 4) } },
+    est(R) { const ab = R.aberto("fazenda"); for (const i of Z.icones || []) i.setAlpha(ab ? 1 : .25) },
+    noite(nt, R) { Z.sono(nt, R.ja); const canta = !nt && R.ja === !1; R.ja = !1; __rtSom(S, nt && dentro()); if (canta) try { __nvAmbC(S, "fz-galo.mp3", .3) } catch (e) {} } };
+  const R = __rtMotor(S, "fazenda", ad); R.ja = !0;
+  const fala = a => { if (S.uiOpen) return; const P = S.player; a.fala = 1; a.v = Math.abs(P.x - a.x) > Math.abs(P.y - a.y) ? "lado" : P.y < a.y - 20 ? "costas" : "frente"; a.v === "lado" && (a.fx = P.x > a.x ? -1 : 1); __dlg(S, [{ who: a.id, expr: "talk", name: a.nome, text: R.conversa(a) }], () => { a.fala = 0; a.esp = .4 }) };
+  R.fechado = e => { if (S.uiOpen) return; S.game.audioEngine?.sfx?.("sfx-door-locked"); __dlg(S, [{ who: "rt-fechado", expr: "talk", name: __rtNome(D.est[e].n), text: R.recado(e) }]) };
+  const p = R.casa.c_fazenda; if (p) G.spot(p.x, p.frente[1], () => L3("Bater na porta", "Knock on the door"), () => { S.game.audioEngine?.sfx?.("sfx-door-locked"); __dlg(S, [{ who: "rt-fechado", expr: "talk", name: __rtNome(p.o.n).toUpperCase(), text: R.batida("c_fazenda") }]) });
+  /* fora da fazenda nada roda; ao voltar, cada um está onde a hora manda */
+  const T0 = R.tick; let ult = 0; R.tick = ms => { const n = S.time.now; if (n - ult > 2500) { R.ja = !0; R.t0 = null } ult = n; T0(ms) };
+  const som = S.time.addEvent({ delay: 1200, loop: !0, callback: () => __rtSom(S, !!R.noite && dentro()) }); S.events.once("shutdown", () => { som.remove(); __rtSom(S, !1) }); window.__rtFz = R; return R }
+/*__RTFAZENDA__*/
+/*__RTRELOGIO__*/
+/* ══ Relógio na tela (p216.447): sol ou lua e a hora, discreto ═══ no cartão do herói (fases ao ar livre) e no quadro de ouro do Refúgio. ══ */
+function __rtRelogio(U, pai) {
+  const C = U.add.container(0, 0), g = U.add.graphics(), t = U.add.text(8, 0, "", { ...Le, fontSize: "9px", color: "#e9d9a8", stroke: "#120c08", strokeThickness: 2 }).setOrigin(0, .5); C.add([g, t]); pai ? pai.add(C) : C.setDepth(652);
+  const sol = ["..x.x..", ".......", "x.ooo.x", "..ooo..", "x.ooo.x", ".......", "..x.x.."], lua = ["..ooo..", ".ooo...", "ooo....", "ooo....", "ooo....", ".ooo..o", "..oooo."]; let k = null;
+  return { C, poe(h) { const n = h >= 18.5 || h < 5.5, d = h >= 5.5 && h < 7 || h >= 17 && h < 18.5; const q = n ? "n" : d ? "d" : "s"; if (k !== q) { k = q; g.clear(); (n ? lua : sol).forEach((l, y) => [...l].forEach((c, x) => c !== "." && g.fillStyle(n ? 0xc8d8ff : c === "o" ? d ? 0xff9a48 : 0xffd24a : d ? 0xd87838 : 0xe8a838, 1).fillRect(x - 3.5, y - 3.5, 1, 1))); t.setColor(n ? "#c8d8ff" : "#f0dca8") } const s = __REL.txt(Math.floor(h * 6) / 6); t.text !== s && t.setText(s); return this }, larg: () => 8 + t.width } }
+{ const fora = S => S?.sys?.isActive?.() && __cbCamp(S) && (__CB_OUT.includes(S.levelId) || __cbIn(S));
+  const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments), S = this; try { let R = null, ac = 1e3; const f = (t, ms) => { if ((ac += ms) < 250) return; ac = 0; const U = S.scene.get("UI"); if (!U?.sys?.isActive?.()) return; try { const on = fora(S) && S.state === "playing"; if (!on) { R?.C.active && R.C.setVisible(!1); return } if (!R?.C.active || R.U !== U) { R = __rtRelogio(U); R.U = U } R.poe(__REL.h(S)); const mob = !!U.__hbMob; R.C.setVisible(!!U.__hbBottom).setPosition(mob ? 12 : Math.round(208 - R.larg()), mob ? (U.__hbBottom || 50) + 7 : 44) } catch (e) { S.__rlE || (S.__rlE = 1, console.warn("[relógio]", e)) } };
+    S.events.on("update", f); S.events.once("shutdown", () => { S.events.off("update", f); try { R?.C.destroy() } catch (e) {} }) } catch (e) {} return r } }
+{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { const r = C0.apply(this, arguments), H = this; try { const R = __rtRelogio(H, H.hud); R.C.setPosition(206, 36); let ac = 1e3; const f = (t, ms) => { if ((ac += ms) < 250) return; ac = 0; R.C.active && (R.poe(__REL.h(H)), R.C.setX(Math.round(250 - R.larg()))) }; H.events.on("update", f); H.events.once("shutdown", () => H.events.off("update", f)) } catch (e) { console.warn("[relógio]", e) } return r } }
+/*__RTRELOGIO__*/
 /*__PONTOMISSAO__*/
 /* ══ PONTO DE SALVAMENTO DAS MISSÕES SECUNDÁRIAS e volta ao Coração da Floresta (p216.429) ══
    1) Kagoshima, Floresta Oculta, Mansão, Industrial City, A Maré, Floresta da Cripta e casa da bruxa gravam onde o herói está

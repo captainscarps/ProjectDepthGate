@@ -82,6 +82,7 @@ function __hbMake(H) {
     const R = S.refHud;
     if (!show) { vis(!1); S.__hbBottom = 0; return r }
     const mob = this.mode === "mob", Rs = g.resource, hasR = !!Rs?.def;
+    S.__hbMob = mob;
     if (mob) { this.__uc?.setVisible(!1); for (const o of [this.mhp, this.mname, this.mlvlT, this.muf, this.hpF, this.rsF, this.mlvl]) o?.setVisible(!1); B.place(6, 4, !0, !hasR) }
     else B.place(8, 66, !1, !hasR);
     /* PC: globos e barra de XP de baixo saem (as barras mostram o mesmo) */

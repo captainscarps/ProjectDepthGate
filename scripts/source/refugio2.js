@@ -265,12 +265,12 @@ function __rfResidents(H) {
     const s = H.add.sprite(x, y, tex, 0).setOrigin(.5, 1).setScale(sc).setDepth(y);
     A.exists(anim) && s.play(anim);
     o.flip && s.setFlipX(!0);
-    __rfShadow(H, x, y, 18, 5, .28).setDepth(y - 1);
+    const sb = __rfShadow(H, x, y, 18, 5, .28).setDepth(y - 1);
     __rfCollSet(H, x - 6, y - 6, x + 6, y, "1");
     let k = 0;
     H.inters.push({ area: "out", id: "res-" + tex, x, y: y + 2, ay: y + 12, r: 30, label: o.name, desc: "", act: () => { const l = lines[k++ % lines.length]; H.__say?.(x, y - (o.h ?? 46), l, 3000, "#fff3c4") } });
     const lb = H.add.text(x, y - (o.h ?? 46) + 8, o.name, { ...Le, fontSize: "8px", color: "#cfe0a0", stroke: "#120c08", strokeThickness: 3 }).setOrigin(.5, 1).setScale(.6).setDepth(9100).setAlpha(.85);
-    H.labels.push(lb);
+    H.labels.push(lb); (H.__rfRes ??= {})[tex] = { s, sh: sb, lb };
     return s;
   };
   const C = H.M.spots.campfire;
@@ -284,7 +284,7 @@ function __rfResidents(H) {
     if (kid) {                                                // corre de um lado para o outro na frente do cercado
       __rfCollSet(H, 238, 556, 250, 562, "0");
       let dir = 1;
-      H.time.addEvent({ delay: 3800, loop: !0, callback: () => { if (!kid.active) return; dir = -dir; kid.setFlipX(dir < 0); A.exists("menino-run") && kid.play("menino-run"); H.tweens.add({ targets: kid, x: kid.x + dir * 46, duration: 1300, onComplete: () => A.exists("menino-idle") && kid.play("menino-idle") }) } });
+      H.time.addEvent({ delay: 3800, loop: !0, callback: () => { if (!kid.active || kid.__fora) return; dir = -dir; kid.setFlipX(dir < 0); A.exists("menino-run") && kid.play("menino-run"); H.tweens.add({ targets: kid, x: kid.x + dir * 46, duration: 1300, onComplete: () => A.exists("menino-idle") && kid.play("menino-idle") }) } });
     }
   }
   if (q("cc") === 2) add("carcereiro", "carcereiro-idle", 584, 336, .5, [

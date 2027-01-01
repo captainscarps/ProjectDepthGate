@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.447",
+   "data": "31/12/2026",
+   "titulo": "O dia passa, e cada um tem a sua vida",
+   "linhas": [
+    "O mundo ganhou relógio: amanhece, anoitece e a luz muda aos poucos. A hora aparece no cartão do herói e no Refúgio. Um minuto de jogo dura um segundo, e a noite passa mais rápido.",
+    "No Refúgio e na Fazenda, todos têm casa, trabalho e horário. Eles saem pela porta de manhã, andam até o posto, almoçam e voltam para dormir.",
+    "Casas novas à beira da praia do Refúgio: a do Rafael, a da Alline, a do Vendedor e uma estalagem para os heróis. Bata na porta para saber quem está.",
+    "A Forja, o Vendedor, a Sarah e a Fazenda atendem das 7h às 18h; a Taverna, das 10h às 22h. Fora do horário, a porta diz quando abre.",
+    "Chegou com tudo fechado? Sente na fogueira do Refúgio e descanse até de manhã. Quem espera por você numa missão não vai embora.",
+    "À noite as janelas se acendem, os bichos da fazenda dormem e os grilos cantam."
+   ]
+  },
+  {
    "v": "p216.446",
    "data": "31/12/2026",
    "titulo": "A forja agora é com as suas mãos",

@@ -65,10 +65,10 @@ function __scarpsDock(H) {
     if (!H.sys.displayList || !H.textures.exists("nv-scarps")) return;
     const s = H.add.image(X, Y, "nv-scarps").setOrigin(.5, .95).setScale(.35).setDepth(Y - FO);
     H.tweens.add({ targets: s, scaleY: s.scaleY * 1.015, duration: 900, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
-    H.add.ellipse(X, Y - 2, 20, 5, 0, .3).setDepth(Y - FO - 1);
+    const som = H.add.ellipse(X, Y - 2, 20, 5, 0, .3).setDepth(Y - FO - 1); H.__tbTudo = [s, som];
     const mk = H.add.text(X, Y - 46, "!", { fontFamily: "Georgia, serif", fontStyle: "bold", fontSize: "16px", color: "#ffd24a", stroke: "#1a120c", strokeThickness: 4 }).setOrigin(.5).setDepth(9101);
     H.tweens.add({ targets: mk, y: mk.y - 4, duration: 500, yoyo: !0, repeat: -1, ease: "Sine.easeInOut" });
-    const upd = () => { const st = __tbSt(H); mk.setVisible(H.area === "out" && st <= 2); s.setFlipX(H.playerX < s.x) };
+    const upd = () => { const st = __tbSt(H); mk.setVisible(H.area === "out" && st <= 2 && s.visible); s.setFlipX(H.playerX < s.x) };
     H.events.on("update", upd); H.events.once("shutdown", () => H.events.off("update", upd));
     H.__tbSpr = s;
     H.inters.push({ area: "out", id: "scarps", x: X, y: Y - 4, r: 28, label: __L3("CAPITÃO SCARPS", "CAPTAIN SCARPS", "CAPITÁN SCARPS"), desc: __L3("Conversar", "Talk", "Hablar"), act: () => {
