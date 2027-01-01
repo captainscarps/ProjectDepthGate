@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.453 · cache ded-web-v6.85.0-colisao)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.454 · cache ded-web-v6.86.0-deserto)
+
+P216.454 — Deserto de cara nova e colisões revistas em todos os cenários
+
+- `scripts/redeserto.py`: chão, encostas, lago, calçada e peças `ds-*` do Deserto Esquecido com a arte de Irkal (mesma grade de paredes, mesma tela e pé das peças).
+- `scripts/build_corpos.py` + `scripts/source/corpos-dados.js` + `corpos.js`: corpos que faltavam em 16 cenários, medidos no jogo; só entram se não tirarem nenhum trecho, objeto ou personagem do alcance do herói.
+- `corpos.js` também tira do Deserto os objetos sobrepostos, junto com o corpo deles.
 
 P216.453 — Objetos com corpo e salas mais livres
 

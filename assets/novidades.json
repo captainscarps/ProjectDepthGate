@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.454",
+   "data": "01/01/2027",
+   "titulo": "Deserto de cara nova e colisões revistas em todos os cenários",
+   "linhas": [
+    "Deserto Esquecido: dunas, terra rachada, encostas de arenito, calçada antiga, oásis com grama e lago novos, casas e rochas redesenhadas.",
+    "No deserto não há mais objetos encavalados: as clareiras ficaram livres para lutar.",
+    "Troncos, postes, cercas, vasos, túmulos e estátuas que dava para atravessar agora são sólidos em todas as regiões.",
+    "Os caminhos, enigmas, baús e passagens continuam nos mesmos lugares."
+   ]
+  },
+  {
    "v": "p216.453",
    "data": "01/01/2027",
    "titulo": "Objetos com corpo e salas mais livres",
