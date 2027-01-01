@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.454 · cache ded-web-v6.86.0-deserto)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.455 · cache ded-web-v6.87.0-terror)
+
+P216.455 — Terror no Cemitério e na Floresta Morta
+
+- `scripts/gerar_terror.py` (arte, PixelLab) e `scripts/gerar_sons_terror.py` (sons e vozes em inglês): peças e sons que não existiam.
+- `scripts/build_terror.py`: monta o mapa novo do Cemitério (128 x 92, 11 áreas) e o da Floresta Morta (mesmas paredes), com peça, corpo e pontos de susto; nada encobre enigma (`scripts/terror-enigmas.json`).
+- `scripts/source/terror.js`: planta da fase `cripta`, peças, luz e o diretor de sustos. Configuração `scares` (off, moderate, heavy).
+- `morta-cena.js`: as zonas antigas ficam só até os enigmas se acomodarem. A pintura antiga (`assets/pixel-art/morta`) saiu do jogo.
 
 P216.454 — Deserto de cara nova e colisões revistas em todos os cenários
 

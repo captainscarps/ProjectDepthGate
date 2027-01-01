@@ -1,3 +1,5 @@
+/* p216.455: o chão agora é o de terror.js (fm-i-j). As zonas __MC_SOL da pintura antiga ficam só 0,2 s: os enigmas se acomodam por elas e
+   continuam exatamente onde estavam; depois terror.js põe as peças novas, com os corpos delas. */
 /* ══ p216.256: Floresta Morta pintada como cena (estilo "noite assombrada") ═════════════════════════════════════════════
    O mapa inteiro da campanha (com as salas novas de morta-salas.js) foi repintado no PixelLab em blocos de 512 px
    (scripts/gerar_morta_cena.py → scripts/montar_morta_cena.py → assets/pixel-art/morta/mc-<i>-<j>.png, 3×2 peças de
@@ -8,16 +10,10 @@
      antes dos enigmas se acomodarem (eles não caem em cima delas);
    • as paredes de mata continuam sendo as da fase (a pintura segue o desenho delas).
    Só na campanha (o infinito tem outra Floresta Morta). */
-{const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const r = P0.apply(this, arguments);
-  try { const D = this.scene.settings.data || {}, lv = D.levelId ?? D.restore?.campaign?.levelId;
-    if (lv === "morta" && !D.endless) { const L = this.load, op = L.path; L.setPath("");
-      for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) this.textures.exists(`mc-${i}-${j}`) || L.image(`mc-${i}-${j}`, `assets/pixel-art/morta/mc-${i}-${j}.png`);
-      L.setPath(op) } } catch (e) {}
-  return r } }
 const __MC_ESC = /^(nm-(tree|road|stat|bone|grass|fence|lantern|stump|rock|skull|grave|cross|bush)|mtb-)/;
 function __mcBuild(S) {
-  if (!S.textures.exists("mc-0-0")) return;
-  for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) S.add.image(i * 768, j * 960, `mc-${i}-${j}`).setOrigin(0).setDepth(-1.5);
+  if (!S.textures.exists("fm-0-0")) return;
+  __trChao(S, "morta", -1.5);
   const esc = (first) => { for (const o of [...S.children.list]) { const k = o.texture?.key || "";
       if (o.visible && __MC_ESC.test(k)) { o.setVisible(!1); o.body && (o.body.enable = !1) }
       // manchas e meias-luas soltas do ambiente no chão (sombras antigas) não combinam com a pintura

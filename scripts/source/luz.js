@@ -130,7 +130,7 @@ function __lzSetup(S) {
       if (o.type === "ParticleEmitter") { if (add && o.alive?.length) out.push({ o, r: 36, emit: 1 }); continue }
       const sz = Math.max(o.displayWidth || 0, o.displayHeight || 0);
       if (add) out.push({ o, r: Math.min(80, Math.max(24, sz * .5)) * (.6 + .4 * Math.min(1, o.alpha * 2)) });
-      else if (__LZ_HOT.test(k)) out.push({ o, r: /crystal|cristal|portal|rune|runa/i.test(k) ? Math.min(90, Math.max(40, sz * 1.1)) : Math.min(85, Math.max(50, sz * 2)), hot: 1 });
+      else if (__LZ_HOT.test(k)) out.push({ o, r: C.sempre && /brazier/.test(k) ? 30 : /crystal|cristal|portal|rune|runa/i.test(k) ? Math.min(90, Math.max(40, sz * 1.1)) : Math.min(85, Math.max(50, sz * 2)), hot: 1 });
     }
     // fontes coladas (chama + luz + tocha no mesmo lugar) viram uma só, a maior
     out.sort((a, b) => b.r - a.r);

@@ -8,7 +8,7 @@ from PIL import Image
 A, O = "scripts/art-src/minimapas/", "assets/pixel-art/minimapas/"; os.makedirs(O, exist_ok=True)
 L, PAL = {}, {}
 # regiões com partes separadas (interiores e anexos longe do mapa principal): cada parte [x, y, larg, alt] vira a vista quando o herói está nela
-VISTAS = {"forest": [[0, 0, 94, 72], [94, 0, 44, 28], [98, 42, 40, 30], [146, 0, 78, 50]], "navio": [[10, 14, 140, 54], [24, 76, 104, 38]], "cripta": [[0, 0, 84, 36], [0, 32, 22, 14]], "mansao": [[0, 0, 134, 82], [0, 80, 110, 34], [108, 78, 44, 36]]}
+VISTAS = {"forest": [[0, 0, 94, 72], [94, 0, 44, 28], [98, 42, 40, 30], [146, 0, 78, 50]], "navio": [[10, 14, 140, 54], [24, 76, 104, 38]], "cripta": [[0, 0, 128, 78], [0, 77, 18, 14]], "mansao": [[0, 0, 134, 82], [0, 80, 110, 34], [108, 78, 44, 36]]}
 for f in sorted(glob.glob(A + "*.json")):
     k = os.path.basename(f)[:-5]; J = json.load(open(f)); W, H = J["cols"], J["rows"]; g = np.array([[int(c) for c in r] for r in J["g"]], np.uint8); I = np.array(Image.open(A + k + ".webp").convert("RGB")); ag = np.zeros((H, W), bool)
     for p in J["agua"]: x, y = map(int, p.split(",")); 0 <= x < W and 0 <= y < H and ag.__setitem__((y, x), True)

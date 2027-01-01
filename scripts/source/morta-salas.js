@@ -1,6 +1,6 @@
 /* ══ p216.256: Floresta Morta maior — três salas novas ao sul ═════════════════════════════════════════════════════════
    O mapa cresce de 42 para 60 linhas. Uma terceira fileira de clareiras liga-se às de cima e entre si:
-     Portão do Cemitério ─ Pântano dos Enforcados ─ Ossuário Profundo ─ Altar dos Corvos ─ Trilha dos Ossos
+     Portão do Cemitério ─ Pântano das Gaiolas ─ Ossuário Profundo ─ Altar dos Corvos ─ Trilha dos Ossos
                                                          │
                                                   Capela em Ruínas
    Ossuário e Altar têm elite e baú. O chefe continua no Trono da Rainha Necromante. Só a campanha (o modo infinito
@@ -10,7 +10,7 @@ try {
   if (L && !L.rooms.some(r => r.id === "morta-02")) {
     L.world.rows = Math.max(L.world.rows, 60);
     const D = (tex, col, row, solid) => ({ type: "sprite", tex, col, row, solid: !!solid });
-    L.rooms.push({ id: "morta-02", name: "Pântano dos Enforcados", rect: { x: 6, y: 45, w: 16, h: 11 }, ambient: .5, walls: [],
+    L.rooms.push({ id: "morta-02", name: "Pântano das Gaiolas", rect: { x: 6, y: 45, w: 16, h: 11 }, ambient: .5, walls: [],
       enemies: [{ type: "GHOST", col: 10, row: 48 }, { type: "GHOST", col: 18, row: 50 }, { type: "NECRO_SERVANT", col: 14, row: 52 },
         { type: "SKELETON_ARCHER", col: 19, row: 47 }, { type: "SKELETON", col: 9, row: 53 }],
       decor: [{ type: "torch", col: 9, row: 44 }, { type: "torch", col: 18, row: 44 }, D("nm-bone1", 12, 50), D("nm-bone4", 16, 53), D("nm-grass1", 8, 49)] });

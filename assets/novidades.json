@@ -2,6 +2,19 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.455",
+   "data": "01/01/2027",
+   "titulo": "Terror no Cemitério e na Floresta Morta",
+   "linhas": [
+    "O Cemitério (Floresta da Cripta) ficou cerca de três vezes maior, com cinco áreas novas: Alameda dos Anjos, Capela Profanada, Vala Comum, Bosque das Gaiolas e Jardim dos Mausoléus.",
+    "A Floresta Morta foi redesenhada com a mesma arte. Salas, enigmas e baús continuam nos mesmos lugares.",
+    "Agora a noite é escura de verdade: a luz vem do seu lampião, das velas e dos postes.",
+    "Você não está sozinho lá dentro. Cuidado com as estátuas quando não estiver olhando para elas.",
+    "Os esqueletos do Cemitério saem da terra quando você chega.",
+    "Nova opção em Configurações, Geral: Sustos (desligado, moderado ou intenso)."
+   ]
+  },
+  {
    "v": "p216.454",
    "data": "01/01/2027",
    "titulo": "Deserto de cara nova e colisões revistas em todos os cenários",
