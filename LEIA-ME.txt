@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.451 · cache ded-web-v6.83.0-glacial)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.452 · cache ded-web-v6.84.0-arvores)
+
+P216.452 — Florestas com árvores novas
+
+- `scripts/refloresta.py`: Floresta de Eldervale (com lago e fazenda) e Profundezas Amazônicas replantadas com a arte de Dunmere, Mata e Kagoshima, tanto as árvores com profundidade quanto as pintadas no chão. Lê os mapas originais do commit 819e6856.
+- `scripts/neve.py` + `scripts/build_glacial_snow.py`: floresta da Cidadela Glacial com árvores nevadas; não depende mais do pacote antigo.
+- `level-puzzles.js` guarda o tamanho antigo das árvores (`__PZVIS`): enigmas, colisões e paredes conferidos idênticos.
 
 P216.451 — Cidadela Glacial de cara nova
 

@@ -6,7 +6,9 @@ na Trilha Nevada (linhas 49-79), atravessa a Clareira dos Pinheiros, o Lago Cong
 até o Portão Congelado.
 
 Pacote: craftpix "2D RPG Winter Tileset" (pasta com PNG/).
-Uso: python3 scripts/build_glacial_snow.py <pasta-do-pacote>
+Uso: python3 scripts/build_glacial_snow.py
+Desde a p216.452 o pacote não é mais necessário: as árvores são as de Dunmere e Port-Séverin com neve por cima (scripts/neve.py) e
+os demais objetos saem do atlas já publicado. O sorteio é o mesmo, então salas, paredes e enigmas ficam no mesmo lugar.
 
 Gera:
   assets/pixel-art/glacial-snow/gsb-X-Y.png    chão de neve assado (bordas orgânicas, trilha pisada, lago congelado)
@@ -26,9 +28,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PK = os.path.join(sys.argv[1], "PNG")
-assert os.path.isdir(PK), "informe a pasta do pacote Winter (com PNG/)"
 OUT = os.path.join(ROOT, "assets", "pixel-art", "glacial-snow")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import neve
+PECAS = neve.pecas()                        # nome do pacote → imagem pronta (no tamanho do jogo)
 os.makedirs(OUT, exist_ok=True)
 random.seed(33)
 rng = np.random.default_rng(33)
@@ -38,9 +41,7 @@ SC = .42                     # escala da arte do pacote (desenho grande → tama
 
 
 def png(name, scale=SC):
-    im = Image.open(os.path.join(PK, name + ".png")).convert("RGBA")
-    im = im.crop(im.getbbox())
-    return im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    return PECAS[name].copy()
 
 
 # ───────────────────────── layout ─────────────────────────
@@ -231,7 +232,7 @@ def smooth(a, lo, hi):
 
 
 # textura de neve do pacote em duas escalas e deslocamentos (quebra a repetição)
-bgt = Image.open(os.path.join(PK, "bg.png")).convert("RGB")
+bgt = neve.textura()
 
 
 def tiled(t, scale, ox, oy):

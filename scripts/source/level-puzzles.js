@@ -37,6 +37,7 @@ try{Object.assign(_s,{"item.sun_eye":"Eye of the Sun","item.ancients_lantern":"L
 Object.assign(Io,{"item.sun_eye":"Ojo del Sol","item.ancients_lantern":"Linterna de los Antiguos","item.lock_sigil":"Sello de las Cerraduras","item.warden_scale":"Escama del Carcelero","item.anhanga_seed":"Semilla del Anhangá","item.tide_pearl":"Perla de la Marea","item.dead_bell":"Campana de los Muertos","item.ember_core":"Núcleo de Brasa"})}catch(e){}
 
 /* variações por fase: cada fase resolve de um jeito diferente */
+const __PZVIS={"am-tree0":[70,120],"am-tree1":[75,95],"am-tree2":[53,80],"am-tree3":[53,70],"am-tree4":[47,62],"am-tree5":[75,80],"am-tree6":[70,120],"am-tree7":[75,95],"nb-pine1":[60,84],"nb-pine1-m":[60,84],"nb-pine2":[54,76],"nb-pine2-m":[54,76],"nb-pine3":[52,70],"nb-pine3-m":[52,70],"nb-pine4":[46,65],"nb-pine4-m":[46,65]};/* tamanho das árvores antigas: os enigmas continuam nos mesmos lugares */
 const __PZV={
  temple:{levers:{n:4,hint:"pos"},braziers:{mode:"all",n:4},mirror:{turns:2,decoys:1},blocks:{blocks:2,pillars:1},runes:{len:[3,4,5]}},
  catacombs:{levers:{n:5,hint:"glyph"},braziers:{mode:"some",n:6,lit:3},mirror:{turns:3,decoys:2},blocks:{blocks:1,pillars:2},runes:{len:[4,5],rev:1}},
@@ -69,7 +70,7 @@ const lit=(x,y,col,rad,i)=>{try{return S.lighting?.addLight?.({x,y,radius:rad,in
 const SOLC=new Set,VIS=new Set,BAN=new Set;
 for(const o of solids?.getChildren?.()||[]){const b=o.body;if(!b)continue;for(let c=Math.floor(b.x/T);c<=Math.floor((b.x+b.width-1)/T);c++)for(let r=Math.floor(b.y/T);r<=Math.floor((b.y+b.height-1)/T);r++)SOLC.add(K(c,r))}
 const foes=new Set(S.enemies?.getChildren?.()||[]);
-for(let o of S.children.list){const v0=S.__vis0?.get(o);/* fase com arte nova: vale o lugar que o objeto ocupava antes */if(v0===null)continue;v0&&(o=v0);if(!o.visible||!o.texture||o===S.player||foes.has(o)||o.blendMode===ADD||o.depth<1.5)continue;const k=o.texture.key;if(k==="light"||k==="__DEFAULT"||k==="__MISSING")continue;const w=o.displayWidth,h=o.displayHeight;if(!w||!h||w>T*9||h>T*9)continue;
+for(let o of S.children.list){const v0=S.__vis0?.get(o);/* fase com arte nova: vale o lugar que o objeto ocupava antes */if(v0===null)continue;v0&&(o=v0);if(!o.visible||!o.texture||o===S.player||foes.has(o)||o.blendMode===ADD||o.depth<1.5)continue;const k=o.texture.key;if(k==="light"||k==="__DEFAULT"||k==="__MISSING")continue;const z9=__PZVIS[k],w=o.displayWidth*(z9?z9[0]/o.width:1),h=o.displayHeight*(z9?z9[1]/o.height:1);if(!w||!h||w>T*9||h>T*9)continue;
 const x0=o.x-w*o.originX,y0=o.y-h*o.originY,x1=x0+w,y1=y0+h;for(let c=Math.floor(x0/T)-1;c<=Math.floor(x1/T)+1;c++)for(let r=Math.floor(y0/T)-1;r<=Math.floor((y1+20)/T)+1;r++){const cx0=c*T+3,cx1=c*T+T-3,cy0=r*T-18,cy1=r*T+T-4;if(x1>cx0&&x0<cx1&&y1>cy0&&y0<cy1)VIS.add(K(c,r))}}
 for(const o of D.objects||[]){if(!o?.hazard)continue;const w=o.displayWidth||T,h=o.displayHeight||T;for(let c=Math.floor((o.x-w/2)/T)-1;c<=Math.floor((o.x+w/2)/T)+1;c++)for(let r=Math.floor((o.y-h/2)/T)-1;r<=Math.floor((o.y+h/2)/T)+1;r++)BAN.add(K(c,r))}
 for(const k of D.__water||[])BAN.add(k);
