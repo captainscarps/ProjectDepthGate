@@ -31,7 +31,7 @@ const __RT_REG = {
       almoco: { p: [486, 496], v: "frente" }, fogueira: { p: [482, 480] }, durgan: { p: [584, 336] }, cercado: { p: [244, 562] }, brincar: { p: [520, 372] },
       balcao: { a: "taverna", p: [1392, 446], via: [[1334, 432], [1302, 432]], v: "frente" }, salao: { a: "taverna", p: [1392, 463] },
       m1: { a: "taverna", p: [1520, 472], v: "lado" }, m2: { a: "taverna", p: [1272, 528], v: "lado", d: 1 }, m3: { a: "taverna", p: [1518, 530], v: "lado" }, m4: { a: "taverna", p: [1428, 463], v: "lado" }, m5: { a: "taverna", p: [1360, 514], v: "lado", d: 1 }, m6: { a: "taverna", p: [1362, 463], v: "lado", d: 1 }, m7: { a: "taverna", p: [1282, 556], v: "lado", d: 1 },
-      h_war: { p: [464, 386] }, h_ber: { p: [588, 486] }, h_arc: { p: [344, 606] }, h_rog: { p: [300, 494] }, h_mag: { p: [694, 346] }, h_dru: { p: [738, 318] }, h_sha: { p: [262, 376] }, h_nec: { p: [452, 644] }, h_hun: { p: [792, 622] },
+      h_war: { p: [464, 386] }, h_ber: { p: [588, 486] }, h_arc: { p: [344, 606] }, h_rog: { p: [300, 494] }, h_mag: { p: [694, 346] }, h_dru: { p: [738, 318] }, h_sha: { p: [262, 376] }, h_nec: { p: [452, 644] }, sv_par: { p: [552, 352] }, h_hun: { p: [792, 622] },
       t_ber: { a: "taverna", p: [1312, 492], d: 1 }, t_rog: { a: "taverna", p: [1484, 496] }, t_hun: { a: "taverna", p: [1440, 514] }, t_dru: { a: "taverna", p: [1336, 466], d: 1 }, t_sha: { a: "taverna", p: [1254, 480], d: 1 }, t_nec: { a: "taverna", p: [1536, 516] },
       f1: { p: [552, 486] }, f2: { p: [470, 444] }, f3: { p: [556, 452] },
     },
@@ -59,9 +59,9 @@ const __RT_REG = {
       { id: "lavrador", g: "lavrador", casa: "c_mercador", posto: "m5", rot: [[11.8, "m5"], [20.9, "casa"]] }, { id: "elfa", g: "elfa", casa: "estalagem", posto: "m6", rot: [[12.3, "m6"], [21.4, "casa"]] },
       { id: "crianca", g: "crianca", casa: "c_gatos", posto: "m7", kid: 1, rot: [[10.65, "m7"], [20.65, "casa"]] },
       { id: "WARRIOR", heroi: 1, casa: "estalagem", rot: [[7.3, "h_war"], [18.6, "f1"], [21.5, "casa"]] }, { id: "BERSERKER", heroi: 1, casa: "estalagem", rot: [[7.9, "h_ber"], [15, "t_ber"], [21.7, "casa"]] },
-      { id: "ARCHER", heroi: 1, casa: "estalagem", rot: [[6.8, "h_arc"], [18.9, "f2"], [21.1, "casa"]] }, { id: "ROGUE", heroi: 1, casa: "estalagem", rot: [[9.1, "h_rog"], [14, "t_rog"], [22, "casa"]] },
+      { id: "ARCHER", heroi: 1, casa: "estalagem", rot: [[6.8, "h_arc"], [18.9, "f2"], [21.1, "casa"]] }, { id: "ROGUE", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[9.1, "h_rog"], [14, "t_rog"], [22, "casa"]] },
       { id: "MAGE", heroi: 1, casa: "estalagem", rot: [[7.5, "h_mag"], [19.1, "casa"]] }, { id: "DRUID", heroi: 1, casa: "estalagem", rot: [[6.4, "h_dru"], [16, "t_dru"], [20.8, "casa"]] },
-      { id: "SHAMAN", heroi: 1, casa: "estalagem", rot: [[6.6, "h_sha"], [18.4, "f3"], [21.9, "casa"]] }, { id: "NECROMANCER", heroi: 1, casa: "estalagem", rot: [[4.6, "casa"], [12.5, "h_nec"]] },   // Valthor é da noite: dorme de manhã
+      { id: "SHAMAN", heroi: 1, casa: "estalagem", rot: [[6.6, "h_sha"], [18.4, "f3"], [21.9, "casa"]] }, { id: "NECROMANCER", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[4.6, "casa"], [12.5, "h_nec"]] },   // Valthor é da noite: dorme de manhã
       { id: "HUNTER", heroi: 1, casa: "estalagem", rot: [[6.3, "h_hun"], [15.5, "t_hun"], [21, "casa"]] },
     ] },
   fazenda: {

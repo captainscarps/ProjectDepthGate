@@ -34,7 +34,7 @@ function __rtRefugio(H) {
     recuo: 11, corpo: 9, brilho: .12, prof: y => y, nav: k => navs[k], fora: () => H.area === "out",
     existe: (se, d) => se === "heroi" ? (H.heroes || []).some(o => o.id === d.id) : se === "brokk" ? !!H.apzB : se === "alline" ? !!H.alline : se === "scarps" ? !!H.__tb : !!res(se),
     /* missão pendente: Rafael espera pela volta do Brokk; o Capitão espera quem foi ao navio */
-    missao: a => a.id === "rafael" ? H.fromForest && (s => s?.s === 3 && s.thanks)(window.__apzGet?.(H)) : a.id === "scarps" ? [1, 2].includes(__tbSt(H)) : !1,
+    missao: a => a.id === "rafael" ? H.fromForest && (s => s?.s === 3 && s.thanks)(window.__apzGet?.(H)) : a.id === "scarps" ? [1, 2].includes(__tbSt(H)) : a.d.heroi ? !!H.__svPar?.(a.id) : !1,
     ocupado: () => !!(H.__hubDlgO || H.panel || H.__busy), preso: a => H.__olTalk && a.id === "olivia" || H.__tvTalk === a.id,
     heroi: () => [H.playerX, H.playerY + FO, onde()],
     somPorta: (a, p) => { if (H.area === "out" && Math.hypot(H.playerX - p.x, H.playerY + FO - p.y) < 130) H.game.audioEngine?.sfx?.("sfx-door-open") },

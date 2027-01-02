@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.458 · cache ded-web-v6.90.0-arvores)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.459 · cache ded-web-v6.91.0-conversa)
+
+P216.459 — Seris e Valthor conversam no Refúgio depois de A Carga
+
+- `severin-refugio.js` (novo): só na campanha de um dos dois, com `q_sv` >= 7. Primeira conversa longa (`q_svR`), depois curtas em rodízio.
+- `severin-falas.js`: `refS`, `refV`, `ref1`, `refQ`/`refG` (página queimada/guardada), `ref2`, `refD`, `refGato`, `refFim`.
+- Rotina do Refúgio: até a primeira conversa, o parceiro espera acordado na praça (`sv_par`); depois volta aos horários normais.
 
 P216.458 — Árvores novas em tamanho nativo e telhados só da Seris
 

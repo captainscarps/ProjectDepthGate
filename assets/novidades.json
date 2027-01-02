@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.459",
+   "data": "02/01/2027",
+   "titulo": "Seris e Valthor no Refúgio",
+   "linhas": [
+    "Depois de concluir A Carga, a Seris e o Valthor têm uma conversa só deles no Refúgio. Procure o “!” na praça.",
+    "A conversa muda conforme o destino que você deu à última página do livro.",
+    "Nas visitas seguintes, os dois trocam conversas curtas. Algumas só aparecem se você ajudou a Colette com o gato ou terminou a campanha.",
+    "Quem já concluiu a missão também recebe a conversa: basta voltar ao Refúgio com um dos dois."
+   ]
+  },
+  {
    "v": "p216.458",
    "data": "02/01/2027",
    "titulo": "Árvores novas e os telhados da Seris",
