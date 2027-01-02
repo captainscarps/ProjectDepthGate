@@ -1,4 +1,11 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.457 · cache ded-web-v6.89.0-leve)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.458 · cache ded-web-v6.90.0-arvores)
+
+P216.458 — Árvores novas em tamanho nativo e telhados só da Seris
+
+- `gerar_arvores.py`, `refloresta.py`, `floresta-livres.json`: árvores no tamanho em que foram desenhadas (sem ampliar nem reduzir); áreas livres em volta de portais, placas, baús e gente. Ordem: `build_lago_coracao.py` não regrava mais o chão (só com `--chao`); o chão é do `refloresta.py forest`.
+- `eldervale.js`: o campo atrás dos portais virou chão andável.
+- `neve.py`, `build_glacial_snow.py`: pinheiros nevados novos, mata arejada e mais escura ao fundo. Salas, paredes e enigmas iguais.
+- `severin-missao.js`: telhados por classe (`escada`, `mostra`, `foraTick`); Valthor nunca sobe. `build_severin*.py`: escadas desenhadas, torre no fim dos telhados, objetos de rua retirados.
 
 P216.457 — Jogo mais leve, com a mesma aparência
 

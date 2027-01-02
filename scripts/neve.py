@@ -30,12 +30,16 @@ def nevada(a, quanto, seed, frio=(.86, 1.24, 1.06), ate=.86):
 def galhos(a, seed):
     R = np.random.RandomState(seed); m = a[..., 3] > 0; o = a.copy(); o[..., :3] = a[..., :3].mean(2, keepdims=True) * np.array((.80, .86, 1.0)); c = m & ~np.pad(m, ((1, 0), (0, 0)))[:-1]; c &= np.arange(m.shape[0])[:, None] < m.shape[0] * .9; e = c | np.roll(c, 1, 0) & m & (R.rand(*m.shape) > .35); o[e, :3] = NV[2]; o[c, :3] = NV[3]; return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
 def pecas():
-    V = _atlas(json.loads(_git("glacial-snow/gs-props.json")), Image.open(io.BytesIO(_git("glacial-snow/gs-props.png")))); D = dunmere(); P = {}; pa, pb, ca, cb, cc = [D[f"up:{n}#0"] for n in ("pinA", "pinB", "carA", "carB", "carC")]
-    for n, im, k, q, f in (("tree_3", pa, .98, 1.0, 0), ("tree_8", pb, 1.06, 1.05, 0), ("tree_9", pa, .84, 1.1, 1), ("tree_2", cc, .92, .95, 0), ("tree_4", ca, .96, 1.0, 0), ("tree_5", cb, 1.0, 1.0, 0), ("tree_6", cc, 1.0, 1.1, 1), ("tree_7", pb, .9, 1.25, 1), ("tree_1", ca, .9, 1.15, 1), ("tree_10", cb, .92, 1.1, 1)): P[n] = nevada(menor(im, k, f), q, len(P) + 3, ate=.86 if im in (pa, pb) else .74)
-    P["tree_11"] = galhos(menor(D["sv:arv1"], .95), 1); P["tree_12"] = galhos(menor(D["sv:arv3"], .95), 2)
+    """árvores desenhadas já nevadas e no tamanho certo (scripts/gerar_arvores.py): nada é ampliado nem reduzido"""
+    V = _atlas(json.loads(_git("glacial-snow/gs-props.json")), Image.open(io.BytesIO(_git("glacial-snow/gs-props.png")))); D = dunmere(); P = {}
+    N = lambda n, f=0: (lambda im: im.transpose(Image.FLIP_LEFT_RIGHT) if f else im)((lambda im: im.crop(im.getbbox()))(Image.open(os.path.join(ROOT, "scripts", "art-src", "arvores", n + ".png")).convert("RGBA")))
+    for n, a, f in (("tree_3", "nevado-0", 0), ("tree_8", "nevado-1", 0), ("tree_9", "nevado-3", 0), ("tree_2", "jovemN-1", 0), ("tree_4", "jovemN-6", 0), ("tree_5", "nevado-2", 1), ("tree_6", "jovemN-3", 1), ("tree_7", "nevado-1", 1),
+                    ("tree_1", "jovemN-7", 0), ("tree_10", "jovemN-2", 1), ("tree_11", "jovemN-0", 0), ("tree_12", "jovemN-8", 0)): P[n] = N(a, f)
     def baixa(n, k, q=1.15, f=0): return nevada(menor(D[n], k, f), q, len(P) + 3, ate=.8)
     for n, (k, e) in {"stones_4": ("up:entB2", .8), "stones_5": ("up:rocA", .8), "stones_6": ("up:entB1", .74), "stones_7": ("up:pedras", .8), "stones_1": ("up:rochaB", 1.05), "tree_13": ("up:toco", .9), "tree_14": ("up:cepo", .8), "tree_15": ("up:toco", 1.05),
                       "greenery_1": ("up:moi0", 1.15), "greenery_2": ("up:sam0", .9), "greenery_3": ("up:sam1", .8), "greenery_6": ("up:moi1", 1), "greenery_9": ("up:moi0", 1.35)}.items(): P[n] = baixa(k, e)
+    for n in ("stones_1", "stones_4", "stones_5", "stones_6", "stones_7"):                                                  # pedra de gelo: cinza-azulada, sem o musgo verde
+        q = np.array(P[n]).astype(float); g = q[..., :3].mean(2, keepdims=True); q[..., :3] = (g + (q[..., :3] - g) * .18) * np.array((.90, .98, 1.16)); P[n] = Image.fromarray(np.clip(q, 0, 255).astype(np.uint8))
     for n, k in (("decor_1", "stones_4"), ("decor_8", "sign"), ("decor_6", "lamp"), ("decor_4", "banner"), ("decor_9", "barrel")): P[n] = V["gs-" + k] if n != "decor_1" else P["stones_5"]
     for n, k in (("stones_3", .45), ("stones_2", .55)): P[n] = baixa("up:pedras", k)
     for i, n in enumerate(("greenery_4", "greenery_5", "greenery_7", "greenery_8")): P[n] = baixa("up:sam0" if i % 2 else "up:sam1", .42 + .05 * i, 1.1, i > 1)

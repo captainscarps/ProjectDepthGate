@@ -248,6 +248,7 @@ M *= (1 - nd.gaussian_filter(ao, 6) * .42)[..., None]; s = nd.uniform_filter(SO.
 yw = round(YM * G); M[yw:yw + 20] *= np.linspace(.5, 1, 20)[:, None, None]; M[:yw - 150] = (12, 12, 18)
 # ── interiores e telhados, à direita da cidade ──
 exec(open("scripts/build_severin_dentro.py", encoding="utf-8").read()) if os.path.exists("scripts/build_severin_dentro.py") else None
+O.append(["escadaR", round(12.2 * G), round(47.55 * G), 0, 0, round(47.62 * G)])      # a escada que leva aos telhados, encostada na casa da rua de trás do cais
 M = np.clip(M, 0, 255).astype(np.uint8)
 # ── colisão conferida: tudo ligado e nada bloqueando sem desenho ──
 bl = np.zeros((PH // Q, PW // Q), bool)

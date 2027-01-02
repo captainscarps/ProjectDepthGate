@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.458",
+   "data": "02/01/2027",
+   "titulo": "Árvores novas e os telhados da Seris",
+   "linhas": [
+    "Eldervale: árvores redesenhadas, nítidas e do tamanho certo, com grama e trilhas novas. Os dez portais ficaram livres e nenhuma árvore tapa mais placas, baús ou personagens.",
+    "Cidadela Glacial: pinheiros nevados novos, mais espaçados, e pedras de gelo no lugar das pedras verdes.",
+    "A Carga: só a Seris anda nos telhados de Port-Séverin. Jogando com ela, a fase é sua e o Valthor espera ao pé da escada.",
+    "Jogando com o Valthor, a Seris sobe sozinha, você a vê correndo pelos telhados e os dois se reencontram depois: na escada, com o gato, ou na torre do sino.",
+    "Os telhados agora têm escada para descer, com lampião, e a torre aparece no fim do caminho. Saíram o carrinho, o baú e as caixas que não deviam estar lá em cima."
+   ]
+  },
+  {
    "v": "p216.457",
    "data": "01/01/2027",
    "titulo": "Jogo mais leve",

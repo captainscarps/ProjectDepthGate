@@ -475,6 +475,16 @@ for k, x, y in PROPS:
         _np.append([k, x, y])
 PROPS[:] = _np
 
+# mata arejada: árvore alta não encosta em outra (a parede continua a mesma, só o desenho respira)
+_alt, _np = [], []
+for k, x, y in sorted(PROPS, key=lambda p: p[2]):
+    if FR[k].height > 55:
+        if (k.split("gs-")[1] in PINES + LEAFY + DEAD) and any(abs(x - a) < 30 and abs(y - b) < 24 for a, b in _alt):
+            continue
+        _alt.append((x, y))
+    _np.append([k, x, y])
+PROPS[:] = _np
+
 # moitas de neve e capim seco ao longo da borda (escondem a grade)
 EDGE = []
 for y in range(R0, ROWS):
@@ -492,11 +502,26 @@ for py, k, px in sorted(EDGE):
     base.alpha_composite(t, (px - t.width // 2, max(0, py - t.height)))
 
 # mata fechada assada no chão (o herói nunca chega lá): pinheiros densos e árvores nevadas
-deep.sort(key=lambda p: p[1])
-for x, y in deep:
-    if random.random() < .85:
-        t = FR["gs-" + random.choice(PINES * 3 + LEAFY)]
-        px, py = x * T + 16 + random.randint(-10, 10), (y - R0 + 1) * T
+def longe(t, d):
+    """quanto mais fundo na mata, mais escura e azul a árvore: dá profundidade e deixa a clareira clara"""
+    f = max(.42, 1 - .13 * max(0, d - 1)); a = np.array(t).astype(float); a[..., :3] = a[..., :3] * f * np.array((.94, .97, 1.06)) + np.array((10, 16, 34)) * (1 - f)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+_d = np.full((ROWS, COLS), 99)
+for y in range(R0, ROWS):
+    for x in range(COLS):
+        _d[y, x] = min((max(abs(dx), abs(dy)) for dy in range(-6, 7) for dx in range(-6, 7) if 0 <= x + dx < COLS and R0 <= y + dy < ROWS and not grid[y + dy, x + dx]), default=7)
+_esc = np.kron(np.clip((_d[R0:] - 1) / 5, 0, 1), np.ones((T, T)))
+_esc = np.array(Image.fromarray((_esc * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(26))) / 255 * (1 - inside)
+_a = np.array(base).astype(float); _a[..., :3] = _a[..., :3] * (1 - .62 * _esc[..., None]) + np.array((24, 36, 66)) * (.34 * _esc[..., None]); base = Image.fromarray(np.clip(_a, 0, 255).astype(np.uint8))
+_r2 = random.Random(7)
+deep = [(x, y, _r2.randint(-13, 13), _r2.randint(-9, 9)) for x, y in deep if _r2.random() < (.8 if _d[y, x] < 3 else .68)]
+deep.sort(key=lambda p: p[1] * T + p[2])
+for x, y, jy, jx in deep:
+    if 1:
+        t = longe(FR["gs-" + random.choice(PINES * 3 + LEAFY)], _d[y, x])
+        px, py = x * T + 16 + jx, min(PH, (y - R0 + 1) * T + jy)
         shadow_under(base, px, py, t.width // 2, 50)
         base.alpha_composite(t, (px - t.width // 2, max(0, py - t.height)))
 # sombras dos props com profundidade (desenhadas no chão)

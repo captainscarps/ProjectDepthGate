@@ -81,9 +81,13 @@ def tabuao(x, y, w, h, v):                                                      
     Y = TY + y; t = np.tile(cor(ta[48:144, 96:192] if v else ta[48:144, 0:96], .6, (.66, .58, .58)), (h // 96 + 2, w // 96 + 2, 1))[:h, :w]; MI[Y + 10:Y + h + 10, x + 8:x + w + 8] *= .5; MI[Y:Y + h, x:x + w] = t; MI[Y:Y + 2, x:x + w] = MI[Y + h - 2:Y + h, x:x + w] = (24, 17, 22); MI[Y:Y + h, x:x + 2] = MI[Y:Y + h, x + w - 2:x + w] = (24, 17, 22); liv[max(0, y - 6):y + h + 6, x - 6 if not v else x + 3:x + w + 6 if not v else x + w - 3] = True
 for q in ((606, 190, 148, 46, 0), (1246, 210, 148, 46, 0), (330, 326, 52, 158, 1), (1020, 318, 52, 146, 1), (1660, 326, 52, 168, 1), (586, 590, 158, 46, 0), (1316, 600, 148, 46, 0), (300, 706, 52, 148, 1), (1060, 698, 52, 146, 1), (1700, 706, 52, 148, 1), (666, 940, 148, 46, 0), (1286, 950, 148, 46, 0)): tabuao(*q)
 ch = tom(epx(rec(abre(PB + "tile-B-01.png").crop((261, 125, 275, 153)), 0)), .7, (.84, .82, .90)); IMG["chamine"] = esc(ch, 1.0)
-jan = A(5, 5, 2, 1, 1.45, .44, 0); ja = np.array(jan); q = ja[..., :3].astype(int).sum(2) < 200; ja[..., :3][q & (ja[..., 3] > 0)] = (214, 150, 70); IMG["claraboia"] = Image.fromarray(ja)
-for X, Y in ((150, 170), (540, 150), (820, 150), (1180, 160), (1450, 170), (1910, 180), (190, 560), (1250, 540), (1540, 570), (1900, 560), (140, 920), (880, 910), (1500, 920), (1900, 910)): pi("chamine", X, TY + Y)
-for X, Y in ((400, 300), (930, 290), (1750, 300), (460, 680), (900, 670), (1650, 690), (440, 1040), (1100, 1040), (1640, 1040)): chapa("claraboia", X, TY + Y); LI.append([XI + X, TY + Y - 24, 120, 0xffb860])
+ja = np.zeros((44, 36, 4), np.uint8); ja[...] = (26, 19, 24, 255); ja[1:43, 1:35, :3] = (84, 62, 54); ja[1:3, 1:35, :3] = (116, 88, 72); ja[41:43, 1:35, :3] = (52, 38, 38); ja[4:40, 4:32, :3] = (26, 19, 24)   # claraboia pequena, de telhado: a janela de casa deitada parecia gigante
+for a_, b_ in ((5, 5), (5, 19), (23, 5), (23, 19)):
+    for i in range(16):
+        for k_ in range(12): ja[a_ + i, b_ + k_, :3] = (150, 102, 56) if (i + k_) % 13 < 2 else tuple(round(v * (1 - i * .022)) for v in (126, 82, 46))
+IMG["claraboia"] = Image.fromarray(ja)
+for X, Y in ((150, 170), (540, 150), (820, 150), (1180, 160), (1450, 170), (190, 560), (1250, 540), (1540, 570), (1900, 560), (140, 920), (880, 910), (1500, 920), (1900, 910)): pi("chamine", X, TY + Y)
+for X, Y in ((400, 300), (930, 290), (1750, 300), (460, 680), (900, 670), (1650, 690), (440, 1040), (1100, 1040), (1640, 1040)): chapa("claraboia", X, TY + Y); LI.append([XI + X, TY + Y - 20, 74, 0xe09848])
 vr = Image.new("RGBA", (220, 74)); va = np.array(vr)
 for px in (2, 212): va[4:74, px:px + 6] = (96, 72, 60, 255); va[4:74, px + 4:px + 6] = (58, 42, 42, 255); va[4:74, px - 1 if px else px] = (24, 17, 22, 255); va[4:74, px + 6 if px < 212 else px + 5] = (24, 17, 22, 255)
 for i in range(8, 212): va[round(10 + 9 * math.sin((i - 8) / 204 * math.pi)), i] = (150, 136, 120, 255)
@@ -91,7 +95,17 @@ for a, w, h, c in ((26, 34, 40, (150, 146, 150)), (70, 26, 34, (92, 110, 140)), 
     for i in range(w): y0 = round(10 + 9 * math.sin((a + i - 8) / 204 * math.pi)) + 1; o_ = round(2 * math.sin(i * .5)); va[y0:y0 + h + o_, a + i] = (*[int(v * (.82 + .18 * math.cos(i * .55))) for v in c], 255); va[y0 + h + o_ - 1, a + i] = (26, 20, 28, 255); (i in (0, w - 1)) and va.__setitem__((slice(y0, y0 + h + o_), a + i), (26, 20, 28, 255))
 IMG["varal"] = Image.fromarray(va)
 for X, Y in ((320, 150), (1010, 140), (1680, 160), (380, 540), (1060, 520), (1750, 540), (330, 900), (1140, 890), (1700, 900)): OI.append(["varal", XI + X, TY + Y, 0, 1]); SI.extend([[X - 108, TY + Y - 7, 9, 7], [X + 100, TY + Y - 7, 9, 7]])
-for n, X, Y in (("caixaC", 580, 300), ("barrilA", 90, 250), ("arvC", 0, 0) if 0 else ("barrilB", 1230, 290), ("sacoA", 1420, 280), ("carrinho", 560, 1030), ("lanterna", 1340 - 30, 640), ("baul", 1940, 1030)): pi(n, X, TY + Y)
+pi("lanterna", 1310, TY + 640)                                                 # em cima do telhado só o que é de telhado: chaminé, varal e lampião
+def escada_(h, apoio=1):                                                       # escada de mão encostada: dois varões e degraus, com luz da esquerda
+    e = np.zeros((h, 34, 4), np.uint8)
+    for y in range(9, h - 4, 11): e[y:y + 5, 5:29] = (122, 90, 66, 255); e[y, 5:29] = (154, 118, 86, 255); e[y + 4, 5:29] = (30, 21, 26, 255)
+    for x in (1, 26): e[0:h, x:x + 7] = (30, 21, 26, 255); e[1:h - 1, x + 1:x + 6] = (106, 78, 60, 255); e[1:h - 1, x + 1:x + 3] = (146, 110, 80, 255)
+    return Image.fromarray(e)
+IMG["escadaT"] = escada_(122); IMG["escadaR"] = escada_(136); EX, EY = 130, 1070
+MI[TY + EY - 34:TY + EY - 8, EX - 34:EX + 34] *= .55; t_ = np.tile(cor(ta[48:144, 0:96], .6, (.74, .64, .60)), (1, 1, 1))[:24, :64]; MI[TY + EY - 36:TY + EY - 12, EX - 32:EX + 32] = t_; MI[TY + EY - 36:TY + EY - 35, EX - 32:EX + 32] = MI[TY + EY - 13:TY + EY - 12, EX - 32:EX + 32] = (24, 17, 22)   # estrado de tábuas no alto da escada
+OI.append(["escadaT", XI + EX, TY + EY + 76, 0, 0, 1.2]); pi("lanterna", EX - 46, TY + EY - 14); LI.append([XI + EX - 46, TY + EY - 30, 190, 0xffc070])
+IMG["torreB"] = tom(IMG["torre"].crop((34, 184, 122, 357)), .9, (.92, .92, .98)); pi("torreB", 1890, TY + 176)                        # a torre do sino encosta no último telhado: a porta é a saída
+for X in (1832, 1948): pi("lanterna", X, TY + 190); LI.append([XI + X, TY + 172, 150, 0xffc070])
 q8 = ~liv.reshape(144, 8, LW // 8, 8).any((1, 3)); q8 = ~nd.binary_closing(~q8, np.ones((1, 1)))
 for j in range(144):                                                            # o vão entre telhados não se pisa: retângulos juntados por linha
     l_, k_ = nd.label(q8[j])
@@ -104,7 +118,7 @@ for (a, w), L_ in U.items():
     for s_ in L_:
         if c and s_[1] == c[1] + c[3]: c[3] += 8
         else: c = [a, s_[1], w, 8]; SI.append(c)
-SALA["telhados"] = {"r": [XI, TY, 2048, 1152], "ent": [XI + 130, TY + 1020], "sai": [XI + 1900, TY + 300], "n": ["Telhados", "The Rooftops"]}
+SALA["telhados"] = {"r": [XI, TY, 2048, 1152], "ent": [XI + 130, TY + 1020], "sai": [XI + 1890, TY + 196], "n": ["Telhados", "The Rooftops"]}
 so = np.zeros((LH, LW), np.uint8)
 for o in OI:
     n, X, Y = o[0], o[1] - XI, o[2]

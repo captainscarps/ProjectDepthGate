@@ -13,6 +13,7 @@ from scipy import ndimage as nd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PA = os.path.join(ROOT, "assets/pixel-art"); FO = os.path.join(PA, "forest-open")
 ORI = os.path.join(ROOT, "scripts/art-src/lago-coracao/orig"); T = 32
 R = np.random.RandomState(2316)
+CHAO = "--chao" in __import__("sys").argv   # p216.458: o chão pintado (frb-*) é do scripts/refloresta.py, que roda por cima; sem --chao este script não mexe nele
 op = lambda p: Image.open(p).convert("RGBA"); fr = lambda n: op(os.path.join(FO, n + ".png"))
 C0, COLS, ROWS = 92, 138, 48                       # a pintura cobre as colunas 92–143, linhas 0–47
 X0 = C0 * T; W, H = (144 - C0) * T, ROWS * T
@@ -194,9 +195,9 @@ out = np.clip(img, 0, 255).astype("uint8")
 for j in range(5):
     p = F0[(5, j)].copy()
     if j < 3: p.paste(Image.fromarray(out[j * 512:j * 512 + 512, :128]), (384, 0))
-    p.convert("RGB").save(os.path.join(FO, f"frb-5-{j}.png"), optimize=True)
+    CHAO and p.convert("RGB").save(os.path.join(FO, f"frb-5-{j}.png"), optimize=True)
 for i in range(6, 9):
-    for j in range(3): Image.fromarray(out[j * 512:j * 512 + 512, i * 512 - X0:i * 512 - X0 + 512]).save(os.path.join(FO, f"frb-{i}-{j}.png"), optimize=True)
+    for j in range(3): CHAO and Image.fromarray(out[j * 512:j * 512 + 512, i * 512 - X0:i * 512 - X0 + 512]).save(os.path.join(FO, f"frb-{i}-{j}.png"), optimize=True)
 # ───────── trilha atrás da estátua (frb-2-0) ─────────
 meta = json.load(open(os.path.join(ORI, "frb-meta.json")))
 h2, w2 = 330, 200; bx0 = 1316; sub = full[:h2, bx0:bx0 + w2].copy(); SY, SX = np.mgrid[0:h2, 0:w2]; cx = 1420 - bx0
@@ -220,10 +221,10 @@ for y, x, k, _ in sorted(side):
     a = TR[k]; h, w = a.shape[:2]; x0, y0 = int(x - w / 2), int(y - h); sy = max(0, -y0); m = a[sy:, :, 3] > 127
     m0 = np.zeros((512, 3072), bool); yy, xx = np.ogrid[0:512, 0:3072]; e2 = ((xx - x) / (w * .42)) ** 2 + ((yy - y + 2) / 6) ** 2 <= 1; full[:512][e2] *= .62
     full[y0 + sy:y0 + h, x0:x0 + w][m] = a[sy:, :, :3][m]; keep.append([int(x), int(y), k, 1])
-f2 = np.clip(full[:512, 1024:1536], 0, 255).astype("uint8"); Image.fromarray(f2).save(os.path.join(FO, "frb-2-0.png"), optimize=True)
+f2 = np.clip(full[:512, 1024:1536], 0, 255).astype("uint8"); CHAO and Image.fromarray(f2).save(os.path.join(FO, "frb-2-0.png"), optimize=True)
 meta["cols"] = 9; meta["front"] = keep + front
 meta["skipWater"] = meta["skipWater"] + [f"{c + C0},{r}" for c, r in sorted(wtile)]
-json.dump(meta, open(os.path.join(FO, "frb-meta.json"), "w"), separators=(",", ":"))
+CHAO and json.dump(meta, open(os.path.join(FO, "frb-meta.json"), "w"), separators=(",", ":"))
 # ───────── dados do jogo ─────────
 walls = []; solid = np.zeros((RH, RW), bool)
 for r in range(RH):
@@ -243,7 +244,7 @@ for r in range(RH):
             walls.append([RX + c, RY + r, c1 - c, 1]); c = c1
         else: c += 1
 for k in (0, 1, 2, 5):                                                 # sombra das árvores de corte: imagem à parte (some com a queda)
-    m = TS[f"frt-{k}-0"]; q = np.zeros((*m.shape, 4), "uint8"); q[m] = [20, 28, 18, 255]; Image.fromarray(q).save(os.path.join(FO, f"lago-sombra-{k}.png"), optimize=True)
+    m = TS[f"frt-{k}-0"]; q = np.zeros((*m.shape, 4), "uint8"); q[m] = [20, 28, 18, 255]; CHAO and Image.fromarray(q).save(os.path.join(FO, f"lago-sombra-{k}.png"), optimize=True)
 CUT = [(782, 262, 0), (884, 232, 5), (846, 350, 1), (930, 398, 0), (800, 566, 5), (900, 540, 2), (700, 612, 1), (150, 622, 5), (330, 640, 0)]
 for x, y, k in CUT: assert not solid[y // T, x // T], ("árvore em parede", x, y)
 w0 = lambda x, y: [x + RX * T, y + RY * T]
