@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.463",
+   "data": "02/01/2027",
+   "titulo": "Cemitério e Floresta Morta mais sombrios; névoa na Mansão",
+   "linhas": [
+    "Cemitério: calçamento de pedra rachada, mausoléus de portas abertas, estátuas encapuzadas, túmulos manchados de sangue e um altar profanado que ainda arde.",
+    "Floresta Morta: a trilha virou terra batida com pegadas descalças que aparecem e somem. Árvores retorcidas, troncos ocos, espinheiros, poças, ruínas de estátuas e árvores ancestrais debruçadas sobre as clareiras.",
+    "Cogumelos, runas e chamas azuis soltam uma luz fria no meio da escuridão.",
+    "Jardim da Mansão Abandonada: a mesma névoa viva do cemitério, que se abre quando você passa e se fecha atrás de você.",
+    "Objetos na proporção do herói e com colisão só na base. Caminhos, enigmas, baús e inimigos continuam os mesmos."
+   ]
+  },
+  {
    "v": "p216.462",
    "data": "02/01/2027",
    "titulo": "Catacumbas: cada sala com a sua cara",

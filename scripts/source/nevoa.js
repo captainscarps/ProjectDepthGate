@@ -1,12 +1,14 @@
 /* ══ Névoa viva (p216.456) ═════════════════════════════════════════════════════════════════════════════════════════
-   Névoa rente ao chão que reage a quem passa, no Cemitério e na Floresta Morta. É uma simulação de fluido de verdade, pequena:
+   Névoa rente ao chão que reage a quem passa, no Cemitério, na Floresta Morta e no jardim da Mansão. É uma simulação de fluido de verdade, pequena:
    • grade de 8 px presa ao mapa: velocidade (com projeção, para o ar contornar e girar), densidade e deslocamento da textura;
    • herói, inimigos, chefe e vultos empurram o ar na direção em que andam: abre-se um caminho, sobram redemoinhos no rastro e a
      névoa se fecha de novo em poucos segundos; investidas empurram mais;
    • desenhada em faixas com a profundidade do próprio chão: cobre os pés de quem está dentro e passa por trás do que está na frente.
    • em luta ela afina (chefe: metade), para não esconder os avisos de golpe no chão.
    Qualidade gráfica: baixa = desligada · média = 15 passos por segundo · alta = 30. Desligar para comparar: window.__nevOff = 1 */
-const __NEV = { cripta: { cor: [158, 176, 206], f: .74 }, morta: { cor: [166, 158, 198], f: .7 } };
+/* on(S): onde a névoa existe (fora disso nem é calculada) · m(x, y): 0 a 1, quanto de névoa cabe no ponto (parede de casa não tem névoa na frente) */
+const __NEV = { cripta: { cor: [158, 176, 206], f: .74, on: S => !(S.player.y > 79 * 32 && S.player.x < 16 * 32) }, morta: { cor: [166, 158, 198], f: .7 },
+  mansao: { cor: [150, 164, 196], f: .72, on: S => S.player.x > 114 * 32 && S.player.y > 82 * 32, m: (x, y) => Math.max(0, Math.min(1, (y - 2846) / 44, (3576 - y) / 30, (x - 3652) / 36, (4728 - x) / 36)) } };
 function __nevoa(S) {
   const K = __NEV[S.levelId]; if (!K || S.__nev || S.level?.endless) return;
   const C = 8, D = 4, M = 4, cam = S.cameras.main, V0 = cam.worldView, NX = Math.ceil(V0.width / C) + M * 2 + 2, NY = Math.ceil(V0.height / C) + M * 2 + 4, N = NX * NY, W = NX * 2, H = NY * 2, F = () => new Float32Array(N);
@@ -17,7 +19,7 @@ function __nevoa(S) {
   const KEY = "nev-map"; S.textures.exists(KEY) && S.textures.remove(KEY); const E = 2, T = S.textures.createCanvas(KEY, W * E, H * E), G2 = T.getContext(), peq = document.createElement("canvas"); peq.width = W; peq.height = H; const g = peq.getContext("2d"), im = g.createImageData(W, H), px = im.data; G2.imageSmoothingEnabled = !0; for (let i = 0; i < N * 4; i++) { px[i * 4] = K.cor[0]; px[i * 4 + 1] = K.cor[1]; px[i * 4 + 2] = K.cor[2] }
   const fx = []; for (let k = 0; k < NY; k++) { T.add("f" + k, 0, 0, k * 2 * E, W * E, 2 * E); const i = S.add.image(0, 0, KEY, "f" + k).setOrigin(0).setDisplaySize(NX * C, C); i.__cvS = i.__lzSkip = i.__noCull = i.__ambLit = 1; fx.push(i) }
   const j_ = j.Textures.FilterMode; let lin = 0, luta = 1, gx = 1e9, gy = 1e9, t = 0, ac = 0, vis = !0; const Z = S.__nev = { passos: 0, ms: 0, mp: 0, fx, get d() { return d } };
-  const meta = (i, j) => .42 + .62 * ru((i + gx) * 1.3 + t * 1.1, (j + gy) * 1.9 + Math.sin(t * .05) * 6);
+  const meta = (i, j) => (.42 + .62 * ru((i + gx) * 1.3 + t * 1.1, (j + gy) * 1.9 + Math.sin(t * .05) * 6)) * (K.m ? K.m((i + gx) * C, (j + gy) * C) : 1);
   const ancora = () => { const w = cam.worldView, nx = Math.floor(w.x / C) - M, ny = Math.floor(w.y / C) - M; if (nx === gx && ny === gy) return; const sx = nx - gx, sy = ny - gy, tudo = Math.abs(sx) >= NX || Math.abs(sy) >= NY; gx = nx; gy = ny;
     const L = [u, v, d, ox, oy, p, mt], O = [a1, a2, a3, a4, a5, dv, alvo]; L.forEach((s, q) => { const o = O[q]; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = i + sx, b = j + sy; o[j * NX + i] = !tudo && a >= 0 && b >= 0 && a < NX && b < NY ? s[b * NX + a] : q === 2 || q === 6 ? meta(i, j) : 0 } s.set(o) }); };
   let px0 = 1e9, py0 = 1e9; const poe = () => { if (gx === px0 && gy === py0) return; px0 = gx; py0 = gy; for (let k = 0; k < NY; k++) { const Y = (gy + k) * C; fx[k].setPosition(gx * C, Y - 16).setDepth(Y - 16) } };
@@ -54,7 +56,7 @@ function __nevoa(S) {
     for (let k = 0; k < NY; k++) { const on = vis && (faixa[k] || k && faixa[k - 1] || faixa[k + 1]) ? !0 : !1; fx[k].visible !== on && fx[k].setVisible(on) }      /* faixa vazia ou fora da tela não é desenhada */
     g.putImageData(im, 0, 0, xa, ya, xb - xa + 1, yb - ya + 1); G2.clearRect(0, 0, W * E, H * E); G2.drawImage(peq, 0, 0, W * E, H * E); T.refresh(); lin || (lin = 1, T.setFilter?.(j_.LINEAR)) };
   const para = e => { S.events.off("update", laco); for (const i of fx) i.setVisible(!1); console.warn("[névoa viva]", e) };
-  const laco = (_t, ms) => { if (!S.sys.isActive() || !S.player) return; const q = window.__gfxQ(), on = q >= 1 && !window.__nevOff && !(S.levelId === "cripta" && S.player.y > 79 * 32 && S.player.x < 16 * 32); if (on !== vis) { vis = on; on ? (Z.pintar = 1) : fx.forEach(i => i.setVisible(!1)) } if (!on) return; try { if (Z.pintar) { const a = performance.now(); Z.pintar = 0; pinta(); Z.mp += (performance.now() - a - Z.mp) * .05; ac += Math.min(ms, 120); return } } catch (e) { para(e) } ac += Math.min(ms, 120); const pd = q >= 2 ? 1 / 31 : 1 / 15.5; if (ac / 1000 < pd) return; const dt = Math.min(.07, ac / 1000); ac = 0; try { const a = performance.now(); passo(dt); Z.pintar = 1; Z.ms += (performance.now() - a - Z.ms) * .05 } catch (e) { para(e) } };
+  const laco = (_t, ms) => { if (!S.sys.isActive() || !S.player) return; const q = window.__gfxQ(), on = q >= 1 && !window.__nevOff && (!K.on || K.on(S)); if (on !== vis) { vis = on; on ? (Z.pintar = 1) : fx.forEach(i => i.setVisible(!1)) } if (!on) return; try { if (Z.pintar) { const a = performance.now(); Z.pintar = 0; pinta(); Z.mp += (performance.now() - a - Z.mp) * .05; ac += Math.min(ms, 120); return } } catch (e) { para(e) } ac += Math.min(ms, 120); const pd = q >= 2 ? 1 / 31 : 1 / 15.5; if (ac / 1000 < pd) return; const dt = Math.min(.07, ac / 1000); ac = 0; try { const a = performance.now(); passo(dt); Z.pintar = 1; Z.ms += (performance.now() - a - Z.ms) * .05 } catch (e) { para(e) } };
   ancora(); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) d[j * NX + i] = mt[j * NX + i] = meta(i, j); pinta(); S.events.on("update", laco); S.events.once("shutdown", () => { S.events.off("update", laco); S.__nev = null; S.__nevX = null; try { S.textures.remove(KEY) } catch (e) {} });
 }
 { const C0 = Sd.prototype.create; Sd.prototype.create = function () { const r = C0.apply(this, arguments); try { __NEV[this.levelId] && this.time.delayedCall(260, () => { try { __nevoa(this) } catch (e) { console.warn("[névoa viva]", e) } }) } catch (e) {} return r } }

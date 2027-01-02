@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.462 · cache ded-web-v6.94.0-catacumbas)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.463 · cache ded-web-v6.95.0-horror)
+
+P216.463 — CEMITÉRIO E FLORESTA MORTA COM O PACOTE DARK HORROR FOREST; NÉVOA NO JARDIM DA MANSÃO
+- scripts/build_terror.py: cerca de 70 peças recortadas do pacote comprado (TERROR_PACOTE aponta a pasta; o pacote não entra no repositório), sem o fundo claro, na escala do herói; calçamento no Cemitério, terra batida com pegadas na Floresta Morta; acha() escolhe lugar na beira, longe da trilha e dos enigmas, sem uma peça cobrir outra.
+- scripts/source/terror.js: luz fria (luzA) e fogo vermelho (luzV). scripts/source/nevoa.js: névoa por região (on) e por ponto (m); jardim da Mansão.
+- Conferido: enigmas, baús, objetos e inimigos alcançáveis nas duas fases; nenhuma área isolada.
 
 P216.462 — CATACUMBAS: CADA SALA COM A SUA CARA
 - scripts/build_catacumbas.py (novo): chão por sala, paredes (lisa, rachada, nichos, lóculos) e 84 peças compostas do pacote comprado (o pacote não entra no repositório; CATACUMBAS_PACOTE aponta a pasta). build_reforma.py não refaz mais as Catacumbas.

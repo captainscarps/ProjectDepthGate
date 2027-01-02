@@ -49,9 +49,9 @@ function __trPecas(S, lv) {
   /* só o que está perto da câmera é desenhado; copa na frente do herói fica translúcida */
   const cam = S.cameras.main; let n = 0; const ve = () => { if (n++ % 6) return; const v = cam.worldView, p = S.player; for (const o of L) { if (!o.active) continue; const on = o.x > v.x - 130 && o.x < v.right + 130 && o.y > v.y - 10 && o.y < v.bottom + 240; on !== o.visible && o.setVisible(on); if (on && o.height > 60 && p) { const at = p.y < o.y - 4 && p.y > o.y - o.height - 6 && Math.abs(p.x - o.x) < o.width * .42 + 9, q = at ? .5 : 1; o.alpha !== q && o.setAlpha(Math.abs(o.alpha - q) < .09 ? q : o.alpha + Math.sign(q - o.alpha) * .09) } } };
   S.events.on("update", ve); S.events.once("shutdown", () => S.events.off("update", ve));
-  /* velas e lampiões acesos */
-  for (const [x, y] of [...__TM[lv].pt.luz || [], ...(__TM[lv].pt.vela || []).map(q => [q[0], q[1] - 24])]) S.lighting?.addLight?.({ x, y, radius: 92, flicker: .22, color: 0xffa850 });
-  for (const [x, y] of [...__TM[lv].pt.luz || [], ...(__TM[lv].pt.vela || []).map(q => [q[0], q[1] - 24])]) { const g = S.add.image(x, y, "light").setBlendMode(j.BlendModes.ADD).setTint(0xffa850).setScale(.16).setAlpha(.5).setDepth(y + 90); S.tweens.add({ targets: g, alpha: .34, duration: 700 + Math.random() * 500, yoyo: !0, repeat: -1 }) }
+  /* velas e lampiões acesos; cogumelos, runas e chama azul (luz fria, parada); fogo do altar profanado */
+  const Q = __TM[lv].pt, LZ = [...Q.luz || [], ...(Q.vela || []).map(q => [q[0], q[1] - 24])].map(q => [q[0], q[1], 0xffa850, 92, .5]).concat((Q.luzA || []).map(q => [q[0], q[1], 0x58c8ff, 74, .34]), (Q.luzV || []).map(q => [q[0], q[1], 0xff4030, 92, .46]));
+  for (const [x, y, c, r, a] of LZ) { S.lighting?.addLight?.({ x, y, radius: r, flicker: c === 0x58c8ff ? .06 : .22, color: c }); const g = S.add.image(x, y, "light").setBlendMode(j.BlendModes.ADD).setTint(c).setScale(.16).setAlpha(a).setDepth(y + 90); S.tweens.add({ targets: g, alpha: a * .68, duration: (c === 0x58c8ff ? 1900 : 700) + Math.random() * 500, yoyo: !0, repeat: -1 }) }
 }
 /* ── sons: posição vira lado e distância ── */
 const __trBuf = {};
