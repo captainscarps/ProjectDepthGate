@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.455 · cache ded-web-v6.87.0-terror)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.456 · cache ded-web-v6.88.0-nevoa)
+
+P216.456 — Névoa viva no Cemitério e na Floresta Morta
+
+- `scripts/source/nevoa.js`: simulação de fluido (grade de 8 px) que herói, inimigos, chefes e vultos empurram; desenhada em faixas por profundidade. Desligada na qualidade baixa.
+- `terror.js`: a penumbra antiga da sala (profundidade 1000) passou a escurecer só o chão nas duas fases.
 
 P216.455 — Terror no Cemitério e na Floresta Morta
 
