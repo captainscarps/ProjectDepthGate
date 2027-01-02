@@ -42479,12 +42479,13 @@ const __RT_REG = {
       m1: { a: "taverna", p: [1520, 472], v: "lado" }, m2: { a: "taverna", p: [1272, 528], v: "lado", d: 1 }, m3: { a: "taverna", p: [1518, 530], v: "lado" }, m4: { a: "taverna", p: [1428, 463], v: "lado" }, m5: { a: "taverna", p: [1360, 514], v: "lado", d: 1 }, m6: { a: "taverna", p: [1362, 463], v: "lado", d: 1 }, m7: { a: "taverna", p: [1282, 556], v: "lado", d: 1 },
       h_war: { p: [464, 386] }, h_ber: { p: [588, 486] }, h_arc: { p: [344, 606] }, h_rog: { p: [300, 494] }, h_mag: { p: [694, 346] }, h_dru: { p: [738, 318] }, h_sha: { p: [262, 376] }, h_nec: { p: [452, 644] }, sv_par: { p: [552, 352] }, h_hun: { p: [792, 622] },
       t_ber: { a: "taverna", p: [1312, 492], d: 1 }, t_rog: { a: "taverna", p: [1484, 496] }, t_hun: { a: "taverna", p: [1440, 514] }, t_dru: { a: "taverna", p: [1336, 466], d: 1 }, t_sha: { a: "taverna", p: [1254, 480], d: 1 }, t_nec: { a: "taverna", p: [1536, 516] },
+      d_war: { a: "taverna", p: [1330, 478], dorme: 1 }, d_mag: { a: "taverna", p: [1362, 478], dorme: 1 }, d_ber: { a: "taverna", p: [1420, 478], dorme: 1 }, d_arc: { a: "taverna", p: [1452, 478], dorme: 1 }, d_hun: { a: "taverna", p: [1330, 521], dorme: 1 }, d_dru: { a: "taverna", p: [1362, 521], dorme: 1 }, d_sha: { a: "taverna", p: [1264, 489], dorme: 1 }, d_rog: { a: "taverna", p: [1496, 459], dorme: 1 }, d_nec: { a: "taverna", p: [1520, 489], dorme: 1 },      // dormindo na mesa (taverna-noite.js)
       f1: { p: [552, 486] }, f2: { p: [470, 444] }, f3: { p: [556, 452] },
     },
     /* estabelecimentos: abre/fecha próprios, responsável e o ponto de uso */
     est: {
       forja: { n: ["FORJA", "FORGE"], abre: 7, fecha: 18, resp: "rafael", papel: "ferreiro" }, barraca: { n: ["VENDEDOR", "VENDOR"], abre: 7, fecha: 18, resp: "vendedor", papel: "comerciante", it: "vendor" },
-      herborista: { n: ["SARAH", "SARAH"], abre: 7, fecha: 18, resp: "sarah", papel: "herborista", it: "herb" }, taverna: { n: ["TAVERNA", "TAVERN"], abre: 10, fecha: 22, resp: "farias", papel: "taverneiro", it: "cabin" },
+      herborista: { n: ["SARAH", "SARAH"], abre: 7, fecha: 18, resp: "sarah", papel: "herborista", it: "herb" }, taverna: { n: ["TAVERNA", "TAVERN"], abre: 0, fecha: 24, resp: "farias", papel: "taverneiro", it: "cabin" },
     },
     /* av = quem já existe no Refúgio (o motor esconde e mostra) · g = folha de caminhada · heroi = classe (usa o próprio boneco) · por = retrato */
     gente: [
@@ -42504,11 +42505,11 @@ const __RT_REG = {
       { id: "moca", g: "moca", casa: "c_gatos", posto: "m3", rot: [[10.6, "m3"], [20.6, "casa"]] }, { id: "feirante", g: "feirante", casa: "c_mercador", posto: "m4", rot: [[11.4, "m4"], [21.8, "casa"]] },
       { id: "lavrador", g: "lavrador", casa: "c_mercador", posto: "m5", rot: [[11.8, "m5"], [20.9, "casa"]] }, { id: "elfa", g: "elfa", casa: "estalagem", posto: "m6", rot: [[12.3, "m6"], [21.4, "casa"]] },
       { id: "crianca", g: "crianca", casa: "c_gatos", posto: "m7", kid: 1, rot: [[10.65, "m7"], [20.65, "casa"]] },
-      { id: "WARRIOR", heroi: 1, casa: "estalagem", rot: [[7.3, "h_war"], [18.6, "f1"], [21.5, "casa"]] }, { id: "BERSERKER", heroi: 1, casa: "estalagem", rot: [[7.9, "h_ber"], [15, "t_ber"], [21.7, "casa"]] },
-      { id: "ARCHER", heroi: 1, casa: "estalagem", rot: [[6.8, "h_arc"], [18.9, "f2"], [21.1, "casa"]] }, { id: "ROGUE", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[9.1, "h_rog"], [14, "t_rog"], [22, "casa"]] },
-      { id: "MAGE", heroi: 1, casa: "estalagem", rot: [[7.5, "h_mag"], [19.1, "casa"]] }, { id: "DRUID", heroi: 1, casa: "estalagem", rot: [[6.4, "h_dru"], [16, "t_dru"], [20.8, "casa"]] },
-      { id: "SHAMAN", heroi: 1, casa: "estalagem", rot: [[6.6, "h_sha"], [18.4, "f3"], [21.9, "casa"]] }, { id: "NECROMANCER", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[4.6, "casa"], [12.5, "h_nec"]] },   // Valthor é da noite: dorme de manhã
-      { id: "HUNTER", heroi: 1, casa: "estalagem", rot: [[6.3, "h_hun"], [15.5, "t_hun"], [21, "casa"]] },
+      { id: "WARRIOR", heroi: 1, casa: "estalagem", rot: [[7.3, "h_war"], [18.6, "f1"], [21.5, "d_war"]] }, { id: "BERSERKER", heroi: 1, casa: "estalagem", rot: [[7.9, "h_ber"], [15, "t_ber"], [21.7, "d_ber"]] },
+      { id: "ARCHER", heroi: 1, casa: "estalagem", rot: [[6.8, "h_arc"], [18.9, "f2"], [21.1, "d_arc"]] }, { id: "ROGUE", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[9.1, "h_rog"], [14, "t_rog"], [22, "d_rog"]] },
+      { id: "MAGE", heroi: 1, casa: "estalagem", rot: [[7.5, "h_mag"], [19.1, "d_mag"]] }, { id: "DRUID", heroi: 1, casa: "estalagem", rot: [[6.4, "h_dru"], [16, "t_dru"], [20.8, "d_dru"]] },
+      { id: "SHAMAN", heroi: 1, casa: "estalagem", rot: [[6.6, "h_sha"], [18.4, "f3"], [21.9, "d_sha"]] }, { id: "NECROMANCER", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[8.4, "h_nec"], [23.4, "d_nec"]] },   // Valthor é da noite: o último a dormir e o último a acordar
+      { id: "HUNTER", heroi: 1, casa: "estalagem", rot: [[6.3, "h_hun"], [15.5, "t_hun"], [21, "d_hun"]] },
     ] },
   fazenda: {
     vel: 52, alt: 47, porMin: 1,
@@ -42738,7 +42739,7 @@ function __rtRefugio(H) {
       const out = a.area === "fora", prof = out ? a.y : a.y - FO, no = a.st === "fica" && a.k === a.d.posto, vejo = onde() === a.area;
       if (a.d.heroi) { const q = a.hq || (a.hq = heroi(a)); if (!q) return; const on = a.st !== "casa" && a.al > .02, c = q.rig.container; q.rig.__dirK ??= `rt-hd-${a.id.toLowerCase()}-dirs`; if (!a.lb) a.lb = H.labels.find(l => l.text === (__HN[a.id] ?? "").toUpperCase()) || null; q.x = a.x + (a.ox || 0); q.y = a.y + (a.oy || 0) - FO; q.anda = a.passo > 0; const v = a.passo > 0 ? a.vel * 2.4 : 0; q.body.velocity.x = a.v === "lado" ? -a.fx * v : 0; q.body.velocity.y = a.v === "costas" ? -v : a.v === "frente" ? v : 0;
         if (a.passo > 0) q.face = a.v === "lado" ? { x: -a.fx, y: 0 } : { x: 0, y: a.v === "costas" ? -1 : 1 }; else if (a.st === "fica" && a.chk !== a.k) { a.chk = a.k; const l = D.lugares[a.k]; q.face = l?.a ? { x: l.d ? 1 : -1, y: 0 } : { x: 0, y: 1 } } if (a.passo > 0) a.chk = null;
-        c.setVisible(on).setAlpha(a.al).setPosition(q.x, q.y).setDepth(a.dep = R.prof(a, prof)); if (a.lb) { a.lb.setPosition(a.lb.x = q.x, q.y - 13).setVisible(on && vejo && !a.pt); } const i = a.it || (a.it = it("hero-" + a.id)); if (i) { i.area = on && !a.pt ? out ? "out" : "in" : "x"; if (!out && !vejo) i.area = "x"; i.x = q.x; i.y = q.y; i.ay = q.y + 14; if (!i.__rt) { i.__rt = 1; const f = i.act; i.act = function () { a.esp = Math.max(a.esp, 3.4); return f.apply(this, arguments) } } } return }
+        const dm = a.dm = a.st === "fica" && !!D.lugares[a.k]?.dorme && !!H.__tvDorme; H.__tvDorme?.(a.id, dm ? 1 : 0); c.setVisible(on && !dm).setAlpha(a.al).setPosition(q.x, q.y).setDepth(a.dep = R.prof(a, prof)); if (a.lb) { a.lb.setPosition(a.lb.x = q.x, q.y - 13).setVisible(on && vejo && !a.pt && !dm); } const i = a.it || (a.it = it("hero-" + a.id)); if (i) { i.area = on && !a.pt ? out ? "out" : "in" : "x"; if (!out && !vejo) i.area = "x"; i.x = q.x; i.y = q.y; i.ay = q.y + 14; if (dm) { const p = H.__tvOnde(a.id); i.x = p[0]; i.y = p[1]; i.ay = p[1] + 20 } if (i.__dm !== dm) { i.__dm = dm; i.__d0 ??= i.desc; i.__r0 ??= i.r; i.desc = dm ? L3("Ouvir", "Listen") : i.__d0; i.r = dm ? 34 : i.__r0 } if (!i.__rt) { i.__rt = 1; const f = i.act; i.act = function () { if (a.dm) return H.__tvSonho?.(a.id); a.esp = Math.max(a.esp, 3.4); return f.apply(this, arguments) } } } return }
       const A = a.av || (a.av = (AV[a.id] || (() => ({ b() {} })))(a)), T = no && a.k !== "canteiro"; if (a.avOn !== T || (H.time.now > (a.avT || 0))) { a.avT = H.time.now + 500; if (a.avOn && !T && A.pos && a.st !== "casa") { const p = A.pos(); a.x0 = p } A.b(T, a); a.avOn = T }
       R.desenha(a, !T && a.st !== "casa", prof);
       const i = a.fl || (a.fl = (H.inters.push({ area: "x", id: "rt-" + a.id, x: 0, y: 0, r: 24, label: a.nome, desc: L3("Conversar", "Talk"), act: () => fala(a) }), H.inters[H.inters.length - 1])); i.area = a.nome && !T && a.st !== "casa" && !a.pt && vejo ? out ? "out" : "in" : "x"; i.x = a.x; i.y = a.y - FO; i.ay = a.y - FO + 14;
@@ -42784,6 +42785,43 @@ function __rtPergunta(H, tit, sub, opts) { const d = _ / 2, hh = 74 + opts.lengt
 /* balão de fala perto da borda: entra inteiro na tela */
 { const S0 = Fl.prototype.__say; Fl.prototype.__say = function () { const o = S0.apply(this, arguments); try { const v = this.cameras.main.worldView, m = o.displayWidth / 2 + 4; if (v.width > m * 2) o.x = Math.max(v.x + m, Math.min(v.right - m, o.x)) } catch (e) {} return o } }
 /*__RTREFUGIO__*/
+/*__TVNOITE__*/
+/* ══ Taverna à noite (p216.460) ══
+   O Farias e a Maria vão para casa, mas o saguão fica aberto: os heróis dormem debruçados nas mesas (arte parada, hub/taverna/dorme.png) e dois fregueses ficaram por ali.
+   Quem dorme vem da rotina de cada um (rotina-dados.js, lugares d_*: p = onde chega andando). Aqui ficam o desenho, as velas, a penumbra, os "z" e o que cada um murmura. */
+const __TN = {
+  /* quem: [x, y do braço, escala, base da mesa (profundidade)] em pixels do salão */
+  G: { WARRIOR: [146, 166, .17, 189], MAGE: [178, 166, .155, 189], BERSERKER: [236, 166, .19, 189], ARCHER: [268, 166, .15, 189], HUNTER: [146, 210, .17, 233], DRUID: [178, 210, .165, 233], SHAMAN: [80, 179, .165, 196], ROGUE: [312, 147, .15, 164], NECROMANCER: [336, 179, .145, 196] },
+  F: { fregues: [104, 209, .15, 272], freguesa: [252, 210, .125, 233] },
+  V: [[162, 171, 189], [252, 171, 189], [162, 214, 233], [322, 151, 164], [91, 183, 196], [120, 214, 272]], C: [[182, 173, 189], [229, 172, 189], [326, 184, 196], [186, 216, 233]],
+  S: { WARRIOR: ["…mais cinco minutos, Majestade…", "…five more minutes, Your Majesty…"], MAGE: ["…o espelho… não, o outro espelho…", "…the mirror… no, the other mirror…"], BERSERKER: ["…Hayato, larga o meu arroz…", "…Hayato, put down my rice…"], ARCHER: ["…eu não peguei o arroz…", "…I didn't take the rice…"],
+    HUNTER: ["…deita, lobo. Deita…", "…down, wolf. Down…"], DRUID: ["…as raízes estão ótimas, obrigado…", "…the roots are fine, thank you…"], SHAMAN: ["…vovó, o rio está cantando…", "…grandma, the river is singing…"], ROGUE: ["…não fui eu… já estava aberto…", "…wasn't me… it was already open…"], NECROMANCER: ["…um de cada vez… falem um de cada vez…", "…one at a time… speak one at a time…"],
+    fregues: ["…só mais uma, Farias… só mais uma…", "…just one more, Farias… just one more…"], freguesa: ["…o mapa está de cabeça para baixo…", "…the map is upside down…"] },
+};
+{ const P0 = bo.prototype.preload; bo.prototype.preload = function () { const r = P0.apply(this, arguments); try { const L = this.load, op = L.path; L.setPath(""); this.textures.exists("tv-dorme") || L.atlas("tv-dorme", "assets/pixel-art/hub/taverna/dorme.png", "assets/pixel-art/hub/taverna/dorme.json"); L.setPath(op) } catch (e) {} return r } }
+function __tvNoite(H) {
+  const J = H.cache.json.get("tv-map"); if (!J || !H.textures.exists("tv-dorme") || !H.__rt) return; try { H.textures.get("tv-dorme").setFilter(j.Textures.FilterMode.LINEAR) } catch (e) {}
+  const X = __TV_X, Y = __TV_Y, FO = J.feetOff || 0, TOP = Y + J.h, L = __cbL, ADD = j.BlendModes.ADD, im = (f, x, y, s, b) => H.add.image(X + x, Y + y, "tv-dorme", f).setOrigin(.5, 1).setScale(s).setDepth(Y + b - FO + .3).setVisible(!1), B = {}, dia = H.children.list.filter(o => o.texture?.key === "light" && o.depth === TOP + 61);
+  const zs = (x, y) => [0, 1, 2].map(k => { const z = H.add.image(X + x, Y + y, "tv-dorme", "z").setScale(.2 + k * .07).setDepth(TOP + 62).setVisible(!1); z.b = [X + x + 6 + k * 4.5, Y + y - 3 - k * 5, k]; return z });
+  for (const [id, q] of [...Object.entries(__TN.G), ...Object.entries(__TN.F)]) { const s = im(id.toLowerCase(), ...q); s.z = zs(q[0], q[1] - s.displayHeight); s.on = 0; B[id] = s }
+  const penumbra = H.add.rectangle(X, Y, J.w, J.h, 0x0a0e28).setOrigin(0).setDepth(TOP + 60.5).setAlpha(0), luzes = [];
+  for (const [x, y, b] of __TN.V) { luzes.push(Object.assign(im("vela", x, y, .19, b + .1).setVisible(!0).setAlpha(0), { m: 1 }), Object.assign(H.add.image(X + x, Y + y - 6, "light").setBlendMode(ADD).setTint(0xffa850).setScale(.26).setAlpha(0).setDepth(TOP + 61), { m: .17, t: x })) }
+  for (const [x, y, b] of __TN.C) luzes.push(Object.assign(im("caneca", x, y, .16, b + .1).setVisible(!0).setAlpha(0), { m: 1 }));
+  const mostra = (id, on) => { const s = B[id]; if (!s || s.on === on) return; s.on = on; s.setVisible(!!on); for (const z of s.z) z.setVisible(!!on) };
+  H.__tvDorme = mostra; H.__tvOnde = id => { const q = __TN.G[id]; return q ? [X + q[0], Y + q[1] - FO] : null };
+  const murmura = id => { const s = B[id]; if (!s) return; H.__say(s.x, s.y - s.displayHeight - 4, L(...__TN.S[id]), 2600, "#c8ccf4") }; H.__tvSonho = murmura;
+  const ints = Object.entries(__TN.F).map(([id, q]) => { const o = { area: "x", id: "dorme-" + id, x: X + q[0], y: Y + q[1] - FO, r: 30, label: L("FREGUÊS", "PATRON"), desc: L("Ouvir", "Listen"), act: () => murmura(id) }; H.inters.push(o); return [id, o] });
+  const bil = { area: "x", id: "bilhete", x: X + J.spots.counter[0], y: Y + J.spots.counter[1] - FO, r: 26, label: L("BILHETE NO BALCÃO", "NOTE ON THE COUNTER"), desc: L("Ler", "Read"), act: () => { H.__hubDlgO || H.__hubDlg([{ name: L("BILHETE DO FARIAS", "NOTE FROM FARIAS"), por: "farias", e: "smile", t: L("“Eu e a Maria fomos dormir. Deixei o saguão aberto: quem volta dos portais merece um teto. Não acordem ninguém e apaguem as velas.”", "“Maria and I have gone to bed. I left the hall open: anyone back from the portals deserves a roof. Don't wake anyone, and put the candles out.”") }]) } }; H.inters.push(bil);
+  let k = null, pov = null; const up = (t, ms) => { const h = __REL.h(H), nt = h >= 21.9 || h < 6.4, povo = h >= 22.4 || h < 6.2; if (k == null) k = nt ? 1 : 0; k += Math.max(-1, Math.min(1, (nt ? 1 : 0) - k)) * Math.min(1, ms / 1400);
+    if (povo !== pov && (pov == null || !H.__tv)) { pov = povo; for (const id in __TN.F) mostra(id, povo ? 1 : 0) }                 // ninguém aparece nem some na frente do jogador
+    const dentro = !!H.__tv; for (const [id, o] of ints) o.area = dentro && B[id].on ? "in" : "x"; bil.area = dentro && nt && H.__tvG && !H.__tvG.farias.visible ? "in" : "x"; if (!dentro) return;
+    penumbra.setAlpha(.5 * k); for (const l of dia) l.setAlpha(.22 * (1 - .8 * k)); for (const l of luzes) l.setAlpha(l.m * k * (l.t ? .92 + .08 * Math.sin(t * .009 + l.t) : 1));
+    for (const id in B) if (B[id].on) for (const z of B[id].z) { const u = (t / 3600 + z.b[2] * .12 + B[id].x * .013) % 1; z.setPosition(z.b[0] + Math.sin(u * 6.28) * .8, z.b[1] - u * 2.2).setAlpha(.55 + .4 * Math.sin(u * 3.14)) } };
+  const dica = () => { if (H.__tv && H.__tvG && !H.__tvG.farias.visible && !H.prompt?.visible && H.hint?.active && /Farias/.test(H.hint.text)) H.hint.setText(k > .5 ? L("O Farias foi dormir. Fale baixo e saia pela porta", "Farias has gone to bed. Keep your voice down and leave through the door") : L("O Farias ainda não chegou. Saia pela porta", "Farias isn't here yet. Leave through the door")) }; H.events.on("postupdate", dica);
+  H.events.on("update", up); H.events.once("shutdown", () => { H.events.off("update", up); H.events.off("postupdate", dica); H.__tvDorme = H.__tvSonho = H.__tvOnde = null });
+}
+{ const C0 = Fl.prototype.create; Fl.prototype.create = function () { const r = C0.apply(this, arguments); try { __tvNoite(this) } catch (e) { console.warn("[taverna] noite", e) } return r } }
+/*__TVNOITE__*/
 /*__RTFAZENDA__*/
 /* ══ Rotina dos moradores: Fazenda do Ziel (p216.447) ═══════════════════════════════════════════════════════════════
    Ziel e Dona Yonne saem de casa pela porta, cuidam dos bichos e da horta, almoçam, voltam e dormem. À noite a fazenda fecha, os bichos dormem, a luz

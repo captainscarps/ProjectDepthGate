@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.459 · cache ded-web-v6.91.0-conversa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.460 · cache ded-web-v6.92.0-taverna)
+
+P216.460 — Heróis dormindo na taverna
+
+- `taverna-noite.js` (novo): desenho de quem dorme (`hub/taverna/dorme.png`), velas, penumbra, "z", murmúrios, bilhete do balcão e dois fregueses.
+- `rotina-dados.js`: lugares `d_*` (com `dorme: 1`) no lugar de "casa" para os heróis; a taverna não tranca mais. `rotina-refugio.js`: quem chega a um lugar `d_*` troca o boneco pelo desenho parado.
+- `gerar_dormindo.py` (PixelLab) e `build_dormindo.py` (folha).
 
 P216.459 — Seris e Valthor conversam no Refúgio depois de A Carga
 

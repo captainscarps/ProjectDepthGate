@@ -33,12 +33,13 @@ const __RT_REG = {
       m1: { a: "taverna", p: [1520, 472], v: "lado" }, m2: { a: "taverna", p: [1272, 528], v: "lado", d: 1 }, m3: { a: "taverna", p: [1518, 530], v: "lado" }, m4: { a: "taverna", p: [1428, 463], v: "lado" }, m5: { a: "taverna", p: [1360, 514], v: "lado", d: 1 }, m6: { a: "taverna", p: [1362, 463], v: "lado", d: 1 }, m7: { a: "taverna", p: [1282, 556], v: "lado", d: 1 },
       h_war: { p: [464, 386] }, h_ber: { p: [588, 486] }, h_arc: { p: [344, 606] }, h_rog: { p: [300, 494] }, h_mag: { p: [694, 346] }, h_dru: { p: [738, 318] }, h_sha: { p: [262, 376] }, h_nec: { p: [452, 644] }, sv_par: { p: [552, 352] }, h_hun: { p: [792, 622] },
       t_ber: { a: "taverna", p: [1312, 492], d: 1 }, t_rog: { a: "taverna", p: [1484, 496] }, t_hun: { a: "taverna", p: [1440, 514] }, t_dru: { a: "taverna", p: [1336, 466], d: 1 }, t_sha: { a: "taverna", p: [1254, 480], d: 1 }, t_nec: { a: "taverna", p: [1536, 516] },
+      d_war: { a: "taverna", p: [1330, 478], dorme: 1 }, d_mag: { a: "taverna", p: [1362, 478], dorme: 1 }, d_ber: { a: "taverna", p: [1420, 478], dorme: 1 }, d_arc: { a: "taverna", p: [1452, 478], dorme: 1 }, d_hun: { a: "taverna", p: [1330, 521], dorme: 1 }, d_dru: { a: "taverna", p: [1362, 521], dorme: 1 }, d_sha: { a: "taverna", p: [1264, 489], dorme: 1 }, d_rog: { a: "taverna", p: [1496, 459], dorme: 1 }, d_nec: { a: "taverna", p: [1520, 489], dorme: 1 },      // dormindo na mesa (taverna-noite.js)
       f1: { p: [552, 486] }, f2: { p: [470, 444] }, f3: { p: [556, 452] },
     },
     /* estabelecimentos: abre/fecha próprios, responsável e o ponto de uso */
     est: {
       forja: { n: ["FORJA", "FORGE"], abre: 7, fecha: 18, resp: "rafael", papel: "ferreiro" }, barraca: { n: ["VENDEDOR", "VENDOR"], abre: 7, fecha: 18, resp: "vendedor", papel: "comerciante", it: "vendor" },
-      herborista: { n: ["SARAH", "SARAH"], abre: 7, fecha: 18, resp: "sarah", papel: "herborista", it: "herb" }, taverna: { n: ["TAVERNA", "TAVERN"], abre: 10, fecha: 22, resp: "farias", papel: "taverneiro", it: "cabin" },
+      herborista: { n: ["SARAH", "SARAH"], abre: 7, fecha: 18, resp: "sarah", papel: "herborista", it: "herb" }, taverna: { n: ["TAVERNA", "TAVERN"], abre: 0, fecha: 24, resp: "farias", papel: "taverneiro", it: "cabin" },
     },
     /* av = quem já existe no Refúgio (o motor esconde e mostra) · g = folha de caminhada · heroi = classe (usa o próprio boneco) · por = retrato */
     gente: [
@@ -58,11 +59,11 @@ const __RT_REG = {
       { id: "moca", g: "moca", casa: "c_gatos", posto: "m3", rot: [[10.6, "m3"], [20.6, "casa"]] }, { id: "feirante", g: "feirante", casa: "c_mercador", posto: "m4", rot: [[11.4, "m4"], [21.8, "casa"]] },
       { id: "lavrador", g: "lavrador", casa: "c_mercador", posto: "m5", rot: [[11.8, "m5"], [20.9, "casa"]] }, { id: "elfa", g: "elfa", casa: "estalagem", posto: "m6", rot: [[12.3, "m6"], [21.4, "casa"]] },
       { id: "crianca", g: "crianca", casa: "c_gatos", posto: "m7", kid: 1, rot: [[10.65, "m7"], [20.65, "casa"]] },
-      { id: "WARRIOR", heroi: 1, casa: "estalagem", rot: [[7.3, "h_war"], [18.6, "f1"], [21.5, "casa"]] }, { id: "BERSERKER", heroi: 1, casa: "estalagem", rot: [[7.9, "h_ber"], [15, "t_ber"], [21.7, "casa"]] },
-      { id: "ARCHER", heroi: 1, casa: "estalagem", rot: [[6.8, "h_arc"], [18.9, "f2"], [21.1, "casa"]] }, { id: "ROGUE", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[9.1, "h_rog"], [14, "t_rog"], [22, "casa"]] },
-      { id: "MAGE", heroi: 1, casa: "estalagem", rot: [[7.5, "h_mag"], [19.1, "casa"]] }, { id: "DRUID", heroi: 1, casa: "estalagem", rot: [[6.4, "h_dru"], [16, "t_dru"], [20.8, "casa"]] },
-      { id: "SHAMAN", heroi: 1, casa: "estalagem", rot: [[6.6, "h_sha"], [18.4, "f3"], [21.9, "casa"]] }, { id: "NECROMANCER", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[4.6, "casa"], [12.5, "h_nec"]] },   // Valthor é da noite: dorme de manhã
-      { id: "HUNTER", heroi: 1, casa: "estalagem", rot: [[6.3, "h_hun"], [15.5, "t_hun"], [21, "casa"]] },
+      { id: "WARRIOR", heroi: 1, casa: "estalagem", rot: [[7.3, "h_war"], [18.6, "f1"], [21.5, "d_war"]] }, { id: "BERSERKER", heroi: 1, casa: "estalagem", rot: [[7.9, "h_ber"], [15, "t_ber"], [21.7, "d_ber"]] },
+      { id: "ARCHER", heroi: 1, casa: "estalagem", rot: [[6.8, "h_arc"], [18.9, "f2"], [21.1, "d_arc"]] }, { id: "ROGUE", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[9.1, "h_rog"], [14, "t_rog"], [22, "d_rog"]] },
+      { id: "MAGE", heroi: 1, casa: "estalagem", rot: [[7.5, "h_mag"], [19.1, "d_mag"]] }, { id: "DRUID", heroi: 1, casa: "estalagem", rot: [[6.4, "h_dru"], [16, "t_dru"], [20.8, "d_dru"]] },
+      { id: "SHAMAN", heroi: 1, casa: "estalagem", rot: [[6.6, "h_sha"], [18.4, "f3"], [21.9, "d_sha"]] }, { id: "NECROMANCER", heroi: 1, posto: "sv_par", casa: "estalagem", rot: [[8.4, "h_nec"], [23.4, "d_nec"]] },   // Valthor é da noite: o último a dormir e o último a acordar
+      { id: "HUNTER", heroi: 1, casa: "estalagem", rot: [[6.3, "h_hun"], [15.5, "t_hun"], [21, "d_hun"]] },
     ] },
   fazenda: {
     vel: 52, alt: 47, porMin: 1,

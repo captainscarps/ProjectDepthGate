@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.460",
+   "data": "02/01/2027",
+   "titulo": "A noite na taverna",
+   "linhas": [
+    "À noite, o Farias e a Maria vão para casa e deixam o saguão da taverna aberto para os heróis descansarem.",
+    "Cada herói agora dorme debruçado em uma mesa, à luz de velas. Eles chegam andando, sentam, e acordam cada um no seu horário.",
+    "Dois fregueses que passaram da conta também ficam por lá.",
+    "Chegue perto para ouvir o que cada um murmura dormindo, e leia o bilhete que o Farias deixou no balcão."
+   ]
+  },
+  {
    "v": "p216.459",
    "data": "02/01/2027",
    "titulo": "Seris e Valthor no Refúgio",
