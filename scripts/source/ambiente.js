@@ -17,7 +17,8 @@
 const __AMB = {
   catacombs: {
     tiles: "tiles-catacombs", top: "walltop-catacombs", face: "wallface-catacombs",
-    amb: 0xb2a89c, hero: 0xffc890, torch: 0xff9a40, stain: "28,20,14", wet: "40,52,58", crack: "10,7,5",
+    amb: 0x9aa0ac, hero: 0xffe2c4, heroI: .85, torch: 0xffb070, torchI: .5, dimHalo: 1, esc: .4,      // p216.464: pedra neutra e luz contida (antes as luzes somadas estouravam em amarelo)
+    stain: "28,20,14", wet: "40,52,58", crack: "10,7,5",
     webs: .35, drips: 1, dust: 1,
   },
   ruins: {
@@ -406,7 +407,7 @@ function __ambSetup(S) {
       A.hero = S.lights.addLight(0, 0, 300, C.hero, C.heroI || 1.9, 90);
       A.lights = (D.lightSources || D.torches || []).map((t) => { const L = S.lights.addLight(t.x, t.y, 210, C.torch, C.torchI || 1.3, 50); L.__f = R() * 10; L.__b = C.torchI || 1.3; return L });
       for (const e of A.extraLights || []) { const L = S.lights.addLight(e.x, e.y, e.r, e.col, e.i, 60); L.__f = R() * 10; L.__b = e.i; L.__steady = e.type === "SUN"; A.lights.push(L) }
-      if (S.__lz) S.__lz.C = { ...S.__lz.C, d: Math.min(S.__lz.C.d, .18) };   // a luz com relevo já escurece: a camada de sombra alivia
+      if (S.__lz) S.__lz.C = { ...S.__lz.C, d: Math.min(S.__lz.C.d, C.esc ?? .18) };   // a luz com relevo já escurece: a camada de sombra alivia
     } else {
       for (const o of S.children.list) o.__ambLit = 0;
       for (const o of layers) o?.setLighting?.(false);

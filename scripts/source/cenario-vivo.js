@@ -239,7 +239,7 @@ function __cvSetup(S, hub) {
     const q = Q(), v = cam.worldView;
     if (nv) { nv.setVisible(q >= 1); if (nv.visible) { nv.setPosition(Math.floor(v.x) - 6, Math.floor(v.y) - 6); nv.tilePositionX = (nv.x + V.t * .007) / 3; nv.tilePositionY = (nv.y + Math.sin(V.t * .00021) * 14) / 2.4; nv.setAlpha(C.n[1] * (.85 + .15 * Math.sin(V.t * .0004))) } }
     const Z = S.__lz; let n = 0;
-    if (q >= 2 && Z?.on && Z.C.d >= .15) for (const h of Z.hot) { if (!h.hot || n >= 8 || !h.o.active || !h.o.visible) continue; const b = brumas[n] || (brumas[n] = novo("cv-bruma", 8994, { add: 1 })), o = h.o; n++; const roxo = /crystal|cristal|portal|rune|runa/i.test(o.texture?.key || ""); b.setVisible(!0).setPosition(o.x, o.y - 4).setRotation(V.t * .00009 * (n & 1 ? 1 : -1) + o.x).setScale(h.r * (3 + .12 * Math.sin(V.t * .006 + o.x)) / 128).setTint(roxo ? 0xb090ff : __lzCfg(S)?.g || 0xffb060).setAlpha(.34) }
+    if (q >= 2 && Z?.on && Z.C.d >= .15) for (const h of Z.hot) { if (!h.hot || n >= 8 || !h.o.active || !h.o.visible) continue; const b = brumas[n] || (brumas[n] = novo("cv-bruma", 8994, { add: 1 })), o = h.o; n++; const roxo = /crystal|cristal|portal|rune|runa/i.test(o.texture?.key || ""); b.setVisible(!0).setPosition(o.x, o.y - 4).setRotation(V.t * .00009 * (n & 1 ? 1 : -1) + o.x).setScale(h.r * (__lzCfg(S)?.h ? 2.5 : 3) * (1 + .04 * Math.sin(V.t * .006 + o.x)) / 128).setAlpha(__lzCfg(S)?.h ? .2 : .34).setTint(roxo ? 0xb090ff : __lzCfg(S)?.g || 0xffb060) }
     for (let i = n; i < brumas.length; i++) brumas[i].visible && brumas[i].setVisible(!1);
   };
 

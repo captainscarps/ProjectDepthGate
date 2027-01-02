@@ -9,7 +9,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(ROOT, "scripts/art-src/desafios"); O = os.path.join(ROOT, "assets/pixel-art/puzzles")
 ESC = {"braseiro": 1, "espelho": 0, "pilar": 2, "placa": 0, "pedra": 0, "plaqueta": 0, "poste": 0, "reinicio": 0}
-ALT = {"braseiro": 40, "espelho": 56, "pilar": 60, "placa": 30, "pedra": 46, "plaqueta": 40, "poste": 38, "reinicio": 36}   # altura em jogo
+ALT = {"braseiro": 36, "espelho": 56, "pilar": 60, "placa": 30, "pedra": 46, "plaqueta": 40, "poste": 38, "reinicio": 36}   # altura em jogo
 def peca(k):
     im = Image.open(os.path.join(A, f"{k}-{ESC[k]}.png")).convert("RGBA"); a = np.array(im)
     ys, xs = np.nonzero(a[..., 3] > 30); im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))

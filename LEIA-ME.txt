@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.463 · cache ded-web-v6.95.0-horror)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.464 · cache ded-web-v6.96.0-mecanismos)
+
+P216.464 — CATACUMBAS COM LUZ CONTIDA; MECANISMOS REDESENHADOS
+- ambiente.js, luz.js, cenario-vivo.js: a luz do herói, das tochas e três camadas de brilho se somavam e estouravam em amarelo. Nas Catacumbas: heroI, torchI, halo e bruma menores (campos esc, h), sombra mais funda longe da luz. As outras fases não mudam.
+- scripts/build_catacumbas.py: piso e paredes em pedra neutra; madeira, osso e barro mantêm a cor própria.
+- scripts/build_mecanismos.py + scripts/source/mecanismos.js (novos): alavanca, caveira e armadilhas entram dentro das texturas antigas, em todas as fases; brilho leve enquanto não usados; vela em cima de enigma sai.
+- scripts/source/level-puzzles.js: símbolo da alavanca acima do punho.
 
 P216.463 — CEMITÉRIO E FLORESTA MORTA COM O PACOTE DARK HORROR FOREST; NÉVOA NO JARDIM DA MANSÃO
 - scripts/build_terror.py: cerca de 70 peças recortadas do pacote comprado (TERROR_PACOTE aponta a pasta; o pacote não entra no repositório), sem o fundo claro, na escala do herói; calçamento no Cemitério, terra batida com pegadas na Floresta Morta; acha() escolhe lugar na beira, longe da trilha e dos enigmas, sem uma peça cobrir outra.

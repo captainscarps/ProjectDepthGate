@@ -44,19 +44,19 @@ lisa = np.zeros((N_, N_, 3))
 for y in range(0, N_, 32):
     for x in range(0, N_, 32): i, j = R.randint(4, size=2); c = LJ[i * 32:i * 32 + 32, j * 32:j * 32 + 32]; lisa[y:y + 32, x:x + 32] = c * R.uniform(.92, 1.06)
 PISO = {"lisa": lisa, "irreg": quilt(rep(IR), N_, N_, seed=3), "quebrado": quilt(np.concatenate([rep(QB)[:, :128], rep(IR)[:, :128]], 1), N_, N_, seed=5), "terra": quilt(TE, N_, N_, 72, 24, seed=7)}
-COR = {"lisa": (.50, (.60, .555, .50)), "irreg": (.55, (.585, .54, .485)), "quebrado": (.55, (.56, .515, .465)), "terra": (.62, (.70, .655, .60))}
+COR = {"lisa": (.42, (.60, .60, .62)), "irreg": (.42, (.56, .555, .58)), "quebrado": (.42, (.54, .53, .555)), "terra": (.55, (.66, .64, .61))}
 PISO = {k: tom(v, *COR[k]) for k, v in PISO.items()}
 SALA = {"entrada": "irreg", "salao": "irreg", "ruinas": "quebrado", "santuario": "lisa", "arena": "quebrado", "trono": "lisa", "ossuario": "terra", "galeria": "irreg", "cripta": "lisa", "capela": "lisa"}
 MOS = {"az": T32(2, 8, 6, 2, 2), "lar": T32(2, 10, 6, 2, 2)}; LAJE = [T32(2, 8 + i, 4, 1, 2) for i in range(4)]
-def embute(t, im, x, y, s=.72, mul=(.66, .60, .54), k=1):                         # peça assentada no piso: junta escura em volta
+def embute(t, im, x, y, s=.72, mul=(.64, .61, .58), k=1):                         # peça assentada no piso: junta escura em volta
     im = np.array(limpa(im).resize((round(im.shape[1] * k), round(im.shape[0] * k)), Image.LANCZOS)).astype(float); h, w = im.shape[:2]; x, y = round(x - w / 2), round(y - h / 2); t[y - 1:y + h + 1, x - 1:x + w + 1] *= .5; t[y:y + h, x:x + w] = tom(im, s, mul); t[y:y + 1, x:x + w] *= .6; t[y + h - 1:y + h, x:x + w] *= .7
 def bake(n, piso, w, h, seed, sala=1):
     oy, ox = np.random.RandomState(seed).randint(0, (N_ - h) // 32 + 1 or 1) * 32, np.random.RandomState(seed + 9).randint(0, max(1, (N_ - w) // 32 + 1)) * 32; t = PISO[piso][oy:oy + h, ox:ox + w].copy()
     if n in ("santuario", "capela"): embute(t, MOS["az" if n == "santuario" else "lar"], w / 2, h / 2 + (0 if n == "santuario" else 22), k=1.5)
     if n == "trono":
         for yy in (170, 266, 362): embute(t, MOS["lar"], w / 2, yy, k=1.34)
-    if n == "cripta": [embute(t, LAJE[i % 2 + 2 * (i in (1, 4))], x, y) for i, (x, y) in enumerate(((180, 48), (300, 48), (64, 64), (416, 64), (180, 284), (300, 284)))]
-    if n == "salao": [embute(t, LAJE[i % 2], x, y) for i, (x, y) in enumerate(((48, 130), (432, 180), (240, 250)))]
+    if n == "cripta": [embute(t, LAJE[i % 2 + 2 * (i in (1, 4))], x, y, .5, (.56, .555, .58)) for i, (x, y) in enumerate(((180, 48), (300, 48), (64, 64), (416, 64), (180, 284), (300, 284)))]
+    if n == "salao": [embute(t, LAJE[i % 2], x, y, .4, (.56, .55, .57)) for i, (x, y) in enumerate(((48, 130), (432, 180), (240, 250)))]
     d = np.minimum(np.minimum(np.arange(w), np.arange(w)[::-1])[None], np.minimum(np.arange(h), np.arange(h)[::-1])[:, None]).astype(float)
     t *= (1 + (ruido(h, w, 44, seed) - .5) * .30 + (ruido(h, w, 13, seed + 3) - .5) * .10)[..., None]      # umidade e sujeira
     if sala: t *= (np.clip(.58 + d / 46, 0, 1) * np.clip(.46 + np.arange(h) / 30, 0, 1)[:, None])[..., None]
@@ -71,12 +71,12 @@ sal(K, "cor")
 pain = [(2, 6, 2), (2, 6, 0), (2, 4, 0), (2, 4, 2), (2, 8, 0), (2, 10, 0), (2, 8, 2), (2, 10, 2), (1, 12, 0), (1, 14, 0), (1, 12, 2), (1, 14, 2), (1, 12, 4), (1, 14, 4)]; FC = np.zeros((64, 64 * len(pain), 3))
 base = T32(2, 6, 2, 2, 2)
 for i, (t, x, y) in enumerate(pain):
-    src = TB[t].crop((x * C, y * C, (x + 2) * C, (y + 2) * C)); z = np.array(src.resize((64, 64), Image.LANCZOS)).astype(float); a = z[..., 3:] / 255; p = z[..., :3] * a + (base * .25) * (1 - a); p = tom(p, .42 if t == 2 else .30, (.60, .55, .50) if t == 2 else (.70, .64, .57))
+    src = TB[t].crop((x * C, y * C, (x + 2) * C, (y + 2) * C)); z = np.array(src.resize((64, 64), Image.LANCZOS)).astype(float); a = z[..., 3:] / 255; p = z[..., :3] * a + (base * .25) * (1 - a); p = tom(p, .42 if t == 2 else .30, (.64, .63, .64) if t == 2 else (.74, .725, .73))
     p[:, 0] = p[:, 2]; p[:, 1] = p[:, 2]; p[:, -1] = p[:, -3]; p[:, -2] = p[:, -3]                          # sem a risca escura na emenda dos quadros
     p[-5:] *= np.linspace(1, .5, 5)[:, None, None]; FC[:, i * 64:i * 64 + 64] = p
 sal(limpa(FC), "face", 200)
 # ── peças ──
-P = {}; PD, MD, OS, CO, BA = (.45, (.74, .69, .64)), (.80, (.80, .74, .68)), (.75, (.86, .80, .73)), (.62, (.80, .78, .72)), (.72, (.68, .635, .58))
+P = {}; PD, MD, OS, CO, BA = (.55, (.80, .81, .86)), (.90, (.84, .78, .72)), (.80, (.92, .88, .81)), (.62, (.80, .80, .80)), (.85, (.80, .76, .70))
 def pc(n, t, x, y, w, h, k, c=PD, solo=1): P[n] = limpa(tom(np.array(esc(corte(t, x, y, w, h, solo), k)), *c))
 for n, x, y, c in (("cxA", 0, 0, MD), ("cxB", 1, 4, MD), ("cxC", 0, 2, MD), ("cxD", 3, 4, MD), ("cxE", 2, 2, PD), ("cxF", 1, 6, MD), ("cxG", 8, 0, CO), ("cxH", 9, 0, CO), ("cxI", 2, 8, PD), ("cxJ", 3, 6, MD)): pc(n, 1, x, y, 1, 2, .64, c)      # caixões
 for n, x, y in (("saA", 4, 0), ("saB", 5, 0), ("saC", 4, 2), ("saD", 5, 2)): pc(n, 1, x, y, 1, 2, .72)                                                                                       # sarcófagos de pedra
@@ -98,7 +98,7 @@ for n, x, y in (("esA", 0, 0), ("esB", 2, 0), ("esC", 6, 4), ("esD", 8, 4), ("es
 pc("obQ", 3, 6, 12, 2, 4, .34); pc("bloA", 3, 8, 8, 2, 2, .40, PD, 2); pc("bloB", 3, 10, 12, 2, 2, .40, PD, 2)
 U = C / 48; u5 = lambda n, x0, y0, x1, y1, k, c=PD, s=2: P.__setitem__(n, limpa(tom(np.array(esc((lambda a: a.crop(a.getbbox()))(limpa(np.array(TB[5])[y0:y1, x0:x1].astype(float))), k)), *c)))
 u5("lapA", 196, 0, 236, 48, .72); u5("lapB", 292, 0, 332, 48, .72); u5("lapC", 48, 96, 96, 144, .72); u5("lapD", 388, 48, 428, 96, .72); u5("lapE", 244, 48, 284, 96, .72); u5("crzA", 400, 192, 464, 288, .56); u5("crzB", 304, 288, 368, 384, .56); u5("crzC", 212, 388, 268, 480, .56)
-t = LJ[32:64, 64:96].copy(); t = tom(t, .2, (.98, .83, .67)); t[0] *= 1.3; t[-1] *= .5; P["tampo"] = limpa(np.dstack([t, np.full((32, 32), 255.)]))                     # topo dos muros baixos
+t = LJ[32:64, 64:96].copy(); t = tom(t, .2, (.92, .88, .86)); t[0] *= 1.3; t[-1] *= .5; P["tampo"] = limpa(np.dstack([t, np.full((32, 32), 255.)]))                     # topo dos muros baixos
 A = Image.open("assets/pixel-art/irkal/ik-p0.png"); i = 0
 while "braseiro" not in P:                                                       # braseiro dos enigmas: o mesmo de antes (Irkal), para a chama continuar na boca dele
     f = json.load(open(f"assets/pixel-art/irkal/ik-p{i}.json"))["frames"].get("braseiro0")

@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.464",
+   "data": "02/01/2027",
+   "titulo": "Catacumbas com luz mais real; alavancas e armadilhas redesenhadas",
+   "linhas": [
+    "Catacumbas: o amarelo estourado saiu. A pedra ficou neutra, as tochas iluminam só em volta delas e dá para sentir a profundidade das salas.",
+    "Alavancas novas, em todas as fases: pedestal de pedra, punho vermelho quando falta puxar e verde depois de puxada.",
+    "A caveira secreta agora fica sobre um pedestal, com olhos que mudam de cor ao ser examinada.",
+    "Armadilhas de espinhos, fogo e dardos redesenhadas: dá para ver de longe onde não pisar.",
+    "Os símbolos das alavancas ficam acima delas, sem encobrir o punho, e nenhuma vela nasce mais em cima de um braseiro."
+   ]
+  },
+  {
    "v": "p216.463",
    "data": "02/01/2027",
    "titulo": "Cemitério e Floresta Morta mais sombrios; névoa na Mansão",
