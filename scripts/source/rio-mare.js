@@ -66,8 +66,8 @@ try { __LZ.rio2 = { d: .5, c: 0x030814, r: 190, a: null, g: 0xbfd8ff } } catch (
         for (const n of ["vort", "surf"]) this.textures.exists("rmb-" + n) || L.spritesheet("rmb-" + n, `${B}rmb-${n}.png`, { frameWidth: 256, frameHeight: 256 });
         this.textures.exists("rmb-fall") || L.spritesheet("rmb-fall", B + "rmb-fall.png", { frameWidth: 26, frameHeight: 80 });
         this.textures.exists("rmb-mist") || L.spritesheet("rmb-mist", B + "rmb-mist.png", { frameWidth: 104, frameHeight: 52 });
-        if (!this.cache.json.exists("rmb-meta")) { L.json("rmb-meta", B + "rmb-meta.json");
-          L.once("filecomplete-json-rmb-meta", () => { for (const f of this.cache.json.get("rmb-meta").front || []) this.textures.exists(f[2]) || L.image(f[2], `${B}${f[2]}.png`) }) }
+        const frente = () => { for (const f of this.cache.json.get("rmb-meta").front || []) this.textures.exists(f[2]) || L.image(f[2], `${B}${f[2]}.png`) };
+        if (this.cache.json.exists("rmb-meta")) frente(); else { L.json("rmb-meta", B + "rmb-meta.json"); L.once("filecomplete-json-rmb-meta", frente) }
         ["mare", "chuva", "vento", "onda-1", "onda-2", "trovao", "trovao-longe", "cthulhu-1", "cthulhu-2", "cthulhu-3"].forEach(n => __RM.play(this, n, 0)) } } catch (e) { console.warn("[mare] preload", e) }
     return r } }
 function __rmRainTex(S) {

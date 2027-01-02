@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.456 · cache ded-web-v6.88.0-nevoa)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.457 · cache ded-web-v6.89.0-leve)
+
+P216.457 — Jogo mais leve, com a mesma aparência
+
+- `desempenho.js`: fases de missão e Catacumbas entraram na lista de mapas por fase (`__LZ_LV`); a arte de cada região sai da memória ao trocar de lugar.
+- `nevoa.js`: a simulação só calcula onde o ar se move e pinta no quadro seguinte; a neblina antiga virou uma camada só; a fila da penumbra antiga (`lighting.rt`), que crescia sem parar, é esvaziada.
+- `mansao.js`, `rio-mare.js`: a arte é recarregada mesmo com a ficha do mapa já em memória.
 
 P216.456 — Névoa viva no Cemitério e na Floresta Morta
 

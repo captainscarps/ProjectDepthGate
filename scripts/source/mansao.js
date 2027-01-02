@@ -53,10 +53,10 @@ try { __LZ.mansao = { d: .6, c: 0x07050e, r: 215, a: null, g: 0xffe0b0 } } catch
 { const P0 = Sd.prototype.preload;
   Sd.prototype.preload = function () { const r = P0 ? P0.apply(this, arguments) : void 0;
     try { if ((this.scene?.settings?.data || {}).levelId === "mansao") { const L = this.load, B = "assets/pixel-art/newmaps/", op = L.path; L.setPath("");
-        if (!this.cache.json.exists("mb-meta")) { L.json("mb-meta", B + "mb-meta.json");
-          L.once("filecomplete-json-mb-meta", () => { const M = this.cache.json.get("mb-meta");
+        const arte = () => { const M = this.cache.json.get("mb-meta");
             for (const c of M.chunks) { const [x, y] = c.split(","); this.textures.exists(`mb-${x}-${y}`) || L.image(`mb-${x}-${y}`, `${B}mb-${x}-${y}.png`) }
-            for (const s of M.slabs) this.textures.exists("mb-slab-" + s.name) || L.image("mb-slab-" + s.name, `${B}mb-slab-${s.name}.png`) }) }
+            for (const s of M.slabs) this.textures.exists("mb-slab-" + s.name) || L.image("mb-slab-" + s.name, `${B}mb-slab-${s.name}.png`) };
+        if (this.cache.json.exists("mb-meta")) arte(); else { L.json("mb-meta", B + "mb-meta.json"); L.once("filecomplete-json-mb-meta", arte) }      // a arte sai da memória entre visitas; a ficha, não
         this.textures.exists("mb-props") || L.atlas("mb-props", B + "mb-props.png", B + "mb-props.json");
         L.setPath(op); ["chuva", "trovao"].forEach(n => __RM.play(this, n, 0)) } } catch (e) { console.warn("[mansao] preload", e) }
     return r } }

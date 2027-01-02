@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.457",
+   "data": "01/01/2027",
+   "titulo": "Jogo mais leve",
+   "linhas": [
+    "A memória não cresce mais a cada região visitada: a arte de cada lugar sai quando você vai embora e volta quando você volta.",
+    "As Catacumbas e as regiões de missão abrem mais rápido: não baixam mais os mapas das outras fases.",
+    "Corrigido um acúmulo que deixava o jogo mais pesado em sessões longas, em todas as fases.",
+    "A névoa do Cemitério e da Floresta Morta pesa menos da metade nos piores momentos e perdeu as faixas retas."
+   ]
+  },
+  {
    "v": "p216.456",
    "data": "01/01/2027",
    "titulo": "Névoa viva no Cemitério e na Floresta Morta",

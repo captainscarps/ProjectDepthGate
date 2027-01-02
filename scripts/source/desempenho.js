@@ -132,3 +132,14 @@ function __fleck(S, x, y, w, h, col) {
   return c.setTexture(h ? "fk-bar" : "fk-dot").setPosition(x, y).setDisplaySize(h ? w : w * 2, h || w * 2).setTint(col).setRotation(0).setVisible(!0);
 }
 function __fleckGo(S, c, x, y, ms) { c.__vx = (x - c.x) / ms; c.__vy = (y - c.y) / ms; c.__t = ms; c.__culled = !1; S.__fk.on.push(c) }
+/* p216.457: as Catacumbas e as fases de missão não estavam na lista de mapas por fase: entrar nelas baixava e guardava os mapas de TODAS as
+   outras (uns 165 MB de imagens). Nenhuma usa esses mapas (medido fase a fase); só o Coliseu usa as árvores da Floresta. */
+try { for (const k of ["catacombs", "cripta", "bruxa", "rio2", "mansao", "industrial", "kagoshima", "mata", "dunmere", "irkal", "severin"]) __LZ_LV[k] ||= []; __LZ_LV.coliseu ||= ["frt"] } catch (e) {}
+/* p216.457: cada região de missão deixava a própria arte na memória depois da visita (60 a 130 MB cada; quem passava por todas somava uns 670 MB).
+   Agora, ao entrar em outra fase ou no Refúgio, a arte das regiões que não servem ali é solta, com as animações dela; na volta, a própria região
+   a carrega de novo. O que veio do menu (usado em todo lugar) nunca sai. */
+{ const R = { kg: ["kagoshima"], mt: ["mata", "dunmere"], mto: ["mata"], up: ["dunmere", "irkal", "severin"], ik: ["irkal"], sv: ["severin"], mb: ["mansao", "industrial"], rmb: ["rio2"], ci: ["industrial"] }; let base = null;
+  const solta = (S, lv) => { try { base ||= new Set(S.textures.getTextureKeys()); if (typeof __texFree !== "function") return;
+    __texFree(S, t => { if (base.has(t)) return !1; if (t.startsWith("rfm-")) return !lv || !t.startsWith("rfm-" + lv + "-"); const i = t.indexOf("-"), d = i > 0 && R[t.slice(0, i)]; return !!d && !d.includes(lv) }) } catch (e) { console.warn("[memória] regiões", e) } };
+  const P0 = Sd.prototype.preload; Sd.prototype.preload = function () { const D = this.scene?.settings?.data || {}; solta(this, D.endless ? null : D.levelId ?? D.restore?.campaign?.levelId); return P0?.apply(this, arguments) };
+  const P1 = Fl.prototype.preload; Fl.prototype.preload = function () { solta(this, null); return P1?.apply(this, arguments) } }
