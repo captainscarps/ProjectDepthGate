@@ -1,4 +1,10 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.460 · cache ded-web-v6.92.0-taverna)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.461 · cache ded-web-v6.93.0-sono)
+
+P216.461 — Heróis dormindo na taverna, refeitos
+
+- `build_dormindo.py`: de cada cena (`mesa-<id>`) fica só o que está acima do tampo (cadeira, pessoa, vela, caneca), assentado nas mesas que a taverna já tem. A taverna não muda.
+- `taverna-noite.js`: posições alinhadas aos bancos e mapa de luz no lugar do véu cinza.
+- `rotina-dados.js`: heróis dormem entre 21h e 22h20 e levantam às 7h.
 
 P216.460 — Heróis dormindo na taverna
 

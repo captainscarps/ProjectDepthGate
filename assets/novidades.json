@@ -2,6 +2,17 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.461",
+   "data": "02/01/2027",
+   "titulo": "Uma noite de sono melhor",
+   "linhas": [
+    "Os heróis que dormem na taverna foram redesenhados: cada um na sua cadeira, debruçado na mesa, com vela e caneca.",
+    "Na hora de dormir eles vão andando até a taverna e sentam no lugar de cada um.",
+    "Às 7h todos levantam, saem pela porta e vão cuidar do dia.",
+    "À noite, a luz da taverna vem das velas de quem está dormindo."
+   ]
+  },
+  {
    "v": "p216.460",
    "data": "02/01/2027",
    "titulo": "A noite na taverna",
