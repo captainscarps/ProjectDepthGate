@@ -2,6 +2,18 @@
  "nota": "Novidades mostradas no botão do menu. A mais nova primeiro. scripts/build_versao.py gera version.json e só usa as 10 primeiras.",
  "itens": [
   {
+   "v": "p216.462",
+   "data": "02/01/2027",
+   "titulo": "Catacumbas: cada sala com a sua cara",
+   "linhas": [
+    "Catacumbas com chão, paredes e objetos novos: caixões, sarcófagos de pedra, lápides, cruzes, gárgulas, castiçais, jarros e pilhas de crânios.",
+    "Cada sala tem identidade própria: ossuário com prateleiras de ossos na parede, galeria com nichos de caveiras, cripta de sarcófagos, ruínas de piso quebrado, santuário, capela e sala do trono com mosaicos no chão.",
+    "Objetos no tamanho certo perto do herói, e colisão na base de cada peça: dá para passar por trás e nada prende no caminho.",
+    "Os totens profanos agora são túmulos de verdade e, depois de destruídos, não deixam mais nada bloqueando a passagem.",
+    "Salas, portas, baús, enigmas e inimigos continuam os mesmos."
+   ]
+  },
+  {
    "v": "p216.461",
    "data": "02/01/2027",
    "titulo": "Uma noite de sono melhor",

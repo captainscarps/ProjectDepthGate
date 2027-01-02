@@ -91,7 +91,7 @@ def preso():                                                                    
 # proporção com o herói (uns 46 px de altura): caixão de gente, castiçal na cintura, pilhas até o joelho
 ESC |= {(f, n): k for f in FA for n, k in (("velaM", .56), ("ossos", .66), ("ossos2", .5), ("entulho", .56), ("entulho2", .56), ("braseiro", .78), ("estand", .84), ("correntes", .84), ("racE", .78), ("racS", .78), ("rocha", .42), ("ruina", .68), ("muro0", .5), ("muro1", .78), ("blocos", .66), ("cruz", .78), ("estela", .6), ("runaB", .6), ("runaD", .6), ("toco", .84))}
 ESC |= {("catacombs", "caixF"): .58, ("catacombs", "caixG"): .58, ("catacombs", "caixaoP"): .86, ("catacombs", "caixaC"): .54, ("catacombs", "lap3"): .9, ("catacombs", "lap4"): .9, ("catacombs", "lap6"): .9, ("fortress", "caixa"): .76, ("fortress", "barril"): .8, ("ruins", "fonte"): .84, ("ruins", "colunaQ"): .84, ("glacial", "pedras"): .4, ("glacial", "arvore"): .7, ("glacial", "caixF"): .58, ("glacial", "caixG"): .58}
-for f in sys.argv[1:] or FA:
+for f in sys.argv[1:] or [k for k in FA if k != "catacombs"]:                     # Catacumbas: scripts/build_catacumbas.py
     piso, q = mat(f); H, W = piso.shape[:2]; L = FA[f]; mus = None
     if f == "ruins": mus = tom(costura(mapa("dunmere", "up", 300, 3350, 620, 300), np.zeros((300, 620), bool), 512, 512, 64, 20, 8), 1.0, (.62, .78, .56))
     if f == "glacial":

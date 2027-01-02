@@ -1,4 +1,9 @@
-DEPTHGATE WEB — PROJETO COMPLETO (versão p216.461 · cache ded-web-v6.93.0-sono)
+DEPTHGATE WEB — PROJETO COMPLETO (versão p216.462 · cache ded-web-v6.94.0-catacumbas)
+
+P216.462 — CATACUMBAS: CADA SALA COM A SUA CARA
+- scripts/build_catacumbas.py (novo): chão por sala, paredes (lisa, rachada, nichos, lóculos) e 84 peças compostas do pacote comprado (o pacote não entra no repositório; CATACUMBAS_PACOTE aponta a pasta). build_reforma.py não refaz mais as Catacumbas.
+- scripts/source/reforma.js: variações por posição e por sala (troca, trocaS, umS, parS, cantoS, chaoS), nicho nunca atrás de tocha ou peça alta, pé de objeto dx-* pela parte visível do desenho, corpo solto junto com o totem destruído.
+- Conferido: 184 objetos de interação nos mesmos lugares, todos alcançáveis; nenhuma peça sem corpo; Fortaleza, Ruínas e Glacial sem mudança de alcance.
 
 P216.461 — Heróis dormindo na taverna, refeitos
 
